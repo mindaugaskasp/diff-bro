@@ -6,7 +6,7 @@
 # Neither service may rely on the default (last) stage — both set `target:`.
 # Node 22: electron-builder's rebuild toolchain (@electron/rebuild,
 # node-abi) declares engines >=22.12, so Node 20 emits EBADENGINE warnings.
-FROM node:22-bookworm-slim AS dev
+FROM node:22.23.5-bookworm-slim AS dev
 
 ENV DEBIAN_FRONTEND=noninteractive
 
