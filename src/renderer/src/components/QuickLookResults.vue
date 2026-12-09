@@ -45,18 +45,13 @@ const colorStyle = (it) => {
   return hex ? { '--snip-color': hex } : null
 }
 
-// The seam sits under the tools block, above the first snippet.
-const isSectionStart = (i) =>
-  props.results[i]?.kind === 'snippet' &&
-  !!props.results[i - 1] &&
-  props.results[i - 1].kind !== 'snippet'
+const rowKey = (it) => it.kind + it.id + (it.recent ? ':recent' : '')
 
 const resClass = (i) => ({
   sel: i === selected.value,
   copied: props.copied && i === props.copiedIndex,
-  'group-start': isSectionStart(i),
   section: props.results[i]?.kind === 'tools',
-  sub: props.results[i]?.kind === 'command',
+  sub: props.results[i]?.kind === 'command' && !props.results[i].recent,
   'ql-res-create': props.results[i]?.kind === 'create'
 })
 </script>
@@ -66,45 +61,47 @@ const resClass = (i) => ({
     <li v-if="!results.length" class="ql-empty">
       {{ $t('quickLookResults.noSnippetOrToolMatches') }}
     </li>
-    <li
-      v-for="(it, i) in results"
-      :key="it.kind + it.id"
-      class="ql-res"
-      :class="resClass(i)"
-      :data-color="rowColorId(it.color)"
-      :style="colorStyle(it)"
-      @click="activate(i, $event)"
-    >
-      <span
-        class="ql-mark"
-        :class="mark(it).bare ? 'bare' : 'glyph-well row-well'"
-        :data-hue="mark(it).hue"
+    <template v-for="(it, i) in results" :key="rowKey(it)">
+      <li v-if="it.kind === 'label'" class="ql-label">{{ $t(it.nameKey) }}</li>
+      <li
+        v-else
+        class="ql-res"
+        :class="resClass(i)"
+        :data-color="rowColorId(it.color)"
+        :style="colorStyle(it)"
+        @click="activate(i, $event)"
       >
-        <AppIcon :name="mark(it).icon" />
-      </span>
-      <span v-if="it.kind === 'create'" class="ql-name">{{
-        $t('quickLookResults.createSnippet', { name: it.name })
-      }}</span>
-      <span v-else class="ql-name">{{ it.nameKey ? $t(it.nameKey) : it.name }}</span>
-      <span v-if="dotTags(it).length" class="ql-dots" :data-tip="dotTags(it).join(', ')">
-        <span v-for="tag in dotTags(it)" :key="tag" class="tag-word" :style="tagStyle(tag)">
-          <span class="tw-dot"></span>
+        <span
+          class="ql-mark"
+          :class="mark(it).bare ? 'bare' : 'glyph-well row-well'"
+          :data-hue="mark(it).hue"
+        >
+          <AppIcon :name="mark(it).icon" />
         </span>
-      </span>
-      <span v-if="it.kind === 'command'" class="ql-kind">{{ it.action }}</span>
-      <span v-else-if="it.kind === 'tools'" class="ql-kind">{{
-        $t('quickLookResults.toolCount', it.count, { named: { n: it.count } })
-      }}</span>
-      <kbd v-else-if="it.kind === 'create'" class="ql-kbd">{{ NEW_KEY }}</kbd>
-      <span v-if="i === selected && hintKey(it)" class="ql-hint">
-        {{ $t(hintKey(it)) }} <kbd class="ql-kbd">{{ ENTER }}</kbd>
-      </span>
-      <Transition name="ql-copychip">
-        <span v-if="copied && i === copiedIndex" class="ql-res-copied" aria-live="polite">
-          <AppIcon name="check" /> {{ $t('common.copied') }}
+        <span v-if="it.kind === 'create'" class="ql-name">{{
+          $t('quickLookResults.createSnippet', { name: it.name })
+        }}</span>
+        <span v-else class="ql-name">{{ it.nameKey ? $t(it.nameKey) : it.name }}</span>
+        <span v-if="dotTags(it).length" class="ql-dots" :data-tip="dotTags(it).join(', ')">
+          <span v-for="tag in dotTags(it)" :key="tag" class="tag-word" :style="tagStyle(tag)">
+            <span class="tw-dot"></span>
+          </span>
         </span>
-      </Transition>
-    </li>
+        <span v-if="it.kind === 'command'" class="ql-kind">{{ it.action }}</span>
+        <span v-else-if="it.kind === 'tools'" class="ql-kind">{{
+          $t('quickLookResults.toolCount', it.count, { named: { n: it.count } })
+        }}</span>
+        <kbd v-else-if="it.kind === 'create'" class="ql-kbd">{{ NEW_KEY }}</kbd>
+        <span v-if="i === selected && hintKey(it)" class="ql-hint">
+          {{ $t(hintKey(it)) }} <kbd class="ql-kbd">{{ ENTER }}</kbd>
+        </span>
+        <Transition name="ql-copychip">
+          <span v-if="copied && i === copiedIndex" class="ql-res-copied" aria-live="polite">
+            <AppIcon name="check" /> {{ $t('common.copied') }}
+          </span>
+        </Transition>
+      </li>
+    </template>
   </ul>
 </template>
 

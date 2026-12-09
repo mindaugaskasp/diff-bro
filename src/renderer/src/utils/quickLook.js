@@ -68,6 +68,7 @@ export const snippetRows = (entries, languageOf) =>
         secret: isSecret(e),
         // The launcher lists the same snippet, so it wears the same colour.
         color: e.color ?? null,
+        favorite: !!e.favorite,
         // What is stored ('auto' or an explicit id) — an inline edit must save
         // this back, never the resolved value below.
         language: e.language,
@@ -76,26 +77,81 @@ export const snippetRows = (entries, languageOf) =>
       }
     })
 
+const RECENT_TOOL_ROWS = 3
+const LABEL_KEYS = {
+  pinned: 'quickLook.pinned',
+  recent: 'quickLook.recent',
+  tools: 'quickLook.toolsHeader'
+}
+const label = (id) => ({ kind: 'label', id, nameKey: LABEL_KEYS[id] })
+const toolsHeader = (count, nameKey) => ({ kind: 'tools', id: TOOLS_ID, nameKey, count })
+
+// Stored ids outlive the registry, and a tool can be listed once.
+function recentToolRows(tools, recentIds) {
+  const byId = new Map(tools.map((tool) => [tool.id, tool]))
+  return [...new Set(recentIds ?? [])]
+    .filter((id) => byId.has(id))
+    .slice(0, RECENT_TOOL_ROWS)
+    .map((id) => ({ ...byId.get(id), recent: true }))
+}
+
+function shelfToolRows({ matchedTools, toolsOpen, recentTools }) {
+  if (!matchedTools.length) return []
+  const recent = recentToolRows(matchedTools, recentTools)
+  const nameKey = recent.length ? 'quickLook.allTools' : 'quickLook.toolsHeader'
+  return [
+    ...(recent.length ? [label('tools'), ...recent] : []),
+    toolsHeader(matchedTools.length, nameKey),
+    ...(toolsOpen ? matchedTools : [])
+  ]
+}
+
+// Nothing typed: what is pinned, what is recent, then the tools reached for last.
+function shelfRows(o) {
+  const pinned = o.snippets.filter((s) => s.favorite)
+  const rest = o.snippets.filter((s) => !s.favorite)
+  return [
+    ...(pinned.length ? [label('pinned'), ...pinned] : []),
+    ...(rest.length ? [label('recent'), ...rest] : []),
+    ...shelfToolRows(o)
+  ]
+}
+
+// The create row is LAST: the selection should stay on the best match, and
+// Cmd/Ctrl+N is the fast path from anywhere.
+function searchRows(named, { matchedTools, snippets, toolsOpen }) {
+  const tools = matchedTools.length
+    ? [
+        toolsHeader(matchedTools.length, 'quickLook.toolsHeader'),
+        ...(toolsOpen ? matchedTools : [])
+      ]
+    : []
+  return [...tools, ...rank(named, snippets), { kind: 'create', id: CREATE_ID, name: named }]
+}
+
 /**
- * Every row the launcher lists, in order. The create row is LAST: the selection
- * should stay on the best match, and Cmd/Ctrl+N is the fast path from anywhere,
- * so this row is for discovery and the mouse rather than the hurry.
- * @param {{query: string, matchedTools: QuickLookItem[], snippets: QuickLookItem[], toolsOpen: boolean}} o
+ * Every row the launcher lists, in order. Typing ranks by match alone; a pin
+ * earns no boost, so the best match is always the first row.
+ * @param {{query: string, matchedTools: QuickLookItem[], snippets: QuickLookItem[], toolsOpen: boolean, recentTools?: string[]}} o
  * @returns {QuickLookItem[]}
  */
-export function resultRows({ query, matchedTools, snippets, toolsOpen }) {
-  const rows = []
-  if (matchedTools.length) {
-    rows.push({
-      kind: 'tools',
-      id: TOOLS_ID,
-      nameKey: 'quickLook.toolsHeader',
-      count: matchedTools.length
-    })
-    if (toolsOpen) rows.push(...matchedTools)
-  }
-  rows.push(...rank(query, snippets))
-  const named = String(query ?? '').trim()
-  if (named) rows.push({ kind: 'create', id: CREATE_ID, name: named })
-  return rows
+export function resultRows(o) {
+  const named = String(o.query ?? '').trim()
+  return named ? searchRows(named, o) : shelfRows(o)
+}
+
+/** @param {QuickLookItem|undefined} row */
+export const isSelectableRow = (row) => !!row && row.kind !== 'label'
+
+/**
+ * Where the selection lands when asked for `from`: that row or the next that
+ * can hold it, else the last one before it.
+ * @param {QuickLookItem[]} rows
+ * @param {number} from
+ * @returns {number}
+ */
+export function selectableIndex(rows, from) {
+  const after = rows.findIndex((row, i) => i >= from && isSelectableRow(row))
+  if (after >= 0) return after
+  return Math.max(0, rows.findLastIndex(isSelectableRow))
 }

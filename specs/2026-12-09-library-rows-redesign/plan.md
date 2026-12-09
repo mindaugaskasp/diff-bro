@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | in-progress |
-| **Progress** | 17 / 24 steps |
+| **Progress** | 21 / 24 steps |
 | **Branch** | `improvement/library-rows-redesign` (bottom of a git-spice stack, see Delivery) |
 | **Started** | 2026-12-09 |
 | **Finished** | |
@@ -243,10 +243,10 @@ Slice 5
 - [x] 17. Hint and footer copy in `en.json` with `MOD` for the modifier; sweep surfaces.
 
 Slice 6
-- [ ] 18. Failing `quickLook.test.js` cases for the order and labels.
-- [ ] 19. `resultRows` builds the sections; pinned comes from `favorite`; recent tools from `settings.recentTools`, capped at three.
-- [ ] 20. Failing keyboard test; selection skips label rows; `useQuickLook.js` must not grow past its ratchet (138 lines) — extract if needed.
-- [ ] 21. E2E for pinned-first, typing, and a recent tool opening.
+- [x] 18. Failing `quickLook.test.js` cases for the order and labels.
+- [x] 19. `resultRows` builds the sections; pinned comes from `favorite`; recent tools from `settings.recentTools`, capped at three.
+- [x] 20. Failing keyboard test; selection skips label rows; `useQuickLook.js` must not grow past its ratchet (138 lines) — extract if needed.
+- [x] 21. E2E for pinned-first, typing, and a recent tool opening.
 
 Slice 7
 - [ ] 22. `docs/standards.md`, `docs/glossary.md`, `README.md`.
@@ -281,6 +281,9 @@ Slice 7
 | 2026-12-09 | 21. The Tools header's Enter hint reads Show / Hide | The label vocabulary keeps Close for a tab or dialog, and the footer already says Close for Esc | Open / Close as drawn |
 | 2026-12-09 | 22. The footer's Enter label follows the selected row | A fixed Edit is wrong on a tool or the create row | Fixed label |
 | 2026-12-09 | 23. Launcher dots skip the automatic format tag | The icon already says it | Show every tag |
+| 2026-12-09 | 24. The launcher only reads recent tools; a tool opened from Quick Look is not recorded | The launcher has no settings store and a second writer would race the main window's; recording it needs a cross-window channel, which is its own change | Write `settings` from the launcher |
+| 2026-12-09 | 25. All tools lists every tool when opened, the recent ones included | The header's count stays true | Hide the recent ones from the expanded list |
+| 2026-12-09 | 26. The seam above the first snippet goes | Labels divide the shelf, and a typed search is one ranking | Keep it while typing |
 
 Decisions 17 and 18 were mine while writing the plan, approved with it. 19 and 20 were made during the build.
 

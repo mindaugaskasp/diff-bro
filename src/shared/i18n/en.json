@@ -350,7 +350,10 @@
   "quickLook": {
     "backTip": "Back",
     "backLabel": "Back to the results",
-    "toolsHeader": "Tools"
+    "toolsHeader": "Tools",
+    "allTools": "All tools",
+    "pinned": "Pinned",
+    "recent": "Recent"
   },
   "toolRow": {
     "unpin": "Unpin",

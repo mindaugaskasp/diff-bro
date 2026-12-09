@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   rank,
   resultRows,
+  selectableIndex,
   scoreItem,
   snippetRows,
   NO_MATCH
@@ -141,8 +142,9 @@ describe('resultRows', () => {
   it('keeps the tools header collapsed until asked, then expands in place', () => {
     expect(rows().filter((r) => r.kind === 'command')).toHaveLength(0)
     const open = rows({ toolsOpen: true })
-    expect(open[0]).toMatchObject({ kind: 'tools', count: 1 })
-    expect(open[1].kind).toBe('command')
+    const header = open.findIndex((r) => r.kind === 'tools')
+    expect(open[header]).toMatchObject({ kind: 'tools', count: 1 })
+    expect(open[header + 1].kind).toBe('command')
   })
 
   it('drops the tools header entirely when no tool matches', () => {
@@ -151,6 +153,112 @@ describe('resultRows', () => {
 
   // The header is built in utils/, which cannot translate — it carries a key.
   it('gives the tools header a message id rather than raw English', () => {
-    expect(rows({ toolsOpen: true })[0]).toMatchObject({ nameKey: 'quickLook.toolsHeader' })
+    const header = rows({ toolsOpen: true }).find((r) => r.kind === 'tools')
+    expect(header).toMatchObject({ nameKey: 'quickLook.toolsHeader' })
+  })
+})
+
+// #276: with nothing typed the launcher is a shelf — what is pinned, what is
+// recent, then the tools reached for last. Typing turns it back into a ranking.
+describe('resultRows, with nothing typed', () => {
+  const tool = (id) => ({ kind: 'command', id, name: id })
+  const tools = ['base64', 'json', 'uuid', 'hash', 'jwt'].map(tool)
+  const snip = (id, favorite = false) => ({ kind: 'snippet', id, name: id, favorite })
+  const snippets = [snip('new'), snip('pinned', true), snip('old')]
+  const shelf = (o) =>
+    resultRows({
+      query: '',
+      matchedTools: tools,
+      snippets,
+      toolsOpen: false,
+      recentTools: [],
+      ...o
+    })
+  const shape = (out) => out.map((r) => (r.kind === 'label' ? `[${r.id}]` : r.id))
+
+  it('lists pinned snippets, then the rest, each under its label', () => {
+    expect(shape(shelf()).slice(0, 5)).toEqual(['[pinned]', 'pinned', '[recent]', 'new', 'old'])
+  })
+
+  it('has no Pinned label with nothing pinned', () => {
+    const out = shelf({ snippets: [snip('new'), snip('old')] })
+    expect(shape(out).slice(0, 3)).toEqual(['[recent]', 'new', 'old'])
+  })
+
+  it('puts the three most recent tools after the snippets, above All tools', () => {
+    const out = shelf({ recentTools: ['jwt', 'gone', 'json', 'uuid', 'hash'] })
+    expect(shape(out).slice(5)).toEqual(['[tools]', 'jwt', 'json', 'uuid', '__tools__'])
+    expect(out.at(-1)).toMatchObject({ kind: 'tools', nameKey: 'quickLook.allTools', count: 5 })
+    expect(out.filter((r) => r.recent).map((r) => r.id)).toEqual(['jwt', 'json', 'uuid'])
+  })
+
+  it('keeps a plain Tools header, and no label, when no tool was used yet', () => {
+    const out = shelf()
+    expect(out.some((r) => r.kind === 'label' && r.id === 'tools')).toBe(false)
+    expect(out.at(-1)).toMatchObject({ kind: 'tools', nameKey: 'quickLook.toolsHeader' })
+  })
+
+  it('opens every tool under the header, the recent ones included', () => {
+    const out = shelf({ recentTools: ['jwt'], toolsOpen: true })
+    const header = out.findIndex((r) => r.kind === 'tools')
+    expect(out.slice(header + 1).map((r) => r.id)).toEqual(tools.map((t) => t.id))
+  })
+
+  it('gives every label a message id', () => {
+    for (const row of shelf({ recentTools: ['jwt'] }).filter((r) => r.kind === 'label')) {
+      expect(row.nameKey).toMatch(/^quickLook\./)
+    }
+  })
+})
+
+describe('resultRows, while typing', () => {
+  const tools = [{ kind: 'command', id: 'json', name: 'JSON' }]
+  const snippets = [
+    { kind: 'snippet', id: 'a', name: 'json notes', favorite: false },
+    { kind: 'snippet', id: 'b', name: 'pinned json', favorite: true }
+  ]
+
+  it('drops every label and ranks by match alone, so a pin earns no boost', () => {
+    const out = resultRows({
+      query: 'json',
+      matchedTools: tools,
+      snippets,
+      toolsOpen: true,
+      recentTools: ['json']
+    })
+    expect(out.some((r) => r.kind === 'label')).toBe(false)
+    expect(out.map((r) => r.id)).toEqual(['__tools__', 'json', 'a', 'b', '__create__'])
+    expect(out.some((r) => r.recent)).toBe(false)
+  })
+})
+
+describe('snippetRows, for the shelf', () => {
+  it('carries whether a snippet is pinned', () => {
+    const rows = snippetRows(
+      [
+        { id: '1', name: 'a', createdAt: 2, favorite: true },
+        { id: '2', name: 'b', createdAt: 1 }
+      ],
+      () => 'json'
+    )
+    expect(rows.map((r) => r.favorite)).toEqual([true, false])
+  })
+})
+
+describe('selectableIndex', () => {
+  const label = { kind: 'label' }
+  const row = { kind: 'snippet' }
+
+  it('lands on the first row at or after the one asked for', () => {
+    expect(selectableIndex([label, row, row], 0)).toBe(1)
+    expect(selectableIndex([label, row, label, row], 2)).toBe(3)
+    expect(selectableIndex([row, row], 1)).toBe(1)
+  })
+
+  it('falls back to the last row before it, then to 0', () => {
+    expect(selectableIndex([label, row, label], 2)).toBe(1)
+    expect(selectableIndex([row, row], 9)).toBe(1)
+    expect(selectableIndex([label], 0)).toBe(0)
+    expect(selectableIndex([], 0)).toBe(0)
   })
 })

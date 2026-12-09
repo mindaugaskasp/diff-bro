@@ -1,11 +1,10 @@
-import { computed, ref, watch } from 'vue'
-import { useSnippetStore, languageOf } from '../stores/snippetStore'
-import { rank, resultRows, snippetRows } from '../utils/quickLook'
-import { convertItems } from '../utils/quickLookCommands'
+import { ref } from 'vue'
+import { useSnippetStore } from '../stores/snippetStore'
+import { isSelectableRow } from '../utils/quickLook'
+import { useQuickLookResults } from './useQuickLookResults'
 import { useQuickLookKeys } from './useQuickLookKeys'
 import { useQuickLookCompose } from './useQuickLookCompose'
 import { useQuickLookHandoff } from './useQuickLookHandoff'
-import { t } from '../i18n'
 
 // State for the floating quick look-up. The launcher stays lightweight (no
 // Monaco/Mermaid) so a summon is instant — it lists snippets and the inline
@@ -39,41 +38,11 @@ export function useQuickLook() {
   const query = ref('')
   const selected = ref(0)
 
-  const snippetItems = computed(() => snippetRows(snippets.entries, languageOf))
-
-  const toolItems = computed(() => rank(query.value, convertItems(t)))
-  // Tools lead the list under one collapsed row, or a long snippet library
-  // buries them. A matching query opens the section so search still finds them.
-  const toolsOpen = ref(false)
-  const results = computed(() =>
-    resultRows({
-      query: query.value,
-      matchedTools: toolItems.value,
-      snippets: snippetItems.value,
-      toolsOpen: toolsOpen.value
-    })
-  )
-  const current = computed(() => results.value[selected.value] ?? null)
-  const toolsIndex = () => results.value.findIndex((r) => r.kind === 'tools')
-
-  watch(query, () => {
-    const open = query.value.trim() !== '' && toolItems.value.length > 0
-    toolsOpen.value = open
-    // A tool-matching search lands on the first tool, just past the header.
-    selected.value = open ? 1 : 0
+  const { results, current, toolsOpen, toggleTools, reset } = useQuickLookResults({
+    snippets,
+    query,
+    selected
   })
-  // Collapsing shrinks the list — clamp the selection, but never yank it to the
-  // top the way a fresh query does.
-  watch(results, () => {
-    if (selected.value >= results.value.length) {
-      selected.value = Math.max(0, results.value.length - 1)
-    }
-  })
-
-  function toggleTools() {
-    toolsOpen.value = !toolsOpen.value
-    if (!toolsOpen.value) selected.value = toolsIndex()
-  }
   // A convert tool opens the inline panel; a snippet/diff opens in the main
   // window. Convert never raises the app — the whole point of doing it here.
   const convertTool = ref(null) // { id, name, panel } | null
@@ -131,8 +100,7 @@ export function useQuickLook() {
     snippets.reload()
     if (compose.dirty.value || convertTool.value) return
     query.value = ''
-    selected.value = 0
-    toolsOpen.value = false
+    reset()
     handoff.reset()
     convertTool.value = null
     compose.cancel()
@@ -146,6 +114,7 @@ export function useQuickLook() {
     onCopy: copy,
     onOpen: open,
     onNew: startCompose,
+    isSelectable: (i) => isSelectableRow(results.value[i]),
     ...toolsDrill({ current, selected, toolsOpen, toggleTools, choose })
   })
 
