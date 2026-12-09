@@ -1,15 +1,15 @@
 # Library rows and Quick Look redesign
 
-| | |
-|---|---|
-| **Status** | in-progress |
-| **Progress** | 21 / 24 steps |
-| **Branch** | `improvement/library-rows-redesign` (bottom of a git-spice stack, see Delivery) |
-| **Started** | 2026-12-09 |
-| **Finished** | |
-| **Bugs found and fixed this iteration** | 1 / 1 |
-| **Token baseline** | 2026-12-09T19:12:21Z |
-| **Claude tokens used** | not measured yet |
+|                                         |                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------- |
+| **Status**                              | in-progress                                                                     |
+| **Progress**                            | 21 / 24 steps                                                                   |
+| **Branch**                              | `improvement/library-rows-redesign` (bottom of a git-spice stack, see Delivery) |
+| **Started**                             | 2026-12-09                                                                      |
+| **Finished**                            |                                                                                 |
+| **Bugs found and fixed this iteration** | 1 / 1                                                                           |
+| **Token baseline**                      | 2026-12-09T19:12:21Z                                                            |
+| **Claude tokens used**                  | not measured yet                                                                |
 
 Issue: [#276](https://github.com/mindaugaskasp/diff-bro/issues/276).
 
@@ -40,20 +40,21 @@ by what the item is (snippet, diff, received). The second line always names the
 kind. Tag headers go quiet so the items lead. Quick Look takes the same mark,
 drops its noise, and orders what is wanted first.
 
-| option | why not |
-|---|---|
+| option                                                    | why not                                                                                                               |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Stored content preview on line two (canvas ideas 3, 8, 9) | Content is encrypted at rest; a preview is new plaintext metadata. Decision 2: out, own issue with a security review. |
-| +/− counts on a diff row (idea 4) | Same: a new stored field. Out. |
-| Letters kept inside the well (board B) | Busier than a glyph; the exact language is already the word on line two. |
-| One-line rows (board D) | Loses the kind in words. |
-| Tags as dots only (board A) | Unreadable without knowing your own colours. Chosen for Quick Look only, where the row is one line. |
-| Flat or time-grouped list (ideas 5, 6, 7) | Drops tag grouping or drag-to-reorder. |
-| Recent tools above the snippets in Quick Look (board R1) | Four tool rows sit above the first snippet. |
-| Launcher as a macOS panel | Belongs to #277 and was measured not to work. Not in this spec. |
+| +/− counts on a diff row (idea 4)                         | Same: a new stored field. Out.                                                                                        |
+| Letters kept inside the well (board B)                    | Busier than a glyph; the exact language is already the word on line two.                                              |
+| One-line rows (board D)                                   | Loses the kind in words.                                                                                              |
+| Tags as dots only (board A)                               | Unreadable without knowing your own colours. Chosen for Quick Look only, where the row is one line.                   |
+| Flat or time-grouped list (ideas 5, 6, 7)                 | Drops tag grouping or drag-to-reorder.                                                                                |
+| Recent tools above the snippets in Quick Look (board R1)  | Four tool rows sit above the first snippet.                                                                           |
+| Launcher as a macOS panel                                 | Belongs to #277 and was measured not to work. Not in this spec.                                                       |
 
 ## Scope
 
 **In:**
+
 - Sidebar snippet rows and saved-diff rows (Mine and Received): icon well, kind on
   line two, tag words in `--text-meta`, wider insets.
 - Tag section headers: quiet style, chevron on hover or focus, count only when
@@ -66,6 +67,7 @@ drops its noise, and orders what is wanted first.
   All tools after the snippets.
 
 **Out:**
+
 - Any stored preview or change counts (decision 2).
 - Saved diffs in Quick Look (decision 10).
 - A ranking boost for pinned items while typing (decision 9).
@@ -76,18 +78,18 @@ drops its noise, and orders what is wanted first.
 ## Design
 
 **Source of truth:** https://claude.ai/artifact/GjVsgVhcVdo17dXxPgJj7s
-**Approved design:** page *Approved design*, signed off by the maintainer on
+**Approved design:** page _Approved design_, signed off by the maintainer on
 2026-12-09.
 
-| artboard | shows |
-|---|---|
-| Sidebar · on the live app | Snippets and Diffs panels, light and dark, redesign patched onto the running app |
-| Quick Look · on the live app | The launcher with an empty search, light and dark |
-| Sidebar · every state | Pinned, secret, long name with +N tags, New badge, hovered and collapsed headers, nested tag, hovered row, coloured row, expiring, expired, received |
-| Quick Look · every state | Typing, no match, tools open, copied |
-| Stickies | Decisions, contrast for 20 themes, icon map |
+| artboard                     | shows                                                                                                                                                |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sidebar · on the live app    | Snippets and Diffs panels, light and dark, redesign patched onto the running app                                                                     |
+| Quick Look · on the live app | The launcher with an empty search, light and dark                                                                                                    |
+| Sidebar · every state        | Pinned, secret, long name with +N tags, New badge, hovered and collapsed headers, nested tag, hovered row, coloured row, expiring, expired, received |
+| Quick Look · every state     | Typing, no match, tools open, copied                                                                                                                 |
+| Stickies                     | Decisions, contrast for 20 themes, icon map                                                                                                          |
 
-Pages *Ideas*, *Blend details* and *Quick Look* hold the rejected options.
+Pages _Ideas_, _Blend details_ and _Quick Look_ hold the rejected options.
 
 Layout rules and tokens:
 
@@ -126,28 +128,28 @@ meta, Quick Look hint and hovered header against 4.5; glyph on well, coloured
 well and tool well against 3.0. The note is the tightest pair on that theme.
 `make theme-sweep` on the build is still the proof.
 
-| theme | ground | verdict | tightest text pair / non-text pair |
-|---|---|---|---|
-| light | light | pass | 9.15 coloured-row meta / 8.64 coloured well |
-| dark | dark | pass | 8.09 coloured-row meta / 6.22 coloured well |
-| solar | light | pass | 5.15 QL hint / 4.90 tool well |
-| neon | dark | pass | 7.61 QL hint / 6.57 coloured well |
-| nord | dark | pass | 5.23 coloured-row meta / 4.04 coloured well |
-| sepia | light | pass | 4.84 coloured-row meta / 4.68 tool well |
-| dim | dark | pass | 6.65 QL hint / 5.64 coloured well |
-| beacon | dark | pass | 12.14 QL hint / 8.07 coloured well; well keeps `--tile-edge` |
-| meridian | light | pass | 6.64 coloured-row meta / 6.30 tool well |
-| linen | light | pass | 6.25 QL hint / 5.94 tool well |
-| bloom | light | pass | 6.29 QL hint / 5.92 tool well |
-| nyan | dark | pass | 9.29 QL hint / 6.37 coloured well |
-| matrix | dark | pass | 8.92 QL hint / 7.14 coloured well |
-| contrast | light | pass | 11.80 QL hint / 10.04 coloured well; well keeps `--tile-edge` |
-| volcano | dark | pass | 14.02 QL hint / 8.25 coloured well; well keeps `--tile-edge` |
-| amber | dark | pass | 6.67 QL hint / 5.93 coloured well |
-| tide | dark | pass | 7.44 QL hint / 5.70 coloured well |
-| ember | dark | pass | 7.32 QL hint / 5.95 coloured well |
-| graphite | dark | pass | 6.87 QL hint / 5.92 coloured well |
-| vector | light | pass | 8.36 QL hint / 8.01 tool well |
+| theme    | ground | verdict | tightest text pair / non-text pair                            |
+| -------- | ------ | ------- | ------------------------------------------------------------- |
+| light    | light  | pass    | 9.15 coloured-row meta / 8.64 coloured well                   |
+| dark     | dark   | pass    | 8.09 coloured-row meta / 6.22 coloured well                   |
+| solar    | light  | pass    | 5.15 QL hint / 4.90 tool well                                 |
+| neon     | dark   | pass    | 7.61 QL hint / 6.57 coloured well                             |
+| nord     | dark   | pass    | 5.23 coloured-row meta / 4.04 coloured well                   |
+| sepia    | light  | pass    | 4.84 coloured-row meta / 4.68 tool well                       |
+| dim      | dark   | pass    | 6.65 QL hint / 5.64 coloured well                             |
+| beacon   | dark   | pass    | 12.14 QL hint / 8.07 coloured well; well keeps `--tile-edge`  |
+| meridian | light  | pass    | 6.64 coloured-row meta / 6.30 tool well                       |
+| linen    | light  | pass    | 6.25 QL hint / 5.94 tool well                                 |
+| bloom    | light  | pass    | 6.29 QL hint / 5.92 tool well                                 |
+| nyan     | dark   | pass    | 9.29 QL hint / 6.37 coloured well                             |
+| matrix   | dark   | pass    | 8.92 QL hint / 7.14 coloured well                             |
+| contrast | light  | pass    | 11.80 QL hint / 10.04 coloured well; well keeps `--tile-edge` |
+| volcano  | dark   | pass    | 14.02 QL hint / 8.25 coloured well; well keeps `--tile-edge`  |
+| amber    | dark   | pass    | 6.67 QL hint / 5.93 coloured well                             |
+| tide     | dark   | pass    | 7.44 QL hint / 5.70 coloured well                             |
+| ember    | dark   | pass    | 7.32 QL hint / 5.95 coloured well                             |
+| graphite | dark   | pass    | 6.87 QL hint / 5.92 coloured well                             |
+| vector   | light  | pass    | 8.36 QL hint / 8.01 tool well                                 |
 
 No accent-tinted glow is added, so neon, nyan and matrix have nothing to halo.
 Two pairs failed on the first pass and were changed (decisions 15, 16).
@@ -191,31 +193,33 @@ stops and the plan is amended rather than adding a handler quietly.
 
 ## Docs impact
 
-| surface | needed? | what changes |
-|---|---|---|
-| `README.md` | yes | Quick Look description: pinned first, recent tools. Sidebar wording if it names the monogram. |
-| `docs/screenshots/*.png` | yes | Every frame showing the sidebar: `empty-state`, `diff-dark`, `diff-light`, `save-encrypted`, `spreadsheet-diff`. |
-| `docs/roadmap.md` | no | Not a tracked roadmap item. |
-| `docs/brand/roadmap.svg` | no | Same. |
-| `docs/standards.md` | yes | The Alignment paragraph on row tags, the "sidebar row's monogram is quiet" note, and a line stating the well + kind rule. |
-| `docs/glossary.md` | yes | "Monogram" becomes "type icon"; add "kind". |
-| `design/components/` | yes | Regenerate `app.css`; `SnippetRow.dc.html` takes the new markup. |
+| surface                  | needed? | what changes                                                                                                     |
+| ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `README.md`              | no      | It names neither the row mark nor the launcher's order; `docs/features.md` does, and is updated.                 |
+| `docs/screenshots/*.png` | yes     | Every frame showing the sidebar: `empty-state`, `diff-dark`, `diff-light`, `save-encrypted`, `spreadsheet-diff`. |
+| `docs/roadmap.md`        | no      | Not a tracked roadmap item.                                                                                      |
+| `docs/brand/roadmap.svg` | no      | Same.                                                                                                            |
+| `docs/standards.md`      | yes     | A bullet stating the type icon, kind line, quiet header, inset and coloured-row rules.                           |
+| `docs/features.md`       | yes     | Quick look-up: the shelf order, the Enter hint and the footer.                                                   |
+| `docs/glossary.md`       | yes     | "Monogram" becomes "type icon"; add "kind".                                                                      |
+| `design/components/`     | yes     | Regenerate `app.css`; `SnippetRow.dc.html` takes the new markup.                                                 |
 
 ## Delivery
 
-| # | slice | branch | base | PR | status |
-|---|---|---|---|---|---|
-| 1 | Spec, render script, `rowKind` map, sidebar rows | `improvement/library-rows-redesign` | `main` | | |
-| 2 | Quiet tag headers and insets | `improvement/library-rows-headers` | 1 | | |
-| 3 | Coloured row repaint | `improvement/library-rows-colour` | 2 | | |
-| 4 | Home uses the type icon | `improvement/library-rows-home` | 3 | | |
-| 5 | Quick Look rows, hint, footer | `improvement/quick-look-rows` | 4 | | |
-| 6 | Quick Look order: Pinned, Recent, recent tools | `improvement/quick-look-order` | 5 | | |
-| 7 | Docs, screenshots, design kit | `improvement/library-rows-docs` | 6 | | |
+| #   | slice                                            | branch                              | base   | PR  | status |
+| --- | ------------------------------------------------ | ----------------------------------- | ------ | --- | ------ |
+| 1   | Spec, render script, `rowKind` map, sidebar rows | `improvement/library-rows-redesign` | `main` |     |        |
+| 2   | Quiet tag headers and insets                     | `improvement/library-rows-headers`  | 1      |     |        |
+| 3   | Coloured row repaint                             | `improvement/library-rows-colour`   | 2      |     |        |
+| 4   | Home uses the type icon                          | `improvement/library-rows-home`     | 3      |     |        |
+| 5   | Quick Look rows, hint, footer                    | `improvement/quick-look-rows`       | 4      |     |        |
+| 6   | Quick Look order: Pinned, Recent, recent tools   | `improvement/quick-look-order`      | 5      |     |        |
+| 7   | Docs, screenshots, design kit                    | `improvement/library-rows-docs`     | 6      |     |        |
 
 ## Implementation plan
 
 Slice 1
+
 - [x] 1. Port the approval render to `design/render/276-library-rows-redesign.render.mjs` on `kit.mjs` (draft is in `design/render/out/276/`).
 - [x] 2. Failing `rowKind.test.js`; then `utils/rowKind.js` (icon name + `labelKey` per language and diff format, pure). `languageMonogram.js` and its test stay until Home (slice 4) and Quick Look (slice 5) stop importing them; slice 5 deletes them.
 - [x] 3. Add the missing icons to `icons.js` (message, database, terminal, document) and the kind labels to `en.json`; regenerate `en-XA.json`.
@@ -224,57 +228,63 @@ Slice 1
 - [x] 6. Theme-sweep surfaces for the row; `make theme-sweep`.
 
 Slice 2
+
 - [x] 7. Failing e2e for header count, hover chevron and the shared left edge.
 - [x] 8. `TagSection.vue` / `.css`: quiet header, chevron and count rules, insets.
 - [x] 9. Sweep surfaces for the header at rest and hovered.
 
 Slice 3
+
 - [x] 10. Failing e2e: a coloured row has no inset shadow and its well carries the colour.
 - [x] 11. `SnippetRow.css` and `QuickLook.css` coloured-row rules; one shared rule if both can use it.
 - [x] 12. Sweep surfaces for the coloured row.
 
 Slice 4
+
 - [x] 13. Failing e2e: a Home snippet tile and recent row show an icon, not letters; a Home diff row shows its format icon.
 - [x] 14. `HomePanel.vue` takes `rowKind`.
 
 Slice 5
+
 - [x] 15. Failing e2e for the launcher row: well, no `SNIPPET`, dots, hint on the selected row, footer.
 - [x] 16. `QuickLookResults.vue` (split if it passes 250 lines), new footer component, `quickLook.js` stops blanking plain text.
 - [x] 17. Hint and footer copy in `en.json` with `MOD` for the modifier; sweep surfaces.
 
 Slice 6
+
 - [x] 18. Failing `quickLook.test.js` cases for the order and labels.
 - [x] 19. `resultRows` builds the sections; pinned comes from `favorite`; recent tools from `settings.recentTools`, capped at three.
 - [x] 20. Failing keyboard test; selection skips label rows; `useQuickLook.js` must not grow past its ratchet (138 lines) — extract if needed.
 - [x] 21. E2E for pinned-first, typing, and a recent tool opening.
 
 Slice 7
-- [ ] 22. `docs/standards.md`, `docs/glossary.md`, `README.md`.
-- [ ] 23. `make screenshots`; check each PNG by eye.
-- [ ] 24. Regenerate the design kit; update `SnippetRow.dc.html`.
+
+- [x] 22. `docs/standards.md`, `docs/glossary.md`, `docs/features.md`.
+- [x] 23. `make screenshots`; check each PNG by eye.
+- [x] 24. Regenerate the design kit; update `SnippetRow.dc.html`.
 
 ## Decisions
 
-| date | decision | why | rejected |
-|---|---|---|---|
-| 2026-12-09 | 1. Blend direction | Recognition without losing tag grouping or reorder | Ideas 1–8 as drawn |
-| 2026-12-09 | 2. No stored preview or counts | Nothing new leaves the encrypted box | Plaintext preview, counts only, decrypt per row |
-| 2026-12-09 | 3. Mark changes in sidebar, Home and Quick Look | One item, one look | Sidebar only |
-| 2026-12-09 | 4. Icon in the well | Calmer; language is the word beside it | Letters in the well |
-| 2026-12-09 | 5. Line two: kind, placeholders, tag words | Readable without knowing colours | Dots only, one line |
-| 2026-12-09 | 6. Quiet headers, no chevron or count while open | Items lead | Chevron and count kept |
-| 2026-12-09 | 7. Quick Look Q3 | Pinned first | Q1, Q2 |
-| 2026-12-09 | 8. Chevron on hover or focus; collapsed shows count + chevron | Collapse stays discoverable | Never shown; count on hover |
-| 2026-12-09 | 9. Typing ranks by match only | Enter stays predictable | Pinned boost, sections kept |
-| 2026-12-09 | 10. No saved diffs in Quick Look | New behaviour, own spec | Add now |
-| 2026-12-09 | 11. Three recent tools in Quick Look | Maintainer request | — |
-| 2026-12-09 | 12. Coloured row: 8% wash, coloured well, no bar | The 16% wash and bar read as a selection | Keep today's paint |
-| 2026-12-09 | 13. Insets 8px, content on 18px | Rows read too tight | 6px / 16px |
-| 2026-12-09 | 14. Recent tools after the snippets (R2) | Snippets stay first | Tools on top (R1) |
-| 2026-12-09 | 15. Tag words in `--text-meta` | `--text-dim` fails 4.5 on four themes | Keep dim |
-| 2026-12-09 | 16. Hovered header label in `--text` | Meta on the hover face is 4.18 on nord | Keep meta |
-| 2026-12-09 | 17. Well edge is `--tile-edge` | Keyline themes keep their contract | No edge anywhere |
-| 2026-12-09 | 18. Diff rows show three tags then +N | One rule for both row kinds | Keep one tag on diffs |
+| date       | decision                                                      | why                                                | rejected                                        |
+| ---------- | ------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------- |
+| 2026-12-09 | 1. Blend direction                                            | Recognition without losing tag grouping or reorder | Ideas 1–8 as drawn                              |
+| 2026-12-09 | 2. No stored preview or counts                                | Nothing new leaves the encrypted box               | Plaintext preview, counts only, decrypt per row |
+| 2026-12-09 | 3. Mark changes in sidebar, Home and Quick Look               | One item, one look                                 | Sidebar only                                    |
+| 2026-12-09 | 4. Icon in the well                                           | Calmer; language is the word beside it             | Letters in the well                             |
+| 2026-12-09 | 5. Line two: kind, placeholders, tag words                    | Readable without knowing colours                   | Dots only, one line                             |
+| 2026-12-09 | 6. Quiet headers, no chevron or count while open              | Items lead                                         | Chevron and count kept                          |
+| 2026-12-09 | 7. Quick Look Q3                                              | Pinned first                                       | Q1, Q2                                          |
+| 2026-12-09 | 8. Chevron on hover or focus; collapsed shows count + chevron | Collapse stays discoverable                        | Never shown; count on hover                     |
+| 2026-12-09 | 9. Typing ranks by match only                                 | Enter stays predictable                            | Pinned boost, sections kept                     |
+| 2026-12-09 | 10. No saved diffs in Quick Look                              | New behaviour, own spec                            | Add now                                         |
+| 2026-12-09 | 11. Three recent tools in Quick Look                          | Maintainer request                                 | —                                               |
+| 2026-12-09 | 12. Coloured row: 8% wash, coloured well, no bar              | The 16% wash and bar read as a selection           | Keep today's paint                              |
+| 2026-12-09 | 13. Insets 8px, content on 18px                               | Rows read too tight                                | 6px / 16px                                      |
+| 2026-12-09 | 14. Recent tools after the snippets (R2)                      | Snippets stay first                                | Tools on top (R1)                               |
+| 2026-12-09 | 15. Tag words in `--text-meta`                                | `--text-dim` fails 4.5 on four themes              | Keep dim                                        |
+| 2026-12-09 | 16. Hovered header label in `--text`                          | Meta on the hover face is 4.18 on nord             | Keep meta                                       |
+| 2026-12-09 | 17. Well edge is `--tile-edge`                                | Keyline themes keep their contract                 | No edge anywhere                                |
+| 2026-12-09 | 18. Diff rows show three tags then +N                         | One rule for both row kinds                        | Keep one tag on diffs                           |
 
 | 2026-12-09 | 19. Header is `--control-h-sm` with `--space-1` above, not 24px + 6px | Same 30px rhythm, and the height stays on the control scale | A bespoke 24px box |
 | 2026-12-09 | 20. A hovered header's count goes to `--text` with its label | The sweep measured the count at 4.18 on nord and 4.29 on sepia on the hover face | Leave it meta |
@@ -298,12 +308,12 @@ Decisions 17 and 18 were mine while writing the plan, approved with it. 19 and 2
 
 ### Token usage
 
-| category | tokens |
-|---|---:|
-| input | |
-| output | |
-| cache write | |
-| cache read | |
-| **total** | |
+| category    | tokens |
+| ----------- | -----: |
+| input       |        |
+| output      |        |
+| cache write |        |
+| cache read  |        |
+| **total**   |        |
 
 **Outcome:**
