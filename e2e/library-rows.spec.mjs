@@ -81,3 +81,24 @@ test('a header and the rows under it start on one left edge', async ({ page }) =
   expect(await inset(header(page, 'example').locator('.ts-dot'))).toBeCloseTo(18, 0)
   expect(await inset(page.locator(`${rows} .glyph-well`))).toBeCloseTo(18, 0)
 })
+
+test('Home draws the same type icon the sidebar row does', async ({ page }) => {
+  await seedDiff(page, 'Home diff')
+  await showPanel(page, 'home')
+  const snippet = page.locator('.home-row', { hasText: 'Example — Mermaid diagram' }).first()
+  await expect(snippet.locator('.glyph-well[data-hue="snippet"] .app-icon')).toBeVisible()
+  await expect(snippet.locator('.glyph-well')).toHaveText('')
+
+  const diff = page.locator('.home-row', { hasText: 'Home diff' }).first()
+  await showPanel(page, 'diffs')
+  const sidebarIcon = await page
+    .locator('li.diff', { hasText: 'Home diff' })
+    .locator('.glyph-well path')
+    .first()
+    .getAttribute('d')
+  await showPanel(page, 'home')
+  await expect(diff.locator('.glyph-well[data-hue="diff"] path').first()).toHaveAttribute(
+    'd',
+    sidebarIcon
+  )
+})

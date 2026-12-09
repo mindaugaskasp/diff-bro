@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | in-progress |
-| **Progress** | 12 / 24 steps |
+| **Progress** | 14 / 24 steps |
 | **Branch** | `improvement/library-rows-redesign` (bottom of a git-spice stack, see Delivery) |
 | **Started** | 2026-12-09 |
 | **Finished** | |
@@ -234,8 +234,8 @@ Slice 3
 - [x] 12. Sweep surfaces for the coloured row.
 
 Slice 4
-- [ ] 13. Failing e2e: a Home snippet tile and recent row show an icon, not letters; a Home diff row shows its format icon.
-- [ ] 14. `HomePanel.vue` takes `rowKind`.
+- [x] 13. Failing e2e: a Home snippet tile and recent row show an icon, not letters; a Home diff row shows its format icon.
+- [x] 14. `HomePanel.vue` takes `rowKind`.
 
 Slice 5
 - [ ] 15. Failing e2e for the launcher row: well, no `SNIPPET`, dots, hint on the selected row, footer.

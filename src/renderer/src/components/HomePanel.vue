@@ -5,7 +5,7 @@ import { useSnippetStore, languageOf } from '../stores/snippetStore'
 import { useToolsStore } from '../features/tools'
 import { useHomeActions } from '../composables/useHomeActions'
 import { sidebarRecent } from '../utils/sidebarRecent'
-import { languageMonogram } from '../utils/languageMonogram'
+import { rowKind } from '../utils/rowKind'
 import { namedTools } from '../utils/tools'
 import { toolHue } from '../utils/toolGroups'
 import { ago } from '../utils/relativeTime'
@@ -25,17 +25,14 @@ const MAX_PINS = 6
 const q = computed(() => props.search.trim().toLowerCase())
 const matches = (item) => !q.value || item.name.toLowerCase().includes(q.value)
 
-const glyphOf = (kind, entry) =>
-  kind === 'snippet' ? { text: languageMonogram(languageOf(entry)).label.toLowerCase() } : null
-const iconOf = { diff: 'diff', received: 'inbox' }
+const typeOf = (kind, entry) => (kind === 'snippet' ? languageOf(entry) : entry.format)
 
 const fromEntry = (kind, entry) => ({
   kind,
   id: entry.id,
   name: entry.name,
   hue: kind,
-  icon: iconOf[kind] ?? '',
-  glyph: glyphOf(kind, entry),
+  icon: rowKind(typeOf(kind, entry)).icon,
   tags: entry.tags ?? []
 })
 const tools = computed(() => namedTools(toolsStore.rows, t))
@@ -45,8 +42,7 @@ const toolItem = (tool) => ({
   name: tool.name,
   action: tool.action,
   hue: toolHue(tool.id),
-  icon: tool.icon,
-  glyph: null
+  icon: tool.icon
 })
 
 const pinned = computed(() =>
@@ -89,10 +85,7 @@ const isEmpty = computed(() => !pinned.value.length && !recent.value.length && !
       <div class="home-grid">
         <div v-for="item in pinned" :key="`${item.kind}-${item.id}`" class="home-item home-pin">
           <button type="button" class="tile" :data-tip="item.name" @click="openItem(item)">
-            <span class="glyph-well" :data-hue="item.hue">
-              <template v-if="item.glyph">{{ item.glyph.text }}</template>
-              <AppIcon v-else :name="item.icon" />
-            </span>
+            <span class="glyph-well" :data-hue="item.hue"><AppIcon :name="item.icon" /></span>
             <span class="row-2-name">{{ item.name }}</span>
           </button>
           <HomeDeleteButton v-if="item.kind !== 'tool'" :item="item" />
@@ -106,10 +99,7 @@ const isEmpty = computed(() => !pinned.value.length && !recent.value.length && !
         <h4 class="home-day">{{ $t(group.labelKey) }}</h4>
         <div v-for="item in group.items" :key="`${item.kind}-${item.id}`" class="home-item">
           <button type="button" class="row-2 home-row" @click="openItem(item)">
-            <span class="glyph-well" :data-hue="item.hue">
-              <template v-if="item.glyph">{{ item.glyph.text }}</template>
-              <AppIcon v-else :name="item.icon" />
-            </span>
+            <span class="glyph-well" :data-hue="item.hue"><AppIcon :name="item.icon" /></span>
             <span class="row-2-text">
               <span class="row-2-name">{{ item.name }}</span>
               <span class="row-2-meta">{{ metaOf(item) }}</span>
