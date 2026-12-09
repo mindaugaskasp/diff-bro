@@ -43,8 +43,6 @@ async function saveJsonSnippet(page, name) {
   await page.keyboard.press('Escape')
 }
 
-// #276: a launcher row wears the mark its sidebar row does, says what Enter
-// does, and stops printing SNIPPET beside every name.
 test('a result row has a type icon, no kind label, and the selected one names Enter', async ({
   app,
   page
@@ -78,8 +76,6 @@ test('the footer lists the keys, and its Enter label follows the selection', asy
   await expect(footer).toBeHidden()
 })
 
-// #276: with nothing typed the launcher is a shelf, and the first thing on it is
-// what you pinned.
 test('pinned snippets lead under their label, and typing takes the labels away', async ({
   app,
   page
@@ -95,7 +91,6 @@ test('pinned snippets lead under their label, and typing takes the labels away',
   await expect(items.nth(0)).toHaveClass(/ql-label/)
   await expect(items.nth(0)).toHaveText('Pinned')
   await expect(items.nth(1)).toContainText('Mermaid diagram, v2')
-  // The selection rests on the first row, never on a label.
   await expect(items.nth(1)).toHaveClass(/sel/)
   await expect(ql.locator('.ql-label', { hasText: 'Recent' })).toBeVisible()
 
@@ -504,7 +499,6 @@ test('arrowing down scrolls the results list to keep the selection visible', asy
   const list = ql.locator('.ql-results')
   const before = await list.evaluate((el) => el.scrollTop)
 
-  // → on the Tools header expands it; then walk to the bottom.
   await selectToolsHeader(ql)
   await ql.keyboard.press('ArrowRight')
   for (let i = 0; i < 12; i++) await ql.keyboard.press('ArrowDown')

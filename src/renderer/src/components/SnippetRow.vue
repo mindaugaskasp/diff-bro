@@ -1,5 +1,4 @@
 <script setup>
-// One snippet row, shared by both shelves; only the star state differs.
 import { computed } from 'vue'
 import { useSnippetStore, languageOf } from '../stores/snippetStore'
 import { rowKind } from '../utils/rowKind'

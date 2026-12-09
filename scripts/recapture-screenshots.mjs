@@ -135,6 +135,11 @@ async function pickMenuItem(page, top, label) {
   await page.locator('.menubar .menu > .dropdown').getByText(label, { exact: true }).click()
 }
 
+// What a real save records, so each row draws the icon it would.
+const FORMAT_TAGS = ['json', 'xml', 'yaml', 'excel']
+const withFormat = (diffs) =>
+  diffs.map((d) => ({ ...d, format: d.tags.find((tag) => FORMAT_TAGS.includes(tag)) ?? null }))
+
 async function seed(page) {
   const now = Date.now()
   await page.evaluate(
@@ -194,6 +199,7 @@ async function seed(page) {
           createdAt: d.createdAt,
           expiresAt: d.expiresAt,
           from,
+          format: d.format,
           favorite: !!d.favorite,
           tags: ensure(d.tags),
           iv: box.iv,
@@ -216,7 +222,11 @@ async function seed(page) {
         })
       )
     },
-    { snippets: SNIPPETS, diffs: [...savedDiffs(now), ...externalDiffs(now)], palette: TAG_PALETTE }
+    {
+      snippets: SNIPPETS,
+      diffs: withFormat([...savedDiffs(now), ...externalDiffs(now)]),
+      palette: TAG_PALETTE
+    }
   )
   await page.reload()
   await page.locator('.home-row').first().waitFor({ state: 'visible' })
@@ -242,12 +252,14 @@ async function loadPair(app, page, leftPath, rightPath) {
 
 async function setTheme(page, label) {
   await pickMenuItem(page, 'File', 'Settings…')
-  const dlg = page.getByRole('dialog', { name: 'Settings' })
+  const dlg = page.getByRole('dialog', { name: 'Settings', exact: true })
   // By accessible name, not the tooltip attribute: tooltips moved from native
   // `title` to `data-tip` and silently broke this.
   await dlg.getByRole('button', { name: `Use the ${label} theme` }).click()
-  await dlg.getByRole('button', { name: 'Save', exact: true }).click()
-  await page.keyboard.press('Escape')
+  const save = dlg.locator(':scope > .dialog-actions .btn-primary')
+  if (await save.isEnabled()) await save.click()
+  // Settings holds unsaved input, so Escape does not close it.
+  await dlg.locator(':scope > .dialog-actions').getByRole('button', { name: 'Close' }).click()
   await dlg.waitFor({ state: 'hidden' })
   // The toolbar eases back from its dialog-open state; a shot taken at once looks disabled.
   await page.waitForTimeout(400)

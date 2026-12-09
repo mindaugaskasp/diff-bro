@@ -86,7 +86,6 @@ test('right-click paints the row, and the menu remembers what it is', async ({ p
   await pick(page, 'blue')
   await expect(row(page, 'Deploy rollback')).toHaveAttribute('data-color', 'blue')
 
-  // The wash is painted, and it is not the panel.
   const wash = await row(page, 'Deploy rollback').evaluate(
     (el) => getComputedStyle(el).backgroundColor
   )
@@ -229,8 +228,7 @@ test('a hovered coloured row paints its actions on the same colour as the row', 
   for (let i = 0; i < 3; i++) expect(Math.abs(rowPx[i] - actsPx[i])).toBeLessThanOrEqual(2)
 })
 
-// #276: the 16% wash and its 3px bar read as a selection. The colour moved into
-// the row's icon well, and what is left on the row is a tint.
+// #276: a 16% wash with a 3px bar read as a selection.
 test('a coloured row is a faint wash with its well in that colour, and no side bar', async ({
   page
 }) => {

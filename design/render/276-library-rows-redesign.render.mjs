@@ -3,9 +3,7 @@ import { test, showPanel, clickAppMenuItem } from '../../e2e/fixtures.mjs'
 import { SNIPPETS, savedDiffs, externalDiffs } from '../../scripts/lib/seedData.mjs'
 import { CSS, ICON, KIND } from './overlays/276.mjs'
 
-// #276: icon wells, kind line, quiet tag headers and the Quick Look order, drawn
-// over the app as it stood BEFORE the build. Each patch skips what the app now
-// renders itself, so the file still runs once slices land.
+// #276, drawn over the app as it stood before the build; each patch skips what the app now renders itself.
 const OUT = 'design/render/out/276'
 const PALETTE = ['#e9687e', '#c18f00', '#18b46d', '#00a7d8', '#a87eeb', '#ea6c5a', '#aa9a00']
 const FORMATS = ['json', 'xml', 'excel', 'yaml', 'sql', 'csv', 'mermaid', 'markdown']

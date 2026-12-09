@@ -433,6 +433,18 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   accent-tinted glow into a halo. A finished proposal carries the per-theme
   verdict, the exact token-driven CSS, and the trade-offs; a single-theme mockup
   is not a proposal.
+- **A library row is a type icon over its kind, the same one everywhere it is
+  listed** (#276). A saved diff or snippet leads with `rowKind`'s icon in a
+  `.glyph-well.row-well`, hued by what the item is (`snippet`, `diff`,
+  `received`), in the sidebar, on Home and in Quick Look. Its second line always
+  starts with the kind word, so no row is half empty; then placeholders, then
+  tags as `.tag-word`. Letters in place of the icon were tried and were the
+  quietest thing in the row. A tag header is quiet (`--font-xs`, `--text-meta`)
+  so the items lead: open, it shows no count and its chevron only on hover or
+  focus; collapsed, it always shows both. Rows sit `--row-gutter` from each edge,
+  and a header's label and a row's icon share the `--list-inset` line. A colour
+  the reader picked tints the row 8% and fills its well; a stronger wash with a
+  side bar read as a selection.
 - **A tile is an icon over its name, and nothing else at rest.** `.tile`
   (ui.css) is for a grid of destinations: the Tools panel, and Home's pinned and
   quick-tool tiles, three to a row. It has no face, edge or shadow at rest (#144,

@@ -106,7 +106,6 @@ function shelfToolRows({ matchedTools, toolsOpen, recentTools }) {
   ]
 }
 
-// Nothing typed: what is pinned, what is recent, then the tools reached for last.
 function shelfRows(o) {
   const pinned = o.snippets.filter((s) => s.favorite)
   const rest = o.snippets.filter((s) => !s.favorite)
@@ -117,8 +116,7 @@ function shelfRows(o) {
   ]
 }
 
-// The create row is LAST: the selection should stay on the best match, and
-// Cmd/Ctrl+N is the fast path from anywhere.
+// Create is last, so the selection stays on the best match.
 function searchRows(named, { matchedTools, snippets, toolsOpen }) {
   const tools = matchedTools.length
     ? [

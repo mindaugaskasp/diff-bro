@@ -1,6 +1,3 @@
-// What a library row leads with and names on its second line: one icon per
-// family, one short word per language or diff format.
-
 const PLAIN = ['file-text', 'language.plaintext']
 
 const MAP = {

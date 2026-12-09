@@ -1051,8 +1051,6 @@ const SURFACES = [
     }
   },
   {
-    // #276: a launcher row wears the sidebar's mark, and the selected one and
-    // the footer say what the keys do.
     name: 'launcher-rows',
     window: 'launcher',
     // Summoned afresh: the launcher re-reads the theme only when it is shown.
@@ -1096,8 +1094,7 @@ const SURFACES = [
       await page.locator('.ql-compose-text').fill('SELECT id FROM orders;')
       await page.locator('.ql-compose-hl .syn-keyword').first().waitFor()
     },
-    // Emptied first: a dirty draft survives Escape, and the next launcher surface
-    // would open onto it instead of the list.
+    // A dirty draft survives Escape and would greet the next launcher surface.
     close: async (page) => {
       await page.locator('.ql-compose-name').fill('')
       await page.locator('.ql-compose-text').fill('')
@@ -1445,7 +1442,6 @@ const SURFACES = [
     }
   },
   {
-    // #276: a row leads with a type icon in a hued well and names its kind.
     name: 'library-row',
     open: async (page) => {
       await showPanel(page, 'snippets')
@@ -1695,9 +1691,7 @@ const SURFACES = [
   },
   {
     name: 'snippet-colour',
-    // A colour the reader picked, plus the popover that sets it. Composed rather
-    // than tokenised: the ink is re-lightened to --tag-l, tinted 8% into the row
-    // and 22% into its icon well, so no static scan knows what either lands on.
+    // Composed, not tokenised: the picked ink is re-lightened, then tinted into the row and its well.
     open: async (page) => {
       await showPanel(page, 'snippets')
       const row = page.locator('.snippets-section .row').first()

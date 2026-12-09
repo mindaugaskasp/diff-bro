@@ -24,6 +24,16 @@ where the concept lives in this repo.
 - **contextBridge** — the Electron API the preload uses to expose a safe,
   frozen `window.api` object to the page.
 
+## Library rows
+
+- **Type icon** — what a saved diff or snippet leads with wherever it is listed:
+  one icon per family of language or format, in a hued well
+  (`utils/rowKind.js`).
+- **Kind** — the short word on a row's second line naming its language or
+  format ("Claude prompt", "Spreadsheet").
+- **Shelf** — Quick Look with nothing typed: Pinned, Recent, then the tools used
+  last (`utils/quickLook.js`).
+
 ## Security
 
 - **CSP** — _Content Security Policy._ A page-level allowlist (`connect-src

@@ -14,11 +14,11 @@ body{margin:0}
 </style>
 </helmet>
 <div class="dk" data-theme="{{ theme }}" style="width: {{ width }}; background: var(--bg-panel)">
-  <ul style="list-style: none; margin: 0; padding: 0 var(--space-2)">
+  <ul style="list-style: none; margin: 0; padding: 0">
     <li class="{{ rowCls }}" style="padding-left: {{ indent }}">
       <button type="button" class="entry">
-        <span class="monogram glyph-well" data-hue="{{ hue }}">{{ mono }}</span>
-        <span class="row-2-text"><span class="nm-line"><span class="nm">{{ name }}</span></span><span class="row-2-meta snip-meta">{{ meta }}</span></span>
+        <span class="glyph-well row-well" data-hue="{{ hue }}"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ iconPath }}"></path></svg></span>
+        <span class="row-2-text"><span class="nm-line"><span class="nm">{{ name }}</span></span><span class="row-2-meta row-meta"><span class="row-kind">{{ kind }}</span>{{ meta }}</span></span>
       </button>
       <sc-if value="{{ isNew }}" hint-placeholder-val="{{ false }}"><span class="new-badge">New</span></sc-if>
       <button type="button" class="star" aria-label="Favorite (pin to top)"><svg class="app-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.9l-5.8 3.05 1.11-6.46-4.7-4.58 6.49-.94z"></path></svg></button>
@@ -26,14 +26,27 @@ body{margin:0}
   </ul>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark","solar","neon","nord","sepia","dim","beacon","meridian","linen","bloom","nyan","matrix","contrast","volcano","amber","tide","ember","graphite","vector"],"default":"light"},"name":{"editor":"text","default":"Restart api"},"mono":{"editor":"text","default":"SH"},"hue":{"editor":"enum","options":["snippet","diff","received"],"default":"snippet"},"meta":{"editor":"text","default":""},"isNew":{"editor":"boolean","default":false},"depth":{"editor":"int","default":0},"width":{"editor":"text","default":"256px"},"$preview":{"width":256,"height":46}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark","solar","neon","nord","sepia","dim","beacon","meridian","linen","bloom","nyan","matrix","contrast","volcano","amber","tide","ember","graphite","vector"],"default":"light"},"name":{"editor":"text","default":"Restart api"},"icon":{"editor":"enum","options":["message","link","diagram","database","braces","table","code","terminal","document","list"],"default":"terminal"},"kind":{"editor":"text","default":"Shell"},"hue":{"editor":"enum","options":["snippet","diff","received"],"default":"snippet"},"meta":{"editor":"text","default":""},"isNew":{"editor":"boolean","default":false},"depth":{"editor":"int","default":0},"width":{"editor":"text","default":"256px"},"$preview":{"width":256,"height":46}}'>
 class Component extends DCLogic {
   renderVals() {
     const isNew = !!this.props.isNew;
+    const ICONS = {
+      message: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+      link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+      diagram: 'M3 3h8v8H3zM13 13h8v8h-8zM7 11v4a2 2 0 0 0 2 2h4',
+      database: 'M3 5c0-1.66 4-3 9-3s9 1.34 9 3-4 3-9 3-9-1.34-9-3zM3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3',
+      braces: 'M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v5a2 2 0 0 0 2 2 2 2 0 0 0-2 2v5a2 2 0 0 1-2 2h-1',
+      table: 'M3 4h18v16H3zM3 10h18M3 15h18M9 4v16M15 4v16',
+      code: 'm8 8-4 4 4 4M16 8l4 4-4 4',
+      terminal: 'm4 17 6-6-6-6M12 19h8',
+      document: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7zM14 2v4a2 2 0 0 0 2 2h4M8 13h8M8 17h5',
+      list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'
+    };
     return {
       theme: this.props.theme ?? 'light',
       name: this.props.name ?? 'Restart api',
-      mono: this.props.mono ?? 'SH',
+      iconPath: ICONS[this.props.icon] ?? ICONS.terminal,
+      kind: this.props.kind ?? 'Shell',
       hue: this.props.hue ?? 'snippet',
       meta: this.props.meta ?? '',
       isNew,

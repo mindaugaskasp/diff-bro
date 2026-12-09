@@ -1,5 +1,4 @@
-// #276: the styles and tables the render draws with. Token-driven, so one sheet
-// serves every theme.
+// #276: token-driven, so one sheet serves every theme.
 export const CSS = `
 .dk-icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .monogram[data-dk] { width: var(--control-h-sm); height: var(--control-h-sm); display: grid; place-items: center; border: 0; border-radius: var(--radius-lg); background: var(--well) !important; color: var(--glyph) !important; font-size: var(--font-lg) !important; }

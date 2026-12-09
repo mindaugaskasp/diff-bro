@@ -170,11 +170,15 @@
  * A snippet or saved diff normalized into one searchable shape for the quick
  * look-up (see utils/quickLook and composables/useQuickLook).
  * @typedef {object} QuickLookItem
- * @property {'snippet'|'diff'} kind
+ * @property {'snippet'|'diff'|'command'|'tools'|'create'|'label'} kind
  * @property {string} id
- * @property {string} name
- * @property {string[]} tags
- * @property {string} lang                 resolved language id ('' for plain)
+ * @property {string} [name]
+ * @property {string} [nameKey]             catalogue key, for a row utils/ cannot translate
+ * @property {string[]} [tags]
+ * @property {string} [lang]                resolved language id ('' for plain)
+ * @property {boolean} [favorite]           a pinned snippet, listed first on the shelf
+ * @property {boolean} [recent]             a tool listed by name above All tools
+ * @property {number} [count]               how many tools the header opens
  */
 
 /**

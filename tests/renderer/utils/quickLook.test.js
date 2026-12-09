@@ -158,8 +158,6 @@ describe('resultRows', () => {
   })
 })
 
-// #276: with nothing typed the launcher is a shelf — what is pinned, what is
-// recent, then the tools reached for last. Typing turns it back into a ranking.
 describe('resultRows, with nothing typed', () => {
   const tool = (id) => ({ kind: 'command', id, name: id })
   const tools = ['base64', 'json', 'uuid', 'hash', 'jwt'].map(tool)
