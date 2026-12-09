@@ -4,7 +4,7 @@
 .row {
   position: relative;
   min-height: var(--row-h-2);
-  margin: 0 var(--space-2);
+  margin: 0 var(--row-gutter);
   display: flex;
   align-items: center;
   border-radius: var(--radius-lg);
@@ -87,7 +87,7 @@
   text-align: left;
   background: none;
   border: none;
-  padding: 0 var(--space-1) 0 var(--space-2);
+  padding: 0 var(--space-1) 0 calc(var(--list-inset) - var(--row-gutter));
   cursor: pointer;
 }
 .nm-line {

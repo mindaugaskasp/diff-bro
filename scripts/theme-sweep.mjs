@@ -1383,14 +1383,26 @@ const SURFACES = [
     name: 'tag-tree',
     open: async (page) => {
       await showPanel(page, 'snippets')
-      await page.locator('.ts-head').first().waitFor()
+      // A header shows its count and chevron only while collapsed (#276).
+      await page.locator('.ts-head[aria-expanded="true"]').last().click()
+      await page.locator('.ts-head[aria-expanded="false"]').first().waitFor()
+      await page.mouse.move(0, 0)
     },
-    close: async () => {},
+    close: async (page) => {
+      await page.locator('.ts-head[aria-expanded="false"]').first().click()
+    },
     probes: {
       'section label': ['.ts-head .ts-label', TEXT],
-      'section count': ['.ts-head .ts-count', TEXT],
-      'section chevron': ['.ts-head .ts-chev', DIM],
+      'section count': ['.ts-head[aria-expanded="false"] .ts-count', TEXT],
+      'section chevron': ['.ts-head[aria-expanded="false"] .ts-chev', DIM],
       'section, hovered': ['.ts-head', HOVER_STEP, 'step', 'hover'],
+      'section label, hovered': ['.ts-head', TEXT, 'text', 'hover'],
+      'section count, hovered': [
+        '.ts-head[aria-expanded="false"] .ts-count',
+        TEXT,
+        'text',
+        'hover'
+      ],
       '# button': ['.hash-btn', DIM]
     }
   },

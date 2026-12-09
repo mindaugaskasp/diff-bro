@@ -49,3 +49,35 @@ test('a diff row carries the same mark in its own hue, and no Untagged filler', 
   await expect(row.locator('.row-kind')).toHaveText('Plain text')
   await expect(row).not.toContainText('Untagged')
 })
+
+const header = (page, path) => page.locator(`.snippets-section .ts-head[data-path="${path}"]`)
+
+test('an open tag header is quiet: no count, a chevron only when pointed at', async ({ page }) => {
+  await showPanel(page, 'snippets')
+  const head = header(page, 'example')
+  await expect(head).toHaveAttribute('aria-expanded', 'true')
+  await expect(head.locator('.ts-count')).toBeHidden()
+  await expect(head.locator('.ts-chev')).toHaveCSS('opacity', '0')
+
+  await head.hover()
+  await expect(head.locator('.ts-chev')).toHaveCSS('opacity', '1')
+})
+
+test('a collapsed tag header always shows its count and chevron', async ({ page }) => {
+  await showPanel(page, 'snippets')
+  const head = header(page, 'example')
+  await head.click()
+  await expect(head).toHaveAttribute('aria-expanded', 'false')
+  await page.mouse.move(0, 0)
+  await expect(head.locator('.ts-count')).toBeVisible()
+  await expect(head.locator('.ts-chev')).toHaveCSS('opacity', '1')
+})
+
+test('a header and the rows under it start on one left edge', async ({ page }) => {
+  await showPanel(page, 'snippets')
+  const edge = (await page.locator('.saved').boundingBox()).x
+  const inset = async (locator) => (await locator.first().boundingBox()).x - edge
+  const rows = '.snippets-section .ts-head[data-path="example"] + .ts-rows > .row'
+  expect(await inset(header(page, 'example').locator('.ts-dot'))).toBeCloseTo(18, 0)
+  expect(await inset(page.locator(`${rows} .glyph-well`))).toBeCloseTo(18, 0)
+})

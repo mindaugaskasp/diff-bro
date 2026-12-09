@@ -3,11 +3,11 @@
 | | |
 |---|---|
 | **Status** | in-progress |
-| **Progress** | 6 / 24 steps |
+| **Progress** | 9 / 24 steps |
 | **Branch** | `improvement/library-rows-redesign` (bottom of a git-spice stack, see Delivery) |
 | **Started** | 2026-12-09 |
 | **Finished** | |
-| **Bugs found and fixed this iteration** | 0 / 0 |
+| **Bugs found and fixed this iteration** | 1 / 1 |
 | **Token baseline** | 2026-12-09T19:12:21Z |
 | **Claude tokens used** | not measured yet |
 
@@ -224,9 +224,9 @@ Slice 1
 - [x] 6. Theme-sweep surfaces for the row; `make theme-sweep`.
 
 Slice 2
-- [ ] 7. Failing e2e for header count, hover chevron and the shared left edge.
-- [ ] 8. `TagSection.vue` / `.css`: quiet header, chevron and count rules, insets.
-- [ ] 9. Sweep surfaces for the header at rest and hovered.
+- [x] 7. Failing e2e for header count, hover chevron and the shared left edge.
+- [x] 8. `TagSection.vue` / `.css`: quiet header, chevron and count rules, insets.
+- [x] 9. Sweep surfaces for the header at rest and hovered.
 
 Slice 3
 - [ ] 10. Failing e2e: a coloured row has no inset shadow and its well carries the colour.
@@ -276,7 +276,10 @@ Slice 7
 | 2026-12-09 | 17. Well edge is `--tile-edge` | Keyline themes keep their contract | No edge anywhere |
 | 2026-12-09 | 18. Diff rows show three tags then +N | One rule for both row kinds | Keep one tag on diffs |
 
-Decisions 17 and 18 were mine while writing the plan, not asked in grilling.
+| 2026-12-09 | 19. Header is `--control-h-sm` with `--space-1` above, not 24px + 6px | Same 30px rhythm, and the height stays on the control scale | A bespoke 24px box |
+| 2026-12-09 | 20. A hovered header's count goes to `--text` with its label | The sweep measured the count at 4.18 on nord and 4.29 on sepia on the hover face | Leave it meta |
+
+Decisions 17 and 18 were mine while writing the plan, approved with it. 19 and 20 were made during the build.
 
 ## Validation
 
