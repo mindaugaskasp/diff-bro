@@ -4,6 +4,7 @@ import { TAGS_BEFORE_MORE } from '../utils/snippetState'
 import AppIcon from './AppIcon.vue'
 
 defineProps({
+  kindKey: { type: String, required: true },
   /** @type {import('vue').PropType<string[]>} */
   vars: { type: Array, default: () => [] },
   /** @type {import('vue').PropType<string[]>} */
@@ -14,7 +15,9 @@ const store = useSnippetStore()
 </script>
 
 <template>
-  <span class="row-2-meta snip-meta">
+  <span class="row-2-meta row-meta">
+    <span class="row-kind">{{ $t(kindKey) }}</span>
+    <slot />
     <span
       v-if="vars.length"
       class="varchip"
@@ -35,8 +38,10 @@ const store = useSnippetStore()
       <span class="tw-dot"></span>
       <span class="tw-label">{{ tag }}</span>
     </span>
-    <span v-if="tags.length > TAGS_BEFORE_MORE" class="tw-more">+{{ tags.length - TAGS_BEFORE_MORE }}</span>
+    <span v-if="tags.length > TAGS_BEFORE_MORE" class="tw-more"
+      >+{{ tags.length - TAGS_BEFORE_MORE }}</span
+    >
   </span>
 </template>
 
-<style scoped src="./styles/SnippetRowMeta.css"></style>
+<style scoped src="./styles/RowMeta.css"></style>

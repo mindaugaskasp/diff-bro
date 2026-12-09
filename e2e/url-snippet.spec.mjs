@@ -17,7 +17,7 @@ async function newUrlSnippet(page, name, url) {
 test('a URL snippet offers a one-click open', async ({ page }) => {
   await newUrlSnippet(page, 'Docs', 'https://example.com/docs')
   const row = page.locator('li.row', { hasText: 'Docs' }).first()
-  await expect(row.locator('.monogram')).toHaveText('URL')
+  await expect(row.locator('.row-kind')).toHaveText('URL')
 
   await row.hover()
   await expect(row.getByRole('button', { name: 'Open link in browser' })).toBeVisible()

@@ -127,7 +127,7 @@
   display: flex;
 }
 
-/* Lock beside the monogram: this row's contents never render anywhere. */
+/* This row's contents never render anywhere. */
 .secret-mark {
   flex: none;
   color: var(--text-hint);

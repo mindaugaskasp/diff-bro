@@ -652,7 +652,7 @@
   align-items: center;
   gap: var(--space-1);
   font-size: var(--font-xs);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .tag-word .tw-dot {
   flex: none;
@@ -737,7 +737,6 @@ button.tag-chip:hover .usb-tct {
 }
 .tag-word .tw-more {
   flex: none;
-  opacity: 0.65;
 }
 .state-chip {
   flex: none;
@@ -1140,14 +1139,13 @@ button.tag-chip:hover .usb-tct {
   font-size: var(--font-2xs);
   font-weight: 600;
 }
-/* A sidebar row's monogram is quiet (#144): no well, meta ink. */
-.monogram.glyph-well {
-  width: var(--control-h-sm);
-  height: var(--control-h-sm);
-  border-bottom: 0;
-  border-radius: var(--radius-lg);
-  background: transparent;
-  color: var(--text-meta);
+/* contrast, beacon and volcano keep a keyline on the well; elsewhere it has none. */
+.row-well {
+  box-sizing: border-box;
+  border: 1px solid var(--tile-edge);
+}
+.row-kind {
+  flex: none;
 }
 .glyph-well > .app-icon {
   font-size: var(--font-lg);

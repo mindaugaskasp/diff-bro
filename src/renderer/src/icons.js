@@ -213,6 +213,16 @@ export const ICONS = {
     { t: 'path', d: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z' },
     { t: 'path', d: 'M14 2v4a2 2 0 0 0 2 2h4' }
   ],
+  'file-text': [
+    { t: 'path', d: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z' },
+    { t: 'path', d: 'M14 2v4a2 2 0 0 0 2 2h4M8 13h8M8 17h5' }
+  ],
+  message: [{ t: 'path', d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' }],
+  database: [
+    { t: 'path', d: 'M3 5c0-1.66 4-3 9-3s9 1.34 9 3-4 3-9 3-9-1.34-9-3z' },
+    { t: 'path', d: 'M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3' }
+  ],
+  terminal: [{ t: 'path', d: 'm4 17 6-6-6-6M12 19h8' }],
   // Names a saved-diff category (folder-tree treatment in SavedDiffsSection).
   folder: [
     {
