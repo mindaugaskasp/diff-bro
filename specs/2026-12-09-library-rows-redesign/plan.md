@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | in-progress |
-| **Progress** | 9 / 24 steps |
+| **Progress** | 12 / 24 steps |
 | **Branch** | `improvement/library-rows-redesign` (bottom of a git-spice stack, see Delivery) |
 | **Started** | 2026-12-09 |
 | **Finished** | |
@@ -229,9 +229,9 @@ Slice 2
 - [x] 9. Sweep surfaces for the header at rest and hovered.
 
 Slice 3
-- [ ] 10. Failing e2e: a coloured row has no inset shadow and its well carries the colour.
-- [ ] 11. `SnippetRow.css` and `QuickLook.css` coloured-row rules; one shared rule if both can use it.
-- [ ] 12. Sweep surfaces for the coloured row.
+- [x] 10. Failing e2e: a coloured row has no inset shadow and its well carries the colour.
+- [x] 11. `SnippetRow.css` and `QuickLook.css` coloured-row rules; one shared rule if both can use it.
+- [x] 12. Sweep surfaces for the coloured row.
 
 Slice 4
 - [ ] 13. Failing e2e: a Home snippet tile and recent row show an icon, not letters; a Home diff row shows its format icon.

@@ -1657,13 +1657,9 @@ const SURFACES = [
   },
   {
     name: 'snippet-colour',
-    // A colour the reader picked, painted across the row, plus the popover that
-    // sets it. Both are composed rather than tokenised — the row's ground is the
-    // picked ink re-lightened to --tag-l and mixed 16% into the panel, so no
-    // static scan can know what it lands on. The row's meta ink is the reason
-    // this surface exists: at --text-dim it falls under the 3.0 floor on nord
-    // (2.97) and sepia (2.72), which is why the coloured row steps to
-    // --text-hint and why that step is measured here on all twenty.
+    // A colour the reader picked, plus the popover that sets it. Composed rather
+    // than tokenised: the ink is re-lightened to --tag-l, tinted 8% into the row
+    // and 22% into its icon well, so no static scan knows what either lands on.
     open: async (page) => {
       await showPanel(page, 'snippets')
       const row = page.locator('.snippets-section .row').first()
@@ -1687,6 +1683,8 @@ const SURFACES = [
     },
     probes: {
       'name on a coloured row': ['.row[data-color] .nm', TEXT],
+      'kind on a coloured row': ['.row[data-color] .row-kind', TEXT],
+      'icon on a coloured well': ['.row[data-color] .glyph-well', DIM],
       'menu label': ['.rcm-hd', DIM],
       // The card the popover floats on, and the keyline that separates it from
       // whatever it covers.
