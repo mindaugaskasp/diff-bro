@@ -5,20 +5,23 @@
 .ts-head {
   width: 100%;
   height: var(--control-h-sm);
+  margin-top: var(--space-1);
   gap: var(--space-2);
-  padding: 0 var(--space-3) 0 calc(var(--space-3) + var(--depth) * var(--space-4));
+  padding: 0 var(--list-inset) 0 calc(var(--list-inset) + var(--depth) * var(--space-4));
   border: 0;
   background: none;
-  color: var(--text);
+  color: var(--text-meta);
   font: inherit;
-  font-size: var(--font-sm);
+  font-size: var(--font-xs);
   font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
 /* A control's face, not the row wash: --row-hover steps only 1.14 on sepia. */
+/* --text on that face: --text-meta is 4.18 on nord. */
 .ts-head:hover {
   background: var(--btn-face);
+  color: var(--text);
 }
 .ts-head:focus-visible {
   outline: 2px solid var(--focus-ring);
@@ -26,7 +29,20 @@
 }
 .ts-chev {
   flex: none;
+  order: 1;
+  opacity: 0;
   color: var(--text-meta);
+}
+.ts-head:hover .ts-chev,
+.ts-head:focus-visible .ts-chev,
+.ts-head[aria-expanded='false'] .ts-chev {
+  opacity: 1;
+}
+.ts-head[aria-expanded='true'] .ts-count {
+  display: none;
+}
+.ts-head:hover .ts-count {
+  color: inherit;
 }
 .ts-star {
   flex: none;
@@ -60,5 +76,5 @@
    notch out of every highlighted row. */
 .ts-rows > :deep(.row),
 .ts-rows > :deep(.diff) {
-  padding-left: calc(var(--depth) * var(--space-4));
+  padding-left: calc((var(--depth) - 1) * var(--space-4));
 }
