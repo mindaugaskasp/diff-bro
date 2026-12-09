@@ -1395,6 +1395,21 @@ const SURFACES = [
     }
   },
   {
+    // #276: a row leads with a type icon in a hued well and names its kind.
+    name: 'library-row',
+    open: async (page) => {
+      await showPanel(page, 'snippets')
+      await page.locator('.snippets-section .row .row-kind').first().waitFor()
+    },
+    close: async () => {},
+    probes: {
+      'icon on its well': ['.snippets-section .row .glyph-well', DIM],
+      'kind word': ['.snippets-section .row .row-kind', TEXT],
+      'tag word': ['.snippets-section .row .tag-word', TEXT],
+      'row name': ['.snippets-section .row .nm', TEXT]
+    }
+  },
+  {
     // #121: the From Claude group atop Snippets, a proposal opened under its bar.
     name: 'claude-proposals',
     open: async (page, { userDataDir }) => {

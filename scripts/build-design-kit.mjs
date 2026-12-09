@@ -9,7 +9,7 @@ const COMPONENTS = [
   'SidebarSearch',
   'SectionHeader',
   'SnippetRow',
-  'SnippetRowMeta',
+  'RowMeta',
   'DiffTabBar'
 ]
 const OUT = 'design/components/app.css'

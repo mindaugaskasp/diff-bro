@@ -1,16 +1,13 @@
 <script setup>
-// One saved-diff row. Two lines, led by a type monogram (like a snippet): name
-// + lifetime on top, format · sender · tag beneath. Imported rows add the sender
-// and a trusted-sender mark — every stored external diff was signature-verified
-// against a trusted key at import (openSealed rejects any other), so it's honest.
+// One saved-diff row. Every stored external diff was signature-verified against
+// a trusted key at import (openSealed rejects any other), so the mark is honest.
 import { computed } from 'vue'
 import { useVaultStore } from '../stores/vaultStore'
 import { useImageExportStore } from '../features/imageExport'
 import { useDiffStore } from '../stores/diffStore'
-import { useSnippetStore } from '../stores/snippetStore'
 import { openSavedDiff } from '../composables/useSavedDiffOpen'
 import { useDataDir } from '../composables/useDataDir'
-import { languageMonogram } from '../utils/languageMonogram'
+import { rowKind } from '../utils/rowKind'
 import { DIFF_DRAG_TYPE, setRowDragPayload } from '../utils/snippetSource'
 import { injectRowReorder } from '../composables/useRowReorder'
 import { t } from '../i18n'
@@ -18,6 +15,7 @@ import { rowFormatKey, rowTags } from '../utils/diffRowTags'
 import { shaped } from '../utils/props'
 import AppIcon from './AppIcon.vue'
 import ActionMenu from './ActionMenu.vue'
+import RowMeta from './RowMeta.vue'
 import { useShareStore } from '../features/share'
 import { useUiStore } from '../stores/uiStore'
 import { useRowTags } from '../composables/useRowTags'
@@ -36,18 +34,13 @@ const ui = useUiStore()
 const share = useShareStore()
 const imageExport = useImageExportStore()
 const diff = useDiffStore()
-const snippets = useSnippetStore()
 const dataDir = useDataDir()
 
 const SOON_MS = 15 * 60_000
 const isNew = computed(() => ui.lastCreatedRowId === props.entry.id)
 const formatKey = computed(() => rowFormatKey(props.entry))
-const mono = computed(() => languageMonogram(formatKey.value))
-const { shown: shownTags, showing: showTags } = useRowTags(() => rowTags(props.entry))
-// With the words off the second line has nothing left to say unless the diff
-// came from someone — an empty one holds its own height open.
-const hasSubline = computed(() => showTags.value || !!props.entry.from)
-const tagColor = (t) => snippets.colorOf(t) || 'var(--text-dim)'
+const kind = computed(() => rowKind(formatKey.value))
+const { shown: shownTags } = useRowTags(() => rowTags(props.entry))
 
 const title = computed(() => {
   const from = props.entry.from ? t('savedDiffRow.fromSender', { who: props.entry.from }) : ''
@@ -126,15 +119,16 @@ function onMore(action) {
 
     <button class="stack" :data-tip="title" @pointerdown="ui.clearNewRow(entry.id)" @click="open">
       <span
-        class="monogram glyph-well"
+        class="glyph-well row-well"
         :data-hue="entry.from ? 'received' : 'diff'"
         :data-tip="
           formatKey
             ? $t('savedDiffRow.formatTip', { format: formatKey })
             : $t('savedDiffRow.plainTextComparison')
         "
-        >{{ mono.label }}</span
       >
+        <AppIcon :name="kind.icon" />
+      </span>
       <span class="lines">
         <span class="l1">
           <span class="name">{{ entry.name }}</span>
@@ -143,23 +137,14 @@ function onMore(action) {
                is information a ten-second-old snippet's age is not. -->
           <span v-if="isNew" class="new-badge">{{ $t('newRow.badge') }}</span>
         </span>
-        <span v-if="hasSubline" class="l2">
+        <RowMeta :kind-key="kind.labelKey" :tags="shownTags">
           <template v-if="entry.from">
             <span class="from">{{ $t('savedDiffRow.from', { who: entry.from }) }}</span>
             <span class="trust-mark" :data-tip="$t('savedDiffRow.verifiedTheSignatureMatchedA')">
               <AppIcon name="shield-check" />
             </span>
           </template>
-          <template v-if="shownTags.length">
-            <span v-if="entry.from" class="sep">·</span>
-            <span class="tag-word" :style="{ '--tc': tagColor(shownTags[0]) }">
-              <span class="tw-dot"></span>
-              <span class="tw-label">{{ shownTags[0] }}</span>
-              <span v-if="shownTags.length > 1" class="tw-more">+{{ shownTags.length - 1 }}</span>
-            </span>
-          </template>
-          <span v-else-if="!entry.from" class="untagged">{{ $t('savedDiffRow.untagged') }}</span>
-        </span>
+        </RowMeta>
       </span>
     </button>
 

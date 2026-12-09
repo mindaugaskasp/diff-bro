@@ -30,14 +30,20 @@ test('a diff saved with a tag shows that tag, not "Untagged"', async ({ page }) 
   await expect(row.getByText('Untagged')).toHaveCount(0)
 })
 
-test('a diff saved without a tag still reads as Untagged', async ({ page }) => {
+// The row itself no longer says Untagged (#276): its section header does.
+const untaggedSection = (page) => page.locator('.ts-head[data-path="∅"] + .ts-rows > li.diff')
+
+test('a diff saved without a tag carries no tag word and lists under Untagged', async ({
+  page
+}) => {
   const row = await saveJsonDiff(page, 'E2E bare diff', null)
-  await expect(row.getByText('Untagged')).toBeVisible()
+  await expect(row.locator('.tag-word')).toHaveCount(0)
+  await expect(untaggedSection(page).filter({ hasText: 'E2E bare diff' })).toBeVisible()
 })
 
 test('a saved diff can be retagged after the fact', async ({ page }) => {
   const row = await saveJsonDiff(page, 'E2E retag me', null)
-  await expect(row.getByText('Untagged')).toBeVisible()
+  await expect(row.locator('.tag-word')).toHaveCount(0)
 
   await row.hover()
   await row.getByRole('button', { name: 'Edit tags' }).click()
@@ -48,5 +54,5 @@ test('a saved diff can be retagged after the fact', async ({ page }) => {
 
   await expect(dialog).toHaveCount(0)
   await expect(row.getByText('reviewed')).toBeVisible()
-  await expect(row.getByText('Untagged')).toHaveCount(0)
+  await expect(untaggedSection(page).filter({ hasText: 'E2E retag me' })).toHaveCount(0)
 })

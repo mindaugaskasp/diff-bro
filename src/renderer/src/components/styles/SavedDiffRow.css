@@ -1,5 +1,3 @@
-/* Saved-diff row presentation (SavedDiffRow.vue). Two lines led by a type
-   monogram; imported rows (.external) add a sender + trust mark on line two. */
 .diff {
   position: relative;
   min-height: var(--row-h-2);
@@ -25,9 +23,6 @@
   border: none;
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
   cursor: pointer;
-}
-.stack .monogram {
-  align-self: center;
 }
 .lines {
   flex: 1;
@@ -55,25 +50,13 @@
 .l1 .state-chip {
   margin: 0;
 }
-.l2 {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: var(--font-xs);
-  color: var(--text-dim);
-}
 .from {
+  flex: 0 1 auto;
+  min-width: 0;
   color: var(--text-hint);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.sep {
-  opacity: 0.4;
-}
-.untagged {
-  color: var(--text-meta);
 }
 .star {
   order: 2;

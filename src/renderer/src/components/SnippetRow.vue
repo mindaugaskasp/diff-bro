@@ -1,14 +1,13 @@
 <script setup>
-// One snippet row (shared by both shelves; only the star state differs). Leads
-// with a language monogram so the row is recognizable before the name is read.
+// One snippet row, shared by both shelves; only the star state differs.
 import { computed } from 'vue'
 import { useSnippetStore, languageOf } from '../stores/snippetStore'
-import { languageMonogram } from '../utils/languageMonogram'
+import { rowKind } from '../utils/rowKind'
 import { ownTags } from '../utils/snippetState'
 import { shaped } from '../utils/props'
 import AppIcon from './AppIcon.vue'
 import ShowInFolderButton from './ShowInFolderButton.vue'
-import SnippetRowMeta from './SnippetRowMeta.vue'
+import RowMeta from './RowMeta.vue'
 import { SECRET_NOTICE, isSecret } from '../utils/secretSnippet'
 import { useSnippetDrag } from '../composables/useSnippetDrag'
 import { injectRowReorder } from '../composables/useRowReorder'
@@ -39,7 +38,7 @@ const rowState = computed(() => ({
 
 const isNew = computed(() => ui.lastCreatedRowId === props.entry.id)
 const lang = computed(() => languageOf(props.entry))
-const mono = computed(() => languageMonogram(lang.value))
+const kind = computed(() => rowKind(lang.value))
 const isDiagram = computed(() => lang.value === 'mermaid')
 const isClaude = computed(() => lang.value === 'claude')
 const isUrl = computed(() => lang.value === 'url')
@@ -75,11 +74,12 @@ function onDragStart(e) {
       @click="store.editingSnippet = { id: entry.id }"
     >
       <span
-        class="monogram glyph-well"
+        class="glyph-well row-well"
         data-hue="snippet"
         :data-tip="$t('snippetRow.languageTip', { lang })"
-        >{{ mono.label }}</span
       >
+        <AppIcon :name="kind.icon" />
+      </span>
       <span class="row-2-text">
         <span class="nm-line">
           <AppIcon
@@ -90,7 +90,7 @@ function onDragStart(e) {
           />
           <span class="nm">{{ entry.name }}</span>
         </span>
-        <SnippetRowMeta :vars="entry.vars ?? []" :tags="shownTags" />
+        <RowMeta :kind-key="kind.labelKey" :vars="entry.vars ?? []" :tags="shownTags" />
       </span>
     </button>
     <span v-if="isNew" class="new-badge">{{ $t('newRow.badge') }}</span>

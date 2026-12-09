@@ -427,6 +427,20 @@
     "rust": "Rust",
     "java": "Java"
   },
+  "rowKind": {
+    "claude": "Claude prompt",
+    "diagram": "Diagram",
+    "yaml": "YAML",
+    "toml": "TOML",
+    "ini": "INI",
+    "csv": "CSV",
+    "spreadsheet": "Spreadsheet",
+    "cpp": "C++",
+    "csharp": "C#",
+    "ruby": "Ruby",
+    "shell": "Shell",
+    "jira": "Jira"
+  },
   "appToolbar": {
     "settings": "Settings",
     "splitView": "Split view",
@@ -755,7 +769,6 @@
     "editThisDiffSTags": "Edit this diff's tags",
     "sealThisDiffForThe": "Seal this diff for the trusted people you pick",
     "deleteThisSavedDiffNow": "Delete this saved diff now",
-    "untagged": "Untagged",
     "removeFromFavorites": "Remove from favorites",
     "pinToTheTop": "Pin to the top of the list",
     "unfavorite": "Unfavorite",
