@@ -74,7 +74,7 @@ describe('snippetRows', () => {
     expect(entries.map((e) => e.id)).toEqual(before)
   })
 
-  it('blanks a plaintext language so the row shows no monogram', () => {
+  it('blanks a plaintext language so a search cannot match on it', () => {
     const rows = snippetRows(entries, languageOf)
     expect(rows.find((r) => r.id === 'b').lang).toBe('')
     expect(rows.find((r) => r.id === 'a').lang).toBe('sql')

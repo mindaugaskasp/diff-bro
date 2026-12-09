@@ -1,0 +1,20 @@
+.ql-foot {
+  flex: none;
+  min-height: calc(var(--control-h) + var(--space-1));
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+  border-top: 1px solid var(--hairline-soft);
+  font-size: var(--font-xs);
+  color: var(--text-meta);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ql-foot-hint {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.ql-foot-hint .ql-kbd:last-of-type {
+  margin-right: 2px;
+}

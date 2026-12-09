@@ -1051,6 +1051,37 @@ const SURFACES = [
     }
   },
   {
+    // #276: a launcher row wears the sidebar's mark, and the selected one and
+    // the footer say what the keys do.
+    name: 'launcher-rows',
+    window: 'launcher',
+    // Summoned afresh: the launcher re-reads the theme only when it is shown.
+    open: async (page, { app }) => {
+      const main = app.windows().find((w) => !w.url().includes('quicklook'))
+      const toggled = async (shown) => {
+        await main.evaluate(() => globalThis.api.quickLookToggle())
+        for (let i = 0; i < 50 && (await launcherShown(app)) !== shown; i++) {
+          await main.waitForTimeout(100)
+        }
+      }
+      await toggled(false)
+      await toggled(true)
+      await page.locator('.ql-res').first().waitFor()
+      await page.keyboard.press('ArrowDown')
+      await page.locator('.ql-res.sel .ql-hint').waitFor()
+    },
+    close: (page) => page.keyboard.press('ArrowUp'),
+    probes: {
+      'row name': ['.ql-res:not(.sel) .ql-name', TEXT],
+      'icon on its well': ['.ql-res .glyph-well', DIM],
+      'tool count': ['.ql-res.section .ql-kind', TEXT],
+      'name on the selected row': ['.ql-res.sel .ql-name', TEXT],
+      'Enter hint': ['.ql-res.sel .ql-hint', TEXT],
+      'footer label': ['.ql-foot-hint', TEXT],
+      'footer key': ['.ql-foot .ql-kbd', TEXT]
+    }
+  },
+  {
     name: 'launcher-compose',
     window: 'launcher',
     // The launcher card is --bg-panel over a transparent window, a ground the
@@ -1064,7 +1095,13 @@ const SURFACES = [
       await page.locator('.ql-compose-text').fill('SELECT id FROM orders;')
       await page.locator('.ql-compose-hl .syn-keyword').first().waitFor()
     },
-    close: (page) => page.keyboard.press('Escape'),
+    // Emptied first: a dirty draft survives Escape, and the next launcher surface
+    // would open onto it instead of the list.
+    close: async (page) => {
+      await page.locator('.ql-compose-name').fill('')
+      await page.locator('.ql-compose-text').fill('')
+      await page.keyboard.press('Escape')
+    },
     probes: {
       'compose title': ['.ql-compose-title', TEXT],
       'language pill label': ['.ql-compose-lang', TEXT],

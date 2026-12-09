@@ -1,11 +1,13 @@
 <script setup>
 // Root of the quick look-up window (src/main/quickLook.js); logic lives in useQuickLook.
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useQuickLook } from '../composables/useQuickLook'
 import { useLauncherFocus } from '../composables/useLauncherFocus'
+import { enterHintKey } from '../utils/quickLookRow'
 import AppIcon from './AppIcon.vue'
 import QuickLookCompose from './QuickLookCompose.vue'
 import QuickLookConvert from './QuickLookConvert.vue'
+import QuickLookFooter from './QuickLookFooter.vue'
 import QuickLookResults from './QuickLookResults.vue'
 import QuickLookSearch from './QuickLookSearch.vue'
 
@@ -42,6 +44,7 @@ const {
   save: saveCompose
 } = compose
 const input = ref(null)
+const enterKey = computed(() => enterHintKey(results.value[selected.value], toolsOpen.value) ?? '')
 const composeEl = ref(null)
 const { focusInput, reclaimKeyboard } = useLauncherFocus({
   input,
@@ -101,6 +104,7 @@ onMounted(() => {
           :tools-open="toolsOpen"
           @choose="choose"
         />
+        <QuickLookFooter :enter-key="enterKey" />
       </template>
     </template>
 

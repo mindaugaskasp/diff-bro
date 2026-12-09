@@ -1,5 +1,5 @@
 // The pure half of the saved-diff store: what a stored entry is coerced into on
-// read, and the format tag a row's monogram is drawn from. No Vue, no Pinia.
+// read, and the format tag a row's type icon is drawn from. No Vue, no Pinia.
 
 const EXT_TAG = { yml: 'yaml', htm: 'html', md: 'markdown', xlsx: 'excel', txt: null, text: null }
 

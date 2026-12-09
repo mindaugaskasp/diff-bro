@@ -712,7 +712,22 @@
   },
   "quickLookResults": {
     "noSnippetOrToolMatches": "[Ńō şńĩƥƥéţ ōř ţōōł ɱàţçĥéş. ·øé·øé·øé]",
-    "createSnippet": "[Çřéàţé şńĩƥƥéţ “{name}” ·øé·øé·]"
+    "createSnippet": "[Çřéàţé şńĩƥƥéţ “{name}” ·øé·øé·]",
+    "toolCount": "[{n} ţōōł | {n} ţōōłş ·øé·ø]",
+    "enter": {
+      "edit": "[Éđĩţ ·ø]",
+      "open": "[Ōƥéń ·ø]",
+      "create": "[Çřéàţé ·øé]",
+      "show": "[Šĥōŵ ·ø]",
+      "hide": "[Ĥĩđé ·ø]"
+    }
+  },
+  "quickLookFooter": {
+    "navigate": "[Ńàṽĩğàţé ·øé·]",
+    "copy": "[Çōƥŷ ·ø]",
+    "openInApp": "[Ōƥéń ĩń Đĩƒƒ Ɓřō ·øé·øé]",
+    "new": "[Ńéŵ ·ø]",
+    "close": "[Çłōşé ·ø]"
   },
   "quickLookSearch": {
     "searchSnippetsTools": "[Šéàřçĥ şńĩƥƥéţş & ţōōłş… ·øé·øé·ø]",
