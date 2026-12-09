@@ -22,35 +22,30 @@
 
 /* A colour the reader picked (SnippetColorMenu.vue). The hex is never painted:
    it is re-lightened to --tag-l, the normalisation a tag's ink already goes
-   through, then mixed into the panel — which is what holds the name at 4.5:1 on
-   all twenty themes (worst: nord, 6.40).
+   through. The row carries a tint and its well carries the colour; a stronger
+   wash with a side bar read as a selection (#276).
 
-   AFTER .row.favorite on purpose: equal specificity, and a coloured favourite
-   wears the colour while the filled gold star carries the state. */
+   AFTER .row.favorite on purpose: equal specificity. */
 .row[data-color] {
   --snip-ink: oklch(from var(--snip-color) var(--tag-l) c h);
-  background: color-mix(in srgb, var(--snip-ink) 16%, transparent);
-  box-shadow: inset 3px 0 0 var(--snip-ink);
+  background: color-mix(in srgb, var(--snip-ink) 8%, transparent);
 }
 .row[data-color]:hover {
-  background: color-mix(in srgb, var(--snip-ink) 26%, transparent);
+  background: color-mix(in srgb, var(--snip-ink) 16%, transparent);
+}
+.row[data-color] .glyph-well {
+  --well: color-mix(in srgb, var(--snip-ink) 22%, var(--bg-card));
+  --glyph: color-mix(in srgb, var(--snip-ink) 45%, var(--text));
 }
 /* The wash layered over the panel, not one color-mix: an out-of-gamut ink
    clamps when composited but not inside color-mix, so the two drift apart. */
 .row[data-color] .rowacts {
   background:
     linear-gradient(
-      color-mix(in srgb, var(--snip-ink) 26%, transparent),
-      color-mix(in srgb, var(--snip-ink) 26%, transparent)
+      color-mix(in srgb, var(--snip-ink) 16%, transparent),
+      color-mix(in srgb, var(--snip-ink) 16%, transparent)
     ),
     var(--bg-panel);
-}
-/* --text-dim loses the 3:1 non-text floor on a washed row in nord (2.97) and
-   sepia (2.72); --text-hint is the ink that exists for exactly this and clears
-   4.5:1 on all twenty. */
-.row[data-color] :deep(.tag-word),
-.row[data-color] :deep(.varchip) {
-  color: var(--text-hint);
 }
 .star {
   display: flex;

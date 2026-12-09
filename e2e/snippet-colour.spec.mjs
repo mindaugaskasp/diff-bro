@@ -86,13 +86,11 @@ test('right-click paints the row, and the menu remembers what it is', async ({ p
   await pick(page, 'blue')
   await expect(row(page, 'Deploy rollback')).toHaveAttribute('data-color', 'blue')
 
-  // The wash and the 3px edge are both painted, and neither is the panel.
-  const paint = await row(page, 'Deploy rollback').evaluate((el) => ({
-    bg: getComputedStyle(el).backgroundColor,
-    edge: getComputedStyle(el).boxShadow
-  }))
-  expect(paint.bg).not.toMatch(/rgba\(0, 0, 0, 0\)/)
-  expect(paint.edge).toMatch(/inset/)
+  // The wash is painted, and it is not the panel.
+  const wash = await row(page, 'Deploy rollback').evaluate(
+    (el) => getComputedStyle(el).backgroundColor
+  )
+  expect(wash).not.toMatch(/rgba\(0, 0, 0, 0\)/)
 
   // Reopening lands on what the row already is — a menu that opens on someone
   // else's answer recolours by accident.
@@ -190,8 +188,8 @@ test('the launcher shows the colour, and it survives a relaunch', async () => {
     await expect(result).toHaveAttribute('data-color', 'violet')
     // Selected AND coloured: the accent keyline returns, the colour stays.
     await expect(result).toHaveClass(/sel/)
-    const shown = await result.evaluate((el) => getComputedStyle(el).boxShadow)
-    expect(shown).toMatch(/inset/)
+    const shown = await result.evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(shown).not.toMatch(/rgba\(0, 0, 0, 0\)/)
   } finally {
     await app.close()
   }
@@ -229,4 +227,34 @@ test('a hovered coloured row paints its actions on the same colour as the row', 
     }
   )
   for (let i = 0; i < 3; i++) expect(Math.abs(rowPx[i] - actsPx[i])).toBeLessThanOrEqual(2)
+})
+
+// #276: the 16% wash and its 3px bar read as a selection. The colour moved into
+// the row's icon well, and what is left on the row is a tint.
+test('a coloured row is a faint wash with its well in that colour, and no side bar', async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await seedSnippet(page, 'Painted one')
+  await seedSnippet(page, 'Plain one')
+  await openMenu(page, 'Painted one')
+  await pick(page, 'rose')
+  await page.mouse.move(0, 0)
+
+  const painted = row(page, 'Painted one')
+  await expect(painted).toHaveCSS('box-shadow', 'none')
+  const alpha = await painted.evaluate((el) =>
+    Number(
+      getComputedStyle(el)
+        .backgroundColor.match(/[\d.]+/g)
+        .at(-1)
+    )
+  )
+  expect(alpha).toBeLessThan(0.1)
+
+  const wellGround = (name) =>
+    row(page, name)
+      .locator('.glyph-well')
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+  expect(await wellGround('Painted one')).not.toBe(await wellGround('Plain one'))
 })
