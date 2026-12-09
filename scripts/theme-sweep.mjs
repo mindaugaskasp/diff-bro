@@ -1072,6 +1072,7 @@ const SURFACES = [
     },
     close: (page) => page.keyboard.press('ArrowUp'),
     probes: {
+      'section label': ['.ql-label', TEXT],
       'row name': ['.ql-res:not(.sel) .ql-name', TEXT],
       'icon on its well': ['.ql-res .glyph-well', DIM],
       'tool count': ['.ql-res.section .ql-kind', TEXT],

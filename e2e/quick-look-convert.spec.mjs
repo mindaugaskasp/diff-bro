@@ -84,9 +84,16 @@ test('the ← key moves the caret until it reaches the start, and the input surv
   await expect(input).toHaveValue('hi')
 })
 
+// Tools sits after the snippets since #276, so the header is walked to.
+async function selectToolsHeader(ql) {
+  const header = ql.locator('.ql-res.section.sel')
+  for (let i = 0; i < 30 && !(await header.count()); i++) await ql.keyboard.press('ArrowDown')
+  await expect(header).toContainText('Tools')
+}
+
 test('the ← key closes the Tools section back to its row', async ({ app, page }) => {
   const ql = await summon(app, page)
-  await expect(ql.locator('.ql-res.sel')).toContainText('Tools')
+  await selectToolsHeader(ql)
   await ql.locator('.ql-input').press('ArrowRight')
   await expect(ql.locator('.ql-res.sel')).not.toContainText('Tools')
   await ql.locator('.ql-input').press('ArrowLeft')

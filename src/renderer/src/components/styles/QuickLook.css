@@ -116,12 +116,19 @@
   border-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
-/* Seam above the collapsible Tools header: a horizontal divider so it reads as a
-   separate section while staying one keyboard list. */
-.ql-res.group-start {
-  margin-top: var(--space-2);
-  border-top: 1px solid var(--border);
-  padding-top: calc(var(--space-2) + var(--space-1));
+/* A section label: in the list, never selectable. */
+.ql-label {
+  height: var(--control-h-sm);
+  display: flex;
+  align-items: center;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-2);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--text-meta);
+}
+.ql-label:first-child {
+  margin-top: 0;
 }
 /* The Tools header: a plain chevron (not a well) and an emphasized label; its
    tool rows indent beneath so the hierarchy reads at a glance. */

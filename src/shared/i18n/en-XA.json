@@ -350,7 +350,10 @@
   "quickLook": {
     "backTip": "[Ɓàçķ ·ø]",
     "backLabel": "[Ɓàçķ ţō ţĥé řéşūłţş ·øé·øé·]",
-    "toolsHeader": "[Ţōōłş ·ø]"
+    "toolsHeader": "[Ţōōłş ·ø]",
+    "allTools": "[Àłł ţōōłş ·øé·]",
+    "pinned": "[Ƥĩńńéđ ·øé]",
+    "recent": "[Řéçéńţ ·øé]"
   },
   "toolRow": {
     "unpin": "[Ūńƥĩń ·ø]",

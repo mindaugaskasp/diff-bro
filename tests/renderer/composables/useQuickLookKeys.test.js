@@ -322,3 +322,33 @@ describe('useQuickLookKeys — AltGr', () => {
     expect(prevented).not.toHaveBeenCalled()
   })
 })
+
+// #276: section labels sit in the list but can never hold the selection.
+describe('rows that cannot hold the selection', () => {
+  const LABELS = new Set([0, 3])
+  function shelf(start) {
+    const selected = { value: start }
+    const { onKeydown } = useQuickLookKeys({
+      count: () => 6,
+      selected,
+      onChoose: vi.fn(),
+      onDismiss: vi.fn(),
+      isSelectable: (i) => !LABELS.has(i)
+    })
+    return { selected, press: presser(onKeydown) }
+  }
+
+  it('steps over a label in both directions', () => {
+    const h = shelf(2)
+    h.press('ArrowDown')
+    expect(h.selected.value).toBe(4)
+    h.press('ArrowUp')
+    expect(h.selected.value).toBe(2)
+  })
+
+  it('stays where it is rather than rest on a label at the top', () => {
+    const h = shelf(1)
+    h.press('ArrowUp')
+    expect(h.selected.value).toBe(1)
+  })
+})

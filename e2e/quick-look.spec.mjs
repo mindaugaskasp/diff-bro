@@ -1,4 +1,4 @@
-import { test, expect, openNewSnippet, docActions } from './fixtures.mjs'
+import { test, expect, openNewSnippet, docActions, showPanel } from './fixtures.mjs'
 
 // The quick look-up is a SECOND BrowserWindow (quicklook.html), summoned by a
 // global shortcut in real use. Global shortcuts and OS focus are unreliable
@@ -76,6 +76,51 @@ test('the footer lists the keys, and its Enter label follows the selection', asy
   await expect(footer).toContainText('Edit')
   await ql.keyboard.press('Enter')
   await expect(footer).toBeHidden()
+})
+
+// #276: with nothing typed the launcher is a shelf, and the first thing on it is
+// what you pinned.
+test('pinned snippets lead under their label, and typing takes the labels away', async ({
+  app,
+  page
+}) => {
+  await seededReady(page)
+  await showPanel(page, 'snippets')
+  const row = page.locator('.snippets-section .row', { hasText: 'Mermaid diagram, v2' }).first()
+  await row.hover()
+  await row.getByRole('button', { name: 'Favorite (pin to top)' }).click()
+
+  const ql = await summon(app, page)
+  const items = ql.locator('.ql-results > li')
+  await expect(items.nth(0)).toHaveClass(/ql-label/)
+  await expect(items.nth(0)).toHaveText('Pinned')
+  await expect(items.nth(1)).toContainText('Mermaid diagram, v2')
+  // The selection rests on the first row, never on a label.
+  await expect(items.nth(1)).toHaveClass(/sel/)
+  await expect(ql.locator('.ql-label', { hasText: 'Recent' })).toBeVisible()
+
+  await ql.keyboard.press('ArrowDown')
+  await expect(ql.locator('.ql-res.sel')).toHaveCount(1)
+  await expect(ql.locator('.ql-label.sel')).toHaveCount(0)
+
+  await ql.locator('.ql-input').fill('Mermaid')
+  await expect(ql.locator('.ql-label')).toHaveCount(0)
+})
+
+test('a tool used in the main window is listed by name, above All tools', async ({ app, page }) => {
+  await seededReady(page)
+  await showPanel(page, 'tools')
+  await page.locator('.tt-tile', { hasText: 'Base64' }).first().click()
+  await page.keyboard.press('Escape')
+
+  const ql = await summon(app, page)
+  await expect(ql.locator('.ql-label', { hasText: 'Tools' })).toBeVisible()
+  const recent = ql.locator('.ql-res', { hasText: 'Base64' })
+  await expect(recent).toHaveCount(1)
+  await expect(ql.locator('.ql-res.section')).toContainText('All tools')
+
+  await recent.click()
+  await expect(ql.locator('.ql-results')).toBeHidden()
 })
 
 test('summons the launcher with the seeded snippet', async ({ app, page }) => {
@@ -441,6 +486,13 @@ test('choosing a tool eases its panel in rather than cutting to it', async ({ ap
   await expect.poll(() => ql.evaluate(() => window.__eased)).toMatch(/opacity|transform/)
 })
 
+// Tools sits after the snippets since #276, so the header is walked to.
+async function selectToolsHeader(ql) {
+  const header = ql.locator('.ql-res.section.sel')
+  for (let i = 0; i < 30 && !(await header.count()); i++) await ql.keyboard.press('ArrowDown')
+  await expect(header).toContainText('Tools')
+}
+
 // Arrowing past the visible rows must scroll the list; before this it stopped at
 // the fold and the selection walked off-screen (the Tools section made the list
 // long enough to notice).
@@ -452,8 +504,8 @@ test('arrowing down scrolls the results list to keep the selection visible', asy
   const list = ql.locator('.ql-results')
   const before = await list.evaluate((el) => el.scrollTop)
 
-  // Tools leads the list, so → expands it straight away; then walk to the bottom.
-  await expect(ql.locator('.ql-res.sel')).toContainText('Tools')
+  // → on the Tools header expands it; then walk to the bottom.
+  await selectToolsHeader(ql)
   await ql.keyboard.press('ArrowRight')
   for (let i = 0; i < 12; i++) await ql.keyboard.press('ArrowDown')
 

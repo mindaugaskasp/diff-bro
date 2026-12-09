@@ -47,6 +47,7 @@ export function isStepBack(e) {
  * @param {() => void} [o.onNew]                Cmd/Ctrl+N: start a new snippet
  * @param {() => boolean} [o.onExpand]  → on a tools row or a tool: true if it handled it
  * @param {() => boolean} [o.onCollapse]  ← with the tools open: true if it handled it
+ * @param {(index: number) => boolean} [o.isSelectable]  false for a row the selection skips
  * @returns {{ onKeydown: (e: KeyboardEvent) => void }}
  */
 export function useQuickLookKeys({
@@ -58,7 +59,8 @@ export function useQuickLookKeys({
   onOpen = () => {},
   onNew = () => {},
   onExpand = () => false,
-  onCollapse = () => false
+  onCollapse = () => false,
+  isSelectable = () => true
 }) {
   const clamp = (i) => Math.max(0, Math.min(i, count() - 1))
   const tryCopy = copyChord({ count, selected, onCopy })
@@ -71,7 +73,9 @@ export function useQuickLookKeys({
   }
   function move(e, dir) {
     e.preventDefault()
-    selected.value = clamp(selected.value + dir)
+    let next = selected.value + dir
+    while (next === clamp(next) && !isSelectable(next)) next += dir
+    if (next === clamp(next)) selected.value = next
   }
   function expand(e) {
     if (caretAtEnd(e) && onExpand()) e.preventDefault()
