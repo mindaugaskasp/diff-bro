@@ -43,6 +43,41 @@ async function saveJsonSnippet(page, name) {
   await page.keyboard.press('Escape')
 }
 
+// #276: a launcher row wears the mark its sidebar row does, says what Enter
+// does, and stops printing SNIPPET beside every name.
+test('a result row has a type icon, no kind label, and the selected one names Enter', async ({
+  app,
+  page
+}) => {
+  await seededReady(page)
+  const ql = await summon(app, page)
+  await ql.locator('.ql-input').fill('Mermaid')
+
+  const row = ql.locator('.ql-res.sel', { hasText: EXAMPLE_ROW })
+  await expect(row.locator('.glyph-well[data-hue="snippet"] .app-icon')).toBeVisible()
+  await expect(row).not.toContainText(/snippet/i)
+  await expect(row.locator('.ql-hint')).toHaveText(/Open\s*↵/)
+  await expect(ql.locator('.ql-res:not(.sel) .ql-hint')).toHaveCount(0)
+})
+
+test('the footer lists the keys, and its Enter label follows the selection', async ({
+  app,
+  page
+}) => {
+  await seededReady(page)
+  await saveJsonSnippet(page, 'Footer probe')
+  const ql = await summon(app, page)
+  const footer = ql.locator('.ql-foot')
+  await expect(footer).toContainText('Navigate')
+  await expect(footer).toContainText('Copy')
+  await expect(footer).toContainText('Close')
+
+  await ql.locator('.ql-input').fill('Footer probe')
+  await expect(footer).toContainText('Edit')
+  await ql.keyboard.press('Enter')
+  await expect(footer).toBeHidden()
+})
+
 test('summons the launcher with the seeded snippet', async ({ app, page }) => {
   await seededReady(page)
   const ql = await summon(app, page)

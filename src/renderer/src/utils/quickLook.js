@@ -71,7 +71,7 @@ export const snippetRows = (entries, languageOf) =>
         // What is stored ('auto' or an explicit id) — an inline edit must save
         // this back, never the resolved value below.
         language: e.language,
-        // For display only: plaintext shows no monogram.
+        // Blank for plain text, so a search for "plain" does not match every one.
         lang: lang === 'plaintext' ? '' : lang
       }
     })

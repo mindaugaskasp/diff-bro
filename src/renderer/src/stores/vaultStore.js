@@ -170,7 +170,7 @@ export const useVaultStore = defineStore('vault', {
         // Below every placed entry, so a diff nobody has arranged leads its group.
         order: NEW_ENTRY_ORDER,
         // Plaintext metadata (not in the AAD): the compared files' format, so the
-        // row can show a type monogram without decrypting the snapshot.
+        // row can show a type icon without decrypting the snapshot.
         format: diffFormatTag(payload),
         favorite: false,
         tags: applied,

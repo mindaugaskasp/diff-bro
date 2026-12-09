@@ -1,4 +1,5 @@
 import { computed, ref, watch } from 'vue'
+import { isInlineEditable } from '../utils/quickLookRow'
 import { detectSnippetLanguage } from '../utils/detectLanguage'
 import { effectiveLanguage } from '../utils/snippetState'
 
@@ -8,10 +9,6 @@ import { effectiveLanguage } from '../utils/snippetState'
 
 const AUTO = 'auto'
 const DETECT_IDLE_MS = 250
-// A textarea handles any text, so the language is not the gate — only tooling
-// the launcher lacks is. A secret is refused because its guarantee is that the
-// contents never render where they can be read.
-const NEEDS_MAIN_WINDOW = new Set(['mermaid', 'claude'])
 
 // `settled` is the body as of the last pause, and detection reads THAT rather
 // than the live body — so one debounce serves both the guess and the switch
@@ -79,7 +76,7 @@ function useDraftFields() {
 function useInlineEdit({ snippets, current, open }) {
   const canEdit = computed(() => {
     const it = current?.value
-    return it?.kind === 'snippet' && !it.secret && !NEEDS_MAIN_WINDOW.has(it.lang)
+    return isInlineEditable(it)
   })
   // Loads the FULL body — the preview text is truncated, and saving that back
   // would amputate anything past it.

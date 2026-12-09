@@ -45,7 +45,7 @@ describe('a diff saved with no detectable format', () => {
     expect(rowTags({ format: null, tags: ['json'] })).toEqual(['json'])
   })
 
-  it('does not invent a monogram from that tag', () => {
+  it('does not invent a type icon from that tag', () => {
     expect(rowFormatKey({ format: null, tags: ['json'] })).toBeNull()
   })
 })

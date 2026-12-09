@@ -3,7 +3,7 @@
 // cannot walk off the bottom of the list.
 import { ref, watch } from 'vue'
 import { useSnippetStore } from '../stores/snippetStore'
-import { languageMonogram } from '../utils/languageMonogram'
+import { dotTags, enterHintKey, rowMark } from '../utils/quickLookRow'
 import { rowColorHex, rowColorId } from '../utils/rowColor'
 import { isMac } from '../keys'
 import AppIcon from './AppIcon.vue'
@@ -34,23 +34,16 @@ const store = useSnippetStore()
 const listEl = ref(null)
 watch(selected, (i) => listEl.value?.children?.[i]?.scrollIntoView({ block: 'nearest' }))
 
-const mono = (lang) => languageMonogram(lang)
-const monoStyle = (it) => ({ '--fam': it.kind === 'snippet' ? mono(it.lang).family : '' })
-const monoText = (it) => (it.kind === 'snippet' ? mono(it.lang).label : '')
-const tagStyle = (it) => ({ '--tc': store.colorOf(it.tags?.[0]) })
+const ENTER = '↵'
+const NEW_KEY = isMac ? '⌘N' : 'Ctrl+N'
+const mark = (it) => rowMark(it, props.toolsOpen)
+const hintKey = (it) => enterHintKey(it, props.toolsOpen)
+const tagStyle = (tag) => ({ '--tc': store.colorOf(tag) })
 // The snippet's own colour, painted the way the sidebar row paints it.
 const colorStyle = (it) => {
   const hex = rowColorHex(it.color)
   return hex ? { '--snip-color': hex } : null
 }
-const rowIcon = () => (props.toolsOpen ? 'chevron-down' : 'chevron-right')
-const NEW_KEY = isMac ? '⌘N' : 'Ctrl+N'
-const KIND_LABEL = {
-  command: (it) => it.action,
-  tools: (it) => `${it.count} tools`,
-  create: () => NEW_KEY
-}
-const kindLabel = (it) => (KIND_LABEL[it.kind] ?? (() => it.kind))(it)
 
 // The seam sits under the tools block, above the first snippet.
 const isSectionStart = (i) =>
@@ -82,20 +75,30 @@ const resClass = (i) => ({
       :style="colorStyle(it)"
       @click="activate(i, $event)"
     >
-      <span v-if="it.kind === 'command'" class="monogram cmd"><AppIcon :name="it.icon" /></span>
-      <span v-else-if="it.kind === 'create'" class="monogram cmd"><AppIcon name="plus" /></span>
-      <span v-else-if="it.count" class="monogram sec"><AppIcon :name="rowIcon()" /></span>
-      <span v-else class="monogram" :style="monoStyle(it)">{{ monoText(it) }}</span>
+      <span
+        class="ql-mark"
+        :class="mark(it).bare ? 'bare' : 'glyph-well row-well'"
+        :data-hue="mark(it).hue"
+      >
+        <AppIcon :name="mark(it).icon" />
+      </span>
       <span v-if="it.kind === 'create'" class="ql-name">{{
         $t('quickLookResults.createSnippet', { name: it.name })
       }}</span>
       <span v-else class="ql-name">{{ it.nameKey ? $t(it.nameKey) : it.name }}</span>
-      <span v-if="it.tags?.[0]" class="tag-word" :style="tagStyle(it)">
-        <span class="tw-dot"></span>
-        <span class="tw-label">{{ it.tags[0] }}</span>
-        <span v-if="it.tags.length > 1" class="tw-more">+{{ it.tags.length - 1 }}</span>
+      <span v-if="dotTags(it).length" class="ql-dots" :data-tip="dotTags(it).join(', ')">
+        <span v-for="tag in dotTags(it)" :key="tag" class="tag-word" :style="tagStyle(tag)">
+          <span class="tw-dot"></span>
+        </span>
       </span>
-      <span class="ql-kind">{{ kindLabel(it) }}</span>
+      <span v-if="it.kind === 'command'" class="ql-kind">{{ it.action }}</span>
+      <span v-else-if="it.kind === 'tools'" class="ql-kind">{{
+        $t('quickLookResults.toolCount', it.count, { named: { n: it.count } })
+      }}</span>
+      <kbd v-else-if="it.kind === 'create'" class="ql-kbd">{{ NEW_KEY }}</kbd>
+      <span v-if="i === selected && hintKey(it)" class="ql-hint">
+        {{ $t(hintKey(it)) }} <kbd class="ql-kbd">{{ ENTER }}</kbd>
+      </span>
       <Transition name="ql-copychip">
         <span v-if="copied && i === copiedIndex" class="ql-res-copied" aria-live="polite">
           <AppIcon name="check" /> {{ $t('common.copied') }}

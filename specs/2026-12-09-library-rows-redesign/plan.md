@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | in-progress |
-| **Progress** | 14 / 24 steps |
+| **Progress** | 17 / 24 steps |
 | **Branch** | `improvement/library-rows-redesign` (bottom of a git-spice stack, see Delivery) |
 | **Started** | 2026-12-09 |
 | **Finished** | |
@@ -238,9 +238,9 @@ Slice 4
 - [x] 14. `HomePanel.vue` takes `rowKind`.
 
 Slice 5
-- [ ] 15. Failing e2e for the launcher row: well, no `SNIPPET`, dots, hint on the selected row, footer.
-- [ ] 16. `QuickLookResults.vue` (split if it passes 250 lines), new footer component, `quickLook.js` stops blanking plain text.
-- [ ] 17. Hint and footer copy in `en.json` with `MOD` for the modifier; sweep surfaces.
+- [x] 15. Failing e2e for the launcher row: well, no `SNIPPET`, dots, hint on the selected row, footer.
+- [x] 16. `QuickLookResults.vue` (split if it passes 250 lines), new footer component, `quickLook.js` stops blanking plain text.
+- [x] 17. Hint and footer copy in `en.json` with `MOD` for the modifier; sweep surfaces.
 
 Slice 6
 - [ ] 18. Failing `quickLook.test.js` cases for the order and labels.
@@ -278,6 +278,9 @@ Slice 7
 
 | 2026-12-09 | 19. Header is `--control-h-sm` with `--space-1` above, not 24px + 6px | Same 30px rhythm, and the height stays on the control scale | A bespoke 24px box |
 | 2026-12-09 | 20. A hovered header's count goes to `--text` with its label | The sweep measured the count at 4.18 on nord and 4.29 on sepia on the hover face | Leave it meta |
+| 2026-12-09 | 21. The Tools header's Enter hint reads Show / Hide | The label vocabulary keeps Close for a tab or dialog, and the footer already says Close for Esc | Open / Close as drawn |
+| 2026-12-09 | 22. The footer's Enter label follows the selected row | A fixed Edit is wrong on a tool or the create row | Fixed label |
+| 2026-12-09 | 23. Launcher dots skip the automatic format tag | The icon already says it | Show every tag |
 
 Decisions 17 and 18 were mine while writing the plan, approved with it. 19 and 20 were made during the build.
 

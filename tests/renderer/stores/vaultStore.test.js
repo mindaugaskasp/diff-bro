@@ -37,7 +37,7 @@ describe('vaultStore', () => {
     await expect(vault.load(id)).resolves.toEqual(PAYLOAD)
   })
 
-  it("records the compared files' format on the entry (for the row's type monogram)", async () => {
+  it("records the compared files' format on the entry (for the row's type icon)", async () => {
     const vault = useVaultStore()
     const id = await vault.save('cfg', 1, {
       mode: 'file',
@@ -245,7 +245,7 @@ describe('vaultStore', () => {
     expect(snippets.colorOf('work')).toBeTruthy()
   })
 
-  // The format lives on `entry.format` (the row's monogram reads it). Injecting
+  // The format lives on `entry.format` (the row's type icon reads it). Injecting
   // it into `tags` too made a user tag that matched the format indistinguishable
   // from the auto one, so the row dropped it as redundant and said "Untagged".
   it('keeps a user tag that matches the diff format, and leaves an untagged diff untagged', async () => {

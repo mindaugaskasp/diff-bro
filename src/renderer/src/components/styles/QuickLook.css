@@ -31,7 +31,7 @@
 .ql-toast {
   position: absolute;
   left: 50%;
-  bottom: var(--space-4);
+  bottom: calc(var(--control-h) + var(--space-4));
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
@@ -84,8 +84,7 @@
 }
 .ql-res {
   position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2);
@@ -124,16 +123,22 @@
   border-top: 1px solid var(--border);
   padding-top: calc(var(--space-2) + var(--space-1));
 }
-/* The Tools header: a plain chevron (not a chip) and an emphasized label; its
+/* The Tools header: a plain chevron (not a well) and an emphasized label; its
    tool rows indent beneath so the hierarchy reads at a glance. */
-.monogram.sec {
-  background: transparent;
-  border: 0;
-  color: var(--text-dim);
+.ql-mark {
+  flex: none;
 }
-.monogram.sec .app-icon {
-  width: 16px;
-  height: 16px;
+.ql-mark.bare {
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  display: grid;
+  place-items: center;
+  color: var(--text-dim);
+  font-size: var(--font-xl);
+}
+.ql-res[data-color] .glyph-well {
+  --well: color-mix(in srgb, var(--snip-ink) 22%, var(--bg-card));
+  --glyph: color-mix(in srgb, var(--snip-ink) 45%, var(--text));
 }
 .ql-res.section .ql-name {
   font-weight: 600;
@@ -142,17 +147,33 @@
   padding-left: calc(var(--space-2) + var(--space-4));
 }
 .ql-name {
+  flex: 1;
+  min-width: 0;
   font-size: var(--font-md);
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.ql-dots {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
 .ql-kind {
-  font-size: var(--font-2xs);
-  color: var(--text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  flex: none;
+  font-size: var(--font-xs);
+  color: var(--text-meta);
+}
+.ql-hint {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-1);
+  font-size: var(--font-xs);
+  color: var(--text-hint);
 }
 
 /* Selecting a tool swaps the whole launcher for its panel. The panel drifts in

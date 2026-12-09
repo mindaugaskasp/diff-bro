@@ -1,4 +1,4 @@
-// What a saved-diff row leads with (the type monogram) and what it shows as tags.
+// What a saved-diff row leads with (its type icon) and what it shows as tags.
 
 /**
  * The row's type key: the recorded format.

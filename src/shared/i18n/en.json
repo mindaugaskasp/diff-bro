@@ -712,7 +712,22 @@
   },
   "quickLookResults": {
     "noSnippetOrToolMatches": "No snippet or tool matches.",
-    "createSnippet": "Create snippet “{name}”"
+    "createSnippet": "Create snippet “{name}”",
+    "toolCount": "{n} tool | {n} tools",
+    "enter": {
+      "edit": "Edit",
+      "open": "Open",
+      "create": "Create",
+      "show": "Show",
+      "hide": "Hide"
+    }
+  },
+  "quickLookFooter": {
+    "navigate": "Navigate",
+    "copy": "Copy",
+    "openInApp": "Open in Diff Bro",
+    "new": "New",
+    "close": "Close"
   },
   "quickLookSearch": {
     "searchSnippetsTools": "Search snippets & tools…",

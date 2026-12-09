@@ -612,28 +612,6 @@
   outline: none;
   border-color: var(--accent);
 }
-/* Sidebar row recognition system — the type monogram, one-word tag, lifetime
-   state chip and trusted-sender mark shared by SnippetRow and SavedDiffRow.
-   The monogram's family tint (--fam) is bound inline per language family, the
-   same exemption tag colours use; everything else resolves through tokens so it
-   re-tints for every theme. State chips reuse the designed warning/danger
-   contrast pairs so "expiring soon" stays legible on light and dark alike. */
-.monogram {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 27px;
-  height: 20px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  color: var(--text-hint);
-  border-bottom: 2px solid var(--fam, var(--border));
-  font-family: var(--font-mono);
-  font-size: var(--font-2xs);
-  font-weight: 600;
-  line-height: 1;
-}
 /* Tag ink. A tag colour is picked by the user, so only its LIGHTNESS can be
    wrong for the ground — and only lightness is changed, to --tag-l, leaving hue
    and chroma alone. Mixing toward --text instead drains chroma with it: #39c5cf
