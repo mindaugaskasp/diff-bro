@@ -2,14 +2,14 @@
 
 |                                         |                                                                                 |
 | --------------------------------------- | ------------------------------------------------------------------------------- |
-| **Status**                              | in-progress                                                                     |
+| **Status**                              | in-progress — built and validated; PRs open, not merged                         |
 | **Progress**                            | 21 / 24 steps                                                                   |
 | **Branch**                              | `improvement/library-rows-redesign` (bottom of a git-spice stack, see Delivery) |
 | **Started**                             | 2026-12-09                                                                      |
-| **Finished**                            |                                                                                 |
-| **Bugs found and fixed this iteration** | 1 / 1                                                                           |
+| **Finished**                            | 2026-12-09 (build)                                                              |
+| **Bugs found and fixed this iteration** | 5 / 5                                                                           |
 | **Token baseline**                      | 2026-12-09T19:12:21Z                                                            |
-| **Claude tokens used**                  | not measured yet                                                                |
+| **Claude tokens used**                  | 57,805,851 processed, 19:12–20:40 UTC                                           |
 
 Issue: [#276](https://github.com/mindaugaskasp/diff-bro/issues/276).
 
@@ -299,21 +299,37 @@ Decisions 17 and 18 were mine while writing the plan, approved with it. 19 and 2
 
 ## Validation
 
-- [ ] `/validate` — summary below, full report in `quality-audit.md`
-- [ ] `npm run check` — paste the real result
-- [ ] UI seen running (Docker / `make e2e`)
-- [ ] `make theme-sweep` with the new surfaces
-- [ ] every Docs-impact "yes" done, or which is deferred and why
-- [ ] token usage measured, header row filled
+- [x] `/validate` — seven findings fixed, one left open (a tool opened from
+      Quick Look is not recorded as recent; decision 24). Full report in
+      `quality-audit.md`.
+- [x] `npm run check` — exit 0. 367 test files passed, 1 skipped. Coverage
+      95.69% statements, 89.13% branches, 96.5% functions, 96.79% lines.
+- [x] UI seen running — full e2e in the container on the top of the stack: 813
+      passed, 4 skipped, 2 failed. The 2 were `saved-diff-tags.spec.mjs`
+      asserting the Untagged word this design removes; fixed in slice 1 and
+      rerun green with the row, Quick Look and colour specs (72 passed).
+      Screenshots of the built sidebar and launcher were checked by eye.
+- [x] `make theme-sweep` with the new surfaces — `library-row`, `tag-tree`,
+      `snippet-colour`, `sidebar-home`, `launcher-rows`, `launcher-compose`
+      pass on all 20 themes. The whole walk was not run to the end: it stops at
+      the `run-pane` surface, whose Settings step waits on Escape closing the
+      dialog, which is stale on `main` and outside this change.
+- [x] every Docs-impact "yes" done.
+- [x] token usage measured, header row filled.
+
+Bugs found and fixed: hovered header count under 4.5 on nord and sepia; the
+launcher sweep measuring one theme twenty times; the Untagged spec; the
+screenshot script's Settings step; the design-kit generator's two stale paths.
 
 ### Token usage
 
-| category    | tokens |
-| ----------- | -----: |
-| input       |        |
-| output      |        |
-| cache write |        |
-| cache read  |        |
-| **total**   |        |
+| category    |         tokens |
+| ----------- | -------------: |
+| input       |            206 |
+| output      |        116,321 |
+| cache write |        201,598 |
+| cache read  |     57,487,726 |
+| **total**   | **57,805,851** |
 
-**Outcome:**
+**Outcome:** built in seven slices and validated locally. Not shipped until the
+stack is merged and tagged.
