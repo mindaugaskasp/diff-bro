@@ -130,8 +130,6 @@
 .ql-label:first-child {
   margin-top: 0;
 }
-/* The Tools header: a plain chevron (not a well) and an emphasized label; its
-   tool rows indent beneath so the hierarchy reads at a glance. */
 .ql-mark {
   flex: none;
 }
@@ -143,10 +141,7 @@
   color: var(--text-dim);
   font-size: var(--font-xl);
 }
-.ql-res[data-color] .glyph-well {
-  --well: color-mix(in srgb, var(--snip-ink) 22%, var(--bg-card));
-  --glyph: color-mix(in srgb, var(--snip-ink) 45%, var(--text));
-}
+
 .ql-res.section .ql-name {
   font-weight: 600;
 }

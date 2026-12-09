@@ -1,6 +1,5 @@
 <script setup>
-// One saved-diff row. Every stored external diff was signature-verified against
-// a trusted key at import (openSealed rejects any other), so the mark is honest.
+// openSealed rejects an unverified import, so every stored external diff earns its trust mark.
 import { computed } from 'vue'
 import { useVaultStore } from '../stores/vaultStore'
 import { useImageExportStore } from '../features/imageExport'

@@ -1,8 +1,7 @@
 import { rowKind } from './rowKind'
 import { TAGS_BEFORE_MORE } from './snippetState'
 
-// Tooling the launcher lacks: a diagram's viewer, a prompt's fill dialog. A
-// secret is refused because its contents must never render where they can be read.
+// The launcher lacks a diagram viewer and a prompt's fill dialog; a secret must never render here.
 const MAIN_WINDOW_LANGUAGES = new Set(['mermaid', 'claude'])
 
 /** @typedef {import('../types').QuickLookItem} QuickLookItem */

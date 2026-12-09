@@ -20,11 +20,7 @@
    --favorite: the gold is tuned for the dark grounds and falls under the 3:1
    non-text floor on light, solar, sepia and bloom. */
 
-/* A colour the reader picked (SnippetColorMenu.vue). The hex is never painted:
-   it is re-lightened to --tag-l, the normalisation a tag's ink already goes
-   through. The row carries a tint and its well carries the colour; a stronger
-   wash with a side bar read as a selection (#276).
-
+/* The picked hex is never painted: it is re-lightened to --tag-l first.
    AFTER .row.favorite on purpose: equal specificity. */
 .row[data-color] {
   --snip-ink: oklch(from var(--snip-color) var(--tag-l) c h);
@@ -32,10 +28,6 @@
 }
 .row[data-color]:hover {
   background: color-mix(in srgb, var(--snip-ink) 16%, transparent);
-}
-.row[data-color] .glyph-well {
-  --well: color-mix(in srgb, var(--snip-ink) 22%, var(--bg-card));
-  --glyph: color-mix(in srgb, var(--snip-ink) 45%, var(--text));
 }
 /* The wash layered over the panel, not one color-mix: an out-of-gamut ink
    clamps when composited but not inside color-mix, so the two drift apart. */

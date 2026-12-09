@@ -49,8 +49,7 @@
      section (or a new button in one) can never end up glued to its neighbour —
      the class is .section-actions in ui.css. */
   --pad-inset-x: var(--space-3);
-  /* A library list: its rows sit --row-gutter in from each edge, and a header's
-     label and a row's icon share the --list-inset line. */
+  /* A header's label and a row's icon share the --list-inset line. */
   --row-gutter: 8px;
   --list-inset: 18px;
   --pad-section-top: var(--space-3);

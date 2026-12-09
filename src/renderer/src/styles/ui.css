@@ -1125,6 +1125,12 @@ button.tag-chip:hover .usb-tct {
 .row-kind {
   flex: none;
 }
+/* A row the reader coloured: its well carries the colour, the row only a tint. */
+.row[data-color] .glyph-well,
+.ql-res[data-color] .glyph-well {
+  --well: color-mix(in srgb, var(--snip-ink) 22%, var(--bg-card));
+  --glyph: color-mix(in srgb, var(--snip-ink) 45%, var(--text));
+}
 .glyph-well > .app-icon {
   font-size: var(--font-lg);
 }

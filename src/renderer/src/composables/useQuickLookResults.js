@@ -22,7 +22,6 @@ export function useQuickLookResults({ snippets, query, selected }) {
   const snippetItems = computed(() => snippetRows(snippets.entries, languageOf))
   const toolItems = computed(() => rank(query.value, convertItems(t)))
   const recentTools = ref(storedRecentTools())
-  // A matching query opens the section so search still finds a tool.
   const toolsOpen = ref(false)
   const results = computed(() =>
     resultRows({
@@ -43,8 +42,7 @@ export function useQuickLookResults({ snippets, query, selected }) {
     // A tool-matching search lands on the first tool, just past the header.
     land(open ? 1 : 0)
   })
-  // Collapsing shrinks the list — bring the selection back onto a row, but
-  // never yank it to the top the way a fresh query does.
+  // A shrinking list keeps the selection near where it was; only a new query sends it to the top.
   watch(results, () => land(selected.value), { immediate: true })
 
   function toggleTools() {
