@@ -762,7 +762,6 @@ export const NAMING_DEBT = {
   'tests/renderer/utils/uuid.test.js': 4,
   'tests/renderer/utils/virtualRows.test.js': 6,
   'tests/renderer/utils/xml.test.js': 4,
-  'tests/scripts/checkStructure.test.js': 2,
   'tests/scripts/eslintFence.test.js': 6,
   'tests/scripts/eslintRun.test.js': 1,
   'tests/scripts/installWarnings.test.js': 2,

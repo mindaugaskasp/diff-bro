@@ -1,51 +1,16 @@
-// Two structural ratchets over src/:
-//   1. import cycles — a new one fails, a baselined one that disappears fails
-//      as stale so the baseline cannot outlive the tangle it recorded
-//   2. LEGACY_SIZE entries whose file has dropped under its cap
-// Cores live in lib/structure.mjs; this file supplies the tree.
+// The size ratchet over src/: a LEGACY_SIZE entry whose file has dropped under
+// its cap fails until the entry is deleted. Cores live in lib/structure.mjs.
+// Import cycles are scripts/check-architecture.mjs.
 
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'fs'
+import { readFileSync, writeFileSync } from 'fs'
 import { join } from 'path'
 import { fileURLToPath } from 'url'
 import { loadESLint } from 'eslint'
-import { buildGraph, cycleKey, findCycles, repoRelative, staleEntries } from './lib/structure.mjs'
+import { repoRelative, staleEntries } from './lib/structure.mjs'
 import { LEGACY_SIZE } from './lib/legacySize.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const BASELINE = 'scripts/structure-baseline.json'
 const LEGACY_FILE = 'scripts/lib/legacySize.mjs'
-const EXTS = ['.js', '.mjs', '.vue']
-
-const walk = (dir) =>
-  readdirSync(join(root, dir)).flatMap((name) => {
-    const rel = `${dir}/${name}`
-    if (statSync(join(root, rel)).isDirectory()) return walk(rel)
-    return EXTS.some((e) => name.endsWith(e)) ? [rel] : []
-  })
-
-const readBaseline = () => {
-  try {
-    return JSON.parse(readFileSync(join(root, BASELINE), 'utf8'))
-  } catch {
-    return { cycles: [] }
-  }
-}
-
-function cycleFindings(cycles, baseline) {
-  const found = new Map(cycles.map((c) => [cycleKey(c), c]))
-  const known = new Set(baseline.cycles.map((c) => c.key))
-  const findings = []
-  for (const [key, members] of found) {
-    if (!known.has(key)) findings.push(`new import cycle: ${members.join(' → ')} → ${members[0]}`)
-  }
-  for (const entry of baseline.cycles) {
-    if (!found.has(entry.key)) {
-      findings.push(`baselined cycle is gone — delete it from ${BASELINE}: ${entry.key}`)
-    }
-  }
-  return findings
-}
-
 // Function length comes from ESLint rather than a second implementation of
 // "how long is this function", which would drift from the rule it guards.
 async function measure(files) {
@@ -86,16 +51,6 @@ const sizeFindings = (measured) =>
       : `${file} beat its ${kind} cap (${actual} < ${cap}) — delete the entry from scripts/lib/legacySize.mjs`
   )
 
-const files = walk('src')
-const cycles = findCycles(buildGraph(files, (f) => readFileSync(join(root, f), 'utf8')))
-
-if (process.argv.includes('--write-baseline')) {
-  const cycleEntries = cycles.map((members) => ({ key: cycleKey(members), members }))
-  writeFileSync(join(root, BASELINE), `${JSON.stringify({ cycles: cycleEntries }, null, 2)}\n`)
-  console.log(`wrote ${BASELINE} with ${cycles.length} cycles`)
-  process.exit(0)
-}
-
 // Rewrites beaten caps DOWN to what the files now measure, and drops entries
 // that cleared both caps. It cannot raise a number or add an entry — growing
 // past a cap has to be dealt with, not recorded.
@@ -129,10 +84,7 @@ if (process.argv.includes('--retighten')) {
   process.exit(0)
 }
 
-const findings = [
-  ...cycleFindings(cycles, readBaseline()),
-  ...sizeFindings(await measure(Object.keys(LEGACY_SIZE)))
-]
+const findings = sizeFindings(await measure(Object.keys(LEGACY_SIZE)))
 
 if (findings.length) {
   console.error(`\nstructure: ${findings.length} finding(s)\n`)
@@ -141,7 +93,4 @@ if (findings.length) {
   process.exit(1)
 }
 
-console.log(
-  `structure: ${files.length} files, ${cycles.length} baselined cycles, ` +
-    `${Object.keys(LEGACY_SIZE).length} legacy size entries — clean`
-)
+console.log(`structure: ${Object.keys(LEGACY_SIZE).length} legacy size entries — clean`)

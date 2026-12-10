@@ -98,7 +98,7 @@ flowchart TB
   (`textFormats`, `sqlFormat`, `base64`, `detectLanguage`).
   A slice may read the core; **the core may not import a slice** — see the four
   rules in [standards.md](standards.md#how-a-feature-is-put-together), which
-  `scripts/check-structure.mjs` and the ESLint layering rules enforce. The
+  `scripts/check-architecture.mjs` and the ESLint layering rules enforce. The
   slices are `share`, `email`, `imageExport`, `configBackup`, `pasteToCompare`,
   `lan` (sharing on the local network: the Network page, pairing, the item
   dialog, the bell) and `onboarding` (the first-run tour: its overlay measures a `data-tour`

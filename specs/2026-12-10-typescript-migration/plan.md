@@ -553,7 +553,7 @@ been run eight times, the largest module after that, the app shell last.
       wired into `check:static`.
 - [x] `scripts/lib/namingDebt.mjs`: run the naming rules over existing `.js`,
       record counts per file, wire the shrink-only check.
-- [ ] dependency-cruiser config reproducing `structure-baseline.json` exactly;
+- [x] dependency-cruiser config reproducing `structure-baseline.json` exactly;
       then the cycle half of `check-structure.mjs` is removed. The import table
       is added as rules that match nothing yet.
 - [ ] knip configured, baseline of current findings recorded as shrink-only.

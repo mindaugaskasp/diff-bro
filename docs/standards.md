@@ -290,7 +290,7 @@ reviewer holds:
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | **naming**     | `camelcase` · `new-cap` · `no-underscore-dangle` (src only) · the `vue/*-casing` rules, which now FAIL rather than warn (`--max-warnings 0`)                                                 | intent-revealing names — see **Naming a function by what it gives back** below |
 | **size**       | `max-lines-per-function` 60 and `max-lines` 250 on `src/**/*.js`, matching the cap `.vue` already had · `complexity` 10 · `max-depth` 3 · `max-params` 4 · `sonarjs/cognitive-complexity` 15 | — length is the one thing lint expresses completely                            |
-| **separation** | `check-structure.mjs` (import cycles) · `no-restricted-imports` layering · the size caps as the proxy                                                                                        | which pattern applies: adapter, `BaseDialog`, tools registry, composable       |
+| **separation** | `check-architecture.mjs` (import cycles and module boundaries, through dependency-cruiser) · `no-restricted-imports` layering · the size caps as the proxy                                                                                        | which pattern applies: adapter, `BaseDialog`, tools registry, composable       |
 
 ### Do not reinvent what a package already does
 
@@ -353,9 +353,10 @@ review:
   into permanent permission. **Never raise a number.**
   `node scripts/check-structure.mjs --retighten` lowers them for you and refuses
   to raise one.
-- `scripts/structure-baseline.json` holds the known import cycles. A new cycle
-  fails; a baselined cycle that **disappears** also fails, so removing one is
-  proven rather than claimed.
+- `scripts/lib/knownCycles.mjs` holds the known import cycles, found by
+  dependency-cruiser (`npm run check:architecture`). A new cycle fails; a known
+  cycle that **disappears** also fails, so removing one is proven rather than
+  claimed.
 
 ## How a feature is put together
 
@@ -370,7 +371,7 @@ anything:
 2. A slice may import the core (`stores/`), `utils/`, `composables/` and shared
    `components/`. It may **not** reach into another slice's internals — only its
    `index.js` — and **the core may not import a slice at all**. Both are lint
-   failures; the second is also what `check-structure.mjs` catches as a cycle.
+   failures; the second is also what `check-architecture.mjs` catches as a cycle.
 3. Anything a menu, shortcut, palette entry or tool tile can
    trigger is a row in `utils/commands.js`, **not** a new action on the core.
    Handlers receive the stores they need, so the registry stays pure and the core

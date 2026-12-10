@@ -93,7 +93,7 @@ other is still running, and never predict what it will say.**
 >   the offline guarantee in code or UI copy
 >
 > **Ratchets** — a lowered floor or a widened allowance is a finding in itself:
-> `scripts/lib/legacySize.mjs`, `scripts/structure-baseline.json`,
+> `scripts/lib/legacySize.mjs`, `scripts/lib/knownCycles.mjs`,
 > `scripts/lib/installWarnings.mjs`, the `vitest.config.mjs` coverage floors,
 > `check:rawtext` held at 0.
 >

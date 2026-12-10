@@ -516,7 +516,7 @@ function pxOf(value, map) {
 }
 
 // Pairs already below the floor when this check was introduced. A ratchet in
-// BOTH directions, like legacySize.mjs and structure-baseline.json: a listed
+// BOTH directions, like legacySize.mjs and knownCycles.mjs: a listed
 // pair may only get better, a new one must clear the floor outright, and a
 // pair that now CLEARS its floor fails until its line is deleted — an entry
 // nobody has to remove is how an allowlist becomes permanent permission. The

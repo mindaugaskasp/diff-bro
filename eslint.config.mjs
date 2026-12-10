@@ -320,7 +320,7 @@ export default [
   // only through its index.js — the renderer-wide rule above carries that ban,
   // and a slice's own files use bare relative paths, so nothing special is
   // needed here. The core is different: it may not import a slice AT ALL, which
-  // is the direction check-structure.mjs catches as a cycle.
+  // is the direction check-architecture.mjs catches as a cycle.
   // From OUTSIDE a slice the pattern above is enough, because the specifier
   // carries `features/`. From INSIDE one it does not: a sibling is reached as
   // `../imageExport/imageExportStore`, which has no `features/` segment and so
