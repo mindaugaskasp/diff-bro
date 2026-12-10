@@ -38,7 +38,8 @@
     "check:naming": "node scripts/check-naming-debt.mjs",
     "check:architecture": "node scripts/check-architecture.mjs",
     "check:unused": "node scripts/check-unused.mjs",
-    "prepare": "node -e \"if(!process.env.CI)try{require('child_process').execFileSync('git',['config','core.hooksPath','.githooks'],{stdio:'ignore'})}catch{}\""
+    "prepare": "node -e \"if(!process.env.CI)try{require('child_process').execFileSync('git',['config','core.hooksPath','.githooks'],{stdio:'ignore'})}catch{}\"",
+    "mutate": "stryker run --mutate"
   },
   "dependencies": {
     "@intlify/core": "^11.4.18",
@@ -53,12 +54,15 @@
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
-  "//overrides": "brace-expansion: an EXACT pin here (5.0.8) closed CVE-2026-14257 and then became the vulnerability itself when GHSA-rgw5-rvv9-x895 landed as its bypass — and being exact, npm audit fix could not move it. A caret so a patch flows. global-agent: ^3 (via electron-builder) pulls an unpatched sprintf-js; v4 drops it, and only loads under ELECTRON_GET_USE_PROXY.",
+  "//overrides": "brace-expansion: an EXACT pin here (5.0.8) closed CVE-2026-14257 and then became the vulnerability itself when GHSA-rgw5-rvv9-x895 landed as its bypass — and being exact, npm audit fix could not move it. A caret so a patch flows. global-agent: ^3 (via electron-builder) pulls an unpatched sprintf-js; v4 drops it, and only loads under ELECTRON_GET_USE_PROXY. typed-rest-client: StrykerJS's HTTP client pins qs@6.15.1 exactly, which carries four moderate advisories; drop this once Stryker's own pin is past them.",
   "overrides": {
     "brace-expansion": "^5.0.12",
     "global-agent": "^4.1.7",
     "monaco-editor": {
       "dompurify": "^3.4.17"
+    },
+    "typed-rest-client": {
+      "qs": "^6.17.2"
     }
   },
   "devDependencies": {
@@ -67,6 +71,8 @@
     "@eslint/js": "^10.0.1",
     "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
     "@playwright/test": "^1.65.0",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^24.19.2",
     "@typescript-eslint/utils": "^8.75.0",
     "@vitejs/plugin-vue": "^5.2.4",

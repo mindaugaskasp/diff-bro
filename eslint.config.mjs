@@ -70,7 +70,8 @@ export default [
       '.claude/**',
       'test-results/**',
       'playwright-report/**',
-      'e2e-failures/**'
+      'e2e-failures/**',
+      '.stryker-tmp/**'
     ]
   },
 

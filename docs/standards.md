@@ -116,7 +116,7 @@ regression test from decoration.
    **The TypeScript migration's tooling, audited 2026-12-10** (#291,
    `specs/2026-12-10-typescript-migration/plan.md`). "Clean audit" here means
    _adds no advisory_: the tree already carried 19 before these, and carries 19
-   after. No package below has a `preinstall`, `install` or `postinstall`
+   after them (21 with StrykerJS, below). No package below has a `preinstall`, `install` or `postinstall`
    script, and the lockfile gained no `hasInstallScript` entry and no
    deprecation.
 
@@ -132,12 +132,17 @@ regression test from decoration.
    | `knip` 6.55.0                                        | no               | No network code in its JavaScript; `oxc-parser` and `oxc-resolver` are prebuilt native binaries.                                                                                                                                                                     |
    | `@types/node` 24.19.2                                | no               | Types only, and already in the tree through Electron.                                                                                                                                                                                                                |
 
-   **StrykerJS 10.1.1 did not pass and is not installed.** It pins
-   `qs@6.15.1` exactly through `typed-rest-client`, which adds four moderate
-   advisories that only an `overrides` entry can clear; it carries that HTTP
-   client for its dashboard reporter and `stryker init`; and every run opens a
-   TCP log server with no bind address. Whether to accept it is the maintainer's
-   decision.
+   **StrykerJS 10.1.1 (`@stryker-mutator/core`, `vitest-runner`) was accepted
+   by the maintainer on 2026-12-10 with one override.** It pins `qs@6.15.1`
+   exactly through `typed-rest-client`, which carried four moderate advisories;
+   the `overrides` entry gives that client a patched `qs`, and both then audit
+   clean. Drop the entry once Stryker's own pin is past them. What remains,
+   knowingly: the audit total reads 21, not 19, because Stryker's two packages
+   inherit the `minimatch` advisory ESLint already carries; it keeps an HTTP
+   client for its dashboard reporter and `stryker init`, neither of which is
+   used (`stryker.config.mjs` names its reporters); and every run opens a TCP
+   log server with no bind address for as long as it lasts. Dev-only, run by
+   hand per module, never in `npm run check`.
 3. **Renderer never touches Node or Electron.** All fs, dialog, and crypto
    work lives in the main process behind small, validated IPC handlers.
    The renderer talks only to `window.api` (preload). ESLint enforces this

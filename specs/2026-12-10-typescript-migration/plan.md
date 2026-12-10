@@ -3,7 +3,7 @@
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
 | **Status**   | approved 2026-12-10 — Iteration 0 built on the branch, two lines of it open (Findings) |
-| **Progress** | 0 / 20 iterations — Iteration 0 is open on StrykerJS and on CI confirmation |
+| **Progress** | 0 / 20 iterations — Iteration 0 is open on CI confirmation |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -533,8 +533,9 @@ been run eight times, the largest module after that, the app shell last.
       `@types/node` and `@typescript-eslint/utils`, which the plan had not
       listed. Each audit is recorded in `standards.md` rule 2. Installed
       through `make install`.
-- [ ] `@stryker-mutator/core`, `@stryker-mutator/vitest-runner`: **audit
-      failed 2026-12-10, not installed.** Blocked on the maintainer (Findings).
+- [x] `@stryker-mutator/core`, `@stryker-mutator/vitest-runner`: failed the
+      audit as published; accepted by the maintainer on 2026-12-10 with an
+      `overrides` entry for `qs` (Findings).
 - [x] Audit `zod` 4 as a production dependency: runtime deps, network, `eval` /
       `new Function` use, install scripts, `npm audit`. Confirm jitless mode.
 - [x] `tsconfig.base.json` and the six project configs (the sixth,
@@ -563,8 +564,8 @@ been run eight times, the largest module after that, the app shell last.
       then the cycle half of `check-structure.mjs` is removed. The import table
       is added as rules that match nothing yet.
 - [x] knip configured, baseline of current findings recorded as shrink-only.
-- [ ] Stryker config with the Vitest runner; `npm run mutate -- <glob>` works
-      on one existing file. **Blocked: StrykerJS is not installed (Findings).**
+- [x] Stryker config with the Vitest runner; `npm run mutate -- <glob>` works
+      on one existing file.
 - [x] `.githooks/pre-commit`, `.githooks/pre-push`, `prepare` script; both
       hooks tested by committing a deliberate violation and seeing it refused.
 - [ ] CI: `vue-tsc -b`, oxlint, dependency-cruiser and knip added to
@@ -763,9 +764,8 @@ recorded, dated.
 
 ### Iteration 0 — 2026-12-10
 
-**Open.** Two lines of the checklist are not done, so Iteration 0 is not
-finished: StrykerJS failed its audit and waits on the maintainer, and CI on
-ubuntu and windows has not run because nothing has been pushed.
+**Open.** One line of the checklist is not done, so Iteration 0 is not
+finished until CI is green on ubuntu and windows.
 
 #### Audits
 
@@ -773,16 +773,18 @@ Recorded in `docs/standards.md` rule 2. The tree carried 19 `npm audit`
 advisories before and carries 19 after; the lockfile gained no install script
 and no deprecation; `zod` is the only package added outside `dev`.
 
-- **StrykerJS 10.1.1 fails.** `@stryker-mutator/core` depends on
+- **StrykerJS 10.1.1 fails as published; installed with an override.** The
+  maintainer chose the `qs` override on 2026-12-10. With it `qs` and
+  `typed-rest-client` audit clean; the total is 21 because Stryker's two
+  packages inherit the `minimatch` advisory already in the tree.
+  `npm run mutate -- src/main/sealingTtl.js` scored 90.63% (29 killed, 3
+  survived) in 25 seconds. What was found: `@stryker-mutator/core` depends on
   `typed-rest-client ~2.3.0`, which pins `qs@6.15.1` exactly: four moderate
   advisories (GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g,
   GHSA-6pq8-jhm2-2vcw) that `npm audit` can only clear through an `overrides`
   entry. That HTTP client is reached by the dashboard reporter and by
   `stryker init`. Separately, every run starts a TCP log server with
-  `listen()` and no host, so it binds every interface. Not installed; no
-  substitute chosen. Options for the maintainer: accept it with an
-  `overrides` entry for `qs` (the repo already does this for
-  `global-agent`), wait for an upstream release, or choose another tool.
+  `listen()` and no host, so it binds every interface.
 - **Zod 4.6.7 passes.** Zero dependencies, no network, no install script.
   It reaches the `Function` constructor in three places, always through
   `const F = Function`, which `no-new-func` cannot see: `util.allowsEval`,
@@ -802,7 +804,7 @@ and no deprecation; `zod` is the only package added outside `dev`.
 | --- | --- |
 | "the current TypeScript major" | **Wrong.** `latest` is 7.0.2, which has no JavaScript compiler API. `typescript-eslint` 8.75 peers on `>=4.8.4 <6.1.0` and `vue-tsc` needs the API too. Installed `~6.0.3`. `@typescript-eslint/typescript-estree` already names a `@typescript/native` peer, so a move to 7 is upstream's to announce. |
 | each tool supports ESLint 10 | `typescript-eslint` 8.75 (`^10.0.0`), `eslint-plugin-unicorn` 80 (`>=10.4`), `eslint-plugin-vue` and `eslint-plugin-sonarjs` (already in use): yes. `eslint-plugin-oxlint` has no ESLint peer and loads under 10.14. |
-| each tool supports Vitest 4 | Only the Stryker runner depends on it (peer `vitest >=2.0.0`); not installed, so not exercised. |
+| each tool supports Vitest 4 | Only the Stryker runner depends on it (peer `vitest >=2.0.0`); it ran a mutation pass under Vitest 4.1.12. |
 | `z.config({ jitless: true })` | Exists under that name (`$ZodConfig.jitless`). |
 | `unicorn/no-array-for-each` | **Does not exist** in v80; it is `unicorn/no-for-each`. Plan corrected. |
 | every other rule this plan cites | Present and not deprecated in the installed versions: the 22 `@typescript-eslint` rules, the 15 core rules, `sonarjs/no-collapsible-if` and `cognitive-complexity`, `unicorn/no-negated-condition`, `prefer-ternary` and `filename-case`, `vue/block-lang`, `define-props-declaration` and `define-emits-declaration`. |
