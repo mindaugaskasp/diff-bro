@@ -1103,7 +1103,7 @@ delegation (D46). CI run 48641421379 is green on every job.
 | mutation, new code, full suite | **95.27%** over `src/Modules/Spreadsheet` (1,812 of 1,902; bar 80%). Lowest files: `columnIndexOf` 72.7%, `mapFormulaReferences` 84.0%, `SheetParser` 84.4%. `stryker.config.mjs` has one `break` for every run, so the score is recorded here and not yet enforced per module. |
 | `npm run check` | green: `check:static` exit 0; 5,678 tests; coverage 95.88 / 89.59 / 96.74 / 96.92 against floors of 95 / 88 / 95 / 96; build in the container |
 | e2e | `make e2e`: 825 passed, 4 skipped (the macOS-gated specs). `spreadsheet.spec.mjs` and `csv-grid.spec.mjs` also on the macOS host: 13 of 13. |
-| theme sweep | **not obtained.** `make theme-sweep` fails in its `run-pane` surface (Escape does not close Settings), and fails the same way on `94771da6`, before this iteration. A second surface fails on a menu label. The sweep has no surface for the spreadsheet grid. The two moved stylesheets are unchanged and pass `check:styles` and `check:themes`. |
+| theme sweep | `make theme-sweep`: 6,040 measurements across 20 themes, all above their floors, once the sweep itself was repaired. It had three stale steps and failed the same way on `94771da6`: it closed Settings with Escape, which Settings ignores; it opened Trusted Keys from a menu item that is now a sidebar tab; and it waited for a class the Claude proposal bar no longer has. It still has no surface for the spreadsheet grid. |
 
 #### A bug the characterisation found
 
@@ -1259,9 +1259,9 @@ Agent wall-clock, one session, from 23:21 to the end of verification.
 4. **`readXlsx`'s post-inflation check cannot be reached with `fflate`**, which
    sizes its output from the header. Its mutants survive in both runs; a unit
    test with a lying inflater covers it in the new code.
-5. **`make theme-sweep` does not run to the end on the integration branch**,
-   so no iteration can meet "if a component moved, run `make theme-sweep`"
-   until it is repaired.
+5. **`make theme-sweep` has no surface for the spreadsheet grid**, so a visual
+   change there is still unmeasured across the themes. It rots when it is not
+   run: three steps were stale by this iteration.
 6. `docs/roadmap.md` still names `SpreadsheetGrid.vue` at its old place in a
    diagram.
 

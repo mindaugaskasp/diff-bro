@@ -58,15 +58,6 @@ async function pickMenuItem(page, top, label) {
 }
 
 async function showPanel(page, panel) {
-  if (panel === 'keys') {
-    await page.locator('.menubar').getByRole('button', { name: 'Security', exact: true }).click()
-    await page.locator('.menubar .dropdown > .submenu', { hasText: 'Trusted Keys' }).hover()
-    await page
-      .locator('.dropdown .flyout')
-      .getByText('Manage Trusted Keys…', { exact: true })
-      .click()
-    return
-  }
   const item = page.locator(`.sidebar-nav [data-value="${panel}"]`)
   if ((await item.getAttribute('aria-pressed')) !== 'true') await item.click()
 }
@@ -152,9 +143,13 @@ async function closeSnippetTab(page) {
 }
 
 // Esc no longer closes Settings (#235); its Close button does.
+// Settings ignores Escape, and asks about unsaved changes on Close: save them when there are any.
 async function closeSettingsDialog(page) {
   const dlg = page.getByRole('dialog', { name: 'Settings', exact: true })
-  await dlg.locator(':scope > .dialog-actions').getByRole('button', { name: 'Close' }).click()
+  const actions = dlg.locator(':scope > .dialog-actions')
+  const save = actions.getByRole('button', { name: 'Save', exact: true })
+  const button = (await save.isEnabled()) ? save : actions.getByRole('button', { name: 'Close' })
+  await button.click()
   await dlg.waitFor({ state: 'detached' })
 }
 
@@ -566,9 +561,8 @@ async function enablePythonInSettings(page, app) {
 
 // A real failing run, so the pane is measured with stderr on its wash.
 async function openRunPane(page, { app }) {
-  const { settings } = await enablePythonInSettings(page, app)
-  await page.keyboard.press('Escape')
-  await settings.waitFor({ state: 'detached' })
+  await enablePythonInSettings(page, app)
+  await closeSettingsDialog(page)
   await showPanel(page, 'snippets')
   await page.locator('[data-tour="snippet-new"]').click()
   const doc = page.getByRole('region', { name: 'New snippet' })
@@ -627,8 +621,7 @@ async function seedClaudeInbox(page, userDataDir) {
   await dlg.getByLabel('Enable Claude MCP connection').check()
   await dlg.getByRole('alertdialog').getByRole('button', { name: 'Enable', exact: true }).click()
   await dlg.getByLabel('Offer new snippets').check()
-  await page.keyboard.press('Escape')
-  await dlg.waitFor({ state: 'detached' })
+  await closeSettingsDialog(page)
   await proposeOverMcp(userDataDir)
   claudeInboxSeeded = true
 }
@@ -1500,7 +1493,7 @@ const SURFACES = [
       await seedClaudeInbox(page, userDataDir)
       await showPanel(page, 'snippets')
       await page.locator('.proposals .pg-entry').first().click()
-      await page.locator('.proposal-bar').waitFor()
+      await page.getByRole('region', { name: 'Proposed by Claude' }).waitFor()
     },
     close: async (page) => {
       await page.locator('.diff-tabs .tab.active .tab-close').click()
@@ -1686,7 +1679,7 @@ const SURFACES = [
       const dlg = await openSettingsPage(page, 'Integrations', 'Email')
       await dlg.locator('.email-settings').waitFor()
     },
-    close: (page) => page.keyboard.press('Escape'),
+    close: closeSettingsDialog,
     probes: {
       // The app-wide micro-label idiom (TagChipsField.css does the same).
       'field label': ['.email-settings .field-label', DIM],
@@ -1700,10 +1693,7 @@ const SURFACES = [
       await openSettingsPage(page, 'Integrations', 'Claude')
       await page.locator('.settings-nav .nav-child.active').waitFor()
     },
-    close: async (page) => {
-      await page.keyboard.press('Escape')
-      await page.getByRole('dialog', { name: 'Settings' }).waitFor({ state: 'hidden' })
-    },
+    close: closeSettingsDialog,
     probes: {
       'group label': ['.settings-nav .nav-group-row', TEXT],
       chevron: ['.settings-nav .nav-group-row .nav-chevron', DIM],
@@ -1724,10 +1714,7 @@ const SURFACES = [
       await openSettingsPage(page, 'General', 'Appearance')
       await page.locator('.theme-tile.active').waitFor()
     },
-    close: async (page) => {
-      await page.keyboard.press('Escape')
-      await page.getByRole('dialog', { name: 'Settings' }).waitFor({ state: 'hidden' })
-    },
+    close: closeSettingsDialog,
     probes: {
       'tile label': ['.theme-tile .tile-name', TEXT],
       'group subhead': ['.group-label', DIM],
