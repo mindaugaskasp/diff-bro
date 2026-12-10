@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyJiraAction, JIRA_ACTIONS } from '../../../src/renderer/src/utils/jiraMarkup'
-import { createTranslator } from '../../../src/shared/i18n'
+import { createTranslator } from '../../../src/shared-legacy/i18n'
 
 // Drive an action against a text with a [start, end] selection and read back the
 // new text plus the substring the returned selection covers.

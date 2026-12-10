@@ -87,7 +87,7 @@ other is still running, and never predict what it will say.**
 > - control heights from `.btn` / `.btn-sm` / `.btn-icon` / `.ql-kbd`, never
 >   padding + font-size; strips carry `.band`
 > - depth roles + `--shadow-*`, never a hand-rolled `rgba()`
-> - user-facing text in `src/shared/i18n/en.json`; a sentence with markup is one
+> - user-facing text in `src/shared-legacy/i18n/en.json`; a sentence with markup is one
 >   `<i18n-t>` message; syntax examples are not copy
 > - prose comments are findings — narration, restatement, walls, or re-selling
 >   the offline guarantee in code or UI copy

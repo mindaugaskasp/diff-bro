@@ -23,7 +23,12 @@ import { openConfig, sealConfig } from './configBackup'
 import { checkDestination, writeBackupZip } from './backupZip'
 import { IdentityUnavailable, guardIdentity, validateRestoredConfig } from './shareCore'
 import { identityPersisted } from './identityEvents'
-import { importedKeyName, keyNameProblem, keyReadError, normalizeKeyName } from '../shared/keyName'
+import {
+  importedKeyName,
+  keyNameProblem,
+  keyReadError,
+  normalizeKeyName
+} from '../shared-legacy/keyName'
 import { validateSnippetBundle } from './snippetSealing'
 import {
   checkedTrustedName,
@@ -168,7 +173,6 @@ export async function destroyRetiredKeys() {
   return { ok: true, destroyed: count }
 }
 
-// Private half wrapped by the OS keychain (safeStorage) where available.
 async function persistIdentity(priv, pub) {
   const privJson = JSON.stringify(priv)
   const out = safeStorage.isEncryptionAvailable()
@@ -194,8 +198,6 @@ export async function pubWithLabel(rawLabel) {
   return pub
 }
 
-// A recognizable filename for an exported key: "Alice-laptop-diffbro-key.diffbrokey"
-// when labeled, else a fingerprint-tagged fallback.
 export function keyFileBasename(label, fp) {
   const slug = label.replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '')
   return (slug ? `${slug}-diffbro-key` : `diffbro-public-key-${fp}`) + '.diffbrokey'
@@ -318,7 +320,6 @@ export function registerShareIpc() {
   const importAt = (e, p) => (mayReadPath(p) ? openSharedFileAt(p) : { error: 'not-permitted' })
   ipcMain.handle('share:importPath', guardIdentity(importAt))
 
-  // This install's current key display label (what recipients see on import).
   ipcMain.handle('share:myLabel', async () => {
     try {
       return normalizeKeyName((await getIdentity()).pub.label)
@@ -453,7 +454,6 @@ async function sealBundle(bundle, passphrase) {
   return sealConfig({ identity, trusted, snippets, settings, vault, session }, passphrase)
 }
 
-// Size-capped read; null on anything unreadable or oversized.
 async function readConfigFile(path) {
   try {
     const { size } = await stat(path)

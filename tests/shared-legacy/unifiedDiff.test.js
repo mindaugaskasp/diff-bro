@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { applyUnifiedDiff, toUnifiedDiff, MAX_DIFF_LINES } from '../../src/shared/unifiedDiff'
+import {
+  applyUnifiedDiff,
+  toUnifiedDiff,
+  MAX_DIFF_LINES
+} from '../../src/shared-legacy/unifiedDiff'
 
 describe('toUnifiedDiff', () => {
   it('returns an empty patch for identical sides', () => {

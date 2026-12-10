@@ -1,4 +1,4 @@
-// The main process's half of the catalogue. Thin glue over src/shared/i18n so
+// The main process's half of the catalogue. Thin glue over src/shared-legacy/i18n so
 // the translation logic stays testable without Electron.
 //
 // `t` keeps its conventional one-letter name rather than the naming rules'
@@ -10,7 +10,7 @@ import {
   createTranslator,
   normalizeLocale,
   preferredLocale
-} from '../shared/i18n/index.js'
+} from '../shared-legacy/i18n/index.js'
 
 let active = DEFAULT_LOCALE
 let translate = createTranslator(active)

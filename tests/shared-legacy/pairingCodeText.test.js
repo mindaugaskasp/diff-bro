@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatCode, normalizeCode } from '../../src/shared/pairingCodeText'
+import { formatCode, normalizeCode } from '../../src/shared-legacy/pairingCodeText'
 
 describe('pairing code text', () => {
   it('normalises and refuses the same way in both processes', () => {

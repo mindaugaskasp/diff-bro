@@ -1,8 +1,13 @@
 // The adder commits before seeing the holder's nonce, so a man in the middle gets one guess.
 import { createHash, randomBytes, timingSafeEqual } from 'crypto'
-import { CODE_ALPHABET, CODE_LENGTH, normalizeCode } from '../../shared/pairingCodeText'
+import { CODE_ALPHABET, CODE_LENGTH, normalizeCode } from '../../shared-legacy/pairingCodeText'
 
-export { CODE_ALPHABET, CODE_LENGTH, formatCode, normalizeCode } from '../../shared/pairingCodeText'
+export {
+  CODE_ALPHABET,
+  CODE_LENGTH,
+  formatCode,
+  normalizeCode
+} from '../../shared-legacy/pairingCodeText'
 export const NONCE_BYTES = 32
 const CONFIRM_LENGTH = 4
 

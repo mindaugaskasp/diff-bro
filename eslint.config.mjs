@@ -219,12 +219,12 @@ export default [
     rules: { 'no-restricted-imports': ['error', { paths: WEB_MODULES }] }
   },
 
-  // src/shared is bundled into BOTH processes, so it lives under the renderer's
+  // src/shared-legacy is bundled into BOTH processes, so it lives under the renderer's
   // restrictions rather than main's — a Node import here would reach the
   // renderer without tripping the rule below, which only looks at src/renderer.
   // No Vue either: the main process reads this code too.
   {
-    files: ['src/shared/**'],
+    files: ['src/shared-legacy/**'],
     languageOptions: { globals: {} },
     rules: {
       'no-restricted-imports': [
@@ -250,7 +250,7 @@ export default [
                 '**/features/**'
               ],
               message:
-                'src/shared is bundled into BOTH processes — it must stay free of Vue, Pinia, renderer state and anything under src/main.'
+                'src/shared-legacy is bundled into BOTH processes — it must stay free of Vue, Pinia, renderer state and anything under src/main.'
             }
           ]
         }

@@ -3,7 +3,7 @@
 // a menu label and the button that mirrors it cannot drift.
 //
 // Nothing here may import Node, Electron or Vue — this module is bundled into
-// the renderer as well, and ESLint enforces it for src/shared/**.
+// the renderer as well, and ESLint enforces it for src/shared-legacy/**.
 import { createCoreContext, translate } from '@intlify/core'
 // Import attributes, and every relative specifier below carries its extension:
 // this module is reached from src/main/appData.js, which scripts/seed-worker.cjs

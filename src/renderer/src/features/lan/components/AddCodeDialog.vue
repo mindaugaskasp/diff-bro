@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import BaseDialog from '../../../components/BaseDialog.vue'
 import AppIcon from '../../../components/AppIcon.vue'
-import { normalizeCode } from '../../../../../shared/pairingCodeText'
+import { normalizeCode } from '../../../../../shared-legacy/pairingCodeText'
 import { useLanStore } from '../lanStore'
 
 const lan = useLanStore()

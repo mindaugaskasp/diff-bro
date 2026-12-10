@@ -4,7 +4,7 @@
 // silently later, so the status line reports it.
 import { onMounted, ref } from 'vue'
 import { t } from '../i18n'
-import { COMMANDS } from '../../../shared/cliCommands'
+import { COMMANDS } from '../../../shared-legacy/cliCommands'
 
 const status = ref(null)
 const busy = ref(false)

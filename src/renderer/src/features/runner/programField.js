@@ -1,4 +1,4 @@
-import { STOP_AFTER_MINUTES } from '../../../../shared/snippetLanguages'
+import { STOP_AFTER_MINUTES } from '../../../../shared-legacy/snippetLanguages'
 
 /** @returns {string|null} a path for main to check, or null when there is nothing new */
 export function typedPathToUse(draft, status) {

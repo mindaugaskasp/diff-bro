@@ -206,7 +206,7 @@ swept on quit and again on next launch.
 
 ## catalogue
 
-`src/shared/i18n/en.json` — every user-facing string in the app, keyed by a
+`src/shared-legacy/i18n/en.json` — every user-facing string in the app, keyed by a
 dotted id. Read by BOTH processes: vue-i18n in the renderer, `@intlify/core` in
 main. Editing wording means editing this file, not a component.
 

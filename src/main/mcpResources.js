@@ -1,4 +1,4 @@
-import { toUnifiedDiff } from '../shared/unifiedDiff'
+import { toUnifiedDiff } from '../shared-legacy/unifiedDiff'
 import { listDiffs, listSnippets, readDiff, readSnippet } from './mcpLibrary'
 
 const URI = /^diffbro:\/\/(snippet|diff)\/([^/?#]{1,100})$/

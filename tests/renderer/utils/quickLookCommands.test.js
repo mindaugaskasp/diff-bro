@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CONVERT_TOOLS, convertItems } from '../../../src/renderer/src/utils/quickLookCommands'
 import { rank } from '../../../src/renderer/src/utils/quickLook'
 import { toolById } from '../../../src/renderer/src/utils/tools'
-import { createTranslator } from '../../../src/shared/i18n'
+import { createTranslator } from '../../../src/shared-legacy/i18n'
 
 // The REAL translator, not a stub: these rows are what the launcher searches,
 // so a key missing from the catalogue must fail here rather than silently rank

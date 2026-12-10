@@ -141,8 +141,8 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/composables/useNameComplete.js` | Renderer | **check**: uses only Cli, but imported by Snippets |
 | `renderer/src/utils/cliCommand.js` | Domain | plan table |
 | `renderer/src/utils/nameComplete.js` | Domain | plan table |
-| `shared/cliCommands.js` | Domain | plan table |
-| `shared/nameComplete.js` | Domain | plan table |
+| `shared-legacy/cliCommands.js` | Domain | plan table |
+| `shared-legacy/nameComplete.js` | Domain | plan table |
 
 ## Clipboard (6)
 
@@ -278,7 +278,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/svgNaturalWidth.js` | Domain | uses no module; only Comparison imports it |
 | `renderer/src/utils/toolbarActions.js` | Domain | uses only Comparison |
 | `renderer/src/utils/virtualRows.js` | Domain | plan table |
-| `shared/unifiedDiff.js` | Domain | plan table |
+| `shared-legacy/unifiedDiff.js` | Domain | plan table |
 
 ## ImageExport (14)
 
@@ -353,8 +353,8 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/features/lan/peerVersion.js` | Renderer | slice lan |
 | `renderer/src/features/lan/silenceChoices.js` | Renderer | slice lan |
 | `renderer/src/utils/countdown.js` | Domain | uses no module; only LAN imports it |
-| `shared/lanProtocol.js` | Domain | plan table |
-| `shared/pairingCodeText.js` | Domain | plan table |
+| `shared-legacy/lanProtocol.js` | Domain | plan table |
+| `shared-legacy/pairingCodeText.js` | Domain | plan table |
 
 ## Mail (7)
 
@@ -587,10 +587,10 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/rowKind.js` | ? | uses no module; imported by QuickLook, Snippets, TextTools |
 | `renderer/src/utils/rowOrder.js` | ? | uses no module; imported by Snippets, Vault |
 | `renderer/src/utils/viewChrome.js` | ? | uses no module; imported by Comparison and generic code |
-| `shared/i18n/en-XA.json` | I18n | plan table |
-| `shared/i18n/en.json` | I18n | plan table |
-| `shared/i18n/index.js` | I18n | plan table |
-| `shared/shortcuts.js` | ? | plan table |
+| `shared-legacy/i18n/en-XA.json` | I18n | plan table |
+| `shared-legacy/i18n/en.json` | I18n | plan table |
+| `shared-legacy/i18n/index.js` | I18n | plan table |
+| `shared-legacy/shortcuts.js` | ? | plan table |
 
 ## Sharing (38)
 
@@ -633,7 +633,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/recipientSearch.js` | Domain | plan table |
 | `renderer/src/utils/shareEntry.js` | Renderer | plan table |
 | `renderer/src/utils/shareErrors.js` | Domain | plan table |
-| `shared/keyName.js` | Domain | plan table |
+| `shared-legacy/keyName.js` | Domain | plan table |
 
 ## Snippets (68)
 
@@ -705,8 +705,8 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/tagFilter.js` | Domain | plan table |
 | `renderer/src/utils/tagTree.js` | Domain | plan table |
 | `renderer/src/utils/templateVars.js` | Domain | plan table |
-| `shared/snippetLanguages.js` | Domain | plan table |
-| `shared/tagPath.js` | Domain | plan table |
+| `shared-legacy/snippetLanguages.js` | Domain | plan table |
+| `shared-legacy/tagPath.js` | Domain | plan table |
 
 ## Spreadsheet (18)
 
@@ -854,5 +854,5 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/stores/vaultConfirmations.js` | Renderer | plan table |
 | `renderer/src/stores/vaultStore.js` | Renderer | plan table |
 | `renderer/src/utils/vaultEntries.js` | Domain | plan table |
-| `shared/entryAad.js` | Domain | plan table |
+| `shared-legacy/entryAad.js` | Domain | plan table |
 

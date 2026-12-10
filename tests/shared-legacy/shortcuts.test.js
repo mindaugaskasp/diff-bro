@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { defaultQuickLookShortcut } from '../../src/shared/shortcuts'
+import { defaultQuickLookShortcut } from '../../src/shared-legacy/shortcuts'
 
 describe('defaultQuickLookShortcut', () => {
   it('gives Windows a binding that does not fight parameter-info', () => {

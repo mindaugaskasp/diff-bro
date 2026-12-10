@@ -12,7 +12,7 @@ import {
   conf as shellConf,
   language as shellGrammar
 } from 'monaco-editor/languages/definitions/shell/shell'
-import { EXPLICIT_LANGUAGES } from '../../shared/snippetLanguages'
+import { EXPLICIT_LANGUAGES } from '../../shared-legacy/snippetLanguages'
 
 // Mermaid and Jira/Confluence wiki markup have no built-in Monaco grammar;
 // register ours so snippet code highlights (the 'mermaid' and 'jira' language

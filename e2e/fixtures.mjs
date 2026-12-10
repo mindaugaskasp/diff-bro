@@ -183,7 +183,7 @@ export async function openSettings(page) {
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
 }
 
-const EN = JSON.parse(readFileSync(new URL('../src/shared/i18n/en.json', import.meta.url), 'utf8'))
+const EN = JSON.parse(readFileSync(new URL('../src/shared-legacy/i18n/en.json', import.meta.url), 'utf8'))
 const enLabel = (key) => key.split('.').reduce((node, part) => node[part], EN)
 const SETTINGS_GROUP_OF = Object.fromEntries(
   settingsGroups({ windows: true }).flatMap((group) =>

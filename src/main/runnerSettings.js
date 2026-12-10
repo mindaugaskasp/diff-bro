@@ -14,7 +14,7 @@ import {
 import { isRunnableLanguage, readVersion } from './runnerCore'
 import { detectPrograms, isTrap } from './runnerDetect'
 import { programForEnable, programFs, typedPathRefusal } from './runnerProgram'
-import { labelKeyOf } from '../shared/snippetLanguages'
+import { labelKeyOf } from '../shared-legacy/snippetLanguages'
 import { t } from './i18n'
 
 export const configFile = () => join(app.getPath('userData'), 'runners.json')

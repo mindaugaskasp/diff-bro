@@ -1,5 +1,5 @@
 // The renderer's half of the catalogue, over the SAME messages the main process
-// reads (src/shared/i18n). Installed on both renderer entries — the app window
+// reads (src/shared-legacy/i18n). Installed on both renderer entries — the app window
 // and the quick look-up launcher, which is its own Vue app and would otherwise
 // stay English whatever the setting said.
 //
@@ -10,7 +10,12 @@
 //     That also keeps a locale change reactive: a string baked into a util at
 //     module load would never update.
 import { createI18n } from 'vue-i18n'
-import { DEFAULT_LOCALE, allMessages, normalizeLocale, preferredLocale } from '../../../shared/i18n'
+import {
+  DEFAULT_LOCALE,
+  allMessages,
+  normalizeLocale,
+  preferredLocale
+} from '../../../shared-legacy/i18n'
 import { loadPersistedJson } from '../persist'
 
 export const i18n = createI18n({

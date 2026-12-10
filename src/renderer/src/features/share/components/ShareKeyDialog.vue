@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useShareStore } from '../shareStore'
 import { useKeyName } from '../useKeyName'
-import { takenBy } from '../../../../../shared/keyName'
+import { takenBy } from '../../../../../shared-legacy/keyName'
 import BaseDialog from '../../../components/BaseDialog.vue'
 import KeyNameHint from './KeyNameHint.vue'
 

@@ -3,7 +3,7 @@ import {
   MARKDOWN_ACTIONS,
   applyMarkdownAction
 } from '../../../src/renderer/src/utils/markdownMarkup'
-import { createTranslator } from '../../../src/shared/i18n'
+import { createTranslator } from '../../../src/shared-legacy/i18n'
 
 // Selection [start,end) over `text`.
 const model = (text, start, end = start) => ({ text, start, end })

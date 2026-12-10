@@ -7,7 +7,7 @@ import { parseTemplateVars } from './templateVars'
 import { validHistory } from './snippetHistory'
 
 // aadSalt never changes, so tags stay free metadata and history boxes stay decryptable.
-export { snippetAad as entryAad } from '../../../shared/entryAad'
+export { snippetAad as entryAad } from '../../../shared-legacy/entryAad'
 
 // 20 colours, evenly spaced around the OKLCH hue wheel at one lightness and
 // chroma, interleaved so two tags made in a row land on opposite sides.

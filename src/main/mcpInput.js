@@ -1,6 +1,6 @@
 // Everything a Claude client sends is untrusted input (rule 6).
-import { EXPLICIT_LANGUAGES } from '../shared/snippetLanguages'
-import { MAX_TAG_DEPTH, isTagTooDeep } from '../shared/tagPath'
+import { EXPLICIT_LANGUAGES } from '../shared-legacy/snippetLanguages'
+import { MAX_TAG_DEPTH, isTagTooDeep } from '../shared-legacy/tagPath'
 
 export const LIMITS = {
   name: 200,

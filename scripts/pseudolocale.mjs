@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Regenerates src/shared/i18n/en-XA.json from en.json.
+// Regenerates src/shared-legacy/i18n/en-XA.json from en.json.
 //
 //   node scripts/pseudolocale.mjs           write it
 //   node scripts/pseudolocale.mjs --check   fail if what is committed is stale
@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { pseudoTree } from './lib/pseudo.mjs'
 
-const dir = fileURLToPath(new URL('../src/shared/i18n/', import.meta.url))
+const dir = fileURLToPath(new URL('../src/shared-legacy/i18n/', import.meta.url))
 const source = `${dir}en.json`
 const target = `${dir}en-XA.json`
 

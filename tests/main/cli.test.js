@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cliWords, helpText, parseCli, parseOpenWith } from '../../src/main/cli'
-import { COMMANDS } from '../../src/shared/cliCommands'
+import { COMMANDS } from '../../src/shared-legacy/cliCommands'
 
 // Argv reaches the app in three shapes — packaged, dev, and forwarded by
 // second-instance — and Chromium switches can be mixed in anywhere. Every case

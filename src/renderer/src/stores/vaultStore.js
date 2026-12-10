@@ -8,7 +8,7 @@ import { useUiStore } from './uiStore'
 import { t } from '../i18n'
 import { NEW_ENTRY_ORDER, orderedBy, reorderAction } from '../utils/rowOrder'
 import { confirmationActions } from './vaultConfirmations'
-import { diffAad as entryAad } from '../../../shared/entryAad'
+import { diffAad as entryAad } from '../../../shared-legacy/entryAad'
 
 // Content crypto runs in main (vault:*); only name/tags/timestamps are plaintext.
 // Re-exported: many modules import these from here; they live in

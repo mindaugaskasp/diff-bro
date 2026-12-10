@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { EventEmitter } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { RUNNABLE_LANGUAGES } from '../../src/shared/snippetLanguages'
+import { RUNNABLE_LANGUAGES } from '../../src/shared-legacy/snippetLanguages'
 import {
   childEnv,
   interpreterArgs,

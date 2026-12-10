@@ -4,7 +4,7 @@
 import { useDiffStore } from '../../stores/diffStore'
 import { useEmailStore } from '../email'
 import { t } from '../../i18n'
-import { MAX_KEY_NAME } from '../../../../shared/keyName'
+import { MAX_KEY_NAME } from '../../../../shared-legacy/keyName'
 
 const KEY_NAME_NOTICES = {
   'name-too-long': () => t('shareNotices.keyNameTooLong', { max: MAX_KEY_NAME }),

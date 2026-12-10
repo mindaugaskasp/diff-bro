@@ -1,9 +1,9 @@
 // Tags as a tree (#121): a tag written `a/b/c` is a section nested three deep.
 // Pure, so the shape is testable without a component.
 
-import { MAX_TAG_DEPTH, tagPath } from '../../../shared/tagPath'
+import { MAX_TAG_DEPTH, tagPath } from '../../../shared-legacy/tagPath'
 
-export { MAX_TAG_DEPTH, isTagTooDeep, tagPath } from '../../../shared/tagPath'
+export { MAX_TAG_DEPTH, isTagTooDeep, tagPath } from '../../../shared-legacy/tagPath'
 
 const byLabel = (a, b) => a.label.localeCompare(b.label)
 

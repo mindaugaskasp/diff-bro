@@ -614,7 +614,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   wording the guide retired (`scripts/lib/labelRules.mjs`).
 
 - **User-facing text lives in the catalogue, never in source.**
-  `src/shared/i18n/en.json` is the single source, read by vue-i18n in the
+  `src/shared-legacy/i18n/en.json` is the single source, read by vue-i18n in the
   renderer and `@intlify/core` in main — so a menu label and the button that
   mirrors it cannot drift. Three rules decide where a string goes:
   - **`utils/` exports key IDs and never calls `t()`.** It is pure (no Vue), and

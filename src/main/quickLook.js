@@ -12,7 +12,7 @@ import { DEV_URL } from './env'
 import { readSettings } from './appData'
 import { appendLog } from './logger'
 import { allowMainFocus, hideLauncher, isCapturingShortcut } from './quickLookFocus'
-import { defaultQuickLookShortcut } from '../shared/shortcuts'
+import { defaultQuickLookShortcut } from '../shared-legacy/shortcuts'
 import {
   placeWindow,
   displayForPoint,

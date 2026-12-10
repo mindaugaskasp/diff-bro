@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { randomBytes } from 'crypto'
 import { vaultDecrypt, vaultEncrypt } from '../../src/main/vaultCrypt'
-import { diffAad, snippetAad } from '../../src/shared/entryAad'
+import { diffAad, snippetAad } from '../../src/shared-legacy/entryAad'
 import { SCOPES } from '../../src/main/mcpGrant'
 import { TOOLS, callTool, toolList } from '../../src/main/mcpTools'
 import { resourceList, resourceRead } from '../../src/main/mcpResources'

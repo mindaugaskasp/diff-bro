@@ -13,7 +13,7 @@ export default [
   ...vueI18n.configs['flat/base'],
   {
     files: ['src/renderer/src/**/*.vue'],
-    settings: { 'vue-i18n': { localeDir: './src/shared/i18n/*.json' } },
+    settings: { 'vue-i18n': { localeDir: './src/shared-legacy/i18n/*.json' } },
     rules: {
       '@intlify/vue-i18n/no-raw-text': [
         'error',

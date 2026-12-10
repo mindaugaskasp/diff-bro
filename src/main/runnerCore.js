@@ -3,7 +3,7 @@
 import { execFile as nodeExecFile, spawn as nodeSpawn } from 'node:child_process'
 import { homedir } from 'node:os'
 import { win32 } from 'node:path'
-import { STOP_AFTER_MINUTES } from '../shared/snippetLanguages'
+import { STOP_AFTER_MINUTES } from '../shared-legacy/snippetLanguages'
 import { parseCurlCommand } from './curlCommand'
 
 const LANGUAGES = new Map([

@@ -4,7 +4,7 @@
 // this that gates a picked file: there is no silent-add path.
 import { clipboard, ipcMain } from 'electron'
 import { parseKeyText } from './keyText'
-import { keyReadError } from '../shared/keyName'
+import { keyReadError } from '../shared-legacy/keyName'
 import { getIdentity, vouchedBy } from './share'
 import { guardIdentity } from './shareCore'
 

@@ -1,5 +1,5 @@
-import { diffLines, toUnifiedDiff } from '../shared/unifiedDiff'
-import { EXPLICIT_LANGUAGES } from '../shared/snippetLanguages'
+import { diffLines, toUnifiedDiff } from '../shared-legacy/unifiedDiff'
+import { EXPLICIT_LANGUAGES } from '../shared-legacy/snippetLanguages'
 import { listDiffs, listSnippets, readDiff, readSnippet } from './mcpLibrary'
 import {
   InputError,

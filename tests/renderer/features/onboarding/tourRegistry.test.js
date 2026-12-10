@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { TOURS, tourById } from '../../../../src/renderer/src/features/onboarding/tourRegistry'
 import { ICONS } from '../../../../src/renderer/src/icons'
-import EN from '../../../../src/shared/i18n/en.json'
+import EN from '../../../../src/shared-legacy/i18n/en.json'
 
 const hasKey = (key) => key.split('.').reduce((node, part) => node?.[part], EN) !== undefined
 const CORE_EVENTS = ['sample-opened', 'sample-saved', 'sample-found']

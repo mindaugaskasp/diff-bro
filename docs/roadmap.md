@@ -478,7 +478,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  cat["src/shared/i18n/en.json<br>one catalogue"]
+  cat["src/shared-legacy/i18n/en.json<br>one catalogue"]
   r["renderer — vue-i18n"]
   m["main — @intlify/core<br>menus, native dialogs"]
   xa["en-XA — generated<br>accented · bracketed · +40%"]

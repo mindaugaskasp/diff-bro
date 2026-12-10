@@ -1,6 +1,6 @@
 import { test, expect, openMenu, openSettingsPage } from './fixtures.mjs'
 import { THEMES } from '../src/renderer/src/utils/themes.js'
-import { COMMANDS } from '../src/shared/cliCommands.js'
+import { COMMANDS } from '../src/shared-legacy/cliCommands.js'
 
 // The pane's two structural faults were both measurable, and neither was
 // caught by anything: fourteen chips that size to their labels wrapped 4·4·3·3

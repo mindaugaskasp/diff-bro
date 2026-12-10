@@ -113,7 +113,7 @@ export default defineConfig({
         'src/main/conflictList.js',
         'src/main/conflictSession.js',
         'src/main/xlsx/**',
-        'src/shared/**',
+        'src/shared-legacy/**',
         'src/renderer/src/stores/**',
         // A slice's store is shipped logic like any other; without this line
         // moving one out of stores/ would raise coverage by measuring less.

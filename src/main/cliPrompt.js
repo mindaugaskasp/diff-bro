@@ -5,7 +5,7 @@
 // stdout is for output, so `diffbro create snippet > out` must not capture the
 // questions.
 import { handoffText, paint, syntaxHelp, termFrom } from './cliTerm'
-import { EXPLICIT_LANGUAGES } from '../shared/snippetLanguages'
+import { EXPLICIT_LANGUAGES } from '../shared-legacy/snippetLanguages'
 import { t } from './i18n'
 
 // Offered by number as well as name, because typing "mermaid" correctly at a
@@ -77,7 +77,14 @@ export const cliSnippetName = (now = new Date()) => {
  *   prompt that printed the list; a --syntax value is read by name alone.
  * @returns {{ name: string, language: string, content: string, tags: string[] }|null}
  */
-export function draftFrom({ name, syntax, content, tags = [], numbered = false, now = new Date() }) {
+export function draftFrom({
+  name,
+  syntax,
+  content,
+  tags = [],
+  numbered = false,
+  now = new Date()
+}) {
   const body = String(content ?? '')
   if (!body.trim()) return null
   return {

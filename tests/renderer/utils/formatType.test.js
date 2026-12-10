@@ -4,7 +4,7 @@ import {
   formatAs,
   suggestedFormatType
 } from '../../../src/renderer/src/utils/formatType'
-import en from '../../../src/shared/i18n/en.json'
+import en from '../../../src/shared-legacy/i18n/en.json'
 
 const message = (key) => key.split('.').reduce((node, part) => node?.[part], en)
 

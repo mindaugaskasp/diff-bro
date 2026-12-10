@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { randomBytes } from 'crypto'
 import { vaultDecrypt, vaultEncrypt } from '../../src/main/vaultCrypt'
-import { diffAad, snippetAad } from '../../src/shared/entryAad'
+import { diffAad, snippetAad } from '../../src/shared-legacy/entryAad'
 import { listDiffs, listSnippets, readDiff, readSnippet, sidesOf } from '../../src/main/mcpLibrary'
 
 const KEY = randomBytes(32)

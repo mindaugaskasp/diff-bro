@@ -12,7 +12,7 @@ import {
   resolveTheme,
   themeForDay
 } from '../utils/themes'
-import { normalizeLocale } from '../../../shared/i18n'
+import { normalizeLocale } from '../../../shared-legacy/i18n'
 import {
   FILE_TYPE_LIMITS,
   NUMERIC_LIMITS,

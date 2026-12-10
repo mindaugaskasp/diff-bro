@@ -2,7 +2,7 @@
 // a chat message delivers back. Pure: the Electron glue (keyExchange.js) reads
 // the clipboard; this decides whether the text is a key. The fingerprint is
 // always recomputed from the material — a stated one is never trusted.
-import { importedKeyName } from '../shared/keyName'
+import { importedKeyName } from '../shared-legacy/keyName'
 import {
   decodePublicKey,
   encodePublicKey,

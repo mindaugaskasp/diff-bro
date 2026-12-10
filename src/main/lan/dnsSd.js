@@ -1,6 +1,6 @@
 // In-repo rather than multicast-dns / bonjour-service: one service is a small subset, and rule 2 stays at zero.
 import { cleanPeerName } from './peerName'
-import { LAN_PROTOCOL_VERSION } from '../../shared/lanProtocol'
+import { LAN_PROTOCOL_VERSION } from '../../shared-legacy/lanProtocol'
 
 export const SERVICE = '_diffbro._tcp.local'
 export const ANNOUNCE_TTL = 120

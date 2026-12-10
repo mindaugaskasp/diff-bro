@@ -1,7 +1,7 @@
 // Which interpreters the user enabled. A main-only file outside the stores
 // store:save accepts, so the renderer can't point a language at a program.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { RUNNABLE_LANGUAGES, STOP_AFTER_MINUTES } from '../shared/snippetLanguages'
+import { RUNNABLE_LANGUAGES, STOP_AFTER_MINUTES } from '../shared-legacy/snippetLanguages'
 
 export const DEFAULT_STOP_AFTER_MINUTES = STOP_AFTER_MINUTES.fallback
 

@@ -1,6 +1,6 @@
 // Pure geometry for the quick look-up window, kept out of the Electron glue
 // (quickLook.js) so it unit-tests without a display server.
-import { storedQuickLookShortcut } from '../shared/shortcuts'
+import { storedQuickLookShortcut } from '../shared-legacy/shortcuts'
 
 // Fraction of the free vertical space left above the window — a launcher sits a
 // bit above centre, not dead-centre.

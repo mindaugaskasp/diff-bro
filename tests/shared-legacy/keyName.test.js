@@ -9,7 +9,7 @@ import {
   distinctKeyName,
   importedKeyName,
   keyReadError
-} from '../../src/shared/keyName'
+} from '../../src/shared-legacy/keyName'
 
 describe('keyName', () => {
   it('strips control characters and collapses whitespace', () => {

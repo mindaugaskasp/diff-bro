@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import BaseDialog from '../../../components/BaseDialog.vue'
 import AppIcon from '../../../components/AppIcon.vue'
-import { formatCode } from '../../../../../shared/pairingCodeText'
+import { formatCode } from '../../../../../shared-legacy/pairingCodeText'
 import { useCountdown } from '../../../composables/useCountdown'
 import { useCopiedFlag } from '../../../composables/useCopiedFlag'
 import { useLanStore } from '../lanStore'

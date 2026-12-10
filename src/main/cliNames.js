@@ -1,7 +1,7 @@
 // Completion candidates for the CLI's name prompt, read from the store file:
 // the CLI process runs before the single-instance lock, so it has no store to
 // ask, but a snippet's NAME is plaintext metadata beside its ciphertext.
-import { indexableNames, matchingNames } from '../shared/nameComplete'
+import { indexableNames, matchingNames } from '../shared-legacy/nameComplete'
 
 /**
  * @param {string|null} raw  the snippets store file, as read

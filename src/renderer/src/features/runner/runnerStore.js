@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { RUNNABLE_LANGUAGES, SNIPPET_LANGUAGES } from '../../../../shared/snippetLanguages'
+import { RUNNABLE_LANGUAGES, SNIPPET_LANGUAGES } from '../../../../shared-legacy/snippetLanguages'
 
 export const RUNNER_LANGUAGES = SNIPPET_LANGUAGES.filter((l) => RUNNABLE_LANGUAGES.includes(l.id))
 

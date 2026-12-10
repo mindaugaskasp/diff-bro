@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { rowKind } from '../../../src/renderer/src/utils/rowKind'
 import { ICONS } from '../../../src/renderer/src/icons'
-import { EXPLICIT_LANGUAGES } from '../../../src/shared/snippetLanguages'
-import en from '../../../src/shared/i18n/en.json'
+import { EXPLICIT_LANGUAGES } from '../../../src/shared-legacy/snippetLanguages'
+import en from '../../../src/shared-legacy/i18n/en.json'
 
 const message = (key) => key.split('.').reduce((node, part) => node?.[part], en)
 const DIFF_FORMATS = ['json', 'yaml', 'xml', 'excel', 'csv', 'mermaid']

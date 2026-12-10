@@ -1,5 +1,5 @@
 // Secret snippets and received diffs are never visible to Claude, whatever the scopes.
-import { diffAad, snippetAad } from '../shared/entryAad'
+import { diffAad, snippetAad } from '../shared-legacy/entryAad'
 import { entriesOf, isSecretEntry } from './storeEntries'
 
 const isReceived = (entry) => entry?.from != null

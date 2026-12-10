@@ -11,7 +11,7 @@ import {
   promptSnippet,
   syntaxFor
 } from '../../src/main/cliPrompt'
-import { EXPLICIT_LANGUAGES } from '../../src/shared/snippetLanguages'
+import { EXPLICIT_LANGUAGES } from '../../src/shared-legacy/snippetLanguages'
 
 describe('syntaxFor', () => {
   it('takes a name from the list', () => {

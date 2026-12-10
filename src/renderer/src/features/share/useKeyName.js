@@ -6,7 +6,7 @@ import {
   keyNameProblem,
   normalizeKeyName,
   takenBy
-} from '../../../../shared/keyName'
+} from '../../../../shared-legacy/keyName'
 
 /**
  * @param {import('vue').Ref<string>} name

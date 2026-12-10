@@ -10,7 +10,7 @@ import {
   toolSections
 } from '../../../src/renderer/src/utils/tools'
 import { ICONS } from '../../../src/renderer/src/icons'
-import { createTranslator } from '../../../src/shared/i18n'
+import { createTranslator } from '../../../src/shared-legacy/i18n'
 
 // The real catalogue: a nameKey/kindKey with no entry must fail here, not render
 // as a raw id in the sidebar.

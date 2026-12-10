@@ -7,8 +7,8 @@ import {
   isLocale,
   normalizeLocale,
   preferredLocale
-} from '../../../src/shared/i18n'
-import en from '../../../src/shared/i18n/en.json'
+} from '../../../src/shared-legacy/i18n'
+import en from '../../../src/shared-legacy/i18n/en.json'
 
 const FIXTURE = {
   en: {
@@ -72,7 +72,7 @@ describe('createTranslator', () => {
 
   // English only. vue-i18n ships NO CLDR data — its default rule is
   // `n ? min(n, 2) : 0`, so a locale with more forms must supply its own
-  // `pluralRules`. See LOCALES in src/shared/i18n.
+  // `pluralRules`. See LOCALES in src/shared-legacy/i18n.
   it('selects the plural form for a count', () => {
     const t = createTranslator('en', FIXTURE)
     expect(t('files', 0)).toBe('no files')

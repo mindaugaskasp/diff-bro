@@ -1,4 +1,4 @@
-import { COMMANDS } from '../shared/cliCommands'
+import { COMMANDS } from '../shared-legacy/cliCommands'
 import { splitRevisionArg } from './gitRevisionArg'
 import { t } from './i18n'
 // The `diffbro` terminal command. A second launch never becomes a second app:
@@ -11,7 +11,7 @@ import { t } from './i18n'
 
 const pad = (s, n) => s + ' '.repeat(Math.max(0, n - s.length))
 // The catalogue holds the prose flush left — indentation there is a source
-// artifact, which tests/shared/i18n guards against. Terminal layout is the
+// artifact, which tests/shared-legacy/i18n guards against. Terminal layout is the
 // printer's job, so it is added here.
 const indent = (text) =>
   text

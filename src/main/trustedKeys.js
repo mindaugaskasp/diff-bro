@@ -10,7 +10,7 @@ import { ipcMain } from 'electron'
 import { readFile, writeFile } from 'fs/promises'
 import { dataFile } from './appData'
 import { isValidEmail, normalizeEmail } from './mailAddress'
-import { keyNameProblem, normalizeKeyName, takenBy } from '../shared/keyName'
+import { keyNameProblem, normalizeKeyName, takenBy } from '../shared-legacy/keyName'
 
 const trustPath = () => dataFile('trusted-keys.json')
 

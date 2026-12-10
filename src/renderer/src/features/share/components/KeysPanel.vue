@@ -4,7 +4,7 @@ import { useShareStore } from '../shareStore'
 import KeyIdenticon from '../../../components/KeyIdenticon.vue'
 import AppIcon from '../../../components/AppIcon.vue'
 import TrustedKeyList from './TrustedKeyList.vue'
-import { keyNameProblem } from '../../../../../shared/keyName'
+import { keyNameProblem } from '../../../../../shared-legacy/keyName'
 
 defineProps({ search: { type: String, default: '' } })
 const share = useShareStore()

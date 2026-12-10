@@ -6,8 +6,8 @@ import { validateJson } from './textFormats'
 import { isClaudeLink } from './claudeLink'
 import { looksLikeMermaid } from './mermaid'
 
-// The picker's options live in src/shared so the CLI prompt offers the same set.
-export { SNIPPET_LANGUAGES } from '../../../shared/snippetLanguages'
+// The picker's options live in src/shared-legacy so the CLI prompt offers the same set.
+export { SNIPPET_LANGUAGES } from '../../../shared-legacy/snippetLanguages'
 
 const firstLine = (t) => {
   const nl = t.indexOf('\n')
