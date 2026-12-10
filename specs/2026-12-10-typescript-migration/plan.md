@@ -1026,4 +1026,5 @@ sign-off. Everything else on the checklist is done.
 9. **`e2e/snippet-file.spec.mjs` failed once in CI** (run 48639447420, "the File
    menu saves the snippet in front as a file too") and passes 6 of 6 locally on
    this commit and on the one before it. Its `expect.poll` callback throws when
-   the file is not written yet. Treated as intermittent, not fixed.
+   the file is not written yet. It did not recur on the next run (48641421379,
+   green on every job). Treated as intermittent, not fixed.
