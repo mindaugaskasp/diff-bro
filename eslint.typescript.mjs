@@ -152,6 +152,20 @@ const NAMING = {
   'diffbro/naming/banned-vocabulary': 'error'
 }
 
+// Read the src/Modules layout; each is silent outside the layer it is about.
+const LAYOUT = {
+  'diffbro/naming/class-role-suffix': 'error',
+  'diffbro/naming/domain-term-in-glossary': ['error', { glossary: 'docs/glossary.md' }],
+  'diffbro/naming/single-export': 'error',
+  'diffbro/constructor-injects-interfaces': 'error',
+  'diffbro/no-new-in-application': 'error',
+  'diffbro/no-inferred-duplicate': 'error',
+  'diffbro/no-key-material-in-contract': 'error',
+  'diffbro/result-at-boundary': 'error',
+  // D43: Electron's IPC is touched in one adapter per process, and nowhere else.
+  'diffbro/channel-requires-schema': ['error', { adapters: ['src/App/Main/startModules.ts'] }]
+}
+
 const PARSER_OPTIONS = {
   projectService: true,
   tsconfigRootDir: import.meta.dirname,
@@ -187,6 +201,7 @@ export const typescriptConfig = [
       ...SHAPE,
       ...CLASS_DESIGN,
       ...NAMING,
+      ...LAYOUT,
       '@typescript-eslint/naming-convention': ['error', ...NAMING_CONVENTION]
     }
   },
@@ -200,6 +215,7 @@ export const typescriptConfig = [
       ]
     }
   },
+  { files: ['src/**/*.ts'], rules: { 'diffbro/naming/filename-matches-export': 'error' } },
   { files: ZOD_ENTRY_FILES, rules: { 'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX] } },
   // D25: tests carry the compiler flags and the naming rules, not the size caps.
   {

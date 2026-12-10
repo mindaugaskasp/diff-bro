@@ -1,6 +1,7 @@
 import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils'
 import { createRule } from '../../support/createRule.ts'
 import { nameSegments } from '../../support/nameSegments.ts'
+import { stemOf } from '../../support/stemOf.ts'
 import {
   BANNED_MEMBER_EXCEPTIONS,
   BANNED_SEGMENTS,
@@ -58,11 +59,6 @@ function isExemptMember(member: TSESTree.Identifier): boolean {
 
 function isTooShort(name: string): boolean {
   return name.length < MIN_IDENTIFIER_LENGTH && !SHORT_NAME_ALLOWLIST.includes(name)
-}
-
-function stemOf(filename: string): string {
-  const file = filename.split(/[\\/]/).at(-1) ?? ''
-  return file.split('.').at(0) ?? ''
 }
 
 function bannedFileOf(filename: string): { name: string; word: string } | undefined {

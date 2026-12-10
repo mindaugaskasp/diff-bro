@@ -105,6 +105,8 @@ maintainer's sign-off and an edit to this table.
 | D41 | A channel takes **one request object** (`z.object`), not the positional arguments today's handlers take. Call sites and the wire payload change as each module converts. Settled 2026-12-10. |
 | D42 | Channel definitions, and so Zod, are bundled into the sandboxed preload (`externalizeDepsPlugin({ exclude: ['zod'] })`). The preload forwards and does not validate; main validates. Settled 2026-12-10. |
 | D43 | `Shared/Ipc` never imports Electron. `App` injects `ipcMain` and `ipcRenderer` through small interfaces, and tests use in-memory fakes. The rule "`ipcMain.handle` appears only in `Shared/Ipc`" therefore reads "only in `App/Main`'s adapter". Settled 2026-12-10. |
+| D44 | A port is added to `src/Shared/Ports` with its first consumer, in the module iteration that needs it, shaped by a real caller and covered by a fake in that module's tests. Iteration 1 commits none: knip and dependency-cruiser both reject an interface nothing uses. The renderer composition root arrives the same way, with the first renderer code that needs it. Settled 2026-12-10. |
+| D45 | The program-running port is `ProgramRunner`, not `ProcessRunner`: `process` stays a banned word. Settled 2026-12-10. |
 
 ## Target architecture
 
@@ -596,17 +598,19 @@ fixture trips every gate in the tables above.
       `err` result, logs anything else), the preload builder, the renderer
       client. Characterised against one existing channel end to end in e2e
       (`hash:text`, `e2e/ipc-registrar.spec.mjs`, green before and after).
-- [ ] `src/Shared/Ports`: `Clock`, `FileSystem`, `Logger`, `SecretStore`
-      (`safeStorage`), `Dialogs`, `ProcessRunner`. Interfaces only.
-- [ ] `src/App/{Main,Preload,Renderer}` composition roots, empty, called from
-      the existing entry points so old and new wiring coexist.
-- [ ] Remaining plugin rules now that the layout exists: `class-role-suffix`,
+- [x] `src/Shared/Ports`: none yet, by D44. `Clock`, `FileSystem`, `Logger`,
+      `SecretStore` (`safeStorage`), `Dialogs` and `ProgramRunner` (D45) each
+      arrive with the first module that needs them.
+- [x] `src/App/{Main,Preload}` composition roots, called from the existing
+      entry points so old and new wiring coexist. `App/Renderer`'s arrives with
+      the first renderer code that needs it (D44).
+- [x] Remaining plugin rules now that the layout exists: `class-role-suffix`,
       `filename-matches-export`, `single-export`, `domain-term-in-glossary`,
       `constructor-injects-interfaces`, `no-new-in-application`, and the four
       boundary rules.
-- [ ] dependency-cruiser import table live for `src/Modules`, `src/Shared`,
+- [x] dependency-cruiser import table live for `src/Modules`, `src/Shared`,
       `src/App`.
-- [ ] Mirror check: a class under `src/` with no test at the mirrored path
+- [x] Mirror check: a class under `src/` with no test at the mirrored path
       fails `check:static`.
 
 **Exit:** the app builds and passes `make e2e` with one channel served through
