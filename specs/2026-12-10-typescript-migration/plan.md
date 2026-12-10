@@ -551,7 +551,7 @@ been run eight times, the largest module after that, the app shell last.
       `tests/eslint-rules/` with failing and passing fixtures.
 - [x] `scripts/lib/jsRemaining.mjs` generated from the tree, and its check
       wired into `check:static`.
-- [ ] `scripts/lib/namingDebt.mjs`: run the naming rules over existing `.js`,
+- [x] `scripts/lib/namingDebt.mjs`: run the naming rules over existing `.js`,
       record counts per file, wire the shrink-only check.
 - [ ] dependency-cruiser config reproducing `structure-baseline.json` exactly;
       then the cycle half of `check-structure.mjs` is removed. The import table
