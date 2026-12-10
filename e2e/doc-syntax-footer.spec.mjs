@@ -41,27 +41,23 @@ test('the footer picker changes the language, and Auto names what it found', asy
   await expect(saved.locator('.editor-status').getByRole('combobox')).toHaveValue('yaml')
 })
 
-test('Format is in the ⋯ menu', async ({ page }) => {
+const format = (page) => docActions(page).getByRole('button', { name: 'Format', exact: true })
+
+test('Format is a button in the top bar, and no longer a ⋯ item', async ({ page }) => {
   const doc = await newSnippet(page, 'Config', '{"replicas":3}')
   await snippetMoreMenu(page).click()
-  await page.getByRole('menuitem', { name: 'Format' }).click()
+  await expect(page.getByRole('menuitem', { name: 'Format' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+
+  await format(page).click()
   await expect(doc.locator('.view-lines')).toContainText('"replicas": 3')
 })
 
-test('Format on a saved snippet asks first, and Cmd+Z undoes it', async ({ page }) => {
+test('Format on a saved snippet acts at once, and Cmd+Z undoes it', async ({ page }) => {
   await newSnippet(page, 'Config', '{"replicas":3}')
   await save(page)
-  const view = page.getByRole('region', { name: 'Snippet', exact: true })
-  await snippetMoreMenu(page).click()
-  await page.getByRole('menuitem', { name: 'Format' }).click()
-  const ask = page.getByRole('dialog', { name: 'Format this snippet?' })
-  await expect(ask).toBeVisible()
-  await ask.getByRole('button', { name: 'Cancel' }).click()
-  await expect(view.locator('.view-lines')).toContainText('{"replicas":3}')
-
-  await snippetMoreMenu(page).click()
-  await page.getByRole('menuitem', { name: 'Format' }).click()
-  await ask.getByRole('button', { name: 'Format', exact: true }).click()
+  await format(page).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   const edit = page.getByRole('region', { name: 'Edit snippet' })
   await expect(edit.locator('.view-lines')).toContainText('"replicas": 3')
   await edit.locator('.editor .view-lines').click()
