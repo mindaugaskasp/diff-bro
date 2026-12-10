@@ -60,7 +60,21 @@ export const BANNED_SEGMENT_EXCEPTIONS: readonly string[] = ['Result', 'resultSc
 export const GET_ALLOWLIST: readonly string[] = ['getIdentity']
 
 export const MIN_IDENTIFIER_LENGTH = 3
-export const SHORT_NAME_ALLOWLIST: readonly string[] = ['i', 'j', 'x', 'y']
+// Loop and coordinate names, then the idioms: an id, a Result's ok, vue-i18n's t,
+// zod's z, node's fs, a comparator's a and b. Reviewed at the pilot checkpoint.
+export const SHORT_NAME_ALLOWLIST: readonly string[] = [
+  'i',
+  'j',
+  'x',
+  'y',
+  'id',
+  'ok',
+  't',
+  'z',
+  'fs',
+  'a',
+  'b'
+]
 
 export const QUESTION_PREFIXES: readonly string[] = ['is', 'has', 'can', 'should', 'will', 'may']
 

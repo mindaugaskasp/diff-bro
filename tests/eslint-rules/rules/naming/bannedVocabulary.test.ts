@@ -11,6 +11,9 @@ runTypescript('naming/banned-vocabulary', bannedVocabulary, {
     'const selectedEntry = entries[0]',
     'const tabList: Tab[] = []',
     'const metadata = read()',
+    'const id = 1; const ok = true',
+    'const sorted = rows.sort((a, b) => a.rank - b.rank)',
+    'function onOpen(_event: Event, path: string): void {}',
     'type Result<TOk> = TOk',
     'const resultSchema = build()',
     'for (let i = 0; i < 3; i++) {}',
@@ -33,7 +36,7 @@ runTypescript('naming/banned-vocabulary', bannedVocabulary, {
     { code: 'class Rows { public process(): void {} }', errors: bannedWord('process', 'process') },
     { code: 'type EntryData = string', errors: bannedWord('EntryData', 'data') },
     { code: 'try { run() } catch (res) { stop() }', errors: bannedWord('res', 'res') },
-    { code: 'const id = 1', errors: [{ messageId: 'tooShort' }] },
+    { code: 'const el = 1', errors: [{ messageId: 'tooShort' }] },
     { code: 'const rows = entries.map((e) => e.row)', errors: [{ messageId: 'tooShort' }] },
     {
       code: 'export const rows = 1',

@@ -34,6 +34,14 @@ const NAMING_CONVENTION = [
     format: ['camelCase'],
     ...PLAIN
   },
+  // noUnusedParameters accepts an unused parameter only behind an underscore.
+  {
+    selector: 'parameter',
+    modifiers: ['unused'],
+    format: ['camelCase'],
+    leadingUnderscore: 'require',
+    trailingUnderscore: 'forbid'
+  },
   { selector: 'variable', format: ['camelCase'], ...PLAIN },
   { selector: 'variable', modifiers: ['const', 'global'], format: ['UPPER_CASE', 'camelCase'] },
   {

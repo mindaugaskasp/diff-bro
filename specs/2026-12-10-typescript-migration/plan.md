@@ -96,6 +96,10 @@ maintainer's sign-off and an edit to this table.
 | D32 | Golden crypto fixtures are committed under `tests/data/golden/`. The `standards.md` rule that only `config-v1.json` and `config-v2.json` belong in `tests/data/` is amended in Iteration 11.                                                                                  |
 | D33 | The first module converted is a pilot (`Spreadsheet`), followed by a limits and vocabulary checkpoint with the maintainer. D9's numbers were agreed "for now".                                                                                                                 |
 | D34 | Stateless pure functions stay exported functions (D14 bans static-only classes), each in a file named after the function.                                                                                                                                                      |
+| D35 | Legacy `src/shared` and `tests/shared` are renamed `shared-legacy` at the start of Iteration 1, before `src/Shared` exists: on a case-insensitive disk the two names are one directory. Settled 2026-12-10. |
+| D36 | An unused parameter is named with a leading underscore, and only an unused one: `noUnusedParameters` accepts nothing else. Settled 2026-12-10. |
+| D37 | The identifier minimum stays 3, with an allowlist of idioms (`id`, `ok`, `t`, `z`, `fs`, `a`, `b`) beside `i`, `j`, `x`, `y`. Reviewed at the pilot checkpoint. Settled 2026-12-10. |
+| D38 | The word lists Iteration 0 added to `vocabulary.ts` are approved as the starting vocabulary and tuned at the pilot checkpoint. Settled 2026-12-10. |
 
 ## Target architecture
 
@@ -839,7 +843,7 @@ and no deprecation; `zod` is the only package added outside `dev`.
 | ratchet | count |
 | --- | --- |
 | `jsRemaining.mjs` | 867 files: 493 under `src/`, 374 under `tests/` |
-| `namingDebt.mjs` | 5,354 violations in 769 files (`.js` and legacy `.vue`) |
+| `namingDebt.mjs` | 5,354 violations in 769 files (`.js` and legacy `.vue`); 4,284 in 723 once D37's allowlist applied |
 | `knipBaseline.mjs` | 87: 84 unused exports, 1 duplicate export, 1 unlisted dependency (`@vue/compiler-sfc`), 1 unused dependency (`zod`, until Iteration 1 imports it) |
 | `knownCycles.mjs` | 4, identical to the old baseline |
 
