@@ -79,7 +79,7 @@ Everything in detail: [features](docs/features.md).
 
 ## Build from source
 
-Needs **Node 22.12+**.
+Needs **Node 22.18+**.
 
 ```bash
 npm install

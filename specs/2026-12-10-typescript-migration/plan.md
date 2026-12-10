@@ -521,11 +521,15 @@ been run eight times, the largest module after that, the app shell last.
 
 ### Iteration 0 — Tooling and gates, no source changes
 
-- [ ] Audit and add: `typescript`, `vue-tsc`, `typescript-eslint`, `oxlint`,
-      `eslint-plugin-oxlint`, `eslint-plugin-unicorn`, `dependency-cruiser`,
-      `knip`, `@stryker-mutator/core`, `@stryker-mutator/vitest-runner`. Record
-      each audit in `standards.md` rule 2. Install through `make install`.
-- [ ] Audit `zod` 4 as a production dependency: runtime deps, network, `eval` /
+- [x] Audit and add: `typescript` (6.0.x, see Findings), `vue-tsc`,
+      `typescript-eslint`, `oxlint`, `eslint-plugin-oxlint`,
+      `eslint-plugin-unicorn`, `dependency-cruiser`, `knip`, plus
+      `@types/node` and `@typescript-eslint/utils`, which the plan had not
+      listed. Each audit is recorded in `standards.md` rule 2. Installed
+      through `make install`.
+- [ ] `@stryker-mutator/core`, `@stryker-mutator/vitest-runner`: **audit
+      failed 2026-12-10, not installed.** Blocked on the maintainer (Findings).
+- [x] Audit `zod` 4 as a production dependency: runtime deps, network, `eval` /
       `new Function` use, install scripts, `npm audit`. Confirm jitless mode.
 - [ ] `tsconfig.base.json` and the five project configs. `tsc -b` passes with
       zero `.ts` files.

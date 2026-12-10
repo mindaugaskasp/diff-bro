@@ -105,6 +105,32 @@ regression test from decoration.
    that pinned copy over Mermaid's, which put a critical DOMPurify advisory into
    shipped code. The `overrides` entry gives Monaco the patched version; drop it
    once Monaco's own pin is past the advisory.
+
+   **The TypeScript migration's tooling, audited 2026-12-10** (#291,
+   `specs/2026-12-10-typescript-migration/plan.md`). "Clean audit" here means
+   _adds no advisory_: the tree already carried 19 before these, and carries 19
+   after. No package below has a `preinstall`, `install` or `postinstall`
+   script, and the lockfile gained no `hasInstallScript` entry and no
+   deprecation.
+
+   | package                                              | ships in the app | finding                                                                                                                                                                                                                                                              |
+   | ---------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `zod` 4.6.7                                          | **yes**          | Zero runtime dependencies, no network, no `child_process`. It reaches the `Function` constructor in three places, each through an alias (`const F = Function`) that `no-new-func` cannot see: the `allowsEval` probe, the object fast path, and the opt-in `zod/compile` entry. `z.config({ jitless: true })` switches off the first two; it must run before any schema is constructed, because an object schema reads the flag once, when it is built. `zod/compile` is never imported. |
+   | `typescript` 6.0.3                                   | no               | Pure JavaScript, no dependencies. 7.x is not usable yet: it has no JavaScript compiler API, which `typescript-eslint` (peer `<6.1.0`) and `vue-tsc` both need.                                                                                                      |
+   | `vue-tsc` 3.4.1                                      | no               | No network use. Its Volar dependencies carry language-server transport code (`vscode-jsonrpc`) that the CLI never starts.                                                                                                                                             |
+   | `typescript-eslint` 8.75.0, `@typescript-eslint/utils` | no           | No network use. Supports ESLint 10.                                                                                                                                                                                                                                  |
+   | `oxlint` 1.97.0, `eslint-plugin-oxlint` 1.97.0       | no               | A prebuilt native binary per platform, so its source was not read; the JavaScript wrapper has no network code. The two are pinned with `~` because the plugin's peer range is the linter's exact minor.                                                              |
+   | `eslint-plugin-unicorn` 80.0.0                       | no               | No network use; needs ESLint 10.4 and Node 22.13.                                                                                                                                                                                                                    |
+   | `dependency-cruiser` 18.9.1                          | no               | No network use.                                                                                                                                                                                                                                                      |
+   | `knip` 6.55.0                                        | no               | No network code in its JavaScript; `oxc-parser` and `oxc-resolver` are prebuilt native binaries.                                                                                                                                                                     |
+   | `@types/node` 24.19.2                                | no               | Types only, and already in the tree through Electron.                                                                                                                                                                                                                |
+
+   **StrykerJS 10.1.1 did not pass and is not installed.** It pins
+   `qs@6.15.1` exactly through `typed-rest-client`, which adds four moderate
+   advisories that only an `overrides` entry can clear; it carries that HTTP
+   client for its dashboard reporter and `stryker init`; and every run opens a
+   TCP log server with no bind address. Whether to accept it is the maintainer's
+   decision.
 3. **Renderer never touches Node or Electron.** All fs, dialog, and crypto
    work lives in the main process behind small, validated IPC handlers.
    The renderer talks only to `window.api` (preload). ESLint enforces this
@@ -738,11 +764,13 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
 - Temp/test artifacts (generated key files, `.diffbro` files) must be
   cleaned up from `tests/data/` after verification; only `config-v1.json`
   and `config-v2.json` belong there.
-- **Node 22.12+** (`.nvmrc`, `engines`, `node:22-bookworm-slim`, CI's
+- **Node 22.18+** (`.nvmrc`, `engines`, `node:22-bookworm-slim`, CI's
   `node-version: 22` — keep all four in step). On an older major `npm install`
   warns `EBADENGINE` for the app and for `@electron/rebuild` / `node-abi`,
   which genuinely require it. Fix the local Node (`nvm use`); never widen
-  `engines` to silence it.
+  `engines` to silence it. 22.18 is the floor because `eslint.config.mjs`
+  imports the in-repo plugin as TypeScript, which Node strips natively from
+  that release on.
 - Four deprecation warnings on install are transitive DEV-only dependencies whose
   own packages are already at their latest, and nothing we import reaches them. `inflight`, `rimraf@2` and
   `glob@7` come from `electron-builder`; `glob@10` from
