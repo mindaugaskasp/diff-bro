@@ -3,11 +3,14 @@ name: CI
 # Lint + tests on every push and PR to main, so a broken build is caught before
 # it can ever be tagged for release. A release reuses this run on the commit it
 # tags when every job passed, and re-runs the suite itself otherwise.
+# improvement/typescript-migration is the migration's integration branch (#291):
+# its iterations are pull requests INTO it, so it is a base branch here as well.
+# Remove it when the branch merges to main.
 on:
   push:
-    branches: [main]
+    branches: [main, improvement/typescript-migration]
   pull_request:
-    branches: [main]
+    branches: [main, improvement/typescript-migration]
 
 jobs:
   # The first signal, in about 90 s: lint, the guards and the unit tests, without

@@ -561,8 +561,9 @@ been run eight times, the largest module after that, the app shell last.
       on one existing file.
 - [x] `.githooks/pre-commit`, `.githooks/pre-push`, `prepare` script; both
       hooks tested by committing a deliberate violation and seeing it refused.
-- [ ] CI: `tsc -b`, `vue-tsc`, oxlint, dependency-cruiser and knip added to
-      `check:static`; green on ubuntu and windows.
+- [ ] CI: `vue-tsc -b`, oxlint, dependency-cruiser and knip added to
+      `check:static` (**done**); green on ubuntu and windows (**not yet
+      confirmed: needs a push**).
 
 **Exit:** `npm run check` green on both CI platforms; zero files under `src/`
 changed; a new `.js` under `src/` fails the build; a deliberately bad `.ts`
