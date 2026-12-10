@@ -114,6 +114,11 @@ export default defineConfig({
         'src/main/conflictSession.js',
         'src/main/xlsx/**',
         'src/shared-legacy/**',
+        // Everything under the new layout is measured: a file that moves there
+        // must not leave the set.
+        'src/Shared/**/*.ts',
+        'src/Modules/**/*.ts',
+        'src/App/**/*.ts',
         'src/renderer/src/stores/**',
         // A slice's store is shipped logic like any other; without this line
         // moving one out of stores/ would raise coverage by measuring less.

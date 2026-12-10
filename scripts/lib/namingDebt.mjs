@@ -36,7 +36,6 @@ export const NAMING_DEBT = {
   'src/main/gitRevisionArg.js': 1,
   'src/main/gitTool.js': 13,
   'src/main/hashDiff.js': 36,
-  'src/main/hashTools.js': 1,
   'src/main/hashing.js': 3,
   'src/main/i18n.js': 1,
   'src/main/inboxStore.js': 5,

@@ -4,15 +4,10 @@
 import { basename } from 'node:path'
 import { stat } from 'node:fs/promises'
 import { dialog, ipcMain } from 'electron'
-import { hashBuffer, hashFile } from './hashing'
+import { hashFile } from './hashing'
 import { t } from './i18n'
 
 export function registerHashIpc() {
-  ipcMain.handle('hash:text', (e, text) => {
-    if (typeof text !== 'string') throw new Error('bad-request')
-    return hashBuffer(Buffer.from(text, 'utf8'))
-  })
-
   // The renderer never names the path — it asks for a picker, exactly as the
   // file-open path does, so this can't be turned into an arbitrary-file read.
   ipcMain.handle('hash:file', async () => {

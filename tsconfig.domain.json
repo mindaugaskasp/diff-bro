@@ -11,6 +11,7 @@
     "src/Modules/*/Domain/**/*",
     "src/Modules/*/Contract/**/*",
     "src/Shared/Kernel/**/*",
-    "src/Shared/Ports/**/*"
+    "src/Shared/Ports/**/*",
+    "src/Shared/Ipc/**/*"
   ]
 }

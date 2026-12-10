@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest'
+import { composePreload } from '../../../src/App/Preload/composePreload'
+
+describe('composePreload', () => {
+  it('exposes each module channel under its method name', () => {
+    const api = composePreload(async () => Promise.resolve(undefined))
+    expect(Object.keys(api)).toEqual(['hashText'])
+  })
+
+  it('forwards to the channel’s wire name', async () => {
+    const sent: unknown[] = []
+    const api = composePreload(async (name, request) => {
+      sent.push([name, request])
+      return Promise.resolve({ ok: true, value: {} })
+    })
+    await api.hashText({ text: 'abc' })
+    expect(sent).toEqual([['hash:text', { text: 'abc' }]])
+  })
+})

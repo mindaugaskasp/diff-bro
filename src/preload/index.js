@@ -1,5 +1,8 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { lanApi } from './lanApi'
+import { composePreload } from '../App/Preload/composePreload'
+
+const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
 
 contextBridge.exposeInMainWorld('api', {
   ...lanApi(ipcRenderer),
@@ -179,7 +182,7 @@ contextBridge.exposeInMainWorld('api', {
   listBackups: () => ipcRenderer.invoke('backup:list'),
   restoreBackup: (name) => ipcRenderer.invoke('backup:restore', name),
   pruneBackups: (days) => ipcRenderer.invoke('backup:prune', days),
-  hashText: (text) => ipcRenderer.invoke('hash:text', text),
+  hashText: (text) => modules.hashText({ text }).then((digested) => digested.value),
   hashFile: () => ipcRenderer.invoke('hash:file'),
   gitToolStatus: () => ipcRenderer.invoke('git:toolStatus'),
   gitToolRegister: () => ipcRenderer.invoke('git:register'),

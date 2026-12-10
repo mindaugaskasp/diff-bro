@@ -8,5 +8,9 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'src/Shared/Kernel/brandOf.ts',
     reason: 'Branding is a cast by definition; this is the one place it is written.'
+  },
+  {
+    file: 'src/Shared/Ipc/channelApi.ts',
+    reason: 'Object.fromEntries returns a plain record; the mapped client type is restored here.'
   }
 ]

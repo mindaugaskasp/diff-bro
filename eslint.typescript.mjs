@@ -62,6 +62,26 @@ const NAMING_CONVENTION = [
   }
 ]
 
+const RESTRICTED_SYNTAX = [
+  {
+    selector: 'TSEnumDeclaration',
+    message: 'No enum: use a union of string literals or an `as const` object.'
+  },
+  {
+    // Hard rule 8: this entry compiles schemas with the Function constructor.
+    selector: 'ImportDeclaration[source.value="zod/compile"]',
+    message: 'zod/compile builds parsers with new Function, which the CSP forbids.'
+  }
+]
+
+// Hard rule 8: src/Shared/Kernel/z.ts switches Zod to jitless before any schema
+// can be built. A schema built from a direct import could be built before that.
+const ZOD_ONLY_THROUGH_KERNEL = {
+  selector: 'ImportDeclaration[source.value="zod"]',
+  message: 'Import z from src/Shared/Kernel/z, which configures Zod to run without new Function.'
+}
+const ZOD_ENTRY_FILES = ['src/Shared/Kernel/z.ts', 'tests/Shared/Kernel/z.test.ts']
+
 const TYPE_DISCIPLINE = {
   '@typescript-eslint/no-explicit-any': 'error',
   '@typescript-eslint/no-unsafe-argument': 'error',
@@ -90,18 +110,7 @@ const TYPE_DISCIPLINE = {
   '@typescript-eslint/only-throw-error': 'error',
   'no-empty': 'error',
   '@typescript-eslint/consistent-type-imports': 'error',
-  'no-restricted-syntax': [
-    'error',
-    {
-      selector: 'TSEnumDeclaration',
-      message: 'No enum: use a union of string literals or an `as const` object.'
-    },
-    {
-      // Hard rule 8: this entry compiles schemas with the Function constructor.
-      selector: 'ImportDeclaration[source.value="zod/compile"]',
-      message: 'zod/compile builds parsers with new Function, which the CSP forbids.'
-    }
-  ],
+  'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, ZOD_ONLY_THROUGH_KERNEL],
   'no-param-reassign': ['error', { props: true }]
 }
 
@@ -191,6 +200,7 @@ export const typescriptConfig = [
       ]
     }
   },
+  { files: ZOD_ENTRY_FILES, rules: { 'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX] } },
   // D25: tests carry the compiler flags and the naming rules, not the size caps.
   {
     files: TS_TEST_FILES,

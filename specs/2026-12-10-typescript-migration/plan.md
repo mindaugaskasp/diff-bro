@@ -101,7 +101,10 @@ maintainer's sign-off and an edit to this table.
 | D37 | The identifier minimum stays 3, with an allowlist of idioms (`id`, `ok`, `t`, `z`, `fs`, `a`, `b`) beside `i`, `j`, `x`, `y`. Reviewed at the pilot checkpoint. Settled 2026-12-10. |
 | D38 | The word lists Iteration 0 added to `vocabulary.ts` are approved as the starting vocabulary and tuned at the pilot checkpoint. Settled 2026-12-10. |
 | D39 | `Result<TValue, TError>` is `{ ok: true, value } \| { ok: false, error }`, the words the existing handlers already use. Two written exceptions carry it: `ok` as a boolean property name, and `value` as a member of `Result` only. Settled 2026-12-10. |
-| D40 | A characterisation suite asserts **outcomes, not response shapes**: every response is read through one helper that reduces it to "succeeded with these fields" or "failed with this code", and understands both the legacy shape and `Result`. That is what lets D19 make the wire shape uniform while D26 keeps the suite frozen. Requests, persisted bytes and error codes are still pinned exactly. Settled 2026-12-10. |
+| D40 | A characterisation suite asserts **outcomes, not response shapes**: every response is read through one helper that reduces it to "succeeded with these fields" or "failed with this code", and understands both the legacy shape and `Result`. That is what lets D19 make the wire shape uniform while D26 keeps the suite frozen. The same helper adapts the request, because D41 changes its shape too. Persisted bytes and error codes are still pinned exactly. Settled 2026-12-10. |
+| D41 | A channel takes **one request object** (`z.object`), not the positional arguments today's handlers take. Call sites and the wire payload change as each module converts. Settled 2026-12-10. |
+| D42 | Channel definitions, and so Zod, are bundled into the sandboxed preload (`externalizeDepsPlugin({ exclude: ['zod'] })`). The preload forwards and does not validate; main validates. Settled 2026-12-10. |
+| D43 | `Shared/Ipc` never imports Electron. `App` injects `ipcMain` and `ipcRenderer` through small interfaces, and tests use in-memory fakes. The rule "`ipcMain.handle` appears only in `Shared/Ipc`" therefore reads "only in `App/Main`'s adapter". Settled 2026-12-10. |
 
 ## Target architecture
 
@@ -588,10 +591,11 @@ fixture trips every gate in the tables above.
       **Maintainer sign-off before anything moves.**
 - [x] `src/Shared/Kernel`: `Result`, `DomainError`, `assertNever`, branded id
       helper, `KeyMaterial` brand. Typed tests.
-- [ ] `src/Shared/Ipc`: `defineChannel`, `resultSchema`, the main-side
+- [x] `src/Shared/Ipc`: `defineChannel`, `resultSchema`, the main-side
       registrar (parses with the schema, converts a thrown `DomainError` to an
       `err` result, logs anything else), the preload builder, the renderer
-      client. Characterised against one existing channel end to end in e2e.
+      client. Characterised against one existing channel end to end in e2e
+      (`hash:text`, `e2e/ipc-registrar.spec.mjs`, green before and after).
 - [ ] `src/Shared/Ports`: `Clock`, `FileSystem`, `Logger`, `SecretStore`
       (`safeStorage`), `Dialogs`, `ProcessRunner`. Interfaces only.
 - [ ] `src/App/{Main,Preload,Renderer}` composition roots, empty, called from

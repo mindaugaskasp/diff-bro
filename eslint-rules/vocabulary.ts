@@ -55,11 +55,16 @@ export const BANNED_SEGMENTS: readonly string[] = [
 // Banned as a whole name or a leading segment only: `tabList` stands, `listTabs` and `list` do not.
 export const LEADING_ONLY_SEGMENTS: readonly string[] = ['item', 'value', 'list', 'result']
 
-export const BANNED_SEGMENT_EXCEPTIONS: readonly string[] = ['Result', 'resultSchema']
+export const BANNED_SEGMENT_EXCEPTIONS: readonly string[] = [
+  'Result',
+  'resultSchema',
+  'ResultSchema'
+]
 
 // A member that keeps a banned name, by the type that declares it (D39).
 export const BANNED_MEMBER_EXCEPTIONS: Readonly<Record<string, readonly string[]>> = {
-  Result: ['value']
+  Result: ['value'],
+  ResultSchema: ['value']
 }
 
 export const GET_ALLOWLIST: readonly string[] = ['getIdentity']

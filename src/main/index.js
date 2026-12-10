@@ -1,4 +1,4 @@
-import { app } from 'electron'
+import { app, ipcMain } from 'electron'
 import { applyHeadlessSwitches, installNetworkKillSwitch } from './security'
 import { createWindow } from './window'
 import { registerAppDataIpc } from './appData'
@@ -13,6 +13,8 @@ import { registerStreamedDiffIpc } from './streamedDiff'
 import { registerDiffImageIpc } from './diffImage'
 import { registerTextToolsIpc } from './textTools'
 import { registerHashIpc } from './hashTools'
+import { hashBuffer } from './hashing'
+import { startModules } from '../App/Main/startModules'
 import { backupIfDue, registerBackupIpc } from './backupRoute'
 import { readSettings, readSnippetStore, setBackupHook } from './appData'
 import { registerShareIpc } from './share'
@@ -137,6 +139,7 @@ async function boot() {
 
 const named = (steps) => steps.map((step) => [step.name, step])
 
+const registerModules = () => startModules({ ipcMain, appendLog, hashBuffer })
 const EARLY_IPC_STEPS = named([
   registerAppDataIpc,
   registerDemoIpc,
@@ -164,7 +167,8 @@ const IPC_STEPS = named([
   registerRunnerIpc,
   registerCliIpc,
   registerTrayIpc,
-  registerClaudeIpc
+  registerClaudeIpc,
+  registerModules
 ])
 
 // Every main window, not just the first: without this the hidden launcher

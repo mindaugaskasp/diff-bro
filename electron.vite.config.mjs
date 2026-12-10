@@ -9,7 +9,8 @@ export default defineConfig({
     build: { outDir: 'build/main' }
   },
   preload: {
-    plugins: [externalizeDepsPlugin()],
+    // A sandboxed preload cannot require a package, so Zod is bundled into it.
+    plugins: [externalizeDepsPlugin({ exclude: ['zod'] })],
     build: { outDir: 'build/preload' }
   },
   renderer: {

@@ -1,7 +1,6 @@
 // Recorded once on 2026-12-10, then only ever shortened: `<kind> <file> <name>`.
 // `node scripts/check-unused.mjs --prune` drops lines whose finding is fixed.
 export const KNIP_BASELINE = [
-  'dependencies package.json zod',
   'duplicates src/renderer/src/utils/themes.js SYSTEM_THEME|DEFAULT_THEME',
   'exports e2e/fixtures.mjs SEEN_ONBOARDING',
   'exports e2e/workerEnv.mjs BASE_DISPLAY',
