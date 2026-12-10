@@ -27,7 +27,7 @@ function referenceOf(written: string): CellReference {
   return { written, columnPin, rowPin, column: columnNumberOf(letters), row: Number(digits) }
 }
 
-// The index just past the quote that closes the one at `start`; a doubled quote is an escape.
+// A doubled quote is an escape.
 function closingQuote(text: string, start: number, quote: string): number {
   let index = start + 1
   while (index < text.length) {
@@ -43,8 +43,7 @@ function nextQuote(text: string, from: number): number {
   return found.length > 0 ? Math.min(...found) : text.length
 }
 
-// Rewrites every reference outside quoted text: "literal" strings and 'sheet name'
-// quotes both hide things that look like references.
+// Quoted text is skipped: a "literal" or a 'sheet name' can look like a reference.
 export function mapFormulaReferences(
   text: string,
   rewrite: (reference: CellReference) => string

@@ -21,9 +21,7 @@ function sideOf(rows: readonly SheetRow[], index: number | null, meta: MetaIndex
   return { row: index === null ? null : (rows[index] ?? null), rowAt: index, meta }
 }
 
-// An aligned row as the grid draws it: the real values back in place of the
-// comparison view, and each changed column at its display index, split into the
-// ones whose value moved and the ones where only what stands behind it did.
+// Puts the real values back in place of the comparison view, and each changed column at its display index.
 export function rowEntryOf(
   aligned: AlignedRow<ComparableCell>,
   pair: SheetPair & { readonly displayAt: readonly number[] },

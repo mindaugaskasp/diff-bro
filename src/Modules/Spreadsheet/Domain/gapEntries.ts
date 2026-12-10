@@ -22,8 +22,7 @@ function queuesByKey(indices: readonly number[], keys: readonly string[]): Map<s
   return queues
 }
 
-// One run of unmatched rows: a removed row pairs with an added one of the same
-// key, in the order they occur; what is left over is removed, then added.
+// A removed row pairs with an added one of the same key, in order of occurrence.
 export function gapEntries(
   gap: readonly EditStep[],
   sides: RowSides,

@@ -5,8 +5,6 @@ import { usePopover } from '../../../../Shared/Ui/usePopover'
 import { columnName } from '../../Domain/columnName'
 import type { AlignedColumn, PairedColumn } from '../../Domain/SheetDiff'
 
-// Which columns name a row. Naming them pairs rows across the whole sheet, which
-// pairing by contents cannot do once an export is re-sorted.
 const props = withDefaults(
   defineProps<{
     columns: readonly AlignedColumn[]
@@ -75,8 +73,7 @@ defineExpose({ close })
       </button>
     </div>
   </span>
-  <!-- A sibling of the anchor, not teleported to body: `.content` isolates its
-       stacking context, so a body-level backdrop would swallow the panel's clicks. -->
+  <!-- Not teleported: `.content` isolates its stacking context, so a body-level backdrop would swallow the panel's clicks. -->
   <div
     v-if="open"
     class="popover-backdrop"

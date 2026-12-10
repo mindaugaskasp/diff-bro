@@ -8,8 +8,7 @@ function axisText(letter: string, index: number, origin: number | null): string 
   return delta === 0 ? letter : `${letter}[${String(delta)}]`
 }
 
-// Formula text (no leading =) with every reference in R1C1 form, relative to the
-// 0-based cell that holds it: one meaning at two positions is one string.
+// Relative to the 0-based cell that holds the formula: one meaning at two positions is one string.
 export function toR1C1(text: string, row: number, column: number): string {
   return mapFormulaReferences(text, (reference) => {
     if (!isOnSheet(reference.column, reference.row)) return reference.written

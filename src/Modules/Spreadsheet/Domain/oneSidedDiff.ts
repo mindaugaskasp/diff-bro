@@ -5,7 +5,6 @@ import type { SheetDiff } from './SheetDiff'
 import { sheetStateOf } from './sheetStateOf'
 import { totalsOf } from './totalsOf'
 
-// A sheet only one file has: every row added, or every row removed.
 export function oneSidedDiff(sheet: Sheet, side: 'left' | 'right'): SheetDiff {
   const isLeft = side === 'left'
   const status = isLeft ? 'removed' : 'added'

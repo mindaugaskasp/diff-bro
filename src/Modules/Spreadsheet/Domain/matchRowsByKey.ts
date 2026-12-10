@@ -34,9 +34,7 @@ function leftMatches(leftQueues: Queues, rightKeys: readonly string[]): (number 
   })
 }
 
-// Pairs two sheets' rows by key across the whole sheet. Display order follows the
-// right file, with a removed row emitted just before the first surviving left row
-// that followed it, so it keeps its context.
+// Display order follows the right file; a removed row is emitted just before the next surviving left row.
 export function matchRowsByKey(sides: RowSides, policy: TolerancePolicy): KeyedRows {
   const leftQueues = queuesOf(sides.leftKeys)
   const matches = leftMatches(leftQueues, sides.rightKeys)

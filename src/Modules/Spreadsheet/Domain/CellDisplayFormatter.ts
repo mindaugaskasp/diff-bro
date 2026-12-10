@@ -39,7 +39,6 @@ function isSerial(amount: number): boolean {
   return amount >= 0 && amount <= LAST_SERIAL
 }
 
-// Number formats, far enough to stop a date reading as 45870: locale-free, not Excel's engine.
 export class CellDisplayFormatter {
   public constructor(private readonly isDate1904: boolean) {}
 

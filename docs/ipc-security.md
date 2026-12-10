@@ -135,7 +135,7 @@ sequenceDiagram
   M->>M: showOpenDialog → allow(path)
   M->>D: read bytes (size-capped per file type)
   alt looks like .xlsx (PK zip magic)
-    M->>M: readXlsx — bomb caps, formulas captured not evaluated, reject DOCTYPE
+    M->>M: parseXlsx — bomb caps, formulas captured not evaluated, reject DOCTYPE
     M-->>R: { kind:'spreadsheet', sheets } or { error:'xlsx' }
   else text
     M->>M: detect encoding, decode

@@ -45,9 +45,7 @@ function sidesOf(
 const isMatch = (step: EditStep): step is { left: number; right: number } =>
   step.left !== null && step.right !== null
 
-// Aligns two sheets' rows. Identical rows anchor the alignment, so an inserted or
-// deleted row cannot turn the rows below it into false changes; between anchors
-// a removed row pairs with an added one only when their keys match.
+// Identical rows anchor the alignment, so an insert cannot turn the rows below it into false changes.
 export function alignRows(
   leftRows: readonly ComparableRow[],
   rightRows: readonly ComparableRow[],

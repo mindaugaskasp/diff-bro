@@ -12,7 +12,6 @@ function referenceOf(element: XmlElement): SheetReference {
   }
 }
 
-// workbook.xml: the sheets in display order, and the epoch its dates count from.
 export class WorkbookPartParser implements XmlSink {
   private readonly references: SheetReference[] = []
   private isCountingFrom1904 = false

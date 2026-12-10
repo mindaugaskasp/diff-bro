@@ -2,8 +2,7 @@ import { columnName } from './columnName'
 import { isOnSheet } from './isOnSheet'
 import { mapFormulaReferences } from './mapFormulaReferences'
 
-// Formula text with every relative reference moved, the way Excel expands a shared
-// formula; one pushed off the sheet becomes #REF!.
+// Moves relative references the way Excel expands a shared formula; one pushed off the sheet is #REF!.
 export function shiftFormula(text: string, rowDelta: number, columnDelta: number): string {
   if (rowDelta === 0 && columnDelta === 0) return text
   return mapFormulaReferences(text, (reference) => {

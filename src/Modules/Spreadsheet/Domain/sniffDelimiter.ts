@@ -3,8 +3,7 @@ import { DelimitedParser } from './DelimitedParser'
 const SNIFF_ROWS = 20
 const CANDIDATES = [',', '\t', ';', '|']
 
-// A delimiter scores only when the head of the text agrees on a row width above
-// one: the reading that parses, not the commonest character.
+// Scores only when the head of the text agrees on a row width above one.
 function scoreOf(text: string, delimiter: string): number {
   const { rows } = new DelimitedParser(delimiter, SNIFF_ROWS).parse(text)
   const width = rows[0]?.length ?? 0

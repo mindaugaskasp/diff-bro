@@ -32,7 +32,7 @@ function textOf(parts: Parts, name: string): string | null {
   return bytes ? UTF8.decode(bytes) : null
 }
 
-// Reads an .xlsx into its sheets. Read-only, and no formula is ever evaluated.
+// Read-only: no formula is ever evaluated.
 export class WorkbookReaderService {
   public constructor(
     private readonly inflate: InflateArchive,

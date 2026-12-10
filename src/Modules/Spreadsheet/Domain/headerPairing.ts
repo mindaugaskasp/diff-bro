@@ -4,8 +4,7 @@ import type { AlignedColumn, Rows } from './SheetDiff'
 
 export interface ColumnPairing {
   readonly columns: readonly AlignedColumn[]
-  // Null when the pairing fell back to position: naming a row it did not use
-  // would claim the columns were matched by name.
+  // Null when the pairing fell back to position.
   readonly headerRows: { readonly left: number; readonly right: number } | null
 }
 
@@ -23,8 +22,7 @@ function labelsAt(rows: Rows, width: number, rowAt: number): string[] {
   return Array.from({ length: width }, (_cell, column) => String(header[column] ?? ''))
 }
 
-// A blank or repeated label would pair columns by coincidence, and a header
-// describes the rows beneath it, so it needs at least one.
+// A blank or repeated label would pair columns by coincidence; a header needs a row beneath it.
 function isUsableHeader(labels: readonly string[], rowsBeneath: number): boolean {
   if (labels.length === 0 || rowsBeneath < 1) return false
   return labels.every(Boolean) && new Set(labels).size === labels.length
@@ -59,8 +57,6 @@ function sideOf(rows: Rows): { readonly headerAt: number | null; readonly labels
   return { headerAt, labels: labelsAt(rows, width, headerAt ?? 0) }
 }
 
-// Pairs two sheets' columns by their header labels, so one inserted column does
-// not shift every column after it, and says which row the labels came from.
 export function headerPairing(leftRows: Rows, rightRows: Rows): ColumnPairing {
   const left = sideOf(leftRows)
   const right = sideOf(rightRows)

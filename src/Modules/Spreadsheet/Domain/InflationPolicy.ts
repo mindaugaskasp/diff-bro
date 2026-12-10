@@ -10,8 +10,7 @@ export interface ArchiveEntry {
 
 const TOO_MUCH = 'the archive inflates to too much data'
 
-// Refuses a decompression bomb twice: on the sizes the archive declares, before
-// anything is inflated, and on the sizes that actually came out.
+// Checked twice: on the sizes the archive declares, then on what actually came out.
 export class InflationPolicy {
   private declaredTotal = 0
   private refusal: string | null = null
@@ -24,7 +23,6 @@ export class InflationPolicy {
     }
   }
 
-  // After a refusal nothing more is weighed.
   public weigh(entry: ArchiveEntry): void {
     if (this.refusal !== null) return
     this.refusal = this.refusalOf(entry)

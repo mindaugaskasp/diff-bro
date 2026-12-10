@@ -14,8 +14,7 @@ const WireCellMetaSchema = z.object({
   dt: z.literal(true).optional()
 })
 
-// One worksheet as main sends it and as a saved comparison holds it. The names
-// are a file format: older saved comparisons carry them, so they do not change.
+// A file format: saved comparisons hold these names, so they cannot change.
 export const WireSheetSchema = z.object({
   name: z.string(),
   rows: z.array(z.array(CellValueSchema).max(MOST_COLUMNS)).max(MOST_ROWS).optional(),

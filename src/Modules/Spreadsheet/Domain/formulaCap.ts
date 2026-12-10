@@ -1,3 +1,2 @@
-// A formula is held to be shown and compared, never evaluated; this bounds what a
-// hostile file can make the app carry per cell.
+// Bounds what a hostile file can make the app carry per cell; a formula is never evaluated.
 export const FORMULA_CAP = 400

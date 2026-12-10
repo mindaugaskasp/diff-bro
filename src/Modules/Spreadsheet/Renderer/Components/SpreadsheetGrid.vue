@@ -5,8 +5,6 @@ import { metaAt } from '../../Domain/metaAt'
 import type { CellMeta, SheetRow } from '../../Domain/Sheet'
 import type { AlignedColumn, MetaIndex, RowEntry } from '../../Domain/SheetDiff'
 
-// One side of a sheet's diff. The viewer holds the hovered row, because the two
-// sides are two tables; the rows above and below the window arrive as padding.
 const props = withDefaults(
   defineProps<{
     rows: readonly RowEntry[]
@@ -26,8 +24,7 @@ const emit = defineEmits<{ hover: [row: number] }>()
 const isLeft = (): boolean => props.side === 'left'
 const cellsOf = (entry: RowEntry): SheetRow | null => (isLeft() ? entry.left : entry.right)
 const rowIndex = (entry: RowEntry): number | null => (isLeft() ? entry.leftIndex : entry.rightIndex)
-// Null where this side has no such column: the cell draws as a ghost, so both
-// grids stay column for column.
+// Null where this side lacks the column: it draws as a ghost, so both grids stay aligned.
 const columnIndex = (column: AlignedColumn): number | null =>
   isLeft() ? column.left : column.right
 

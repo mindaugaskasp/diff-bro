@@ -7,8 +7,6 @@ import { sheetStateOf } from './sheetStateOf'
 import { TolerancePolicy } from './TolerancePolicy'
 import { totalsOf } from './totalsOf'
 
-// Diffs two sheets of one name: pairs their columns, aligns their rows, and rolls
-// the changes up.
 export class SheetDiffFactory {
   private readonly policy: TolerancePolicy
 

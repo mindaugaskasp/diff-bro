@@ -87,8 +87,7 @@ describe('a HAR capture is JSON, not the HTML it carries', () => {
   })
 })
 
-// The registry hands a parsed workbook its own adapter, and a .csv the text one:
-// a delimited file is a text file until the reader turns Grid on.
+// A delimited file is a text file until the reader turns Grid on.
 describe('resolveAdapter', () => {
   const book = (sheets) => ({ name: 'book.xlsx', kind: 'spreadsheet', sheets })
 

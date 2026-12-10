@@ -3,8 +3,7 @@ import { oneSidedSteps } from './oneSidedSteps'
 
 const lengthAt = (lengths: Uint32Array, index: number): number => lengths[index] ?? 0
 
-// For every pair of suffixes, the length of their longest common subsequence,
-// as one flat table `right.length + 1` wide.
+// One flat table, `right.length + 1` wide, of the suffixes' common-subsequence lengths.
 function suffixLengths(left: readonly string[], right: readonly string[]): Uint32Array {
   const width = right.length + 1
   const lengths = new Uint32Array((left.length + 1) * width)
@@ -19,8 +18,7 @@ function suffixLengths(left: readonly string[], right: readonly string[]): Uint3
   return lengths
 }
 
-// The classic longest-common-subsequence walk. Where dropping from either side
-// would align as much, the left entry goes first.
+// On a tie the left entry is dropped first.
 export function editSteps(left: readonly string[], right: readonly string[]): EditStep[] {
   const lengths = suffixLengths(left, right)
   const width = right.length + 1

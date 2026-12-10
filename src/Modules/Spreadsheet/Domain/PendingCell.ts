@@ -1,4 +1,3 @@
-// One <c> element as it is being read.
 export interface PendingCell {
   type: string
   column: number

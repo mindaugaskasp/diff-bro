@@ -1,5 +1,4 @@
-// The first section of a format code, without its decoration: escaped characters,
-// "quoted text" and [Red] blocks, whose letters would otherwise read as tokens.
+// The first section, without escapes, "quoted text" and [blocks], whose letters would read as tokens.
 export function formatBodyOf(code: string): string {
   const [body = ''] = code
     .replaceAll(/\\./g, '')

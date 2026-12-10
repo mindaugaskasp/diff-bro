@@ -28,7 +28,6 @@ function denseRow(row: OpenRow): CellValue[] {
   return Array.from(row, (cell) => cell ?? null)
 }
 
-// <sheetData> as a dense grid of values, plus the sparse extras a cell can carry.
 export class SheetParser implements XmlSink {
   private readonly rows: CellValue[][] = []
   private readonly cells: CellMetaEntry[] = []
@@ -96,7 +95,7 @@ export class SheetParser implements XmlSink {
     this.cell.isMaster = Boolean(element.attribute('ref'))
   }
 
-  // Nothing more once the formula has reached its cap.
+  // Empty once the formula has reached its cap.
   private formulaChunk(chunk: XmlText): string {
     return (this.cell?.formula.length ?? FORMULA_CAP) < FORMULA_CAP ? chunk.decode() : ''
   }

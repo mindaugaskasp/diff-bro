@@ -6,7 +6,6 @@ function plainText(cell: CellValue | undefined): string {
   return String(cell)
 }
 
-// What one cell shows: its formula on request, its formatted text, or its value.
 export function cellText(
   cell: CellValue | undefined,
   meta: CellMeta | null,

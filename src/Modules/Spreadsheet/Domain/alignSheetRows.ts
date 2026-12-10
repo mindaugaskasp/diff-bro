@@ -15,7 +15,6 @@ interface Projected {
   readonly rightRows: readonly ComparableRow[]
 }
 
-// Rows re-indexed into the paired-column space.
 function projectedRows(
   rows: readonly ComparableRow[],
   indices: readonly number[]
@@ -23,8 +22,7 @@ function projectedRows(
   return rows.map((row) => indices.map((index) => row[index] ?? null))
 }
 
-// The columns a reader chose as the row's identity. One only one side has cannot
-// key both, so it is dropped.
+// A key column only one side has cannot key both, so it is dropped.
 function keyColumnsOf(pair: SheetPair, choices: DiffChoices): PairedColumn[] {
   const chosen = choices.keyColumns?.get(pair.left.name) ?? []
   return pairedColumns(chosen.flatMap((index) => pair.columns[index] ?? []))
@@ -52,9 +50,7 @@ function projectedSides(pair: SheetPair): Projected {
   }
 }
 
-// Aligns a sheet pair's rows over the columns both sides have: by key where the
-// reader named one, otherwise by whole-row contents. Pairing keys are read from
-// the raw rows, because a key cell whose formula was replaced still names its row.
+// Keys are read from the raw rows: a key cell whose formula was replaced still names its row.
 export function alignSheetRows(
   pair: SheetPair,
   choices: DiffChoices,

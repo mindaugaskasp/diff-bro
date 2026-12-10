@@ -20,7 +20,6 @@ function elementOf(name: string, attributesOf: () => Attributes): XmlElement {
   }
 }
 
-// A SAX walk, so a part is never held as a tree. An XML error surfaces as an XlsxError.
 export function scanXml(xml: string, sink: XmlSink, subject: string): void {
   const parser = new Parser()
   parser.on('openTag', (name, attributesOf) => {

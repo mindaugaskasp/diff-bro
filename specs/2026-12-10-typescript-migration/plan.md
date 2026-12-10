@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0 and 1 done; Iteration 2 not started |
-| **Progress** | 2 / 20 iterations — Iterations 0 and 1 done 2026-12-10; next is Iteration 2, the `Spreadsheet` pilot |
+| **Status**   | approved 2026-12-10 — Iterations 0, 1 and 2 done; the limits and vocabulary checkpoint is next |
+| **Progress** | 3 / 20 iterations — the `Spreadsheet` pilot done 2026-12-11 on `refactor/ts-spreadsheet-pilot` (local, not yet merged); next is the checkpoint, then Iteration 3 |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -144,7 +144,7 @@ tests/
 | `Modules/X/Domain`           | `Modules/X/Domain`, `Shared/Kernel`. Nothing else, no npm package but Zod types |
 | `Modules/X/Contract`         | `Modules/X/Domain`, `Shared/Kernel`, `Shared/Ipc`, `zod`                |
 | `Modules/X/Application`      | `X/Domain`, `X/Contract`, `Shared/Kernel`, `Shared/Ports`               |
-| `Modules/X/Infrastructure`   | `X/*` except `Renderer`, `Shared/*` except `Ui`, `electron`, `node:*`   |
+| `Modules/X/Infrastructure`   | `X/*` except `Renderer`, `Shared/*` except `Ui`, `electron`, `node:*`, and the npm packages named for `X` in `.dependency-cruiser.mjs` |
 | `Modules/X/Renderer`         | `X/Domain`, `X/Contract`, `Shared/Kernel`, `Shared/I18n`, `Shared/Ui`, `vue`, `pinia` |
 | `Modules/X/**`               | never `Modules/Y/**`, never `App/**`                                    |
 | `Shared/**`                  | never `Modules/**`, never `App/**`                                      |
@@ -1076,3 +1076,204 @@ delegation (D46). CI run 48641421379 is green on every job.
    this commit and on the one before it. Its `expect.poll` callback throws when
    the file is not written yet. It did not recur on the next run (48641421379,
    green on every job). Treated as intermittent, not fixed.
+
+### Iteration 2 — 2026-12-11 (pilot: `Spreadsheet`)
+
+#### What was built
+
+- `src/Modules/Spreadsheet`: 85 files, 2,400 lines, from 16 `.js` files of 1,641
+  lines and two components. Thirteen classes (five XML sinks, `InflationPolicy`,
+  `TolerancePolicy`, `CellDisplayFormatter`, `CellMetaFactory`,
+  `SheetDiffFactory`, `DelimitedParser`, `WorkbookReaderService`, `XlsxError`);
+  the rest are functions and types, one per file (D34).
+- `src/Shared/Ui`: `AppIcon.vue`, the icon map, `usePopover`,
+  `useBackdropClose`, and `CustomAttributes.d.ts`.
+- 27 `.js` files left `jsRemaining` (862 → 835).
+- Legacy callers (`main/files.js`, `adapters/index.js`, `stores/diffStore.js`,
+  `utils/changeRegister.js`, `composables/useSpreadsheetDiff.js`,
+  `SpreadsheetDiffViewer.vue`, `SheetTabBar.vue`) import the module's `index.ts`
+  or `renderer.ts`.
+
+#### Scores and checks
+
+| check | result |
+| --- | --- |
+| characterisation suite | 293 cases. Written against the legacy code, frozen at `d00ec741`, and green against the new code with one file changed: `subject.ts`, the binding. |
+| mutation, legacy code, characterisation suite alone | **92.35%** over the 16 files (1,834 of 1,986; bar 80%) |
+| mutation, new code, full suite | **95.27%** over `src/Modules/Spreadsheet` (1,812 of 1,902; bar 80%). Lowest files: `columnIndexOf` 72.7%, `mapFormulaReferences` 84.0%, `SheetParser` 84.4%. `stryker.config.mjs` has one `break` for every run, so the score is recorded here and not yet enforced per module. |
+| `npm run check` | green: `check:static` exit 0; 5,678 tests; coverage 95.88 / 89.59 / 96.74 / 96.92 against floors of 95 / 88 / 95 / 96; build in the container |
+| e2e | `make e2e`: 825 passed, 4 skipped (the macOS-gated specs). `spreadsheet.spec.mjs` and `csv-grid.spec.mjs` also on the macOS host: 13 of 13. |
+| theme sweep | **not obtained.** `make theme-sweep` fails in its `run-pane` surface (Escape does not close Settings), and fails the same way on `94771da6`, before this iteration. A second surface fails on a menu label. The sweep has no surface for the spreadsheet grid. The two moved stylesheets are unchanged and pass `check:styles` and `check:themes`. |
+
+#### A bug the characterisation found
+
+`parseDelimited` looped forever on a quote in the middle of an unquoted field
+(`5" pipe`): `runEnd` stopped on the quote without consuming it. Two such
+`.csv` files side by side froze the renderer in the delimiter sniff. Fixed in
+the legacy code first, with a test seen to hang (`097ef22f`), before the suite
+was frozen.
+
+#### Decisions taken with the maintainer (2026-12-10)
+
+1. **A module's Infrastructure may import npm packages named for it** in
+   `.dependency-cruiser.mjs` (`INFRASTRUCTURE_PACKAGES`: `Spreadsheet` has
+   `fflate` and `saxen`). A module with no entry may import none. Domain and
+   Application stay package-free. This corrects the import table, which allowed
+   Infrastructure `electron` and nothing else.
+2. **Commits stay local** for this iteration: one branch
+   (`refactor/ts-spreadsheet-pilot`), no push, no PR until asked.
+3. **Four legacy files went to `Shared/Ui` in this iteration**, because a
+   module's renderer may import nothing legacy and no iteration owns `Shared`.
+
+#### Pilot report: where a limit forced a worse design
+
+1. **The boolean-prefix rule cannot express a file format.** The sheet shape
+   main sends and saved comparisons hold has `hidden`, `truncated` and, per
+   cell, `e` and `dt`. None can be declared in a TypeScript type, even as the
+   literal `true`. The only way to state them is a Zod schema, whose keys the
+   rule does not read. So the format lives in `Contract/WireSheetSchema.ts`,
+   Domain has its own names (`isHidden`, `isError`, `isTemporal`), and two
+   mappers sit at the edges. Costs: every diff copies each sheet's cell extras
+   (up to 100,000 small objects), and the schema is never parsed at run time
+   because nothing validates a sheet today. The same rule renamed a diff field
+   (`hidden` → `isHidden`) and a prop (`show-formulas` →
+   `is-showing-formulas`) that legacy `Comparison` code reads.
+2. **`class-methods-use-this` turns a stateless port into a function.** Both
+   ports are function types (`InflateArchive`, `ScanXml`) and both adapters are
+   functions. A sink method that does nothing cannot exist either, so
+   `XmlSink`'s four methods are optional. "Classes behind interfaces" (D4)
+   yielded 13 classes and 72 function and type files.
+3. **A predicate may not record what it decided.** The archive filter both
+   admits an entry and adds it to a running total. The question-name rule and
+   `reader-does-not-mutate` together forbid that as one method; it is
+   `weigh()` then `hasRefused()`.
+4. **Complexity 6 counts `??` and `?.`.** `noUncheckedIndexedAccess` forces
+   `?? 0` on every table read, so the alignment table needed a helper whose
+   only job is to hide three of them. `cellValueOf` sits at exactly 6 with five
+   cell types; a sixth needs a lookup table. `SheetParser.open` was split in
+   two for five element names. None of these reads better for it; none is bad.
+5. **One function per file is 65 files in `Domain`.** Nothing forced a wrong
+   design, but a reader now opens `editSteps`, `oneSidedSteps`,
+   `positionalSteps`, `gapEntries`, `pairedRow`, `oneSidedRow`, `rowKeys`,
+   `rowSignature` and `alignRows` to follow what was one 214-line file.
+6. **The legacy adapter interface cannot be written in TypeScript**: its
+   methods are `matches` and `sameContent`, both booleans without a question
+   name. The registry object stays in legacy `adapters/index.js` and is built
+   from this module's `isWorkbookFile`, `workbookComparable` and
+   `isSameWorkbook`. `Comparison` will have to rename that interface.
+7. **File cap 200** split the 412-line icon map into five group files. The
+   grouping is a judgement the data did not ask for.
+8. **A file named after a type and one named after a function can collide.**
+   `ComparableCell.ts` and `comparableCell.ts` are one file on macOS and
+   Windows and two on Linux. D24 with D34 produces such pairs naturally;
+   nothing catches one. The type is `TaggedCell` here.
+9. **An untyped library's exports are held to this repo's names.** `saxen`
+   exports `Parser`: a `declare class` fails the role-suffix rule and a
+   `const` fails camelCase. It is declared under another name and exported
+   under an alias.
+
+Limits that cost nothing: 30 lines and 15 statements per function, depth 2,
+three parameters (an options object each time), class size, constructor
+dependencies, `no-param-reassign`.
+
+#### Pilot report: vocabulary
+
+- **No role suffix fits an object that accumulates and then answers**: the five
+  XML sinks are `*Parser`, which is close; a `Builder` or `Sink` would be
+  exact. An algorithm object (`RowAligner`) has no suffix either, which is why
+  alignment is functions.
+- **`value`** is the word a spreadsheet cell has. It became `shown` and `cell`.
+  `CellValue` stands because the ban is on a leading segment.
+- **The `-ed` rule** refused about a dozen helper names, most in tests:
+  `padded`, `filled`, `tagged`, `keyed`, `dated`, `marked`, `swapped`,
+  `numbered`, `formatted`, `normalised`, `shared`, and the interface method
+  `decoded`. Each rename was fine; `expected` as a boolean test parameter
+  became `isFrom1904`.
+- **`data`** refused `DataAttributes` for HTML `data-*` attributes.
+- **`read*` must be async**, so a synchronous reader's method is `parse` and
+  the module's entry is `parseXlsx`.
+- **The minimum length of 3** refused `at` and `_` in callbacks, nothing else.
+- **Tests carry every naming rule and the cast ban.** The suite feeds loosely
+  typed and malformed input on purpose, so `subject.ts` is on the cast
+  allowlist, and stays there. oxlint's `consistent-function-scoping` hoisted
+  17 test helpers out of their `describe`.
+
+#### Gates this iteration found blind or broken
+
+1. **The raw-text guard read a TypeScript component as clean.** Its ESLint
+   config could not parse `<script setup lang="ts">`, and the script counted
+   only `no-raw-text` messages, so a parse error was zero findings. It also
+   scanned `src/renderer/src` alone. It now parses typed components, scans
+   `src/Modules`, `src/Shared` and `src/App`, and fails on a file it cannot
+   parse. Seen to fire on a planted label in `SpreadsheetGrid.vue`.
+2. `check:naming` crashed on a typed `.vue`; the legacy scan now leaves the new
+   layout to `eslint.typescript.mjs`.
+3. `tests/main/mail.test.js` walks the mail module's import graph for sockets
+   and assumed `.js`; it follows `.ts` now, and fails on an import it cannot
+   resolve.
+4. The renderer's `no-restricted-imports` fence covered `src/renderer` only; it
+   now covers `Modules/*/Renderer`, `Modules/*/renderer.ts`, `Shared/Ui` and
+   `App/Renderer`.
+5. `tests/scripts/eslintFence.test.js` named a path that moved and would have
+   kept passing.
+6. `strictTemplates` refuses every `data-*` attribute and does not know `$t`.
+   `Shared/Ui/CustomAttributes.d.ts` declares both for every typed template.
+7. `stryker --mutate` splits its argument on commas, so a brace glob is cut in
+   two without a word: the first legacy run mutated 8 of the 16 files. List
+   each file.
+8. `tsconfig.tests.json` now includes `src/**/*.js` (Iteration 0, finding 2),
+   and `MUTATE_SUITE` narrows a mutation run to one suite.
+
+#### How long each loop step took
+
+Agent wall-clock, one session, from 23:21 to the end of verification.
+
+| step | minutes | note |
+| --- | --- | --- |
+| 1 inventory | 8 | most of it reading the plan and the 21 files |
+| 2 characterise | 20 | 293 cases; 9 expectations of mine were wrong and were corrected to what the code does |
+| 3 prove | 6 | three mutation runs of about a minute each, 17 cases added for survivors |
+| 4 freeze | 1 | |
+| 5–7 contract, domain, application, infrastructure | 14 | about a third of it meeting lint |
+| 8 renderer | 4 | plus 7 for the four `Shared/Ui` files, done in parallel |
+| 9 wire and delete | 6 | |
+| new unit tests | 8 | 165 cases in 23 files |
+| 10 verify | 35 | of which the mutation run 13, `make e2e` 17 with an image rebuild, and 10 finding that the theme sweep was already broken |
+| 11 sweep | 3 | 176 comment lines to 101 |
+
+#### What the next iteration should not trust
+
+1. **This module has no channel, so the pilot did not exercise `defineChannel`
+   or the composition roots.** Its main surface is a function the legacy
+   `files.js` imports from `index.ts`, the reverse of Iteration 1's direction.
+   `Comparison` must own the file-read channel and reach the reader through a
+   port in `Shared/Ports`.
+2. **`WireSheetSchema` is not enforced anywhere.** A sheet from a saved or
+   received comparison reaches the diff unvalidated, as it always did. Hard
+   rule 6 wants it parsed where `Vault` and `Sharing` read it; no module can
+   import another's contract (D22), so where the schema lives is open.
+3. **Knowing changes of behaviour**: a sheet diff's `hidden` is `isHidden`; the
+   reader takes a `Uint8Array` and no longer coerces an `ArrayBuffer` (its one
+   caller passes a `Buffer`); the delimited parser no longer stops a run at a
+   quote (same output); `xlsxAdapter` and `csvAdapter` are gone.
+4. **`readXlsx`'s post-inflation check cannot be reached with `fflate`**, which
+   sizes its output from the header. Its mutants survive in both runs; a unit
+   test with a lying inflater covers it in the new code.
+5. **`make theme-sweep` does not run to the end on the integration branch**,
+   so no iteration can meet "if a component moved, run `make theme-sweep`"
+   until it is repaired.
+6. `docs/roadmap.md` still names `SpreadsheetGrid.vue` at its old place in a
+   diagram.
+
+#### For the checkpoint
+
+- Keep or relax the boolean-prefix rule for a declared wire or file format
+  (a written exception list, as D39 has for `ok`), or accept a schema and two
+  mappers per format.
+- Whether `class-methods-use-this` should ignore a class that implements an
+  interface, so a stateless adapter can be a class.
+- A role suffix for an accumulator (`Builder` or `Sink`).
+- Whether `??` and `?.` should count toward complexity 6.
+- Whether tests keep the `-ed` and length rules.
+- A lint rule for two filenames that differ only in case.
+

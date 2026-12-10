@@ -5,8 +5,7 @@ export interface NamedText {
   readonly content?: string | undefined
 }
 
-// Gated on the extension: prose is full of commas, and sniffing every text file
-// into a grid would offer the toggle where it means nothing.
+// Gated on the extension: prose is full of commas.
 function delimiterFor(side: NamedText): string | null {
   const name = side.name ?? ''
   const text = side.content ?? ''
@@ -14,7 +13,6 @@ function delimiterFor(side: NamedText): string | null {
   return /\.tsv$/i.test(name) ? '\t' : sniffDelimiter(text)
 }
 
-// The delimiter both sides parse as, or null: the gate on offering the grid.
 export function delimitedKind(
   left: NamedText | null | undefined,
   right: NamedText | null | undefined

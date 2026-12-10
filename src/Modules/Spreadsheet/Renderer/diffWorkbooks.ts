@@ -5,8 +5,7 @@ import type { DiffChoices, SheetDiff, Tolerance } from '../Domain/SheetDiff'
 
 type KeyColumns = ReadonlyMap<string, readonly number[]>
 
-// What the legacy viewer passes. Its key columns count only when they are a Map:
-// a sheet name comes from the file, and must not resolve on a plain object.
+// Key columns count only as a Map: a sheet name from the file must not resolve on a plain object.
 export interface WorkbookDiffRequest {
   readonly tolerance?: Tolerance | null | undefined
   readonly keyColumns?: KeyColumns | Readonly<Record<string, unknown>> | null | undefined

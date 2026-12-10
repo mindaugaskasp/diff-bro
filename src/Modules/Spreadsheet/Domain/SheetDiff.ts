@@ -1,13 +1,11 @@
 import type { CellMeta, CellValue, SheetRow } from './Sheet'
 
-// How close two numbers must be to count as the same figure.
 export interface Tolerance {
   readonly abs?: number | null | undefined
   readonly pct?: number | null | undefined
 }
 
-// One column of the grid's display order. `left` and `right` index into that
-// side's own rows; null means the column is absent there.
+// `left` and `right` index into that side's own rows; null means the column is absent there.
 export interface AlignedColumn {
   readonly left: number | null
   readonly right: number | null

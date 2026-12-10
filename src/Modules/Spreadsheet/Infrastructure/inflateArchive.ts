@@ -2,8 +2,7 @@ import { type UnzipFileInfo, unzipSync } from 'fflate'
 import type { ArchiveEntry } from '../Domain/InflationPolicy'
 import { XlsxError } from '../Domain/XlsxError'
 
-// unzipSync inflates an admitted entry whole before anything can check its real
-// size; the bound during inflation is the size the header declared.
+// unzipSync inflates an admitted entry whole; the bound while it does is the size its header declared.
 export function inflateArchive(
   bytes: Uint8Array,
   shouldInflate: (entry: ArchiveEntry) => boolean

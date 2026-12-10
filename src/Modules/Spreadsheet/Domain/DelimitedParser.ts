@@ -2,7 +2,6 @@ export type DelimitedRow = (string | number)[]
 
 export interface DelimitedGrid {
   readonly rows: DelimitedRow[]
-  // The row cap was reached before the end of the text.
   readonly isTruncated: boolean
 }
 
@@ -10,8 +9,7 @@ const MAX_ROWS = 200_000
 const MAX_COLUMNS = 16_384
 const BYTE_ORDER_MARK = 0xfe_ff
 
-// Unquoted digits become numbers, so the diff compares them as values. A quoted
-// or zero-padded field stays text: that is how an id or a postcode survives.
+// A quoted or zero-padded field stays text: that is how an id or a postcode survives.
 const NUMERIC = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/
 
 function runEnd(text: string, from: number, delimiter: string): number {
@@ -22,8 +20,7 @@ function runEnd(text: string, from: number, delimiter: string): number {
   return text.length
 }
 
-// Delimited text (CSV, TSV) as a grid. RFC 4180 quoting: "" escapes a quote, and
-// a quoted field may hold delimiters and line breaks.
+// RFC 4180 quoting: "" escapes a quote, and a quoted field may hold delimiters and line breaks.
 export class DelimitedParser {
   private rows: DelimitedRow[] = []
   private row: DelimitedRow = []
@@ -60,7 +57,6 @@ export class DelimitedParser {
     return index
   }
 
-  // Inside a quoted field. Answers the position to go on from.
   private consumeQuoted(body: string, from: number): number {
     const quote = body.indexOf('"', from)
     const end = quote === -1 ? body.length : quote

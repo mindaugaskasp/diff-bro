@@ -7,7 +7,7 @@ function formatIdOf(element: XmlElement, fallback: string): number {
   return Number.parseInt(element.attribute('numFmtId') ?? fallback, 10)
 }
 
-// styles.xml, read for the number format behind each cell's style index and nothing else.
+// Read for the number format behind each style index, and nothing else.
 export class StylesParser implements XmlSink {
   private readonly custom = new Map<number, string>()
   private readonly formatIds: number[] = []

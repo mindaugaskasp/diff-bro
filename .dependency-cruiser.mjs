@@ -3,8 +3,7 @@
 const MODULE = '^src/Modules/([^/]+)/'
 const ZOD = '^node_modules/zod/'
 
-// The npm packages a module's Infrastructure may wrap, by name. Each is behind one
-// adapter there; Domain and Application stay package-free.
+// The npm packages a module's Infrastructure may wrap; Domain and Application stay package-free.
 const INFRASTRUCTURE_PACKAGES = { Spreadsheet: ['fflate', 'saxen'] }
 
 const wrappedPackages = Object.entries(INFRASTRUCTURE_PACKAGES).map(([module, packages]) => ({

@@ -3,8 +3,7 @@ import type { Sheet } from './Sheet'
 import type { DiffChoices, SheetDiff } from './SheetDiff'
 import { SheetDiffFactory } from './SheetDiffFactory'
 
-// Pairs two workbooks' sheets by name: the left file's sheets in their order,
-// then the sheets only the right file has.
+// The left file's sheets in their order, then the ones only the right has.
 export function diffSheets(
   leftSheets: readonly Sheet[],
   rightSheets: readonly Sheet[],

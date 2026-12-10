@@ -2,7 +2,6 @@ export type CellValue = string | number | boolean | null
 
 export type SheetRow = readonly CellValue[]
 
-// What a cell carries beyond its value. An absent field has nothing to say.
 export interface CellMeta {
   readonly formula?: string
   // The formula in R1C1 form, so where the cell sits stops mattering.

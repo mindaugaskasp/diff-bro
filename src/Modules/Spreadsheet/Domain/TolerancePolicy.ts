@@ -18,12 +18,10 @@ function isFiniteNumber(cell: CellValue): cell is number {
   return typeof cell === 'number' && Number.isFinite(cell)
 }
 
-// Decides when two cells count as the same. A tolerance is a statement about
-// amounts: it never reaches an exact-only cell, such as the serial behind a date.
+// A tolerance is about amounts: it never reaches an exact-only cell, such as a date's serial.
 export class TolerancePolicy {
   public constructor(private readonly tolerance: Tolerance | null) {}
 
-  // The two values, ignoring what stands behind them.
   public isSameValue(a: ComparableCell | undefined, b: ComparableCell | undefined): boolean {
     const left = partsOf(a)
     const right = partsOf(b)

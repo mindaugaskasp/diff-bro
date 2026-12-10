@@ -1,5 +1,4 @@
-// What every typed template may use: vue-i18n's $t, and data-* attributes, which
-// strictTemplates otherwise refuses as unknown props.
+// strictTemplates refuses data-* attributes as unknown props; the reference below types $t.
 /// <reference types="vue-i18n" />
 
 export type CustomAttributes = Record<`data-${string}`, unknown>

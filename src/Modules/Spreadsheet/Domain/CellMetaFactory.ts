@@ -17,8 +17,7 @@ function formulaMeta(text: string, row: number, column: number): CellMeta {
   return { formula: text, normalForm: toR1C1(text, row, column).slice(0, FORMULA_CAP) }
 }
 
-// Builds what one cell carries beyond its value, remembering each shared formula's
-// master so its followers, which arrive empty, can be given theirs.
+// A shared formula's followers arrive empty, so each master is remembered for them.
 export class CellMetaFactory {
   private readonly masters = new Map<string, MasterFormula>()
 
@@ -27,7 +26,7 @@ export class CellMetaFactory {
     private readonly formatter: CellDisplayFormatter
   ) {}
 
-  // Null where the cell has nothing to add. `row` is the 0-based row it declares.
+  // `row` is the 0-based row the cell declares.
   public metaFor(cell: PendingCell, shown: CellValue, row: number): CellMeta | null {
     const meta: CellMeta = {
       ...formulaMeta(this.formulaOf(cell, row), row, cell.column),
