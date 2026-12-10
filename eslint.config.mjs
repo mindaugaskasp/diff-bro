@@ -261,7 +261,13 @@ export default [
   // Renderer: browser only. It must never touch Node or Electron directly —
   // everything goes through the window.api preload surface.
   {
-    files: ['src/renderer/**'],
+    files: [
+      'src/renderer/**',
+      'src/Modules/*/Renderer/**',
+      'src/Modules/*/renderer.ts',
+      'src/Shared/Ui/**',
+      'src/App/Renderer/**'
+    ],
     languageOptions: { globals: { ...globals.browser } },
     rules: {
       'no-restricted-imports': ['error', NO_NODE_IN_RENDERER]

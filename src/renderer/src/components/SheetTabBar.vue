@@ -11,7 +11,7 @@ defineProps({
 defineEmits(['select'])
 
 function tipFor(sheet) {
-  const hidden = sheet.hidden ? t('sheetTabBar.hiddenSheetPrefix') : ''
+  const hidden = sheet.isHidden ? t('sheetTabBar.hiddenSheetPrefix') : ''
   if (sheet.present === 'left') return t('sheetTabBar.onlyInLeft', { prefix: hidden })
   if (sheet.present === 'right') return t('sheetTabBar.onlyInRight', { prefix: hidden })
   const changes = `${sheet.changes} change${sheet.changes === 1 ? '' : 's'}`
@@ -31,7 +31,7 @@ function tipFor(sheet) {
       :data-tip="tipFor(sheet)"
       @click="$emit('select', i)"
     >
-      <AppIcon v-if="sheet.hidden" name="eye-off" class="hidden-mark" />
+      <AppIcon v-if="sheet.isHidden" name="eye-off" class="hidden-mark" />
       <span class="name">{{ sheet.name || '(unnamed)' }}</span>
       <span v-if="sheet.present !== 'both'" class="badge only">{{
         $t('sheetTabBar.onlyIn', { side: sheet.present })

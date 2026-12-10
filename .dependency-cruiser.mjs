@@ -3,6 +3,18 @@
 const MODULE = '^src/Modules/([^/]+)/'
 const ZOD = '^node_modules/zod/'
 
+// The npm packages a module's Infrastructure may wrap, by name. Each is behind one
+// adapter there; Domain and Application stay package-free.
+const INFRASTRUCTURE_PACKAGES = { Spreadsheet: ['fflate', 'saxen'] }
+
+const wrappedPackages = Object.entries(INFRASTRUCTURE_PACKAGES).map(([module, packages]) => ({
+  name: `${module}-infrastructure-packages`,
+  comment: `${module}'s Infrastructure wraps ${packages.join(' and ')} and no other package.`,
+  severity: 'error',
+  from: { path: `^src/Modules/${module}/Infrastructure/` },
+  to: { path: '^node_modules/', pathNot: `^node_modules/(electron|${packages.join('|')})/` }
+}))
+
 const layer = (name, comment, allowed) => ({
   name: `${name}-imports`,
   comment,
@@ -60,9 +72,20 @@ export default {
         pathNot: [
           '^src/Modules/$1/(Domain|Contract|Application|Infrastructure)/',
           '^src/Shared/(Kernel|Ports|Ipc|I18n)/',
-          '^node_modules/electron/'
+          '^node_modules/'
         ]
       }
+    },
+    ...wrappedPackages,
+    {
+      name: 'infrastructure-packages-are-named',
+      comment: 'A module with no entry in INFRASTRUCTURE_PACKAGES wraps no npm package.',
+      severity: 'error',
+      from: {
+        path: `${MODULE}Infrastructure/`,
+        pathNot: `^src/Modules/(${Object.keys(INFRASTRUCTURE_PACKAGES).join('|')})/`
+      },
+      to: { path: '^node_modules/', pathNot: '^node_modules/electron/' }
     },
     layer(
       'Renderer',

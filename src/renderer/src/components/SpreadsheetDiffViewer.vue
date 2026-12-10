@@ -9,9 +9,8 @@ import { GRID_ROW_H } from '../utils/virtualRows'
 import { zoomedPx } from '../utils/diffZoom'
 import { useUiStore } from '../stores/uiStore'
 import SheetTabBar from './SheetTabBar.vue'
-import SpreadsheetGrid from './SpreadsheetGrid.vue'
 import SegmentedControl from './SegmentedControl.vue'
-import RowMatchMenu from './RowMatchMenu.vue'
+import { RowMatchMenu, SpreadsheetGrid } from '../../../Modules/Spreadsheet/renderer'
 import SpreadsheetStatusBand from './SpreadsheetStatusBand.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
@@ -144,7 +143,7 @@ onMounted(() => {
         :columns="activeSheet.columns"
         :meta="side === 'left' ? activeSheet.leftMeta : activeSheet.rightMeta"
         :hidden-rows="side === 'left' ? activeSheet.leftHidden : activeSheet.rightHidden"
-        :show-formulas="showFormulas"
+        :is-showing-formulas="showFormulas"
         :hovered-row="hoveredRow"
         :pad-top="win.padTop"
         :pad-bottom="win.padBottom"

@@ -14,45 +14,13 @@
  * @property {string} name      basename, shown in the pane label
  * @property {string} [content] decoded text (text files; absent for spreadsheets)
  * @property {'spreadsheet'} [kind]  non-text format, set by main
- * @property {SheetGrid[]} [sheets]  parsed worksheets when kind === 'spreadsheet'
+ * @property {import('../../Modules/Spreadsheet/Contract/WireSheetSchema').WireSheet[]} [sheets]  parsed worksheets when kind === 'spreadsheet'
  * @property {string} [encoding]
  * @property {number} [size]    bytes on disk
  * @property {boolean} [edited] the app rewrote this copy (Format), so it is no
  *   longer the file on disk — see diffStore._reloadSlot
  * @property {string} [diskContent] what was read before that rewrite, the
  *   baseline the on-focus refresh measures a disk change against
- */
-
-/**
- * One worksheet from a spreadsheet: a dense grid of cell values, plus whatever
- * sparse extras its cells carry. Delimited text (csvAdapter) produces the same
- * shape with no extras.
- * @typedef {object} SheetGrid
- * @property {string} name
- * @property {Array<Array<string|number|boolean|null>>} rows
- * @property {boolean} [hidden]        the workbook hides this sheet
- * @property {number[]} [hiddenRows]   0-based indices of hidden rows
- * @property {Array<[number, number, CellMeta]>} [cells]  sparse [row, col, meta]
- * @property {boolean} [truncated]     the row cap was hit before the end
- */
-
-/**
- * One column of the grid's display order. `left`/`right` index into that side's
- * own rows; null means the column is absent there and renders as a ghost.
- * @typedef {object} AlignedColumn
- * @property {number|null} left
- * @property {number|null} right
- * @property {string} name  the header label, or '' where the pairing was positional
- */
-
-/**
- * What one cell carries beyond its value. Absent fields mean "nothing to say".
- * @typedef {object} CellMeta
- * @property {string} [f]  formula in A1 notation, without the leading `=`
- * @property {string} [n]  the same formula in R1C1, so position stops mattering
- * @property {string} [d]  what its number format asks to be shown instead
- * @property {true} [e]    the cell holds an error value (#REF!, #DIV/0! …)
- * @property {true} [dt]   the value is a date serial, so no tolerance may touch it
  */
 
 /**
@@ -89,10 +57,10 @@
  */
 
 /**
- * The comparable produced by xlsxAdapter for the (upcoming) grid viewer.
+ * What the grid viewer is handed for a workbook or a delimited file.
  * @typedef {object} SpreadsheetComparable
  * @property {'spreadsheet'} kind
- * @property {SheetGrid[]} sheets
+ * @property {import('../../Modules/Spreadsheet/Contract/WireSheetSchema').WireSheet[]} sheets
  */
 
 /**

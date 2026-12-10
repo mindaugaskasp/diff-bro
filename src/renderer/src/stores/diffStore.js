@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia'
 import { resolveAdapter } from '../adapters'
-import { csvAdapter } from '../adapters/csvAdapter'
 import { structuredKind } from '../utils/structuralDiff'
-import { delimitedKind } from '../utils/csv'
+import { delimitedComparable, delimitedKind } from '../../../Modules/Spreadsheet/renderer'
 import { restoredSemanticView, shouldOpenSemantic } from '../utils/viewChrome'
 import { lockPairOf } from '../utils/lockfile/lockPair'
 import { structurePairDiff } from '../utils/structurePair'
@@ -201,8 +200,8 @@ export const useDiffStore = defineStore('diff', {
       const delimiter = this.delimitedFormat
       if (this.semanticView && delimiter) {
         return {
-          left: csvAdapter.toComparable(this.left, delimiter).sheets,
-          right: csvAdapter.toComparable(this.right, delimiter).sheets
+          left: delimitedComparable(this.left, delimiter).sheets,
+          right: delimitedComparable(this.right, delimiter).sheets
         }
       }
       return {

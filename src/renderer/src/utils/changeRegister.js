@@ -1,7 +1,6 @@
 // The grid diff as a flat list a reviewer can take away: one row per change,
 // with the cell it happened in. Pure.
-import { columnName } from './spreadsheetDiff'
-import { cellText, metaAt } from './sheetCells'
+import { cellText, columnName, metaAt } from '../../../Modules/Spreadsheet/renderer'
 
 export const REGISTER_HEADER = ['Sheet', 'Cell', 'Column', 'Change', 'Before', 'After']
 

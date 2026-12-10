@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { changeRegister, toCsv } from '../../../src/renderer/src/utils/changeRegister'
-import { diffWorkbooks } from '../../../src/renderer/src/utils/spreadsheetDiff'
+import { diffWorkbooks } from '../../../src/Modules/Spreadsheet/renderer'
 
 const sheet = (name, rows, cells = []) => ({ name, rows, cells })
 const register = (l, r) => changeRegister(diffWorkbooks(l, r))

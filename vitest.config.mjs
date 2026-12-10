@@ -115,7 +115,6 @@ export default defineConfig({
         'src/main/demoContent.js',
         'src/main/conflictList.js',
         'src/main/conflictSession.js',
-        'src/main/xlsx/**',
         'src/shared-legacy/**',
         // Everything under the new layout is measured: a file that moves there
         // must not leave the set.

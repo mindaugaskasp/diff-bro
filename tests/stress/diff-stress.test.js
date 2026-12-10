@@ -15,8 +15,8 @@
 // text: the 10 MB file-size prompt in main + MAX_DIFF_LINES on the patch).
 import { describe, it, expect } from 'vitest'
 import { zipSync, strToU8 } from 'fflate'
-import { readXlsx } from '../../src/main/xlsx/index'
-import { alignRows } from '../../src/renderer/src/utils/alignRows'
+import { parseXlsx as readXlsx } from '../../src/Modules/Spreadsheet/index'
+import { alignRows } from '../../src/Modules/Spreadsheet/renderer'
 import { toUnifiedDiff, MAX_DIFF_LINES } from '../../src/shared-legacy/unifiedDiff'
 
 const RUN = !!process.env.STRESS

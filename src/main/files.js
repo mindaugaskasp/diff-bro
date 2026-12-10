@@ -2,7 +2,7 @@ import { app, BrowserWindow, clipboard, dialog, ipcMain } from 'electron'
 import { readFile, stat, writeFile } from 'fs/promises'
 import { basename, resolve, sep } from 'path'
 import { readSettings } from './appData'
-import { readXlsx } from './xlsx/index'
+import { parseXlsx } from '../Modules/Spreadsheet/index'
 import { clipboardFilePaths } from './clipboardFiles'
 import { decodeText } from './decodeText'
 import { t } from './i18n'
@@ -88,7 +88,7 @@ function readXlsxForRenderer(buffer, filePath, name, size) {
   try {
     // The reader's compressed-input ceiling is the spreadsheet cap, so it agrees
     // with the size prompt: anything the user could "Load anyway" also parses.
-    const { sheets } = readXlsx(buffer, {
+    const { sheets } = parseXlsx(buffer, {
       maxInputBytes: TYPE_LIMITS.spreadsheet.cap * 1024 * 1024
     })
     return { path: filePath, name, size, kind: 'spreadsheet', sheets }
@@ -137,7 +137,7 @@ async function readFileForRenderer(win, filePath, opts = {}) {
   const buffer = await readFile(filePath)
 
   // .xlsx is a zip (trips the binary sniff): parse it in main, never the
-  // renderer — hostile binary input (see src/main/xlsx/).
+  // renderer — hostile binary input (see src/Modules/Spreadsheet).
   if (looksLikeXlsx(name, buffer)) return readXlsxForRenderer(buffer, filePath, name, size)
 
   // Binary detection: a NUL byte in the first 8 KB means this is not text.

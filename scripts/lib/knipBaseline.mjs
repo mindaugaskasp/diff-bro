@@ -44,8 +44,6 @@ export const KNIP_BASELINE = [
   'exports src/main/textCrypt.js RAW_DECRYPT_ALGORITHMS',
   'exports src/main/tray.js setStartAtLogin',
   'exports src/main/tray.js startAtLogin',
-  'exports src/main/xlsx/sheet.js SHEET_DEFAULTS',
-  'exports src/main/xlsx/unzip.js UNZIP_DEFAULTS',
   'exports src/renderer/src/composables/useCopiedFlag.js COPIED_MS',
   'exports src/renderer/src/composables/useRowReorder.js REORDER_DRAG_TYPE',
   'exports src/renderer/src/composables/useSettingsDraft.js DRAFTED_KEYS',

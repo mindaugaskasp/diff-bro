@@ -16,6 +16,6 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/Spreadsheet/subject.ts',
     reason:
-      'Binds the untyped legacy JavaScript to the typed surface the suites assert; goes with the legacy code.'
+      'The frozen suites feed the surface loosely typed and malformed input on purpose; it is cast in here.'
   }
 ]

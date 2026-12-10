@@ -86,3 +86,26 @@ describe('a HAR capture is JSON, not the HTML it carries', () => {
     expect(language).not.toBe('html')
   })
 })
+
+// The registry hands a parsed workbook its own adapter, and a .csv the text one:
+// a delimited file is a text file until the reader turns Grid on.
+describe('resolveAdapter', () => {
+  const book = (sheets) => ({ name: 'book.xlsx', kind: 'spreadsheet', sheets })
+
+  it('resolves the workbook adapter for a side main parsed as a spreadsheet', () => {
+    const adapter = resolveAdapter(book([{ name: 'S1', rows: [['a', 1]] }]))
+    expect(adapter.id).toBe('xlsx')
+    expect(adapter.toComparable(book([]))).toEqual({ kind: 'spreadsheet', sheets: [] })
+    expect(adapter.sameContent(book([]), book([{ name: 'S1', rows: [] }]))).toBe(false)
+  })
+
+  it('leaves a file that is only named .xlsx, and a .csv, to text', () => {
+    expect(resolveAdapter({ name: 'a.xlsx', content: 'hi' })).toBe(textAdapter)
+    expect(resolveAdapter({ name: 'rows.csv', content: 'a,b\n1,2' })).toBe(textAdapter)
+  })
+
+  it('text compares its content', () => {
+    expect(textAdapter.sameContent({ content: 'a' }, { content: 'a' })).toBe(true)
+    expect(textAdapter.sameContent({ content: 'a' }, { content: 'b' })).toBe(false)
+  })
+})

@@ -1,19 +1,21 @@
 // The one file that knows where the Spreadsheet module's code lives. The suites
-// beside it are frozen through the conversion; only these bindings move.
-import { readXlsx } from '../../../src/main/xlsx/index.js'
-import { csvAdapter } from '../../../src/renderer/src/adapters/csvAdapter.js'
-import { xlsxAdapter } from '../../../src/renderer/src/adapters/xlsxAdapter.js'
-import { alignRows as legacyAlignRows } from '../../../src/renderer/src/utils/alignRows.js'
+// beside it were frozen through the conversion; only these bindings moved.
+import { DelimitedParser } from '../../../src/Modules/Spreadsheet/Domain/DelimitedParser'
+import { sniffDelimiter as moduleSniffDelimiter } from '../../../src/Modules/Spreadsheet/Domain/sniffDelimiter'
+import { parseXlsx } from '../../../src/Modules/Spreadsheet/index'
 import {
-  delimitedKind as legacyDelimitedKind,
-  parseDelimited as legacyParseDelimited,
-  sniffDelimiter as legacySniffDelimiter
-} from '../../../src/renderer/src/utils/csv.js'
-import { cellText, metaAt } from '../../../src/renderer/src/utils/sheetCells.js'
-import {
-  columnName as legacyColumnName,
-  diffWorkbooks as legacyDiffWorkbooks
-} from '../../../src/renderer/src/utils/spreadsheetDiff.js'
+  alignRows as moduleAlignRows,
+  cellText,
+  columnName as moduleColumnName,
+  delimitedComparable,
+  delimitedKind as moduleDelimitedKind,
+  diffWorkbooks as moduleDiffWorkbooks,
+  isDelimitedFile,
+  isSameWorkbook as moduleIsSameWorkbook,
+  isWorkbookFile,
+  metaAt,
+  workbookComparable
+} from '../../../src/Modules/Spreadsheet/renderer'
 
 type Cell = string | number | boolean | null
 export type Row = readonly Cell[]
@@ -111,34 +113,25 @@ export interface CellSpot {
   readonly showing?: 'values' | 'formulas'
 }
 
-type LegacySheetDiff = Omit<SheetOutcome, 'isHidden'> & Readonly<Record<'hidden', boolean>>
-
-// The legacy JavaScript is untyped; this is the shape the suites hold it to.
-interface LegacySurface {
-  readonly readXlsx: (
+// The suites feed the surface loosely typed and malformed input on purpose;
+// this is the shape they hold it to, and where that input is cast in.
+interface Surface {
+  readonly parseXlsx: (
     bytes: Uint8Array,
     limits: ReaderLimits
   ) => { readonly sheets: readonly WireSheet[] }
-  readonly parseDelimited: (
-    text: string,
-    choices: object
-  ) => Readonly<Record<'rows', readonly Row[]>> & Readonly<Record<'truncated', boolean>>
   readonly sniffDelimiter: (text: string) => string
   readonly delimitedKind: (left: LoadedSide | null, right: LoadedSide | null) => string | null
-  readonly csvAdapter: {
-    readonly matches: (file: LoadedSide | null, delimiter: string | null) => boolean
-    readonly toComparable: (file: LoadedSide, delimiter: string) => Comparable
-  }
-  readonly xlsxAdapter: {
-    readonly matches: (file: LoadedSide | null) => boolean
-    readonly toComparable: (file: LoadedSide) => Comparable
-    readonly sameContent: (a: LoadedSide | null, b: LoadedSide | null) => boolean
-  }
+  readonly isDelimitedFile: (file: LoadedSide | null, delimiter: string | null) => boolean
+  readonly delimitedComparable: (file: LoadedSide, delimiter: string) => Comparable
+  readonly isWorkbookFile: (file: LoadedSide | null) => boolean
+  readonly workbookComparable: (file: LoadedSide) => Comparable
+  readonly isSameWorkbook: (a: LoadedSide | null, b: LoadedSide | null) => boolean
   readonly diffWorkbooks: (
     left: readonly LooseSheet[] | undefined,
     right: readonly LooseSheet[] | undefined,
     choices: DiffChoices
-  ) => LegacySheetDiff[]
+  ) => SheetOutcome[]
   readonly alignRows: (
     left: readonly Row[],
     right: readonly Row[],
@@ -153,19 +146,21 @@ interface LegacySurface {
   ) => unknown
 }
 
-const legacy = {
-  readXlsx,
-  parseDelimited: legacyParseDelimited,
-  sniffDelimiter: legacySniffDelimiter,
-  delimitedKind: legacyDelimitedKind,
-  csvAdapter,
-  xlsxAdapter,
-  diffWorkbooks: legacyDiffWorkbooks,
-  alignRows: legacyAlignRows,
-  columnName: legacyColumnName,
+const surface = {
+  parseXlsx,
+  sniffDelimiter: moduleSniffDelimiter,
+  delimitedKind: moduleDelimitedKind,
+  isDelimitedFile,
+  delimitedComparable,
+  isWorkbookFile,
+  workbookComparable,
+  isSameWorkbook: moduleIsSameWorkbook,
+  diffWorkbooks: moduleDiffWorkbooks,
+  alignRows: moduleAlignRows,
+  columnName: moduleColumnName,
   cellText,
   metaAt
-} as unknown as LegacySurface
+} as unknown as Surface
 
 function refusalOf(fault: unknown): ReadOutcome {
   if (!(fault instanceof Error)) throw fault
@@ -175,7 +170,7 @@ function refusalOf(fault: unknown): ReadOutcome {
 
 export function workbookFrom(bytes: Uint8Array, limits: ReaderLimits = {}): ReadOutcome {
   try {
-    return { ok: true, sheets: legacy.readXlsx(bytes, limits).sheets }
+    return { ok: true, sheets: surface.parseXlsx(bytes, limits).sheets }
   } catch (fault) {
     return refusalOf(fault)
   }
@@ -185,36 +180,35 @@ export function parseDelimited(
   text: string,
   choices: { readonly delimiter?: string; readonly maxRows?: number } = {}
 ): DelimitedOutcome {
-  const parsed = legacy.parseDelimited(text, choices)
-  return { rows: parsed.rows, isTruncated: parsed.truncated }
+  return new DelimitedParser(choices.delimiter ?? ',', choices.maxRows).parse(text)
 }
 
 export function sniffDelimiter(text: string): string {
-  return legacy.sniffDelimiter(text)
+  return surface.sniffDelimiter(text)
 }
 
 export function delimitedKind(left: LoadedSide | null, right: LoadedSide | null): string | null {
-  return legacy.delimitedKind(left, right)
+  return surface.delimitedKind(left, right)
 }
 
 export function isCsvSide(file: LoadedSide | null, delimiter: string | null): boolean {
-  return legacy.csvAdapter.matches(file, delimiter)
+  return surface.isDelimitedFile(file, delimiter)
 }
 
 export function csvComparable(file: LoadedSide, delimiter: string): Comparable {
-  return legacy.csvAdapter.toComparable(file, delimiter)
+  return surface.delimitedComparable(file, delimiter)
 }
 
 export function isXlsxSide(file: LoadedSide | null): boolean {
-  return legacy.xlsxAdapter.matches(file)
+  return surface.isWorkbookFile(file)
 }
 
 export function xlsxComparable(file: LoadedSide): Comparable {
-  return legacy.xlsxAdapter.toComparable(file)
+  return surface.workbookComparable(file)
 }
 
 export function isSameWorkbook(a: LoadedSide | null, b: LoadedSide | null): boolean {
-  return legacy.xlsxAdapter.sameContent(a, b)
+  return surface.isSameWorkbook(a, b)
 }
 
 export function diffWorkbooks(
@@ -222,10 +216,7 @@ export function diffWorkbooks(
   right?: readonly LooseSheet[],
   choices: DiffChoices = {}
 ): SheetOutcome[] {
-  return legacy.diffWorkbooks(left, right, choices).map(({ hidden: isHidden, ...sheet }) => ({
-    ...sheet,
-    isHidden
-  }))
+  return surface.diffWorkbooks(left, right, choices)
 }
 
 export function alignRows(
@@ -233,11 +224,11 @@ export function alignRows(
   right: readonly Row[],
   choices: DiffChoices = {}
 ): RowEntry[] {
-  return legacy.alignRows(left, right, choices)
+  return surface.alignRows(left, right, choices)
 }
 
 export function columnName(index: number): string {
-  return legacy.columnName(index)
+  return surface.columnName(index)
 }
 
 function sideOf(
@@ -254,9 +245,9 @@ export function shownText(sheet: SheetOutcome, side: 'left' | 'right', spot: Cel
   const entry = sheet.rows[spot.row]
   if (!entry) throw new Error(`no row ${String(spot.row)} in sheet ${sheet.name}`)
   const { cells, index, meta } = sideOf(sheet, entry, side)
-  return legacy.cellText(
+  return surface.cellText(
     cells?.[spot.column],
-    legacy.metaAt(meta, index, spot.column),
+    surface.metaAt(meta, index, spot.column),
     spot.showing === 'formulas'
   )
 }

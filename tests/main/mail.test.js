@@ -212,8 +212,13 @@ describe('mail:handoff', () => {
   // Rule 1. A grep over mail.js alone would miss a socket in anything it
   // imports, so this walks the whole local import graph.
   it('opens no socket anywhere in its import graph', async () => {
-    const { readFileSync } = await import('node:fs')
+    const { existsSync, readFileSync } = await import('node:fs')
     const { dirname, join } = await import('node:path')
+    // A converted module is TypeScript; the walk follows it rather than stopping there.
+    const sourceOf = (path) =>
+      [path, `${path}.js`, `${path}.ts`].find(
+        (candidate) => /\.[jt]s$/.test(candidate) && existsSync(candidate)
+      )
     const NETWORK =
       /from\s+['"](node:)?(net|tls|https?|dgram|dns|http2)['"]|require\(['"](node:)?(net|tls|https?|dgram|dns|http2)['"]\)|\bfetch\(|XMLHttpRequest|WebSocket/
     const seen = new Set()
@@ -226,7 +231,9 @@ describe('mail:handoff', () => {
         // .json is data, not code — it cannot open a socket, and appending .js
         // to it would send the walk at a file that does not exist.
         if (spec.endsWith('.json')) continue
-        walk(join(dirname(file), spec.endsWith('.js') ? spec : `${spec}.js`))
+        const target = sourceOf(join(dirname(file), spec))
+        expect(target, `${spec} from ${file}`).toBeDefined()
+        walk(target)
       }
     }
     walk('src/main/mail.js')

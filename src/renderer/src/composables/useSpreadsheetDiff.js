@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
-import { diffWorkbooks } from '../utils/spreadsheetDiff'
+import { diffWorkbooks } from '../../../Modules/Spreadsheet/renderer'
 import { useKeyColumns } from './useKeyColumns'
 import { useToleranceChoice } from './useToleranceChoice'
 
