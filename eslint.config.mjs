@@ -5,6 +5,7 @@ import sonarjs from 'eslint-plugin-sonarjs'
 import globals from 'globals'
 import { SIZE_EXEMPT, legacyConfigBlocks } from './scripts/lib/legacySize.mjs'
 import { featureNames } from './scripts/lib/featureDirs.mjs'
+import { typescriptConfig } from './eslint.typescript.mjs'
 
 // The renderer/main fence (hard rule 3). Shared rather than repeated because
 // no-restricted-imports is REPLACED, not merged, by a later block — a config
@@ -384,5 +385,8 @@ export default [
     files: ['e2e/**', 'playwright.config.mjs', 'design/**'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: { 'no-empty-pattern': 'off' }
-  }
+  },
+
+  // Last, so a legacy block above cannot loosen a TypeScript file.
+  ...typescriptConfig
 ]

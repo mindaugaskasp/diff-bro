@@ -537,7 +537,7 @@ been run eight times, the largest module after that, the app shell last.
 - [x] electron-vite and Vitest resolve `.ts`; `@vitejs/plugin-vue` handles
       `lang="ts"`. One throwaway `.ts` file imported from a `.js` file builds,
       tests and packages, then is removed.
-- [ ] ESLint: typescript-eslint type-aware config for `**/*.ts` and `.vue`,
+- [x] ESLint: typescript-eslint type-aware config for `**/*.ts` and `.vue`,
       the Type discipline table, the `.ts` size numbers. Existing `.js` rules
       untouched.
 - [x] `eslint-rules/` plugin skeleton with `vocabulary.ts`, and the rules that

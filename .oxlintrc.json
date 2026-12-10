@@ -1,0 +1,20 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "ignorePatterns": [
+    "**/*.js",
+    "**/*.mjs",
+    "**/*.cjs",
+    "src/main/**",
+    "src/preload/**",
+    "src/renderer/**",
+    "src/shared/**",
+    "build/**",
+    "dist/**",
+    ".claude/**",
+    "test-results/**",
+    "playwright-report/**",
+    "e2e-failures/**"
+  ]
+}

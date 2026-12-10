@@ -18,7 +18,7 @@
     "lint": "eslint . --max-warnings 0",
     "check:styles": "node scripts/check-style-tokens.mjs",
     "check:themes": "node scripts/check-theme-depth.mjs",
-    "format": "prettier --write \"src/**/*.{js,vue,css}\" \"tests/**/*.js\" \"*.mjs\"",
+    "format": "prettier --write \"src/**/*.{js,ts,vue,css}\" \"tests/**/*.{js,ts}\" \"eslint-rules/**/*.ts\" \"*.mjs\"",
     "check": "npm run check:static && npm run test:coverage && npm run build",
     "check:static": "npm run lint && npm run check:styles && npm run check:themes && npm run check:structure && npm run check:i18n && npm run check:rawtext",
     "postinstall": "electron-builder install-app-deps",
@@ -32,7 +32,8 @@
     "check:structure": "node scripts/check-structure.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check:rawtext": "node scripts/check-raw-text.mjs",
-    "typecheck": "vue-tsc -b"
+    "typecheck": "vue-tsc -b",
+    "lint:fast": "oxlint -c .oxlintrc.json --deny-warnings"
   },
   "dependencies": {
     "@intlify/core": "^11.4.18",
