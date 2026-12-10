@@ -1,12 +1,14 @@
 <script setup>
 // The same buttons viewing and editing, so none moves under the pointer.
 import { t } from '../i18n'
-import { computed } from 'vue'
+import { computed, toRef } from 'vue'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 import { useSnippetDocMenu } from '../composables/useSnippetDocMenu'
+import { useSnippetFormat } from '../composables/useSnippetFormat'
 import { useSnippetStore } from '../stores/snippetStore'
 import AppIcon from './AppIcon.vue'
 import ActionMenu from './ActionMenu.vue'
+import SnippetFormatControl from './SnippetFormatControl.vue'
 import { useClaudeStore } from '../features/claude'
 import { useTabsStore } from '../stores/tabsStore'
 
@@ -22,7 +24,7 @@ const props = defineProps({
   masked: { type: Boolean, default: false },
   snippetId: { type: String, default: null },
   canCompare: { type: Boolean, default: false },
-  canFormat: { type: Boolean, default: false }
+  canRepair: { type: Boolean, default: false }
 })
 // Under review, the proposal bar's Accept is the save (#121).
 const claude = useClaudeStore()
@@ -36,7 +38,8 @@ const emit = defineEmits([
   'save',
   'history',
   'saveAsFile',
-  'format'
+  'repair',
+  'replaceContent'
 ])
 
 const { copied, flash } = useCopyFeedback()
@@ -54,11 +57,23 @@ const copyTip = computed(() =>
     : t('snippetEditorActions.copyTheContents')
 )
 
+const formatControl = useSnippetFormat({
+  content: toRef(props, 'content'),
+  language: toRef(props, 'language'),
+  apply: (text) => emit('replaceContent', text)
+})
+const canFormat = computed(() => formatControl.canFormat.value && !props.masked)
+
 // The parent owns the clipboard write and flashes only once it succeeded.
 defineExpose({ flash: () => flash('text') })
 </script>
 
 <template>
+  <SnippetFormatControl
+    v-model:type="formatControl.type.value"
+    :disabled="!canFormat"
+    @format="formatControl.format"
+  />
   <!-- Buttons that only some snippets have sit leftmost: the row is right-aligned. -->
   <button
     v-if="secret"

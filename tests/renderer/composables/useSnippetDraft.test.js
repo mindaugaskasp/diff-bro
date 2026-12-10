@@ -238,19 +238,19 @@ describe('useSnippetDraft — secret follows the library', () => {
 describe('useSnippetDraft — repairing a diagram', () => {
   const BROKEN = 'flowchart TD\n  A —> B  '
 
-  it('offers Format for a Mermaid draft', () => {
+  it('offers Repair for a Mermaid draft with content', () => {
     const { draft } = newDraft()
     draft.chosenLanguage.value = 'mermaid'
-    expect(draft.canFormat.value).toBe(false) // nothing to repair yet
+    expect(draft.canRepair.value).toBe(false) // nothing to repair yet
     draft.content.value = BROKEN
-    expect(draft.canFormat.value).toBe(true)
+    expect(draft.canRepair.value).toBe(true)
   })
 
   it('repairs the content and says it did', () => {
     const { draft } = newDraft()
     draft.chosenLanguage.value = 'mermaid'
     draft.content.value = BROKEN
-    draft.formatContent()
+    draft.repairDiagram()
     expect(draft.content.value).toBe('flowchart TD\n  A --> B')
     expect(useDiffStore().notice).toContain('Repaired')
   })
@@ -261,9 +261,19 @@ describe('useSnippetDraft — repairing a diagram', () => {
     const { draft } = newDraft()
     draft.chosenLanguage.value = 'mermaid'
     draft.content.value = 'flowchart TD\n  A --> B'
-    draft.formatContent()
+    draft.repairDiagram()
     expect(draft.content.value).toBe('flowchart TD\n  A --> B')
     expect(useDiffStore().notice).toContain('Nothing to repair')
+  })
+})
+
+describe('useSnippetDraft — replacing the content', () => {
+  it('takes the new text as an edit in progress', () => {
+    const { draft } = newDraft()
+    draft.content.value = '{"a":1}'
+    draft.replaceContent('{\n  "a": 1\n}')
+    expect(draft.content.value).toBe('{\n  "a": 1\n}')
+    expect(draft.editMode.value).toBe(true)
   })
 })
 

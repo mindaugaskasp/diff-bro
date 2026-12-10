@@ -5,16 +5,11 @@ import { useSettingsStore } from '../stores/settingsStore'
 import { useImageExportStore } from '../features/imageExport'
 import { detectSnippetLanguage } from '../utils/detectLanguage'
 import { expandTemplates } from '../utils/snippetTemplates'
-import { formatJson, formatXml } from '../utils/textFormats'
-import { formatSql } from '../utils/sqlFormat'
 import { repairMermaid } from '../utils/mermaid'
 import { useUiStore } from '../stores/uiStore'
 import { isSecret } from '../utils/secretSnippet'
 import { isSameTagSet, ownTags } from '../utils/snippetState'
 import { fillVars } from '../utils/templateVars'
-
-// Mermaid's entry repairs rather than pretty-prints — see repairMermaid.
-const FORMATTERS = { json: formatJson, xml: formatXml, sql: formatSql, mermaid: repairMermaid }
 
 // A blank draft or the existing snippet's metadata; its content arrives later
 // (decrypted).
@@ -178,20 +173,18 @@ export function useSnippetDraft({ editing, onClose, onSaved }) {
     if (!auto) onSaved(editing.id)
   }
 
-  const canFormat = computed(() => !!content.value.trim() && !!FORMATTERS[language.value])
-  function formatContent() {
-    const fmt = FORMATTERS[language.value]
-    if (!fmt) return
-    try {
-      const next = fmt(content.value)
-      // A repair's effect is often invisible, so it reports either way.
-      if (isMermaid.value) {
-        diff.showNotice(next === content.value ? 'Nothing to repair.' : 'Repaired the diagram.')
-      }
-      content.value = next
-    } catch {
-      diff.showNotice(`Couldn't format — the content isn't valid ${language.value.toUpperCase()}.`)
-    }
+  function replaceContent(text) {
+    startEditing()
+    content.value = text
+  }
+
+  const canRepair = computed(() => isMermaid.value && !!content.value.trim())
+  // A repair's effect is often invisible, so it reports either way.
+  function repairDiagram() {
+    if (!canRepair.value) return
+    const next = repairMermaid(content.value)
+    diff.showNotice(next === content.value ? 'Nothing to repair.' : 'Repaired the diagram.')
+    content.value = next
   }
 
   const copyContent = () => copyOrAskToFill(name.value, content.value, language.value, editing.id)
@@ -224,7 +217,7 @@ export function useSnippetDraft({ editing, onClose, onSaved }) {
     isMarkdown,
     editMode,
     startEditing,
-    canFormat,
+    canRepair,
     save,
     close,
     isDirty,
@@ -232,7 +225,8 @@ export function useSnippetDraft({ editing, onClose, onSaved }) {
     requestClose,
     keepEditing,
     discardDraft,
-    formatContent,
+    repairDiagram,
+    replaceContent,
     copyContent,
     captureImage,
     expandDiagram

@@ -60,9 +60,9 @@ export function useSnippetInlineEdit({ draft, tab, head, save, onDropFile }) {
     onContentPointerDown,
     editName: () => editThen(() => head.value?.focusName()),
     editTags: () => editThen(() => head.value?.focusTags()),
-    format() {
+    repair() {
       draft.startEditing()
-      draft.formatContent()
+      draft.repairDiagram()
     },
     setLanguage(value) {
       draft.startEditing()

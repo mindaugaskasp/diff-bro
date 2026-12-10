@@ -864,6 +864,22 @@ const SURFACES = [
     }
   },
   {
+    name: 'snippet-format',
+    open: async (page) => {
+      await showPanel(page, 'snippets')
+      await page.locator('li.row', { hasText: 'Example — Claude review' }).first().click()
+      await page.locator('#toolbar-doc-actions .btn-select').waitFor()
+    },
+    close: async () => {},
+    probes: {
+      'type select label': ['#toolbar-doc-actions .btn-select select', TEXT],
+      'type select chevron': ['#toolbar-doc-actions .btn-select .app-icon', DIM],
+      'Format label': ['#toolbar-doc-actions .btn-select + .btn', TEXT],
+      'select, hovered': ['#toolbar-doc-actions .btn-select select', HOVER_STEP, 'step', 'hover'],
+      'select label, hovered': ['#toolbar-doc-actions .btn-select select', TEXT, 'text', 'hover']
+    }
+  },
+  {
     name: 'snippet-tag-chips',
     open: async (page) => {
       await showPanel(page, 'snippets')

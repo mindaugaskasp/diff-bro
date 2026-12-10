@@ -220,6 +220,44 @@
   padding: 0 10px;
   font-size: var(--font-sm);
 }
+/* A native select drawn as a resting .btn-sm, for a toolbar. */
+.btn-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.btn-select select {
+  appearance: none;
+  height: var(--control-h-sm);
+  padding: 0 calc(var(--space-3) + var(--space-4)) 0 var(--space-3);
+  border: 1px solid var(--btn-rest-edge);
+  border-radius: var(--radius);
+  background: var(--btn-rest-face);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-select select:hover:not(:disabled) {
+  background: var(--btn-face-hover);
+}
+.btn-select select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.btn-select select:disabled {
+  border-color: var(--btn-off-edge);
+  color: var(--text-dim);
+  opacity: 0.7;
+  cursor: default;
+}
+.btn-select .app-icon {
+  position: absolute;
+  right: var(--space-2);
+  color: var(--text-meta);
+  pointer-events: none;
+}
 /* Icon-only .btn: sheds the label, keeps the hover face. */
 .btn-square {
   width: var(--control-h);
