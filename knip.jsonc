@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  "entry": [
+    "src/renderer/src/main.js",
+    "src/renderer/src/quicklook.js",
+    "scripts/*.{mjs,cjs}",
+    "tests/**/*.test.{js,ts}",
+    // Read by path, as the file a typed RuleTester case stands in for.
+    "tests/eslint-rules/fixtures/**/*.ts",
+    "e2e/**/*.spec.mjs",
+    "design/render/**/*.mjs",
+    "eslint.i18n.mjs"
+  ],
+  "project": [
+    "src/**/*.{js,ts,vue}",
+    "tests/**/*.{js,ts}",
+    "scripts/**/*.{mjs,cjs}",
+    "e2e/**/*.mjs",
+    "design/**/*.mjs",
+    "eslint-rules/**/*.ts",
+    "*.mjs"
+  ],
+  "ignoreDependencies": [
+    // Spawned by scripts/check-architecture.mjs through its bin path, which no import shows.
+    "dependency-cruiser",
+    // Pinned so npm keeps them in the lockfile (docs/standards.md, Workflow); nothing imports them.
+    "@emnapi/core",
+    "@emnapi/runtime"
+  ]
+}

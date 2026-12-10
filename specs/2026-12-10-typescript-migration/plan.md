@@ -556,7 +556,7 @@ been run eight times, the largest module after that, the app shell last.
 - [x] dependency-cruiser config reproducing `structure-baseline.json` exactly;
       then the cycle half of `check-structure.mjs` is removed. The import table
       is added as rules that match nothing yet.
-- [ ] knip configured, baseline of current findings recorded as shrink-only.
+- [x] knip configured, baseline of current findings recorded as shrink-only.
 - [ ] Stryker config with the Vitest runner; `npm run mutate -- <glob>` works
       on one existing file.
 - [ ] `.githooks/pre-commit`, `.githooks/pre-push`, `prepare` script; both

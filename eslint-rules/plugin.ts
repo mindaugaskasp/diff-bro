@@ -22,7 +22,7 @@ export const NAMING_RULES = {
   'naming/reader-does-not-mutate': readerDoesNotMutate
 }
 
-export const DESIGN_RULES = {
+const DESIGN_RULES = {
   'max-class-lines': maxClassLines,
   'max-constructor-dependencies': maxConstructorDependencies,
   'max-public-methods': maxPublicMethods,

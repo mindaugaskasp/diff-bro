@@ -123,7 +123,7 @@ const CLASS_DESIGN = {
   'diffbro/max-constructor-dependencies': ['error', { max: 4 }]
 }
 
-export const NAMING = {
+const NAMING = {
   'diffbro/naming/predicate-reads-as-question': 'error',
   'diffbro/naming/no-bare-modifier': 'error',
   'diffbro/naming/mutator-returns-nothing': 'error',
