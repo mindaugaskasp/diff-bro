@@ -90,3 +90,21 @@ describe('delimitedKind', () => {
     expect(delimitedKind(side('a.csv', '   '), side('b.csv', 'x,y'))).toBeNull()
   })
 })
+
+// A quote that does not open a field is an ordinary character. runEnd used to
+// stop ON it without consuming it, so the parser never advanced and the
+// renderer froze as soon as two such .csv files were loaded side by side.
+describe('a quote in the middle of an unquoted field', () => {
+  it('is read as part of the field instead of hanging the parser', () => {
+    expect(rows('ab"c,d"e"')).toEqual([['ab"c', 'd"e"']])
+    expect(rows('5" pipe,2')).toEqual([['5" pipe', 2]])
+  })
+
+  it('keeps reading a field after its closing quote', () => {
+    expect(rows('"a"b,c')).toEqual([['ab', 'c']])
+  })
+
+  it('does not hang the delimiter sniff either', () => {
+    expect(sniffDelimiter('5" pipe;2\n6" pipe;3')).toBe(';')
+  })
+})

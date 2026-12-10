@@ -71,7 +71,8 @@ function step(st, body, i, delimiter) {
     pushRow(st)
     return i + (ch === '\r' && body[i + 1] === '\n' ? 2 : 1)
   }
-  const end = runEnd(body, i, delimiter)
+  // A mid-field quote is literal: scanning from i would stop on it and never advance.
+  const end = runEnd(body, i + 1, delimiter)
   st.field += body.slice(i, end)
   return end
 }
