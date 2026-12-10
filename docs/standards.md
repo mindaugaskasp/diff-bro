@@ -36,6 +36,13 @@ regression test from decoration.
   app in Docker with noVNC at http://localhost:6080/vnc.html (loopback only).
 - `npm run check` — lint + style-token guard + theme-depth guard + tests with
   coverage thresholds. **Run it before declaring any task done.**
+- `npm run typecheck` (`vue-tsc -b`) / `npm run lint:fast` (oxlint, TypeScript
+  only) / `npm run check:architecture` (dependency-cruiser) /
+  `npm run check:unused` (knip) / `npm run check:js` / `npm run check:naming` —
+  the gates the TypeScript migration added; all run inside `check`.
+- `.githooks/pre-commit` and `.githooks/pre-push` run the fast gates before CI.
+  `npm install` points git at them. They find Node through nvm when `PATH` has
+  none, and refuse rather than skip.
 - `npm test` / `npm run test:coverage` / `npm run lint` /
   `npm run check:styles` / `npm run check:themes` / `npm run format` —
   individually.
@@ -357,6 +364,13 @@ review:
   dependency-cruiser (`npm run check:architecture`). A new cycle fails; a known
   cycle that **disappears** also fails, so removing one is proven rather than
   claimed.
+- Three more arrived with the TypeScript migration (#291), on the same contract:
+  `scripts/lib/jsRemaining.mjs` lists every `.js` file left under `src/` and
+  `tests/`, so **a new `.js` file fails**; `scripts/lib/namingDebt.mjs` holds
+  the naming violations in code not yet converted, one count per file;
+  `scripts/lib/knipBaseline.mjs` holds the unused exports and dependencies knip
+  found on arrival. `--prune` and `--retighten` shorten and lower them. None
+  can add an entry or raise a number, and a TypeScript file never gets one.
 
 ## How a feature is put together
 

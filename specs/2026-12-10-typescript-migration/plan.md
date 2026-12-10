@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — branch may be cut; nothing is built yet |
-| **Progress** | 0 / 20 iterations                                                  |
+| **Status**   | approved 2026-12-10 — Iteration 0 built on the branch, two lines of it open (Findings) |
+| **Progress** | 0 / 20 iterations — Iteration 0 is open on StrykerJS and on CI confirmation |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -149,6 +149,7 @@ The compiler enforces the same split a second time through project references:
 | `tsconfig.preload.json`  | `ES2023`, `DOM` | `node`     | `App/Preload`                                      |
 | `tsconfig.renderer.json` | `ES2023`, `DOM` | `vite/client` | `**/Renderer/**`, `Shared/Ui`, `App/Renderer`   |
 | `tsconfig.tests.json`    | `ES2023`, `DOM` | `node`, `vitest/globals` | `tests/**`                           |
+| `tsconfig.tooling.json`  | `ES2023`        | `node`     | `eslint-rules/**` (added in Iteration 0)           |
 
 A Domain class that touches `document` or `process` does not compile. A
 renderer file that imports `node:fs` does not compile. This is hard security
@@ -235,7 +236,7 @@ to, and each must be re-anchored **in the same PR that moves the code**:
 | 5 — crypto invariants                   | Vault and Sharing iterations: negative tests first, 90% mutation score, Docker share roundtrip before and after.                                                           |
 | 6 — untrusted input                     | every import surface parses through a Zod schema with explicit size caps (`.max()` on strings, arrays and byte lengths) before use; fingerprints still recomputed.          |
 | 7 — sandbox exits                       | `shell.openExternal`, `showItemInFolder`, `openPath`, `execFile`, `spawn` are each wrapped by one gateway class; lint restricts the raw call to that file by allowlist.     |
-| 8 — no injection sinks                  | unchanged ESLint bans. **Zod 4 must run with `z.config({ jitless: true })`** — its object-parser fast path uses `new Function`, which the CSP forbids. **VERIFY** the option name against the installed version. |
+| 8 — no injection sinks                  | unchanged ESLint bans. **Zod 4 must run with `z.config({ jitless: true })`** — its object-parser fast path uses `new Function`, which the CSP forbids. Verified against 4.6.7 on 2026-12-10; it must run before any schema is constructed (Findings). |
 
 ## Gates
 
@@ -248,7 +249,7 @@ to, and each must be re-anchored **in the same PR that moves the code**:
 | `typescript-eslint`                    | type-aware lint (`strictTypeChecked` + `stylisticTypeChecked`), `naming-convention`           | new    |
 | `oxlint` + `eslint-plugin-oxlint`      | fast first pass in `pre-commit`; overlap turned off in ESLint                                 | new    |
 | `eslint-plugin-diffbro` (in-repo, `eslint-rules/`) | naming vocabulary, class design, IPC and module rules that no package offers      | new    |
-| `eslint-plugin-unicorn`                | `no-negated-condition`, `no-array-for-each`, `prefer-ternary` off, filename rules as fallback | new    |
+| `eslint-plugin-unicorn`                | `no-negated-condition`, `no-for-each` (its name since v80), `prefer-ternary` off, filename rules as fallback | new    |
 | `eslint-plugin-sonarjs`                | cognitive complexity, duplicated functions, collapsible `if`                                  | have   |
 | `eslint-plugin-vue`                    | SFC rules; add `block-lang` ts, type-based `defineProps`/`defineEmits`                        | have   |
 | `dependency-cruiser`                   | the import table above, cycles, orphans; replaces the cycle half of `check-structure.mjs`     | new    |
@@ -269,7 +270,9 @@ has no install script, or the script is read and approved by pinned version.
 `noImplicitReturns`, `noFallthroughCasesInSwitch`, `noUnusedLocals`,
 `noUnusedParameters`, `useUnknownInCatchVariables`, `verbatimModuleSyntax`,
 `isolatedModules`, `forceConsistentCasingInFileNames`, `allowJs: true`,
-`checkJs: false`, `noEmit` (electron-vite does the emitting).
+`checkJs: false`. Not `noEmit`: a referenced project may not disable emit
+(TS6310), so each project sets `emitDeclarationOnly` into
+`node_modules/.cache/tsc/` and electron-vite still does the real emitting.
 
 ### Type discipline (ESLint, error level, `.ts` and `.vue`)
 
@@ -425,7 +428,8 @@ more, a stale entry fails, a number is never raised.
 | ---------------------------------------- | -------------------------------------------------------------------------------------- | --------------- |
 | `scripts/lib/jsRemaining.mjs`            | every `.js` file left under `src/` and `tests/`. A new `.js` fails; a listed file that is gone must be deleted from the list | close-out |
 | `scripts/lib/legacySize.mjs`             | existing size debt, paths updated as files move                                        | close-out       |
-| `scripts/structure-baseline.json`        | known import cycles, until dependency-cruiser takes over                               | Iteration 0     |
+| `scripts/lib/knownCycles.mjs`            | known import cycles, found by dependency-cruiser. Replaced `structure-baseline.json` in Iteration 0 | close-out |
+| `scripts/lib/knipBaseline.mjs`           | knip findings that predate it. A new one fails; a fixed one must be deleted from the list | close-out |
 | `scripts/lib/namingDebt.mjs`             | naming violations in `.js` not yet converted. `.ts` files get no entries, ever          | close-out       |
 | `eslint-rules/castAllowlist.ts`          | files allowed an `as` cast, each with a reason. May grow only with a written reason     | stays, small    |
 | `stryker` thresholds per module          | mutation score; `break` set to the module's achieved score after its iteration          | stays           |
@@ -435,7 +439,7 @@ more, a stale entry fails, a number is never raised.
 | stage        | runs                                                                                                   | budget        |
 | ------------ | ------------------------------------------------------------------------------------------------------ | ------------- |
 | `pre-commit` | oxlint, ESLint (with the naming plugin) and Prettier `--check` on staged files; `jsRemaining` check    | seconds       |
-| `pre-push`   | `tsc -b`, `vue-tsc`, dependency-cruiser, knip, unit tests                                              | a few minutes |
+| `pre-push`   | `vue-tsc -b` (one command for every project), dependency-cruiser, knip, unit tests                     | a few minutes |
 | `npm run check` / CI | everything above, plus style-token, theme-depth, i18n, raw-text guards, coverage floors, build  | as today      |
 | per module, by hand | Stryker on the module, `make e2e`, and for Vault/Sharing the Docker share roundtrip             | —             |
 
@@ -503,7 +507,9 @@ failure `standards.md` already warns about. Check each on every move:
   `features/*/components/styles`) → must discover `Modules/*/Renderer/Styles`
 - `vitest.config.mjs` coverage `include` and the floors
 - `scripts/check-i18n.mjs`, `check-raw-text.mjs`, `rawTextBaseline.json`
-- `scripts/lib/legacySize.mjs`, `structure-baseline.json`
+- `scripts/lib/legacySize.mjs`, `knownCycles.mjs`, `knipBaseline.mjs`,
+  `jsRemaining.mjs`, `namingDebt.mjs`, and the path patterns in
+  `scripts/lib/hookSteps.mjs` and `.oxlintrc.json`
 - `electron.vite.config.mjs` entries and the `@` alias; `electron-builder.yml`
 - `e2e/` and `scripts/` imports of anything under `src/`
 - `tests/menuMap.fixture.js`, `tests/setup.js`, `tests/stubs`
@@ -558,7 +564,7 @@ been run eight times, the largest module after that, the app shell last.
       is added as rules that match nothing yet.
 - [x] knip configured, baseline of current findings recorded as shrink-only.
 - [ ] Stryker config with the Vitest runner; `npm run mutate -- <glob>` works
-      on one existing file.
+      on one existing file. **Blocked: StrykerJS is not installed (Findings).**
 - [x] `.githooks/pre-commit`, `.githooks/pre-push`, `prepare` script; both
       hooks tested by committing a deliberate violation and seeing it refused.
 - [ ] CI: `vue-tsc -b`, oxlint, dependency-cruiser and knip added to
@@ -752,5 +758,175 @@ Each follows the module loop. Notes are what is specific to the module.
 
 ## Findings
 
-Empty. Each iteration appends what it verified, what surprised it and any
-score it recorded, dated.
+Each iteration appends what it verified, what surprised it and any score it
+recorded, dated.
+
+### Iteration 0 — 2026-12-10
+
+**Open.** Two lines of the checklist are not done, so Iteration 0 is not
+finished: StrykerJS failed its audit and waits on the maintainer, and CI on
+ubuntu and windows has not run because nothing has been pushed.
+
+#### Audits
+
+Recorded in `docs/standards.md` rule 2. The tree carried 19 `npm audit`
+advisories before and carries 19 after; the lockfile gained no install script
+and no deprecation; `zod` is the only package added outside `dev`.
+
+- **StrykerJS 10.1.1 fails.** `@stryker-mutator/core` depends on
+  `typed-rest-client ~2.3.0`, which pins `qs@6.15.1` exactly: four moderate
+  advisories (GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g,
+  GHSA-6pq8-jhm2-2vcw) that `npm audit` can only clear through an `overrides`
+  entry. That HTTP client is reached by the dashboard reporter and by
+  `stryker init`. Separately, every run starts a TCP log server with
+  `listen()` and no host, so it binds every interface. Not installed; no
+  substitute chosen. Options for the maintainer: accept it with an
+  `overrides` entry for `qs` (the repo already does this for
+  `global-agent`), wait for an upstream release, or choose another tool.
+- **Zod 4.6.7 passes.** Zero dependencies, no network, no install script.
+  It reaches the `Function` constructor in three places, always through
+  `const F = Function`, which `no-new-func` cannot see: `util.allowsEval`,
+  `Doc.compile` (the object fast path) and the opt-in `zod/compile` entry.
+  Measured with `Function` instrumented: three constructions by default, one
+  (the probe) when construction throws as it does under the CSP, and **zero
+  with `z.config({ jitless: true })`**. `import 'zod/compile'` is banned for
+  `.ts` through `no-restricted-syntax`.
+- The native binaries (`oxlint`, `oxc-parser`, `oxc-resolver`) were not
+  read as source. `npm run check` passes in a container started with
+  `--network none`, which shows no gate needs the network; it does not show
+  that none attempts it.
+
+#### VERIFY results
+
+| claim in this plan | found |
+| --- | --- |
+| "the current TypeScript major" | **Wrong.** `latest` is 7.0.2, which has no JavaScript compiler API. `typescript-eslint` 8.75 peers on `>=4.8.4 <6.1.0` and `vue-tsc` needs the API too. Installed `~6.0.3`. `@typescript-eslint/typescript-estree` already names a `@typescript/native` peer, so a move to 7 is upstream's to announce. |
+| each tool supports ESLint 10 | `typescript-eslint` 8.75 (`^10.0.0`), `eslint-plugin-unicorn` 80 (`>=10.4`), `eslint-plugin-vue` and `eslint-plugin-sonarjs` (already in use): yes. `eslint-plugin-oxlint` has no ESLint peer and loads under 10.14. |
+| each tool supports Vitest 4 | Only the Stryker runner depends on it (peer `vitest >=2.0.0`); not installed, so not exercised. |
+| `z.config({ jitless: true })` | Exists under that name (`$ZodConfig.jitless`). |
+| `unicorn/no-array-for-each` | **Does not exist** in v80; it is `unicorn/no-for-each`. Plan corrected. |
+| every other rule this plan cites | Present and not deprecated in the installed versions: the 22 `@typescript-eslint` rules, the 15 core rules, `sonarjs/no-collapsible-if` and `cognitive-complexity`, `unicorn/no-negated-condition`, `prefer-ternary` and `filename-case`, `vue/block-lang`, `define-props-declaration` and `define-emits-declaration`. |
+| `vue-tsc` `strictTemplates` | Exists in 3.4.1 under `vueCompilerOptions`; an unknown prop and an unknown component both fail. |
+| electron-vite, Vitest and `@vitejs/plugin-vue` handle `.ts` | Yes, with no config change beyond Vitest's `include`. A throwaway `.ts` imported from `.js` in main, preload and renderer, plus a `lang="ts"` component, was built, tested, packaged (`--linux dir`) and passed the packaged smoke; then removed. |
+
+#### Corrections made to this plan
+
+1. `noEmit` cannot be combined with project references (TS6310). Each project
+   uses `emitDeclarationOnly` into `node_modules/.cache/tsc/`.
+2. A project whose `include` matches nothing fails with TS18003. Each project
+   sets `"files": []` beside its `include`; files are picked up as they appear.
+3. One command, `vue-tsc -b`, replaces "`tsc -b` and `vue-tsc`". Plain
+   `tsc` skips `.vue` and cannot resolve an import of one, and the two would
+   rewrite each other's build info.
+4. A sixth project, `tsconfig.tooling.json`, covers `eslint-rules/`.
+5. `@types/node` and `@typescript-eslint/utils` are direct devDependencies.
+   Both were already in the tree; the configs and the plugin name them.
+6. `engines` is Node `>=22.18`: `eslint.config.mjs` imports the plugin as
+   TypeScript, which Node strips natively from 22.18. unicorn alone needs 22.13.
+7. Iteration 0 delivers seven `naming/*` rules, not "all but one": this plan
+   listed `filename-matches-export`, `single-export` and
+   `domain-term-in-glossary` under both iterations, and they stay in Iteration 1.
+8. `structure-baseline.json` is replaced by `scripts/lib/knownCycles.mjs`,
+   which keeps the rule that a vanished cycle fails; dependency-cruiser's own
+   known-violations file has no such check.
+9. CI also triggers on the integration branch, or its pull requests (D28) would
+   run nothing.
+
+#### Baselines recorded
+
+| ratchet | count |
+| --- | --- |
+| `jsRemaining.mjs` | 867 files: 493 under `src/`, 374 under `tests/` |
+| `namingDebt.mjs` | 5,354 violations in 769 files (`.js` and legacy `.vue`) |
+| `knipBaseline.mjs` | 87: 84 unused exports, 1 duplicate export, 1 unlisted dependency (`@vue/compiler-sfc`), 1 unused dependency (`zod`, until Iteration 1 imports it) |
+| `knownCycles.mjs` | 4, identical to the old baseline |
+
+Naming debt by rule, at first measurement (5,356): identifier shorter than
+three characters 4,160; banned word 690 (`res` 207, `value` 88, `list` 74,
+`result` 73, `data` 59, `item` 51, `base` 45, `cb` 27, `handle` 18);
+sync function named for I/O 165; boolean function not named as a question 157;
+`get*` 85; bare modifier 76; banned word in a file name 14; mutator returning
+a value 6; async function named for pure work 3.
+
+#### What the gates were seen to do
+
+- Rule tests: 156 pass. With every rule's `create` replaced by a no-op, all 74
+  failing fixtures fail and none of the 75 passing fixtures does.
+- A bad `.ts` fixture under `src/Modules/Probe/` (written, checked, removed)
+  tripped 55 of 55 expected ESLint rules, all 12 compiler checks including the
+  `lib` split, oxlint, the `.vue` rules and `strictTemplates`, `jsRemaining`
+  and knip.
+- In a scratch tree, a module using every allowed import gave zero
+  dependency-cruiser violations, and one violation per rule fired all 13 rules.
+- `pre-commit`, from a shell with no Node on `PATH`, refused a bad `.ts`, a
+  new `.js`, a new naming violation in legacy `.js`, unformatted TypeScript,
+  and a machine with no Node at all. `pre-push` to a scratch bare repository
+  passed a clean tree and refused a type error.
+- `npm run check` exits 0 in the Linux container, on Node 22.23.4, with and
+  without a network.
+
+#### What Iteration 1 should not trust
+
+1. **`src/Shared` cannot be created while `src/shared` exists.** macOS and
+   Windows disks are case-insensitive, so the two are one directory there and
+   two on Linux CI. The same holds for `tests/Shared` and `tests/shared`.
+   Either `src/shared` moves first (the two-step `git mv`), or the new
+   directory takes another name until Iteration 19.
+2. **A `.ts` file cannot import a legacy `.js` file outside its project**
+   (TS6307, a rule of `composite`). The tests project includes
+   `scripts/lib/**/*.mjs` for this reason. Characterisation suites will import
+   `src/**/*.js`: adding that glob to `tsconfig.tests.json` was tried and
+   compiles clean in three seconds. New code under `src/Modules` that imports
+   legacy JavaScript needs the same answer per project, or a `.d.ts`.
+3. **An unused positional parameter has no legal name.** `noUnusedParameters`
+   wants `_event`; naming-convention forbids the underscore. An IPC handler's
+   `(_event, request)` is the first place this bites. It needs a decision.
+4. **`MIN_IDENTIFIER_LENGTH = 3` rejects `id`, `t` (vue-i18n), `ok`, `fs`
+   and `z` as a declared name**, and is 78% of the naming debt. An imported
+   `z` passes because import bindings are not checked.
+5. **Rules that are narrower than their one-line description:**
+   `reader-does-not-mutate` knows a reader by `read*`/`find*`/`list*`/`to*`,
+   a question prefix or a `get` accessor, not by "noun phrase", and sees
+   assignment, not a mutating call such as `push`. `io-verb-is-async`
+   recognises a port only with type information, as a type declared under a
+   `Ports/` directory. `no-bare-modifier` uses a word list and an `-ed`
+   ending. Without type information the predicate rule infers a boolean from
+   the returned expressions, which is how legacy `.js` is measured.
+6. **`vocabulary.ts` holds lists this plan did not print**, added so the rules
+   could be written: `LEADING_ONLY_SEGMENTS`, `SHORT_NAME_ALLOWLIST`, the four
+   prefix and verb lists, `BARE_MODIFIERS` and `PARTICIPLE_LOOKALIKES`. They
+   want the sign-off D15 asks for.
+7. **The naming-convention table cannot say "a Zod schema ends in `Schema`".**
+   It allows PascalCase for a const named `*Schema`; the reverse needs type
+   information and a plugin rule.
+8. **The import table is thinner than real code.** As written, Renderer may
+   import only `vue`, `pinia` and `@vue/*`: not `vue-i18n`, not Monaco.
+   Preload has no allowance for `electron` as an npm import because only
+   paths under `src/` are checked there. Shared's own sub-layers are not
+   ruled at all.
+9. **The tsconfig table does not place `Shared/Ipc` or `Shared/I18n`.**
+   `Shared/Ports` was put in the domain project, a module's `index.ts` in
+   main and its `renderer.ts` in renderer; all three are guesses.
+10. **`max-nested-callbacks` is off for tests.** `describe` → `it` → one
+    callback is already three deep. D25 exempts tests from "size and statement
+    caps"; counting this as one of them is a reading, not a ruling.
+11. **`.vue` files are not on the `jsRemaining` list.** The 205 legacy
+    components are JavaScript too, and nothing counts them down. The typed
+    rules reach a `.vue` only under `src/Modules`, `src/Shared` and `src/App`.
+12. **oxlint lints `.ts` only.** Its default rules report 15 findings on
+    existing JavaScript, so legacy files are outside its scope rather than
+    exempted rule by rule.
+13. **`isolatedModules` has no finding of its own here**; `verbatimModuleSyntax`
+    reports the same mistakes first (TS1484, TS1205).
+14. **An inline `eslint-disable` is not banned in `.ts`.** The naming-debt
+    measurement ignores them; ordinary lint does not.
+15. **Two comments under `src/` still name `check-structure.mjs` as the cycle
+    guard** (`src/main/shareExport.js`, `src/main/i18n.js`). Iteration 0 may
+    not touch `src/`.
+16. **Five files in Prettier's scope are not formatted today**, so
+    `pre-commit` refuses a commit that touches one until it is formatted.
+17. **Windows is unproven.** The new checks compare forward-slash paths from
+    dependency-cruiser and knip; whether both report them that way on Windows
+    is only known once CI runs.
+18. `docs/standards.md` gives the coverage floors as 93/86/92/95;
+    `vitest.config.mjs` enforces 95/88/95/96.

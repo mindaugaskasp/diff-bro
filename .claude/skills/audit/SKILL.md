@@ -94,6 +94,8 @@ other is still running, and never predict what it will say.**
 >
 > **Ratchets** — a lowered floor or a widened allowance is a finding in itself:
 > `scripts/lib/legacySize.mjs`, `scripts/lib/knownCycles.mjs`,
+> `scripts/lib/jsRemaining.mjs`, `scripts/lib/namingDebt.mjs`,
+> `scripts/lib/knipBaseline.mjs`, `eslint-rules/castAllowlist.ts`,
 > `scripts/lib/installWarnings.mjs`, the `vitest.config.mjs` coverage floors,
 > `check:rawtext` held at 0.
 >

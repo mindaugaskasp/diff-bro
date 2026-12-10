@@ -12,6 +12,10 @@ file below is imported into context automatically.
 
 ## Working here
 
+- **A TypeScript migration is in progress (#291).** Before touching anything
+  under `src/` or `tests/`, read
+  `specs/2026-12-10-typescript-migration/plan.md`: new code is TypeScript, a new
+  `.js` file fails the build, and a change to a `.js` file converts its module.
 - **Never `git commit` unless explicitly asked.**
 - **Run `npm run check` before declaring any task done** — lint + style-token
   guard + theme-depth guard + tests against the coverage floors.
