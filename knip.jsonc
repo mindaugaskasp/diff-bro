@@ -21,6 +21,9 @@
     "eslint-rules/**/*.ts",
     "*.mjs"
   ],
+  // Vite's root-relative script tags in the two renderer HTML files. knip resolves
+  // them on Linux and macOS and not on Windows; both scripts are entries above.
+  "ignoreUnresolved": ["/src/main.js", "/src/quicklook.js"],
   "ignoreDependencies": [
     // Spawned by scripts/check-architecture.mjs through its bin path, which no import shows.
     "dependency-cruiser",
