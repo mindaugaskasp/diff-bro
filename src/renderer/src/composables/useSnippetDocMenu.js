@@ -7,10 +7,11 @@ import { useDiffStore } from '../stores/diffStore'
 import { useLanStore } from '../features/lan'
 import { useShareStore } from '../features/share'
 
-const formatItem = (language) =>
-  language === 'mermaid'
-    ? { action: 'format', label: t('snippetEditorActions.repair'), icon: 'wrench' }
-    : { action: 'format', label: t('snippetEditorActions.format'), icon: 'braces' }
+const repairItem = () => ({
+  action: 'repair',
+  label: t('snippetEditorActions.repair'),
+  icon: 'wrench'
+})
 
 export function useSnippetDocMenu(props, emit) {
   const lan = useLanStore()
@@ -34,7 +35,7 @@ export function useSnippetDocMenu(props, emit) {
       ...(props.snippetId
         ? [{ action: 'history', label: t('snippetEditorActions.history'), icon: 'clock' }]
         : []),
-      { ...formatItem(props.language), disabled: !props.canFormat },
+      ...(props.language === 'mermaid' ? [{ ...repairItem(), disabled: !props.canRepair }] : []),
       ...(lan.isActive && props.snippetId
         ? [{ action: 'share', label: t('lan.share.snippetMenu'), icon: 'send', disabled: off }]
         : []),
@@ -57,7 +58,7 @@ export function useSnippetDocMenu(props, emit) {
       }
     ]
   })
-  const EMITS = { format: 'format', history: 'history', 'save-file': 'saveAsFile' }
+  const EMITS = { repair: 'repair', history: 'history', 'save-file': 'saveAsFile' }
   const LOCAL = { 'copy-file': copyAsFile, share: shareSnippet }
   const onAction = (action) => (LOCAL[action] ? LOCAL[action]() : emit(EMITS[action]))
   return { items, onAction }

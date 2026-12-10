@@ -14,7 +14,7 @@ export const LEGACY_SIZE = {
   'src/renderer/src/composables/useMatrixRain.js': { fn: 96 },
   'src/renderer/src/composables/useMonacoInput.js': { fn: 64 },
   'src/renderer/src/composables/useQuickLook.js': { fn: 108 },
-  'src/renderer/src/composables/useSnippetDraft.js': { fn: 162 },
+  'src/renderer/src/composables/useSnippetDraft.js': { fn: 161 },
   'src/renderer/src/composables/useSpreadsheetDiff.js': { fn: 69 },
   'src/renderer/src/composables/useStreamedDiff.js': { fn: 99 },
   'src/renderer/src/composables/useTabContextMenu.js': { fn: 70 },

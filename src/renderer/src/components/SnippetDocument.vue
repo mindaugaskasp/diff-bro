@@ -89,7 +89,7 @@ const docLabel = computed(() =>
 const inline = useSnippetInlineEdit({ draft, tab: props.tab, head, save: saveSnippet, onDropFile })
 const formatting = useFormatConfirm({
   isSaved: computed(() => !draft.isNew.value),
-  run: inline.format
+  run: inline.repair
 })
 
 const snippetRun = useSnippetRun({ tab: props.tab, draft, editing, editorInstance, ready })
@@ -134,8 +134,9 @@ const compareWith = () =>
         :masked="masked"
         :snippet-id="editing.id"
         :can-compare="!!(editing.id || editing.openedPath) && !draft.secret.value"
-        :can-format="draft.canFormat.value"
-        @format="formatting.request"
+        :can-repair="draft.canRepair.value"
+        @replace-content="draft.replaceContent"
+        @repair="formatting.request"
         @compare="compareWith"
         @copy="copyAndFlash"
         @capture="draft.captureImage"

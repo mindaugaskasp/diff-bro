@@ -430,6 +430,11 @@
     "rust": "Rust",
     "java": "Java"
   },
+  "snippetFormat": {
+    "typeLabel": "Format as",
+    "format": "Format",
+    "invalid": "Not valid {type}."
+  },
   "rowKind": {
     "claude": "Claude prompt",
     "diagram": "Diagram",
@@ -934,7 +939,6 @@
     "copyTheContents": "Copy the contents to the clipboard",
     "history": "History",
     "historyTip": "Every past edit, each diffed against the one before it",
-    "format": "Format",
     "repair": "Repair"
   },
   "snippetHistoryDialog": {
