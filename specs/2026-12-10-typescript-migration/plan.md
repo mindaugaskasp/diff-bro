@@ -540,8 +540,11 @@ been run eight times, the largest module after that, the app shell last.
 - [ ] ESLint: typescript-eslint type-aware config for `**/*.ts` and `.vue`,
       the Type discipline table, the `.ts` size numbers. Existing `.js` rules
       untouched.
-- [ ] `eslint-rules/` plugin skeleton with `vocabulary.ts`, and the rules that
-      do not need the new layout: all `naming/*` except `class-role-suffix`,
+- [x] `eslint-rules/` plugin skeleton with `vocabulary.ts`, and the rules that
+      do not need the new layout: the seven `naming/*` rules that Iteration 1
+      does not list (`predicate-reads-as-question`, `no-bare-modifier`,
+      `mutator-returns-nothing`, `reader-does-not-mutate`,
+      `get-is-allowlisted`, `io-verb-is-async`, `banned-vocabulary`),
       plus `prefer-guard-clause`, `no-inheritance`, `max-class-lines`,
       `max-public-methods`, `max-constructor-dependencies`,
       `no-public-mutable-field`. Each rule has `RuleTester` tests under

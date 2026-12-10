@@ -1,0 +1,42 @@
+import { join, resolve } from 'node:path'
+import { type Rule, RuleTester } from 'eslint'
+import tseslint from 'typescript-eslint'
+import { describe, it } from 'vitest'
+
+RuleTester.describe = describe
+RuleTester.it = it
+RuleTester.itOnly = it.only
+
+type RuleTests = Parameters<RuleTester['run']>[2]
+type RunRule = (name: string, rule: unknown, tests: RuleTests) => void
+
+const REPO_ROOT = resolve(import.meta.dirname, '../..')
+
+export const TYPED_SUBJECT = join(import.meta.dirname, 'fixtures/typedSubject.ts')
+
+// ESLint's own types do not accept a typescript-eslint rule module, though it is one at run time.
+function isRuleModule(candidate: unknown): candidate is Rule.RuleModule {
+  return typeof candidate === 'object' && candidate !== null && 'create' in candidate
+}
+
+function runnerFor(tester: RuleTester): RunRule {
+  return (name, rule, tests) => {
+    if (!isRuleModule(rule)) throw new TypeError(`${name} is not an ESLint rule`)
+    tester.run(name, rule, tests)
+  }
+}
+
+export const runTypescript = runnerFor(
+  new RuleTester({ languageOptions: { parser: tseslint.parser } })
+)
+
+export const runTyped = runnerFor(
+  new RuleTester({
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { projectService: true, tsconfigRootDir: REPO_ROOT }
+    }
+  })
+)
+
+export const runJavascript = runnerFor(new RuleTester())
