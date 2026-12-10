@@ -10,7 +10,7 @@
 }
 .pg-head {
   height: var(--control-h);
-  gap: var(--space-2);
+  gap: var(--space-1);
   padding: 0 var(--space-1) 0 var(--space-2);
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--hue-received) 12%, var(--bg-panel));
@@ -21,8 +21,16 @@
   color: var(--glyph-received);
 }
 .pg-title {
-  flex: 1;
-  min-width: 0;
+  flex: none;
+  margin-left: var(--space-1);
+  white-space: nowrap;
+}
+.pg-head .count-chip {
+  margin-right: auto;
+}
+/* Three controls beside the title at the default sidebar width. */
+.pg-head .btn {
+  padding: 0 var(--space-2);
 }
 .pg-selection {
   gap: var(--space-2);

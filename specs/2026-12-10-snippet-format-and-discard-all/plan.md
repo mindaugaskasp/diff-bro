@@ -2,14 +2,14 @@
 
 |                                         |                                                                             |
 | --------------------------------------- | --------------------------------------------------------------------------- |
-| **Status**                              | in-progress                                                                 |
-| **Progress**                            | 6 / 13 steps                                                                |
+| **Status**                              | in-progress — built and validated; PRs open, not merged                     |
+| **Progress**                            | 13 / 13 steps                                                               |
 | **Branch**                              | `improvement/snippet-format-button` (bottom of a two-slice git-spice stack) |
 | **Started**                             | 2026-12-10                                                                  |
-| **Finished**                            |                                                                             |
-| **Bugs found and fixed this iteration** | 0 / 0                                                                       |
+| **Finished**                            | 2026-12-10 (build)                                                          |
+| **Bugs found and fixed this iteration** | 1 / 1                                                                       |
 | **Token baseline**                      | 2026-12-10T10:34:56Z                                                        |
-| **Claude tokens used**                  | not measured yet                                                            |
+| **Claude tokens used**                  | 23,428,562 processed, from 10:34 UTC                                        |
 
 Issues: [#286](https://github.com/mindaugaskasp/diff-bro/issues/286) and
 [#287](https://github.com/mindaugaskasp/diff-bro/issues/287).
@@ -174,13 +174,13 @@ Slice 1
 
 Slice 2
 
-- [ ] 7. Failing store test; then `claudeStore.discardAll(kind)`.
-- [ ] 8. Failing `e2e/claude-proposals-discard-all.spec.mjs`.
-- [ ] 9. `ProposalsGroup.vue`: chip, button; `ProposalsDiscardAllDialog.vue` on `BaseDialog` inside the claude slice.
-- [ ] 10. Copy in `en.json`; pseudolocale regenerated.
-- [ ] 11. Sweep surface `proposals-discard-all`.
-- [ ] 12. `docs/features.md`, `docs/standards.md`, design kit.
-- [ ] 13. `/validate`, full e2e in the container, PRs.
+- [x] 7. Failing store test; then `claudeStore.discardAll(kind)`.
+- [x] 8. Failing `e2e/claude-proposals-discard-all.spec.mjs`.
+- [x] 9. `ProposalsGroup.vue`: chip, button; `ProposalsDiscardAllDialog.vue` on `BaseDialog` inside the claude slice.
+- [x] 10. Copy in `en.json`; pseudolocale regenerated.
+- [x] 11. Sweep surface `proposals-discard-all`.
+- [x] 12. `docs/features.md`, `docs/standards.md`, design kit.
+- [x] 13. `/validate`, full e2e in the container, PRs.
 
 ## Decisions
 
@@ -202,21 +202,33 @@ Decisions 8 to 11 are mine and have not been asked.
 
 ## Validation
 
-- [ ] `/validate` — summary below, full report in `quality-audit.md`
-- [ ] `npm run check` — paste the real result
-- [ ] UI seen running (Docker / `make e2e`)
-- [ ] theme sweep with the new surfaces
-- [ ] every Docs-impact "yes" done
-- [ ] token usage measured, header row filled
+- [x] `/validate` — three findings fixed, one left open (Repair's confirmation
+      still reads "Format this snippet?"; it predates this change and decision
+      10 leaves Repair alone). Full report in `quality-audit.md`.
+- [x] `npm run check` — exit 0. 369 test files passed, 1 skipped. Coverage
+      95.7% statements, 89.15% branches, 96.51% functions, 96.8% lines.
+- [x] UI seen running — full e2e in the container: 819 passed, 4 skipped, 2
+      failed. The 2 were `doc-syntax-footer.spec.mjs` asserting Format in the ⋯
+      menu and its confirmation; rewritten in slice 1 to the approved behaviour
+      and rerun green with the Format, Discard all, MCP and Repair specs (20
+      passed). The built Format control was checked by eye against board F1.
+- [x] theme sweep with the new surfaces — `snippet-format`, `proposals-header`
+      and `proposals-discard-all` pass on all 20 themes.
+- [x] every Docs-impact "yes" done.
+- [x] token usage measured, header row filled.
+
+Bug found and fixed: `formatXml` and `formatSql` reindent any text, so the new
+type select would have "formatted" JSON as XML; both are validated first.
 
 ### Token usage
 
-| category    | tokens |
-| ----------- | -----: |
-| input       |        |
-| output      |        |
-| cache write |        |
-| cache read  |        |
-| **total**   |        |
+| category    |         tokens |
+| ----------- | -------------: |
+| input       |             62 |
+| output      |         35,544 |
+| cache write |         59,570 |
+| cache read  |     23,333,386 |
+| **total**   | **23,428,562** |
 
-**Outcome:**
+**Outcome:** built in two slices and validated locally. Not shipped until the
+stack is merged and tagged.

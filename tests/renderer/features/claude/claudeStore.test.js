@@ -307,6 +307,40 @@ describe('reviewing proposals', () => {
     expect(snippetAdd).not.toHaveBeenCalled()
   })
 
+  // #287: clearing a list used to be one tick per proposal.
+  it('discards every proposal of one kind, and no other, behind one Undo', async () => {
+    const s = await loaded()
+    s.inbox = [...s.inbox, { id: 'p3', kind: 'snippet', name: 'Third' }]
+    s.selected = ['p1']
+    s.discardAll('snippet')
+    expect(s.snippetProposals).toEqual([])
+    expect(s.diffProposals.map((p) => p.id)).toEqual(['p2'])
+    expect(s.undoable).toMatchObject({ verb: 'discarded', n: 2 })
+    expect(s.selected).toEqual([])
+
+    await s.undo()
+    expect(s.snippetProposals.map((p) => p.id)).toEqual(['p1', 'p3'])
+  })
+
+  it('removes a discarded list from the inbox once the Undo window closes', async () => {
+    vi.useFakeTimers()
+    const s = await loaded()
+    s.discardAll('comparison')
+    expect(window.api.inboxDiscard).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(UNDO_MS)
+    expect(window.api.inboxDiscard.mock.calls).toEqual([['p2']])
+    expect(s.inbox.map((p) => p.id)).toEqual(['p1'])
+    vi.useRealTimers()
+  })
+
+  it('has nothing to discard, or to undo, in an empty list', async () => {
+    const s = await loaded()
+    s.inbox = [comparisonProposal]
+    s.discardAll('snippet')
+    expect(s.undoable).toBe(null)
+    expect(s.diffProposals.map((p) => p.id)).toEqual(['p2'])
+  })
+
   it('settles a proposal accepted from its own tab with what that tab saved', async () => {
     const s = await loaded()
     s.settleAccepted('p1', 'edited-id')

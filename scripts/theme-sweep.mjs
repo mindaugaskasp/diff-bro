@@ -633,6 +633,28 @@ async function seedClaudeInbox(page, userDataDir) {
   claudeInboxSeeded = true
 }
 
+// Three proposals without the MCP round trip, and the real inbox put back after.
+async function fakeProposals(page) {
+  await page.evaluate(() => {
+    const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia
+    const claude = pinia._s.get('claude')
+    globalThis.sweepInbox = claude.inbox
+    claude.inbox = ['Rollback', 'Restart api', 'Drain a node'].map((name, i) => ({
+      id: `sweep-${i}`,
+      kind: 'snippet',
+      name,
+      tags: []
+    }))
+  })
+  await showPanel(page, 'snippets')
+  await page.locator('.proposals .pg-head .btn-ghost').waitFor()
+}
+const restoreProposals = (page) =>
+  page.evaluate(() => {
+    const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia
+    pinia._s.get('claude').inbox = globalThis.sweepInbox ?? []
+  })
+
 async function patchLan(page, patch) {
   await page.evaluate((p) => {
     const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia
@@ -1485,12 +1507,44 @@ const SURFACES = [
     },
     probes: {
       'group title': ['.pg-head .pg-title', TEXT],
+      'group count': ['.pg-head .count-chip', TEXT],
       'proposal name': ['.pg-row .row-2-name', TEXT],
       'proposal keyline': ['.pg-row', DIM, 'outline'],
       'glyph on its well': ['.pg-row .glyph-well', TEXT],
       'segment count': ['.seg-badge', TEXT],
       'bar title': ['.pb-title', TEXT],
       'bar note': ['.pb-note', TEXT]
+    }
+  },
+  {
+    // #287: Discard all sits on the header's tinted face, not on the panel.
+    name: 'proposals-header',
+    open: fakeProposals,
+    close: restoreProposals,
+    probes: {
+      'group count': ['.pg-head .count-chip', TEXT],
+      'Discard all label': ['.pg-head .btn-ghost', TEXT],
+      'Select label': ['.pg-head .btn:not(.btn-ghost)', TEXT],
+      'Discard all label, hovered': ['.pg-head .btn-ghost', TEXT, 'text', 'hover']
+    }
+  },
+  {
+    name: 'proposals-discard-all',
+    open: async (page) => {
+      await fakeProposals(page)
+      await page.locator('.proposals .pg-head .btn-ghost').click()
+      await page.getByRole('dialog', { name: 'Discard all proposals?' }).waitFor()
+    },
+    close: async (page) => {
+      const dialog = page.getByRole('dialog', { name: 'Discard all proposals?' })
+      await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await dialog.waitFor({ state: 'detached' })
+      await restoreProposals(page)
+    },
+    probes: {
+      'dialog note': ['.dialog .dialog-note', TEXT],
+      'cancel label': ['.dialog .dialog-actions .btn-ghost', TEXT],
+      'confirm label': ['.dialog .dialog-actions .btn-primary', TEXT]
     }
   },
   {

@@ -143,7 +143,7 @@ test('Claude reads allowed snippets, never a secret, and its proposal is reviewe
     'Snippets, 1 from Claude'
   )
   const group = page.getByRole('region', { name: 'From Claude' })
-  await expect(group).toContainText('From Claude · 1')
+  await expect(group.locator('.pg-head .count-chip')).toHaveText('1')
 
   await group.getByRole('button', { name: /Rollback/ }).click()
   const bar = page.getByRole('region', { name: 'Proposed by Claude' })
@@ -159,7 +159,7 @@ test('Claude reads allowed snippets, never a secret, and its proposal is reviewe
 
   await page.locator('.proposal-undo').getByRole('button', { name: 'Undo' }).click()
   await expect(saved).toHaveCount(0)
-  await expect(group).toContainText('From Claude · 1')
+  await expect(group.locator('.pg-head .count-chip')).toHaveText('1')
 })
 
 test('proposed comparisons wait atop Diffs and are accepted together', async ({
@@ -181,7 +181,7 @@ test('proposed comparisons wait atop Diffs and are accepted together', async ({
 
   await showPanel(page, 'diffs')
   const group = page.getByRole('region', { name: 'From Claude' })
-  await expect(group).toContainText('From Claude · 2')
+  await expect(group.locator('.pg-head .count-chip')).toHaveText('2')
   await group.getByRole('button', { name: 'Select' }).click()
   await group.getByRole('button', { name: /prod ↔ staging/ }).click()
   await group.getByRole('button', { name: /v1 ↔ v2/ }).click()

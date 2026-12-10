@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import { useTabsStore } from '../../../stores/tabsStore'
 import { useClaudeStore } from '../claudeStore'
 import AppIcon from '../../../components/AppIcon.vue'
+import ProposalsDiscardAllDialog from './ProposalsDiscardAllDialog.vue'
 
 const props = defineProps({
   kind: { type: String, required: true, validator: (k) => ['snippet', 'comparison'].includes(k) }
@@ -11,6 +12,7 @@ const props = defineProps({
 const claude = useClaudeStore()
 const tabs = useTabsStore()
 const selecting = ref(false)
+const confirmingAll = ref(false)
 
 const list = computed(() =>
   props.kind === 'snippet' ? claude.snippetProposals : claude.diffProposals
@@ -28,13 +30,26 @@ async function act(fn) {
   await fn()
   selecting.value = false
 }
+function discardAll() {
+  confirmingAll.value = false
+  claude.discardAll(props.kind)
+}
 </script>
 
 <template>
   <section v-if="list.length" class="proposals" :aria-label="$t('claude.proposals.label')">
     <header class="pg-head band">
       <AppIcon name="sparkle" class="pg-glyph" />
-      <span class="pg-title">{{ $t('claude.proposals.title', { n: list.length }) }}</span>
+      <span class="pg-title">{{ $t('claude.proposals.label') }}</span>
+      <span class="count-chip">{{ list.length }}</span>
+      <button
+        v-if="list.length > 1 && !selecting"
+        type="button"
+        class="btn btn-sm btn-ghost"
+        @click="confirmingAll = true"
+      >
+        {{ $t('claude.proposals.discardAll') }}
+      </button>
       <button type="button" class="btn btn-sm" @click="toggleSelecting">
         {{ selecting ? $t('claude.proposals.done') : $t('claude.proposals.select') }}
       </button>
@@ -77,6 +92,12 @@ async function act(fn) {
         </button>
       </li>
     </ul>
+    <ProposalsDiscardAllDialog
+      v-if="confirmingAll"
+      :count="list.length"
+      @confirm="discardAll"
+      @cancel="confirmingAll = false"
+    />
   </section>
 </template>
 

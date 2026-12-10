@@ -51,8 +51,7 @@
      section (or a new button in one) can never end up glued to its neighbour —
      the class is .section-actions in ui.css. */
   --pad-inset-x: var(--space-3);
-  /* A library list: its rows sit --row-gutter in from each edge, and a header's
-     label and a row's icon share the --list-inset line. */
+  /* A header's label and a row's icon share the --list-inset line. */
   --row-gutter: 8px;
   --list-inset: 18px;
   --pad-section-top: var(--space-3);
@@ -1184,6 +1183,44 @@
   padding: 0 10px;
   font-size: var(--font-sm);
 }
+/* A native select drawn as a resting .btn-sm, for a toolbar. */
+.btn-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.btn-select select {
+  appearance: none;
+  height: var(--control-h-sm);
+  padding: 0 calc(var(--space-3) + var(--space-4)) 0 var(--space-3);
+  border: 1px solid var(--btn-rest-edge);
+  border-radius: var(--radius);
+  background: var(--btn-rest-face);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-select select:hover:not(:disabled) {
+  background: var(--btn-face-hover);
+}
+.btn-select select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.btn-select select:disabled {
+  border-color: var(--btn-off-edge);
+  color: var(--text-dim);
+  opacity: 0.7;
+  cursor: default;
+}
+.btn-select .app-icon {
+  position: absolute;
+  right: var(--space-2);
+  color: var(--text-meta);
+  pointer-events: none;
+}
 /* Icon-only .btn: sheds the label, keeps the hover face. */
 .btn-square {
   width: var(--control-h);
@@ -2089,6 +2126,12 @@ button.tag-chip:hover .usb-tct {
 .row-kind {
   flex: none;
 }
+/* A row the reader coloured: its well carries the colour, the row only a tint. */
+.row[data-color] .glyph-well,
+.ql-res[data-color] .glyph-well {
+  --well: color-mix(in srgb, var(--snip-ink) 22%, var(--bg-card));
+  --glyph: color-mix(in srgb, var(--snip-ink) 45%, var(--text));
+}
 .glyph-well > .app-icon {
   font-size: var(--font-lg);
 }
@@ -2508,11 +2551,7 @@ button.tag-chip:hover .usb-tct {
    --favorite: the gold is tuned for the dark grounds and falls under the 3:1
    non-text floor on light, solar, sepia and bloom. */
 
-/* A colour the reader picked (SnippetColorMenu.vue). The hex is never painted:
-   it is re-lightened to --tag-l, the normalisation a tag's ink already goes
-   through. The row carries a tint and its well carries the colour; a stronger
-   wash with a side bar read as a selection (#276).
-
+/* The picked hex is never painted: it is re-lightened to --tag-l first.
    AFTER .row.favorite on purpose: equal specificity. */
 .row[data-color] {
   --snip-ink: oklch(from var(--snip-color) var(--tag-l) c h);
@@ -2520,10 +2559,6 @@ button.tag-chip:hover .usb-tct {
 }
 .row[data-color]:hover {
   background: color-mix(in srgb, var(--snip-ink) 16%, transparent);
-}
-.row[data-color] .glyph-well {
-  --well: color-mix(in srgb, var(--snip-ink) 22%, var(--bg-card));
-  --glyph: color-mix(in srgb, var(--snip-ink) 45%, var(--text));
 }
 /* The wash layered over the panel, not one color-mix: an out-of-gamut ink
    clamps when composited but not inside color-mix, so the two drift apart. */

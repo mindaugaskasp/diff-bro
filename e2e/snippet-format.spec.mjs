@@ -1,7 +1,6 @@
 import { test, expect, openNewSnippet, docActions, showPanel } from './fixtures.mjs'
 
-// #286: Format used to hide in the ⋯ menu, enabled only for a JSON, XML or SQL
-// snippet — so a plain-text note holding JSON could not be formatted at all.
+// #286: Format was a menu item enabled only for a JSON, XML or SQL snippet.
 const MINIFIED = '{"user":{"id":42,"roles":["admin","dev"]},"ok":true}'
 
 async function savePlainTextSnippet(page, name, body) {
