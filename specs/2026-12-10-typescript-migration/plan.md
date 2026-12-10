@@ -947,3 +947,83 @@ a value 6; async function named for pure work 3.
 17. Windows was unproven when this was written; CI has since run (above).
 18. `docs/standards.md` gives the coverage floors as 93/86/92/95;
     `vitest.config.mjs` enforces 95/88/95/96.
+
+### Iteration 1 — 2026-12-10
+
+**Open on one line:** `module-map.md` is a draft and needs the maintainer's
+sign-off. Everything else on the checklist is done.
+
+#### What was built
+
+- `src/shared` and `tests/shared` are now `shared-legacy` (D35). The longer
+  path made Prettier re-wrap five files; `src/main/share.js` lost five
+  narrating comment lines so it stays at its 504-line legacy cap, and its
+  function entry ratcheted down from 177 to 176.
+- `src/Shared/Kernel`: `Result`, `ok`, `err`, `DomainError`, `assertNever`,
+  `Brand`, `brandOf`, `KeyMaterial`, and `z`.
+- `src/Shared/Ipc`: `defineChannel`, `resultSchema`, `route`,
+  `registerChannels`, `channelApi`, `BadRequestError`.
+- `src/App/Main` (`composeMain`, `startModules`) and `src/App/Preload`
+  (`channels`, `composePreload`), called from the legacy entry points.
+- `hash:text` is the first channel through the registrar
+  (`src/Modules/TextTools/Contract`, `Infrastructure/hashTextRoute.ts`).
+  `e2e/ipc-registrar.spec.mjs` was written against the old handler, passed,
+  and passes unchanged against the new one, with a fourth test that loading the
+  window reports no CSP violation.
+- The ten remaining plugin rules, 248 rule tests in all. With every rule
+  neutered, all 112 failing fixtures fail and none of the 129 passing ones does.
+- `npm run check:mirror`: a class under `src/` with no test at the mirrored
+  path fails.
+
+#### Verified
+
+- **Zod reaches the `Function` constructor nowhere under jitless**, measured
+  again inside Vitest (`tests/Shared/Kernel/z.test.ts`) with construction made
+  to throw. `import … from 'zod'` is a lint error outside
+  `src/Shared/Kernel/z.ts`, so a schema cannot be built before the flag is set.
+- **Zod bundles into the sandboxed preload**: `build/preload/index.js` has no
+  `require('zod')` once `externalizeDepsPlugin` excludes it.
+- **A `.ts` file never had to import legacy `.js`.** The legacy entry point
+  hands its implementations to `startModules`, so TS6307 did not arise. This
+  is the pattern for every module until its own infrastructure exists.
+- New TypeScript is in the coverage set (`src/Shared`, `src/Modules`,
+  `src/App`): 95.72 / 89.14 / 96.54 / 96.81 against floors of 95 / 88 / 95 / 96.
+- `npm run check` exits 0 in the Linux container.
+
+#### What the next iteration should not trust
+
+1. **`hash:text` now refuses text over 16 MiB**, where the old handler hashed
+   any length. Hard rule 6 asks for a cap; the number is a guess.
+2. **`window.api.hashText` still returns bare digests.** The preload unwraps
+   the `Result` so the legacy `ToolHash.vue` keeps working; the unwrapping line
+   goes when TextTools converts. Until a renderer file is TypeScript, nothing
+   uses the typed `ModuleApi`.
+3. **Four legacy files were edited to hand one channel over**:
+   `src/main/hashTools.js`, `src/main/index.js`, `src/preload/index.js` and
+   `electron.vite.config.mjs`. D2 says a change to a `.js` file converts its
+   module; these are the wiring the Iteration 1 exit requires and convert
+   nothing.
+4. **`src/main/index.js` is at exactly 250 lines.** The next module cannot add
+   a line there; `startModules` is where its ports go.
+5. **A route's handler receives the request and nothing else.** A channel that
+   needs the calling window (`event.sender`) needs the `route` signature
+   extended; no such channel has been converted.
+6. **The new rules are syntactic where the plan reads as semantic.**
+   `result-at-boundary` wants a literal `resultSchema(…)` inside
+   `defineChannel({…})`. `channel-requires-schema` matches the names `ipcMain`
+   and `ipcRenderer`. `constructor-injects-interfaces` and
+   `no-new-in-application` decide by import path, and the latter lets any
+   built-in through, `new Date()` included. `no-inferred-duplicate` flags every
+   interface and object-literal type in a `Contract`. `filename-matches-export`
+   applies under `src/` only; `eslint-rules/` is not held to it.
+7. **dependency-cruiser now cruises `tests/` as well**, because its orphan rule
+   knows nothing of entry points and reported every file only a test imports.
+   knip remains the real check for unused files.
+8. **The draft module map leaves 116 files for a decision by hand.** They are
+   the files that import from several modules, and so the places D22 will bite:
+   `SettingsDialog.vue`, `HomePanel.vue`, `App.vue`'s children, the stores that
+   form the four known cycles. Each needs splitting, or a port in `Shared`.
+9. **`e2e/snippet-file.spec.mjs` failed once in CI** (run 48639447420, "the File
+   menu saves the snippet in front as a file too") and passes 6 of 6 locally on
+   this commit and on the one before it. Its `expect.poll` callback throws when
+   the file is not written yet. Treated as intermittent, not fixed.

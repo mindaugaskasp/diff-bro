@@ -1,6 +1,7 @@
 # Module map — draft for sign-off
 
-Every file under `src/` (705, from dependency-cruiser's graph on 2026-12-10)
+Every legacy file under `src/` (705, from dependency-cruiser's graph on 2026-12-10;
+what already lives under `src/Shared`, `src/Modules` and `src/App` is not listed)
 assigned to a module, `App` or `Shared`. **Nothing moves until the maintainer
 signs this off** (Iteration 1 of [plan.md](plan.md)).
 
