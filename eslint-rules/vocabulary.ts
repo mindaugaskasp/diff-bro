@@ -57,6 +57,11 @@ export const LEADING_ONLY_SEGMENTS: readonly string[] = ['item', 'value', 'list'
 
 export const BANNED_SEGMENT_EXCEPTIONS: readonly string[] = ['Result', 'resultSchema']
 
+// A member that keeps a banned name, by the type that declares it (D39).
+export const BANNED_MEMBER_EXCEPTIONS: Readonly<Record<string, readonly string[]>> = {
+  Result: ['value']
+}
+
 export const GET_ALLOWLIST: readonly string[] = ['getIdentity']
 
 export const MIN_IDENTIFIER_LENGTH = 3

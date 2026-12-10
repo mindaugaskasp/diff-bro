@@ -54,6 +54,8 @@ const NAMING_CONVENTION = [
   {
     selector: ['variable', 'parameter', 'classProperty', 'typeProperty', 'parameterProperty'],
     types: ['boolean'],
+    // D39: Result's discriminant is `ok`, the word every existing handler uses.
+    filter: { regex: '^ok$', match: false },
     format: ['PascalCase'],
     prefix: QUESTION,
     ...PLAIN

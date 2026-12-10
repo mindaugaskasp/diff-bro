@@ -15,6 +15,8 @@ function cruise() {
   const args = [
     packageBin('dependency-cruiser', 'depcruise'),
     'src',
+    // Tests are cruised so that code only a test uses yet is not an orphan.
+    'tests',
     '--config',
     '.dependency-cruiser.mjs',
     '--output-type',

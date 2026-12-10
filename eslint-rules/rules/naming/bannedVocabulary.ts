@@ -1,7 +1,8 @@
-import type { TSESTree } from '@typescript-eslint/utils'
+import { AST_NODE_TYPES, type TSESTree } from '@typescript-eslint/utils'
 import { createRule } from '../../support/createRule.ts'
 import { nameSegments } from '../../support/nameSegments.ts'
 import {
+  BANNED_MEMBER_EXCEPTIONS,
   BANNED_SEGMENTS,
   BANNED_SEGMENT_EXCEPTIONS,
   LEADING_ONLY_SEGMENTS,
@@ -31,6 +32,28 @@ function bannedWordOf(name: string): string | undefined {
     (segment, index) =>
       BANNED_SEGMENTS.includes(segment) && (index === 0 || !LEADING_ONLY_SEGMENTS.includes(segment))
   )
+}
+
+type OwningType =
+  TSESTree.TSTypeAliasDeclaration | TSESTree.TSInterfaceDeclaration | TSESTree.ClassDeclaration
+
+function isOwningType(node: TSESTree.Node): node is OwningType {
+  return (
+    node.type === AST_NODE_TYPES.TSTypeAliasDeclaration ||
+    node.type === AST_NODE_TYPES.TSInterfaceDeclaration ||
+    node.type === AST_NODE_TYPES.ClassDeclaration
+  )
+}
+
+function ownerNameOf(member: TSESTree.Node): string | undefined {
+  let current = member.parent
+  while (current && !isOwningType(current)) current = current.parent
+  return current?.id?.name
+}
+
+function isExemptMember(member: TSESTree.Identifier): boolean {
+  const owner = ownerNameOf(member)
+  return owner !== undefined && (BANNED_MEMBER_EXCEPTIONS[owner] ?? []).includes(member.name)
 }
 
 function isTooShort(name: string): boolean {
@@ -78,10 +101,13 @@ export const bannedVocabulary = createRule({
       if (!naming) return
       context.report({ node, loc: node.loc.start, messageId: 'bannedFile', data: naming })
     }
+    const checkMember = (node: TSESTree.Identifier): void => {
+      if (!isExemptMember(node)) checkWord(node)
+    }
     return {
       Program: checkFile,
       [`:matches(${DECLARING_NODES})`]: checkDeclared,
-      [MEMBER_KEYS]: checkWord
+      [MEMBER_KEYS]: checkMember
     }
   }
 })
