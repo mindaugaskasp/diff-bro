@@ -8,7 +8,7 @@
     "allowImportingTsExtensions": true
   },
   "files": [],
-  "include": ["tests/**/*.ts", "scripts/lib/**/*.mjs"],
+  "include": ["tests/**/*.ts", "scripts/lib/**/*.mjs", "src/**/*.js"],
   "references": [
     {
       "path": "./tsconfig.domain.json"

@@ -1,5 +1,6 @@
 // Mutation testing, run per module by hand (D18): `npm run mutate -- <glob>`.
 // Never the dashboard reporter: it is the one path that sends anything out.
+// MUTATE_SUITE=tests/Characterisation/<Name> scores that suite alone (module loop, step 3).
 export default {
   testRunner: 'vitest',
   vitest: { configFile: 'vitest.config.mjs' },

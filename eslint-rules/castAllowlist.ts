@@ -12,5 +12,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'src/Shared/Ipc/channelApi.ts',
     reason: 'Object.fromEntries returns a plain record; the mapped client type is restored here.'
+  },
+  {
+    file: 'tests/Characterisation/Spreadsheet/subject.ts',
+    reason:
+      'Binds the untyped legacy JavaScript to the typed surface the suites assert; goes with the legacy code.'
   }
 ]

@@ -622,6 +622,52 @@ the new registrar; every plugin rule has tests; `module-map.md` is signed off.
 Self-contained, pure parsing, no crypto, no sandbox exit, already owns its only
 `Error` subclass. Run the full module loop.
 
+#### Inventory (loop step 1)
+
+**Files, 18 from `module-map.md` plus four the pilot needs in `Shared/Ui`:**
+
+| today | becomes |
+| --- | --- |
+| `main/xlsx/{index,parse,styles,sheet,unzip,errors}.js` | `Domain` (parsers, the inflation policy, `XlsxError`), `Application` (the reader service and its two ports), `Infrastructure` (the `fflate` and `saxen` adapters) |
+| `main/xlsx/{numfmt,r1c1}.js` | `Domain` |
+| `renderer/src/utils/{csv,sheetCells,alignColumns,alignRows,matchRowsByKey,spreadsheetDiff}.js` | `Domain` |
+| `renderer/src/adapters/{csvAdapter,xlsxAdapter}.js` | `Domain` |
+| `renderer/src/components/{RowMatchMenu,SpreadsheetGrid}.vue` and their two stylesheets | `Renderer/Components`, `Renderer/Styles` |
+| `renderer/src/components/AppIcon.vue`, `renderer/src/icons.js`, `renderer/src/composables/{usePopover,useBackdropClose}.js` | `Shared/Ui` — the two components import them, and a module's renderer may import nothing legacy (maintainer, 2026-12-10) |
+
+`SpreadsheetDiffViewer.vue`, `SpreadsheetStatusBand.vue`, `SheetTabBar.vue`,
+`useSpreadsheetDiff.js` and `utils/changeRegister.js` are `Comparison`'s by the
+map. They stay legacy and import this module's `renderer.ts`.
+
+**IPC channels: none of its own.** A workbook reaches the renderer inside the
+answer of `Comparison`'s file-read handlers (`src/main/files.js`, which calls
+`readXlsx`). So this module has no `window.api` member and no route; its
+main-side surface is one function the legacy `files.js` calls.
+
+**Persisted data: none of its own.** The sheet shape
+(`{ name, rows, cells, hidden, hiddenRows, truncated }`, cell extras
+`{ f, n, d, e, dt }`) is held inside saved and shared comparisons by `Vault`
+and `Sharing`, so it is a wire format and its field names cannot change here.
+
+**What imports it today:** `main/files.js`; `adapters/index.js`,
+`stores/diffStore.js`, `utils/changeRegister.js`,
+`composables/useSpreadsheetDiff.js`, `components/SpreadsheetDiffViewer.vue`;
+`tests/stress/diff-stress.test.js`.
+
+**Tests that cover it today (1,676 lines, 11 files):**
+`tests/main/xlsx/{reader,numfmt,r1c1}.test.js`,
+`tests/renderer/utils/{csv,sheetCells,alignRows,alignColumns,matchRowsByKey,spreadsheetDiff}.test.js`,
+`tests/renderer/adapters/{csvAdapter,xlsxAdapter}.test.js`. Indirectly:
+`tests/renderer/utils/changeRegister.test.js`,
+`tests/renderer/composables/useSpreadsheetDiff.test.js`,
+`e2e/spreadsheet.spec.mjs`, `e2e/csv-grid.spec.mjs`.
+
+**The surface the characterisation suite holds** (`tests/Characterisation/Spreadsheet/`,
+bound in one file, `subject.ts`): `.xlsx` bytes and limits in, sheets or a
+refusal code and message out; delimited text in, rows out, with the sniffed
+delimiter and the grid offer; the two adapters; `diffWorkbooks` and `alignRows`
+with every option; `columnName`; and what one cell of a diff shows.
+
 **Exit, in addition to the loop's:** a written pilot report in **Findings**:
 where each limit in the Size table forced a worse design rather than a better
 one (parsers against complexity 6 and 15 statements are the likely place),
