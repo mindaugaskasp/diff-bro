@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Seconds, on staged files only: oxlint, ESLint, Prettier, and the two ratchets
+# a single file can break. The logic is scripts/hooks/pre-commit.mjs.
+HOOK_NAME=pre-commit
+cd "$(git rev-parse --show-toplevel)" || exit 1
+. .githooks/find-node.sh
+exec node scripts/hooks/pre-commit.mjs

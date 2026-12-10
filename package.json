@@ -37,7 +37,8 @@
     "check:js": "node scripts/check-js-remaining.mjs",
     "check:naming": "node scripts/check-naming-debt.mjs",
     "check:architecture": "node scripts/check-architecture.mjs",
-    "check:unused": "node scripts/check-unused.mjs"
+    "check:unused": "node scripts/check-unused.mjs",
+    "prepare": "node scripts/install-hooks.mjs"
   },
   "dependencies": {
     "@intlify/core": "^11.4.18",

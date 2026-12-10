@@ -559,7 +559,7 @@ been run eight times, the largest module after that, the app shell last.
 - [x] knip configured, baseline of current findings recorded as shrink-only.
 - [ ] Stryker config with the Vitest runner; `npm run mutate -- <glob>` works
       on one existing file.
-- [ ] `.githooks/pre-commit`, `.githooks/pre-push`, `prepare` script; both
+- [x] `.githooks/pre-commit`, `.githooks/pre-push`, `prepare` script; both
       hooks tested by committing a deliberate violation and seeing it refused.
 - [ ] CI: `tsc -b`, `vue-tsc`, oxlint, dependency-cruiser and knip added to
       `check:static`; green on ubuntu and windows.

@@ -15,3 +15,6 @@ Makefile text eol=lf
 # job that runs `npm run check` on Windows. The comparison tolerates either now
 # (scripts/lib/pseudo.mjs), but the file has no business being CRLF.
 src/shared/i18n/en-XA.json text eol=lf
+
+# Git runs these with a POSIX shell on every platform; a CRLF shebang breaks them.
+.githooks/* text eol=lf

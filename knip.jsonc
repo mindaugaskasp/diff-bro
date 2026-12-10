@@ -4,6 +4,7 @@
     "src/renderer/src/main.js",
     "src/renderer/src/quicklook.js",
     "scripts/*.{mjs,cjs}",
+    "scripts/hooks/pre-*.mjs",
     "tests/**/*.test.{js,ts}",
     // Read by path, as the file a typed RuleTester case stands in for.
     "tests/eslint-rules/fixtures/**/*.ts",
