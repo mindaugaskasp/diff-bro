@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { useOnboardingStore } from '../onboardingStore'
 
 const props = defineProps({

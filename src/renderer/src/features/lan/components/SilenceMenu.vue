@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, ref, watch } from 'vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { useLanStore } from '../lanStore'
 import { SILENCE_CHOICES } from '../silenceChoices'
 

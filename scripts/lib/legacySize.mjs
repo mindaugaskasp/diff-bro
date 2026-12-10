@@ -27,7 +27,7 @@ export const LEGACY_SIZE = {
 }
 
 /** Files whose length is a declaration list, where a cap fires on adding a row. */
-export const SIZE_EXEMPT = ['src/renderer/src/icons.js', 'src/renderer/src/types.js']
+export const SIZE_EXEMPT = ['src/renderer/src/types.js']
 
 export const legacyConfigBlocks = () =>
   Object.entries(LEGACY_SIZE).map(([file, caps]) => ({

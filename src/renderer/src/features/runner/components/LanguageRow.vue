@@ -4,7 +4,7 @@ import { useRunnerStore } from '../runnerStore'
 import { useProgramField, useStopAfter } from '../useProgramField'
 import { shaped } from '../../../utils/props'
 import SettingToggle from '../../../components/SettingToggle.vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import ProgramMenu from './ProgramMenu.vue'
 
 const props = defineProps({

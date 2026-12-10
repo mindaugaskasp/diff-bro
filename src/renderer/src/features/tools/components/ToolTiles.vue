@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useCommands } from '../../../composables/useCommands'
 import { arrayOfShape } from '../../../utils/props'
 import { toolHue, toolTileGroups } from '../../../utils/toolGroups'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { useToolsStore } from '../toolsStore'
 
 const props = defineProps({

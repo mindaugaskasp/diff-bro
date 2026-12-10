@@ -2,13 +2,13 @@
 // Movable Mermaid viewer (uiStore.mermaidView): zoom, drag-pan, corner-resize,
 // maximize; follows OS fullscreen.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useBackdropClose } from '../composables/useBackdropClose'
+import { useBackdropClose } from '../../../Shared/Ui/useBackdropClose'
 import { useResizable } from '../composables/useResizable'
 import { useFullScreen } from '../composables/useFullScreen'
 import { useZoomPan } from '../composables/useZoomPan'
 import MermaidDiagram from './MermaidDiagram.vue'
 import SegmentedControl from './SegmentedControl.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { DIAGRAM_THEME_OPTIONS } from '../utils/mermaid'
 import { useUiStore } from '../stores/uiStore'
 

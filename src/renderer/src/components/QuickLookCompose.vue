@@ -10,7 +10,7 @@ import JiraRendered from './JiraRendered.vue'
 import MarkdownRendered from './MarkdownRendered.vue'
 import SnippetNameField from './SnippetNameField.vue'
 import LanguageSelect from './LanguageSelect.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({
   canSave: { type: Boolean, default: false },

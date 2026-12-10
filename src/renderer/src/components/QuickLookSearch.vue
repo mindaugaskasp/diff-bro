@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { isMac } from '../keys'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 // The tip names the key, so reaching for the mouse teaches the shortcut.
 const NEW_KEY = isMac ? '⌘N' : 'Ctrl+N'

@@ -12,7 +12,11 @@ const rules = Object.fromEntries(
   Object.keys(NAMING_RULES).map((name) => [`diffbro/${name}`, 'error'])
 )
 
+// A .vue under the new layout is TypeScript and answers to eslint.typescript.mjs.
+const TYPED_VUE = ['src/Modules/**/*.vue', 'src/Shared/**/*.vue', 'src/App/**/*.vue']
+
 const config = [
+  { ignores: TYPED_VUE },
   { files: ['**/*.vue'], languageOptions: { parser: vueParser } },
   {
     files: ['**/*.js', '**/*.vue'],

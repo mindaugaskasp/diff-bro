@@ -1,6 +1,6 @@
 <script setup>
 // Navigation and the four answers, for the region the reader is on.
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 defineProps({
   remaining: { type: Number, required: true },

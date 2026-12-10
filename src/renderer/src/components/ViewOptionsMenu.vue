@@ -7,9 +7,9 @@
 // Inline, that reason had nowhere to go but a tooltip.
 import { computed, ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
-import { usePopover } from '../composables/usePopover'
+import { usePopover } from '../../../Shared/Ui/usePopover'
 import { showsSplitView, showsWhitespaceToggle } from '../utils/viewChrome'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const store = useDiffStore()
 const { open, toggle, close, onKeydown, backdrop } = usePopover()

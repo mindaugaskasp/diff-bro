@@ -3,7 +3,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useShareStore } from '../shareStore'
 import { filterRecipients } from '../../../utils/recipientSearch'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import TrustedKeyRow from './TrustedKeyRow.vue'
 
 const props = defineProps({ query: { type: String, default: '' } })

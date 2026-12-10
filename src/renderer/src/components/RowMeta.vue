@@ -1,7 +1,7 @@
 <script setup>
 import { useSnippetStore } from '../stores/snippetStore'
 import { TAGS_BEFORE_MORE } from '../utils/snippetState'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({
   kindKey: { type: String, required: true },

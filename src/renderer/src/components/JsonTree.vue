@@ -1,7 +1,7 @@
 <script setup>
 // Self-imported so the recursion resolves under vue/no-undef-components.
 import { computed, ref } from 'vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import JsonTree from './JsonTree.vue'
 
 const props = defineProps({

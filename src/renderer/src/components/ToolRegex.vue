@@ -5,7 +5,7 @@
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref } from 'vue'
 import { FLAGS, replaceAll, runRegex } from '../utils/regex'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })

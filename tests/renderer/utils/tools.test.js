@@ -9,7 +9,7 @@ import {
   toolRows,
   toolSections
 } from '../../../src/renderer/src/utils/tools'
-import { ICONS } from '../../../src/renderer/src/icons'
+import { ICONS } from '../../../src/Shared/Ui/Icons/icons'
 import { createTranslator } from '../../../src/shared-legacy/i18n'
 
 // The real catalogue: a nameKey/kindKey with no entry must fail here, not render

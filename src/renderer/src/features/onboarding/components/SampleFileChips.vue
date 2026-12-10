@@ -2,7 +2,7 @@
 import { useOnboardingStore } from '../onboardingStore'
 import { SAMPLE_NAMES } from '../tourSample'
 import { setSampleDragPayload } from '../../../utils/snippetSource'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 const tour = useOnboardingStore()
 </script>

@@ -7,7 +7,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { nowEpoch, epochRows, pickToEpoch, nowLocalInput } from '../utils/epoch'
 import { isDarkTheme } from '../utils/themes'
 import SegmentedControl from './SegmentedControl.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 

@@ -2,7 +2,7 @@
 // One conflicted file. State is encoded three ways — the stripe, the icon and
 // the word — so it survives greyscale and every colour-vision deficiency.
 import { computed } from 'vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { shaped } from '../../../utils/props'
 
 const props = defineProps({

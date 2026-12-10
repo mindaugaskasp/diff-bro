@@ -6,9 +6,9 @@ import { shaped } from '../utils/props'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useUiStore } from '../stores/uiStore'
 import { useDialogResize } from '../composables/useDialogResize'
-import { useBackdropClose } from '../composables/useBackdropClose'
+import { useBackdropClose } from '../../../Shared/Ui/useBackdropClose'
 import { RESIZE_HANDLES } from '../utils/dialogResize'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({
   title: { type: String, required: true },

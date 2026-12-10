@@ -7,7 +7,7 @@ import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref, watch } from 'vue'
 import { HASH_LABELS, fileSize, matchingAlgorithm } from '../utils/hash'
 import SegmentedControl from './SegmentedControl.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })

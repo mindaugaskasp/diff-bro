@@ -15,7 +15,7 @@ import {
   UUID_NAMESPACES
 } from '../utils/uuid'
 import SegmentedControl from './SegmentedControl.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 

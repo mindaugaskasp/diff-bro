@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import BaseDialog from '../../../components/BaseDialog.vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { formatCode } from '../../../../../shared-legacy/pairingCodeText'
 import { useCountdown } from '../../../composables/useCountdown'
 import { useCopiedFlag } from '../../../composables/useCopiedFlag'

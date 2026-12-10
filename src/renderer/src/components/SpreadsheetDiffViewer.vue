@@ -13,7 +13,7 @@ import SpreadsheetGrid from './SpreadsheetGrid.vue'
 import SegmentedControl from './SegmentedControl.vue'
 import RowMatchMenu from './RowMatchMenu.vue'
 import SpreadsheetStatusBand from './SpreadsheetStatusBand.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
 
 const store = useDiffStore()

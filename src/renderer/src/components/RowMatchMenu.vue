@@ -3,10 +3,10 @@
 // re-sorting an export defeats; naming the key columns pairs them across the
 // sheet instead.
 import { computed } from 'vue'
-import { usePopover } from '../composables/usePopover'
+import { usePopover } from '../../../Shared/Ui/usePopover'
 import { columnName } from '../utils/spreadsheetDiff'
 import { arrayOfShape } from '../utils/props'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({
   /** @type {import('vue').PropType<Array<import('../types').AlignedColumn>>} */

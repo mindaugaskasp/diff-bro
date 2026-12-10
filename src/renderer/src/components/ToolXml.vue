@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { parseXml, stringifyXml, xpath } from '../utils/xml'
 import SegmentedControl from './SegmentedControl.vue'
 import XmlTree from './XmlTree.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 

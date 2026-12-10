@@ -406,7 +406,7 @@
  * @typedef {object} ToolRow
  * @property {string} id
  * @property {string} name
- * @property {string} icon      an ICONS key (src/renderer/src/icons.js)
+ * @property {string} icon      an ICONS key (src/Shared/Ui/Icons/icons.ts)
  * @property {string} kind      one-word action, shown as the row's trailing meta
  * @property {string} action    menu action that opens it
  * @property {boolean} pinned   heads the list, and marks itself

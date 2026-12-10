@@ -6,7 +6,7 @@
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed } from 'vue'
 import { parseJwt, jwtClaims } from '../utils/jwt'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 

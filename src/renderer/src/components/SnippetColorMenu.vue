@@ -10,7 +10,7 @@ import { useRowColorMenu } from '../composables/useRowColorMenu'
 import { clampMenu } from '../utils/tabMenu'
 import { isSecret } from '../utils/secretSnippet'
 import { t } from '../i18n'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const store = useSnippetStore()
 const ui = useUiStore()

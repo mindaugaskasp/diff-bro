@@ -5,7 +5,7 @@ import { useUiStore } from '../stores/uiStore'
 import { contentStats } from '../utils/contentStats'
 import { fillVars } from '../utils/templateVars'
 import { zoomLabel } from '../utils/diffZoom'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import TemplateTagsPopover from './TemplateTagsPopover.vue'
 import LanguageSelect from './LanguageSelect.vue'
 

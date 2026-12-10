@@ -1,7 +1,7 @@
 <script setup>
 import { useOpenWithStore } from '../openWithStore'
 import BaseDialog from '../../../components/BaseDialog.vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 const openWith = useOpenWithStore()
 </script>

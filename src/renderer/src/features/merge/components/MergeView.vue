@@ -9,7 +9,7 @@ import { useMergePaneSizes } from '../useMergePaneSizes'
 import { useMergeKeys } from '../useMergeKeys'
 import MergeActions from './MergeActions.vue'
 import MergeTakeOverlay from './MergeTakeOverlay.vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 const merge = useMergeStore()
 const conflicts = useConflictsStore()

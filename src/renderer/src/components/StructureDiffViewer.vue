@@ -10,7 +10,7 @@ import { SD_ROW_H } from '../utils/virtualRows'
 import { zoomedPx } from '../utils/diffZoom'
 import { useUiStore } from '../stores/uiStore'
 import { visibleStructureRows } from '../utils/structureRows'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
 
 const store = useDiffStore()

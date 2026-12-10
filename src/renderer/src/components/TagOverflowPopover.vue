@@ -1,6 +1,6 @@
 <script setup>
-import { usePopover } from '../composables/usePopover'
-import AppIcon from './AppIcon.vue'
+import { usePopover } from '../../../Shared/Ui/usePopover'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({
   /** @type {import('vue').PropType<string[]>} */

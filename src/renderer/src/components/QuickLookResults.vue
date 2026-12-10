@@ -6,7 +6,7 @@ import { useSnippetStore } from '../stores/snippetStore'
 import { dotTags, enterHintKey, rowMark } from '../utils/quickLookRow'
 import { rowColorHex, rowColorId } from '../utils/rowColor'
 import { isMac } from '../keys'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({
   results: { type: Array, required: true },

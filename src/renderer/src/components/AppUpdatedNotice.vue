@@ -1,6 +1,6 @@
 <script setup>
 import { listenForAppUpdate, useAppUpdated } from '../composables/useAppUpdated'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 listenForAppUpdate()
 const { version, blocked, restart, dismiss } = useAppUpdated()

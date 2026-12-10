@@ -10,7 +10,7 @@ import { namedTools } from '../utils/tools'
 import { toolHue } from '../utils/toolGroups'
 import { ago } from '../utils/relativeTime'
 import { t } from '../i18n'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import HomeDeleteButton from './HomeDeleteButton.vue'
 
 const props = defineProps({ search: { type: String, default: '' } })

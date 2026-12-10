@@ -3,7 +3,7 @@
 // emits its action id; the buttons + transforms live in the per-language markup
 // util (jiraMarkup / markdownMarkup), passed in as `actions`.
 import { arrayOfShape } from '../utils/props'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { t } from '../i18n'
 
 defineProps({

@@ -4,7 +4,7 @@
 // actions are unavailable — never the reasoning behind it.
 import { computed } from 'vue'
 import { shaped } from '../utils/props'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../types').StreamSummary|null>} */

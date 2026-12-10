@@ -12,8 +12,8 @@ import { TOOLS, namedTools, toolPaletteItems } from '../utils/tools'
 import { t } from '../i18n'
 import { rank } from '../utils/quickLook'
 import { useQuickLookKeys } from '../composables/useQuickLookKeys'
-import { useBackdropClose } from '../composables/useBackdropClose'
-import AppIcon from './AppIcon.vue'
+import { useBackdropClose } from '../../../Shared/Ui/useBackdropClose'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useUiStore } from '../stores/uiStore'
 
 const ui = useUiStore()

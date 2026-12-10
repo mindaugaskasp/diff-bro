@@ -5,7 +5,7 @@ import { useEditorFontStore } from '../stores/editorFontStore'
 import { useUiStore } from '../stores/uiStore'
 import { fontStack, installedFonts } from '../utils/editorFonts'
 import { zoomLabel } from '../utils/diffZoom'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const fonts = useEditorFontStore()
 const ui = useUiStore()

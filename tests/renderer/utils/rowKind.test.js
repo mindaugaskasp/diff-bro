@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { rowKind } from '../../../src/renderer/src/utils/rowKind'
-import { ICONS } from '../../../src/renderer/src/icons'
+import { ICONS } from '../../../src/Shared/Ui/Icons/icons'
 import { EXPLICIT_LANGUAGES } from '../../../src/shared-legacy/snippetLanguages'
 import en from '../../../src/shared-legacy/i18n/en.json'
 

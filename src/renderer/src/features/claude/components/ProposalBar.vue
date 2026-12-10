@@ -6,7 +6,7 @@ import { useDiffStore } from '../../../stores/diffStore'
 import { useUiStore } from '../../../stores/uiStore'
 import { isSnippetTab } from '../../../utils/tabs'
 import { useClaudeStore } from '../claudeStore'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 const claude = useClaudeStore()
 const tabs = useTabsStore()

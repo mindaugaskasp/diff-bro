@@ -7,7 +7,7 @@ import { useDiffStore } from '../stores/diffStore'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
 import { diffLocks } from '../utils/lockfile/lockDiff'
 import DepsStatusBand from './DepsStatusBand.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
 
 const store = useDiffStore()

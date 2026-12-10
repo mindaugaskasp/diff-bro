@@ -10,7 +10,7 @@ const FENCED = [
   'src/renderer/src/utils/tools.js',
   'src/renderer/src/stores/diffStore.js',
   'src/renderer/src/composables/useCommands.js',
-  'src/renderer/src/components/AppIcon.vue',
+  'src/renderer/src/components/BaseDialog.vue',
   'src/renderer/src/App.vue'
 ]
 

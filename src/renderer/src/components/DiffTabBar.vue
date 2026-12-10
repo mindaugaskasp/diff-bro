@@ -16,7 +16,7 @@ import {
   tabLabel
 } from '../utils/tabs'
 import { useDiffStore } from '../stores/diffStore'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import TabContextMenu from './TabContextMenu.vue'
 import { useTabContextMenu } from '../composables/useTabContextMenu'
 import { useTabOverflow } from '../composables/useTabOverflow'

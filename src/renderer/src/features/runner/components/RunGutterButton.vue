@@ -1,5 +1,5 @@
 <script setup>
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { shaped } from '../../../utils/props'
 import { runButtonLabel } from '../runDetails'
 

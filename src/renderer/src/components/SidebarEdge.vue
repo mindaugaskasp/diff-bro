@@ -3,7 +3,7 @@
 // while it is open, a strip at the window's left edge while it is collapsed.
 import { MOD } from '../keys'
 import { useSettingsStore } from '../stores/settingsStore'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({ collapsed: { type: Boolean, default: false } })
 defineEmits(['resize'])

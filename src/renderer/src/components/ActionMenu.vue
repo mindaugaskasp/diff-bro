@@ -1,6 +1,6 @@
 <script setup>
 import { nextTick, ref } from 'vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { shaped } from '../utils/props'
 
 const MENU_W = 232

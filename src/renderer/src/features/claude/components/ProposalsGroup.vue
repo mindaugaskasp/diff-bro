@@ -3,7 +3,7 @@
 import { computed, ref } from 'vue'
 import { useTabsStore } from '../../../stores/tabsStore'
 import { useClaudeStore } from '../claudeStore'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import ProposalsDiscardAllDialog from './ProposalsDiscardAllDialog.vue'
 
 const props = defineProps({

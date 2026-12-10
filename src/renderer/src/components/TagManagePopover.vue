@@ -4,7 +4,7 @@
 // diffs, because they share a single registry.
 import { ref, watch } from 'vue'
 import { useSnippetStore, TAG_PALETTE } from '../stores/snippetStore'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({ name: { type: String, required: true } })
 const emit = defineEmits(['close'])

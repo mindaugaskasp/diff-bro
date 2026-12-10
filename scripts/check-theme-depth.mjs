@@ -13,7 +13,7 @@
 // Thresholds are floors calibrated to the shipping themes; raise them as the
 // palettes improve, never lower them to make a flat theme pass.
 import { readFileSync, readdirSync, writeFileSync } from 'fs'
-import { featureStyleDirs } from './lib/featureDirs.mjs'
+import { discoveredStyleDirs } from './lib/featureDirs.mjs'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
 import { THEMES as ALL_THEMES } from '../src/renderer/src/utils/themes.js'
@@ -488,7 +488,7 @@ function componentRules() {
   const dirs = [
     'src/renderer/src/components/styles',
     'src/renderer/src/styles',
-    ...featureStyleDirs()
+    ...discoveredStyleDirs()
   ]
   const out = []
   for (const dir of dirs) {

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import BaseDialog from '../../../components/BaseDialog.vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { normalizeCode } from '../../../../../shared-legacy/pairingCodeText'
 import { useLanStore } from '../lanStore'
 

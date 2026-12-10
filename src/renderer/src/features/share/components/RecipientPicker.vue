@@ -5,7 +5,7 @@
 // The state and the keyboard guards live in useRecipientPicker so they are
 // unit-tested rather than inline here.
 import { computed } from 'vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { shaped } from '../../../utils/props'
 import { t } from '../../../i18n'
 

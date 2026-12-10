@@ -3,7 +3,7 @@
 // everything nested under that tag, and the search runs inside it.
 import { computed, ref } from 'vue'
 import { useTagScopeSearch } from '../composables/useTagScopeSearch'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({
   modelValue: { type: String, default: '' },

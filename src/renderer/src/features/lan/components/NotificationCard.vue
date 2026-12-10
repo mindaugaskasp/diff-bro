@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { useCountdown } from '../../../composables/useCountdown'
 import { relativeAge } from '../../../utils/countdown'
 import { useLanStore } from '../lanStore'

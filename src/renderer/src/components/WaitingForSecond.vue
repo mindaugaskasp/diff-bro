@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import SingleFileView from './SingleFileView.vue'
 import PaneLabels from './PaneLabels.vue'
 

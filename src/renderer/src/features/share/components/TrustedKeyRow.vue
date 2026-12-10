@@ -3,7 +3,7 @@
 // owner. Split out of TrustedKeysDialog because the row grew a third line and
 // two in-place editors — the dialog was past its template cap.
 import { ref } from 'vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { shaped } from '../../../utils/props'
 
 const props = defineProps({

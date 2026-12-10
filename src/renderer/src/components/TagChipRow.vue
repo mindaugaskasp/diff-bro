@@ -5,7 +5,7 @@ import { useSnippetStore, MAX_TAGS } from '../stores/snippetStore'
 import { TAGS_BEFORE_MORE } from '../utils/snippetState'
 import { useTagInput } from '../composables/useTagInput'
 import TagGlyph from './TagGlyph.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import TagOverflowPopover from './TagOverflowPopover.vue'
 
 const props = defineProps({

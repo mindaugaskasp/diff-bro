@@ -3,7 +3,7 @@
 // the editor rather than glyphs in its margin, so they are reachable by
 // keyboard and can sit where the text is going.
 import { computed } from 'vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({
   side: { type: String, required: true, validator: (v) => v === 'ours' || v === 'theirs' },

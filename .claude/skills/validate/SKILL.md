@@ -65,7 +65,7 @@ violated.
 
 **Visual** — only if `.vue`, `components/styles/` or `styles/` changed
 
-- icons from `<AppIcon>` / `icons.js`; a standalone Unicode glyph is a finding,
+- icons from `<AppIcon>` / `src/Shared/Ui/Icons/`; a standalone Unicode glyph is a finding,
   glyphs as prose are fine
 - control heights via `.btn` / `.btn-sm` / `.btn-icon` / `.ql-kbd`, never
   padding + font-size

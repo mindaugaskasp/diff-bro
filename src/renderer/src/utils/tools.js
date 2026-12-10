@@ -5,7 +5,7 @@
  * @typedef {object} Tool
  * @property {string} id      stable key, also what `recent` stores
  * @property {string} nameKey catalogue key for its proper-case label
- * @property {string} icon    an ICONS key (src/renderer/src/icons.js)
+ * @property {string} icon    an ICONS key (src/Shared/Ui/Icons/icons.ts)
  * @property {string} kindKey catalogue key for its one-word action
  * @property {string} descKey catalogue key for its one-line description
  * @property {string} action  menu action that opens it

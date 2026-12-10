@@ -2,7 +2,7 @@
 // One tag section of the tree, and everything nested under it (#121).
 import { computed } from 'vue'
 import { shaped } from '../utils/props'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineOptions({ name: 'TagSection' })
 const props = defineProps({

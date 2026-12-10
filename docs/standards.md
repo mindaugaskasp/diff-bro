@@ -120,17 +120,17 @@ regression test from decoration.
    script, and the lockfile gained no `hasInstallScript` entry and no
    deprecation.
 
-   | package                                              | ships in the app | finding                                                                                                                                                                                                                                                              |
-   | ---------------------------------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `zod` 4.6.7                                          | **yes**          | Zero runtime dependencies, no network, no `child_process`. It reaches the `Function` constructor in three places, each through an alias (`const F = Function`) that `no-new-func` cannot see: the `allowsEval` probe, the object fast path, and the opt-in `zod/compile` entry. `z.config({ jitless: true })` switches off the first two; it must run before any schema is constructed, because an object schema reads the flag once, when it is built. `zod/compile` is never imported. |
-   | `typescript` 6.0.3                                   | no               | Pure JavaScript, no dependencies. 7.x is not usable yet: it has no JavaScript compiler API, which `typescript-eslint` (peer `<6.1.0`) and `vue-tsc` both need.                                                                                                      |
-   | `vue-tsc` 3.4.1                                      | no               | No network use. Its Volar dependencies carry language-server transport code (`vscode-jsonrpc`) that the CLI never starts.                                                                                                                                             |
-   | `typescript-eslint` 8.75.0, `@typescript-eslint/utils` | no           | No network use. Supports ESLint 10.                                                                                                                                                                                                                                  |
-   | `oxlint` 1.97.0, `eslint-plugin-oxlint` 1.97.0       | no               | A prebuilt native binary per platform, so its source was not read; the JavaScript wrapper has no network code. The two are pinned with `~` because the plugin's peer range is the linter's exact minor.                                                              |
-   | `eslint-plugin-unicorn` 80.0.0                       | no               | No network use; needs ESLint 10.4 and Node 22.13.                                                                                                                                                                                                                    |
-   | `dependency-cruiser` 18.9.1                          | no               | No network use.                                                                                                                                                                                                                                                      |
-   | `knip` 6.55.0                                        | no               | No network code in its JavaScript; `oxc-parser` and `oxc-resolver` are prebuilt native binaries.                                                                                                                                                                     |
-   | `@types/node` 24.19.2                                | no               | Types only, and already in the tree through Electron.                                                                                                                                                                                                                |
+   | package                                                | ships in the app | finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+   | ------------------------------------------------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `zod` 4.6.7                                            | **yes**          | Zero runtime dependencies, no network, no `child_process`. It reaches the `Function` constructor in three places, each through an alias (`const F = Function`) that `no-new-func` cannot see: the `allowsEval` probe, the object fast path, and the opt-in `zod/compile` entry. `z.config({ jitless: true })` switches off the first two; it must run before any schema is constructed, because an object schema reads the flag once, when it is built. `zod/compile` is never imported. |
+   | `typescript` 6.0.3                                     | no               | Pure JavaScript, no dependencies. 7.x is not usable yet: it has no JavaScript compiler API, which `typescript-eslint` (peer `<6.1.0`) and `vue-tsc` both need.                                                                                                                                                                                                                                                                                                                           |
+   | `vue-tsc` 3.4.1                                        | no               | No network use. Its Volar dependencies carry language-server transport code (`vscode-jsonrpc`) that the CLI never starts.                                                                                                                                                                                                                                                                                                                                                                |
+   | `typescript-eslint` 8.75.0, `@typescript-eslint/utils` | no               | No network use. Supports ESLint 10.                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+   | `oxlint` 1.97.0, `eslint-plugin-oxlint` 1.97.0         | no               | A prebuilt native binary per platform, so its source was not read; the JavaScript wrapper has no network code. The two are pinned with `~` because the plugin's peer range is the linter's exact minor.                                                                                                                                                                                                                                                                                  |
+   | `eslint-plugin-unicorn` 80.0.0                         | no               | No network use; needs ESLint 10.4 and Node 22.13.                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+   | `dependency-cruiser` 18.9.1                            | no               | No network use.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+   | `knip` 6.55.0                                          | no               | No network code in its JavaScript; `oxc-parser` and `oxc-resolver` are prebuilt native binaries.                                                                                                                                                                                                                                                                                                                                                                                         |
+   | `@types/node` 24.19.2                                  | no               | Types only, and already in the tree through Electron.                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
    **StrykerJS 10.1.1 (`@stryker-mutator/core`, `vitest-runner`) was accepted
    by the maintainer on 2026-12-10 with one override.** It pins `qs@6.15.1`
@@ -143,6 +143,7 @@ regression test from decoration.
    used (`stryker.config.mjs` names its reporters); and every run opens a TCP
    log server with no bind address for as long as it lasts. Dev-only, run by
    hand per module, never in `npm run check`.
+
 3. **Renderer never touches Node or Electron.** All fs, dialog, and crypto
    work lives in the main process behind small, validated IPC handlers.
    The renderer talks only to `window.api` (preload). ESLint enforces this
@@ -302,7 +303,7 @@ reviewer holds:
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | **naming**     | `camelcase` · `new-cap` · `no-underscore-dangle` (src only) · the `vue/*-casing` rules, which now FAIL rather than warn (`--max-warnings 0`)                                                 | intent-revealing names — see **Naming a function by what it gives back** below |
 | **size**       | `max-lines-per-function` 60 and `max-lines` 250 on `src/**/*.js`, matching the cap `.vue` already had · `complexity` 10 · `max-depth` 3 · `max-params` 4 · `sonarjs/cognitive-complexity` 15 | — length is the one thing lint expresses completely                            |
-| **separation** | `check-architecture.mjs` (import cycles and module boundaries, through dependency-cruiser) · `no-restricted-imports` layering · the size caps as the proxy                                                                                        | which pattern applies: adapter, `BaseDialog`, tools registry, composable       |
+| **separation** | `check-architecture.mjs` (import cycles and module boundaries, through dependency-cruiser) · `no-restricted-imports` layering · the size caps as the proxy                                   | which pattern applies: adapter, `BaseDialog`, tools registry, composable       |
 
 ### Do not reinvent what a package already does
 
@@ -403,7 +404,8 @@ the theme — is **core** (`stores/uiStore.js`, `stores/settingsStore.js`), not 
 slice.
 
 Adding a slice needs no build wiring: the style and theme guards discover
-`features/*/components/styles` themselves, and the coverage set includes
+`features/*/components/styles` themselves (and, under the new layout,
+`src/Shared/Ui/Styles` and `src/Modules/*/Renderer/Styles`), and the coverage set includes
 `features/**/*.js`. That discovery is deliberate — a hardcoded list is how a
 directory move passes CI while silently removing enforcement.
 
@@ -556,9 +558,11 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   band row must be equal-height flex-centred boxes.
 - **Icons are SVG, never Unicode glyphs.** A symbol like ◈ / ⧉ / 🔒 tofus into a
   `[]` box on any font that lacks it, which kept happening. Every icon comes
-  from `<AppIcon name="…" />`, whose geometry lives in `src/renderer/src/icons.js`
-  (Feather/Lucide-style 24×24, sizes to 1em, inherits `currentColor`). Add a new
-  icon by adding an entry to that map — never reach for a glyph character. Text
+  from `<AppIcon name="…" />` (`src/Shared/Ui/AppIcon.vue`), whose geometry lives
+  in `src/Shared/Ui/Icons/` (Feather/Lucide-style 24×24, sizes to 1em, inherits
+  `currentColor`). Add a new icon by adding an entry to the group file it belongs
+  to there (`icons.ts` merges them into `ICONS`) — never reach for a glyph
+  character. Text
   glyphs used as _prose_ (⌘ in a shortcut label, ↔ in a diff name, the − on the
   deletions count) stay text; only standalone/interactive icons are SVG.
 - Every modal is a `BaseDialog` (backdrop, header, `#actions` slot, Escape,
@@ -680,7 +684,8 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   does Escape leave the snippet editor open?) is pulled OUT of the `.vue` file
   into a `composables/` unit and unit-tested there — never left inline where
   nothing exercises it. The Mermaid-viewer resize-closes bug became
-  `useBackdropClose` + `useBackdropClose.test.js`; follow that pattern for any
+  `useBackdropClose` + `useBackdropClose.test.ts` (now in `src/Shared/Ui/`);
+  follow that pattern for any
   new event guard. _Layout_ (alignment, sizing, overlap) can't be asserted in
   jsdom — verify it in the Docker env with screenshots, and encode the
   invariant as a shared class/token (see the band system) so it can't drift.

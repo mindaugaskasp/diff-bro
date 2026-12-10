@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useEmailStore } from '../emailStore'
 import BaseDialog from '../../../components/BaseDialog.vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 const email = useEmailStore()
 const note = ref(email.noteTemplate)

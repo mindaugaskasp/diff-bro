@@ -7,7 +7,7 @@ import SegmentedControl from './SegmentedControl.vue'
 import JsonTree from './JsonTree.vue'
 import HighlightedTextarea from './HighlightedTextarea.vue'
 import { miniLines } from '../utils/miniHighlight'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 

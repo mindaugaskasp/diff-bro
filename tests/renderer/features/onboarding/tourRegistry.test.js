@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TOURS, tourById } from '../../../../src/renderer/src/features/onboarding/tourRegistry'
-import { ICONS } from '../../../../src/renderer/src/icons'
+import { ICONS } from '../../../../src/Shared/Ui/Icons/icons'
 import EN from '../../../../src/shared-legacy/i18n/en.json'
 
 const hasKey = (key) => key.split('.').reduce((node, part) => node?.[part], EN) !== undefined

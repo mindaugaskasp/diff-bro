@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineOptions({ name: 'MenuList' })
 defineProps({

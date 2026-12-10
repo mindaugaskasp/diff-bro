@@ -10,7 +10,7 @@ import { useCopyFeedback } from '../composables/useCopyFeedback'
 import { ago } from '../utils/relativeTime'
 import { useHistoryResize } from '../composables/useHistoryResize'
 import SnippetSecretMask from './SnippetSecretMask.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({ snippetId: { type: String, required: true } })
 const emit = defineEmits(['close'])

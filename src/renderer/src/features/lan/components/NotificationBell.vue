@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import NotificationList from './NotificationList.vue'
 import { useLanStore } from '../lanStore'
 

@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { t } from '../i18n'
 import { base64DecodeParts, base64Encode, byteLength } from '../utils/base64'
 import SegmentedControl from './SegmentedControl.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 

@@ -2,7 +2,7 @@
 // What stands in for a secret snippet's contents wherever they would otherwise
 // be drawn. The mask is a fixed width so it cannot hint at the real length.
 import { SECRET_MASK, SECRET_NOTICE } from '../utils/secretSnippet'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({
   // The hover card and launcher want it compact; the editor fills its pane.

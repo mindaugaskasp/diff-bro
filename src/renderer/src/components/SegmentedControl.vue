@@ -2,7 +2,7 @@
 // Reusable segmented control — the shared tool-kit primitive for a one-of-N
 // choice. `options` is [{ value, label, icon?, badge?, badgeLabel? }]; an icon
 // option draws its glyph and keeps the label as its name. The picked value is v-model:value.
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({
   label: { type: String, default: '' },

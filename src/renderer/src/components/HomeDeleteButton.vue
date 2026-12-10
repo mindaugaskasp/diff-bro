@@ -1,6 +1,6 @@
 <script setup>
 import { useHomeActions } from '../composables/useHomeActions'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({ item: { type: Object, required: true } })
 

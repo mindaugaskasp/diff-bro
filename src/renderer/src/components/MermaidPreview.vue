@@ -6,7 +6,7 @@ import { useZoomPan } from '../composables/useZoomPan'
 import { DIAGRAM_THEME_OPTIONS } from '../utils/mermaid'
 import MermaidDiagram from './MermaidDiagram.vue'
 import SegmentedControl from './SegmentedControl.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({ code: { type: String, default: '' } })
 const emit = defineEmits(['expand'])
@@ -89,7 +89,10 @@ const { scale, tx, ty, pct, zoom, fit, onWheel, onDown, onMove, onUp } = useZoom
         @pointerup="onUp"
         @pointerleave="onUp"
       >
-        <div class="transform" :style="{ transform: `translate(${tx}px, ${ty}px) scale(${scale})` }">
+        <div
+          class="transform"
+          :style="{ transform: `translate(${tx}px, ${ty}px) scale(${scale})` }"
+        >
           <MermaidDiagram :code="code" :theme="diagramTheme" @paper="paper = $event" />
         </div>
       </div>

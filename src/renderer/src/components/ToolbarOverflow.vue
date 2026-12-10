@@ -10,11 +10,11 @@ import { computed, ref, watch } from 'vue'
 import { MOD } from '../keys'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useCommands } from '../composables/useCommands'
-import { usePopover } from '../composables/usePopover'
+import { usePopover } from '../../../Shared/Ui/usePopover'
 import { useToolbarOverflow } from '../composables/useToolbarOverflow'
 import { FOLD_ORDER, toolbarActions } from '../utils/toolbarActions'
 import { shaped } from '../utils/props'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({
   /** @type {import('../types').ToolbarState} */

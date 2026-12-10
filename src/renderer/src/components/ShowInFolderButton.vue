@@ -1,5 +1,5 @@
 <script setup>
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const reveal = () => window.api.storeReveal('snippets')
 </script>

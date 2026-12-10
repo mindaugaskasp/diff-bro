@@ -1,6 +1,6 @@
 <script setup>
 import { computed, watch } from 'vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { useTabsStore } from '../../../stores/tabsStore'
 import { useDiffStore } from '../../../stores/diffStore'
 import { useUiStore } from '../../../stores/uiStore'

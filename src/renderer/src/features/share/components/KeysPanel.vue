@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useShareStore } from '../shareStore'
 import KeyIdenticon from '../../../components/KeyIdenticon.vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import TrustedKeyList from './TrustedKeyList.vue'
 import { keyNameProblem } from '../../../../../shared-legacy/keyName'
 

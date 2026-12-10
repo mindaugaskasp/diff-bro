@@ -3,7 +3,7 @@ import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref } from 'vue'
 import { processLines } from '../utils/lines'
 import SegmentedControl from './SegmentedControl.vue'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 

@@ -8,7 +8,7 @@
 // old chip drew its box with was invisible on nearly all of them — an opaque
 // ground is the only edge that survives every palette.
 import { shaped } from '../utils/props'
-import AppIcon from './AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({
   theme: { type: Object, required: true, validator: shaped('id', 'label', 'dark', 'swatch') },

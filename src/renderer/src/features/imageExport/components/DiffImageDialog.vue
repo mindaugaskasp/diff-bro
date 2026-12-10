@@ -7,7 +7,7 @@ import { computed, ref } from 'vue'
 import { useImageExportStore } from '../imageExportStore'
 import { useCopyFeedback } from '../../../composables/useCopyFeedback'
 import BaseDialog from '../../../components/BaseDialog.vue'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { t } from '../../../i18n'
 
 const imageExport = useImageExportStore()

@@ -1,6 +1,6 @@
 <script setup>
 import { arrayOfShape } from '../../../utils/props'
-import AppIcon from '../../../components/AppIcon.vue'
+import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 defineProps({
   /** @type {import('vue').PropType<{ index: number, path: string, version: string, isCurrent: boolean }[]>} */
