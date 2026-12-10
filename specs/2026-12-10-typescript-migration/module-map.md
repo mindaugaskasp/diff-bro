@@ -1,9 +1,12 @@
-# Module map — draft for sign-off
+# Module map
+
+**Signed off 2026-12-10** (D46). The maintainer delegated the file-by-file
+review: the assignments below stand, and the files marked **check** are settled
+in their module's own iteration by the rules in D46.
 
 Every legacy file under `src/` (705, from dependency-cruiser's graph on 2026-12-10;
 what already lives under `src/Shared`, `src/Modules` and `src/App` is not listed)
-assigned to a module, `App` or `Shared`. **Nothing moves until the maintainer
-signs this off** (Iteration 1 of [plan.md](plan.md)).
+assigned to a module, `App` or `Shared`.
 
 How each row was decided, in the last column:
 
@@ -12,12 +15,16 @@ How each row was decided, in the last column:
 - **uses only X**: of the modules, it imports code from X alone. A component
   or composable belongs to the module whose code it uses; who imports it says
   little, because `App.vue` imports the whole tree.
+- **shell: composes N modules**: it draws on four or more modules, so it is
+  the app shell and goes to `App/Renderer`, the one place allowed to import
+  several modules.
 - **check: uses A ×3, B ×1** or **uses only A, but imported by B**: it couples
-  modules. It is listed under the one it uses most, and is the kind of file D22 says must be split
-  or lifted to `Shared` behind a port. **These need a decision by hand.**
+  two or three modules. It is listed under the one it uses most. When that
+  module converts, the other dependency is inverted: a port in `Shared/Ports`,
+  a prop or slot, or a command in the registry.
 - **uses no module; …**: generic code. One importing module owns it; several
   make it `Shared`.
-- **import knot / nothing imports it**: not decidable from the graph.
+- **nothing imports it**: decided when its neighbours convert.
 
 The layer is a first guess from what the file imports (a Node or Electron
 import means Infrastructure; a pure renderer helper means Domain) and is
@@ -25,29 +32,29 @@ settled per module in that module's own iteration, step 1 of the module loop.
 
 | module | files |
 | --- | --- |
-| `App` | 29 |
+| `App` | 63 |
 | `Backup` | 8 |
 | `Claude` | 26 |
 | `Cli` | 15 |
 | `Clipboard` | 6 |
-| `Comparison` | 120 |
+| `Comparison` | 101 |
 | `ImageExport` | 14 |
-| `LAN` | 52 |
+| `LAN` | 50 |
 | `Mail` | 7 |
 | `Merge` | 31 |
 | `Onboarding` | 31 |
 | `QuickLook` | 10 |
 | `Runner` | 22 |
-| `Settings` | 54 |
-| `Shared` | 46 |
+| `Settings` | 49 |
+| `Shared` | 74 |
 | `Sharing` | 38 |
-| `Snippets` | 68 |
+| `Snippets` | 46 |
 | `Spreadsheet` | 18 |
-| `Tabs` | 30 |
-| `TextTools` | 65 |
-| `Vault` | 15 |
+| `Tabs` | 29 |
+| `TextTools` | 53 |
+| `Vault` | 14 |
 
-## App (29)
+## App (63)
 
 | file | layer | decided by |
 | --- | --- | --- |
@@ -71,6 +78,40 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `main/windowStateSaver.js` | Main | plan table |
 | `preload/index.js` | Preload | plan table |
 | `renderer/src/App.vue` | Renderer | plan table |
+| `renderer/src/components/AppDialogs.vue` | Renderer | shell: composes 17 modules (TextTools, Snippets, Comparison, Settings, Tabs, Vault, Backup, Mail, ImageExport, LAN, Merge, Sharing, QuickLook, Onboarding, Claude, Runner, Cli) |
+| `renderer/src/components/AppToolbar.vue` | Renderer | shell: composes 10 modules (Comparison, Tabs, Backup, ImageExport, LAN, Merge, Sharing, Settings, Snippets, Claude) |
+| `renderer/src/components/CommandPalette.vue` | Renderer | shell: composes 11 modules (Comparison, Backup, ImageExport, LAN, Merge, Sharing, Settings, Snippets, Tabs, QuickLook, TextTools) |
+| `renderer/src/components/DiffsPanel.vue` | Renderer | shell: composes 8 modules (Snippets, Comparison, Tabs, Vault, Claude, Sharing, Settings, ImageExport) |
+| `renderer/src/components/EncryptDecryptDialog.vue` | Renderer | shell: composes 12 modules (Snippets, Tabs, Comparison, Vault, Onboarding, Sharing, Backup, ImageExport, LAN, Merge, Settings, TextTools) |
+| `renderer/src/components/ExternalDiffsSection.vue` | Renderer | shell: composes 7 modules (Snippets, Comparison, Vault, Sharing, Settings, Tabs, ImageExport) |
+| `renderer/src/components/HomeDeleteButton.vue` | Renderer | shell: composes 10 modules (Comparison, Snippets, Vault, Backup, ImageExport, LAN, Merge, Sharing, Settings, Tabs) |
+| `renderer/src/components/HomePanel.vue` | Renderer | shell: composes 11 modules (TextTools, Comparison, Snippets, Vault, Backup, ImageExport, LAN, Merge, Sharing, Settings, Tabs) |
+| `renderer/src/components/MenuBar.vue` | Renderer | shell: composes 9 modules (Comparison, Backup, ImageExport, LAN, Merge, Sharing, Settings, Snippets, Tabs) |
+| `renderer/src/components/PasteInput.vue` | Renderer | shell: composes 11 modules (Snippets, Tabs, Comparison, Onboarding, Sharing, Backup, ImageExport, LAN, Merge, Settings, Vault) |
+| `renderer/src/components/PresentationExit.vue` | Renderer | shell: composes 9 modules (Comparison, Backup, ImageExport, LAN, Merge, Sharing, Settings, Snippets, Tabs) |
+| `renderer/src/components/QuickLook.vue` | Renderer | shell: composes 6 modules (TextTools, QuickLook, Snippets, Comparison, Settings, Cli) |
+| `renderer/src/components/QuickLookCompose.vue` | Renderer | shell: composes 4 modules (TextTools, Comparison, Snippets, Cli) |
+| `renderer/src/components/SaveDiffDialog.vue` | Renderer | shell: composes 6 modules (Snippets, Comparison, Tabs, Vault, Sharing, Settings) |
+| `renderer/src/components/SavedDiffRow.vue` | Renderer | shell: composes 7 modules (Snippets, Comparison, Settings, Tabs, Vault, ImageExport, Sharing) |
+| `renderer/src/components/SavedDiffs.vue` | Renderer | shell: composes 12 modules (Snippets, TextTools, Comparison, Claude, Tabs, Vault, Sharing, Settings, ImageExport, Backup, LAN, Merge) |
+| `renderer/src/components/SavedDiffsSection.vue` | Renderer | shell: composes 7 modules (Snippets, Comparison, Tabs, Vault, Settings, ImageExport, Sharing) |
+| `renderer/src/components/SettingsDialog.vue` | Renderer | shell: composes 9 modules (Settings, Comparison, Tabs, Mail, Onboarding, Claude, LAN, Runner, Cli) |
+| `renderer/src/components/SnippetDocument.vue` | Renderer | shell: composes 16 modules (Comparison, TextTools, Snippets, Settings, Tabs, ImageExport, Onboarding, Sharing, Backup, LAN, Merge, Vault, Runner, Cli, Clipboard, Claude) |
+| `renderer/src/components/SnippetEditorActions.vue` | Renderer | shell: composes 8 modules (LAN, Sharing, Comparison, Clipboard, TextTools, Claude, Snippets, Tabs) |
+| `renderer/src/components/SnippetPassphraseDialog.vue` | Renderer | shell: composes 4 modules (Vault, Comparison, Snippets, Settings) |
+| `renderer/src/components/SnippetRow.vue` | Renderer | shell: composes 4 modules (Snippets, Settings, Comparison, Claude) |
+| `renderer/src/components/SnippetsMoreMenu.vue` | Renderer | shell: composes 9 modules (Comparison, Backup, ImageExport, LAN, Merge, Sharing, Settings, Snippets, Tabs) |
+| `renderer/src/components/SnippetsPanel.vue` | Renderer | shell: composes 10 modules (Snippets, Claude, Comparison, Settings, Backup, ImageExport, LAN, Merge, Sharing, Tabs) |
+| `renderer/src/components/TextToolDialog.vue` | Renderer | shell: composes 4 modules (TextTools, Settings, Snippets, Comparison) |
+| `renderer/src/components/ToolbarOverflow.vue` | Renderer | shell: composes 9 modules (Comparison, Backup, ImageExport, LAN, Merge, Sharing, Settings, Snippets, Tabs) |
+| `renderer/src/components/TopBar.vue` | Renderer | shell: composes 10 modules (Tabs, Comparison, Snippets, Backup, ImageExport, LAN, Merge, Sharing, Settings, Claude) |
+| `renderer/src/composables/useCommands.js` | Renderer | shell: composes 9 modules (Comparison, Backup, ImageExport, LAN, Merge, Sharing, Settings, Snippets, Tabs) |
+| `renderer/src/composables/useFileDrop.js` | Renderer | shell: composes 11 modules (Snippets, Tabs, Comparison, Onboarding, Sharing, Backup, ImageExport, LAN, Merge, Settings, Vault) |
+| `renderer/src/composables/useHomeActions.js` | Renderer | shell: composes 10 modules (Comparison, Snippets, Vault, Backup, ImageExport, LAN, Merge, Sharing, Settings, Tabs) |
+| `renderer/src/composables/useSaveDiffTarget.js` | Renderer | shell: composes 4 modules (Comparison, Tabs, Vault, Snippets) |
+| `renderer/src/composables/useSnippetDocMenu.js` | Renderer | shell: composes 4 modules (LAN, Sharing, Comparison, Clipboard) |
+| `renderer/src/composables/useSnippetDraft.js` | Renderer | shell: composes 4 modules (Snippets, Comparison, ImageExport, Settings) |
+| `renderer/src/composables/useSnippetFileDrop.js` | Renderer | shell: composes 11 modules (Comparison, Snippets, Tabs, Onboarding, Sharing, Backup, ImageExport, LAN, Merge, Settings, Vault) |
 | `renderer/src/errorHandlers.js` | Renderer | plan table |
 | `renderer/src/main.js` | Renderer | plan table |
 | `renderer/src/menuSecurity.js` | Renderer | plan table |
@@ -156,7 +197,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `main/clipboardWrite.js` | Domain or Application | plan table |
 | `renderer/src/utils/copyAsFile.js` | Domain | plan table |
 
-## Comparison (120)
+## Comparison (101)
 
 | file | layer | decided by |
 | --- | --- | --- |
@@ -173,9 +214,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/adapters/streamedAdapter.js` | Domain | plan table |
 | `renderer/src/adapters/structureAdapter.js` | Domain | plan table |
 | `renderer/src/adapters/textAdapter.js` | Domain | plan table |
-| `renderer/src/components/AppToolbar.vue` | Renderer | **check**: uses Comparison ×4, Tabs ×2, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Snippets ×1, Claude ×1 |
 | `renderer/src/components/CliBlockedDialog.vue` | Renderer | **check**: uses Comparison ×1, Settings ×1 |
-| `renderer/src/components/CommandPalette.vue` | Renderer | **check**: uses Comparison ×2, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Snippets ×1, Tabs ×1, QuickLook ×1, TextTools ×1 |
 | `renderer/src/components/DepsDiffViewer.vue` | Renderer | uses only Comparison |
 | `renderer/src/components/DepsStatusBand.vue` | Renderer | uses no module; only Comparison imports it |
 | `renderer/src/components/DiagramChangeRegister.vue` | Renderer | uses no module; only Comparison imports it |
@@ -183,49 +222,34 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/components/DiffViewer.vue` | Renderer | **check**: uses Comparison ×5, Settings ×4, Tabs ×1 |
 | `renderer/src/components/DiskChangeNotice.vue` | Renderer | uses only Comparison |
 | `renderer/src/components/FormatHintBanner.vue` | Renderer | uses only Comparison |
-| `renderer/src/components/HomeDeleteButton.vue` | Renderer | **check**: uses Comparison ×2, Snippets ×1, Vault ×1, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Tabs ×1 |
 | `renderer/src/components/LanguageSelect.vue` | Renderer | **check**: uses only Comparison, but imported by TextTools |
-| `renderer/src/components/MenuBar.vue` | Renderer | **check**: uses Comparison ×2, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Snippets ×1, Tabs ×1 |
-| `renderer/src/components/MenuList.vue` | Renderer | uses no module; only Comparison imports it |
 | `renderer/src/components/MermaidDiagram.vue` | Renderer | **check**: uses Comparison ×1, Settings ×1 |
 | `renderer/src/components/MermaidPreview.vue` | Renderer | **check**: uses Comparison ×1, Settings ×1 |
 | `renderer/src/components/MermaidViewerDialog.vue` | Renderer | **check**: uses Comparison ×1, Settings ×1 |
 | `renderer/src/components/PaneLabels.vue` | Renderer | **check**: uses only Comparison, but imported by Settings |
-| `renderer/src/components/PresentationExit.vue` | Renderer | **check**: uses Comparison ×2, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Snippets ×1, Tabs ×1 |
 | `renderer/src/components/ReplaceDiffDialog.vue` | Renderer | **check**: uses Comparison ×1, Settings ×1 |
 | `renderer/src/components/SheetTabBar.vue` | Renderer | uses no module; only Comparison imports it |
-| `renderer/src/components/SnippetDocument.vue` | Renderer | **check**: uses Comparison ×10, TextTools ×9, Snippets ×9, Settings ×4, Tabs ×3, ImageExport ×1, Onboarding ×1, Sharing ×1, Backup ×1, LAN ×1, Merge ×1, Vault ×1, Runner ×1, Cli ×1, Clipboard ×1, Claude ×1 |
 | `renderer/src/components/SnippetStatusBar.vue` | Renderer | **check**: uses Comparison ×3, Snippets ×2, Settings ×1 |
-| `renderer/src/components/SnippetsMoreMenu.vue` | Renderer | **check**: uses Comparison ×2, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Snippets ×1, Tabs ×1 |
 | `renderer/src/components/SpreadsheetDiffViewer.vue` | Renderer | **check**: uses Comparison ×4, Spreadsheet ×2 |
 | `renderer/src/components/SpreadsheetStatusBand.vue` | Renderer | uses no module; only Comparison imports it |
 | `renderer/src/components/StreamedDiffViewer.vue` | Renderer | uses only Comparison |
 | `renderer/src/components/StreamedMarker.vue` | Renderer | uses no module; only Comparison imports it |
 | `renderer/src/components/StructureDiffViewer.vue` | Renderer | uses only Comparison |
 | `renderer/src/components/ToolLines.vue` | Renderer | **check**: uses only Comparison, but imported by TextTools |
-| `renderer/src/components/ToolbarOverflow.vue` | Renderer | **check**: uses Comparison ×3, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Snippets ×1, Tabs ×1 |
 | `renderer/src/components/ViewOptionsMenu.vue` | Renderer | uses only Comparison |
 | `renderer/src/composables/useCaptureRegion.js` | Renderer | **check**: uses only Comparison, but imported by ImageExport |
-| `renderer/src/composables/useCommands.js` | Renderer | **check**: uses Comparison ×2, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Snippets ×1, Tabs ×1 |
 | `renderer/src/composables/useCopyAsFile.js` | Renderer | **check**: uses only Comparison, but imported by LAN |
-| `renderer/src/composables/useFormatConfirm.js` | Renderer | uses no module; only Comparison imports it |
 | `renderer/src/composables/useFullScreen.js` | Renderer | uses no module; only Comparison imports it |
-| `renderer/src/composables/useHomeActions.js` | Renderer | **check**: uses Comparison ×2, Snippets ×1, Vault ×1, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Tabs ×1 |
 | `renderer/src/composables/useKeyColumns.js` | Renderer | uses no module; only Comparison imports it |
 | `renderer/src/composables/useMermaid.js` | Renderer | **check**: uses only Comparison, but imported by Snippets |
 | `renderer/src/composables/usePreviewResize.js` | Renderer | uses no module; only Comparison imports it |
 | `renderer/src/composables/useQuickLookCompose.js` | Renderer | **check**: uses Comparison ×1, QuickLook ×1, Snippets ×1 |
 | `renderer/src/composables/useResizable.js` | Renderer | uses no module; only Comparison imports it |
-| `renderer/src/composables/useSaveDiffTarget.js` | Renderer | **check**: uses Comparison ×1, Tabs ×1, Vault ×1, Snippets ×1 |
 | `renderer/src/composables/useSessionPersistence.js` | Renderer | **check**: uses Comparison ×1, Tabs ×1 |
-| `renderer/src/composables/useSnippetEditorView.js` | Renderer | uses no module; only Comparison imports it |
-| `renderer/src/composables/useSnippetFileDrop.js` | Renderer | **check**: uses Comparison ×4, Snippets ×4, Tabs ×3, Onboarding ×1, Sharing ×1, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Settings ×1, Vault ×1 |
-| `renderer/src/composables/useSnippetFindKeys.js` | Renderer | uses no module; only Comparison imports it |
 | `renderer/src/composables/useSnippetFormat.js` | Renderer | **check**: uses Comparison ×1, TextTools ×1 |
 | `renderer/src/composables/useSpreadsheetDiff.js` | Renderer | **check**: uses Comparison ×1, Spreadsheet ×1 |
 | `renderer/src/composables/useStreamedDiff.js` | Renderer | uses only Comparison |
 | `renderer/src/composables/useToleranceChoice.js` | Renderer | uses no module; only Comparison imports it |
-| `renderer/src/composables/useToolbarOverflow.js` | Renderer | uses no module; only Comparison imports it |
 | `renderer/src/composables/useVirtualRows.js` | Renderer | uses only Comparison |
 | `renderer/src/composables/useWindowFocusRefresh.js` | Renderer | **check**: uses Comparison ×1, Settings ×1 |
 | `renderer/src/composables/useZoomPan.js` | Renderer | uses no module; only Comparison imports it |
@@ -238,7 +262,6 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/monaco-mermaid.js` | Renderer | plan table |
 | `renderer/src/stores/diffCopy.js` | Renderer | plan table |
 | `renderer/src/stores/diffStore.js` | Renderer | plan table |
-| `renderer/src/utils/barFit.js` | Domain | uses no module; only Comparison imports it |
 | `renderer/src/utils/changeRegister.js` | Domain | plan table |
 | `renderer/src/utils/contentStats.js` | Domain | plan table |
 | `renderer/src/utils/detectLanguage.js` | Renderer | plan table |
@@ -252,7 +275,6 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/diffScroller.js` | Domain | plan table |
 | `renderer/src/utils/diffStats.js` | Domain | plan table |
 | `renderer/src/utils/diffZoom.js` | Domain | plan table |
-| `renderer/src/utils/findKeys.js` | Domain | uses no module; only Comparison imports it |
 | `renderer/src/utils/findReplace.js` | Domain | uses no module; only Comparison imports it |
 | `renderer/src/utils/formatBanner.js` | Domain | uses no module; only Comparison imports it |
 | `renderer/src/utils/lines.js` | Domain | plan table |
@@ -300,7 +322,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/highlight.js` | Domain | uses no module; only ImageExport imports it |
 | `renderer/src/utils/shutter.js` | Domain | plan table |
 
-## LAN (52)
+## LAN (50)
 
 | file | layer | decided by |
 | --- | --- | --- |
@@ -329,10 +351,8 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `main/lan/revokeIpc.js` | Infrastructure | plan table |
 | `main/lan/server.js` | Infrastructure | plan table |
 | `preload/lanApi.js` | Domain or Application | plan table |
-| `renderer/src/components/SnippetEditorActions.vue` | Renderer | **check**: uses LAN ×1, Sharing ×1, Comparison ×1, Clipboard ×1, TextTools ×1, Claude ×1, Snippets ×1, Tabs ×1 |
 | `renderer/src/composables/useCopiedFlag.js` | Renderer | uses no module; only LAN imports it |
 | `renderer/src/composables/useCountdown.js` | Renderer | uses no module; only LAN imports it |
-| `renderer/src/composables/useSnippetDocMenu.js` | Renderer | **check**: uses LAN ×1, Sharing ×1, Comparison ×1, Clipboard ×1 |
 | `renderer/src/features/lan/components/AddCodeDialog.vue` | Renderer | slice lan |
 | `renderer/src/features/lan/components/ConfirmCodeDialog.vue` | Renderer | slice lan |
 | `renderer/src/features/lan/components/ItemOfferDialog.vue` | Renderer | slice lan |
@@ -483,7 +503,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/features/runner/useRunGutter.js` | Renderer | slice runner |
 | `renderer/src/features/runner/useSnippetRun.js` | Renderer | slice runner |
 
-## Settings (54)
+## Settings (49)
 
 | file | layer | decided by |
 | --- | --- | --- |
@@ -492,14 +512,10 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/components/DesktopSettings.vue` | Renderer | uses only Settings |
 | `renderer/src/components/EditorTextSetting.vue` | Renderer | **check**: uses Settings ×2, Comparison ×1 |
 | `renderer/src/components/ErrorReportDialog.vue` | Renderer | **check**: uses only Settings, but imported by TextTools |
-| `renderer/src/components/GitToolSettings.vue` | Renderer | uses no module; only Settings imports it |
 | `renderer/src/components/KeyboardShortcutsDialog.vue` | Renderer | **check**: uses only Settings, but imported by TextTools |
-| `renderer/src/components/LogSettings.vue` | Renderer | uses no module; only Settings imports it |
 | `renderer/src/components/SettingsAppearance.vue` | Renderer | **check**: uses Settings ×4, Comparison ×1 |
 | `renderer/src/components/SettingsBehaviour.vue` | Renderer | uses only Settings |
-| `renderer/src/components/SettingsDialog.vue` | Renderer | **check**: uses Settings ×6, Comparison ×2, Tabs ×2, Mail ×1, Onboarding ×1, Claude ×1, LAN ×1, Runner ×1, Cli ×1 |
 | `renderer/src/components/SettingsLimits.vue` | Renderer | uses only Settings |
-| `renderer/src/components/SettingsNav.vue` | Renderer | uses no module; only Settings imports it |
 | `renderer/src/components/SettingsUnsavedDialog.vue` | Renderer | uses only Settings |
 | `renderer/src/components/ShortcutCapture.vue` | Renderer | uses only Settings |
 | `renderer/src/components/SidebarEdge.vue` | Renderer | **check**: uses only Settings, but imported by Snippets |
@@ -513,7 +529,6 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/components/ThemeTile.vue` | Renderer | uses no module; only Settings imports it |
 | `renderer/src/components/ToolEpoch.vue` | Renderer | **check**: uses Settings ×2, TextTools ×1 |
 | `renderer/src/components/WaitingForSecond.vue` | Renderer | **check**: uses Settings ×4, Comparison ×2 |
-| `renderer/src/composables/useArmedAction.js` | Renderer | uses no module; only Settings imports it |
 | `renderer/src/composables/useDialogResize.js` | Renderer | uses no module; only Settings imports it |
 | `renderer/src/composables/useEditorText.js` | Renderer | **check**: uses Settings ×2, Comparison ×1 |
 | `renderer/src/composables/useFirstRunExamples.js` | Renderer | **check**: uses Settings ×1, Snippets ×1 |
@@ -542,7 +557,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/shortcuts.js` | Domain | uses no module; only Settings imports it |
 | `renderer/src/utils/themes.js` | Renderer | plan table |
 
-## Shared (46)
+## Shared (74)
 
 | file | layer | decided by |
 | --- | --- | --- |
@@ -551,24 +566,46 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `main/logRedact.js` | ? | plan table |
 | `main/logger.js` | ? | plan table |
 | `renderer/src/assets/nyanCat.js` | ? | plan table |
-| `renderer/src/components/ActionMenu.vue` | Ui | uses no module; imported by Comparison, LAN, Snippets |
+| `renderer/src/components/ActionMenu.vue` | Ui | uses no module; imported only by App or generic code |
 | `renderer/src/components/AppIcon.vue` | Ui | uses no module; imported by Claude, Comparison, ImageExport, LAN, Mail, Merge, Onboarding, Runner, Settings, Sharing, Snippets, Spreadsheet, Tabs, TextTools and generic code |
-| `renderer/src/components/FormatToolbar.vue` | Ui | uses no module; imported by Comparison, TextTools |
+| `renderer/src/components/DiffsWhoseSwitch.vue` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/components/FormatToolbar.vue` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/components/GitToolSettings.vue` | Ui | uses no module; imported only by App or generic code |
 | `renderer/src/components/JiraInline.vue` | Ui | uses no module; imported by TextTools |
+| `renderer/src/components/LogSettings.vue` | Ui | uses no module; imported only by App or generic code |
 | `renderer/src/components/MatrixRain.vue` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/components/MenuList.vue` | Ui | uses no module; imported only by App or generic code |
 | `renderer/src/components/NyanLane.vue` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/components/QuickLookFooter.vue` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/components/QuickLookSearch.vue` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/components/SectionHeader.vue` | Ui | uses no module; imported only by App or generic code |
 | `renderer/src/components/SegmentedControl.vue` | Ui | uses no module; imported by Claude, Comparison, Settings, TextTools |
-| `renderer/src/components/SettingToggle.vue` | Ui | uses no module; imported by Claude, LAN, Mail, Onboarding, Runner, Settings, Tabs |
-| `renderer/src/composables/useBackdropClose.js` | Ui | uses no module; imported by Comparison, Settings |
-| `renderer/src/composables/useCopyFeedback.js` | Ui | uses no module; imported by Comparison, ImageExport, LAN, Runner, Settings, TextTools |
+| `renderer/src/components/SettingToggle.vue` | Ui | uses no module; imported by Claude, LAN, Mail, Onboarding, Runner, Settings, Tabs and generic code |
+| `renderer/src/components/SettingsNav.vue` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/components/ShowInFolderButton.vue` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/components/SidebarNotice.vue` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/composables/useArmedAction.js` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/composables/useBackdropClose.js` | Ui | uses no module; imported by Comparison, Settings and generic code |
+| `renderer/src/composables/useCopyFeedback.js` | Ui | uses no module; imported by Comparison, ImageExport, Runner, Settings, TextTools and generic code |
+| `renderer/src/composables/useDataDir.js` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/composables/useFormatConfirm.js` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/composables/useHighlightedInput.js` | Ui | uses no module; imported by TextTools and generic code |
+| `renderer/src/composables/useLauncherFocus.js` | Ui | uses no module; imported only by App or generic code |
 | `renderer/src/composables/useMatrixRain.js` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/composables/useNewRowMarker.js` | Ui | uses no module; imported only by App or generic code |
 | `renderer/src/composables/usePasteShortcut.js` | Ui | uses no module; imported only by App or generic code |
-| `renderer/src/composables/usePopover.js` | Ui | uses no module; imported by Comparison, Runner, Snippets, Spreadsheet |
+| `renderer/src/composables/usePopover.js` | Ui | uses no module; imported by Comparison, Runner, Snippets, Spreadsheet and generic code |
 | `renderer/src/composables/usePresentationKeys.js` | Ui | uses no module; imported only by App or generic code |
-| `renderer/src/composables/useQuickLookKeys.js` | Ui | uses no module; imported by Comparison, QuickLook, TextTools |
+| `renderer/src/composables/useQuickLookKeys.js` | Ui | uses no module; imported by QuickLook, TextTools and generic code |
+| `renderer/src/composables/useRowReorder.js` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/composables/useSidebarResize.js` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/composables/useSnippetEditorView.js` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/composables/useSnippetFindKeys.js` | Ui | uses no module; imported only by App or generic code |
 | `renderer/src/composables/useTabCycleKeys.js` | Ui | uses no module; imported only by App or generic code |
-| `renderer/src/composables/useToolDraft.js` | Ui | uses no module; imported by Comparison, Settings, Snippets, TextTools |
-| `renderer/src/composables/useToolOutput.js` | Ui | uses no module; imported by Comparison, TextTools |
+| `renderer/src/composables/useTextareaMarkup.js` | Ui | uses no module; imported only by App or generic code |
+| `renderer/src/composables/useToolDraft.js` | Ui | uses no module; imported by Comparison, Settings, TextTools and generic code |
+| `renderer/src/composables/useToolOutput.js` | Ui | uses no module; imported by Comparison, TextTools and generic code |
+| `renderer/src/composables/useToolbarOverflow.js` | Ui | uses no module; imported only by App or generic code |
 | `renderer/src/i18n/index.js` | I18n | plan table |
 | `renderer/src/icons.js` | ? | plan table |
 | `renderer/src/keys.js` | ? | plan table |
@@ -582,11 +619,17 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/styles/ui.css` | Ui | plan table |
 | `renderer/src/types.js` | ? | plan table |
 | `renderer/src/utils/accelerator.js` | ? | uses no module; imported by Onboarding, Settings |
-| `renderer/src/utils/pasteNames.js` | ? | uses no module; imported by Comparison, Snippets |
+| `renderer/src/utils/barFit.js` | ? | uses no module; imported only by App or generic code |
+| `renderer/src/utils/findKeys.js` | ? | uses no module; imported only by App or generic code |
+| `renderer/src/utils/miniHighlight.js` | ? | uses no module; imported by TextTools and generic code |
+| `renderer/src/utils/pasteNames.js` | ? | uses no module; imported by Comparison and generic code |
 | `renderer/src/utils/props.js` | ? | plan table |
-| `renderer/src/utils/relativeTime.js` | ? | uses no module; imported by Claude, Settings, Sharing, TextTools |
-| `renderer/src/utils/rowKind.js` | ? | uses no module; imported by QuickLook, Snippets, TextTools |
+| `renderer/src/utils/relativeTime.js` | ? | uses no module; imported by Claude, Settings, Sharing and generic code |
+| `renderer/src/utils/rowColor.js` | ? | uses no module; imported by Snippets and generic code |
+| `renderer/src/utils/rowKind.js` | ? | uses no module; imported by QuickLook and generic code |
 | `renderer/src/utils/rowOrder.js` | ? | uses no module; imported by Snippets, Vault |
+| `renderer/src/utils/sidebarRecent.js` | ? | uses no module; imported only by App or generic code |
+| `renderer/src/utils/sidebarWidth.js` | ? | uses no module; imported only by App or generic code |
 | `renderer/src/utils/viewChrome.js` | ? | uses no module; imported by Comparison and generic code |
 | `shared-legacy/i18n/en-XA.json` | I18n | plan table |
 | `shared-legacy/i18n/en.json` | I18n | plan table |
@@ -636,50 +679,30 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/shareErrors.js` | Domain | plan table |
 | `shared-legacy/keyName.js` | Domain | plan table |
 
-## Snippets (68)
+## Snippets (46)
 
 | file | layer | decided by |
 | --- | --- | --- |
 | `main/snippets.js` | Infrastructure | plan table |
-| `renderer/src/components/DiffsPanel.vue` | Renderer | **check**: uses Snippets ×5, Comparison ×2, Tabs ×2, Vault ×1, Claude ×1, Sharing ×1, Settings ×1, ImageExport ×1 |
-| `renderer/src/components/DiffsWhoseSwitch.vue` | Renderer | uses no module; only Snippets imports it |
-| `renderer/src/components/EncryptDecryptDialog.vue` | Renderer | **check**: uses Snippets ×4, Tabs ×3, Comparison ×3, Vault ×2, Onboarding ×1, Sharing ×1, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Settings ×1, TextTools ×1 |
-| `renderer/src/components/ExternalDiffsSection.vue` | Renderer | **check**: uses Snippets ×4, Comparison ×2, Vault ×1, Sharing ×1, Settings ×1, Tabs ×1, ImageExport ×1 |
-| `renderer/src/components/PasteInput.vue` | Renderer | **check**: uses Snippets ×4, Tabs ×3, Comparison ×3, Onboarding ×1, Sharing ×1, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Settings ×1, Vault ×1 |
 | `renderer/src/components/QuickLookResults.vue` | Renderer | **check**: uses Snippets ×1, QuickLook ×1 |
 | `renderer/src/components/RetagDiffDialog.vue` | Renderer | **check**: uses Snippets ×2, Vault ×1, Settings ×1 |
 | `renderer/src/components/RowMeta.vue` | Renderer | uses only Snippets |
-| `renderer/src/components/SaveDiffDialog.vue` | Renderer | **check**: uses Snippets ×3, Comparison ×1, Tabs ×1, Vault ×1, Sharing ×1, Settings ×1 |
-| `renderer/src/components/SavedDiffRow.vue` | Renderer | **check**: uses Snippets ×3, Comparison ×2, Settings ×1, Tabs ×1, Vault ×1, ImageExport ×1, Sharing ×1 |
-| `renderer/src/components/SavedDiffs.vue` | Renderer | **check**: uses Snippets ×7, TextTools ×3, Comparison ×3, Claude ×2, Tabs ×2, Vault ×1, Sharing ×1, Settings ×1, ImageExport ×1, Backup ×1, LAN ×1, Merge ×1 |
-| `renderer/src/components/SavedDiffsSection.vue` | Renderer | **check**: uses Snippets ×5, Comparison ×2, Tabs ×2, Vault ×1, Settings ×1, ImageExport ×1, Sharing ×1 |
-| `renderer/src/components/SectionHeader.vue` | Renderer | uses no module; only Snippets imports it |
-| `renderer/src/components/ShowInFolderButton.vue` | Renderer | uses no module; only Snippets imports it |
-| `renderer/src/components/SidebarNotice.vue` | Renderer | uses no module; only Snippets imports it |
 | `renderer/src/components/SidebarSearch.vue` | Renderer | uses only Snippets |
 | `renderer/src/components/SnippetColorMenu.vue` | Renderer | **check**: uses Snippets ×2, Tabs ×1 |
 | `renderer/src/components/SnippetDeleteDialog.vue` | Renderer | **check**: uses Snippets ×1, Settings ×1 |
 | `renderer/src/components/SnippetDocumentHead.vue` | Renderer | **check**: uses Snippets ×4, Cli ×1, Settings ×1 |
 | `renderer/src/components/SnippetFillDialog.vue` | Renderer | **check**: uses Snippets ×3, Comparison ×1, Settings ×1 |
 | `renderer/src/components/SnippetNameField.vue` | Renderer | **check**: uses Snippets ×1, Cli ×1 |
-| `renderer/src/components/SnippetRow.vue` | Renderer | **check**: uses Snippets ×5, Settings ×1, Comparison ×1, Claude ×1 |
 | `renderer/src/components/SnippetSecretMask.vue` | Renderer | **check**: uses only Snippets, but imported by Comparison, Settings |
-| `renderer/src/components/SnippetsPanel.vue` | Renderer | **check**: uses Snippets ×7, Claude ×2, Comparison ×2, Settings ×1, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Tabs ×1 |
 | `renderer/src/components/TagChipRow.vue` | Renderer | uses only Snippets |
 | `renderer/src/components/TagChipsField.vue` | Renderer | uses only Snippets |
 | `renderer/src/components/TagGlyph.vue` | Renderer | uses no module; only Snippets imports it |
 | `renderer/src/components/TagManagePopover.vue` | Renderer | uses only Snippets |
 | `renderer/src/components/TagOverflowPopover.vue` | Renderer | uses no module; only Snippets imports it |
-| `renderer/src/composables/useDataDir.js` | Renderer | uses no module; only Snippets imports it |
 | `renderer/src/composables/useDiagramWarmup.js` | Renderer | **check**: uses Snippets ×1, Comparison ×1 |
-| `renderer/src/composables/useFileDrop.js` | Renderer | **check**: uses Snippets ×4, Tabs ×3, Comparison ×3, Onboarding ×1, Sharing ×1, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Settings ×1, Vault ×1 |
-| `renderer/src/composables/useNewRowMarker.js` | Renderer | uses no module; only Snippets imports it |
 | `renderer/src/composables/useRowColorMenu.js` | Renderer | uses no module; only Snippets imports it |
-| `renderer/src/composables/useRowReorder.js` | Renderer | uses no module; only Snippets imports it |
-| `renderer/src/composables/useSidebarResize.js` | Renderer | uses no module; only Snippets imports it |
 | `renderer/src/composables/useSidebarTags.js` | Renderer | **check**: uses Snippets ×2, Vault ×1 |
 | `renderer/src/composables/useSnippetDiffSync.js` | Renderer | **check**: uses Snippets ×2, Comparison ×1 |
-| `renderer/src/composables/useSnippetDraft.js` | Renderer | **check**: uses Snippets ×5, Comparison ×3, ImageExport ×1, Settings ×1 |
 | `renderer/src/composables/useSnippetDrag.js` | Renderer | uses only Snippets |
 | `renderer/src/composables/useSnippetFill.js` | Renderer | **check**: uses Snippets ×3, Comparison ×1, Settings ×1 |
 | `renderer/src/composables/useSnippetFilters.js` | Renderer | uses only Snippets |
@@ -692,9 +715,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/stores/snippetStore.js` | Renderer | plan table |
 | `renderer/src/stores/snippetTags.js` | Renderer | plan table |
 | `renderer/src/stores/tabSnippets.js` | Renderer | plan table |
-| `renderer/src/utils/rowColor.js` | Domain | uses no module; only Snippets imports it |
 | `renderer/src/utils/secretSnippet.js` | Domain | plan table |
-| `renderer/src/utils/sidebarWidth.js` | Domain | uses no module; only Snippets imports it |
 | `renderer/src/utils/snippetExamples.js` | Domain | plan table |
 | `renderer/src/utils/snippetFileSave.js` | Renderer | plan table |
 | `renderer/src/utils/snippetHistory.js` | Domain | plan table |
@@ -732,7 +753,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/sheetCells.js` | Domain | plan table |
 | `renderer/src/utils/spreadsheetDiff.js` | Domain | plan table |
 
-## Tabs (30)
+## Tabs (29)
 
 | file | layer | decided by |
 | --- | --- | --- |
@@ -742,7 +763,6 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/components/TabCloseDialog.vue` | Renderer | **check**: uses Tabs ×3, Settings ×1 |
 | `renderer/src/components/TabContextMenu.vue` | Renderer | uses no module; only Tabs imports it |
 | `renderer/src/components/TabEvictDialog.vue` | Renderer | **check**: uses Tabs ×2, Settings ×1 |
-| `renderer/src/components/TopBar.vue` | Renderer | **check**: uses Tabs ×6, Comparison ×4, Snippets ×3, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Claude ×1 |
 | `renderer/src/composables/useAppUpdated.js` | Renderer | uses only Tabs |
 | `renderer/src/composables/useDataDirMove.js` | Renderer | **check**: uses Tabs ×2, Comparison ×1 |
 | `renderer/src/composables/useInlineEdit.js` | Renderer | uses no module; only Tabs imports it |
@@ -767,28 +787,21 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/tabStrip.js` | Domain | plan table |
 | `renderer/src/utils/tabs.js` | Renderer | plan table |
 
-## TextTools (65)
+## TextTools (53)
 
 | file | layer | decided by |
 | --- | --- | --- |
 | `main/hashTools.js` | Infrastructure | plan table |
 | `main/textCrypt.js` | Infrastructure | plan table |
 | `main/textTools.js` | Infrastructure | plan table |
-| `renderer/src/components/AppDialogs.vue` | Renderer | **check**: uses TextTools ×10, Snippets ×8, Comparison ×7, Settings ×6, Tabs ×5, Vault ×2, Backup ×1, Mail ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, QuickLook ×1, Onboarding ×1, Claude ×1, Runner ×1, Cli ×1 |
 | `renderer/src/components/HighlightedTextarea.vue` | Renderer | uses no module; only TextTools imports it |
-| `renderer/src/components/HomePanel.vue` | Renderer | **check**: uses TextTools ×3, Comparison ×2, Snippets ×1, Vault ×1, Backup ×1, ImageExport ×1, LAN ×1, Merge ×1, Sharing ×1, Settings ×1, Tabs ×1 |
 | `renderer/src/components/JiraRendered.vue` | Renderer | **check**: uses only TextTools, but imported by Comparison |
 | `renderer/src/components/JiraTable.vue` | Renderer | uses no module; only TextTools imports it |
 | `renderer/src/components/JsonTree.vue` | Renderer | uses no module; only TextTools imports it |
 | `renderer/src/components/MarkdownRendered.vue` | Renderer | **check**: uses only TextTools, but imported by Comparison |
-| `renderer/src/components/QuickLook.vue` | Renderer | **check**: uses TextTools ×13, QuickLook ×3, Snippets ×2, Comparison ×2, Settings ×2, Cli ×1 |
-| `renderer/src/components/QuickLookCompose.vue` | Renderer | **check**: uses TextTools ×4, Comparison ×1, Snippets ×1, Cli ×1 |
 | `renderer/src/components/QuickLookConvert.vue` | Renderer | **check**: uses TextTools ×9, Settings ×2, Comparison ×1 |
-| `renderer/src/components/QuickLookFooter.vue` | Renderer | uses no module; only TextTools imports it |
-| `renderer/src/components/QuickLookSearch.vue` | Renderer | uses no module; only TextTools imports it |
 | `renderer/src/components/RenderedEditor.vue` | Renderer | **check**: uses only TextTools, but imported by Comparison |
 | `renderer/src/components/SnippetFormatControl.vue` | Renderer | **check**: uses only TextTools, but imported by LAN |
-| `renderer/src/components/TextToolDialog.vue` | Renderer | **check**: uses TextTools ×10, Settings ×2, Snippets ×1, Comparison ×1 |
 | `renderer/src/components/ToolBase64.vue` | Renderer | uses only TextTools |
 | `renderer/src/components/ToolHash.vue` | Renderer | uses only TextTools |
 | `renderer/src/components/ToolJson.vue` | Renderer | uses only TextTools |
@@ -800,10 +813,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/components/XmlTree.vue` | Renderer | uses no module; only TextTools imports it |
 | `renderer/src/composables/useContentEditable.js` | Renderer | uses only TextTools |
 | `renderer/src/composables/useFormatToolbar.js` | Renderer | **check**: uses only TextTools, but imported by Comparison |
-| `renderer/src/composables/useHighlightedInput.js` | Renderer | uses no module; only TextTools imports it |
-| `renderer/src/composables/useLauncherFocus.js` | Renderer | uses no module; only TextTools imports it |
 | `renderer/src/composables/usePanelScroll.js` | Renderer | uses no module; only TextTools imports it |
-| `renderer/src/composables/useTextareaMarkup.js` | Renderer | uses no module; only TextTools imports it |
 | `renderer/src/features/tools/components/ToolTiles.vue` | Renderer | slice tools |
 | `renderer/src/features/tools/components/ToolsSection.vue` | Renderer | slice tools |
 | `renderer/src/features/tools/index.js` | Renderer | slice tools |
@@ -826,9 +836,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/markdownRender.js` | Domain | plan table |
 | `renderer/src/utils/markdownSerialize.js` | Domain | plan table |
 | `renderer/src/utils/markupEdit.js` | Domain | plan table |
-| `renderer/src/utils/miniHighlight.js` | Domain | uses no module; only TextTools imports it |
 | `renderer/src/utils/regex.js` | Renderer | plan table |
-| `renderer/src/utils/sidebarRecent.js` | Domain | uses no module; only TextTools imports it |
 | `renderer/src/utils/sqlFormat.js` | Domain | plan table |
 | `renderer/src/utils/textFormats.js` | Domain | plan table |
 | `renderer/src/utils/toolGroups.js` | Domain | plan table |
@@ -837,7 +845,7 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `renderer/src/utils/uuid.js` | Domain | plan table |
 | `renderer/src/utils/xml.js` | Domain | plan table |
 
-## Vault (15)
+## Vault (14)
 
 | file | layer | decided by |
 | --- | --- | --- |
@@ -848,7 +856,6 @@ settled per module in that module's own iteration, step 1 of the module loop.
 | `main/storeEntries.js` | Domain or Application | plan table |
 | `main/vault.js` | Infrastructure | plan table |
 | `main/vaultCrypt.js` | Infrastructure | plan table |
-| `renderer/src/components/SnippetPassphraseDialog.vue` | Renderer | **check**: uses Vault ×1, Comparison ×1, Snippets ×1, Settings ×1 |
 | `renderer/src/components/VaultCategoryDeleteDialog.vue` | Renderer | **check**: uses Vault ×1, Settings ×1 |
 | `renderer/src/composables/useDiffRows.js` | Renderer | **check**: uses Vault ×1, Snippets ×1 |
 | `renderer/src/passphrase.js` | Renderer | plan table |

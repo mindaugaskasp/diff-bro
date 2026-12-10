@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iteration 0 done; Iteration 1 in progress |
-| **Progress** | 1 / 20 iterations — Iteration 0 done 2026-12-10; Iteration 1 in progress |
+| **Status**   | approved 2026-12-10 — Iterations 0 and 1 done; Iteration 2 not started |
+| **Progress** | 2 / 20 iterations — Iterations 0 and 1 done 2026-12-10; next is Iteration 2, the `Spreadsheet` pilot |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -107,6 +107,7 @@ maintainer's sign-off and an edit to this table.
 | D43 | `Shared/Ipc` never imports Electron. `App` injects `ipcMain` and `ipcRenderer` through small interfaces, and tests use in-memory fakes. The rule "`ipcMain.handle` appears only in `Shared/Ipc`" therefore reads "only in `App/Main`'s adapter". Settled 2026-12-10. |
 | D44 | A port is added to `src/Shared/Ports` with its first consumer, in the module iteration that needs it, shaped by a real caller and covered by a fake in that module's tests. Iteration 1 commits none: knip and dependency-cruiser both reject an interface nothing uses. The renderer composition root arrives the same way, with the first renderer code that needs it. Settled 2026-12-10. |
 | D45 | The program-running port is `ProgramRunner`, not `ProcessRunner`: `process` stays a banned word. Settled 2026-12-10. |
+| D46 | `module-map.md` is signed off. The maintainer delegated the file-by-file review on 2026-12-10 and asked for standard practice, so three rules settle what the import graph cannot: a file that draws on four or more modules is the app shell and goes to `App/Renderer`; generic code several modules import goes to `Shared`; a file that couples two or three modules goes to the one it uses most, and the other dependency is inverted when that module converts (a port in `Shared/Ports`, a prop or slot, or a command). Each module's iteration may move a file the map placed wrongly, and says so in its Findings. |
 
 ## Target architecture
 
@@ -588,9 +589,9 @@ fixture trips every gate in the tables above.
 
 ### Iteration 1 — Skeleton, shared kernel, move map
 
-- [ ] `module-map.md`: every file under `src/` assigned to a module layer,
+- [x] `module-map.md`: every file under `src/` assigned to a module layer,
       `App` or `Shared`, including all 252 components and 93 composables.
-      **Maintainer sign-off before anything moves.**
+      **Signed off 2026-12-10 (D46).**
 - [x] `src/Shared/Kernel`: `Result`, `DomainError`, `assertNever`, branded id
       helper, `KeyMaterial` brand. Typed tests.
 - [x] `src/Shared/Ipc`: `defineChannel`, `resultSchema`, the main-side
@@ -950,8 +951,8 @@ a value 6; async function named for pure work 3.
 
 ### Iteration 1 — 2026-12-10
 
-**Open on one line:** `module-map.md` is a draft and needs the maintainer's
-sign-off. Everything else on the checklist is done.
+**Done.** Every checklist line is ticked; `module-map.md` was signed off by
+delegation (D46). CI run 48641421379 is green on every job.
 
 #### What was built
 
@@ -1019,7 +1020,8 @@ sign-off. Everything else on the checklist is done.
 7. **dependency-cruiser now cruises `tests/` as well**, because its orphan rule
    knows nothing of entry points and reported every file only a test imports.
    knip remains the real check for unused files.
-8. **The draft module map leaves 116 files for a decision by hand.** They are
+8. **The module map leaves 82 files to be settled per module**, after 35 that
+   span four or more modules went to `App` as shell. They are
    the files that import from several modules, and so the places D22 will bite:
    `SettingsDialog.vue`, `HomePanel.vue`, `App.vue`'s children, the stores that
    form the four known cycles. Each needs splitting, or a port in `Shared`.
