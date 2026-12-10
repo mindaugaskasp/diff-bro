@@ -464,6 +464,9 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
 - **Secondary text is `--text-meta`, not `--text-dim`.** Ages, counts and tag
   words in a row are 10.5–11.5px and answer to 4.5:1; `--text-dim` misses that
   on solar, sepia, nord and bloom. `--text-dim` stays for what it was tuned for.
+- **A select in a toolbar is `.btn-select`** (`ui.css`): a native `<select>` drawn
+  as a resting `.btn-sm`, with its chevron from `<AppIcon>`. Settings and the
+  status bar keep their own selects; a second toolbar select uses this class.
 - **Controls and glyphs use the predefined size scale — never a bespoke box.**
   `--control-h` (30px), `--control-h-sm` (26px) and `--chip-h` (20px) in
   `tokens.css` are the only heights a button, icon button or key chip may take,

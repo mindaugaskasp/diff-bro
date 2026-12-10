@@ -1846,7 +1846,9 @@
     },
     "proposals": {
       "label": "From Claude",
-      "title": "From Claude · {n}",
+      "discardAll": "Discard all",
+      "discardAllTitle": "Discard all proposals?",
+      "discardAllNote": "{n} proposals from Claude will be discarded.",
       "select": "Select",
       "done": "Done",
       "selected": "{n} selected",

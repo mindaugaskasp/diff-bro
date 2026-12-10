@@ -3,7 +3,7 @@
 |                                         |                                                                             |
 | --------------------------------------- | --------------------------------------------------------------------------- |
 | **Status**                              | in-progress                                                                 |
-| **Progress**                            | 6 / 13 steps                                                                |
+| **Progress**                            | 12 / 13 steps                                                               |
 | **Branch**                              | `improvement/snippet-format-button` (bottom of a two-slice git-spice stack) |
 | **Started**                             | 2026-12-10                                                                  |
 | **Finished**                            |                                                                             |
@@ -174,12 +174,12 @@ Slice 1
 
 Slice 2
 
-- [ ] 7. Failing store test; then `claudeStore.discardAll(kind)`.
-- [ ] 8. Failing `e2e/claude-proposals-discard-all.spec.mjs`.
-- [ ] 9. `ProposalsGroup.vue`: chip, button; `ProposalsDiscardAllDialog.vue` on `BaseDialog` inside the claude slice.
-- [ ] 10. Copy in `en.json`; pseudolocale regenerated.
-- [ ] 11. Sweep surface `proposals-discard-all`.
-- [ ] 12. `docs/features.md`, `docs/standards.md`, design kit.
+- [x] 7. Failing store test; then `claudeStore.discardAll(kind)`.
+- [x] 8. Failing `e2e/claude-proposals-discard-all.spec.mjs`.
+- [x] 9. `ProposalsGroup.vue`: chip, button; `ProposalsDiscardAllDialog.vue` on `BaseDialog` inside the claude slice.
+- [x] 10. Copy in `en.json`; pseudolocale regenerated.
+- [x] 11. Sweep surface `proposals-discard-all`.
+- [x] 12. `docs/features.md`, `docs/standards.md`, design kit.
 - [ ] 13. `/validate`, full e2e in the container, PRs.
 
 ## Decisions

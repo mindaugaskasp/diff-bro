@@ -173,13 +173,19 @@ export const useClaudeStore = defineStore('claude', {
       if (kept.some(Boolean)) this._settle(kept.filter(Boolean), 'accepted')
     },
     discardSelected() {
-      const items = this.pending.filter((p) => this.selected.includes(p.id))
+      this._discard(this.pending.filter((p) => this.selected.includes(p.id)))
+    },
+    /** @param {'snippet'|'comparison'} kind */
+    discardAll(kind) {
+      this._discard(this.pending.filter((p) => p.kind === kind))
+    },
+    _discard(items) {
       this.selected = []
-      if (items.length)
-        this._settle(
-          items.map((p) => ({ id: p.id, name: p.name })),
-          'discarded'
-        )
+      if (!items.length) return
+      this._settle(
+        items.map((p) => ({ id: p.id, name: p.name })),
+        'discarded'
+      )
     },
     _settle(items, verb) {
       if (this.undoable) this._finalize()
