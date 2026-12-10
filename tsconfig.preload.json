@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "tsBuildInfoFile": "node_modules/.cache/tsc/preload/tsconfig.tsbuildinfo",
+    "outDir": "node_modules/.cache/tsc/preload"
+  },
+  "files": [],
+  "include": ["src/App/Preload/**/*"],
+  "references": [
+    {
+      "path": "./tsconfig.domain.json"
+    }
+  ]
+}

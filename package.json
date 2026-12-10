@@ -31,7 +31,8 @@
     "render:brand": "electron scripts/render-brand-assets.mjs",
     "check:structure": "node scripts/check-structure.mjs",
     "check:i18n": "node scripts/check-i18n.mjs",
-    "check:rawtext": "node scripts/check-raw-text.mjs"
+    "check:rawtext": "node scripts/check-raw-text.mjs",
+    "typecheck": "vue-tsc -b"
   },
   "dependencies": {
     "@intlify/core": "^11.4.18",

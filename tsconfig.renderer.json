@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "tsBuildInfoFile": "node_modules/.cache/tsc/renderer/tsconfig.tsbuildinfo",
+    "outDir": "node_modules/.cache/tsc/renderer"
+  },
+  "files": [],
+  "include": [
+    "src/Modules/*/Renderer/**/*",
+    "src/Modules/*/renderer.ts",
+    "src/Shared/Ui/**/*",
+    "src/App/Renderer/**/*"
+  ],
+  "references": [
+    {
+      "path": "./tsconfig.domain.json"
+    }
+  ],
+  "vueCompilerOptions": {
+    "strictTemplates": true
+  }
+}

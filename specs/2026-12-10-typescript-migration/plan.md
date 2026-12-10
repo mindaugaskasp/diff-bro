@@ -531,8 +531,9 @@ been run eight times, the largest module after that, the app shell last.
       failed 2026-12-10, not installed.** Blocked on the maintainer (Findings).
 - [x] Audit `zod` 4 as a production dependency: runtime deps, network, `eval` /
       `new Function` use, install scripts, `npm audit`. Confirm jitless mode.
-- [ ] `tsconfig.base.json` and the five project configs. `tsc -b` passes with
-      zero `.ts` files.
+- [x] `tsconfig.base.json` and the six project configs (the sixth,
+      `tsconfig.tooling.json`, covers `eslint-rules/`). `npm run typecheck`
+      (`vue-tsc -b`) passes with zero `.ts` files.
 - [ ] electron-vite and Vitest resolve `.ts`; `@vitejs/plugin-vue` handles
       `lang="ts"`. One throwaway `.ts` file imported from a `.js` file builds,
       tests and packages, then is removed.
