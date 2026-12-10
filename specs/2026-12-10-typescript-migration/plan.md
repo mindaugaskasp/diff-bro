@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iteration 0 built on the branch, two lines of it open (Findings) |
-| **Progress** | 0 / 20 iterations — Iteration 0 is open on CI confirmation |
+| **Status**   | approved 2026-12-10 — Iteration 0 done; Iteration 1 in progress |
+| **Progress** | 1 / 20 iterations — Iteration 0 done 2026-12-10; Iteration 1 in progress |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -572,9 +572,8 @@ been run eight times, the largest module after that, the app shell last.
       on one existing file.
 - [x] `.githooks/pre-commit`, `.githooks/pre-push`, `prepare` script; both
       hooks tested by committing a deliberate violation and seeing it refused.
-- [ ] CI: `vue-tsc -b`, oxlint, dependency-cruiser and knip added to
-      `check:static` (**done**); green on ubuntu and windows (**not yet
-      confirmed: needs a push**).
+- [x] CI: `vue-tsc -b`, oxlint, dependency-cruiser and knip added to
+      `check:static`; green on ubuntu and windows (run 48629509202).
 
 **Exit:** `npm run check` green on both CI platforms; zero files under `src/`
 changed; a new `.js` under `src/` fails the build; a deliberately bad `.ts`
@@ -768,8 +767,12 @@ recorded, dated.
 
 ### Iteration 0 — 2026-12-10
 
-**Open.** One line of the checklist is not done, so Iteration 0 is not
-finished until CI is green on ubuntu and windows.
+**Done.** Every checklist line is ticked, and CI run 48629509202 on commit
+`bcef92fe` is green: ubuntu, windows, the packaged smoke and all 12 e2e
+shards. The first run failed on Windows only, in knip: it cannot resolve
+Vite's root-relative script tags in the two renderer HTML files there, so
+`knip.jsonc` lists them under `ignoreUnresolved`. dependency-cruiser's paths
+were forward-slash on Windows, as the cycle keys need.
 
 #### Audits
 
@@ -931,8 +934,6 @@ a value 6; async function named for pure work 3.
     not touch `src/`.
 16. **Five files in Prettier's scope are not formatted today**, so
     `pre-commit` refuses a commit that touches one until it is formatted.
-17. **Windows is unproven.** The new checks compare forward-slash paths from
-    dependency-cruiser and knip; whether both report them that way on Windows
-    is only known once CI runs.
+17. Windows was unproven when this was written; CI has since run (above).
 18. `docs/standards.md` gives the coverage floors as 93/86/92/95;
     `vitest.config.mjs` enforces 95/88/95/96.
