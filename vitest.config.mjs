@@ -16,7 +16,7 @@ export default defineConfig({
     // localStorage needs a non-opaque origin in jsdom
     environmentOptions: { jsdom: { url: 'http://localhost/' } },
     setupFiles: ['tests/setup.js'],
-    include: ['tests/**/*.test.js'],
+    include: ['tests/**/*.test.{js,ts}'],
     // A HANG detector, not a performance budget — which is why it is generous.
     // The Windows runner is roughly 7x slower than a dev machine on these
     // jsdom-heavy tests, and ~40 of them sit over 300ms locally (the slowest at
