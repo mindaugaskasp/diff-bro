@@ -549,7 +549,7 @@ been run eight times, the largest module after that, the app shell last.
       `max-public-methods`, `max-constructor-dependencies`,
       `no-public-mutable-field`. Each rule has `RuleTester` tests under
       `tests/eslint-rules/` with failing and passing fixtures.
-- [ ] `scripts/lib/jsRemaining.mjs` generated from the tree, and its check
+- [x] `scripts/lib/jsRemaining.mjs` generated from the tree, and its check
       wired into `check:static`.
 - [ ] `scripts/lib/namingDebt.mjs`: run the naming rules over existing `.js`,
       record counts per file, wire the shrink-only check.
