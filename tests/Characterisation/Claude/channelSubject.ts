@@ -1,5 +1,5 @@
 // The one file that knows how the Claude connection's channels are served. The
-// suite beside it is frozen through the conversion; only these bindings move.
+// suite beside it was frozen through the conversion; only these bindings moved.
 //
 // Nothing here can reach the user's own Claude apps: the home folder is a
 // temporary one, checked before every call, and no program is ever started,
@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { vi } from 'vitest'
 
 type Fields = Readonly<Record<string, unknown>>
-type Listener = (event: unknown, ...given: unknown[]) => unknown
+type Listener = (event: unknown, request: unknown) => Promise<unknown>
 
 const root = mkdtempSync(join(tmpdir(), 'diffbro-claude-channels-'))
 export const profileDirectory = join(root, 'profile')
@@ -42,11 +42,6 @@ vi.mock('electron', () => ({
     ['getLocale']: (): string => 'en',
     ['getAppPath']: (): string => '/repo',
     isPackaged: true
-  },
-  ipcMain: {
-    handle: (name: string, listener: Listener): void => {
-      listeners.set(name, listener)
-    }
   },
   ['BrowserWindow']: {
     fromWebContents: (): null => null,
@@ -123,8 +118,35 @@ function assertTemporaryHome(): void {
 
 assertTemporaryHome()
 
-const { registerClaudeIpc } = await import('../../../src/main/claude.js')
-registerClaudeIpc()
+// The module as the app starts it: the legacy main process lends Electron,
+// the vault key and the inbox through src/main/claude.js. The home folder and
+// the program runner are named here outright as well, so neither depends on
+// a fake having reached the lender.
+const { claudeLent } = await import('../../../src/main/claude.js')
+const { startModules } = await import('../../../src/App/Main/startModules')
+const { createTranslator } = await import('../../../src/Shared/I18n/createTranslator')
+const { idleLegacyMain } = await import('../../App/Main/idleLegacyMain')
+
+const recordedRun = (file: string, args: string[], options: object): Promise<unknown> => {
+  world.started.push({ file, args, options: { ...options } })
+  return world.shouldFail ? Promise.reject(new Error('exit 1')) : Promise.resolve()
+}
+
+startModules({
+  ...idleLegacyMain(),
+  ipcMain: {
+    handle: (name, listener): void => {
+      listeners.set(name, listener)
+    }
+  },
+  claude: {
+    ...(claudeLent as unknown as ReturnType<typeof idleLegacyMain>['claude']),
+    homedir: () => home,
+    environment: () => ({ ...process.env, HOME: home, APPDATA: join(home, 'AppData', 'Roaming') }),
+    runProgram: recordedRun
+  },
+  translate: createTranslator('en')
+})
 
 export const inboxDirectory = join(profileDirectory, 'claude-inbox')
 
@@ -170,11 +192,16 @@ export function installCli(): string {
   return path
 }
 
-function invoke(name: string, ...given: unknown[]): Promise<unknown> {
+// A request main refuses for its shape never reaches a handler.
+async function invoke(name: string, request: unknown): Promise<Fields> {
   assertTemporaryHome()
   const listener = listeners.get(name)
   if (!listener) throw new Error(`no handler for ${name}`)
-  return Promise.resolve(listener({ sender: {} }, ...given))
+  try {
+    return (await listener({ sender: {} }, request)) as Fields
+  } catch {
+    return { ok: false, error: 'bad-request' }
+  }
 }
 
 // ── the connection ───────────────────────────────────────────────────────────
@@ -189,24 +216,19 @@ export interface Connection {
 
 export type Changed = Connection | { readonly refusal: string }
 
-function connectionOf(answer: unknown): Changed {
-  const { enabled, keyError, error, ...others } = answer as Fields
-  if (typeof error === 'string') return { refusal: error }
-  return { ...others, isEnabled: enabled === true, hasKeyError: keyError === true } as Connection
+function connectionOf(answer: Fields): Changed {
+  if (answer['ok'] !== true) return { refusal: String(answer['error']) }
+  return answer['value'] as Connection
 }
 
 export async function connection(): Promise<Connection> {
-  return connectionOf(await invoke('claude:connection')) as Connection
+  return connectionOf(await invoke('claude:connection', {})) as Connection
 }
 
 // Signs the grant under the vault key and keeps it. The grant is whatever the
 // window sent.
 export async function setConnection(grant: unknown): Promise<Changed> {
-  const legacy =
-    typeof grant === 'object' && grant !== null && 'isEnabled' in grant
-      ? { ...grant, enabled: grant.isEnabled }
-      : grant
-  return connectionOf(await invoke('claude:setConnection', legacy))
+  return connectionOf(await invoke('claude:setConnection', grant))
 }
 
 export interface Logged {
@@ -216,36 +238,32 @@ export interface Logged {
 }
 
 export async function activity(): Promise<Logged[]> {
-  const entries = (await invoke('claude:activity')) as Fields[]
-  return entries.map((entry) => ({
-    when: Number(entry['at']),
-    tool: String(entry['tool']),
-    touched: typeof entry['item'] === 'string' ? entry['item'] : null
-  }))
+  return (await invoke('claude:activity', {}))['value'] as Logged[]
 }
 
 export async function clearActivity(): Promise<void> {
-  await invoke('claude:clearActivity')
+  await invoke('claude:clearActivity', {})
 }
 
 // ── the inbox ────────────────────────────────────────────────────────────────
 
 export async function inboxList(): Promise<Fields[]> {
-  return (await invoke('inbox:list')) as Fields[]
+  return (await invoke('inbox:list', {}))['value'] as Fields[]
 }
 
+// An id that is not text names no proposal.
 export async function inboxRead(id: unknown): Promise<Fields | null> {
-  return (await invoke('inbox:read', id)) as Fields | null
+  return ((await invoke('inbox:read', { id }))['value'] ?? null) as Fields | null
 }
 
 // Whether the id named a proposal's place at all; only then is anything removed.
 export async function isDiscarded(id: unknown): Promise<boolean> {
-  return ((await invoke('inbox:discard', id)) as { ok: boolean }).ok
+  return (await invoke('inbox:discard', { id }))['value'] === true
 }
 
 // ── the Claude apps ──────────────────────────────────────────────────────────
 
-export interface AppState {
+interface AppState {
   readonly isAvailable: boolean
   readonly status: string
 }
@@ -256,19 +274,8 @@ export interface Apps {
   readonly desktop: AppState | null
 }
 
-function appOf(state: unknown): AppState | null {
-  if (typeof state !== 'object' || state === null) return null
-  const fields = state as Fields
-  return { isAvailable: fields['available'] === true, status: String(fields['status']) }
-}
-
-function appsOf(answer: unknown): Apps {
-  const { code, desktop } = answer as Fields
-  return { code: appOf(code) ?? { isAvailable: false, status: 'unknown' }, desktop: appOf(desktop) }
-}
-
 export async function apps(): Promise<Apps> {
-  return appsOf(await invoke('claude:apps'))
+  return (await invoke('claude:apps', {}))['value'] as Apps
 }
 
 export type Connected =
@@ -278,9 +285,9 @@ export type Connected =
 
 // The window names a target, never a path or a command.
 export async function connectApp(target: unknown): Promise<Connected> {
-  const answer = (await invoke('claude:connectApp', target)) as Fields
-  const found = answer['apps'] === undefined ? {} : { apps: appsOf(answer['apps']) }
-  if (answer['ok'] === true) return { kind: 'connected', apps: appsOf(answer['apps']) }
-  if (answer['canceled'] === true) return { kind: 'canceled', apps: appsOf(answer['apps']) }
-  return { kind: 'refused', reason: String(answer['error']), ...found }
+  const answer = await invoke('claude:connectApp', { target })
+  if (answer['ok'] === true) return answer['value'] as Connected
+  if (typeof answer['error'] === 'string') return { kind: 'refused', reason: answer['error'] }
+  const { code, apps: found } = answer['error'] as { code: string; apps: Apps }
+  return { kind: 'refused', reason: code, apps: found }
 }

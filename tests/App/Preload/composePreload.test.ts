@@ -31,7 +31,16 @@ describe('composePreload', () => {
       'disableLanguage',
       'setStopAfter',
       'startRun',
-      'stopRun'
+      'stopRun',
+      'claudeConnection',
+      'setClaudeConnection',
+      'claudeActivity',
+      'clearClaudeActivity',
+      'inboxList',
+      'inboxRead',
+      'inboxDiscard',
+      'claudeApps',
+      'connectClaudeApp'
     ])
   })
 

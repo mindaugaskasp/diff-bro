@@ -73,7 +73,16 @@ describe('startModules', () => {
       'run:disable',
       'run:setStopAfter',
       'run:start',
-      'run:stop'
+      'run:stop',
+      'claude:connection',
+      'claude:setConnection',
+      'claude:activity',
+      'claude:clearActivity',
+      'inbox:list',
+      'inbox:read',
+      'inbox:discard',
+      'claude:apps',
+      'claude:connectApp'
     ])
   })
 

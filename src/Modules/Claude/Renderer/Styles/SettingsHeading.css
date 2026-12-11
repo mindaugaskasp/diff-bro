@@ -1,0 +1,7 @@
+h4 {
+  margin: 0 0 8px;
+  font-size: var(--font-md);
+}
+h4:not(:first-child) {
+  margin-top: var(--space-4);
+}

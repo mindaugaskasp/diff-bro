@@ -1,7 +1,7 @@
 import { languageOf, useSnippetStore } from '../stores/snippetStore'
 import { useDiffStore } from '../stores/diffStore'
 import { useUiStore } from '../stores/uiStore'
-import { firstClaudeUrl } from '../utils/claudeLink'
+import { firstClaudeUrl } from '../../../Modules/Claude/renderer'
 import { fillVars } from '../utils/templateVars'
 import { t } from '../i18n'
 

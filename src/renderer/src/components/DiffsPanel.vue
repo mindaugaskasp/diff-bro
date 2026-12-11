@@ -6,7 +6,7 @@ import DiffsWhoseSwitch from './DiffsWhoseSwitch.vue'
 import { useDiffRows, OWN_GROUPS, RECEIVED_GROUPS } from '../composables/useDiffRows'
 import SavedDiffsSection from './SavedDiffsSection.vue'
 import ExternalDiffsSection from './ExternalDiffsSection.vue'
-import { ProposalsGroup } from '../features/claude'
+import { ProposalsGroup } from '../../../App/Renderer/claudeViews'
 
 defineEmits(['manageTag'])
 const props = defineProps({

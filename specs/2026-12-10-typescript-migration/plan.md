@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                       |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 8 done; checkpoint held 2026-12-11; Iteration 8 (`Runner`) is on `refactor/ts-runner`, stacked on `refactor/ts-cli`, local only |
-| **Progress** | 9 / 20 iterations — next is Iteration 9, `Claude`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                       |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                         |
-| **Started**  | 2026-12-10                                                                                                                                                            |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                              |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                          |
+|              |                                                                                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 9 done; checkpoint held 2026-12-11; Iteration 9 (`Claude`) is on `refactor/ts-claude`, stacked on `refactor/ts-runner`, local only |
+| **Progress** | 10 / 20 iterations — next is Iteration 10, `LAN`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                           |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                            |
+| **Started**  | 2026-12-10                                                                                                                                                               |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                 |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                             |
 
 ## How an agent uses this file
 
@@ -749,7 +749,7 @@ Each follows the module loop. Notes are what is specific to the module.
       Characterise: language not enabled is refused, secret snippet refused,
       typed path rules, renderer picks by index, fixed argv, curl splitting
       refuses shell syntax.
-- [ ] **9 — `Claude`.** MCP over stdio. Characterise the grant check, that
+- [x] **9 — `Claude`.** MCP over stdio. Characterise the grant check, that
       secret snippets and received diffs are never shared, propose-only.
 - [ ] **10 — `LAN`.** The only sockets in main. Re-point the `net`/`dgram`
       lint allowance to `Modules/LAN/Infrastructure/` in the same commit as the
@@ -2026,3 +2026,83 @@ What a reviewer should know:
     component, with the same selectors and texts.
 13. **The channel suite's stand-in interpreters are shell scripts**, so those
     cases run on POSIX only.
+
+### Iteration 9 — 2026-12-12 (`Claude`)
+
+Four commits on `refactor/ts-claude`: a legacy fix in the MCP protocol
+(`9f3a85f9`), the frozen main suite (`85905f7d`), the frozen renderer suite
+(`d212841f`), and the conversion of both halves together.
+
+- **Frozen suites:** 206 cases for main through three subject files (83.61%
+  of mutants killed alone, before the tool list was pinned word for word) and
+  39 for the renderer through one (86.36%). Main is held at three levels: a
+  session over a profile on disk, the pieces that connect a Claude app, and
+  the nine channels with Electron mocked. All 244 that run here pass on the
+  new code with only the four subject files changed.
+- **The module:** `Domain` holds the scopes and the grant's shape, the input
+  reader and its limits, what of the library is visible, the tool
+  definitions, the setup line and the config merge; `Application` holds
+  `McpSessionService`, `ToolService`, `ResourceService`, `LibraryService`,
+  `ConnectionService`, `AppConnectService` and six ports; `Infrastructure`
+  holds the grant's HMAC, `ClaudeFilesGateway`, `ClaudeAppsGateway`, the macOS
+  hand-over, the inbox watch and the routes; `Contract` holds nine channels;
+  `Renderer` holds the store and eight components. Mutation score on the new
+  code: 88.42%.
+- **`npm run check`** green (651 JavaScript files left); `make e2e` and the
+  theme sweep ran once, at the end.
+
+What a reviewer should know:
+
+1. **A test wrote the developer's real Claude Desktop config.** The first
+   draft of the channel suite faked the home folder with `vi.mock('os')`,
+   which never reached the legacy file's own `import { homedir } from 'os'`.
+   Four cases ran the legacy `connectDesktop` against
+   `~/Library/Application Support/Claude/claude_desktop_config.json`: they
+   added a `diffbro` entry and overwrote `.diffbro-backup`. No program was
+   started. Exactly that entry and that backup were removed by hand; the file
+   before it could not be recovered byte for byte. The suite now names its
+   temporary home outright, checks it through a by-name import before every
+   call, and only records what it would run. The new code takes the home
+   folder as a port (`Machine`), so no test of it can reach the real one.
+2. **An MCP method named after an inherited key was found.** `constructor`,
+   `toString`, `__proto__` and `hasOwnProperty` were looked up on a plain
+   object and called. Fixed in the legacy code first; the new table is a
+   `Map`.
+3. **A request of the wrong shape is refused by the channel's schema**, as a
+   rejection, where the legacy handlers answered `bad-request`, `null` or
+   `false`: a grant that is not one, a target that is not `code` or
+   `desktop`, a proposal id that is not text. The frozen suite reads both the
+   same way.
+4. **The wire names are unchanged; each bridge method takes one object and
+   answers a `Result`.** Activity entries reach the window as
+   `{ when, tool, touched }`, a connection as `isEnabled` and `hasKeyError`,
+   an app as `isAvailable`. The two files on disk keep the names they always
+   had (`enabled`, `at`, `mac`; `at`, `tool`, `item`).
+5. **`inboxStore.js` stays legacy until `Vault`.** It seals under the vault
+   key with the vault's own cipher, so the module reaches it through an
+   `Inbox` port, and its answers are parsed on the way in
+   (`App/Main/inboxOf.ts`). The library, the differ, the tag rules and the
+   language list arrive the same way (`App/Main/claudeServerOf.ts`).
+6. **`src/main/claude.js` is a thirty-line lender and `src/main/mcp.js` keeps
+   only the stdio loop.** The kill switch, the key retry and the Windows
+   stdin handle are Electron's and stay there.
+7. **The byte caps are counted without `Buffer`.** `Domain` and `Application`
+   have no platform, so `utf8Length.ts` counts UTF-8 bytes itself; a test
+   holds it to `Buffer.byteLength`, lone surrogates included.
+8. **The store's readers are actions**, as in `Runner`: `isEnabled`,
+   `scopes`, `pendingProposals`, `snippetProposals`, `diffProposals`. The
+   library and the tabs are a `Desk` port, so the store imports no legacy
+   store; `App/Renderer/claudeDesk.ts` binds it.
+9. **Four thin components in `App/Renderer` bind the module's views to the
+   legacy stores** (`claudeViews.ts`), so `App.vue`, the two panels and
+   Settings changed one import each. `ProposalBar` no longer reads the tab or
+   opens the save dialog itself: it is given a `Review` and emits `accept`
+   and `close`.
+10. **`SidebarNav.vue` and `useSidebarNavKeys.js` stay legacy.** They are the
+    sidebar's, not the connection's, and move with the `App` shell. The
+    frozen case for the keys still binds to the legacy composable.
+11. **The three settings panes carry their own heading rule**
+    (`SettingsHeading.css`) in place of a scoped import of the legacy
+    `SettingsDialog.css`.
+12. **`isClaudeLink` and `firstClaudeUrl` are the module's**; `claudeLink.js`
+    is gone.

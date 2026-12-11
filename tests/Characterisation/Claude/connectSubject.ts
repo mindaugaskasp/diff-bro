@@ -1,13 +1,19 @@
 // The one file that knows where the pieces that connect a Claude app live. The
-// suite beside it is frozen through the conversion; only these bindings move.
-import * as legacyConnect from '../../../src/main/claudeConnectCore.js'
-import * as legacyFiles from '../../../src/main/claudeFiles.js'
-import { claudeSetup } from '../../../src/main/claudeSetup.js'
-import * as legacyHandover from '../../../src/main/mcpHandover.js'
-
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
+// suite beside it was frozen through the conversion; only these bindings moved.
+import { dirname } from 'node:path'
+import { batchOpenFiles } from '../../../src/main/openFileBatch.js'
+import { bundlePathOf as moduleBundlePathOf } from '../../../src/Modules/Claude/Domain/bundlePathOf'
+import { claudeSetup } from '../../../src/Modules/Claude/Domain/claudeSetup'
+import { codeAddArgs as moduleCodeAddArgs } from '../../../src/Modules/Claude/Domain/codeAddArgs'
+import { codeRemoveArgs as moduleCodeRemoveArgs } from '../../../src/Modules/Claude/Domain/codeRemoveArgs'
+import { entryStatus as moduleEntryStatus } from '../../../src/Modules/Claude/Domain/entryStatus'
+import { mergedDesktopConfig as moduleMergedConfig } from '../../../src/Modules/Claude/Domain/mergedDesktopConfig'
+import { serverEntryOf as moduleServerEntryOf } from '../../../src/Modules/Claude/Domain/serverEntryOf'
+import { ClaudeFilesGateway } from '../../../src/Modules/Claude/Infrastructure/ClaudeFilesGateway'
+import { cliCandidates as moduleCliCandidates } from '../../../src/Modules/Claude/Infrastructure/cliCandidates'
+import { configTextAt as moduleConfigTextAt } from '../../../src/Modules/Claude/Infrastructure/configTextAt'
+import { desktopConfigPath as moduleDesktopConfigPath } from '../../../src/Modules/Claude/Infrastructure/desktopConfigPath'
+import { forwardLaunches } from '../../../src/Modules/Claude/Infrastructure/forwardLaunches'
 
 // How a Claude app is told to start the server.
 export interface Setup {
@@ -20,7 +26,7 @@ export interface Setup {
 
 // The app directory is given for an unpackaged run only.
 export function setupFor(exePath: string, appPath: string | null): Setup {
-  return ask(claudeSetup, { exePath, appPath }) as Setup
+  return claudeSetup({ exePath, appPath })
 }
 
 export interface Machine {
@@ -31,33 +37,34 @@ export interface Machine {
 }
 
 export function cliCandidates(machine: Machine): string[] {
-  return ask(legacyConnect.claudeCliCandidates, machine) as string[]
+  return moduleCliCandidates(machine)
 }
 
 export function codeAddArgs(setup: Pick<Setup, 'command' | 'args'>): string[] {
-  return ask(legacyConnect.codeAddArgs, setup) as string[]
+  return moduleCodeAddArgs(setup)
 }
 
 export function codeRemoveArgs(): string[] {
-  return ask(legacyConnect.codeRemoveArgs) as string[]
+  return moduleCodeRemoveArgs()
 }
 
 export type Entry = Pick<Setup, 'command' | 'args'> | null
 
 // The diffbro server in a Claude config, or null when there is none to trust.
 export function serverEntryOf(text: unknown): Entry {
-  return ask(legacyConnect.serverEntryOf, text) as Entry
+  return moduleServerEntryOf(text)
 }
 
 export function entryStatus(entry: Entry, setup: Pick<Setup, 'command' | 'args'>): string {
-  return ask(legacyConnect.entryStatus, entry, setup) as string
+  return moduleEntryStatus(entry, setup)
 }
 
 // Null where Claude Desktop does not ship.
 export function desktopConfigPath(machine: Machine): string | null {
-  const { roaming, ...others } = machine
-  return ask(legacyConnect.desktopConfigPath, { ...others, ['appData']: roaming }) as string | null
+  return moduleDesktopConfigPath(machine)
 }
+
+const UNREADABLE = { error: 'unreadable-config' }
 
 export type Merged = { readonly text: string } | { readonly error: string }
 
@@ -65,21 +72,24 @@ export function mergedDesktopConfig(
   text: string | null,
   setup: Pick<Setup, 'command' | 'args'>
 ): Merged {
-  return ask(legacyConnect.mergedDesktopConfig, text, setup) as Merged
+  const merged = moduleMergedConfig(text, setup)
+  return merged === null ? UNREADABLE : { text: merged }
 }
 
 export type ConfigText = { readonly text: string | null } | { readonly error: string }
 
 export function configTextAt(path: string): ConfigText {
-  return ask(legacyConnect.readConfigText, path) as ConfigText
+  const found = moduleConfigTextAt(path)
+  return found === 'unreadable' ? UNREADABLE : found
 }
 
-export const MAX_CONFIG_BYTES: number = legacyConnect.MAX_CONFIG_BYTES
+// The cap is the module's own; a config one byte over it is refused above.
+export const MAX_CONFIG_BYTES: number = 8 * 1024 * 1024
 
 // ── the macOS hand-over ──────────────────────────────────────────────────────
 
 export function bundlePathOf(execPath: string): string | null {
-  return ask(legacyHandover.bundlePathOf, execPath) as string | null
+  return moduleBundlePathOf(execPath)
 }
 
 export interface Launches {
@@ -96,7 +106,7 @@ export function forwardedLaunches(execPath: string): Launches {
   const listeners = new Map<string, (...given: unknown[]) => void>()
   const started: [string, string[]][] = []
   const seen = { dockHides: 0 }
-  ask(legacyHandover.forwardLaunchesToGui, {
+  forwardLaunches({
     app: {
       on: (name: string, listener: (...given: unknown[]) => void): void => {
         listeners.set(name, listener)
@@ -110,8 +120,9 @@ export function forwardedLaunches(execPath: string): Launches {
     execPath,
     launch: (file: string, args: string[]): void => {
       started.push([file, args])
-    }
-  })
+    },
+    batch: batchOpenFiles as never
+  } as never)
   return {
     started,
     get dockHides(): number {
@@ -137,7 +148,8 @@ export function forwardedLaunches(execPath: string): Launches {
 
 // ── the activity log ─────────────────────────────────────────────────────────
 
-export const ACTIVITY_SHOWN = legacyFiles.ACTIVITY_SHOWN as number
+// What the log shows is the module's own number; the suite counts to it.
+export const ACTIVITY_SHOWN = 200
 
 // One call Claude made: when, which tool, and the name of what it touched.
 export interface Logged {
@@ -146,20 +158,18 @@ export interface Logged {
   readonly touched: string | null
 }
 
-export function keepActivity(path: string, { when, tool, touched }: Logged): void {
-  ask(legacyFiles.appendActivity, path, { ['at']: when, tool, ['item']: touched })
+const filesAt = (path: string): ClaudeFilesGateway =>
+  new ClaudeFilesGateway(() => ({ grant: dirname(path), activity: path }))
+
+export function keepActivity(path: string, logged: Logged): void {
+  filesAt(path).logActivity(logged)
 }
 
 // Newest first, and trimmed on the way once the file has grown long.
 export function activityAt(path: string): Logged[] {
-  const entries = ask(legacyFiles.readActivity, path) as Readonly<Record<string, unknown>>[]
-  return entries.map((entry) => ({
-    when: Number(entry['at']),
-    tool: String(entry['tool']),
-    touched: typeof entry['item'] === 'string' ? entry['item'] : null
-  }))
+  return filesAt(path).activity()
 }
 
 export function clearActivityAt(path: string): void {
-  ask(legacyFiles.clearActivity, path)
+  filesAt(path).clearActivity()
 }

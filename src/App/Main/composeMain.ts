@@ -1,4 +1,5 @@
 import { type BackupModule, type BackupPorts, startBackup } from '../../Modules/Backup/index'
+import { type ClaudePorts, startClaude } from '../../Modules/Claude/index'
 import {
   type ClipboardModule,
   type ClipboardPorts,
@@ -18,6 +19,7 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   // The clipboard half of the hand-off is the Clipboard module's, wired here.
   readonly mail: Omit<HandoffPorts, 'stageFile' | 'copyPath'>
   readonly runner: RunnerPorts
+  readonly claude: ClaudePorts
   // The terminal command's channels: it was started before the app was ready.
   readonly cliRoutes: Route[]
   readonly host: ChannelHost
@@ -49,7 +51,8 @@ export function composeMain(ports: MainPorts): MainModules {
       ...mailRoutes(mail),
       ...backup.routes,
       ...ports.cliRoutes,
-      ...runner.routes
+      ...runner.routes,
+      ...startClaude(ports.claude).routes
     ],
     ports.reportFault
   )

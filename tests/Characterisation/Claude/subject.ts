@@ -1,18 +1,22 @@
 // The one file that knows where the Claude connection's server lives. The
-// suites beside it are frozen through the conversion; only these bindings move.
+// suites beside it were frozen through the conversion; only these bindings moved.
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import * as legacyFiles from '../../../src/main/claudeFiles.js'
+import { claudeServerOf } from '../../../src/App/Main/claudeServerOf'
 import * as legacyInbox from '../../../src/main/inboxStore.js'
-import * as legacyGrant from '../../../src/main/mcpGrant.js'
-import * as legacyProtocol from '../../../src/main/mcpProtocol.js'
-import * as legacyResources from '../../../src/main/mcpResources.js'
-import * as legacyTools from '../../../src/main/mcpTools.js'
-import { parseStore } from '../../../src/main/storeEntries.js'
 import { vaultDecrypt, vaultEncrypt } from '../../../src/main/vaultCrypt.js'
+import type { Grant as ModuleGrant } from '../../../src/Modules/Claude/Domain/Grant'
+import { SCOPES as MODULE_SCOPES } from '../../../src/Modules/Claude/Domain/scopes'
+import { ClaudeFilesGateway } from '../../../src/Modules/Claude/Infrastructure/ClaudeFilesGateway'
+import { claudePathsOf } from '../../../src/Modules/Claude/Infrastructure/claudePathsOf'
+import { inboxDirectoryOf } from '../../../src/Modules/Claude/Infrastructure/inboxDirectoryOf'
+import { signGrant } from '../../../src/Modules/Claude/Infrastructure/signGrant'
+import { verifyGrant } from '../../../src/Modules/Claude/Infrastructure/verifyGrant'
 import { diffAad, snippetAad } from '../../../src/shared-legacy/entryAad.js'
 import { EXPLICIT_LANGUAGES } from '../../../src/shared-legacy/snippetLanguages.js'
+import { MAX_TAG_DEPTH, isTagTooDeep } from '../../../src/shared-legacy/tagPath.js'
+import { diffLines, toUnifiedDiff } from '../../../src/shared-legacy/unifiedDiff.js'
 
 type Fields = Readonly<Record<string, unknown>>
 
@@ -22,7 +26,7 @@ function ask(subject: unknown, ...given: readonly unknown[]): unknown {
 
 // ── the grant ────────────────────────────────────────────────────────────────
 
-export const SCOPES = legacyGrant.SCOPES as readonly string[]
+export const SCOPES: readonly string[] = MODULE_SCOPES
 
 // The languages a proposed snippet may name: the editor's own.
 export const SNIPPET_LANGUAGES = EXPLICIT_LANGUAGES as readonly string[]
@@ -32,29 +36,18 @@ export interface Grant {
   readonly scopes: Readonly<Record<string, boolean>>
 }
 
-function grantOf(legacy: unknown): Grant {
-  const fields = legacy as Fields
-  return {
-    isEnabled: fields['enabled'] === true,
-    scopes: { ...(fields['scopes'] as Record<string, boolean>) }
-  }
-}
-
 // The record as it is kept on disk. The grant is whatever a caller sends.
 export function signedGrant(
   key: Buffer,
   grant: unknown,
   signedAt: number
 ): Record<string, unknown> {
-  const { isEnabled, ...others } = grant as Fields
-  return ask(legacyGrant.signGrant, key, { ...others, enabled: isEnabled }, signedAt) as Record<
-    string,
-    unknown
-  >
+  return { ...signGrant(key, grant as ModuleGrant, signedAt) }
 }
 
 export function verifiedGrant(key: Buffer, record: unknown): Grant {
-  return grantOf(ask(legacyGrant.verifyGrant, key, record))
+  const { isEnabled, scopes } = verifyGrant(key, record)
+  return { isEnabled, scopes: { ...scopes } }
 }
 
 // ── a profile on disk ────────────────────────────────────────────────────────
@@ -69,12 +62,13 @@ export interface Profile {
   readonly now: number
 }
 
-const pathsOf = (profile: Profile): { grant: string; activity: string; inbox: string } =>
-  ask(legacyFiles.claudePaths, profile.directory) as {
-    grant: string
-    activity: string
-    inbox: string
-  }
+const pathsOf = (profile: Profile): { grant: string; activity: string; inbox: string } => ({
+  ...claudePathsOf(profile.directory),
+  inbox: inboxDirectoryOf(profile.directory)
+})
+
+const filesOf = (profile: Profile): ClaudeFilesGateway =>
+  new ClaudeFilesGateway(() => claudePathsOf(profile.directory))
 
 export function openProfile(key: Buffer | null): Profile {
   return {
@@ -93,11 +87,7 @@ export function closeProfile(profile: Profile): void {
 // Signs a grant under the profile's key and keeps it, as Settings does.
 export function keepGrant(profile: Profile, grant: Grant): void {
   if (!profile.key) throw new Error('a grant is signed under the vault key')
-  ask(
-    legacyFiles.writeGrantRecord,
-    pathsOf(profile).grant,
-    signedGrant(profile.key, grant, profile.now)
-  )
+  filesOf(profile).keepGrantRecord(signedGrant(profile.key, grant, profile.now))
 }
 
 export function keepGrantRecord(profile: Profile, record: unknown): void {
@@ -160,53 +150,31 @@ export interface Session {
   readonly send: (message: unknown) => Promise<Reply | null>
 }
 
-function contextOf(profile: Profile): Fields {
-  const paths = pathsOf(profile)
-  const { key } = profile
-  return {
-    grant: key
-      ? ask(legacyGrant.verifyGrant, key, ask(legacyFiles.readGrantRecord, paths.grant))
-      : legacyGrant.GRANT_OFF,
-    snippets: () => ask(parseStore, profile.snippetsText),
-    vault: () => ask(parseStore, profile.vaultText),
-    decrypt: (box: unknown, aad: string) => ask(vaultDecrypt, key, box, aad),
-    propose: (kind: string, body: unknown) =>
-      ask(legacyInbox.writeProposal, paths.inbox, key, { kind, body, now: profile.now }),
-    now: profile.now
-  }
-}
-
 // The server over a profile, composed as the MCP process composes it: the
 // grant, the key and the library are read again on every request.
 export function sessionOver(profile: Profile): Session {
-  const paths = pathsOf(profile)
-  const record = (tool: string, touched: unknown): void => {
-    ask(legacyFiles.appendActivity, paths.activity, { at: profile.now, tool, ['item']: touched })
-  }
-  const context = (): Fields => contextOf(profile)
-  const passOn = (tool: string, answer: unknown): Promise<unknown> => {
-    const told = answer as Fields
-    record(tool, told['touched'])
-    return Promise.resolve(told['result'])
-  }
-  const session = ask(
-    legacyProtocol.createMcpSession,
-    {
-      isEnabled: () => (context()['grant'] as Fields)['enabled'] === true,
-      listTools: () => ask(legacyTools.toolList, context()['grant']),
-      callTool: (name: string, args: unknown) =>
-        passOn(name, ask(legacyTools.callTool, name, args, context())),
-      listResources: () => ask(legacyResources.resourceList, context()),
-      readResource: (uri: string) =>
-        passOn('read_resource', ask(legacyResources.resourceRead, uri, context()))
-    },
-    { name: 'diffbro', version: '1.2.3' }
-  ) as Record<string, (line: string) => Promise<Reply | null>>
+  const session = claudeServerOf({
+    profile: () => profile.directory,
+    key: () => profile.key,
+    inbox: legacyInbox as never,
+    snippetsText: () => profile.snippetsText,
+    vaultText: () => profile.vaultText,
+    vaultDecrypt: vaultDecrypt as never,
+    snippetAad: snippetAad as never,
+    diffAad: diffAad as never,
+    diffLines: diffLines as never,
+    toUnifiedDiff: toUnifiedDiff as never,
+    languages: SNIPPET_LANGUAGES,
+    maxTagDepth: MAX_TAG_DEPTH,
+    isTagTooDeep: isTagTooDeep,
+    version: '1.2.3',
+    now: () => profile.now
+  })
   return {
-    send: (message): Promise<Reply | null> => {
-      const line = typeof message === 'string' ? message : JSON.stringify(message)
-      return session['handleLine']?.(line) ?? Promise.resolve(null)
-    }
+    send: (message): Promise<Reply | null> =>
+      session.answerLine(
+        typeof message === 'string' ? message : JSON.stringify(message)
+      ) as Promise<Reply | null>
   }
 }
 
@@ -220,11 +188,9 @@ export interface Activity {
 
 // Newest first.
 export function activityOf(profile: Profile): Activity[] {
-  const entries = ask(legacyFiles.readActivity, pathsOf(profile).activity) as Fields[]
-  return entries.map((entry) => ({
-    tool: String(entry['tool']),
-    touched: typeof entry['item'] === 'string' ? entry['item'] : null
-  }))
+  return filesOf(profile)
+    .activity()
+    .map(({ tool, touched }) => ({ tool, touched }))
 }
 
 export function activityText(profile: Profile): string {

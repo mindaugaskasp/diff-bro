@@ -3,7 +3,7 @@
 // miss only lands on plaintext), ordered most-distinctive-first, and bounded —
 // the content can come from a snippet somebody else sealed.
 import { validateJson } from '../../../Modules/TextTools/renderer'
-import { isClaudeLink } from './claudeLink'
+import { isClaudeLink } from '../../../Modules/Claude/Domain/isClaudeLink'
 import { looksLikeMermaid } from './mermaid'
 
 // The picker's options live in src/shared-legacy so the CLI prompt offers the same set.

@@ -318,7 +318,7 @@ on by default.
 
 **Transport.** stdio only. The Claude app launches the app binary with the `mcp`
 verb, a windowless instance that never takes the single-instance lock, and the
-two exchange newline-delimited JSON-RPC (`mcpProtocol.js`, hand-rolled: the
+two exchange newline-delimited JSON-RPC (`McpSessionService`, hand-rolled: the
 official SDK carries an HTTP server stack and 17 runtime dependencies). An
 HTTP/SSE transport or a local socket into the running app were rejected, because
 either one opens a socket in Diff Bro.
@@ -327,13 +327,13 @@ either one opens a socket in Diff Bro.
 checkbox, **Enable Claude MCP connection**. Ticking it shows what the
 connection means and takes effect only on **Enable**. The switch and its five
 scopes are written by main to `claude-grant.json` with an HMAC under a key
-derived from the vault key (`mcpGrant.js`). A plain flag in `settings.json`
+derived from the vault key (`signGrant.ts`, `verifyGrant.ts`). A plain flag in `settings.json`
 would let any process able to write that file turn the connection on, which
 would get around the keychain ACL that guards the vault key itself. The MCP
 process reads the grant on **every** request, so unticking stops access at the
 next call. A missing, malformed or forged grant reads as off.
 
-**What is never shared, whatever the scopes** (`mcpLibrary.js`, negative-tested):
+**What is never shared, whatever the scopes** (`LibraryService`, negative-tested):
 
 - **secret snippets**. Their promise is that the contents land nowhere
   readable, and a model's context is readable.
@@ -351,14 +351,14 @@ Only the MCP process creates inbox files and only the app deletes them, so the
 two never write one file. Proposals expire after a week; at most 50 wait at
 once.
 
-**Input from the Claude app is hostile** (`mcpInput.js`). Every argument is
+**Input from the Claude app is hostile** (`inputReader.ts`). Every argument is
 typed and capped: names 200 characters, notes 2,000, bodies 1 MB, at most 20
 tags, a language from the editor's own list or none. A message over 2 MB is
 refused unparsed, and an unknown method or tool is an error. Proposals render
 only through Vue text interpolation.
 
-**Connecting from Settings** (`claudeConnect.js`, core in
-`claudeConnectCore.js`). Two more exits from the sandbox, fenced like the
+**Connecting from Settings** (`AppConnectService`, with `ClaudeAppsGateway`
+holding the files and the CLI). Two more exits from the sandbox, fenced like the
 others:
 
 - **Claude Code.** **Connect** runs `claude mcp add --scope user diffbro --
@@ -392,7 +392,7 @@ shows the most recent 200 and can clear them.
 macOS that process still needs the keychain item the app's code signature
 unlocks, and without a valid grant it answers nothing.
 
-**Launches it is handed** (`mcpHandover.js`, macOS). It is a process of the
+**Launches it is handed** (`forwardLaunches.ts`, macOS). It is a process of the
 same bundle, so LaunchServices may deliver a Dock, Spotlight or Finder launch
 to it instead of starting the app, which left Diff Bro running with no window.
 It passes the launch on with `/usr/bin/open -n -a <its own bundle>` through

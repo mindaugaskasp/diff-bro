@@ -1,6 +1,7 @@
 import type { KdfCost } from '../../Modules/TextTools/index'
 import type { ChannelHost } from '../../Shared/Ipc/registerChannels'
 import type { Route } from '../../Shared/Ipc/route'
+import type { LegacyClaude } from './LegacyClaude'
 
 interface LogRecord {
   readonly source: string
@@ -109,6 +110,7 @@ export interface LegacyMain {
   readonly mail: LegacyMail
   readonly storage: LegacyStorage
   readonly runner: LegacyRunner
+  readonly claude: LegacyClaude
   // The terminal command is started before the app is ready, so it arrives
   // here already running and only its channels are left to register.
   readonly cli: { readonly routes: Route[] }

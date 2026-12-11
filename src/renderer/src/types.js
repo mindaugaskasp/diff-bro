@@ -399,13 +399,6 @@
 export {}
 
 /**
- * One Claude app as Settings ▸ Integrations shows it; computed in main from its own config file.
- * @typedef {object} ClaudeAppState
- * @property {boolean} available  installed on this computer
- * @property {'absent'|'current'|'stale'|'unknown'} status  whether its config launches this app
- */
-
-/**
  * The lines a press on the run gutter runs, 1-based and inclusive.
  * @typedef {object} LineRange
  * @property {number} firstLine

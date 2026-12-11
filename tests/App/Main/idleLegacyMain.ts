@@ -56,6 +56,25 @@ export function idleLegacyMain(): LegacyMain {
       showMessageBox: () => Promise.resolve({ response: 0 }),
       showOpenDialog: () => Promise.resolve({ canceled: true, filePaths: [] }),
       homedir: () => ''
+    },
+    claude: {
+      profile: () => '',
+      vaultKey: () => Promise.resolve(null),
+      inbox: {
+        ['writeProposal']: () => ({ error: 'inbox-full' }),
+        ['listProposals']: () => [],
+        ['readProposal']: () => null,
+        ['discardProposal']: () => false,
+        ['proposalSummary']: () => ({})
+      },
+      showMessageBox: () => Promise.resolve({ response: 1 }),
+      launch: () => ({ exePath: '', appPath: null }),
+      announceInbox: (): void => undefined,
+      watchFolder: (): void => undefined,
+      homedir: () => '',
+      platform: 'linux',
+      environment: () => ({}),
+      runProgram: () => Promise.resolve()
     }
   }
 }

@@ -28,7 +28,7 @@ import { appendLog, installCrashHooks, registerLoggerIpc } from './logger'
 import { cli, registerCliIpc, routeCliArgv, routeOpenWith } from './cliRoute'
 import { loadLocale, t } from './i18n'
 import { startMcp } from './mcp'
-import { registerClaudeIpc } from './claude'
+import { claudeLent } from './claude'
 import { registerLanIpc, stopLanSharing } from './lan/lanIpc'
 import { runSteps } from './startSteps'
 import { isDebugLaunch } from './launchGuard'
@@ -135,6 +135,7 @@ const registerModules = () => {
     ...LENT,
     cli,
     runner: runnerLent,
+    claude: claudeLent,
     mail: mailLent,
     storage: appData,
     translate: t
@@ -162,7 +163,6 @@ const IPC_STEPS = named([
   registerLinkIpc,
   registerCliIpc,
   registerTrayIpc,
-  registerClaudeIpc,
   registerModules
 ])
 

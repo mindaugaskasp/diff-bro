@@ -9,7 +9,7 @@ import { useSnippetStore } from '../stores/snippetStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ActionMenu from './ActionMenu.vue'
 import { SnippetFormatControl } from '../../../Modules/TextTools/renderer'
-import { useClaudeStore } from '../features/claude'
+import { useClaudeStore } from '../../../App/Renderer/useClaudeStore'
 import { useTabsStore } from '../stores/tabsStore'
 
 const props = defineProps({

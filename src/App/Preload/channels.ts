@@ -14,6 +14,15 @@ import { setStopAfterChannel } from '../../Modules/Runner/Contract/SetStopAfterC
 import { startRunChannel } from '../../Modules/Runner/Contract/StartRunChannel'
 import { stopRunChannel } from '../../Modules/Runner/Contract/StopRunChannel'
 import { useProgramPathChannel } from '../../Modules/Runner/Contract/UseProgramPathChannel'
+import { claudeActivityChannel } from '../../Modules/Claude/Contract/ClaudeActivityChannel'
+import { claudeAppsChannel } from '../../Modules/Claude/Contract/ClaudeAppsChannel'
+import { claudeConnectionChannel } from '../../Modules/Claude/Contract/ClaudeConnectionChannel'
+import { clearClaudeActivityChannel } from '../../Modules/Claude/Contract/ClearClaudeActivityChannel'
+import { connectClaudeAppChannel } from '../../Modules/Claude/Contract/ConnectClaudeAppChannel'
+import { inboxDiscardChannel } from '../../Modules/Claude/Contract/InboxDiscardChannel'
+import { inboxListChannel } from '../../Modules/Claude/Contract/InboxListChannel'
+import { inboxReadChannel } from '../../Modules/Claude/Contract/InboxReadChannel'
+import { setClaudeConnectionChannel } from '../../Modules/Claude/Contract/SetClaudeConnectionChannel'
 import { canCopyAsFileChannel } from '../../Modules/Clipboard/Contract/CanCopyAsFileChannel'
 import { copyAsFileChannel } from '../../Modules/Clipboard/Contract/CopyAsFileChannel'
 import { copyTextChannel } from '../../Modules/Clipboard/Contract/CopyTextChannel'
@@ -53,5 +62,14 @@ export const CHANNELS = [
   disableLanguageChannel,
   setStopAfterChannel,
   startRunChannel,
-  stopRunChannel
+  stopRunChannel,
+  claudeConnectionChannel,
+  setClaudeConnectionChannel,
+  claudeActivityChannel,
+  clearClaudeActivityChannel,
+  inboxListChannel,
+  inboxReadChannel,
+  inboxDiscardChannel,
+  claudeAppsChannel,
+  connectClaudeAppChannel
 ] as const

@@ -4,7 +4,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useSidebarNavKeys } from '../composables/useSidebarNavKeys'
-import { useClaudeStore } from '../features/claude'
+import { useClaudeStore } from '../../../App/Renderer/useClaudeStore'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 
 const PLACES = [
@@ -22,8 +22,8 @@ const claude = useClaudeStore()
 onMounted(() => claude.loadInbox())
 // Claude's proposals wait in Snippets and Diffs, and the segment says how many.
 const waiting = computed(() => ({
-  snippets: claude.snippetProposals.length,
-  diffs: claude.diffProposals.length
+  snippets: claude.snippetProposals().length,
+  diffs: claude.diffProposals().length
 }))
 const options = computed(() =>
   PLACES.map((p) => {

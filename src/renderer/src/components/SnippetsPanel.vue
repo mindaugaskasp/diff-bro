@@ -15,7 +15,7 @@ import SectionHeader from './SectionHeader.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import SnippetsMoreMenu from './SnippetsMoreMenu.vue'
 import TagTree from './TagTree.vue'
-import { ProposalsGroup } from '../features/claude'
+import { ProposalsGroup } from '../../../App/Renderer/claudeViews'
 
 const props = defineProps({
   search: { type: String, default: '' },
