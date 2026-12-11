@@ -82,6 +82,9 @@ export function pathsFromHdrop(buf) {
 
 // One string object: 0x5X is ASCII, 0x6X UTF-16BE, with the length inline for
 // short strings and in a trailing int object for longer ones.
+// readUIntBE throws past six bytes or past the end, and these bytes are untrusted.
+const canReadInt = (bytes, offset, width) => width <= 6 && offset + width <= bytes.length
+
 function readPlistString(buf, i) {
   const marker = buf[i]
   const kind = marker & 0xf0
@@ -92,6 +95,7 @@ function readPlistString(buf, i) {
   if (count === 0x0f) {
     if ((buf[start] & 0xf0) !== 0x10) return null
     const width = 1 << (buf[start] & 0x0f)
+    if (!canReadInt(buf, start + 1, width)) return null
     count = Number(buf.readUIntBE(start + 1, width))
     start += 1 + width
   }

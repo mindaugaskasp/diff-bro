@@ -126,6 +126,16 @@ describe('paths read from a macOS plist', () => {
     expect(pathsFromBinaryPlist(MAC_BPLIST.subarray(0, 20))).toEqual([])
   })
 
+  // Pasteboard bytes are whatever another program put there.
+  it('skips a string whose length cannot be read, and never throws', () => {
+    const wideLength = Buffer.from('bplist00\u005f\u001f/tmp/a.txt', 'latin1')
+    expect(pathsFromBinaryPlist(wideLength)).toEqual([])
+    const cutLength = Buffer.from('bplist00\u005f\u0013ab', 'latin1')
+    expect(pathsFromBinaryPlist(cutLength)).toEqual([])
+    const noLength = Buffer.from('bplist00\u005f', 'latin1')
+    expect(pathsFromBinaryPlist(noLength)).toEqual([])
+  })
+
   it('reads every path out of the binary plist Finder writes', () => {
     expect(pathsFromBinaryPlist(MAC_BPLIST)).toEqual(MAC_PATHS)
   })
