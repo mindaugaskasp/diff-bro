@@ -108,6 +108,7 @@ maintainer's sign-off and an edit to this table.
 | D44 | A port is added to `src/Shared/Ports` with its first consumer, in the module iteration that needs it, shaped by a real caller and covered by a fake in that module's tests. Iteration 1 commits none: knip and dependency-cruiser both reject an interface nothing uses. The renderer composition root arrives the same way, with the first renderer code that needs it. Settled 2026-12-10. |
 | D45 | The program-running port is `ProgramRunner`, not `ProcessRunner`: `process` stays a banned word. Settled 2026-12-10. |
 | D46 | `module-map.md` is signed off. The maintainer delegated the file-by-file review on 2026-12-10 and asked for standard practice, so three rules settle what the import graph cannot: a file that draws on four or more modules is the app shell and goes to `App/Renderer`; generic code several modules import goes to `Shared`; a file that couples two or three modules goes to the one it uses most, and the other dependency is inverted when that module converts (a port in `Shared/Ports`, a prop or slot, or a command). Each module's iteration may move a file the map placed wrongly, and says so in its Findings. |
+| D47 | Nothing is pushed and no PR is opened until the whole migration is done. Each iteration is committed locally, on a branch stacked on the one before. This replaces D28's "each iteration is a git-spice stack merged into it". Settled 2026-12-11. |
 
 ## Target architecture
 
@@ -1120,8 +1121,8 @@ was frozen.
    `fflate` and `saxen`). A module with no entry may import none. Domain and
    Application stay package-free. This corrects the import table, which allowed
    Infrastructure `electron` and nothing else.
-2. **Commits stay local** for this iteration: one branch
-   (`refactor/ts-spreadsheet-pilot`), no push, no PR until asked.
+2. **Commits stay local**, for this iteration and every later one (D47): one
+   branch (`refactor/ts-spreadsheet-pilot`), no push, no PR.
 3. **Four legacy files went to `Shared/Ui` in this iteration**, because a
    module's renderer may import nothing legacy and no iteration owns `Shared`.
 
