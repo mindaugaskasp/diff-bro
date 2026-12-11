@@ -1,3 +1,7 @@
+import { canCopyAsFileChannel } from '../../Modules/Clipboard/Contract/CanCopyAsFileChannel'
+import { copyAsFileChannel } from '../../Modules/Clipboard/Contract/CopyAsFileChannel'
+import { copyTextChannel } from '../../Modules/Clipboard/Contract/CopyTextChannel'
+import { readTextChannel } from '../../Modules/Clipboard/Contract/ReadTextChannel'
 import { decryptTextChannel } from '../../Modules/TextTools/Contract/DecryptTextChannel'
 import { decryptTextRawChannel } from '../../Modules/TextTools/Contract/DecryptTextRawChannel'
 import { encryptTextChannel } from '../../Modules/TextTools/Contract/EncryptTextChannel'
@@ -9,5 +13,9 @@ export const CHANNELS = [
   hashFileChannel,
   encryptTextChannel,
   decryptTextChannel,
-  decryptTextRawChannel
+  decryptTextRawChannel,
+  copyTextChannel,
+  readTextChannel,
+  copyAsFileChannel,
+  canCopyAsFileChannel
 ] as const

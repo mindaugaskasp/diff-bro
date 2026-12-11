@@ -1,4 +1,5 @@
-import { snippetFile } from './copyAsFile'
+import { snippetFile } from '../../../Modules/Clipboard/renderer'
+import { isSecret } from './secretSnippet'
 import { tabContent } from './tabContent'
 
 /**
@@ -9,7 +10,7 @@ import { tabContent } from './tabContent'
 export async function saveTabAsFile(tabId) {
   const tab = tabContent(tabId)
   if (!tab) return null
-  const file = snippetFile({ ...tab, lang: tab.language })
-  if (file.error) return file
+  const file = snippetFile({ ...tab, isSecret: isSecret(tab), lang: tab.language })
+  if ('error' in file) return file
   return window.api.exportDiffFile({ text: file.content, name: file.name, format: 'text' })
 }

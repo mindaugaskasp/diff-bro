@@ -5,7 +5,7 @@
 
 /** @type {Record<string, {fn?: number, file?: number}>} */
 export const LEGACY_SIZE = {
-  'src/main/files.js': { fn: 82 },
+  'src/main/files.js': { fn: 81 },
   'src/main/hashDiff.js': { file: 335 },
   'src/main/lineIndexCore.js': { fn: 67 },
   'src/main/sealing.js': { file: 365 },

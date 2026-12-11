@@ -220,7 +220,7 @@ export function sweepGitTemp(dir, now = Date.now()) {
     const path = join(dir, name)
     try {
       // lstat, not stat: a planted symlink would otherwise be aged by its
-      // TARGET's mtime (clipboardStage.js does the same).
+      // TARGET's mtime.
       const info = lstatSync(path)
       if (!info.isDirectory()) continue
       if (now - info.mtimeMs < TEMP_TTL_MS) continue

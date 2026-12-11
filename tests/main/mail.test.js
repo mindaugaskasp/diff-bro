@@ -31,12 +31,6 @@ vi.mock('../../src/main/trustedKeys', () => ({
 vi.mock('../../src/main/shareExport', () => ({
   sealAndWrite: () => Promise.resolve(state.sealed)
 }))
-vi.mock('../../src/main/clipboardCopy', () => ({
-  copyPathToClipboard: (path) => {
-    copies.push(path)
-    return state.copied
-  }
-}))
 vi.mock('../../src/main/share', () => ({
   getIdentity: () => Promise.resolve({ priv: {}, pub: { fingerprint: 'me' } }),
   pubWithLabel: (label) =>
@@ -48,14 +42,8 @@ vi.mock('../../src/main/share', () => ({
     }),
   keyFileBasename: (label) => `${label || 'diffbro-public-key'}.diffbrokey`
 }))
-vi.mock('../../src/main/clipboardStage', () => ({
-  stageFile: ({ name }) => {
-    state.stagedNames.push(name)
-    return Promise.resolve({ ok: true, path: state.staged })
-  }
-}))
 
-const { registerMailIpc, setOsHooksForTests } = await import('../../src/main/mail')
+const { lendClipboard, registerMailIpc, setOsHooksForTests } = await import('../../src/main/mail')
 
 const entry = { name: 'config-v1 ↔ config-v2', expiresAt: Date.UTC(2026, 7, 5) }
 const handoff = (args = {}) =>
@@ -75,6 +63,16 @@ beforeEach(() => {
   setOsHooksForTests({
     openExternal: (url) => opened.push(url),
     showItemInFolder: (path) => revealed.push(path)
+  })
+  lendClipboard({
+    stageFile: (name) => {
+      state.stagedNames.push(name)
+      return Promise.resolve({ ok: true, value: state.staged })
+    },
+    copyPath: (path) => {
+      copies.push(path)
+      return Promise.resolve(state.copied)
+    }
   })
   registerMailIpc()
 })

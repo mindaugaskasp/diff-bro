@@ -1,6 +1,7 @@
+import type { ClipboardPorts } from '../../Modules/Clipboard/index'
 import type { KdfCost, KeyDeriver, TextToolsPorts } from '../../Modules/TextTools/index'
 import type { ChannelHost } from '../../Shared/Ipc/registerChannels'
-import { composeMain } from './composeMain'
+import { type MainModules, composeMain } from './composeMain'
 
 interface LogRecord {
   readonly source: string
@@ -25,6 +26,20 @@ interface LegacyDialog {
   }): Promise<PickAnswer>
 }
 
+// Electron's clipboard, by the methods used and under Electron's own names.
+interface LegacyClipboard {
+  readonly ['readText']: () => string
+  readonly ['writeText']: (text: string) => void
+  readonly clear: () => void
+  readonly ['writeBuffer']: (format: string, bytes: Buffer) => void
+}
+
+// Electron's app, by the two methods used.
+interface LegacyApp {
+  readonly ['getPath']: (name: 'temp') => string
+  readonly on: (event: 'will-quit', listener: () => unknown) => unknown
+}
+
 export interface LegacyMain {
   // Electron's ipcMain, by the one method used: this file never imports Electron.
   readonly ipcMain: Readonly<Record<'handle', ChannelHost['listen']>>
@@ -35,6 +50,8 @@ export interface LegacyMain {
   readonly kdf: LegacyKdf
   readonly dialog: LegacyDialog
   readonly translate: (key: string) => string
+  readonly clipboard: LegacyClipboard
+  readonly app: LegacyApp
 }
 
 type Digests = ReturnType<TextToolsPorts['hashText']>
@@ -75,11 +92,35 @@ function textToolsPortsOf(legacy: LegacyMain): TextToolsPorts {
   }
 }
 
+function clipboardPortsOf(legacy: LegacyMain): ClipboardPorts {
+  return {
+    pasteboard: {
+      text: () => legacy.clipboard.readText(),
+      putText: (text): void => {
+        legacy.clipboard.writeText(text)
+      },
+      clear: (): void => {
+        legacy.clipboard.clear()
+      },
+      putFlavour: (format, bytes): void => {
+        legacy.clipboard.writeBuffer(format, bytes)
+      }
+    },
+    platform: process.platform,
+    temporaryRoot: () => legacy.app.getPath('temp'),
+    environment: () => process.env,
+    onQuit: (listener): void => {
+      legacy.app.on('will-quit', listener)
+    }
+  }
+}
+
 // Until each module owns its own infrastructure, the legacy main process lends
 // its implementations here, and this adapts them to the ports composeMain takes.
-export function startModules(legacy: LegacyMain): void {
-  composeMain({
+export function startModules(legacy: LegacyMain): MainModules {
+  return composeMain({
     ...textToolsPortsOf(legacy),
+    ...clipboardPortsOf(legacy),
     host: {
       listen: (name, listener): void => {
         legacy.ipcMain.handle(name, listener)

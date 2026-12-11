@@ -9,7 +9,11 @@ describe('composePreload', () => {
       'hashFile',
       'encryptText',
       'decryptText',
-      'decryptTextRaw'
+      'decryptTextRaw',
+      'copyText',
+      'readText',
+      'copyAsFile',
+      'canCopyAsFile'
     ])
   })
 

@@ -1473,6 +1473,11 @@
       "noKeyMatches": "No key matches “{q}”."
     }
   },
+  "copyAsFile": {
+    "nothing": "Nothing to copy.",
+    "secret": "Secret snippets can't be copied as a file — use Copy content.",
+    "empty": "That snippet is empty — nothing to copy."
+  },
   "diffNotices": {
     "couldNotCopyThatAs": "Could not copy that as a file.",
     "tooLargeToSaveA": "Too large to save — a saved diff keeps its own copy of both files.",

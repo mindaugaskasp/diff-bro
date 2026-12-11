@@ -16,7 +16,6 @@ export const KNIP_BASELINE = [
   'exports src/main/cliPrompt.js BODY_ABORT',
   'exports src/main/cliPrompt.js BODY_SAVE',
   'exports src/main/cliShim.js SHIM_NAME',
-  'exports src/main/clipboardCopy.js copyBytesAsFile',
   'exports src/main/files.js STREAM_THRESHOLD_BYTES',
   'exports src/main/inboxStore.js PROPOSAL_KINDS',
   'exports src/main/lan/dnsSd.js ANNOUNCE_TTL',

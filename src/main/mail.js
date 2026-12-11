@@ -13,8 +13,6 @@ import { isSafeMailtoUrl } from './linkPolicy'
 import { buildMailto, fillTemplate, keyMessage } from './mailto'
 import { addressesFor } from './trustedKeys'
 import { sealAndWrite } from './shareExport'
-import { copyPathToClipboard } from './clipboardCopy'
-import { stageFile } from './clipboardStage'
 import { encodePublicKey } from './sealing'
 import { getIdentity, keyFileBasename, pubWithLabel } from './share'
 import { guardIdentity } from './shareCore'
@@ -28,6 +26,13 @@ const os = {
 }
 export function setOsHooksForTests(hooks) {
   Object.assign(os, hooks)
+}
+
+// Lent at launch by the Clipboard module (src/App/Main): staging a file and
+// putting a staged path on the clipboard are its to do.
+const clipboard = { stageFile: null, copyPath: null }
+export function lendClipboard({ stageFile, copyPath }) {
+  Object.assign(clipboard, { stageFile, copyPath })
 }
 
 const DEFAULT_SUBJECT = 'Sealed diff: {name}'
@@ -90,7 +95,7 @@ async function handoff(sender, { entry, recipientFps, subjectTemplate, note, rev
 async function deliver(path, { url, reveal, to }) {
   // Puts the sealed file on the clipboard as the fallback. A failure here only
   // costs that fallback, never the hand-off itself.
-  const copied = await copyPathToClipboard(path)
+  const copied = await clipboard.copyPath(path)
   // A machine with no registered mailto: handler rejects here. The file is
   // already written, so this reports rather than throws — an unhandled
   // rejection would tell the user nothing and orphan the file.
@@ -117,20 +122,21 @@ async function deliver(path, { url, reveal, to }) {
 // and the staged file is the public key, ready to paste into the message.
 async function keyHandoff(sender, { label, reveal }) {
   const pub = await pubWithLabel(typeof label === 'string' ? label : null)
-  const staged = await stageFile({
-    name: keyFileBasename(pub.label ?? '', pub.fingerprint),
-    bytes: encodePublicKey(pub)
-  })
-  if (!staged.ok) return staged
+  const staged = await clipboard.stageFile(
+    keyFileBasename(pub.label ?? '', pub.fingerprint),
+    Buffer.from(encodePublicKey(pub))
+  )
+  if (!staged.ok) return { error: staged.error }
+  const path = staged.value
   const msg = keyMessage({ label: pub.label, fingerprint: pub.fingerprint })
   const built = buildMailto({ to: [], subject: msg.subject, body: msg.body, allowEmptyTo: true })
   if (!built.ok || !isSafeMailtoUrl(built.url, { allowEmptyAddressee: true })) {
-    return { error: 'bad-address', path: staged.path }
+    return { error: 'bad-address', path }
   }
-  if (!(await confirmKeyHandoff(sender, staged.path))) {
-    return { canceled: true, path: staged.path }
+  if (!(await confirmKeyHandoff(sender, path))) {
+    return { canceled: true, path }
   }
-  return deliver(staged.path, { url: built.url, reveal, to: [] })
+  return deliver(path, { url: built.url, reveal, to: [] })
 }
 
 async function confirmKeyHandoff(sender, path) {

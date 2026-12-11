@@ -2,7 +2,7 @@
 // cover. Sharing one corrupts silently rather than erroring:
 //
 //   DISPLAY — one X11 clipboard per display; 22 specs read it back.
-//   TMPDIR  — sweepStage() (src/main/clipboardStage.js) deletes every
+//   TMPDIR  — the Clipboard module's launch sweep (StageDirectoryGateway) deletes every
 //             diffbro-clipboard-* dir in app.getPath('temp') on launch.
 //   HOME    — the CLI shim installs to ~/.local/bin and refuses to clobber.
 import { existsSync, mkdirSync } from 'node:fs'

@@ -1,8 +1,31 @@
 // The one file that knows where the Clipboard module's code lives. The suites
-// beside it are frozen through the conversion; only these bindings move.
+// beside it were frozen through the conversion; only these bindings moved.
 import { vi } from 'vitest'
+import { startModules } from '../../../src/App/Main/startModules'
+import { clipboardFilePaths as moduleFilePaths } from '../../../src/Modules/Clipboard/Application/clipboardFilePaths'
+import { fileFlavours as moduleFileFlavours } from '../../../src/Modules/Clipboard/Application/fileFlavours'
+import { fileGroupDescriptor as moduleDescriptor } from '../../../src/Modules/Clipboard/Application/fileGroupDescriptor'
+import { filenamesPlist as modulePlist } from '../../../src/Modules/Clipboard/Application/filenamesPlist'
+import { gnomeCopiedFiles as moduleGnomeFiles } from '../../../src/Modules/Clipboard/Application/gnomeCopiedFiles'
+import { hdrop as moduleHdrop } from '../../../src/Modules/Clipboard/Application/hdrop'
+import { pathsFromBinaryPlist as moduleBinaryPlist } from '../../../src/Modules/Clipboard/Application/pathsFromBinaryPlist'
+import { pathsFromHdrop as moduleFromHdrop } from '../../../src/Modules/Clipboard/Application/pathsFromHdrop'
+import { pathsFromPlist as moduleFromPlist } from '../../../src/Modules/Clipboard/Application/pathsFromPlist'
+import { pathsFromUriList as moduleFromUriList } from '../../../src/Modules/Clipboard/Application/pathsFromUriList'
+import { uriList as moduleUriList } from '../../../src/Modules/Clipboard/Application/uriList'
+import { WIN_CLIP_PATH_ENV as MODULE_PATH_ENV } from '../../../src/Modules/Clipboard/Application/winClipPathEnv'
+import { windowsFileDropListCommand as moduleDropCommand } from '../../../src/Modules/Clipboard/Application/windowsFileDropListCommand'
+import { safeName as moduleSafeName } from '../../../src/Modules/Clipboard/Domain/safeName'
+import { STAGE_TTL_MS as MODULE_STAGE_TTL_MS } from '../../../src/Modules/Clipboard/Domain/stageTtlMs'
+import {
+  patchFileName as modulePatchFileName,
+  snippetFile as moduleSnippetFile
+} from '../../../src/Modules/Clipboard/renderer'
+import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
 
-type Listener = (event: unknown, ...given: unknown[]) => unknown
+type Listener = (event: unknown, request: unknown) => unknown
+type LegacyMain = Parameters<typeof startModules>[0]
+type Modules = ReturnType<typeof startModules>
 
 export interface Flavour {
   readonly format: string
@@ -27,12 +50,6 @@ type ExecDone = (fault: Error | null, output?: unknown) => void
 
 const world = vi.hoisted(() => {
   const state = {
-    stageRoot: '',
-    text: '',
-    clears: 0,
-    flavours: [] as { format: string; buffer: Buffer }[],
-    listeners: new Map<string, (event: unknown, ...given: unknown[]) => unknown>(),
-    quitListeners: [] as (() => unknown)[],
     runs: [] as unknown[],
     powershellFault: null as string | null
   }
@@ -49,60 +66,72 @@ const world = vi.hoisted(() => {
     if (state.powershellFault === null) done(null, { stdout: '', stderr: '' })
     else done(new Error(state.powershellFault))
   }
-  return { ...state, state, execFile }
+  return { state, execFile }
 })
-
-// Electron, under its own method names.
-vi.mock('electron', () => ({
-  app: {
-    ['getPath']: (): string => world.state.stageRoot,
-    on: (name: string, listener: () => unknown): void => {
-      if (name === 'will-quit') world.state.quitListeners.push(listener)
-    }
-  },
-  clipboard: {
-    ['writeText']: (text: string): void => {
-      world.state.text = text
-    },
-    ['readText']: (): string => world.state.text,
-    clear: (): void => {
-      world.state.clears += 1
-      world.state.flavours.length = 0
-    },
-    ['writeBuffer']: (format: string, buffer: Buffer): void => {
-      world.state.flavours.push({ format, buffer })
-    }
-  },
-  ipcMain: {
-    handle: (name: string, listener: Listener): void => {
-      world.state.listeners.set(name, listener)
-    }
-  }
-}))
 
 vi.mock('node:child_process', () => ({
   execFile: world.execFile,
   default: { execFile: world.execFile }
 }))
 
-const legacyFiles = await import('../../../src/main/clipboardFiles.js')
-const legacyWrite = await import('../../../src/main/clipboardWrite.js')
-const legacyStage = await import('../../../src/main/clipboardStage.js')
-const legacyCopy = await import('../../../src/main/clipboardCopy.js')
-const legacyText = await import('../../../src/main/clipboard.js')
-const legacyNaming = await import('../../../src/renderer/src/utils/copyAsFile.js')
+const app = {
+  stageRoot: '',
+  text: '',
+  clears: 0,
+  flavours: [] as Flavour[],
+  listeners: new Map<string, Listener>(),
+  quitListeners: [] as (() => unknown)[],
+  modules: null as Modules | null
+}
 
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
+// The legacy main process, by what the Clipboard module is lent. The rest is
+// other modules' and is never called here.
+function legacyMain(): LegacyMain {
+  return {
+    ...idleLegacyMain(),
+    ipcMain: {
+      handle: (name, listener): void => {
+        app.listeners.set(name, listener)
+      }
+    },
+    clipboard: {
+      ['readText']: () => app.text,
+      ['writeText']: (text): void => {
+        app.text = text
+      },
+      clear: (): void => {
+        app.clears += 1
+        app.flavours.length = 0
+      },
+      ['writeBuffer']: (format, buffer): void => {
+        app.flavours.push({ format, buffer })
+      }
+    },
+    app: {
+      ['getPath']: () => app.stageRoot,
+      on: (_name, listener): void => {
+        app.quitListeners.push(listener)
+      }
+    }
+  }
 }
 
 const fieldsOf = (answer: unknown): Readonly<Record<string, unknown>> =>
   typeof answer === 'object' && answer !== null ? (answer as Record<string, unknown>) : {}
 
+// The module's own functions take text and bytes; the suites also hand them
+// what JavaScript callers once could.
+function textOf(given: unknown): string {
+  if (typeof given === 'string') return given
+  return typeof given === 'number' ? String(given) : ''
+}
+
+const NOTHING = Buffer.alloc(0)
+
 // ── names ────────────────────────────────────────────────────────────────────
 
 export function safeName(raw: unknown): string {
-  return ask(legacyStage.safeName, raw) as string
+  return moduleSafeName(textOf(raw))
 }
 
 export interface SnippetSource {
@@ -116,32 +145,16 @@ export type NamedFile =
   | { readonly kind: 'file'; readonly name: string; readonly content: string }
   | { readonly kind: 'refused'; readonly code: 'nothing' | 'secret' | 'empty' }
 
-function refusalCode(message: string): 'nothing' | 'secret' | 'empty' {
-  if (message.includes("can't be copied as a file")) return 'secret'
-  return message.includes('empty') ? 'empty' : 'nothing'
-}
-
 export function snippetFile(snippet: SnippetSource | null): NamedFile {
-  const legacySnippet = snippet && { ...snippet, secret: snippet.isSecret === true }
-  const answer = fieldsOf(ask(legacyNaming.snippetFile, legacySnippet))
-  if (typeof answer['error'] === 'string') {
-    return { kind: 'refused', code: refusalCode(answer['error']) }
-  }
-  return { kind: 'file', name: String(answer['name']), content: String(answer['content']) }
+  const answer = moduleSnippetFile(snippet)
+  return 'error' in answer
+    ? { kind: 'refused', code: answer.error }
+    : { kind: 'file', name: answer.name, content: answer.content }
 }
 
 // The file name a comparison's patch is copied under, from its left side's name.
 export function patchFileName(leftName: unknown): string {
-  const answer = ask(legacyNaming.diffPatchFile, {
-    ready: true,
-    isStreamed: false,
-    comparableKind: 'text',
-    left: { name: leftName },
-    right: { name: 'right' },
-    leftComparable: { text: 'a\n' },
-    rightComparable: { text: 'b\n' }
-  })
-  return String(fieldsOf(answer)['name'])
+  return modulePatchFileName(typeof leftName === 'string' ? leftName : undefined)
 }
 
 // ── file flavours, read and written ──────────────────────────────────────────
@@ -152,47 +165,43 @@ export interface FlavourSource {
 }
 
 export function pathsFromUriList(text: unknown): string[] {
-  return ask(legacyFiles.pathsFromUriList, text) as string[]
+  return moduleFromUriList(textOf(text))
 }
 
 export function pathsFromPlist(xml: unknown): string[] {
-  return ask(legacyFiles.pathsFromPlist, xml) as string[]
+  return moduleFromPlist(textOf(xml))
 }
 
 export function pathsFromBinaryPlist(bytes: Buffer | null): string[] {
-  return ask(legacyFiles.pathsFromBinaryPlist, bytes) as string[]
+  return moduleBinaryPlist(bytes ?? NOTHING)
 }
 
 export function pathsFromHdrop(bytes: Buffer | null): string[] {
-  return ask(legacyFiles.pathsFromHdrop, bytes) as string[]
+  return moduleFromHdrop(bytes ?? NOTHING)
 }
 
 export function clipboardFilePaths(source: FlavourSource): string[] {
-  return ask(legacyFiles.clipboardFilePaths, {
-    formats: () => [],
-    ['readText']: source.textOf,
-    ['readBuffer']: source.bytesOf
-  }) as string[]
+  return moduleFilePaths(source)
 }
 
 export function filenamesPlist(paths: readonly string[]): Buffer {
-  return ask(legacyWrite.filenamesPlist, paths) as Buffer
+  return modulePlist(paths)
 }
 
 export function hdrop(paths: readonly string[]): Buffer {
-  return ask(legacyWrite.hdrop, paths) as Buffer
+  return moduleHdrop(paths)
 }
 
 export function uriList(paths: readonly string[]): string {
-  return ask(legacyWrite.uriList, paths) as string
+  return moduleUriList(paths)
 }
 
 export function gnomeCopiedFiles(paths: readonly string[]): string {
-  return ask(legacyWrite.gnomeCopiedFiles, paths) as string
+  return moduleGnomeFiles(paths)
 }
 
 export function fileGroupDescriptor(name: string, size: number): Buffer {
-  return ask(legacyWrite.fileGroupDescriptor, name, size) as Buffer
+  return moduleDescriptor(name, size)
 }
 
 export function fileFlavours(spec: {
@@ -200,15 +209,17 @@ export function fileFlavours(spec: {
   readonly platform: string
   readonly bytes?: Buffer
 }): Flavour[] {
-  return ask(legacyWrite.fileFlavours, spec) as Flavour[]
+  const given: readonly unknown[] = Array.isArray(spec.paths) ? spec.paths : []
+  const paths = given.filter((path): path is string => typeof path === 'string')
+  return moduleFileFlavours({ paths, platform: spec.platform, bytes: spec.bytes })
 }
 
 export function windowsFileDropListCommand(): { command: string; args: string[] } {
-  return ask(legacyWrite.windowsFileDropListCommand) as { command: string; args: string[] }
+  return moduleDropCommand()
 }
 
-export const WIN_CLIP_PATH_ENV: string = legacyWrite.WIN_CLIP_PATH_ENV
-export const STAGE_TTL_MS: number = legacyStage.STAGE_TTL_MS
+export const WIN_CLIP_PATH_ENV: string = MODULE_PATH_ENV
+export const STAGE_TTL_MS: number = MODULE_STAGE_TTL_MS
 
 // ── the app around them: a temp directory, a pasteboard, PowerShell ──────────
 
@@ -228,80 +239,88 @@ function becomePlatform(platform: string): void {
 
 // Starts the module as a launch does, on a platform, staging under a directory.
 export function launchApp(stageRoot: string, platform: string = realPlatform): void {
-  world.state.stageRoot = stageRoot
-  world.state.quitListeners.length = 0
+  app.stageRoot = stageRoot
+  app.quitListeners.length = 0
+  app.flavours.length = 0
+  app.clears = 0
+  app.text = ''
   world.state.runs.length = 0
-  world.state.flavours.length = 0
-  world.state.clears = 0
-  world.state.text = ''
   world.state.powershellFault = null
   becomePlatform(platform)
-  legacyText.registerClipboardIpc()
-  legacyCopy.registerClipboardCopyIpc()
+  app.modules = startModules(legacyMain())
 }
 
 export async function quitApp(): Promise<void> {
-  await Promise.all(world.state.quitListeners.map((listener) => listener()))
+  await Promise.all(app.quitListeners.map((listener) => listener()))
   becomePlatform(realPlatform)
 }
 
+// The sweep a quit runs, asked for on its own.
 export async function sweepStage(): Promise<void> {
-  await legacyStage.sweepStage()
+  await Promise.all(app.quitListeners.map((listener) => listener()))
 }
 
-function stagedOf(answer: unknown): Staged {
-  const fields = fieldsOf(answer)
-  return fields['ok'] === true
-    ? { kind: 'staged', path: String(fields['path']) }
-    : { kind: 'refused', code: String(fields['error']) }
+function launchedModules(): Modules {
+  if (!app.modules) throw new Error('the app was not launched')
+  return app.modules
+}
+
+function bytesOf(given: unknown): Uint8Array {
+  if (typeof given === 'string') return Buffer.from(given, 'utf8')
+  // Node's Buffer is not this realm's Uint8Array under jsdom.
+  return Buffer.isBuffer(given) || given instanceof Uint8Array ? given : NOTHING
 }
 
 export async function stageFile(name: unknown, bytes: unknown): Promise<Staged> {
-  return stagedOf(await ask(legacyStage.stageFile, { name, bytes }))
-}
-
-function copiedOf(answer: unknown): Copied {
-  const fields = fieldsOf(answer)
-  if (fields['ok'] !== true) return { kind: 'refused', code: String(fields['error']) }
-  return typeof fields['name'] === 'string'
-    ? { kind: 'copied', name: fields['name'] }
-    : { kind: 'copied' }
+  const staged = await launchedModules().clipboard.stageFile(textOf(name), bytesOf(bytes))
+  return staged.ok
+    ? { kind: 'staged', path: staged.value }
+    : { kind: 'refused', code: staged.error }
 }
 
 // Puts an already-staged path on the pasteboard as a file.
 export async function copyPath(path: string): Promise<Copied> {
-  return copiedOf(await ask(legacyCopy.copyPathToClipboard, path))
+  const copied = await launchedModules().clipboard.copyPath(path)
+  return copied.ok ? { kind: 'copied' } : { kind: 'refused', code: copied.error }
 }
 
-function invoke(name: string, ...given: readonly unknown[]): Promise<unknown> {
-  const listener = world.state.listeners.get(name)
+// A request main refuses for its shape is thrown; the suites read that as a code.
+async function invoke(name: string, request: unknown): Promise<Readonly<Record<string, unknown>>> {
+  const listener = app.listeners.get(name)
   if (!listener) throw new Error(`no handler for ${name}`)
-  return Promise.resolve(listener({}, ...given))
+  try {
+    return fieldsOf(await listener({}, request))
+  } catch {
+    return { ok: false, error: 'bad-request' }
+  }
 }
 
 export async function copyText(text: unknown): Promise<'copied' | 'refused'> {
-  return fieldsOf(await invoke('clipboard:write', text))['ok'] === true ? 'copied' : 'refused'
+  return (await invoke('clipboard:write', { text }))['ok'] === true ? 'copied' : 'refused'
 }
 
 export async function readText(): Promise<string> {
-  return String(await invoke('clipboard:read'))
+  return String((await invoke('clipboard:read', {}))['value'])
 }
 
 export async function copyAsFile(name: unknown, content: unknown): Promise<Copied> {
-  return copiedOf(await invoke('clipboard:writeFile', name, content))
+  const answer = await invoke('clipboard:writeFile', { name, content })
+  return answer['ok'] === true
+    ? { kind: 'copied', name: String(fieldsOf(answer['value'])['name']) }
+    : { kind: 'refused', code: String(answer['error']) }
 }
 
 export async function canCopyAsFile(): Promise<boolean> {
-  return (await invoke('clipboard:canWriteFile')) === true
+  return (await invoke('clipboard:canWriteFile', {}))['value'] === true
 }
 
 export const pasteboard = {
-  text: (): string => world.state.text,
+  text: (): string => app.text,
   putText: (text: string): void => {
-    world.state.text = text
+    app.text = text
   },
-  clears: (): number => world.state.clears,
-  flavours: (): readonly Flavour[] => world.state.flavours
+  clears: (): number => app.clears,
+  flavours: (): readonly Flavour[] => app.flavours
 }
 
 export const powershell = {

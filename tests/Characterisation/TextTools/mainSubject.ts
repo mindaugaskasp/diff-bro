@@ -5,6 +5,7 @@ import { startModules } from '../../../src/App/Main/startModules'
 import { hashBuffer, hashFile as legacyHashFile } from '../../../src/main/hashing.js'
 import * as legacyKdf from '../../../src/main/kdf.js'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
+import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
 
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
 
@@ -18,6 +19,7 @@ let pickAnswer: PickAnswer = { canceled: true, filePaths: [] }
 // The module's channels as the app registers them, with the legacy main process
 // lending what it still owns and a picker that answers as the suite tells it.
 startModules({
+  ...idleLegacyMain(),
   ipcMain: {
     handle: (name, listener): void => {
       listeners.set(name, listener)

@@ -3,7 +3,7 @@ import { readFile, stat, writeFile } from 'fs/promises'
 import { basename, resolve, sep } from 'path'
 import { readSettings } from './appData'
 import { parseXlsx } from '../Modules/Spreadsheet/index'
-import { clipboardFilePaths } from './clipboardFiles'
+import { clipboardFilePaths } from '../Modules/Clipboard/index'
 import { decodeText } from './decodeText'
 import { t } from './i18n'
 import { exportTarget } from './exportTarget'
@@ -168,9 +168,8 @@ export function registerFileIpc() {
   // through the same allow() gate as a dialog pick before anything is read.
   ipcMain.handle('clipboard:readFiles', async (e) => {
     const paths = clipboardFilePaths({
-      formats: () => clipboard.availableFormats(),
-      readText: (f) => clipboard.read(f),
-      readBuffer: (f) => clipboard.readBuffer(f)
+      textOf: (format) => clipboard.read(format),
+      bytesOf: (format) => clipboard.readBuffer(format)
     }).slice(0, 2)
 
     const win = BrowserWindow.fromWebContents(e.sender)

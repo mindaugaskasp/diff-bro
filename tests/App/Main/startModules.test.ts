@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { type LegacyMain, startModules } from '../../../src/App/Main/startModules'
+import { idleLegacyMain } from './idleLegacyMain'
 
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
 
@@ -14,6 +15,7 @@ function legacyMain(hashBuffer: LegacyMain['hashBuffer']): {
   const logged: Parameters<LegacyMain['appendLog']>[0][] = []
   const asked: unknown[] = []
   const legacy: LegacyMain = {
+    ...idleLegacyMain(),
     ipcMain: {
       handle: (name, listener): void => {
         listeners.set(name, listener)
@@ -52,7 +54,11 @@ describe('startModules', () => {
       'hash:file',
       'crypto:encryptText',
       'crypto:decryptText',
-      'crypto:decryptTextRaw'
+      'crypto:decryptTextRaw',
+      'clipboard:write',
+      'clipboard:read',
+      'clipboard:writeFile',
+      'clipboard:canWriteFile'
     ])
   })
 

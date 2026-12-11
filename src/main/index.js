@@ -1,5 +1,5 @@
 import { stat } from 'node:fs/promises'
-import { app, dialog, ipcMain } from 'electron'
+import { app, clipboard, dialog, ipcMain } from 'electron'
 import { applyHeadlessSwitches, installNetworkKillSwitch } from './security'
 import { createWindow } from './window'
 import { registerAppDataIpc } from './appData'
@@ -8,7 +8,6 @@ import { registerQuickLookFocusIpc } from './quickLookFocus'
 import { registerPresentationIpc } from './presentation'
 import { installMenu, registerMenuIpc } from './menu'
 import { registerVaultIpc } from './vault'
-import { registerClipboardIpc } from './clipboard'
 import { registerFileIpc } from './files'
 import { registerStreamedDiffIpc } from './streamedDiff'
 import { registerDiffImageIpc } from './diffImage'
@@ -18,9 +17,8 @@ import { startModules } from '../App/Main/startModules'
 import { backupIfDue, registerBackupIpc } from './backupRoute'
 import { readSettings, readSnippetStore, setBackupHook } from './appData'
 import { registerShareIpc } from './share'
-import { registerMailIpc } from './mail'
+import { lendClipboard, registerMailIpc } from './mail'
 import { registerKeyExchangeIpc } from './keyExchange'
-import { registerClipboardCopyIpc } from './clipboardCopy'
 import { registerSnippetIpc } from './snippets'
 import { ensureMainWindow, registerQuickLook, destroyQuickLook, toggleQuickLook } from './quickLook'
 import { attachCloseToTray, installTray, markQuitting, registerTrayIpc } from './tray'
@@ -139,8 +137,8 @@ async function boot() {
 
 const named = (steps) => steps.map((step) => [step.name, step])
 
-const registerModules = () =>
-  startModules({ ipcMain, appendLog, hashBuffer, hashFile, stat, kdf, dialog, translate: t })
+const LENT = { ipcMain, appendLog, hashBuffer, hashFile, stat, kdf, dialog, clipboard, app }
+const registerModules = () => lendClipboard(startModules({ ...LENT, translate: t }).clipboard)
 const EARLY_IPC_STEPS = named([
   registerAppDataIpc,
   registerDemoIpc,
@@ -151,7 +149,6 @@ const EARLY_IPC_STEPS = named([
 const IPC_STEPS = named([
   registerMenuIpc,
   registerVaultIpc,
-  registerClipboardIpc,
   registerFileIpc,
   registerStreamedDiffIpc,
   registerDiffImageIpc,
@@ -159,7 +156,6 @@ const IPC_STEPS = named([
   registerShareIpc,
   registerMailIpc,
   registerKeyExchangeIpc,
-  registerClipboardCopyIpc,
   registerSnippetIpc,
   registerLoggerIpc,
   registerLinkIpc,

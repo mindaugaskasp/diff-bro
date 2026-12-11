@@ -208,7 +208,7 @@ regression test from decoration.
    allows only `vault` and `snippets`, so a traversing or absolute name, or any
    other store, is refused before a path exists. `mail.js` reveals the sealed file it just wrote — the path is the one main computed, never round-tripped through
    the renderer, and there is no handler that reveals an arbitrary one.
-   **Copy as file** (`clipboardCopy.js`) stages bytes and puts the staged path on
+   **Copy as file** (`src/Modules/Clipboard`) stages bytes and puts the staged path on
    the clipboard; `clipboard:writeFile` takes **bytes and a display name, never a
    path**, so the renderer cannot name a file to stage, read one back, or learn
    the staging directory. Windows cannot use `writeBuffer` at all: it is not
@@ -710,7 +710,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   across relaunch, OS-clipboard writes) — the kind of bug jsdom can't see. E2E
   is trusted-click, so `navigator.clipboard` writes there hit the deny-all
   permission handler and fail: clipboard writes go through `window.api.copyText`
-  (main process, `src/main/clipboard.js`), never `navigator.clipboard`.
+  (main process, `src/Modules/Clipboard`), never `navigator.clipboard`.
 - **Playwright pins `prefers-color-scheme` to light**, so the default System
   theme shows Light in every spec, even on a dark Mac. A spec about the OS theme
   launches with `launchApp(dir, { colorScheme: 'no-override' })` and sets
@@ -722,7 +722,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   kept: the relaunch specs depend on it. Three globals a launched app reaches sit
   OUTSIDE userData, and `e2e/workerEnv.mjs` scopes each to what it belongs to:
   - `TMPDIR` and `HOME` are per **profile**, created inside the userData dir.
-    `sweepStage()` deletes every `diffbro-clipboard-*` dir in the temp dir on
+    The Clipboard module's launch sweep deletes every `diffbro-clipboard-*` dir in the temp dir on
     launch — by design — so a shared one has tests deleting each other's staged
     files. Per-profile rather than per-worker for two reasons: a relaunch of the
     same profile must still find what it staged (`copy-as-file` proves the

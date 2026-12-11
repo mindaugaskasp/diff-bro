@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { lanApi } from './lanApi'
 import { composePreload } from '../App/Preload/composePreload'
 import { legacyTextToolsApi } from '../App/Preload/legacyTextToolsApi'
+import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
 
@@ -56,6 +57,8 @@ contextBridge.exposeInMainWorld('api', {
   vaultDecrypt: (box, aad) => ipcRenderer.invoke('vault:decrypt', box, aad),
   // Tools menu: text encrypt/decrypt and checksums, served by the TextTools module.
   ...legacyTextToolsApi(modules),
+  // Text and files on the OS clipboard, served by the Clipboard module.
+  ...legacyClipboardApi(modules),
   hashText: modules.hashText,
   hashFile: modules.hashFile,
   // Sealed diff sharing (sign-then-encrypt, keys managed in main).
@@ -120,13 +123,6 @@ contextBridge.exposeInMainWorld('api', {
   // Language change: main re-reads the catalogue and rebuilds the application
   // menu, which is built once from a template at startup.
   setLocale: (id) => ipcRenderer.invoke('app:setLocale', id),
-  // Write/read the OS clipboard from the main process (navigator.clipboard is
-  // blocked by the deny-all permission handler; see src/main/clipboard.js).
-  copyText: (text) => ipcRenderer.invoke('clipboard:write', text),
-  // Copy as file: BYTES and a display name, never a path — the renderer cannot
-  // name a file for main to stage (src/main/clipboardCopy.js).
-  copyAsFile: (name, content) => ipcRenderer.invoke('clipboard:writeFile', name, content),
-  canCopyAsFile: () => ipcRenderer.invoke('clipboard:canWriteFile'),
   // Seal, then hand off to the OS mail client. No path and no URL crosses here.
   mailHandoff: (args) => ipcRenderer.invoke('mail:handoff', args),
   emailKey: (args) => ipcRenderer.invoke('mail:keyHandoff', args),
@@ -135,7 +131,6 @@ contextBridge.exposeInMainWorld('api', {
   // confirm dialog; any other URL is refused (see src/main/links.js).
   openLink: (url) => ipcRenderer.invoke('link:open', url),
   openClaudeLink: (url) => ipcRenderer.invoke('link:openClaude', url),
-  readText: () => ipcRenderer.invoke('clipboard:read'),
   // Data-location settings.
   dataDirGet: () => ipcRenderer.invoke('datadir:get'),
   // The tour's demo pair, contents and all. Nothing is passed in.

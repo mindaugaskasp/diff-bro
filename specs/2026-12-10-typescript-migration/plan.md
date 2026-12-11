@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 3 done; checkpoint held 2026-12-11; Iteration 3 (`TextTools`) is on `refactor/ts-texttools`, local only |
-| **Progress** | 4 / 20 iterations — next is Iteration 4, `Clipboard`, from loop step 1 |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 4 done; checkpoint held 2026-12-11; Iteration 4 (`Clipboard`) is on `refactor/ts-clipboard`, stacked on `refactor/ts-texttools`, local only |
+| **Progress** | 5 / 20 iterations — next is Iteration 5, `Mail`, from loop step 1 |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -704,7 +704,7 @@ Each follows the module loop. Notes are what is specific to the module.
 
 - [x] **3 — `TextTools`.** Many small pure functions; most stay functions (D34).
       Tests the "function file named after its function" rule at volume.
-- [ ] **4 — `Clipboard`.** Sandbox exit: staging directory, `powershell.exe`
+- [x] **4 — `Clipboard`.** Sandbox exit: staging directory, `powershell.exe`
       `SetFileDropList`. Characterise that the path travels by environment
       variable and never in argv, the 30-minute prune, both sweeps, and the
       secret-snippet refusal, before anything moves.
@@ -1612,3 +1612,71 @@ What a reviewer should know:
    `N dups`) was carried over as it was. `check:rawtext` does not see a
    one-word capital or a lowercase template; extracting them is `Shared/Ui`'s
    or the close-out's job.
+
+### Iteration 4 — 2026-12-11 (`Clipboard`)
+
+Five commits on `refactor/ts-clipboard`: two legacy fixes, the frozen suite
+(`d781d0af`), and the conversion.
+
+- **Legacy bugs, fixed first with red tests.** A snippet language named after an
+  inherited key (`toString`) became the file's extension (`c7c4d426`). A binary
+  plist string whose trailing length could not be read made `readUIntBE` throw,
+  so a crafted or cut-short pasteboard rejected the whole paste (`ffafa91c`).
+  Neither is reachable from the UI's own language list; the second is reachable
+  from any program that writes the pasteboard.
+- **Frozen suite:** 112 cases in four files, bound in `subject.ts`. Alone it
+  kills 85.93% of the mutants in the six legacy files. It passes against the
+  module with only the binding changed.
+- **The module:** `Domain` holds the names (`safeName`, `fileStem`,
+  `snippetFile`, `patchFileName`), the caps and the thirty-minute window.
+  `Contract` holds four channels. `Application` holds every flavour reader and
+  writer, the constant PowerShell command and `FileCopyService`, over three
+  ports (`FileStage`, `Pasteboard`, `ProgramRunner`). `Infrastructure` holds
+  `StageDirectoryGateway`, `runProgram` and the routes. Mutation score on the
+  new code, full suite: 85.6% at first, then 82% to 100% on the seven files
+  that were weak, after two dead checks went and unit tests were added.
+- **`npm run check`** green (5,968 tests); `make e2e` 830 passed, 4 skipped; the
+  clipboard specs also pass natively on macOS (15), where the flavours differ.
+  No component moved, so no theme sweep.
+
+What a reviewer should know:
+
+1. **The fences of hard rule 7 are unchanged and each is held by a named case**:
+   the staged path reaches PowerShell in the environment and never in argv, a
+   failed hand-off fails closed, a request carries bytes and a display name and
+   never a path, staged files are pruned at thirty minutes and swept on launch
+   and on quit, and a secret snippet is refused.
+2. **Main is lent Electron, it does not import it.** `startModules` takes
+   Electron's `clipboard` and `app` from the legacy entry and adapts them to the
+   module's ports, so no file under `src/Modules/Clipboard` or `src/App/Main`
+   imports `electron`. `node:child_process` is imported in one file,
+   `Infrastructure/runProgram.ts`.
+3. **`startModules` now returns what a module offers legacy main.** `mail.js`
+   stages the public key and copies a sealed file through functions lent at
+   launch (`lendClipboard`), where it used to import two legacy files. `Mail`
+   takes them as ports in Iteration 5.
+4. **`diffPatchFile` did not move.** `module-map.md` put `utils/copyAsFile.js` in
+   this module's Domain, but half of it reads the comparison store and builds a
+   unified diff: that half is `Comparison`'s (D46) and stays legacy, calling
+   `patchFileName` from this module. Its guards still answer in English
+   sentences; that goes with `Comparison`.
+5. **A snippet refusal is a code and a catalogue key** (`copyAsFile.nothing`,
+   `.secret`, `.empty`), where it was an English sentence in `utils/`.
+6. **Legacy `window.api` shapes are kept by `legacyClipboardApi`** for
+   `copyText`, `readText`, `copyAsFile` and `canCopyAsFile`: 26 legacy files
+   call `copyText`. A request main refuses for its shape is thrown by the
+   channel and answered as `{ ok: false }` or `{ error: 'bad-request' }` by the
+   adapter, as before.
+7. **Three checks that could never be false were removed**, found as equivalent
+   mutants: the absolute-path test after a file URL is parsed, the blank and
+   comment filter ahead of it, and the route's size check ahead of the stage's
+   own.
+8. **`tests/App/Main/idleLegacyMain.ts`** is a legacy main that lends everything
+   and does nothing, with no temp directory, so a module's test fakes only what
+   that module is lent and no launch sweep can reach a real directory.
+9. **Under jsdom, Node's `Buffer` is not `instanceof Uint8Array`.** The binding
+   checks both. Production has one realm, so the contract's
+   `z.instanceof(Uint8Array)` is not affected; `e2e/copy-as-file.spec.mjs`
+   holds that.
+10. The Windows write path cannot run in CI's e2e (Linux) or here; it is held by
+    the unit cases and by the packaged smoke on Windows.

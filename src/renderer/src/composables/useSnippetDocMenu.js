@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { t } from '../i18n'
 import { MOD } from '../keys'
 import { useCopyAsFile } from './useCopyAsFile'
-import { snippetFile } from '../utils/copyAsFile'
+import { SNIPPET_FILE_ERROR_KEYS, snippetFile } from '../../../Modules/Clipboard/renderer'
 import { useDiffStore } from '../stores/diffStore'
 import { useLanStore } from '../features/lan'
 import { useShareStore } from '../features/share'
@@ -17,8 +17,14 @@ export function useSnippetDocMenu(props, emit) {
   const lan = useLanStore()
   const { supported: canCopyFile, copyFile } = useCopyAsFile()
   async function copyAsFile() {
-    const draft = { name: props.name, content: props.content, secret: props.secret }
-    if (await copyFile(snippetFile({ ...draft, lang: props.language }))) {
+    const file = snippetFile({
+      name: props.name,
+      content: props.content,
+      isSecret: props.secret === true,
+      lang: props.language
+    })
+    const refused = 'error' in file && { error: t(SNIPPET_FILE_ERROR_KEYS[file.error]) }
+    if (await copyFile(refused || file)) {
       useDiffStore().showNotice(t('snippetEditorActions.copiedAsFile'))
     }
   }
