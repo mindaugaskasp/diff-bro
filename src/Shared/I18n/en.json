@@ -528,6 +528,7 @@
     "install": "Install",
     "reinstall": "Reinstall",
     "writeFailed": "Could not write the command.",
+    "differentExists": "A different diffbro exists there.",
     "commands": "Commands",
     "helpHint": "Run {cmd} in a terminal for the long form of any of these.",
     "outOfDate": "This command was installed by an older build and needs reinstalling to work."

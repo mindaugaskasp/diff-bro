@@ -146,15 +146,16 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.on('app:updated', (_e, version) => handler(String(version)))
   },
   // App-menu actions (Open Left, Swap, …) arrive from the main process.
-  // The `diffbro` terminal command. One-way, main → renderer, plus the shim
-  // installer behind Settings; no key material and no paths the renderer chose.
+  // The `diffbro` terminal command. One-way, main → renderer; no key material
+  // and no paths the renderer chose.
   cliReady: () => ipcRenderer.send('cli:ready'),
   onCliCommand: (handler) => {
     ipcRenderer.on('cli:command', (_e, command) => handler(command))
   },
-  cliStatus: () => ipcRenderer.invoke('cli:status'),
-  cliInstall: () => ipcRenderer.invoke('cli:install'),
-  cliRemove: () => ipcRenderer.invoke('cli:remove'),
+  // The shim installer behind Settings, served by the Cli module.
+  shimStatus: modules.shimStatus,
+  installShim: modules.installShim,
+  removeShim: modules.removeShim,
   // Running a snippet (src/main/runner.js). A program is an index into what main
   // found, or a typed path main checks and confirms in its own dialog.
   runStatus: () => ipcRenderer.invoke('run:status'),

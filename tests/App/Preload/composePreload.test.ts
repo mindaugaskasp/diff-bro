@@ -18,7 +18,10 @@ describe('composePreload', () => {
       'emailKey',
       'listBackups',
       'pruneBackups',
-      'restoreBackup'
+      'restoreBackup',
+      'shimStatus',
+      'installShim',
+      'removeShim'
     ])
   })
 

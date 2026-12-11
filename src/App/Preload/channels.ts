@@ -1,6 +1,9 @@
 import { backupsChannel } from '../../Modules/Backup/Contract/BackupsChannel'
 import { pruneBackupsChannel } from '../../Modules/Backup/Contract/PruneBackupsChannel'
 import { restoreBackupChannel } from '../../Modules/Backup/Contract/RestoreBackupChannel'
+import { installShimChannel } from '../../Modules/Cli/Contract/InstallShimChannel'
+import { removeShimChannel } from '../../Modules/Cli/Contract/RemoveShimChannel'
+import { shimStatusChannel } from '../../Modules/Cli/Contract/ShimStatusChannel'
 import { canCopyAsFileChannel } from '../../Modules/Clipboard/Contract/CanCopyAsFileChannel'
 import { copyAsFileChannel } from '../../Modules/Clipboard/Contract/CopyAsFileChannel'
 import { copyTextChannel } from '../../Modules/Clipboard/Contract/CopyTextChannel'
@@ -27,5 +30,8 @@ export const CHANNELS = [
   keyHandoffChannel,
   backupsChannel,
   pruneBackupsChannel,
-  restoreBackupChannel
+  restoreBackupChannel,
+  shimStatusChannel,
+  installShimChannel,
+  removeShimChannel
 ] as const

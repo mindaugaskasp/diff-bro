@@ -1,21 +1,22 @@
 // The one file that knows where the Cli module's code that touches a terminal
-// or a disk lives. The suites beside it are frozen through the conversion; only
-// these bindings move.
-import { vi } from 'vitest'
-import { type Draft, type Term, legacyTerm } from './subject'
-
-vi.mock('electron', () => ({ app: { ['getLocale']: (): string => 'en' } }))
-
-const legacyDraft = await import('../../../src/main/cliDraft.js')
-const legacyIo = await import('../../../src/main/cliIo.js')
-const legacyPrompt = await import('../../../src/main/cliPrompt.js')
-const legacyShim = await import('../../../src/main/cliShim.js')
-
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
-
-type Fields = Readonly<Record<string, unknown>>
+// or a disk lives. The suites beside it were frozen through the conversion;
+// only these bindings moved.
+import type { Reader as ModuleReader } from '../../../src/Modules/Cli/Application/Ports/Reader'
+import { SnippetPromptService } from '../../../src/Modules/Cli/Application/SnippetPromptService'
+import { SHIM_NAME as MODULE_SHIM_NAME } from '../../../src/Modules/Cli/Domain/shimName'
+import { shimScript as moduleShimScript } from '../../../src/Modules/Cli/Domain/shimScript'
+import { discardDraft as moduleDiscardDraft } from '../../../src/Modules/Cli/Infrastructure/discardDraft'
+import { isOnPath as moduleIsOnPath } from '../../../src/Modules/Cli/Infrastructure/isOnPath'
+import { ShimGateway } from '../../../src/Modules/Cli/Infrastructure/ShimGateway'
+import { shimTarget as moduleShimTarget } from '../../../src/Modules/Cli/Infrastructure/shimTarget'
+import { stageDraft as moduleStageDraft } from '../../../src/Modules/Cli/Infrastructure/stageDraft'
+import { sweepDrafts as moduleSweepDrafts } from '../../../src/Modules/Cli/Infrastructure/sweepDrafts'
+import { takeDraft as moduleTakeDraft } from '../../../src/Modules/Cli/Infrastructure/takeDraft'
+import {
+  type Streams,
+  TerminalReaderGateway
+} from '../../../src/Modules/Cli/Infrastructure/TerminalReaderGateway'
+import { type Draft, SYNTAXES, type Term, translate } from './subject'
 
 // ── the conversation ─────────────────────────────────────────────────────────
 
@@ -54,23 +55,23 @@ export function readerWith(given: Partial<Reader> = {}): Reader {
 }
 
 export async function promptSnippet(flags: Flags, reader: Reader): Promise<Draft | null> {
-  const legacyReader = {
-    isTty: reader.isTerminal,
-    hasNames: (): boolean => reader.hasNames,
-    ask: (text: string, options?: Fields): Promise<string | null> => {
-      reader.questions.push({ text, isCompleting: options?.['completes'] === true })
+  const scripted: ModuleReader = {
+    isTerminal: reader.isTerminal,
+    term: reader.term,
+    hasNames: () => reader.hasNames,
+    ask: (text, isCompleting) => {
+      reader.questions.push({ text, isCompleting: isCompleting === true })
       return Promise.resolve(reader.answers.shift() ?? null)
     },
-    ['readAll']: (): Promise<string> => Promise.resolve(reader.piped),
-    ['write']: (text: string): void => {
+    wholeInput: () => Promise.resolve(reader.piped),
+    show: (text): void => {
       reader.shown.push(text)
     },
     close: (): void => {
       reader.closings.push('closed')
-    },
-    term: legacyTerm(reader.term)
+    }
   }
-  return (await ask(legacyPrompt.promptSnippet, flags, legacyReader)) as Draft | null
+  return new SnippetPromptService(scripted, { syntaxes: SYNTAXES, translate }).draft(flags)
 }
 
 // ── a real terminal ──────────────────────────────────────────────────────────
@@ -90,25 +91,24 @@ export function terminalIo(streams: {
   readonly input: unknown
   readonly output: unknown
 }): TerminalIo {
-  const legacyReader = ask(legacyIo.defaultIo, streams) as Fields
-  const term = legacyReader['term'] as Fields
-  const call = (name: string, ...given: unknown[]): unknown =>
-    (legacyReader[name] as (...passed: unknown[]) => unknown)(...given)
+  const reader = new TerminalReaderGateway({
+    names: streams.names ?? ((): string[] => []),
+    input: streams.input as Streams['input'],
+    output: streams.output as Streams['output'],
+    environment: process.env
+  })
   return {
-    isTerminal: legacyReader['isTty'] === true,
-    hasNames: () => call('hasNames') as boolean,
-    ask: (question, isCompleting) =>
-      call('ask', question, isCompleting === true ? { completes: true } : undefined) as Promise<
-        string | null
-      >,
-    wholeInput: () => call('readAll') as Promise<string>,
+    isTerminal: reader.isTerminal,
+    hasNames: () => reader.hasNames(),
+    ask: (question, isCompleting) => reader.ask(question, isCompleting),
+    wholeInput: () => reader.wholeInput(),
     show: (text): void => {
-      call('write', text)
+      reader.show(text)
     },
     close: (): void => {
-      call('close')
+      reader.close()
     },
-    term: { isColoured: term['colour'] === true, width: Number(term['width']) }
+    term: reader.term
   }
 }
 
@@ -116,21 +116,21 @@ export function terminalIo(streams: {
 
 // Stages a draft in the temp directory and answers with the path to tell the app.
 export function stageDraft(draft: unknown): string {
-  return ask(legacyDraft.writeDraftFile, draft) as string
+  return moduleStageDraft(draft)
 }
 
 // Takes the draft a path names, and removes the file. The path came from
 // another process.
 export function takeDraft(path: unknown): Draft | null {
-  return ask(legacyDraft.readDraftFile, path) as Draft | null
+  return moduleTakeDraft(path)
 }
 
 export function discardDraft(path: unknown): void {
-  ask(legacyDraft.discardDraftFile, path)
+  moduleDiscardDraft(path)
 }
 
 export function sweepDrafts(now: number): void {
-  ask(legacyDraft.sweepDraftFiles, now)
+  moduleSweepDrafts(now)
 }
 
 // ── the shim on PATH ─────────────────────────────────────────────────────────
@@ -143,23 +143,24 @@ export interface Where {
   readonly entryPath?: string | null
 }
 
-function legacyWhere(where: Where): Fields {
-  const { localAppFolder, ...rest } = where
-  return { ...rest, ['localAppData']: localAppFolder }
+type Place = ReturnType<ConstructorParameters<typeof ShimGateway>[0]>
+
+function placeOf(where: Where): Place {
+  return { ...where, platform: where.platform ?? process.platform }
 }
 
-export const SHIM_NAME: string = legacyShim.SHIM_NAME
+export const SHIM_NAME: string = MODULE_SHIM_NAME
 
 export function shimTarget(where: Where): string {
-  return ask(legacyShim.shimTarget, legacyWhere(where)) as string
+  return moduleShimTarget(placeOf(where))
 }
 
 export function shimScript(exePath: string, platform: string, entryPath?: string | null): string {
-  return ask(legacyShim.shimScript, exePath, platform, entryPath ?? null) as string
+  return moduleShimScript({ exePath, platform, entryPath })
 }
 
 export function isOnPath(target: string, pathEnv?: string): boolean {
-  return ask(legacyShim.onPath, target, pathEnv) as boolean
+  return moduleIsOnPath(target, pathEnv)
 }
 
 export interface ShimStatus {
@@ -170,13 +171,13 @@ export interface ShimStatus {
 }
 
 export function shimStatus(where: Where): ShimStatus {
-  const status = ask(legacyShim.shimStatus, legacyWhere(where)) as Fields
-  return {
-    isInstalled: status['installed'] === true,
-    target: String(status['target']),
-    isOnPath: status['onPath'] === true,
-    isStale: status['stale'] === true
-  }
+  return new ShimGateway(() => placeOf(where)).status()
+}
+
+// A refusal used to carry its sentence; it is a code now, and the pane words it.
+const REASONS: Readonly<Record<string, string>> = {
+  'foreign-file': 'A different diffbro exists there.',
+  'write-failed': 'write-failed'
 }
 
 export type Installed =
@@ -184,18 +185,18 @@ export type Installed =
   | { readonly kind: 'refused'; readonly target: string; readonly reason: string }
 
 export function installShim(where: Where): Installed {
-  const answer = ask(legacyShim.installShim, legacyWhere(where)) as Fields
-  return answer['ok'] === true
-    ? { kind: 'installed', target: String(answer['target']) }
-    : { kind: 'refused', target: String(answer['target']), reason: String(answer['error']) }
+  const installed = new ShimGateway(() => placeOf(where)).install()
+  return installed.ok
+    ? { kind: 'installed', target: installed.value }
+    : { kind: 'refused', target: shimTarget(where), reason: REASONS[installed.error] ?? '' }
 }
 
 export type Removed =
   { readonly kind: 'removed' } | { readonly kind: 'refused'; readonly reason: string }
 
 export function removeShim(where: Where): Removed {
-  const answer = ask(legacyShim.removeShim, legacyWhere(where)) as Fields
-  return answer['ok'] === true
+  const removed = new ShimGateway(() => placeOf(where)).remove()
+  return removed.ok
     ? { kind: 'removed' }
-    : { kind: 'refused', reason: String(answer['error']) }
+    : { kind: 'refused', reason: REASONS[removed.error] ?? '' }
 }

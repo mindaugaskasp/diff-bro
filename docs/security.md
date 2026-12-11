@@ -178,7 +178,7 @@ channel and its `cli:ready` pending queue.
 
 Arriving from Finder makes a file no more trusted than one picked in the app. It
 goes through the same `file:read`, the same size caps and the same adapter
-validation. `parseOpenWith` itself is pure — it decides on SHAPE and never
+validation. `openWithOf` (`src/Modules/Cli/Domain/`) itself is pure — it decides on SHAPE and never
 touches the filesystem, so existence and permission stay the fence's business.
 
 The associations are declared `role: Viewer` / `rank: Alternate`, which puts the

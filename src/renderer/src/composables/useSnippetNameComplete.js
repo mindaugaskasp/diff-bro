@@ -1,7 +1,6 @@
 import { computed } from 'vue'
 import { useSnippetStore } from '../stores/snippetStore'
-import { indexableNames } from '../utils/nameComplete'
-import { useNameComplete } from './useNameComplete'
+import { indexableNames, useNameComplete } from '../../../Modules/Cli/renderer'
 
 // The store binding, kept apart so useNameComplete stays Pinia-free and
 // unit-tests without a mount. Both windows own an instance of the same store,
@@ -15,5 +14,5 @@ import { useNameComplete } from './useNameComplete'
 export function useSnippetNameComplete(name, readonly) {
   const snippets = useSnippetStore()
   const names = computed(() => indexableNames(snippets.entries))
-  return useNameComplete({ name, names, readonly })
+  return useNameComplete({ name, names, isReadOnly: readonly })
 }

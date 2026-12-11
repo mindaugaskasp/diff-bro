@@ -1,12 +1,12 @@
-// Electron glue over cli.js/cliShim.js: turns a launch's argv into one message
-// for the renderer, and exposes the shim installer to Settings. Kept thin — the
-// parsing and the shim content are the tested cores.
+// Electron glue over the Cli module: turns a launch's argv into one message for
+// the renderer. Kept thin — the parsing is the module's.
 
 import { app, clipboard, dialog, ipcMain } from 'electron'
 import { homedir, tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import { parseCli, parseOpenWith } from './cli'
-import { installShim, removeShim, shimStatus } from './cliShim'
+import { startCli } from '../Modules/Cli/index'
+import { EXPLICIT_LANGUAGES } from '../shared-legacy/snippetLanguages'
+import { splitRevisionArg } from './gitRevisionArg'
 import { gitToolStatus, registerGitTool, sweepGitTemp, unregisterGitTool } from './gitTool'
 import { ensureMainWindow } from './quickLook'
 import { allowCliPath } from './files'
@@ -14,6 +14,40 @@ import { fileAtRevision, isRevisionSide, REVISION_ERROR_KEYS } from './gitCliFil
 import { registerMergeIpc, routeMerge } from './mergeRoute'
 import { t } from './i18n'
 import { appendLog } from './logger'
+
+// Unpackaged, `exe` is Electron itself, so the app directory has to travel
+// with it or the shim launches Electron with the verb as its app path.
+const where = () => ({
+  exePath: app.getPath('exe'),
+  home: homedir(),
+  entryPath: app.isPackaged ? null : app.getAppPath()
+})
+
+// A shim on PATH and five git config --global mutations both put something
+// OUTSIDE the app. Rule 7 fences shell.openExternal behind a confirm for the
+// smaller act of opening a URL, so these ask too — a compromised renderer must
+// not be able to install persistence silently.
+const confirmed = async (message, detail) =>
+  (
+    await dialog.showMessageBox({
+      type: 'question',
+      buttons: [t('common.cancel'), t('dialog.continue')],
+      defaultId: 1,
+      cancelId: 0,
+      message,
+      detail
+    })
+  ).response === 1
+
+// Started at import, before the app is ready: help and a malformed command
+// answer in the terminal and exit before any window exists.
+export const cli = startCli({
+  translate: t,
+  splitRevision: splitRevisionArg,
+  syntaxes: EXPLICIT_LANGUAGES,
+  shimPlace: () => ({ ...where(), platform: process.platform }),
+  isInstallConfirmed: () => confirmed(t('dialog.cliInstall.message'), t('dialog.cliInstall.detail'))
+})
 
 // A command can arrive before any window exists (a cold `diffbro compare …`),
 // so it waits here until the renderer says it is listening.
@@ -54,9 +88,9 @@ export function routeOpenWith(files) {
 // app's own source. Packaged there is none, so the first path IS the file.
 const entryScript = () => (app.isPackaged ? null : process.argv[1])
 
-// argv carrying only paths, which parseCli cannot read — see parseOpenWith.
+// argv carrying only paths, which the parser cannot read — see openWithOf.
 function openWithFrom(argv, cwd) {
-  const parsed = parseOpenWith(argv, { entryPath: entryScript() })
+  const parsed = cli.openWith(argv, entryScript())
   if (!parsed) return false
   routeOpenWith(parsed.files.map((p) => resolve(cwd || process.cwd(), p)))
   return true
@@ -71,9 +105,9 @@ export function routeCliArgv(argv, cwd, carried = null) {
   // file, or none. (Re-parsing is also wrong for the draft: second-instance
   // hands over a REORDERED argv with switches hoisted.)
   if (carried?.name === 'new-snippet') return routeCommand(carried)
-  const parsed = parseCli(argv, (p) => resolve(cwd || process.cwd(), p))
+  const parsed = cli.parse(argv, (p) => resolve(cwd || process.cwd(), p))
   // Before the error is reported AND before a no-op launch is dropped: both are
-  // what an "Open with" hand-off looks like to parseCli.
+  // what an "Open with" hand-off looks like to the parser.
   if (!parsed.command && openWithFrom(argv, cwd)) return
   if (parsed.error) {
     process.stderr.write(`${parsed.error}\n`)
@@ -145,39 +179,7 @@ export function registerCliIpc() {
       pending = null
     }
   })
-  // Unpackaged, `exe` is Electron itself, so the app directory has to travel
-  // with it or the shim launches Electron with the verb as its app path.
-  const where = () => ({
-    exePath: app.getPath('exe'),
-    home: homedir(),
-    entryPath: app.isPackaged ? null : app.getAppPath()
-  })
-
-  // Both of these put something OUTSIDE the app: a 0755 shim on PATH, and five
-  // git config --global mutations. Rule 7 fences shell.openExternal behind a
-  // confirm for the smaller act of opening a URL, so these ask too — a
-  // compromised renderer must not be able to install persistence silently.
-  const confirmed = async (message, detail) =>
-    (
-      await dialog.showMessageBox({
-        type: 'question',
-        buttons: [t('common.cancel'), t('dialog.continue')],
-        defaultId: 1,
-        cancelId: 0,
-        message,
-        detail
-      })
-    ).response === 1
-
   registerMergeIpc()
-  ipcMain.handle('cli:status', () => shimStatus(where()))
-  ipcMain.handle('cli:install', async () =>
-    (await confirmed(t('dialog.cliInstall.message'), t('dialog.cliInstall.detail')))
-      ? installShim(where())
-      : { canceled: true }
-  )
-  ipcMain.handle('cli:remove', () => removeShim(where()))
-
   ipcMain.handle('git:toolStatus', () => gitToolStatus(where()))
   ipcMain.handle('git:register', async () =>
     (await confirmed(t('dialog.gitRegister.message'), t('dialog.gitRegister.detail')))

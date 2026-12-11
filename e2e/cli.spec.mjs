@@ -294,7 +294,7 @@ test('`diffbro backup <path>` seals to the path the terminal named', async () =>
 
 // A pipe is NOT a TTY, so this drives the PIPED path — which is the only one a
 // spawned process can reach. The interactive conversation is unit-tested with
-// its IO handed in (tests/main/cliPrompt); what only a real launch proves is
+// its IO handed in (tests/Characterisation/Cli); what only a real launch proves is
 // that the draft crosses to the running app through the single-instance lock
 // rather than through argv, and comes out as a snippet.
 test('`diffbro create snippet -i` saves a piped body under the flags it was given', async () => {

@@ -77,6 +77,7 @@ export function startModules(legacy: LegacyMain): MainModules {
     appDirectory: () => legacy.storage.getDataDir(),
     storeFilePath: (fileName) => legacy.storage.dataFile(fileName),
     backupSettings: () => legacy.storage.readSettings(),
+    cliRoutes: legacy.cli.routes,
     host: {
       listen: (name, listener): void => {
         legacy.ipcMain.handle(name, listener)

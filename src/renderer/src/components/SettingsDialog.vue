@@ -2,7 +2,6 @@
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import DesktopSettings from './DesktopSettings.vue'
 import LogSettings from './LogSettings.vue'
-import CliSettings from './CliSettings.vue'
 import GitToolSettings from './GitToolSettings.vue'
 import SettingsAppearance from './SettingsAppearance.vue'
 import SettingsBehaviour from './SettingsBehaviour.vue'
@@ -10,6 +9,8 @@ import SettingsNav from './SettingsNav.vue'
 import ShortcutCapture from './ShortcutCapture.vue'
 import SettingsLimits from './SettingsLimits.vue'
 import StorageSettings from './StorageSettings.vue'
+import { CliSettings } from '../../../Modules/Cli/renderer'
+import { shimClient } from '../../../App/Renderer/shimClient'
 import { EmailSettings } from '../../../Modules/Mail/renderer'
 import { useEmailStore } from '../../../App/Renderer/useEmailStore'
 import { ClaudeSettings } from '../features/claude'
@@ -72,7 +73,7 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
         <NetworkSettings v-else-if="nav.page === 'network'" />
 
         <template v-else-if="nav.page === 'cli'">
-          <CliSettings />
+          <CliSettings :client="shimClient" />
           <GitToolSettings />
         </template>
 

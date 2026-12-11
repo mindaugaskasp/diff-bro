@@ -285,7 +285,7 @@ flowchart TD
   ev -->|macOS| of["app.on('open-file')<br/>fires BEFORE whenReady"]
   ev -->|Windows / Linux| argv["argv, cold or second-instance"]
   of --> route
-  argv --> route["parseOpenWith → allowCliPath → deliver"]
+  argv --> route["openWithOf → allowCliPath → deliver"]
   route --> cycle{active tab}
   cycle -->|opened by this flow,<br/>left filled, right empty| right["fill RIGHT"]
   cycle -->|anything else| left["NEW TAB, fill LEFT"]
@@ -293,7 +293,7 @@ flowchart TD
 
 Done. Diff Bro is in the OS "Open with" list for text and data files.
 
-- `parseOpenWith` sits BESIDE `parseCli`, never inside it: `cliWords` strips the
+- `openWithOf` sits BESIDE `parseLaunch`, never inside it: `launchWords` strips the
   first path as the entry point, which is exactly the slot the OS uses
 - Fixed a launch-time crash it exposed — two files selected at once parsed the
   second as a verb, and `index.js` reported the error and `exit(1)` before a

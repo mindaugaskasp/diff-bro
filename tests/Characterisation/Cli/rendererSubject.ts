@@ -1,7 +1,7 @@
 // The one file that knows where the Cli module's renderer code lives. The suite
-// beside it is frozen through the conversion; only these bindings move.
+// beside it was frozen through the conversion; only these bindings moved.
 import type { ComputedRef, Ref } from 'vue'
-import { useNameComplete } from '../../../src/renderer/src/composables/useNameComplete.js'
+import { useNameComplete } from '../../../src/Modules/Cli/Renderer/useNameComplete'
 
 export interface Completion {
   // The input being typed into, and the layer behind it that draws the ghost.
@@ -12,21 +12,21 @@ export interface Completion {
   readonly onScroll: () => void
 }
 
+type KeyPress = Parameters<ReturnType<typeof useNameComplete>['onKeydown']>[0]
+
 export function nameCompletion(given: {
   readonly name: Ref<string>
   readonly names: Ref<string[]>
   readonly isReadOnly?: Ref<boolean>
 }): Completion {
-  const legacy = (useNameComplete as (options: unknown) => Record<string, unknown>)({
-    name: given.name,
-    names: given.names,
-    ['readonly']: given.isReadOnly
-  })
+  const completion = useNameComplete(given)
   return {
-    field: legacy['inputEl'] as Ref<unknown>,
-    overlay: legacy['overlayEl'] as Ref<unknown>,
-    ghost: legacy['ghost'] as ComputedRef<string>,
-    onKeydown: legacy['onKeydown'] as (event: unknown) => void,
-    onScroll: legacy['onScroll'] as () => void
+    field: completion.inputEl,
+    overlay: completion.overlayEl,
+    ghost: completion.ghost,
+    onKeydown: (event): void => {
+      completion.onKeydown(event as KeyPress)
+    },
+    onScroll: completion.onScroll
   }
 }

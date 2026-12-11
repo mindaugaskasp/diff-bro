@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                    |
-| ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 6 done; checkpoint held 2026-12-11; Iteration 6 (`Backup`) is on `refactor/ts-backup`, stacked on `refactor/ts-mail`, local only |
-| **Progress** | 7 / 20 iterations — next is Iteration 7, `Cli`, from loop step 1. e2e and the theme sweep run once per iteration, at its end |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
-| **Started**  | 2026-12-10                                                         |
-| **Release**  | one tag, cut at close-out (Decision D27)                           |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)       |
+|              |                                                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 7 done; checkpoint held 2026-12-11; Iteration 7 (`Cli`) is on `refactor/ts-cli`, stacked on `refactor/ts-backup`, local only |
+| **Progress** | 8 / 20 iterations — next is Iteration 8, `Runner`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                    |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                      |
+| **Started**  | 2026-12-10                                                                                                                                                         |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                           |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                       |
 
 ## How an agent uses this file
 
@@ -60,68 +60,68 @@ of review and into a failing build.
 Settled with the maintainer on 2026-12-10. A change to any of these needs the
 maintainer's sign-off and an edit to this table.
 
-| #   | decision                                                                                                                                                                                                                                                                       |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| D1  | Scope is `src/` and `tests/`. `e2e/` and `scripts/` stay JavaScript; converting them is a named follow-up outside the done criteria.                                                                                                                                           |
-| D2  | Incremental, module by module. Any change that touches a `.js` file under `src/` converts that file's module unit under the module loop.                                                                                                                                       |
-| D3  | Maximum strictness from a file's first day as `.ts`; never loosened per file.                                                                                                                                                                                                  |
-| D4  | The code moves to OOP: classes behind interfaces.                                                                                                                                                                                                                              |
-| D5  | Naming is enforced at level (c): casing and prefixes, the three `standards.md` naming rules made type-aware, and a banned vocabulary for identifiers and filenames, with a glossary-backed allowlist. Delivered as an in-repo ESLint plugin with its own tests.                |
-| D6  | ESLint stays the main linter. oxlint is added as a fast first pass; `eslint-plugin-oxlint` switches off the overlap. Prettier stays the formatter.                                                                                                                             |
-| D7  | New dev dependencies are approved in principle; each is audited (network, install scripts, `npm audit`) in the iteration that adds it.                                                                                                                                         |
-| D8  | Zod 4 is the schema library — one new production dependency, subject to the audit in Iteration 0.                                                                                                                                                                              |
-| D9  | Limits are tightened (see Gates).                                                                                                                                                                                                                                              |
-| D10 | Features are frozen until the migration is done. Bug fixes, security fixes and Renovate updates may merge.                                                                                                                                                                     |
-| D11 | Plan lives here; a GitHub issue is opened on approval; the artifact is the readable overview.                                                                                                                                                                                  |
-| D12 | Classes everywhere outside the Vue surface. `.vue` stays `<script setup lang="ts">`; composables stay `useX()` functions; Pinia stores stay `defineStore` but are thin — state plus delegation to injected domain classes.                                                     |
-| D13 | Constructor injection against interfaces, wired by hand in one composition root per process. No container, no decorators. Electron, `fs`, `crypto`, `child_process` are reached only through port interfaces.                                                                  |
-| D14 | Class rules: one class per file, file named after the class; no inheritance except from an `abstract` base or `Error`, depth 1; no static-only classes; explicit `public`/`private` on every member; `readonly` unless reassigned; no public mutable fields; no `I` or `Impl`. |
-| D15 | Class names end in a role suffix from a closed vocabulary tied to a directory (see Naming). The vocabulary lives in one config file; changing it needs maintainer sign-off.                                                                                                    |
-| D16 | One conversion per module: characterisation tests first (negative cases first), then TypeScript and the class restructure together.                                                                                                                                            |
-| D17 | Crypto cores are fully restructured like any other module. Behavioural tests are the safety net, written before the refactor, negative tests first.                                                                                                                            |
-| D18 | Mutation testing (StrykerJS) proves the characterisation suite guards: 80% for main-process cores, 90% for sealing and vault crypto. Run per module, not in `npm run check`.                                                                                                   |
-| D19 | Errors: domain classes throw typed `Error` subclasses; anything crossing IPC returns a discriminated `Result<T, E>`.                                                                                                                                                           |
-| D20 | Gates run in git hooks before CI: `pre-commit` (oxlint, ESLint, Prettier on staged files) and `pre-push` (`tsc`, `vue-tsc`, architecture check, unit tests). No Claude Code edit-time hook.                                                                                    |
-| D21 | Source moves to `src/Modules/<Name>/`. A module is the whole feature across main, preload contract and renderer.                                                                                                                                                               |
-| D22 | Modules are isolated. No module imports another, not even through its `index.ts`. Anything two modules need is an interface in `src/Shared/`, implemented by one module and wired in a composition root.                                                                       |
-| D23 | Beside `Modules/`: `src/App/` (entry points and composition roots; the only place that may import several modules) and `src/Shared/`. `Shared` imports no module; a module never imports `App`.                                                                                |
-| D24 | PascalCase for every directory under `src/` and every file exporting a class, type or component; camelCase only for a file exporting a function. Lint holds filename to export.                                                                                                |
-| D25 | `tests/` mirrors `src/`. A source class with no test at the mirrored path fails a structure check. Tests get the strict compiler flags and naming rules; they are exempt from size and statement caps.                                                                         |
-| D26 | Two kinds of test per module: a characterisation suite against the boundary that does not change, written first and frozen through the refactor; and new typed unit tests for the new classes, replacing the old internal unit tests.                                          |
-| D27 | No release during the migration. One release at close-out.                                                                                                                                                                                                                     |
-| D28 | The migration lives on the long-lived integration branch `improvement/typescript-migration`. Each iteration is a git-spice stack merged into it. `main` stays releasable for a bug or security fix and is merged into the branch after every fix. The branch merges to `main` once, at close-out. |
-| D29 | `allowJs: true`, `checkJs: false`. Existing JavaScript is not type-checked first, because D16 rewrites every file. Progress is the shrink-only list of remaining `.js` files.                                                                                              |
-| D30 | `enum` is banned (a union of string literals or an `as const` object instead). Constructor parameter properties (`private readonly vault: VaultRepository`) are allowed, so `erasableSyntaxOnly` stays off.                                                                  |
-| D31 | `value`, `item`, `list` and `result` stay on the banned-word list through the pilot and are decided at the checkpoint with real examples.                                                                                                                                      |
-| D32 | Golden crypto fixtures are committed under `tests/data/golden/`. The `standards.md` rule that only `config-v1.json` and `config-v2.json` belong in `tests/data/` is amended in Iteration 11.                                                                                  |
-| D33 | The first module converted is a pilot (`Spreadsheet`), followed by a limits and vocabulary checkpoint with the maintainer. D9's numbers were agreed "for now".                                                                                                                 |
-| D34 | Stateless pure functions stay exported functions (D14 bans static-only classes), each in a file named after the function.                                                                                                                                                      |
-| D35 | Legacy `src/shared` and `tests/shared` are renamed `shared-legacy` at the start of Iteration 1, before `src/Shared` exists: on a case-insensitive disk the two names are one directory. Settled 2026-12-10. |
-| D36 | An unused parameter is named with a leading underscore, and only an unused one: `noUnusedParameters` accepts nothing else. Settled 2026-12-10. |
-| D37 | The identifier minimum stays 3, with an allowlist of idioms (`id`, `ok`, `t`, `z`, `fs`, `a`, `b`) beside `i`, `j`, `x`, `y`. Reviewed at the pilot checkpoint. Settled 2026-12-10. |
-| D38 | The word lists Iteration 0 added to `vocabulary.ts` are approved as the starting vocabulary and tuned at the pilot checkpoint. Settled 2026-12-10. |
-| D39 | `Result<TValue, TError>` is `{ ok: true, value } \| { ok: false, error }`, the words the existing handlers already use. Two written exceptions carry it: `ok` as a boolean property name, and `value` as a member of `Result` only. Settled 2026-12-10. |
-| D40 | A characterisation suite asserts **outcomes, not response shapes**: every response is read through one helper that reduces it to "succeeded with these fields" or "failed with this code", and understands both the legacy shape and `Result`. That is what lets D19 make the wire shape uniform while D26 keeps the suite frozen. The same helper adapts the request, because D41 changes its shape too. Persisted bytes and error codes are still pinned exactly. Settled 2026-12-10. |
-| D41 | A channel takes **one request object** (`z.object`), not the positional arguments today's handlers take. Call sites and the wire payload change as each module converts. Settled 2026-12-10. |
-| D42 | Channel definitions, and so Zod, are bundled into the sandboxed preload (`externalizeDepsPlugin({ exclude: ['zod'] })`). The preload forwards and does not validate; main validates. Settled 2026-12-10. |
-| D43 | `Shared/Ipc` never imports Electron. `App` injects `ipcMain` and `ipcRenderer` through small interfaces, and tests use in-memory fakes. The rule "`ipcMain.handle` appears only in `Shared/Ipc`" therefore reads "only in `App/Main`'s adapter". Settled 2026-12-10. |
-| D44 | A port is added to `src/Shared/Ports` with its first consumer, in the module iteration that needs it, shaped by a real caller and covered by a fake in that module's tests. Iteration 1 commits none: knip and dependency-cruiser both reject an interface nothing uses. The renderer composition root arrives the same way, with the first renderer code that needs it. Settled 2026-12-10. |
-| D45 | The program-running port is `ProgramRunner`, not `ProcessRunner`: `process` stays a banned word. Settled 2026-12-10. |
+| #   | decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Scope is `src/` and `tests/`. `e2e/` and `scripts/` stay JavaScript; converting them is a named follow-up outside the done criteria.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| D2  | Incremental, module by module. Any change that touches a `.js` file under `src/` converts that file's module unit under the module loop.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| D3  | Maximum strictness from a file's first day as `.ts`; never loosened per file.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| D4  | The code moves to OOP: classes behind interfaces.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| D5  | Naming is enforced at level (c): casing and prefixes, the three `standards.md` naming rules made type-aware, and a banned vocabulary for identifiers and filenames, with a glossary-backed allowlist. Delivered as an in-repo ESLint plugin with its own tests.                                                                                                                                                                                                                                                                                                                                                              |
+| D6  | ESLint stays the main linter. oxlint is added as a fast first pass; `eslint-plugin-oxlint` switches off the overlap. Prettier stays the formatter.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| D7  | New dev dependencies are approved in principle; each is audited (network, install scripts, `npm audit`) in the iteration that adds it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| D8  | Zod 4 is the schema library — one new production dependency, subject to the audit in Iteration 0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| D9  | Limits are tightened (see Gates).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| D10 | Features are frozen until the migration is done. Bug fixes, security fixes and Renovate updates may merge.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| D11 | Plan lives here; a GitHub issue is opened on approval; the artifact is the readable overview.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| D12 | Classes everywhere outside the Vue surface. `.vue` stays `<script setup lang="ts">`; composables stay `useX()` functions; Pinia stores stay `defineStore` but are thin — state plus delegation to injected domain classes.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| D13 | Constructor injection against interfaces, wired by hand in one composition root per process. No container, no decorators. Electron, `fs`, `crypto`, `child_process` are reached only through port interfaces.                                                                                                                                                                                                                                                                                                                                                                                                                |
+| D14 | Class rules: one class per file, file named after the class; no inheritance except from an `abstract` base or `Error`, depth 1; no static-only classes; explicit `public`/`private` on every member; `readonly` unless reassigned; no public mutable fields; no `I` or `Impl`.                                                                                                                                                                                                                                                                                                                                               |
+| D15 | Class names end in a role suffix from a closed vocabulary tied to a directory (see Naming). The vocabulary lives in one config file; changing it needs maintainer sign-off.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| D16 | One conversion per module: characterisation tests first (negative cases first), then TypeScript and the class restructure together.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| D17 | Crypto cores are fully restructured like any other module. Behavioural tests are the safety net, written before the refactor, negative tests first.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| D18 | Mutation testing (StrykerJS) proves the characterisation suite guards: 80% for main-process cores, 90% for sealing and vault crypto. Run per module, not in `npm run check`.                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| D19 | Errors: domain classes throw typed `Error` subclasses; anything crossing IPC returns a discriminated `Result<T, E>`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| D20 | Gates run in git hooks before CI: `pre-commit` (oxlint, ESLint, Prettier on staged files) and `pre-push` (`tsc`, `vue-tsc`, architecture check, unit tests). No Claude Code edit-time hook.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| D21 | Source moves to `src/Modules/<Name>/`. A module is the whole feature across main, preload contract and renderer.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| D22 | Modules are isolated. No module imports another, not even through its `index.ts`. Anything two modules need is an interface in `src/Shared/`, implemented by one module and wired in a composition root.                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| D23 | Beside `Modules/`: `src/App/` (entry points and composition roots; the only place that may import several modules) and `src/Shared/`. `Shared` imports no module; a module never imports `App`.                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| D24 | PascalCase for every directory under `src/` and every file exporting a class, type or component; camelCase only for a file exporting a function. Lint holds filename to export.                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| D25 | `tests/` mirrors `src/`. A source class with no test at the mirrored path fails a structure check. Tests get the strict compiler flags and naming rules; they are exempt from size and statement caps.                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| D26 | Two kinds of test per module: a characterisation suite against the boundary that does not change, written first and frozen through the refactor; and new typed unit tests for the new classes, replacing the old internal unit tests.                                                                                                                                                                                                                                                                                                                                                                                        |
+| D27 | No release during the migration. One release at close-out.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| D28 | The migration lives on the long-lived integration branch `improvement/typescript-migration`. Each iteration is a git-spice stack merged into it. `main` stays releasable for a bug or security fix and is merged into the branch after every fix. The branch merges to `main` once, at close-out.                                                                                                                                                                                                                                                                                                                            |
+| D29 | `allowJs: true`, `checkJs: false`. Existing JavaScript is not type-checked first, because D16 rewrites every file. Progress is the shrink-only list of remaining `.js` files.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| D30 | `enum` is banned (a union of string literals or an `as const` object instead). Constructor parameter properties (`private readonly vault: VaultRepository`) are allowed, so `erasableSyntaxOnly` stays off.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| D31 | `value`, `item`, `list` and `result` stay on the banned-word list through the pilot and are decided at the checkpoint with real examples.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| D32 | Golden crypto fixtures are committed under `tests/data/golden/`. The `standards.md` rule that only `config-v1.json` and `config-v2.json` belong in `tests/data/` is amended in Iteration 11.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| D33 | The first module converted is a pilot (`Spreadsheet`), followed by a limits and vocabulary checkpoint with the maintainer. D9's numbers were agreed "for now".                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| D34 | Stateless pure functions stay exported functions (D14 bans static-only classes), each in a file named after the function.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| D35 | Legacy `src/shared` and `tests/shared` are renamed `shared-legacy` at the start of Iteration 1, before `src/Shared` exists: on a case-insensitive disk the two names are one directory. Settled 2026-12-10.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| D36 | An unused parameter is named with a leading underscore, and only an unused one: `noUnusedParameters` accepts nothing else. Settled 2026-12-10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| D37 | The identifier minimum stays 3, with an allowlist of idioms (`id`, `ok`, `t`, `z`, `fs`, `a`, `b`) beside `i`, `j`, `x`, `y`. Reviewed at the pilot checkpoint. Settled 2026-12-10.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| D38 | The word lists Iteration 0 added to `vocabulary.ts` are approved as the starting vocabulary and tuned at the pilot checkpoint. Settled 2026-12-10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| D39 | `Result<TValue, TError>` is `{ ok: true, value } \| { ok: false, error }`, the words the existing handlers already use. Two written exceptions carry it: `ok` as a boolean property name, and `value` as a member of `Result` only. Settled 2026-12-10.                                                                                                                                                                                                                                                                                                                                                                      |
+| D40 | A characterisation suite asserts **outcomes, not response shapes**: every response is read through one helper that reduces it to "succeeded with these fields" or "failed with this code", and understands both the legacy shape and `Result`. That is what lets D19 make the wire shape uniform while D26 keeps the suite frozen. The same helper adapts the request, because D41 changes its shape too. Persisted bytes and error codes are still pinned exactly. Settled 2026-12-10.                                                                                                                                      |
+| D41 | A channel takes **one request object** (`z.object`), not the positional arguments today's handlers take. Call sites and the wire payload change as each module converts. Settled 2026-12-10.                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| D42 | Channel definitions, and so Zod, are bundled into the sandboxed preload (`externalizeDepsPlugin({ exclude: ['zod'] })`). The preload forwards and does not validate; main validates. Settled 2026-12-10.                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| D43 | `Shared/Ipc` never imports Electron. `App` injects `ipcMain` and `ipcRenderer` through small interfaces, and tests use in-memory fakes. The rule "`ipcMain.handle` appears only in `Shared/Ipc`" therefore reads "only in `App/Main`'s adapter". Settled 2026-12-10.                                                                                                                                                                                                                                                                                                                                                         |
+| D44 | A port is added to `src/Shared/Ports` with its first consumer, in the module iteration that needs it, shaped by a real caller and covered by a fake in that module's tests. Iteration 1 commits none: knip and dependency-cruiser both reject an interface nothing uses. The renderer composition root arrives the same way, with the first renderer code that needs it. Settled 2026-12-10.                                                                                                                                                                                                                                 |
+| D45 | The program-running port is `ProgramRunner`, not `ProcessRunner`: `process` stays a banned word. Settled 2026-12-10.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | D46 | `module-map.md` is signed off. The maintainer delegated the file-by-file review on 2026-12-10 and asked for standard practice, so three rules settle what the import graph cannot: a file that draws on four or more modules is the app shell and goes to `App/Renderer`; generic code several modules import goes to `Shared`; a file that couples two or three modules goes to the one it uses most, and the other dependency is inverted when that module converts (a port in `Shared/Ports`, a prop or slot, or a command). Each module's iteration may move a file the map placed wrongly, and says so in its Findings. |
-| D47 | Nothing is pushed and no PR is opened until the whole migration is done. Each iteration is committed locally, on a branch stacked on the one before. This replaces D28's "each iteration is a git-spice stack merged into it". Settled 2026-12-11. |
-| D48 | Checkpoint, 2026-12-11. `class-methods-use-this` ignores a class that implements an interface, so a stateless adapter is a class behind its port. The pilot's two adapters were converted: `FflateArchiveAdapter` behind `ArchiveInflater`, `SaxenXmlAdapter` behind `XmlScanner`. |
-| D49 | Checkpoint, 2026-12-11. `Builder` joins the role suffixes, for `Domain` and `Application`: an object that accumulates and then answers. |
-| D50 | Checkpoint, 2026-12-11. `npm run check:case` fails on two tracked paths that differ only in letter case. |
-| D51 | Checkpoint, 2026-12-11. Everything else stands: complexity 6 (it counts `??` and `?.`), the boolean-prefix rule with no exception for a wire format (a format is a Zod schema with a mapper at each edge), and every naming rule in tests. From here the numbers only go down. |
-| D52 | The message catalogue (`en.json`, `en-XA.json`, the translator and the locale helpers) moves to `src/Shared/I18n` in Iteration 3, slice C, ahead of Shared's own iteration: module code needs `t()` and may import nothing legacy. Settled 2026-12-11. |
-| D53 | `ToolEpoch.vue` and `ToolLines.vue` are `TextTools` components, and `utils/lines.js` is its Domain: every tool panel lives in one module. `ToolEpoch` reads the colour scheme from the document's `data-theme` alone. This corrects `module-map.md`, which had placed them in `Settings` and `Comparison`. Settled 2026-12-11. |
-| D54 | A module's store reaches persistence through a port in `Shared/Ports`, provided by the `App/Renderer` composition root over the legacy `persist.js`, which stays legacy until `Vault` and `Settings` convert. Settled 2026-12-11. |
-| D55 | Module renderer code never names `window.api`. Another module's capability is an injected port (`Shared/Ports`); a module's own channels are a typed client built from its `Contract`. Both are provided by the `App/Renderer` composition root. Settled 2026-12-11. |
-| D56 | **No provide/inject.** A module's component or store receives a port explicitly: a component as a typed prop, a store through a factory that takes its ports. This replaces the provide/inject pattern this plan named for the renderer; it is what makes D55's ports reach module code. Settled 2026-12-11. |
-| D57 | One prop per capability: a component declares exactly what it uses (`copyText` on the panels that copy, `hashText` and `hashFile` on `ToolHash`, `runCommand` on `ToolTiles`). No bundled ports prop, so a component cannot reach what it does not declare. Settled 2026-12-11. |
-| D58 | A module's store is created once, by the composition root, from the module's factory (`createToolsStore(storage)`). Hosts pass the store instance to the module's components as a prop; nothing inside a module holds a singleton. Settled 2026-12-11. |
-| D59 | The renderer's composition root is TypeScript under `src/App/Renderer`. It builds each composed piece once at import and exports it; legacy hosts import from it and pass props down. It is the one place that may hold these singletons and import legacy code, until Iteration 19 types the shell. Settled 2026-12-11. |
-| D60 | The dialog shell (`BaseDialog`, renamed `DialogShell`), `SettingToggle` and the dialog-resize helpers move to `src/Shared/Ui` in Iteration 5, ahead of Shared's own iteration: a module dialog may import nothing legacy, and every later module with a dialog needs the shell. "Maximized" is an explicit prop on the two resizable callers; the only shared state is a count of open dialogs, which the UI store reads. Chosen by the maintainer over the shell as a prop, a body-only module component, and leaving dialogs legacy. Settled 2026-12-11. |
+| D47 | Nothing is pushed and no PR is opened until the whole migration is done. Each iteration is committed locally, on a branch stacked on the one before. This replaces D28's "each iteration is a git-spice stack merged into it". Settled 2026-12-11.                                                                                                                                                                                                                                                                                                                                                                           |
+| D48 | Checkpoint, 2026-12-11. `class-methods-use-this` ignores a class that implements an interface, so a stateless adapter is a class behind its port. The pilot's two adapters were converted: `FflateArchiveAdapter` behind `ArchiveInflater`, `SaxenXmlAdapter` behind `XmlScanner`.                                                                                                                                                                                                                                                                                                                                           |
+| D49 | Checkpoint, 2026-12-11. `Builder` joins the role suffixes, for `Domain` and `Application`: an object that accumulates and then answers.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| D50 | Checkpoint, 2026-12-11. `npm run check:case` fails on two tracked paths that differ only in letter case.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| D51 | Checkpoint, 2026-12-11. Everything else stands: complexity 6 (it counts `??` and `?.`), the boolean-prefix rule with no exception for a wire format (a format is a Zod schema with a mapper at each edge), and every naming rule in tests. From here the numbers only go down.                                                                                                                                                                                                                                                                                                                                               |
+| D52 | The message catalogue (`en.json`, `en-XA.json`, the translator and the locale helpers) moves to `src/Shared/I18n` in Iteration 3, slice C, ahead of Shared's own iteration: module code needs `t()` and may import nothing legacy. Settled 2026-12-11.                                                                                                                                                                                                                                                                                                                                                                       |
+| D53 | `ToolEpoch.vue` and `ToolLines.vue` are `TextTools` components, and `utils/lines.js` is its Domain: every tool panel lives in one module. `ToolEpoch` reads the colour scheme from the document's `data-theme` alone. This corrects `module-map.md`, which had placed them in `Settings` and `Comparison`. Settled 2026-12-11.                                                                                                                                                                                                                                                                                               |
+| D54 | A module's store reaches persistence through a port in `Shared/Ports`, provided by the `App/Renderer` composition root over the legacy `persist.js`, which stays legacy until `Vault` and `Settings` convert. Settled 2026-12-11.                                                                                                                                                                                                                                                                                                                                                                                            |
+| D55 | Module renderer code never names `window.api`. Another module's capability is an injected port (`Shared/Ports`); a module's own channels are a typed client built from its `Contract`. Both are provided by the `App/Renderer` composition root. Settled 2026-12-11.                                                                                                                                                                                                                                                                                                                                                         |
+| D56 | **No provide/inject.** A module's component or store receives a port explicitly: a component as a typed prop, a store through a factory that takes its ports. This replaces the provide/inject pattern this plan named for the renderer; it is what makes D55's ports reach module code. Settled 2026-12-11.                                                                                                                                                                                                                                                                                                                 |
+| D57 | One prop per capability: a component declares exactly what it uses (`copyText` on the panels that copy, `hashText` and `hashFile` on `ToolHash`, `runCommand` on `ToolTiles`). No bundled ports prop, so a component cannot reach what it does not declare. Settled 2026-12-11.                                                                                                                                                                                                                                                                                                                                              |
+| D58 | A module's store is created once, by the composition root, from the module's factory (`createToolsStore(storage)`). Hosts pass the store instance to the module's components as a prop; nothing inside a module holds a singleton. Settled 2026-12-11.                                                                                                                                                                                                                                                                                                                                                                       |
+| D59 | The renderer's composition root is TypeScript under `src/App/Renderer`. It builds each composed piece once at import and exports it; legacy hosts import from it and pass props down. It is the one place that may hold these singletons and import legacy code, until Iteration 19 types the shell. Settled 2026-12-11.                                                                                                                                                                                                                                                                                                     |
+| D60 | The dialog shell (`BaseDialog`, renamed `DialogShell`), `SettingToggle` and the dialog-resize helpers move to `src/Shared/Ui` in Iteration 5, ahead of Shared's own iteration: a module dialog may import nothing legacy, and every later module with a dialog needs the shell. "Maximized" is an explicit prop on the two resizable callers; the only shared state is a count of open dialogs, which the UI store reads. Chosen by the maintainer over the shell as a prop, a body-only module component, and leaving dialogs legacy. Settled 2026-12-11.                                                                   |
 
 ## Target architecture
 
@@ -153,29 +153,29 @@ tests/
 
 ### Import rules (enforced by dependency-cruiser, Iteration 0)
 
-| from                         | may import                                                              |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| `Modules/X/Domain`           | `Modules/X/Domain`, `Shared/Kernel`. Nothing else, no npm package but Zod types |
-| `Modules/X/Contract`         | `Modules/X/Domain`, `Shared/Kernel`, `Shared/Ipc`, `zod`                |
-| `Modules/X/Application`      | `X/Domain`, `X/Contract`, `Shared/Kernel`, `Shared/Ports`               |
-| `Modules/X/Infrastructure`   | `X/*` except `Renderer`, `Shared/*` except `Ui`, `electron`, `node:*`, and the npm packages named for `X` in `.dependency-cruiser.mjs` |
-| `Modules/X/Renderer`         | `X/Domain`, `X/Contract`, `Shared/Kernel`, `Shared/Ports` (D54, D55), `Shared/I18n`, `Shared/Ui`, `vue`, `pinia` |
-| `Modules/X/**`               | never `Modules/Y/**`, never `App/**`                                    |
-| `Shared/**`                  | never `Modules/**`, never `App/**`                                      |
-| `App/Main`                   | `Modules/*/index.ts`, `Shared/**`                                       |
-| `App/Renderer`               | `Modules/*/renderer.ts`, `Shared/**`                                    |
-| `App/Preload`                | `Modules/*/Contract`, `Shared/Ipc`                                      |
+| from                       | may import                                                                                                                             |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Modules/X/Domain`         | `Modules/X/Domain`, `Shared/Kernel`. Nothing else, no npm package but Zod types                                                        |
+| `Modules/X/Contract`       | `Modules/X/Domain`, `Shared/Kernel`, `Shared/Ipc`, `zod`                                                                               |
+| `Modules/X/Application`    | `X/Domain`, `X/Contract`, `Shared/Kernel`, `Shared/Ports`                                                                              |
+| `Modules/X/Infrastructure` | `X/*` except `Renderer`, `Shared/*` except `Ui`, `electron`, `node:*`, and the npm packages named for `X` in `.dependency-cruiser.mjs` |
+| `Modules/X/Renderer`       | `X/Domain`, `X/Contract`, `Shared/Kernel`, `Shared/Ports` (D54, D55), `Shared/I18n`, `Shared/Ui`, `vue`, `pinia`                       |
+| `Modules/X/**`             | never `Modules/Y/**`, never `App/**`                                                                                                   |
+| `Shared/**`                | never `Modules/**`, never `App/**`                                                                                                     |
+| `App/Main`                 | `Modules/*/index.ts`, `Shared/**`                                                                                                      |
+| `App/Renderer`             | `Modules/*/renderer.ts`, `Shared/**`                                                                                                   |
+| `App/Preload`              | `Modules/*/Contract`, `Shared/Ipc`                                                                                                     |
 
 The compiler enforces the same split a second time through project references:
 
-| tsconfig                 | `lib`           | `types`    | covers                                             |
-| ------------------------ | --------------- | ---------- | -------------------------------------------------- |
-| `tsconfig.domain.json`   | `ES2023`        | none       | `**/Domain/**`, `**/Contract/**`, `Shared/Kernel`  |
-| `tsconfig.main.json`     | `ES2023`        | `node`     | `Application`, `Infrastructure`, `App/Main`        |
-| `tsconfig.preload.json`  | `ES2023`, `DOM` | `node`     | `App/Preload`                                      |
-| `tsconfig.renderer.json` | `ES2023`, `DOM` | `vite/client` | `**/Renderer/**`, `Shared/Ui`, `App/Renderer`   |
-| `tsconfig.tests.json`    | `ES2023`, `DOM` | `node`, `vitest/globals` | `tests/**`                           |
-| `tsconfig.tooling.json`  | `ES2023`        | `node`     | `eslint-rules/**` (added in Iteration 0)           |
+| tsconfig                 | `lib`           | `types`                  | covers                                            |
+| ------------------------ | --------------- | ------------------------ | ------------------------------------------------- |
+| `tsconfig.domain.json`   | `ES2023`        | none                     | `**/Domain/**`, `**/Contract/**`, `Shared/Kernel` |
+| `tsconfig.main.json`     | `ES2023`        | `node`                   | `Application`, `Infrastructure`, `App/Main`       |
+| `tsconfig.preload.json`  | `ES2023`, `DOM` | `node`                   | `App/Preload`                                     |
+| `tsconfig.renderer.json` | `ES2023`, `DOM` | `vite/client`            | `**/Renderer/**`, `Shared/Ui`, `App/Renderer`     |
+| `tsconfig.tests.json`    | `ES2023`, `DOM` | `node`, `vitest/globals` | `tests/**`                                        |
+| `tsconfig.tooling.json`  | `ES2023`        | `node`                   | `eslint-rules/**` (added in Iteration 0)          |
 
 A Domain class that touches `document` or `process` does not compile. A
 renderer file that imports `node:fs` does not compile. This is hard security
@@ -187,29 +187,29 @@ Iteration 1 turns this into an exact file-by-file move map
 (`specs/2026-12-10-typescript-migration/module-map.md`) for sign-off. The
 grouping below is a proposal from the file names, not a reading of every file.
 
-| module          | today, main / shared                                                                                                                             | today, renderer                                                      |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| `Spreadsheet`   | `xlsx/*`                                                                                                                                         | `csvAdapter`, `xlsxAdapter`, `utils/{csv,sheetCells,spreadsheetDiff,alignRows,alignColumns,matchRowsByKey}` |
-| `TextTools`     | `textTools`, `textCrypt`, `hashTools`                                                                                                            | `features/tools`, `utils/{jwt,json,xml,sqlFormat,base64,url,uuid,epoch,regex,hash,jira*,markdown*,…}` |
-| `Clipboard`     | `clipboard*`                                                                                                                                     | `utils/copyAsFile`                                                   |
-| `Mail`          | `mail`, `mailAddress`, `mailto`                                                                                                                  | `features/email`                                                     |
-| `Backup`        | `autoBackup`, `backupRoute`, `backupZip`, `configBackup`                                                                                         | `features/configBackup`, `stores/settingsBackup`                     |
-| `Cli`           | `cli*`, `shellQuote`, `shared/{cliCommands,nameComplete}`                                                                                        | `utils/{cliCommand,nameComplete}`                                    |
-| `Runner`        | `runner*`, `curlCommand`                                                                                                                         | `features/runner`                                                    |
-| `Claude`        | `claude*`, `mcp*`                                                                                                                                | `features/claude`, `utils/claudeLink`                                |
-| `LAN`           | `lan/*`, `preload/lanApi`, `shared/{lanProtocol,pairingCodeText}`                                                                                | `features/lan`                                                       |
-| `Vault`         | `vault`, `vaultCrypt`, `kdf`, `storeEntries`, `dataFiles`, `appData`, `inboxStore`, `shared/entryAad`                                            | `stores/{vaultStore,vaultConfirmations}`, `utils/vaultEntries`       |
-| `Sharing`       | `sealing`, `sealingTtl`, `share`, `shareCore`, `shareExport`, `snippetSealing`, `trustedKeys`, `keyExchange`, `keyText`, `identityEvents`, `shared/keyName` | `features/share`, `utils/{shareEntry,shareErrors,recipientSearch,identicon}` |
-| `Merge`         | `git*`, `merge*`, `conflict*`                                                                                                                    | `features/merge`, `utils/mergeConflicts`                             |
-| `Snippets`      | `snippets`, `shared/{snippetLanguages,tagPath}`                                                                                                  | `stores/snippet*`, `stores/tabSnippets`, `utils/snippet*`, `utils/tag*` |
-| `Comparison`    | `hashDiff`, `hashing`, `lineIndex*`, `streamedDiff`, `streamWindow`, `decodeText`, `files`, `openFileBatch`, `shared/unifiedDiff`                | `stores/{diffStore,diffCopy}`, `adapters/{text,structure,streamed}`, `utils/{diff*,structur*,diagram*,stream*,lines,…}`, `features/{pasteToCompare,openWith}` |
-| `ImageExport`   | `diffImage`, `stitchBitmap`, `captureRect`, `exportTarget`                                                                                       | `features/imageExport`, `utils/{captureTarget,shutter}`              |
-| `Tabs`          | —                                                                                                                                                | `stores/tab*`, `utils/tab*`                                          |
-| `Settings`      | —                                                                                                                                                | `stores/{settingsStore,settingsSidebar,editorFontStore}`, `utils/{settings*,themes,editorFonts}` |
-| `QuickLook`     | `quickLook*`                                                                                                                                     | `quicklook.js`, `utils/quickLook*`                                   |
-| `Onboarding`    | `demoContent`, `demoFiles`                                                                                                                       | `features/onboarding`                                                |
-| `App` (not a module) | `index`, `window`, `windowStateSaver`, `menu`, `menuSections`, `tray*`, `security`, `links`, `linkPolicy`, `issueUrl`, `launchGuard`, `startSteps`, `env`, `presentation`, `smoke`, `bundleUpdate`, `bundleVersion` | `main.js`, `App.vue`, `menus.js`, `commands`, `stores/{uiStore,errorStore}` |
-| `Shared`        | `i18n`, `logger`, `logFormat`, `logRedact`, `shared/{shortcuts,i18n}`                                                                            | `components/` design system, `styles/`, `icons.js`, `keys.js`, generic composables |
+| module               | today, main / shared                                                                                                                                                                                                | today, renderer                                                                                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Spreadsheet`        | `xlsx/*`                                                                                                                                                                                                            | `csvAdapter`, `xlsxAdapter`, `utils/{csv,sheetCells,spreadsheetDiff,alignRows,alignColumns,matchRowsByKey}`                                                   |
+| `TextTools`          | `textTools`, `textCrypt`, `hashTools`                                                                                                                                                                               | `features/tools`, `utils/{jwt,json,xml,sqlFormat,base64,url,uuid,epoch,regex,hash,jira*,markdown*,…}`                                                         |
+| `Clipboard`          | `clipboard*`                                                                                                                                                                                                        | `utils/copyAsFile`                                                                                                                                            |
+| `Mail`               | `mail`, `mailAddress`, `mailto`                                                                                                                                                                                     | `features/email`                                                                                                                                              |
+| `Backup`             | `autoBackup`, `backupRoute`, `backupZip`, `configBackup`                                                                                                                                                            | `features/configBackup`, `stores/settingsBackup`                                                                                                              |
+| `Cli`                | `cli*`, `shellQuote`, `shared/{cliCommands,nameComplete}`                                                                                                                                                           | `utils/{cliCommand,nameComplete}`                                                                                                                             |
+| `Runner`             | `runner*`, `curlCommand`                                                                                                                                                                                            | `features/runner`                                                                                                                                             |
+| `Claude`             | `claude*`, `mcp*`                                                                                                                                                                                                   | `features/claude`, `utils/claudeLink`                                                                                                                         |
+| `LAN`                | `lan/*`, `preload/lanApi`, `shared/{lanProtocol,pairingCodeText}`                                                                                                                                                   | `features/lan`                                                                                                                                                |
+| `Vault`              | `vault`, `vaultCrypt`, `kdf`, `storeEntries`, `dataFiles`, `appData`, `inboxStore`, `shared/entryAad`                                                                                                               | `stores/{vaultStore,vaultConfirmations}`, `utils/vaultEntries`                                                                                                |
+| `Sharing`            | `sealing`, `sealingTtl`, `share`, `shareCore`, `shareExport`, `snippetSealing`, `trustedKeys`, `keyExchange`, `keyText`, `identityEvents`, `shared/keyName`                                                         | `features/share`, `utils/{shareEntry,shareErrors,recipientSearch,identicon}`                                                                                  |
+| `Merge`              | `git*`, `merge*`, `conflict*`                                                                                                                                                                                       | `features/merge`, `utils/mergeConflicts`                                                                                                                      |
+| `Snippets`           | `snippets`, `shared/{snippetLanguages,tagPath}`                                                                                                                                                                     | `stores/snippet*`, `stores/tabSnippets`, `utils/snippet*`, `utils/tag*`                                                                                       |
+| `Comparison`         | `hashDiff`, `hashing`, `lineIndex*`, `streamedDiff`, `streamWindow`, `decodeText`, `files`, `openFileBatch`, `shared/unifiedDiff`                                                                                   | `stores/{diffStore,diffCopy}`, `adapters/{text,structure,streamed}`, `utils/{diff*,structur*,diagram*,stream*,lines,…}`, `features/{pasteToCompare,openWith}` |
+| `ImageExport`        | `diffImage`, `stitchBitmap`, `captureRect`, `exportTarget`                                                                                                                                                          | `features/imageExport`, `utils/{captureTarget,shutter}`                                                                                                       |
+| `Tabs`               | —                                                                                                                                                                                                                   | `stores/tab*`, `utils/tab*`                                                                                                                                   |
+| `Settings`           | —                                                                                                                                                                                                                   | `stores/{settingsStore,settingsSidebar,editorFontStore}`, `utils/{settings*,themes,editorFonts}`                                                              |
+| `QuickLook`          | `quickLook*`                                                                                                                                                                                                        | `quicklook.js`, `utils/quickLook*`                                                                                                                            |
+| `Onboarding`         | `demoContent`, `demoFiles`                                                                                                                                                                                          | `features/onboarding`                                                                                                                                         |
+| `App` (not a module) | `index`, `window`, `windowStateSaver`, `menu`, `menuSections`, `tray*`, `security`, `links`, `linkPolicy`, `issueUrl`, `launchGuard`, `startSteps`, `env`, `presentation`, `smoke`, `bundleUpdate`, `bundleVersion` | `main.js`, `App.vue`, `menus.js`, `commands`, `stores/{uiStore,errorStore}`                                                                                   |
+| `Shared`             | `i18n`, `logger`, `logFormat`, `logRedact`, `shared/{shortcuts,i18n}`                                                                                                                                               | `components/` design system, `styles/`, `icons.js`, `keys.js`, generic composables                                                                            |
 
 `renderer/src/components` (252 files) and `composables` (93 files) are not yet
 assigned: each goes to the module that owns its subject, and only what two or
@@ -225,7 +225,7 @@ more modules render goes to `Shared/Ui`. The move map decides file by file.
   export const saveEntryChannel = defineChannel({
     name: 'vault:saveEntry',
     request: SaveEntryRequestSchema,
-    response: resultSchema(SavedEntrySchema, VaultErrorCodeSchema),
+    response: resultSchema(SavedEntrySchema, VaultErrorCodeSchema)
   })
   ```
 
@@ -255,37 +255,37 @@ more modules render goes to `Shared/Ui`. The move map decides file by file.
 Every rule keeps its meaning. What changes is the path each fence is anchored
 to, and each must be re-anchored **in the same PR that moves the code**:
 
-| rule                                    | new anchor                                                                                                                                                                 |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 — offline; `net`/`dgram` fenced       | lint ban re-pointed from `src/main/lan/` to `src/Modules/LAN/Infrastructure/`; `http`, `https`, `http2`, `tls` stay banned everywhere. Kill switch, CSP, sandbox, permission handler and `will-navigate` block move to `App/Main` unchanged, each covered by a characterisation test before the move. |
-| 2 — dependency audit                    | Zod and every dev tool audited in Iteration 0, recorded in `standards.md`.                                                                                                 |
-| 3 — renderer never touches Node         | `no-restricted-imports` + dependency-cruiser + `tsconfig.renderer.json` having no `node` types.                                                                            |
-| 4 — keys never cross IPC                | a branded `KeyMaterial` type in `Shared/Kernel` that no Zod schema can express; a custom lint rule fails a `Contract/` schema or channel type that references it.           |
-| 5 — crypto invariants                   | Vault and Sharing iterations: negative tests first, 90% mutation score, Docker share roundtrip before and after.                                                           |
-| 6 — untrusted input                     | every import surface parses through a Zod schema with explicit size caps (`.max()` on strings, arrays and byte lengths) before use; fingerprints still recomputed.          |
-| 7 — sandbox exits                       | `shell.openExternal`, `showItemInFolder`, `openPath`, `execFile`, `spawn` are each wrapped by one gateway class; lint restricts the raw call to that file by allowlist.     |
-| 8 — no injection sinks                  | unchanged ESLint bans. **Zod 4 must run with `z.config({ jitless: true })`** — its object-parser fast path uses `new Function`, which the CSP forbids. Verified against 4.6.7 on 2026-12-10; it must run before any schema is constructed (Findings). |
+| rule                              | new anchor                                                                                                                                                                                                                                                                                            |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 — offline; `net`/`dgram` fenced | lint ban re-pointed from `src/main/lan/` to `src/Modules/LAN/Infrastructure/`; `http`, `https`, `http2`, `tls` stay banned everywhere. Kill switch, CSP, sandbox, permission handler and `will-navigate` block move to `App/Main` unchanged, each covered by a characterisation test before the move. |
+| 2 — dependency audit              | Zod and every dev tool audited in Iteration 0, recorded in `standards.md`.                                                                                                                                                                                                                            |
+| 3 — renderer never touches Node   | `no-restricted-imports` + dependency-cruiser + `tsconfig.renderer.json` having no `node` types.                                                                                                                                                                                                       |
+| 4 — keys never cross IPC          | a branded `KeyMaterial` type in `Shared/Kernel` that no Zod schema can express; a custom lint rule fails a `Contract/` schema or channel type that references it.                                                                                                                                     |
+| 5 — crypto invariants             | Vault and Sharing iterations: negative tests first, 90% mutation score, Docker share roundtrip before and after.                                                                                                                                                                                      |
+| 6 — untrusted input               | every import surface parses through a Zod schema with explicit size caps (`.max()` on strings, arrays and byte lengths) before use; fingerprints still recomputed.                                                                                                                                    |
+| 7 — sandbox exits                 | `shell.openExternal`, `showItemInFolder`, `openPath`, `execFile`, `spawn` are each wrapped by one gateway class; lint restricts the raw call to that file by allowlist.                                                                                                                               |
+| 8 — no injection sinks            | unchanged ESLint bans. **Zod 4 must run with `z.config({ jitless: true })`** — its object-parser fast path uses `new Function`, which the CSP forbids. Verified against 4.6.7 on 2026-12-10; it must run before any schema is constructed (Findings).                                                 |
 
 ## Gates
 
 ### Tools
 
-| tool                                   | job                                                                                           | status |
-| -------------------------------------- | --------------------------------------------------------------------------------------------- | ------ |
-| `typescript`                           | compile-time types, project references                                                        | new    |
-| `vue-tsc`                              | type-checks `.vue`, with `strictTemplates`                                                    | new    |
-| `typescript-eslint`                    | type-aware lint (`strictTypeChecked` + `stylisticTypeChecked`), `naming-convention`           | new    |
-| `oxlint` + `eslint-plugin-oxlint`      | fast first pass in `pre-commit`; overlap turned off in ESLint                                 | new    |
-| `eslint-plugin-diffbro` (in-repo, `eslint-rules/`) | naming vocabulary, class design, IPC and module rules that no package offers      | new    |
-| `eslint-plugin-unicorn`                | `no-negated-condition`, `no-for-each` (its name since v80), `prefer-ternary` off, filename rules as fallback | new    |
-| `eslint-plugin-sonarjs`                | cognitive complexity, duplicated functions, collapsible `if`                                  | have   |
-| `eslint-plugin-vue`                    | SFC rules; add `block-lang` ts, type-based `defineProps`/`defineEmits`                        | have   |
-| `dependency-cruiser`                   | the import table above, cycles, orphans; replaces the cycle half of `check-structure.mjs`     | new    |
-| `knip`                                 | unused files, exports and dependencies                                                        | new    |
-| `@stryker-mutator/core` + vitest runner | mutation score per module (D18)                                                              | new    |
-| `zod` 4                                | runtime schemas at boundaries (production dependency)                                         | new    |
-| Prettier                               | formatting                                                                                    | have   |
-| `.githooks/`                           | `pre-commit`, `pre-push` via `core.hooksPath`; no dependency                                  | new    |
+| tool                                               | job                                                                                                          | status |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------ |
+| `typescript`                                       | compile-time types, project references                                                                       | new    |
+| `vue-tsc`                                          | type-checks `.vue`, with `strictTemplates`                                                                   | new    |
+| `typescript-eslint`                                | type-aware lint (`strictTypeChecked` + `stylisticTypeChecked`), `naming-convention`                          | new    |
+| `oxlint` + `eslint-plugin-oxlint`                  | fast first pass in `pre-commit`; overlap turned off in ESLint                                                | new    |
+| `eslint-plugin-diffbro` (in-repo, `eslint-rules/`) | naming vocabulary, class design, IPC and module rules that no package offers                                 | new    |
+| `eslint-plugin-unicorn`                            | `no-negated-condition`, `no-for-each` (its name since v80), `prefer-ternary` off, filename rules as fallback | new    |
+| `eslint-plugin-sonarjs`                            | cognitive complexity, duplicated functions, collapsible `if`                                                 | have   |
+| `eslint-plugin-vue`                                | SFC rules; add `block-lang` ts, type-based `defineProps`/`defineEmits`                                       | have   |
+| `dependency-cruiser`                               | the import table above, cycles, orphans; replaces the cycle half of `check-structure.mjs`                    | new    |
+| `knip`                                             | unused files, exports and dependencies                                                                       | new    |
+| `@stryker-mutator/core` + vitest runner            | mutation score per module (D18)                                                                              | new    |
+| `zod` 4                                            | runtime schemas at boundaries (production dependency)                                                        | new    |
+| Prettier                                           | formatting                                                                                                   | have   |
+| `.githooks/`                                       | `pre-commit`, `pre-push` via `core.hooksPath`; no dependency                                                 | new    |
 
 **VERIFY in Iteration 0** for each new tool: it supports ESLint 10 / Vitest 4 /
 the current TypeScript major; it makes no network call at lint or build time; it
@@ -304,104 +304,104 @@ has no install script, or the script is read and approved by pinned version.
 
 ### Type discipline (ESLint, error level, `.ts` and `.vue`)
 
-| rule                                                                 | effect                                                        |
-| -------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `@typescript-eslint/no-explicit-any`, the five `no-unsafe-*` rules   | `any` cannot enter or spread                                  |
-| `@typescript-eslint/no-non-null-assertion`                           | no `!`                                                        |
-| `@typescript-eslint/consistent-type-assertions` (`assertionStyle: 'never'`) | no `as`; allowed only in files listed in `eslint-rules/castAllowlist.ts`, each with a reason |
-| `@typescript-eslint/ban-ts-comment`                                  | no `@ts-ignore`; `@ts-expect-error` needs a 10+ character reason |
-| `@typescript-eslint/explicit-function-return-type`, `explicit-module-boundary-types` | every function states what it gives back      |
-| `@typescript-eslint/explicit-member-accessibility`                   | `public`/`private` on every member                            |
-| `@typescript-eslint/prefer-readonly`                                 | fields are `readonly` unless reassigned                       |
-| `@typescript-eslint/switch-exhaustiveness-check`                     | a `Result` or union handled in full                           |
-| `@typescript-eslint/no-floating-promises`, `no-misused-promises`     | no dropped promise                                            |
-| `@typescript-eslint/only-throw-error`, `no-empty` for `catch`        | D19                                                           |
-| `@typescript-eslint/consistent-type-imports`                         | matches `verbatimModuleSyntax`                                |
-| `no-restricted-syntax` on `TSEnumDeclaration`                        | D30                                                           |
-| `no-param-reassign` (`props: true`)                                  | inputs are not mutated                                        |
+| rule                                                                                 | effect                                                                                       |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `@typescript-eslint/no-explicit-any`, the five `no-unsafe-*` rules                   | `any` cannot enter or spread                                                                 |
+| `@typescript-eslint/no-non-null-assertion`                                           | no `!`                                                                                       |
+| `@typescript-eslint/consistent-type-assertions` (`assertionStyle: 'never'`)          | no `as`; allowed only in files listed in `eslint-rules/castAllowlist.ts`, each with a reason |
+| `@typescript-eslint/ban-ts-comment`                                                  | no `@ts-ignore`; `@ts-expect-error` needs a 10+ character reason                             |
+| `@typescript-eslint/explicit-function-return-type`, `explicit-module-boundary-types` | every function states what it gives back                                                     |
+| `@typescript-eslint/explicit-member-accessibility`                                   | `public`/`private` on every member                                                           |
+| `@typescript-eslint/prefer-readonly`                                                 | fields are `readonly` unless reassigned                                                      |
+| `@typescript-eslint/switch-exhaustiveness-check`                                     | a `Result` or union handled in full                                                          |
+| `@typescript-eslint/no-floating-promises`, `no-misused-promises`                     | no dropped promise                                                                           |
+| `@typescript-eslint/only-throw-error`, `no-empty` for `catch`                        | D19                                                                                          |
+| `@typescript-eslint/consistent-type-imports`                                         | matches `verbatimModuleSyntax`                                                               |
+| `no-restricted-syntax` on `TSEnumDeclaration`                                        | D30                                                                                          |
+| `no-param-reassign` (`props: true`)                                                  | inputs are not mutated                                                                       |
 
 ### Size, complexity and shape
 
 Applied to every `.ts` file. `.js` files keep today's numbers until converted,
 so the legacy baseline does not explode on day one.
 
-| gate                         | today | `.ts` | rule                                                        |
-| ---------------------------- | ----- | ----- | ----------------------------------------------------------- |
-| file lines                   | 250   | 200   | `max-lines`                                                 |
-| function / method lines      | 60    | 30    | `max-lines-per-function`                                    |
-| statements per function      | —     | 15    | `max-statements`                                            |
-| class lines                  | —     | 150   | `diffbro/max-class-lines`                                   |
-| classes per file             | —     | 1     | `max-classes-per-file`                                      |
-| public methods per class     | —     | 7     | `diffbro/max-public-methods`                                |
-| constructor dependencies     | —     | 4     | `diffbro/max-constructor-dependencies`                      |
-| parameters                   | 4     | 3     | `@typescript-eslint/max-params`                             |
-| cyclomatic complexity        | 10    | 6     | `complexity`                                                |
-| cognitive complexity         | 15    | 8     | `sonarjs/cognitive-complexity`                              |
-| nesting depth                | 3     | 2     | `max-depth`                                                 |
-| nested callbacks             | —     | 2     | `max-nested-callbacks`                                      |
-| `.vue` file/template/script  | 250/120/100 | unchanged | `max-lines`, `vue/max-lines-per-block`             |
+| gate                        | today       | `.ts`     | rule                                   |
+| --------------------------- | ----------- | --------- | -------------------------------------- |
+| file lines                  | 250         | 200       | `max-lines`                            |
+| function / method lines     | 60          | 30        | `max-lines-per-function`               |
+| statements per function     | —           | 15        | `max-statements`                       |
+| class lines                 | —           | 150       | `diffbro/max-class-lines`              |
+| classes per file            | —           | 1         | `max-classes-per-file`                 |
+| public methods per class    | —           | 7         | `diffbro/max-public-methods`           |
+| constructor dependencies    | —           | 4         | `diffbro/max-constructor-dependencies` |
+| parameters                  | 4           | 3         | `@typescript-eslint/max-params`        |
+| cyclomatic complexity       | 10          | 6         | `complexity`                           |
+| cognitive complexity        | 15          | 8         | `sonarjs/cognitive-complexity`         |
+| nesting depth               | 3           | 2         | `max-depth`                            |
+| nested callbacks            | —           | 2         | `max-nested-callbacks`                 |
+| `.vue` file/template/script | 250/120/100 | unchanged | `max-lines`, `vue/max-lines-per-block` |
 
 Early returns and flat control flow:
 
-| rule                                             | effect                                                     |
-| ------------------------------------------------ | ---------------------------------------------------------- |
-| `no-else-return` (`allowElseIf: false`)          | no `else` after a `return`                                 |
-| `no-lonely-if`, `sonarjs/no-collapsible-if`      | no `if` nested alone inside an `else` or another `if`      |
-| `unicorn/no-negated-condition`                   | the positive branch comes first                            |
-| `diffbro/prefer-guard-clause`                    | fails a function whose body is one `if` wrapping everything |
-| `max-depth` 2                                    | the structural backstop: deeper nesting has to be extracted or returned from |
+| rule                                        | effect                                                                       |
+| ------------------------------------------- | ---------------------------------------------------------------------------- |
+| `no-else-return` (`allowElseIf: false`)     | no `else` after a `return`                                                   |
+| `no-lonely-if`, `sonarjs/no-collapsible-if` | no `if` nested alone inside an `else` or another `if`                        |
+| `unicorn/no-negated-condition`              | the positive branch comes first                                              |
+| `diffbro/prefer-guard-clause`               | fails a function whose body is one `if` wrapping everything                  |
+| `max-depth` 2                               | the structural backstop: deeper nesting has to be extracted or returned from |
 
 Class design (D14):
 
-| rule                                          | effect                                                         |
-| --------------------------------------------- | -------------------------------------------------------------- |
-| `diffbro/no-inheritance`                      | `extends` only from an `abstract` class or `Error`, depth 1    |
-| `@typescript-eslint/no-extraneous-class`      | no static-only or empty class                                  |
-| `class-methods-use-this`                      | a method that ignores `this` is a function, not a method       |
-| `diffbro/no-public-mutable-field`             | state changes only through methods                             |
-| `diffbro/constructor-injects-interfaces`      | in `Application/`, a constructor parameter's type is an interface or a Domain type, never a class from `Infrastructure/` |
-| `diffbro/no-new-in-application`               | collaborators are injected; `new` is allowed for Domain value objects and errors only |
+| rule                                     | effect                                                                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `diffbro/no-inheritance`                 | `extends` only from an `abstract` class or `Error`, depth 1                                                              |
+| `@typescript-eslint/no-extraneous-class` | no static-only or empty class                                                                                            |
+| `class-methods-use-this`                 | a method that ignores `this` is a function, not a method                                                                 |
+| `diffbro/no-public-mutable-field`        | state changes only through methods                                                                                       |
+| `diffbro/constructor-injects-interfaces` | in `Application/`, a constructor parameter's type is an interface or a Domain type, never a class from `Infrastructure/` |
+| `diffbro/no-new-in-application`          | collaborators are injected; `new` is allowed for Domain value objects and errors only                                    |
 
 Boundaries:
 
-| rule                                     | effect                                                             |
-| ---------------------------------------- | ------------------------------------------------------------------ |
-| `diffbro/channel-requires-schema`        | `ipcMain.handle` / `ipcRenderer.invoke` appear only in `Shared/Ipc` |
-| `diffbro/no-key-material-in-contract`    | hard rule 4                                                        |
-| `diffbro/no-inferred-duplicate`          | a type in `Contract/` is `z.infer` of its schema, never hand-written twice |
-| `diffbro/result-at-boundary`             | a channel's response type is a `Result`                            |
+| rule                                  | effect                                                                     |
+| ------------------------------------- | -------------------------------------------------------------------------- |
+| `diffbro/channel-requires-schema`     | `ipcMain.handle` / `ipcRenderer.invoke` appear only in `Shared/Ipc`        |
+| `diffbro/no-key-material-in-contract` | hard rule 4                                                                |
+| `diffbro/no-inferred-duplicate`       | a type in `Contract/` is `z.infer` of its schema, never hand-written twice |
+| `diffbro/result-at-boundary`          | a channel's response type is a `Result`                                    |
 
 ### Naming
 
 `@typescript-eslint/naming-convention` carries casing:
 
-| selector                              | format                                                              |
-| ------------------------------------- | ------------------------------------------------------------------- |
+| selector                              | format                                                                      |
+| ------------------------------------- | --------------------------------------------------------------------------- |
 | class, interface, type alias          | `PascalCase`; interface must not match `^I[A-Z]`; class must not end `Impl` |
-| type parameter                        | `PascalCase`, prefix `T` (`TEntry`), never a bare `T`               |
-| function, method, variable, parameter | `camelCase`, no leading or trailing underscore                      |
-| boolean variable, parameter, property | `camelCase` with prefix `is`/`has`/`can`/`should`/`will`/`may`      |
-| module-level constant                 | `UPPER_CASE` or `camelCase`                                         |
-| Zod schema                            | `PascalCase` ending `Schema`                                        |
-| channel                               | `camelCase` ending `Channel`                                        |
+| type parameter                        | `PascalCase`, prefix `T` (`TEntry`), never a bare `T`                       |
+| function, method, variable, parameter | `camelCase`, no leading or trailing underscore                              |
+| boolean variable, parameter, property | `camelCase` with prefix `is`/`has`/`can`/`should`/`will`/`may`              |
+| module-level constant                 | `UPPER_CASE` or `camelCase`                                                 |
+| Zod schema                            | `PascalCase` ending `Schema`                                                |
+| channel                               | `camelCase` ending `Channel`                                                |
 
 `eslint-plugin-diffbro` carries meaning. This is the PHPStan-custom-rule
 equivalent: each rule is a small AST visitor with type information, unit-tested
 with `RuleTester`, reading its word lists from one file.
 
-| rule                                   | fails                                                                                                                              | passes                                  |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `naming/predicate-reads-as-question`   | a function whose return type is `boolean` or a type predicate and whose name lacks a question prefix: `skipped(tab)`, `same(a, b)` | `isSkipped(tab)`, `isSameRect(a, b)`    |
-| `naming/no-bare-modifier`              | a function named with an adjective or past participle alone: `finite`, `changed`, `sorted`                                         | `isFinite`, `sortRows`, `sortedRows`    |
-| `naming/mutator-returns-nothing`       | a `set*`/`mark*`/`toggle*`/`add*`/`remove*`/`clear*`/`dismiss*` method returning anything but `void`, `Promise<void>` or a `Result` | `setTheme(): void`                      |
-| `naming/reader-does-not-mutate`        | a method named as a noun phrase or `read*`/`find*`/`list*`/`to*` that assigns to `this` or to a parameter                          |                                         |
-| `naming/get-is-allowlisted`            | `get*` outside the allowlist                                                                                                       | `toolRows()`, allowlisted `getIdentity` |
-| `naming/io-verb-is-async`              | `fetch*`/`load*`/`read*`/`write*`/`save*` on a function that returns no `Promise` and takes no port; and the reverse for `parse*`/`build*`/`format*` returning a `Promise` | |
-| `naming/banned-vocabulary`             | an identifier or filename containing a banned word as a whole camel-case segment                                                   |                                         |
-| `naming/class-role-suffix`             | a class whose name does not end in a vocabulary suffix, or whose suffix does not belong in its directory                           | `Infrastructure/VaultFileGateway.ts`    |
-| `naming/filename-matches-export`       | a file whose name differs from its single exported class, type, component or function                                              |                                         |
-| `naming/single-export`                 | a `.ts` file under `Modules/` with more than one runtime export (types that belong to the export are fine)                         |                                         |
-| `naming/domain-term-in-glossary`       | a Domain value-object class whose name is not a term in `docs/glossary.md`                                                         |                                         |
+| rule                                 | fails                                                                                                                                                                      | passes                                  |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| `naming/predicate-reads-as-question` | a function whose return type is `boolean` or a type predicate and whose name lacks a question prefix: `skipped(tab)`, `same(a, b)`                                         | `isSkipped(tab)`, `isSameRect(a, b)`    |
+| `naming/no-bare-modifier`            | a function named with an adjective or past participle alone: `finite`, `changed`, `sorted`                                                                                 | `isFinite`, `sortRows`, `sortedRows`    |
+| `naming/mutator-returns-nothing`     | a `set*`/`mark*`/`toggle*`/`add*`/`remove*`/`clear*`/`dismiss*` method returning anything but `void`, `Promise<void>` or a `Result`                                        | `setTheme(): void`                      |
+| `naming/reader-does-not-mutate`      | a method named as a noun phrase or `read*`/`find*`/`list*`/`to*` that assigns to `this` or to a parameter                                                                  |                                         |
+| `naming/get-is-allowlisted`          | `get*` outside the allowlist                                                                                                                                               | `toolRows()`, allowlisted `getIdentity` |
+| `naming/io-verb-is-async`            | `fetch*`/`load*`/`read*`/`write*`/`save*` on a function that returns no `Promise` and takes no port; and the reverse for `parse*`/`build*`/`format*` returning a `Promise` |                                         |
+| `naming/banned-vocabulary`           | an identifier or filename containing a banned word as a whole camel-case segment                                                                                           |                                         |
+| `naming/class-role-suffix`           | a class whose name does not end in a vocabulary suffix, or whose suffix does not belong in its directory                                                                   | `Infrastructure/VaultFileGateway.ts`    |
+| `naming/filename-matches-export`     | a file whose name differs from its single exported class, type, component or function                                                                                      |                                         |
+| `naming/single-export`               | a `.ts` file under `Modules/` with more than one runtime export (types that belong to the export are fine)                                                                 |                                         |
+| `naming/domain-term-in-glossary`     | a Domain value-object class whose name is not a term in `docs/glossary.md`                                                                                                 |                                         |
 
 `eslint-rules/vocabulary.ts` — the one file the naming rules read. Changing it
 needs maintainer sign-off (D15):
@@ -420,22 +420,52 @@ export const ROLE_SUFFIXES = {
   Adapter: ['Infrastructure', 'Domain'],
   Handler: ['Infrastructure'], // IPC only
   Command: ['Renderer', 'Application'],
-  Error: ['Domain', 'Application', 'Infrastructure'],
+  Error: ['Domain', 'Application', 'Infrastructure']
 } as const
 
 // A Domain class with none of these suffixes is a value object or entity and
 // must be a glossary term.
 
 export const BANNED_SEGMENTS = [
-  'data', 'info', 'item', 'obj', 'object', 'thing', 'stuff', 'tmp', 'temp',
-  'val', 'value', 'res', 'result', 'ret', 'arr', 'list', 'str', 'num', 'cb',
-  'manager', 'helper', 'util', 'utils', 'processor', 'controller', 'wrapper',
-  'handle', 'process', 'do', 'perform', 'execute', 'misc', 'common', 'base',
+  'data',
+  'info',
+  'item',
+  'obj',
+  'object',
+  'thing',
+  'stuff',
+  'tmp',
+  'temp',
+  'val',
+  'value',
+  'res',
+  'result',
+  'ret',
+  'arr',
+  'list',
+  'str',
+  'num',
+  'cb',
+  'manager',
+  'helper',
+  'util',
+  'utils',
+  'processor',
+  'controller',
+  'wrapper',
+  'handle',
+  'process',
+  'do',
+  'perform',
+  'execute',
+  'misc',
+  'common',
+  'base'
 ] as const
 
 export const BANNED_SEGMENT_EXCEPTIONS = [
   'Result', // the Shared/Kernel type
-  'resultSchema',
+  'resultSchema'
   // each further exception: the identifier, then why it is the right word
 ] as const
 
@@ -444,7 +474,7 @@ export const MIN_IDENTIFIER_LENGTH = 3 // i, j, x, y allowed as loop or coordina
 ```
 
 `item`, `value`, `list` and `result` are the words most likely to draw
-objection: they are banned as *whole names or leading segments*, so
+objection: they are banned as _whole names or leading segments_, so
 `selectedEntry` and `tabList` are the intended replacements. Tune the list at
 the pilot checkpoint, not during a module iteration.
 
@@ -453,24 +483,24 @@ the pilot checkpoint, not during a module iteration.
 Same contract as `legacySize.mjs`: an entry permits what exists and nothing
 more, a stale entry fails, a number is never raised.
 
-| file                                     | holds                                                                                  | reaches zero at |
-| ---------------------------------------- | -------------------------------------------------------------------------------------- | --------------- |
-| `scripts/lib/jsRemaining.mjs`            | every `.js` file left under `src/` and `tests/`. A new `.js` fails; a listed file that is gone must be deleted from the list | close-out |
-| `scripts/lib/legacySize.mjs`             | existing size debt, paths updated as files move                                        | close-out       |
-| `scripts/lib/knownCycles.mjs`            | known import cycles, found by dependency-cruiser. Replaced `structure-baseline.json` in Iteration 0 | close-out |
-| `scripts/lib/knipBaseline.mjs`           | knip findings that predate it. A new one fails; a fixed one must be deleted from the list | close-out |
-| `scripts/lib/namingDebt.mjs`             | naming violations in `.js` not yet converted. `.ts` files get no entries, ever          | close-out       |
-| `eslint-rules/castAllowlist.ts`          | files allowed an `as` cast, each with a reason. May grow only with a written reason     | stays, small    |
-| `stryker` thresholds per module          | mutation score; `break` set to the module's achieved score after its iteration          | stays           |
+| file                            | holds                                                                                                                        | reaches zero at |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `scripts/lib/jsRemaining.mjs`   | every `.js` file left under `src/` and `tests/`. A new `.js` fails; a listed file that is gone must be deleted from the list | close-out       |
+| `scripts/lib/legacySize.mjs`    | existing size debt, paths updated as files move                                                                              | close-out       |
+| `scripts/lib/knownCycles.mjs`   | known import cycles, found by dependency-cruiser. Replaced `structure-baseline.json` in Iteration 0                          | close-out       |
+| `scripts/lib/knipBaseline.mjs`  | knip findings that predate it. A new one fails; a fixed one must be deleted from the list                                    | close-out       |
+| `scripts/lib/namingDebt.mjs`    | naming violations in `.js` not yet converted. `.ts` files get no entries, ever                                               | close-out       |
+| `eslint-rules/castAllowlist.ts` | files allowed an `as` cast, each with a reason. May grow only with a written reason                                          | stays, small    |
+| `stryker` thresholds per module | mutation score; `break` set to the module's achieved score after its iteration                                               | stays           |
 
 ### Where each gate runs
 
-| stage        | runs                                                                                                   | budget        |
-| ------------ | ------------------------------------------------------------------------------------------------------ | ------------- |
-| `pre-commit` | oxlint, ESLint (with the naming plugin) and Prettier `--check` on staged files; `jsRemaining` check    | seconds       |
-| `pre-push`   | `vue-tsc -b` (one command for every project), dependency-cruiser, knip, unit tests                     | a few minutes |
-| `npm run check` / CI | everything above, plus style-token, theme-depth, i18n, raw-text guards, coverage floors, build  | as today      |
-| per module, by hand | Stryker on the module, `make e2e`, and for Vault/Sharing the Docker share roundtrip             | —             |
+| stage                | runs                                                                                                | budget        |
+| -------------------- | --------------------------------------------------------------------------------------------------- | ------------- |
+| `pre-commit`         | oxlint, ESLint (with the naming plugin) and Prettier `--check` on staged files; `jsRemaining` check | seconds       |
+| `pre-push`           | `vue-tsc -b` (one command for every project), dependency-cruiser, knip, unit tests                  | a few minutes |
+| `npm run check` / CI | everything above, plus style-token, theme-depth, i18n, raw-text guards, coverage floors, build      | as today      |
+| per module, by hand  | Stryker on the module, `make e2e`, and for Vault/Sharing the Docker share roundtrip                 | —             |
 
 The hooks are plain shell in `.githooks/`, activated by a `prepare` script
 running `git config core.hooksPath .githooks`. They must find Node themselves:
@@ -499,7 +529,7 @@ changed source lines (`Comparison`, `LAN`, `Sharing` will).
    Record the score.
 4. **Freeze.** Commit the characterisation suite. From here to step 9 it is not
    edited. If a test turns out to be wrong, stop, fix it in its own commit
-   against the *old* code, re-run step 3, and say so in the PR.
+   against the _old_ code, re-run step 3, and say so in the PR.
 5. **Contract.** Write `Contract/`: one Zod schema per request and response,
    one `defineChannel` per channel, types by `z.infer`. Size caps on every
    string, array and byte field that comes from outside.
@@ -643,14 +673,14 @@ Self-contained, pure parsing, no crypto, no sandbox exit, already owns its only
 
 **Files, 18 from `module-map.md` plus four the pilot needs in `Shared/Ui`:**
 
-| today | becomes |
-| --- | --- |
-| `main/xlsx/{index,parse,styles,sheet,unzip,errors}.js` | `Domain` (parsers, the inflation policy, `XlsxError`), `Application` (the reader service and its two ports), `Infrastructure` (the `fflate` and `saxen` adapters) |
-| `main/xlsx/{numfmt,r1c1}.js` | `Domain` |
-| `renderer/src/utils/{csv,sheetCells,alignColumns,alignRows,matchRowsByKey,spreadsheetDiff}.js` | `Domain` |
-| `renderer/src/adapters/{csvAdapter,xlsxAdapter}.js` | `Domain` |
-| `renderer/src/components/{RowMatchMenu,SpreadsheetGrid}.vue` and their two stylesheets | `Renderer/Components`, `Renderer/Styles` |
-| `renderer/src/components/AppIcon.vue`, `renderer/src/icons.js`, `renderer/src/composables/{usePopover,useBackdropClose}.js` | `Shared/Ui` — the two components import them, and a module's renderer may import nothing legacy (maintainer, 2026-12-10) |
+| today                                                                                                                       | becomes                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main/xlsx/{index,parse,styles,sheet,unzip,errors}.js`                                                                      | `Domain` (parsers, the inflation policy, `XlsxError`), `Application` (the reader service and its two ports), `Infrastructure` (the `fflate` and `saxen` adapters) |
+| `main/xlsx/{numfmt,r1c1}.js`                                                                                                | `Domain`                                                                                                                                                          |
+| `renderer/src/utils/{csv,sheetCells,alignColumns,alignRows,matchRowsByKey,spreadsheetDiff}.js`                              | `Domain`                                                                                                                                                          |
+| `renderer/src/adapters/{csvAdapter,xlsxAdapter}.js`                                                                         | `Domain`                                                                                                                                                          |
+| `renderer/src/components/{RowMatchMenu,SpreadsheetGrid}.vue` and their two stylesheets                                      | `Renderer/Components`, `Renderer/Styles`                                                                                                                          |
+| `renderer/src/components/AppIcon.vue`, `renderer/src/icons.js`, `renderer/src/composables/{usePopover,useBackdropClose}.js` | `Shared/Ui` — the two components import them, and a module's renderer may import nothing legacy (maintainer, 2026-12-10)                                          |
 
 `SpreadsheetDiffViewer.vue`, `SpreadsheetStatusBand.vue`, `SheetTabBar.vue`,
 `useSpreadsheetDiff.js` and `utils/changeRegister.js` are `Comparison`'s by the
@@ -713,7 +743,7 @@ Each follows the module loop. Notes are what is specific to the module.
       main only, `attach`/`attachment` refused, addresses from the trust store.
 - [x] **6 — `Backup`.** Zip inflation bounds and config import are untrusted
       input: schema with size caps.
-- [ ] **7 — `Cli`.** Shares code with the renderer through `shared/`; that
+- [x] **7 — `Cli`.** Shares code with the renderer through `shared/`; that
       code becomes this module's `Domain/`.
 - [ ] **8 — `Runner`.** `spawn`/`execFile` behind one `ProcessRunner` gateway.
       Characterise: language not enabled is refused, secret snippet refused,
@@ -737,7 +767,7 @@ Each follows the module loop. Notes are what is specific to the module.
       wrap binding, list never unbound, retired key decrypts only, rotation
       record signed by both keys and advisory, TTL cap on both sides. Golden
       `.diffbro` and `.diffbrokey` files from the current release must open.
-      A file sealed by the new code must open in the *current release build*
+      A file sealed by the new code must open in the _current release build_
       and the reverse — run both directions in Docker. 90% mutation score.
 - [ ] **13 — `Merge`.**
 - [ ] **14 — `Snippets`.** `snippetStore` is 431 lines of legacy size debt; it
@@ -762,11 +792,11 @@ Each follows the module loop. Notes are what is specific to the module.
 53 files and about 4,400 lines, 2.5 times the pilot, so it is a stack of three
 slices, each run through the loop and committed on its own (local, D47).
 
-| slice | files | what it holds |
-| --- | --- | --- |
-| A — main | `main/{textTools,textCrypt,hashTools}.js` | three channels of its own (`crypto:encryptText`, `crypto:decryptText`, `crypto:decryptTextRaw`) and `hash:file`, beside `hash:text` from Iteration 1; the passphrase crypto core |
-| B — domain | `utils/{base64,epoch,formatType,hash,jiraMarkup,jiraRender,jiraSerialize,json,jwt,markdownMarkup,markdownRender,markdownSerialize,markupEdit,regex,sqlFormat,textFormats,toolGroups,tools,url,uuid,xml}.js` | pure functions, about 2,300 lines, 20 test files |
-| C — renderer | 17 components, `features/tools/*`, `menuTools.js`, `monaco-jira.js`, `composables/{useContentEditable,useFormatToolbar,usePanelScroll}.js`, `utils/{caret,domFormat,domToBlocks}.js` | the three `utils` files touch the DOM, so they are `Renderer`, not `Domain` |
+| slice        | files                                                                                                                                                                                                       | what it holds                                                                                                                                                                    |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A — main     | `main/{textTools,textCrypt,hashTools}.js`                                                                                                                                                                   | three channels of its own (`crypto:encryptText`, `crypto:decryptText`, `crypto:decryptTextRaw`) and `hash:file`, beside `hash:text` from Iteration 1; the passphrase crypto core |
+| B — domain   | `utils/{base64,epoch,formatType,hash,jiraMarkup,jiraRender,jiraSerialize,json,jwt,markdownMarkup,markdownRender,markdownSerialize,markupEdit,regex,sqlFormat,textFormats,toolGroups,tools,url,uuid,xml}.js` | pure functions, about 2,300 lines, 20 test files                                                                                                                                 |
+| C — renderer | 17 components, `features/tools/*`, `menuTools.js`, `monaco-jira.js`, `composables/{useContentEditable,useFormatToolbar,usePanelScroll}.js`, `utils/{caret,domFormat,domToBlocks}.js`                        | the three `utils` files touch the DOM, so they are `Renderer`, not `Domain`                                                                                                      |
 
 **Start with slice B**: it needs no port and no decision. **A utility that
 needs a global outside `ES2023` does not compile in `Domain`**: `jwt.js` uses
@@ -808,21 +838,21 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
 
 **Slice C, as settled on 2026-12-11 (D52 to D55):**
 
-- [x] *Groundwork 1: the catalogue in `Shared/I18n`* (D52, `58ef0eef`).
-- [x] *Groundwork 2: generic renderer code in `Shared/Ui`.* `SegmentedControl.vue`,
+- [x] _Groundwork 1: the catalogue in `Shared/I18n`_ (D52, `58ef0eef`).
+- [x] _Groundwork 2: generic renderer code in `Shared/Ui`._ `SegmentedControl.vue`,
       `useCopyFeedback`, `useHighlightedInput`, `miniSpans` and `miniLines` with
       `prism.ts`, `isStepBack`, and the renderer's vue-i18n instance with `t`,
       `setLocale` and `activeLocale`. The legacy `renderer/src/i18n/index.js` is
       now a shim that starts the instance in the persisted locale.
-- [x] *Groundwork 3: the first ports and the first `App/Renderer` composition
-      root*, added with their first consumer (D44), so in the same commit as the
+- [x] _Groundwork 3: the first ports and the first `App/Renderer` composition
+      root_, added with their first consumer (D44), so in the same commit as the
       module's renderer, and wired by D56 to D59: persistence for the tools
       store through `createToolsStore(storage)`, `copyText` and the module's
       own typed client for `hashText` and `hashFile` as props on the panels
       that use them, `runCommand` as a prop on `ToolTiles`. The composition root
       exports the built pieces; `TextToolDialog`, `QuickLook`, `HomePanel`,
       `SavedDiffs` and the sidebar import them and pass them down.
-- [x] *The module's renderer.* The 17 components plus `JiraInline`, `ToolEpoch`
+- [x] _The module's renderer._ The 17 components plus `JiraInline`, `ToolEpoch`
       and `ToolLines` (D53), `features/tools` (store, index, two components),
       `monaco-jira.js`, `useContentEditable`, `useFormatToolbar`,
       `usePanelScroll`, `caret`, `domFormat`, `domToBlocks`; `utils/lines.js` to
@@ -845,18 +875,18 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
 
 **Loop steps, per slice** (1 is the inventory above):
 
-| step | B — domain | A — main | C — renderer |
-| --- | --- | --- | --- |
-| 2 characterise | [x] 445 cases | [x] 84 cases | [x] 113 cases |
-| 3 prove | [x] 93.79% | [x] 84.21% | [x] 89.27% |
-| 4 freeze | [x] `193f784c` | [x] `b3caa36e` | [x] `4777fa59` |
-| 5 contract | none of its own | [x] four channels, the envelope | [x] `HashClient` |
-| 6 domain | [x] | [x] the error and its message keys | [x] `transformLines`, `replaceText` |
-| 7 ports, application, infrastructure | none | [x] | [x] `Persistence`, `CopyText` |
-| 8 renderer | [x] the five that need a browser API | none | [x] 22 components, the store, the composables |
-| 9 wire and delete | [x] | [x] | [x] |
-| 10 verify | [x] | [x] | [x] |
-| 11 sweep | [x] | [x] | [x] |
+| step                                 | B — domain                           | A — main                           | C — renderer                                  |
+| ------------------------------------ | ------------------------------------ | ---------------------------------- | --------------------------------------------- |
+| 2 characterise                       | [x] 445 cases                        | [x] 84 cases                       | [x] 113 cases                                 |
+| 3 prove                              | [x] 93.79%                           | [x] 84.21%                         | [x] 89.27%                                    |
+| 4 freeze                             | [x] `193f784c`                       | [x] `b3caa36e`                     | [x] `4777fa59`                                |
+| 5 contract                           | none of its own                      | [x] four channels, the envelope    | [x] `HashClient`                              |
+| 6 domain                             | [x]                                  | [x] the error and its message keys | [x] `transformLines`, `replaceText`           |
+| 7 ports, application, infrastructure | none                                 | [x]                                | [x] `Persistence`, `CopyText`                 |
+| 8 renderer                           | [x] the five that need a browser API | none                               | [x] 22 components, the store, the composables |
+| 9 wire and delete                    | [x]                                  | [x]                                | [x]                                           |
+| 10 verify                            | [x]                                  | [x]                                | [x]                                           |
+| 11 sweep                             | [x]                                  | [x]                                | [x]                                           |
 
 ### Iteration 19 — `App` shell
 
@@ -914,28 +944,28 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
 
 ## Risks
 
-| risk                                                                                           | handling                                                                                                                                   |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Limits (complexity 6, 15 statements, depth 2) push parsers and diff algorithms into fragmented code | Pilot on `Spreadsheet`, then the checkpoint. Adjust once, before the limits bind 18 more modules.                                     |
-| A crypto refactor that passes tests but changes bytes on disk                                  | Golden files from the current release; cross-version seal/open in Docker in both directions; 90% mutation score; negative tests first.      |
-| One release carrying the whole migration                                                       | Full e2e and packaged smoke at every iteration, not only at the end; the upgrade test in close-out; `main` stays releasable (D28).   |
-| A bug fix needed in a module that is mid-conversion                                            | The fix lands on `main` in JavaScript and is ported when `main` is merged into the integration branch (D28).                      |
-| A moved directory silently drops a guard                                                       | The re-point checklist in the module loop; each fence proven by a deliberate violation.                                                    |
-| Zod's `new Function` fast path under the CSP                                                   | `jitless` configured once in each process entry, with a test that asserts no CSP violation is reported at startup.                         |
-| Pinia stores becoming pass-through boilerplate                                                 | Accepted cost of D12; the store's job is reactivity only. Reviewed at the pilot (Spreadsheet has little store) and again after `Snippets`. |
-| Agent drift over 20 iterations                                                                 | One iteration per session, Exit lists, **Findings** log, and gates that fail rather than conventions that are remembered.                  |
-| Tool versions moved since this plan was written                                                | Every **VERIFY** is checked in Iteration 0 and recorded.                                                                                   |
+| risk                                                                                                | handling                                                                                                                                   |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Limits (complexity 6, 15 statements, depth 2) push parsers and diff algorithms into fragmented code | Pilot on `Spreadsheet`, then the checkpoint. Adjust once, before the limits bind 18 more modules.                                          |
+| A crypto refactor that passes tests but changes bytes on disk                                       | Golden files from the current release; cross-version seal/open in Docker in both directions; 90% mutation score; negative tests first.     |
+| One release carrying the whole migration                                                            | Full e2e and packaged smoke at every iteration, not only at the end; the upgrade test in close-out; `main` stays releasable (D28).         |
+| A bug fix needed in a module that is mid-conversion                                                 | The fix lands on `main` in JavaScript and is ported when `main` is merged into the integration branch (D28).                               |
+| A moved directory silently drops a guard                                                            | The re-point checklist in the module loop; each fence proven by a deliberate violation.                                                    |
+| Zod's `new Function` fast path under the CSP                                                        | `jitless` configured once in each process entry, with a test that asserts no CSP violation is reported at startup.                         |
+| Pinia stores becoming pass-through boilerplate                                                      | Accepted cost of D12; the store's job is reactivity only. Reviewed at the pilot (Spreadsheet has little store) and again after `Snippets`. |
+| Agent drift over 20 iterations                                                                      | One iteration per session, Exit lists, **Findings** log, and gates that fail rather than conventions that are remembered.                  |
+| Tool versions moved since this plan was written                                                     | Every **VERIFY** is checked in Iteration 0 and recorded.                                                                                   |
 
 ## Docs impact
 
-| doc                                                  | goes stale? | when fixed    |
-| ---------------------------------------------------- | ----------- | ------------- |
-| `docs/standards.md`                                  | yes, most of it | rule 2 audits in Iteration 0; full rewrite in Iteration 20 |
-| `CLAUDE.md`                                          | yes         | Iteration 20; a "migration in progress — read the plan" line in Iteration 0 |
-| `docs/architecture.md`, `ipc-security.md`, `security.md` | yes     | paths as modules move; full pass in Iteration 20 |
-| `README.md`                                          | yes         | Iteration 20  |
-| `.claude/skills/{implement,validate,audit}`          | yes         | Iteration 20  |
-| `docs/glossary.md`                                   | grows       | each module adds the terms its value objects use |
+| doc                                                      | goes stale?     | when fixed                                                                  |
+| -------------------------------------------------------- | --------------- | --------------------------------------------------------------------------- |
+| `docs/standards.md`                                      | yes, most of it | rule 2 audits in Iteration 0; full rewrite in Iteration 20                  |
+| `CLAUDE.md`                                              | yes             | Iteration 20; a "migration in progress — read the plan" line in Iteration 0 |
+| `docs/architecture.md`, `ipc-security.md`, `security.md` | yes             | paths as modules move; full pass in Iteration 20                            |
+| `README.md`                                              | yes             | Iteration 20                                                                |
+| `.claude/skills/{implement,validate,audit}`              | yes             | Iteration 20                                                                |
+| `docs/glossary.md`                                       | grows           | each module adds the terms its value objects use                            |
 
 ## Findings
 
@@ -984,16 +1014,16 @@ and no deprecation; `zod` is the only package added outside `dev`.
 
 #### VERIFY results
 
-| claim in this plan | found |
-| --- | --- |
-| "the current TypeScript major" | **Wrong.** `latest` is 7.0.2, which has no JavaScript compiler API. `typescript-eslint` 8.75 peers on `>=4.8.4 <6.1.0` and `vue-tsc` needs the API too. Installed `~6.0.3`. `@typescript-eslint/typescript-estree` already names a `@typescript/native` peer, so a move to 7 is upstream's to announce. |
-| each tool supports ESLint 10 | `typescript-eslint` 8.75 (`^10.0.0`), `eslint-plugin-unicorn` 80 (`>=10.4`), `eslint-plugin-vue` and `eslint-plugin-sonarjs` (already in use): yes. `eslint-plugin-oxlint` has no ESLint peer and loads under 10.14. |
-| each tool supports Vitest 4 | Only the Stryker runner depends on it (peer `vitest >=2.0.0`); it ran a mutation pass under Vitest 4.1.12. |
-| `z.config({ jitless: true })` | Exists under that name (`$ZodConfig.jitless`). |
-| `unicorn/no-array-for-each` | **Does not exist** in v80; it is `unicorn/no-for-each`. Plan corrected. |
-| every other rule this plan cites | Present and not deprecated in the installed versions: the 22 `@typescript-eslint` rules, the 15 core rules, `sonarjs/no-collapsible-if` and `cognitive-complexity`, `unicorn/no-negated-condition`, `prefer-ternary` and `filename-case`, `vue/block-lang`, `define-props-declaration` and `define-emits-declaration`. |
-| `vue-tsc` `strictTemplates` | Exists in 3.4.1 under `vueCompilerOptions`; an unknown prop and an unknown component both fail. |
-| electron-vite, Vitest and `@vitejs/plugin-vue` handle `.ts` | Yes, with no config change beyond Vitest's `include`. A throwaway `.ts` imported from `.js` in main, preload and renderer, plus a `lang="ts"` component, was built, tested, packaged (`--linux dir`) and passed the packaged smoke; then removed. |
+| claim in this plan                                          | found                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "the current TypeScript major"                              | **Wrong.** `latest` is 7.0.2, which has no JavaScript compiler API. `typescript-eslint` 8.75 peers on `>=4.8.4 <6.1.0` and `vue-tsc` needs the API too. Installed `~6.0.3`. `@typescript-eslint/typescript-estree` already names a `@typescript/native` peer, so a move to 7 is upstream's to announce.                |
+| each tool supports ESLint 10                                | `typescript-eslint` 8.75 (`^10.0.0`), `eslint-plugin-unicorn` 80 (`>=10.4`), `eslint-plugin-vue` and `eslint-plugin-sonarjs` (already in use): yes. `eslint-plugin-oxlint` has no ESLint peer and loads under 10.14.                                                                                                   |
+| each tool supports Vitest 4                                 | Only the Stryker runner depends on it (peer `vitest >=2.0.0`); it ran a mutation pass under Vitest 4.1.12.                                                                                                                                                                                                             |
+| `z.config({ jitless: true })`                               | Exists under that name (`$ZodConfig.jitless`).                                                                                                                                                                                                                                                                         |
+| `unicorn/no-array-for-each`                                 | **Does not exist** in v80; it is `unicorn/no-for-each`. Plan corrected.                                                                                                                                                                                                                                                |
+| every other rule this plan cites                            | Present and not deprecated in the installed versions: the 22 `@typescript-eslint` rules, the 15 core rules, `sonarjs/no-collapsible-if` and `cognitive-complexity`, `unicorn/no-negated-condition`, `prefer-ternary` and `filename-case`, `vue/block-lang`, `define-props-declaration` and `define-emits-declaration`. |
+| `vue-tsc` `strictTemplates`                                 | Exists in 3.4.1 under `vueCompilerOptions`; an unknown prop and an unknown component both fail.                                                                                                                                                                                                                        |
+| electron-vite, Vitest and `@vitejs/plugin-vue` handle `.ts` | Yes, with no config change beyond Vitest's `include`. A throwaway `.ts` imported from `.js` in main, preload and renderer, plus a `lang="ts"` component, was built, tested, packaged (`--linux dir`) and passed the packaged smoke; then removed.                                                                      |
 
 #### Corrections made to this plan
 
@@ -1020,12 +1050,12 @@ and no deprecation; `zod` is the only package added outside `dev`.
 
 #### Baselines recorded
 
-| ratchet | count |
-| --- | --- |
-| `jsRemaining.mjs` | 867 files: 493 under `src/`, 374 under `tests/` |
-| `namingDebt.mjs` | 5,354 violations in 769 files (`.js` and legacy `.vue`); 4,284 in 723 once D37's allowlist applied |
+| ratchet            | count                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `jsRemaining.mjs`  | 867 files: 493 under `src/`, 374 under `tests/`                                                                                                   |
+| `namingDebt.mjs`   | 5,354 violations in 769 files (`.js` and legacy `.vue`); 4,284 in 723 once D37's allowlist applied                                                |
 | `knipBaseline.mjs` | 87: 84 unused exports, 1 duplicate export, 1 unlisted dependency (`@vue/compiler-sfc`), 1 unused dependency (`zod`, until Iteration 1 imports it) |
-| `knownCycles.mjs` | 4, identical to the old baseline |
+| `knownCycles.mjs`  | 4, identical to the old baseline                                                                                                                  |
 
 Naming debt by rule, at first measurement (5,356): identifier shorter than
 three characters 4,160; banned word 690 (`res` 207, `value` 88, `list` 74,
@@ -1216,14 +1246,14 @@ delegation (D46). CI run 48641421379 is green on every job.
 
 #### Scores and checks
 
-| check | result |
-| --- | --- |
-| characterisation suite | 293 cases. Written against the legacy code, frozen at `d00ec741`, and green against the new code with one file changed: `subject.ts`, the binding. |
-| mutation, legacy code, characterisation suite alone | **92.35%** over the 16 files (1,834 of 1,986; bar 80%) |
-| mutation, new code, full suite | **95.27%** over `src/Modules/Spreadsheet` (1,812 of 1,902; bar 80%). Lowest files: `columnIndexOf` 72.7%, `mapFormulaReferences` 84.0%, `SheetParser` 84.4%. `stryker.config.mjs` has one `break` for every run, so the score is recorded here and not yet enforced per module. |
-| `npm run check` | green: `check:static` exit 0; 5,678 tests; coverage 95.88 / 89.59 / 96.74 / 96.92 against floors of 95 / 88 / 95 / 96; build in the container |
-| e2e | `make e2e`: 825 passed, 4 skipped (the macOS-gated specs). `spreadsheet.spec.mjs` and `csv-grid.spec.mjs` also on the macOS host: 13 of 13. |
-| theme sweep | `make theme-sweep`: 6,040 measurements across 20 themes, all above their floors, once the sweep itself was repaired. It had three stale steps and failed the same way on `94771da6`: it closed Settings with Escape, which Settings ignores; it opened Trusted Keys from a menu item that is now a sidebar tab; and it waited for a class the Claude proposal bar no longer has. It still has no surface for the spreadsheet grid. |
+| check                                               | result                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| characterisation suite                              | 293 cases. Written against the legacy code, frozen at `d00ec741`, and green against the new code with one file changed: `subject.ts`, the binding.                                                                                                                                                                                                                                                                                 |
+| mutation, legacy code, characterisation suite alone | **92.35%** over the 16 files (1,834 of 1,986; bar 80%)                                                                                                                                                                                                                                                                                                                                                                             |
+| mutation, new code, full suite                      | **95.27%** over `src/Modules/Spreadsheet` (1,812 of 1,902; bar 80%). Lowest files: `columnIndexOf` 72.7%, `mapFormulaReferences` 84.0%, `SheetParser` 84.4%. `stryker.config.mjs` has one `break` for every run, so the score is recorded here and not yet enforced per module.                                                                                                                                                    |
+| `npm run check`                                     | green: `check:static` exit 0; 5,678 tests; coverage 95.88 / 89.59 / 96.74 / 96.92 against floors of 95 / 88 / 95 / 96; build in the container                                                                                                                                                                                                                                                                                      |
+| e2e                                                 | `make e2e`: 825 passed, 4 skipped (the macOS-gated specs). `spreadsheet.spec.mjs` and `csv-grid.spec.mjs` also on the macOS host: 13 of 13.                                                                                                                                                                                                                                                                                        |
+| theme sweep                                         | `make theme-sweep`: 6,040 measurements across 20 themes, all above their floors, once the sweep itself was repaired. It had three stale steps and failed the same way on `94771da6`: it closed Settings with Escape, which Settings ignores; it opened Trusted Keys from a menu item that is now a sidebar tab; and it waited for a class the Claude proposal bar no longer has. It still has no surface for the spreadsheet grid. |
 
 #### A bug the characterisation found
 
@@ -1348,18 +1378,18 @@ dependencies, `no-param-reassign`.
 
 Agent wall-clock, one session, from 23:21 to the end of verification.
 
-| step | minutes | note |
-| --- | --- | --- |
-| 1 inventory | 8 | most of it reading the plan and the 21 files |
-| 2 characterise | 20 | 293 cases; 9 expectations of mine were wrong and were corrected to what the code does |
-| 3 prove | 6 | three mutation runs of about a minute each, 17 cases added for survivors |
-| 4 freeze | 1 | |
-| 5–7 contract, domain, application, infrastructure | 14 | about a third of it meeting lint |
-| 8 renderer | 4 | plus 7 for the four `Shared/Ui` files, done in parallel |
-| 9 wire and delete | 6 | |
-| new unit tests | 8 | 165 cases in 23 files |
-| 10 verify | 35 | of which the mutation run 13, `make e2e` 17 with an image rebuild, and 10 finding that the theme sweep was already broken |
-| 11 sweep | 3 | 176 comment lines to 101 |
+| step                                              | minutes | note                                                                                                                      |
+| ------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 1 inventory                                       | 8       | most of it reading the plan and the 21 files                                                                              |
+| 2 characterise                                    | 20      | 293 cases; 9 expectations of mine were wrong and were corrected to what the code does                                     |
+| 3 prove                                           | 6       | three mutation runs of about a minute each, 17 cases added for survivors                                                  |
+| 4 freeze                                          | 1       |                                                                                                                           |
+| 5–7 contract, domain, application, infrastructure | 14      | about a third of it meeting lint                                                                                          |
+| 8 renderer                                        | 4       | plus 7 for the four `Shared/Ui` files, done in parallel                                                                   |
+| 9 wire and delete                                 | 6       |                                                                                                                           |
+| new unit tests                                    | 8       | 165 cases in 23 files                                                                                                     |
+| 10 verify                                         | 35      | of which the mutation run 13, `make e2e` 17 with an image rebuild, and 10 finding that the theme sweep was already broken |
+| 11 sweep                                          | 3       | 176 comment lines to 101                                                                                                  |
 
 #### What the next iteration should not trust
 
@@ -1397,7 +1427,6 @@ Agent wall-clock, one session, from 23:21 to the end of verification.
 - Whether tests keep the `-ed` and length rules.
 - A lint rule for two filenames that differ only in case.
 
-
 ### Iteration 3 — 2026-12-11 (`TextTools`), slices B and A
 
 Slice C, the renderer, is not started. The iteration is not done until it is.
@@ -1425,14 +1454,14 @@ Slice C, the renderer, is not started. The iteration is not done until it is.
 
 #### Scores and checks
 
-| check | slice B | slice A |
-| --- | --- | --- |
-| characterisation suite | 445 cases, frozen at `193f784c`; green on the new code with `subject.ts` alone changed | 84 cases, frozen at `b3caa36e`; green on the new code with `mainSubject.ts` alone changed |
-| mutation, legacy code, that suite alone | **93.79%** (2,780 of 2,964). Lowest: `markdownRender` 88.59, `jiraRender` 88.83, `uuid` 89.71 | **84.21%** (192 of 228). `textTools.js` 59.26: see below |
-| mutation, new code, full suite | **95.49%** (2,817 of 2,950). Lowest: `toCanonicalUuid` 76.47 and `stringifyXml` 75.00, both raised afterwards by a test and by deleting a dead guard; `base64Decode` 77.78, whose survivors pad input that `atob` already forgives | **91.70%** (221 of 241). Lowest: `DecryptTextRawChannel` 66.67, its length caps |
-| `npm run check` | `check:static` exit 0; 5,914 tests with both slices in the tree; coverage 95.97 / 89.78 / 96.92 / 96.97 on slice B alone, against floors of 95 / 88 / 95 / 96 | as left |
-| the commit alone | slice B checked out by itself: 5,891 tests, types, lint and every ratchet clean | — |
-| e2e | `make e2e`: 825 passed, 4 skipped | `make e2e`: 825 passed, 4 skipped, and four new specs in `e2e/text-crypt.spec.mjs`, which is the first to drive the encrypt dialog through the real preload |
+| check                                   | slice B                                                                                                                                                                                                                            | slice A                                                                                                                                                     |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| characterisation suite                  | 445 cases, frozen at `193f784c`; green on the new code with `subject.ts` alone changed                                                                                                                                             | 84 cases, frozen at `b3caa36e`; green on the new code with `mainSubject.ts` alone changed                                                                   |
+| mutation, legacy code, that suite alone | **93.79%** (2,780 of 2,964). Lowest: `markdownRender` 88.59, `jiraRender` 88.83, `uuid` 89.71                                                                                                                                      | **84.21%** (192 of 228). `textTools.js` 59.26: see below                                                                                                    |
+| mutation, new code, full suite          | **95.49%** (2,817 of 2,950). Lowest: `toCanonicalUuid` 76.47 and `stringifyXml` 75.00, both raised afterwards by a test and by deleting a dead guard; `base64Decode` 77.78, whose survivors pad input that `atob` already forgives | **91.70%** (221 of 241). Lowest: `DecryptTextRawChannel` 66.67, its length caps                                                                             |
+| `npm run check`                         | `check:static` exit 0; 5,914 tests with both slices in the tree; coverage 95.97 / 89.78 / 96.92 / 96.97 on slice B alone, against floors of 95 / 88 / 95 / 96                                                                      | as left                                                                                                                                                     |
+| the commit alone                        | slice B checked out by itself: 5,891 tests, types, lint and every ratchet clean                                                                                                                                                    | —                                                                                                                                                           |
+| e2e                                     | `make e2e`: 825 passed, 4 skipped                                                                                                                                                                                                  | `make e2e`: 825 passed, 4 skipped, and four new specs in `e2e/text-crypt.spec.mjs`, which is the first to drive the encrypt dialog through the real preload |
 
 #### Bugs the characterisation found
 
@@ -1598,7 +1627,7 @@ What a reviewer should know:
    `JsonTree` takes `tree` and `name` where it took `value` and `k`.
 4. **`SegmentedControl` is generic over its option ids**, so a panel's mode is a
    union and not a string. `check-raw-text.mjs` read `generic="TId extends
-   string"` as UI copy; a `<script>` tag line is now skipped.
+string"` as UI copy; a `<script>` tag line is now skipped.
 5. **`TextToolDialog` picks its panel from a table** and mounts it through
    `<component :is>`; `ToolHash` keeps its own branch because it alone takes the
    hash client.
@@ -1860,3 +1889,68 @@ What a reviewer should know:
 9. **Two file names that differ only in case are one file on macOS.**
    `BackupPayload.ts` and `backupPayload.ts` overwrote each other before
    `check:case` could see them. The type is `BackupContents`.
+
+### Iteration 7 — 2026-12-11 (`Cli`)
+
+Four commits on `refactor/ts-cli`: a legacy fix (`690f780e`), the frozen suite
+(`73a83e8a`), a second legacy fix (`eec428dc`), and the conversion.
+
+- **Frozen suite:** 159 cases through three subject files: the argv parser and
+  help, name completion, the create-snippet conversation over a scripted
+  reader and over a real readline, the draft file and the shim on disk, and
+  the name-completion composable. Alone it kills 91.11% of the mutants in the
+  pure files and 88.77% in the reader, prompt, draft, shim and composable. It
+  passes on the new code with only its bindings changed.
+- **The module:** `Domain` holds the parser (one file per verb), help, name
+  completion, the conversation's pure parts, terminal text, the shim script
+  and `shQuote`; `Application` holds `SnippetPromptService` and its `Reader`
+  port; `Infrastructure` holds the readline reader, the four draft-file
+  functions, `ShimGateway` and three routes; `Contract` holds three channels;
+  `Renderer` holds `CliSettings.vue` and `useNameComplete`. Mutation score on
+  the new code: 90.59%.
+- **`npm run check`** green (6,049 tests, 703 JavaScript files left);
+  `make e2e` 830 passed, 4 skipped; the theme sweep ran once, at the end.
+
+What a reviewer should know:
+
+1. **Two legacy bugs, both a lookup that reached `Object.prototype`.**
+   `diffbro toString` (and `constructor`, `valueOf`, `__proto__`) ran a
+   built-in as the verb, and its answer was taken for a parsed launch: the app
+   started as if nothing had been asked. A colour named `toString` painted a
+   function's source into the escape sequence. Each was fixed in the legacy
+   code first, with a case that was seen to fail. The new parser keeps its
+   verbs and colours in a `Map`.
+2. **A mutant deleted Stryker's sandbox.** With the "is this path ours" guard
+   mutated open, the suite's hostile draft paths were removed for real: `''`
+   resolves to the working directory. Hostile paths now sit under the test's
+   own root. Any later suite that hands a deleting function a path it must
+   refuse has to do the same.
+3. **`cliRoute.js` is still legacy, and now starts the module.** Its routing
+   leans on git, the merge route, Quick Look and the file fence, none of which
+   has converted. It builds `cli` at import, because help and a malformed
+   command answer in the terminal before the app is ready, and lends its
+   channels to `startModules` (`LegacyMain.cli`). The `git:*` handlers stay
+   there until `Merge`.
+4. **The shim channels keep their wire names and answer with a `Result`.** A
+   refusal is a code (`foreign-file`, `write-failed`) and the pane words it;
+   "A different diffbro exists there." moved to the catalogue word for word
+   (`cliSettings.differentExists`). A failed write no longer shows the file
+   system's own message. The confirm before an install is asked in main and
+   held by a route test: declined, nothing is written.
+5. **Three things come in as ports**, because their owners are still legacy:
+   the catalogue, git's `revision:path` grammar and the editor's syntax list.
+6. **The command the renderer receives is unchanged**, `transient` included.
+   Inside main, help answers `isKnown` where it answered `ok`.
+7. **`shQuote` is imported from `Cli/Domain` by `gitTool.js` and
+   `gitMergeTool.js`.** It moves to wherever the git wrapper lands.
+8. **The draft file is four functions, not a gateway**: none of them holds
+   state, and the temp directory is asked for at each call, which the e2e
+   profiles depend on.
+9. **Two tolerances changed.** A stored name that is neither text nor a number
+   is no name (it used to be completed against as `[object Object]`), and an
+   argv that is not an array is no words (it used to throw).
+10. **`useNameComplete` takes `isReadOnly`**, and collapses the caret to the
+    model's length, which is the field's own.
+11. **The Windows install case runs only on Windows.** On a POSIX host a
+    Windows target is one file with backslashes in its name, written into the
+    working directory; the first draft of the suite left one in the repo.

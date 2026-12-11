@@ -1,6 +1,6 @@
 import { test, expect, openMenu, openSettingsPage } from './fixtures.mjs'
 import { THEMES } from '../src/renderer/src/utils/themes.js'
-import { COMMANDS } from '../src/shared-legacy/cliCommands.js'
+import { COMMANDS } from '../src/Modules/Cli/Domain/commands.ts'
 
 // The pane's two structural faults were both measurable, and neither was
 // caught by anything: fourteen chips that size to their labels wrapped 4·4·3·3
@@ -91,7 +91,7 @@ test('content stays clear of the pane scrollbar', async ({ page }) => {
 
 // Terminal ▸ Commands & Setup lands on the pane that documents the CLI, not on
 // wherever Settings happened to open last — and that pane lists every
-// subcommand `parseCli` accepts, from the shared list the terminal help reads.
+// subcommand the parser accepts, from the shared list the terminal help reads.
 test('the Terminal menu opens Settings on the pane that documents the CLI', async ({ page }) => {
   await openMenu(page, 'Help', 'Terminal Commands & Setup')
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()

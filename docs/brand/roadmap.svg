@@ -158,7 +158,7 @@
     <text x="922" y="516" font-size="12.5" fill="#fdf6f8">Offered, never the default handler</text>
 
     <line x1="912" y1="545" x2="1155" y2="545" stroke="#ddd0b6" stroke-dasharray="3 3"/>
-    <text x="912" y="564" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#8d8168">main/cli.js · parseOpenWith</text>
+    <text x="912" y="564" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#8d8168">Modules/Cli · openWithOf</text>
 
     <!-- ============ card 8 · claude connection (shipped) ============ -->
     <rect x="30" y="426" width="273" height="186" rx="12" fill="#f6f0e4"/>

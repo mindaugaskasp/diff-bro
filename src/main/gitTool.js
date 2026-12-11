@@ -18,7 +18,7 @@ import {
 } from 'node:fs'
 import { dirname, join, posix, win32 } from 'node:path'
 import { execFile } from 'node:child_process'
-import { shQuote } from './shellQuote'
+import { shQuote } from '../Modules/Cli/Domain/shQuote'
 import { gitMergeScript, gitMergeTarget } from './gitMergeTool'
 import { MARK } from './gitToolMark'
 
@@ -31,7 +31,7 @@ export const GIT_TOOL_NAME = 'diffbro'
  * @returns {string}
  */
 export function gitToolTarget({ platform = process.platform, home, localAppData }) {
-  // The TARGET platform's separator, never the host's — see cliShim.shimTarget.
+  // The TARGET platform's separator, never the host's — see the Cli module's shimTarget.
   if (platform === 'win32') {
     const { join: wjoin } = win32
     return wjoin(localAppData || wjoin(home, 'AppData', 'Local'), 'DiffBro', 'bin', 'diffbro-git')

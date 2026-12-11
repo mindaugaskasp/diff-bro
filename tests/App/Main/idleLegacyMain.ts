@@ -42,6 +42,7 @@ export function idleLegacyMain(): LegacyMain {
       ['getDataDir']: () => '',
       ['dataFile']: (fileName) => fileName,
       ['readSettings']: () => ({})
-    }
+    },
+    cli: { routes: [] }
   }
 }

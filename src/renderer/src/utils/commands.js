@@ -7,7 +7,7 @@ import { saveTabAsFile } from './snippetFileSave'
 import { TOOLS } from '../../../Modules/TextTools/renderer'
 import { showsSplitView, showsWhitespaceToggle } from './viewChrome'
 import { MAX_TABS, blankSnapshot, isSnippetTab } from './tabs'
-import { tabsFullMessage } from './cliCommand'
+import { tabsFullMessage } from '../../../Modules/Cli/renderer'
 import { openFileAsSnippet, openWithFromCli } from './openWithFlow'
 
 /**

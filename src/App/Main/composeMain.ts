@@ -6,6 +6,7 @@ import {
 } from '../../Modules/Clipboard/index'
 import { type HandoffPorts, mailRoutes } from '../../Modules/Mail/index'
 import { type TextToolsPorts, textToolsRoutes } from '../../Modules/TextTools/index'
+import type { Route } from '../../Shared/Ipc/route'
 import {
   type ChannelHost,
   type ReportFault,
@@ -15,6 +16,8 @@ import {
 export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   // The clipboard half of the hand-off is the Clipboard module's, wired here.
   readonly mail: Omit<HandoffPorts, 'stageFile' | 'copyPath'>
+  // The terminal command's channels: it was started before the app was ready.
+  readonly cliRoutes: Route[]
   readonly host: ChannelHost
   readonly reportFault: ReportFault
 }
@@ -32,7 +35,13 @@ export function composeMain(ports: MainPorts): MainModules {
   const mail = { ...ports.mail, stageFile: clipboard.stageFile, copyPath: clipboard.copyPath }
   registerChannels(
     ports.host,
-    [...textToolsRoutes(ports), ...clipboard.routes, ...mailRoutes(mail), ...backup.routes],
+    [
+      ...textToolsRoutes(ports),
+      ...clipboard.routes,
+      ...mailRoutes(mail),
+      ...backup.routes,
+      ...ports.cliRoutes
+    ],
     ports.reportFault
   )
   return { clipboard, backup }

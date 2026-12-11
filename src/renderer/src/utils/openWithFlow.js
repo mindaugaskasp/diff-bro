@@ -1,5 +1,5 @@
 import { openWithTarget } from './openWithRouting'
-import { tabsFullMessage } from './cliCommand'
+import { tabsFullMessage } from '../../../Modules/Cli/renderer'
 import { MAX_TABS } from './tabCost'
 import { isSnippetTab } from './tabs'
 import { openedFileDraft } from './openedFileDraft'

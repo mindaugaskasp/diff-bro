@@ -6,7 +6,7 @@
 // finished before the reader had chosen anything, and trustExitCode=true would
 // be a lie. Polling $MERGED's modification time is what makes it true.
 import { MARK } from './gitToolMark'
-import { shQuote } from './shellQuote'
+import { shQuote } from '../Modules/Cli/Domain/shQuote'
 
 // Two hours: longer than any real conflict takes, short enough that a window
 // closed and forgotten does not hold a terminal for ever.
