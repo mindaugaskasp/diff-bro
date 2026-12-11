@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0, 1 and 2 done; checkpoint held 2026-12-11; Iteration 3 inventoried (loop step 1), on `refactor/ts-texttools` |
-| **Progress** | 3 / 20 iterations — the `Spreadsheet` pilot done 2026-12-11 on `refactor/ts-spreadsheet-pilot` (local, not yet merged); next is Iteration 3, `TextTools`, from loop step 2 |
+| **Status**   | approved 2026-12-10 — Iterations 0, 1 and 2 done; checkpoint held 2026-12-11; Iteration 3 in progress on `refactor/ts-texttools`: slices B and A done, slice C not started |
+| **Progress** | 3 / 20 iterations — Iteration 3, `TextTools`: the pure tools (slice B) and the main-process channels (slice A) are converted and committed locally; next is slice C, the renderer, from loop step 2 |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -795,6 +795,21 @@ under `tests/renderer/utils`, three composable tests, `toolsStore.test.js`, and
 four that reach it indirectly (`commands`, `quickLookCommands`,
 `settingsStore`, `serializeRoundTrip`).
 
+**Loop steps, per slice** (1 is the inventory above):
+
+| step | B — domain | A — main | C — renderer |
+| --- | --- | --- | --- |
+| 2 characterise | [x] 445 cases | [x] 84 cases | [ ] |
+| 3 prove | [x] 93.79% | [x] 84.21% | [ ] |
+| 4 freeze | [x] `193f784c` | [x] `b3caa36e` | [ ] |
+| 5 contract | none of its own | [x] four channels, the envelope | [ ] |
+| 6 domain | [x] | [x] the error and its message keys | [ ] |
+| 7 ports, application, infrastructure | none | [x] | [ ] |
+| 8 renderer | [x] the five that need a browser API | none | [ ] |
+| 9 wire and delete | [x] | [x] | [ ] |
+| 10 verify | [x] | [x] | [ ] |
+| 11 sweep | [x] | [x] | [ ] |
+
 ### Iteration 19 — `App` shell
 
 - [ ] `App/Main`: `index`, window, menu, tray, `security` (kill switch, CSP,
@@ -1334,3 +1349,127 @@ Agent wall-clock, one session, from 23:21 to the end of verification.
 - Whether tests keep the `-ed` and length rules.
 - A lint rule for two filenames that differ only in case.
 
+
+### Iteration 3 — 2026-12-11 (`TextTools`), slices B and A
+
+Slice C, the renderer, is not started. The iteration is not done until it is.
+
+#### What was built
+
+- **Slice B.** The 21 pure utilities are 101 `Domain` files and 12 `Renderer`
+  files under `src/Modules/TextTools`, from 2,195 lines of JavaScript. Six
+  classes: `TextSelection` (a glossary term), `XmlValidator`, `RegexWalkBuilder`,
+  and the abstract `BlockParser` with `JiraParser` and `MarkdownParser`. The
+  rest are functions, constants and types, one to a file. 42 `.js` files left
+  `jsRemaining` (835 → 793).
+- **Slice A.** `crypto:encryptText`, `crypto:decryptText`,
+  `crypto:decryptTextRaw` and `hash:file` are channels with schemas, served
+  through the registrar beside `hash:text`. `TextCryptService` holds the
+  passphrase tool behind two ports: `KeyDeriver`, lent by the legacy
+  `main/kdf.js` until `Vault` converts, and `TextCipher`, implemented by
+  `NodeCipherGateway`. The picker, `stat` and the file hash are lent the same
+  way through `App/Main/startModules.ts`. Four more `.js` files left
+  `jsRemaining` (793 → 789).
+- **What the legacy renderer still calls** goes through
+  `App/Preload/legacyTextToolsApi.ts`, which answers the five `window.api`
+  members in their old shapes. It goes when `EncryptDecryptDialog.vue` and
+  `ToolHash.vue` convert.
+
+#### Scores and checks
+
+| check | slice B | slice A |
+| --- | --- | --- |
+| characterisation suite | 445 cases, frozen at `193f784c`; green on the new code with `subject.ts` alone changed | 84 cases, frozen at `b3caa36e`; green on the new code with `mainSubject.ts` alone changed |
+| mutation, legacy code, that suite alone | **93.79%** (2,780 of 2,964). Lowest: `markdownRender` 88.59, `jiraRender` 88.83, `uuid` 89.71 | **84.21%** (192 of 228). `textTools.js` 59.26: see below |
+| mutation, new code, full suite | **95.49%** (2,817 of 2,950). Lowest: `toCanonicalUuid` 76.47 and `stringifyXml` 75.00, both raised afterwards by a test and by deleting a dead guard; `base64Decode` 77.78, whose survivors pad input that `atob` already forgives | **91.70%** (221 of 241). Lowest: `DecryptTextRawChannel` 66.67, its length caps |
+| `npm run check` | `check:static` exit 0; 5,914 tests with both slices in the tree; coverage 95.97 / 89.78 / 96.92 / 96.97 on slice B alone, against floors of 95 / 88 / 95 / 96 | as left |
+| the commit alone | slice B checked out by itself: 5,891 tests, types, lint and every ratchet clean | — |
+| e2e | `make e2e`: 825 passed, 4 skipped | see the commit |
+
+#### Bugs the characterisation found
+
+Both fixed in the legacy code first, each with a test seen to fail (`fdac40b6`).
+
+1. `$.toString` in the JSON tool matched `Object.prototype`'s function: the
+   child step asked `key in node`.
+2. `formatAs('toString', …)` answered `{ ok: true, text: '[object Object]' }`.
+   No caller can send that type today.
+
+One left as it is, and written down: a zero-width match in the regex tester
+can split the subject between the two halves of a surrogate pair (`x*` over an
+emoji), and each half is then drawn in its own span. The exec loop that does it
+is the legacy one, kept so the suite stays frozen.
+
+#### Decisions taken without the maintainer, for review
+
+1. **What needs a browser API is `Renderer`, and takes nothing else with it.**
+   `base64*`, `byteLength`, `parseJwt`, `parseXml` and the five UUID generators.
+   The UUID layouts (`uuidV1From`, `uuidV6From`, `uuidV7From`, `stampUuid`) are
+   `Domain` and take their random bytes as an argument, so each is tested
+   against fixed bytes. `url`, `hash`, `xml` paths, `epoch` and `jwtClaims`
+   compile in `Domain` as they are; the inventory guessed otherwise.
+2. **The block tree has two types.** A parser gives a strict `Block`; a
+   serialiser takes a `BlockDraft` whose every field may be missing, because
+   `domToBlocks` reads a DOM in the middle of an edit and the suite pins that
+   tolerance.
+3. **Text-crypt refusals cross as codes**, and the dialog says them from the
+   catalogue (`textCrypt.*`, six keys, the release's wording to the letter). A
+   checksum's failure still crosses as the file system's own message, which is
+   what the panel has always shown.
+4. **Requests are capped**: 16 MiB of plaintext, 32 MiB of blob or ciphertext,
+   4,096 characters of passphrase, 256 of key or IV. Past a cap the request is
+   refused as `bad-request`, which the dialog does not catch.
+5. **`algorithm` stays in the encrypt request** as the one literal it may be,
+   so a request naming another is refused as it was, not silently encrypted.
+
+#### Where a limit or a rule cost something
+
+1. **A renamed field has no compiler on the legacy side.** `valid`, `pinned`,
+   `ordered`, `task`, `checked`, `value`, `base`, `truncated`, `capped`,
+   `match`, `expired` and `notYetValid` each had readers in `.vue` and `.js`
+   files that nothing type-checks. They were found by `grep` and by the three
+   legacy test files that failed. e2e passed, which is the only other net.
+2. **`diffStore.js` is at its exact size cap**, so its format hint keeps the
+   legacy `valid` and is mapped on the way in, in three lines that replace
+   three.
+3. **A form id that is a past participle cannot be a key of a function table.**
+   `braced` is a UUID form; the table is a `Map` so the key is a string and not
+   a callable's name.
+4. **`iv`, `tz`, `at` and `ms` are too short**, so a local is `vector` or
+   `nonce`, a parameter `zone` or `moment`. As property names they stand.
+5. **`ListEntry` is refused** (`list` leads no name), so a list's entries are
+   `BulletEntry` whether or not the list is numbered.
+6. **A constant registry is one file per constant**: `tools.ts`,
+   `maxRecentTools.ts`, `toolDialogSize.ts`, `toolDialogKey.ts`,
+   `toolGroups.ts`, `regexFlags.ts`, `regexLimits.ts`. The four regex limits
+   became one object so they are one file.
+
+#### Gates this iteration found blind or broken
+
+1. **`check:i18n` never read a `.ts` file.** A key named only in TypeScript
+   counted as unused, so the move of the toolbar and tool registries failed it
+   with 63 "unused" keys. It reads `.ts` now. It would also have passed an
+   unknown key in TypeScript without a word.
+2. `vitest.config.mjs` named `src/main/textCrypt.js` in its coverage set; a
+   listed file that is gone is skipped silently. Removed.
+3. `tests/scripts/eslintFence.test.js` named `utils/tools.js` again, the same
+   trap as in the pilot: it asks ESLint for a path's config, and a path that no
+   longer exists still has one.
+4. Stryker's per-test coverage skipped a test that asserted on what earlier
+   tests had done (the picker's requests). The mutants it guarded survived
+   until the test made its own call.
+
+#### What the next slice should not trust
+
+1. **Slice C's components were edited by hand to the new names and are still
+   JavaScript.** `ToolRegex`, `ToolUrl`, `ToolEpoch`, `ToolJwt`, `ToolHash`,
+   `ToolBase64`, `ToolUuid`, `ToolTiles`, `HomePanel`, `JiraInline`,
+   `JiraRendered` and `domToBlocks.js` read fields that only e2e checks.
+2. `types.js` still declares `JiraBlock`, `JiraInlineNode` and `MarkupAction`
+   with the old field names. They go with slice C.
+3. A request over a cap, or an encrypt over 16 MiB, reaches the dialog as a
+   thrown `bad-request` and so as the error report, not as a sentence.
+4. `import * as kdf` in `main/index.js` lends the whole module, so knip now
+   counts `SCRYPT_KEYLEN` as used.
+5. The mutation run on new code takes about 20 minutes for slice B: a mutant in
+   a module-level constant runs the whole suite.
