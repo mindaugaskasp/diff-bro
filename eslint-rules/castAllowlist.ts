@@ -37,5 +37,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/Clipboard/subject.ts',
     reason:
       'The frozen suite sends requests of the wrong shape on purpose and reads answers of two eras; both are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Mail/subject.ts',
+    reason:
+      'The frozen suite reads answers of two eras and fakes the legacy modules around the hand-off; both are cast in here.'
   }
 ]
