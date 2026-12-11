@@ -107,5 +107,25 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/Claude/rendererSubject.ts',
     reason:
       'The frozen suite reads the store of two eras by the members it uses and installs a scripted main, library and tabs; they are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/LAN/subject.ts',
+    reason:
+      'The frozen suite reads the address, frame, mDNS and peer rules of two eras by the members it uses; they are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/LAN/socketSubject.ts',
+    reason:
+      'The frozen suite reads the listener and its connections of two eras by the members it uses; they are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/LAN/discoverySubject.ts',
+    reason:
+      'The frozen suite puts a recording socket in place of the multicast one and reads discovery of two eras; both are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/LAN/sessionSubject.ts',
+    reason:
+      'The frozen suite installs stand-in sockets and reads the session of two eras by the members it uses; both are cast in here.'
   }
 ]
