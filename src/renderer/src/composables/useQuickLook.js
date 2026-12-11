@@ -57,7 +57,7 @@ export function useQuickLook() {
   const compose = useQuickLookCompose({ snippets, current })
   const startCompose = () => compose.open({ name: query.value.trim() })
 
-  const openInApp = (it) => window.api.quickLookOpen({ kind: it.kind, id: it.id })
+  const openInApp = (it) => handoff.openInApp(it)
 
   // A secret or a main-window-only language opens in the main window instead.
   function choose(i) {
@@ -98,10 +98,10 @@ export function useQuickLook() {
   // throw both away.
   function refresh() {
     snippets.reload()
+    handoff.reset()
     if (compose.dirty.value || convertTool.value) return
     query.value = ''
     reset()
-    handoff.reset()
     convertTool.value = null
     compose.cancel()
   }

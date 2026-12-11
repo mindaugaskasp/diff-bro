@@ -220,6 +220,9 @@ contextBridge.exposeInMainWorld('api', {
   onQuickLookShow: (handler) => {
     ipcRenderer.on('quicklook:show', () => handler())
   },
+  onQuickLookDismiss: (handler) => {
+    ipcRenderer.on('quicklook:dismiss', () => handler())
+  },
   // Main window: a result chosen in the launcher arrives here ({ kind, id }).
   onQuickLookOpen: (handler) => {
     ipcRenderer.on('quicklook:openInMain', (_e, payload) => handler(payload))

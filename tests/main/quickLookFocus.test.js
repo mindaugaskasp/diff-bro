@@ -9,7 +9,10 @@ vi.mock('electron', () => ({
 // ever sending the false.
 const sender = () => {
   const once = []
-  return { once: (event, fn) => once.push([event, fn]), destroy: () => once.forEach(([, fn]) => fn()) }
+  return {
+    once: (event, fn) => once.push([event, fn]),
+    destroy: () => once.forEach(([, fn]) => fn())
+  }
 }
 
 const { allowMainFocus, hideLauncher, isCapturingShortcut, registerQuickLookFocusIpc } =
@@ -26,6 +29,7 @@ const fakeWindow = (over = {}) => ({
   },
   isVisible: () => true,
   isMinimized: () => false,
+  isFocused: () => false,
   isDestroyed: () => false,
   ...over
 })
@@ -111,6 +115,14 @@ describe('hideLauncher', () => {
     const minimized = fakeWindow({ isMinimized: () => true })
     hideLauncher({ launcher, main: minimized, platform: 'darwin' })
     expect(minimized.focusable).toBe(true)
+  })
+
+  // A click-away onto the main window also dismisses the launcher; parking the
+  // window just clicked would take the keyboard away from it.
+  it('parks nothing when the main window already has focus', () => {
+    const main = fakeWindow({ isFocused: () => true })
+    hideLauncher({ launcher: fakeWindow(), main, platform: 'darwin' })
+    expect(main.focusable).toBe(true)
   })
 
   // Summoning the main window mid-park has to end the park FIRST, or focus()
