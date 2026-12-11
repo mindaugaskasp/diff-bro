@@ -746,6 +746,49 @@ Each follows the module loop. Notes are what is specific to the module.
       run `make theme-sweep` across all 20 themes and the pseudolocale spec to
       prove it.
 
+### Iteration 3 — `TextTools`: inventory and slices (loop step 1)
+
+53 files and about 4,400 lines, 2.5 times the pilot, so it is a stack of three
+slices, each run through the loop and committed on its own (local, D47).
+
+| slice | files | what it holds |
+| --- | --- | --- |
+| A — main | `main/{textTools,textCrypt,hashTools}.js` | three channels of its own (`crypto:encryptText`, `crypto:decryptText`, `crypto:decryptTextRaw`) and `hash:file`, beside `hash:text` from Iteration 1; the passphrase crypto core |
+| B — domain | `utils/{base64,epoch,formatType,hash,jiraMarkup,jiraRender,jiraSerialize,json,jwt,markdownMarkup,markdownRender,markdownSerialize,markupEdit,regex,sqlFormat,textFormats,toolGroups,tools,url,uuid,xml}.js` | pure functions, about 2,300 lines, 20 test files |
+| C — renderer | 17 components, `features/tools/*`, `menuTools.js`, `monaco-jira.js`, `composables/{useContentEditable,useFormatToolbar,usePanelScroll}.js`, `utils/{caret,domFormat,domToBlocks}.js` | the three `utils` files touch the DOM, so they are `Renderer`, not `Domain` |
+
+**`window.api` members:** `encryptText`, `decryptText`, `decryptTextRaw`,
+`hashText`, `hashFile`.
+
+**Persisted data:** none in main. The encrypted-text blob
+(`diffbro-textcrypt/1`) is a format a user keeps, so its bytes are pinned by
+golden fixtures before the crypto core moves (D32).
+
+**What slice A needs from other modules, each as a port lent by the legacy main
+process until its owner converts (D44):** key derivation (`main/kdf.js`,
+`Vault`), file hashing (`main/hashing.js`, `Comparison`), the open-file dialog
+and main's `t`.
+
+**What slice C needs that is still legacy:** `SegmentedControl.vue`,
+`JiraInline.vue`, `ToolEpoch.vue`, `ToolLines.vue`, the composables
+`useCommands`, `useCopyFeedback`, `useHighlightedInput`, `useQuickLookKeys`,
+`useToolDraft` and `useToolOutput`, `i18n/index.js`, `keys.js`, `persist.js`,
+`utils/miniHighlight.js` and `utils/props.js`. Each is settled by D46 when
+slice C starts: generic code several modules import goes to `Shared`.
+
+**Who imports the module from outside:** `main/index.js`; in the renderer
+`TextToolDialog.vue`, `QuickLook.vue`, `QuickLookCompose.vue`,
+`SnippetDocument.vue`, `SnippetEditorActions.vue`, `HomePanel.vue`,
+`SavedDiffs.vue`, `CommandPalette.vue`, `EncryptDecryptDialog.vue`,
+`ToolEpoch.vue`, `menus.js`, `monaco-setup.js`, `stores/{diffStore,settingsStore}.js`,
+`composables/useSnippetFormat.js` and
+`utils/{commands,quickLookCommands,detectLanguage,structuralDiff,settingsDef}.js`.
+
+**Tests that cover it today:** 32 files: `tests/main/textCrypt.test.js`, 23
+under `tests/renderer/utils`, three composable tests, `toolsStore.test.js`, and
+four that reach it indirectly (`commands`, `quickLookCommands`,
+`settingsStore`, `serializeRoundTrip`).
+
 ### Iteration 19 — `App` shell
 
 - [ ] `App/Main`: `index`, window, menu, tray, `security` (kill switch, CSP,
