@@ -102,5 +102,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/Claude/channelSubject.ts',
     reason:
       'The frozen suite installs a fake Electron and reads channel answers of two eras by the members it uses; both are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Claude/rendererSubject.ts',
+    reason:
+      'The frozen suite reads the store of two eras by the members it uses and installs a scripted main, library and tabs; they are cast in here.'
   }
 ]
