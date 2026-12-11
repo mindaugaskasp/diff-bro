@@ -117,6 +117,10 @@ maintainer's sign-off and an edit to this table.
 | D53 | `ToolEpoch.vue` and `ToolLines.vue` are `TextTools` components, and `utils/lines.js` is its Domain: every tool panel lives in one module. `ToolEpoch` reads the colour scheme from the document's `data-theme` alone. This corrects `module-map.md`, which had placed them in `Settings` and `Comparison`. Settled 2026-12-11. |
 | D54 | A module's store reaches persistence through a port in `Shared/Ports`, provided by the `App/Renderer` composition root over the legacy `persist.js`, which stays legacy until `Vault` and `Settings` convert. Settled 2026-12-11. |
 | D55 | Module renderer code never names `window.api`. Another module's capability is an injected port (`Shared/Ports`); a module's own channels are a typed client built from its `Contract`. Both are provided by the `App/Renderer` composition root. Settled 2026-12-11. |
+| D56 | **No provide/inject.** A module's component or store receives a port explicitly: a component as a typed prop, a store through a factory that takes its ports. This replaces the provide/inject pattern this plan named for the renderer; it is what makes D55's ports reach module code. Settled 2026-12-11. |
+| D57 | One prop per capability: a component declares exactly what it uses (`copyText` on the panels that copy, `hashText` and `hashFile` on `ToolHash`, `runCommand` on `ToolTiles`). No bundled ports prop, so a component cannot reach what it does not declare. Settled 2026-12-11. |
+| D58 | A module's store is created once, by the composition root, from the module's factory (`createToolsStore(storage)`). Hosts pass the store instance to the module's components as a prop; nothing inside a module holds a singleton. Settled 2026-12-11. |
+| D59 | The renderer's composition root is TypeScript under `src/App/Renderer`. It builds each composed piece once at import and exports it; legacy hosts import from it and pass props down. It is the one place that may hold these singletons and import legacy code, until Iteration 19 types the shell. Settled 2026-12-11. |
 
 ## Target architecture
 
@@ -236,8 +240,10 @@ more modules render goes to `Shared/Ui`. The move map decides file by file.
   constructor. Neither module names the other.
 
 - **Renderer modules reacting to each other**: the same pattern with a
-  `Shared/Ports` interface provided through Vue `provide`/`inject` in
-  `App/Renderer/CompositionRoot.ts`, using typed `InjectionKey`s.
+  `Shared/Ports` interface, handed over explicitly (D56 to D59): a component
+  takes it as a typed prop, a store through its factory, and the composition
+  root under `App/Renderer` builds each piece once and exports it to the hosts.
+  No `provide`/`inject`.
 
 - **Commands** (`utils/commands.js` today): each module exports its command
   rows from `renderer.ts`; `App/Renderer` assembles the registry. The existing
@@ -809,11 +815,12 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
       now a shim that starts the instance in the persisted locale.
 - [ ] *Groundwork 3: the first ports and the first `App/Renderer` composition
       root*, added with their first consumer (D44), so in the same commit as the
-      module's renderer: persistence for the tools store (D54), clipboard copy
-      and the module's own typed client for `hashText` and `hashFile` (D55), and
-      running a command for `ToolTiles` (the plan's provide/inject pattern, in
-      place of `useCommands`). Both renderer entries, `main.js` and
-      `quicklook.js`, are Vue apps and both must be given them.
+      module's renderer, and wired by D56 to D59: persistence for the tools
+      store through `createToolsStore(storage)`, `copyText` and the module's
+      own typed client for `hashText` and `hashFile` as props on the panels
+      that use them, `runCommand` as a prop on `ToolTiles`. The composition root
+      exports the built pieces; `TextToolDialog`, `QuickLook`, `HomePanel`,
+      `SavedDiffs` and the sidebar import them and pass them down.
 - [ ] *The module's renderer.* The 17 components plus `JiraInline`, `ToolEpoch`
       and `ToolLines` (D53), `features/tools` (store, index, two components),
       `monaco-jira.js`, `useContentEditable`, `useFormatToolbar`,
