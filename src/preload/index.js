@@ -56,6 +56,8 @@ contextBridge.exposeInMainWorld('api', {
   vaultDecrypt: (box, aad) => ipcRenderer.invoke('vault:decrypt', box, aad),
   // Tools menu: text encrypt/decrypt and checksums, served by the TextTools module.
   ...legacyTextToolsApi(modules),
+  hashText: modules.hashText,
+  hashFile: modules.hashFile,
   // Sealed diff sharing (sign-then-encrypt, keys managed in main).
   listTrustedKeys: () => ipcRenderer.invoke('share:listTrusted'),
   myFingerprint: () => ipcRenderer.invoke('share:myFingerprint'),

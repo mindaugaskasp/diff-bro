@@ -1,45 +1,46 @@
-<script setup>
-// The JWT tool panel — hosted in the Tools dialog and the Quick Look launcher.
-// Decodes header + payload, humanizes the time claims (iat/nbf/exp), and flags
-// the alg + expiry. Decode only — the signature is never verified. Pure logic in
-// utils/jwt.
-import { useToolDraft } from '../../../Modules/TextTools/renderer'
+<script setup lang="ts">
+// Decodes the header and the payload and reads the time claims. Decode only:
+// the signature is never verified.
 import { computed } from 'vue'
-import { parseJwt, jwtClaims } from '../../../Modules/TextTools/renderer'
+import type { CopyText } from '../../../Shared/Ports/CopyText'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { offerToolOutput } from '../../../Modules/TextTools/renderer'
-import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
+import { jwtClaims } from '../Domain/jwtClaims'
+import { offerToolOutput } from './offerToolOutput'
+import { parseJwt } from './parseJwt'
+import { useCopy } from './useCopy'
+import { useToolDraft } from './useToolDraft'
 
-defineProps({ compact: { type: Boolean, default: false } })
+const props = withDefaults(defineProps<{ isCompact?: boolean; copyText: CopyText }>(), {
+  isCompact: false
+})
+
+const INDENT = 2
 
 const input = useToolDraft('jwt.input')
-const empty = computed(() => !input.value.trim())
+const isEmpty = computed(() => input.value.trim() === '')
 const parsed = computed(() => parseJwt(input.value))
-const ok = computed(() => !empty.value && !parsed.value.error)
-const claims = computed(() =>
-  ok.value ? jwtClaims(parsed.value.header, parsed.value.payload) : null
-)
-const hasExp = computed(() => typeof parsed.value.payload?.exp === 'number')
-const headerJson = computed(() => (ok.value ? JSON.stringify(parsed.value.header, null, 2) : ''))
-const payloadJson = computed(() => (ok.value ? JSON.stringify(parsed.value.payload, null, 2) : ''))
+const error = computed(() => ('error' in parsed.value ? parsed.value.error : ''))
+const parts = computed(() => (isEmpty.value || 'error' in parsed.value ? null : parsed.value))
+const claims = computed(() => parts.value && jwtClaims(parts.value.header, parts.value.payload))
+const hasExpiry = computed(() => {
+  const payload = parts.value?.payload
+  if (typeof payload !== 'object' || payload === null) return false
+  return typeof Reflect.get(payload, 'exp') === 'number'
+})
+const jsonOf = (part: unknown): string => (parts.value ? JSON.stringify(part, null, INDENT) : '')
+const headerJson = computed(() => jsonOf(parts.value?.header))
+const payloadJson = computed(() => jsonOf(parts.value?.payload))
 
-const { copied: copied, flash } = useCopyFeedback()
-async function copy(text) {
-  if (!text) return
-  const res = await window.api.copyText(text)
-  if (!res?.ok) return
-  flash(text)
-}
+const { copied, copyMarked } = useCopy((text) => props.copyText(text))
 
-// Offer this panel's result to the dialog's Save-as-snippet action.
 offerToolOutput(
-  () => payloadJson.value ?? '',
+  () => payloadJson.value,
   () => 'json'
 )
 </script>
 
 <template>
-  <div class="tj" :class="{ compact }">
+  <div class="tj" :class="{ compact: isCompact }">
     <textarea
       v-model="input"
       class="tj-in"
@@ -48,12 +49,12 @@ offerToolOutput(
       :aria-label="$t('toolJwt.jWT')"
     ></textarea>
 
-    <p v-if="!empty && parsed.error" class="tj-err">{{ parsed.error }}</p>
+    <p v-if="!isEmpty && error" class="tj-err">{{ error }}</p>
 
-    <template v-else-if="ok">
+    <template v-else-if="claims">
       <div class="tj-summary">
         <span class="tj-badge">{{ claims.alg }}</span>
-        <span v-if="hasExp" class="tj-pill" :class="{ bad: claims.isExpired }">
+        <span v-if="hasExpiry" class="tj-pill" :class="{ bad: claims.isExpired }">
           <AppIcon :name="claims.isExpired ? 'x' : 'check'" />
           {{ claims.isExpired ? $t('toolJwt.expired') : $t('toolJwt.notExpired') }}
         </span>
@@ -75,7 +76,7 @@ offerToolOutput(
             class="tj-copy"
             :aria-label="$t('toolJwt.copyHeader')"
             :data-tip="$t('common.copy')"
-            @click="copy(headerJson)"
+            @click="copyMarked(headerJson)"
           >
             <AppIcon :name="copied === headerJson ? 'check' : 'copy'" />
           </button>
@@ -90,7 +91,7 @@ offerToolOutput(
             class="tj-copy"
             :aria-label="$t('toolJwt.copyPayload')"
             :data-tip="$t('common.copy')"
-            @click="copy(payloadJson)"
+            @click="copyMarked(payloadJson)"
           >
             <AppIcon :name="copied === payloadJson ? 'check' : 'copy'" />
           </button>
@@ -103,4 +104,4 @@ offerToolOutput(
   </div>
 </template>
 
-<style scoped src="./styles/ToolJwt.css"></style>
+<style scoped src="./Styles/ToolJwt.css"></style>

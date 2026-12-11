@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useVaultStore } from '../stores/vaultStore'
 import { useSnippetStore, languageOf } from '../stores/snippetStore'
-import { useToolsStore } from '../features/tools'
+import { useToolsStore } from '../../../App/Renderer/useToolsStore'
 import { useHomeActions } from '../composables/useHomeActions'
 import { sidebarRecent } from '../utils/sidebarRecent'
 import { rowKind } from '../utils/rowKind'

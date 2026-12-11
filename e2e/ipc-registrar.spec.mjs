@@ -1,9 +1,9 @@
 import { test, expect } from './fixtures.mjs'
 
-// hash:text is the first channel served through src/Shared/Ipc. These pin what
-// the renderer sees from it, so they hold across the switch from a hand-written
-// ipcMain.handle to a registered channel: published vectors on success, a
-// refusal that never reaches the hashing code on a request of the wrong shape.
+// hash:text is the first channel served through src/Shared/Ipc, and the preload
+// exposes it as the channel itself: one request object in, a Result out. These
+// pin what the renderer sees: published vectors on success, a refusal that
+// never reaches the hashing code on a request of the wrong shape.
 
 const ABC = {
   md5: '900150983cd24fb0d6963f7d28e17f72',
@@ -15,7 +15,7 @@ const ABC = {
 }
 
 test('a refused request names bad-request and nothing else', async ({ page }) => {
-  for (const request of [42, null, { text: 'abc' }, ['abc']]) {
+  for (const request of [42, null, 'abc', ['abc'], { text: 42 }, {}]) {
     const refusal = await page.evaluate(
       (value) =>
         window.api.hashText(value).then(
@@ -29,12 +29,17 @@ test('a refused request names bad-request and nothing else', async ({ page }) =>
 })
 
 test('text is digested in main and every digest comes back', async ({ page }) => {
-  expect(await page.evaluate(() => window.api.hashText('abc'))).toEqual(ABC)
+  expect(await page.evaluate(() => window.api.hashText({ text: 'abc' }))).toEqual({
+    ok: true,
+    value: ABC
+  })
 })
 
 test('the empty string is a request like any other', async ({ page }) => {
-  const digests = await page.evaluate(() => window.api.hashText(''))
-  expect(digests.sha256).toBe('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+  const digests = await page.evaluate(() => window.api.hashText({ text: '' }))
+  expect(digests.value.sha256).toBe(
+    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+  )
 })
 
 // Zod's fast path builds parsers with the Function constructor, which the CSP
@@ -47,8 +52,8 @@ test('loading the window reports no content security policy violation', async ({
   })
   await page.reload()
   await page.waitForFunction(() => typeof window.api?.hashText === 'function')
-  expect(await page.evaluate(() => window.api.hashText('abc'))).toMatchObject({
-    crc32: '352441c2'
+  expect(await page.evaluate(() => window.api.hashText({ text: 'abc' }))).toMatchObject({
+    value: { crc32: '352441c2' }
   })
   expect(complaints).toEqual([])
 })

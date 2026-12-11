@@ -1,12 +1,9 @@
-<script setup>
-// Renders inline jiraRender nodes as real elements (recursing for nested
-// emphasis); all text is interpolated, no HTML injection (rule 7).
-import { arrayOfShape } from '../utils/props'
+<script setup lang="ts">
+// Inline runs as real elements, recursing for nested emphasis. All text is
+// interpolated: nothing here is parsed as HTML (hard rule 8).
+import type { Inline } from '../Domain/Inline'
 
-defineProps({
-  /** @type {import('../types').JiraInlineNode[]} */
-  nodes: { type: Array, required: true, validator: arrayOfShape('type') }
-})
+defineProps<{ nodes: readonly Inline[] }>()
 </script>
 
 <template>
@@ -23,4 +20,4 @@ defineProps({
   >
 </template>
 
-<style scoped src="./styles/JiraInline.css"></style>
+<style scoped src="./Styles/JiraInline.css"></style>

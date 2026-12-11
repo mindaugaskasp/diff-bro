@@ -1,25 +1,23 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="TId extends string">
 import AppIcon from './AppIcon.vue'
-
-// One choice. With an icon, the glyph is drawn and the label becomes its name.
-interface SegmentOption {
-  readonly id: string
-  readonly label: string
-  readonly icon?: string
-  readonly badge?: string | number
-  readonly badgeLabel?: string
-}
 
 withDefaults(
   defineProps<{
     label?: string
-    options: readonly SegmentOption[]
+    // With an icon, the glyph is drawn and the label becomes its name.
+    options: readonly {
+      readonly id: TId
+      readonly label: string
+      readonly icon?: string
+      readonly badge?: string | number
+      readonly badgeLabel?: string
+    }[]
     // A dense toolbar row: pinned to --control-h-sm, not grown from its padding.
     isCompact?: boolean
   }>(),
   { label: '', isCompact: false }
 )
-const picked = defineModel<string>('picked', { required: true })
+const picked = defineModel<TId>('picked', { required: true })
 </script>
 
 <template>

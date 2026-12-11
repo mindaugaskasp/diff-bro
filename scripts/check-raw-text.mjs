@@ -85,12 +85,14 @@ function vueFiles(dir) {
 }
 
 const isComment = (line) => /^(\/\/|\*|<!--)/.test(line.trimStart())
+// A script tag's attributes are code: `generic="TId extends string"` is a type parameter.
+const isScriptTag = (line) => line.startsWith('<script')
 
 function copyInScript(file) {
   return readFileSync(file, 'utf8')
     .split('\n')
     .flatMap((line, i) =>
-      isComment(line)
+      isComment(line) || isScriptTag(line)
         ? []
         : [...line.matchAll(COPY), ...line.matchAll(TEMPLATE)]
             .map((m) => m[m.length - 1])

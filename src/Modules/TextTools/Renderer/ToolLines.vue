@@ -1,15 +1,19 @@
-<script setup>
-import { useToolDraft } from '../../../Modules/TextTools/renderer'
+<script setup lang="ts">
 import { computed, ref } from 'vue'
-import { transformLines } from '../../../Modules/TextTools/renderer'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import type { CopyText } from '../../../Shared/Ports/CopyText'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { offerToolOutput } from '../../../Modules/TextTools/renderer'
-import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import type { FindMode } from '../Domain/replaceText'
+import { transformLines } from '../Domain/transformLines'
+import { offerToolOutput } from './offerToolOutput'
+import { useCopy } from './useCopy'
+import { useToolDraft } from './useToolDraft'
 
-defineProps({ compact: { type: Boolean, default: false } })
+const props = withDefaults(defineProps<{ isCompact?: boolean; copyText: CopyText }>(), {
+  isCompact: false
+})
 
-const MODES = [
+const MODES: { id: FindMode; label: string }[] = [
   { id: 'text', label: 'Text' },
   { id: 'word', label: 'Word' },
   { id: 'regex', label: 'Regex' }
@@ -23,61 +27,59 @@ const SORT_OPTS = [
 
 const input = useToolDraft('lines.input')
 const splitBy = ref('')
-const trim = ref(false)
-const dropBlank = ref(false)
-const dedupe = ref(false)
+const shouldTrim = ref(false)
+const shouldDropBlank = ref(false)
+const shouldDedupe = ref(false)
 const sort = ref('none')
 const find = ref('')
 const replace = ref('')
-const mode = ref('text')
-const caseInsensitive = ref(false)
+const mode = ref<FindMode>('text')
+const isCaseInsensitive = ref(false)
 const prefix = ref('')
 const suffix = ref('')
-const sepRaw = ref('')
-const perLine = ref(true)
+const joiner = ref('')
+const isPerLine = ref(true)
 
-const separator = computed(() => sepRaw.value + (perLine.value ? '\n' : ''))
-const result = computed(() =>
+const transformed = computed(() =>
   transformLines(input.value, {
     splitBy: splitBy.value,
-    shouldTrim: trim.value,
-    shouldDropBlank: dropBlank.value,
-    shouldDedupe: dedupe.value,
+    shouldTrim: shouldTrim.value,
+    shouldDropBlank: shouldDropBlank.value,
+    shouldDedupe: shouldDedupe.value,
     sort: sort.value,
     find: find.value,
     replace: replace.value,
     mode: mode.value,
-    isCaseInsensitive: caseInsensitive.value,
+    isCaseInsensitive: isCaseInsensitive.value,
     prefix: prefix.value,
     suffix: suffix.value,
-    separator: separator.value
+    separator: joiner.value + (isPerLine.value ? '\n' : '')
   })
 )
+const error = computed(() => ('error' in transformed.value ? transformed.value.error : ''))
+const output = computed(() => ('output' in transformed.value ? transformed.value.output : ''))
+
+const countOf = (count: number, word: string): string =>
+  `${String(count)} ${word}${count === 1 ? '' : 's'}`
+
 const summary = computed(() => {
-  const c = result.value.count
-  if (!c) return ''
-  const dup = c.dupes ? ` · ${c.dupes} dup${c.dupes === 1 ? '' : 's'}` : ''
-  const rep = c.replaced ? ` · ${c.replaced} replaced` : ''
-  return `${c.in} → ${c.out} line${c.out === 1 ? '' : 's'}${dup}${rep}`
+  if ('error' in transformed.value) return ''
+  const { count } = transformed.value
+  const dupes = count.dupes > 0 ? ` · ${countOf(count.dupes, 'dup')}` : ''
+  const replaced = count.replaced > 0 ? ` · ${String(count.replaced)} replaced` : ''
+  return `${String(count.in)} → ${countOf(count.out, 'line')}${dupes}${replaced}`
 })
 
-const { copied, flash } = useCopyFeedback()
-async function copy() {
-  if (!result.value.output) return
-  const res = await window.api.copyText(result.value.output)
-  if (!res?.ok) return
-  flash()
-}
+const { copied, copy } = useCopy((text) => props.copyText(text))
 
-// Offer this panel's result to the dialog's Save-as-snippet action.
 offerToolOutput(
-  () => result.value.output ?? '',
+  () => output.value,
   () => 'plaintext'
 )
 </script>
 
 <template>
-  <div class="tln" :class="{ compact }">
+  <div class="tln" :class="{ compact: isCompact }">
     <textarea
       v-model="input"
       class="tln-in"
@@ -88,13 +90,13 @@ offerToolOutput(
 
     <div class="tln-row tln-checks">
       <label class="tln-chk"
-        ><input v-model="trim" type="checkbox" /> {{ $t('toolLines.trim') }}</label
+        ><input v-model="shouldTrim" type="checkbox" /> {{ $t('toolLines.trim') }}</label
       >
       <label class="tln-chk"
-        ><input v-model="dropBlank" type="checkbox" /> {{ $t('toolLines.dropBlanks') }}</label
+        ><input v-model="shouldDropBlank" type="checkbox" /> {{ $t('toolLines.dropBlanks') }}</label
       >
       <label class="tln-chk"
-        ><input v-model="dedupe" type="checkbox" /> {{ $t('toolLines.dedupe') }}</label
+        ><input v-model="shouldDedupe" type="checkbox" /> {{ $t('toolLines.dedupe') }}</label
       >
     </div>
 
@@ -126,7 +128,7 @@ offerToolOutput(
       <div class="tln-row">
         <SegmentedControl v-model:picked="mode" :options="MODES" />
         <label class="tln-chk">
-          <input v-model="caseInsensitive" type="checkbox" /> {{ $t('toolLines.ignoreCase') }}
+          <input v-model="isCaseInsensitive" type="checkbox" /> {{ $t('toolLines.ignoreCase') }}
         </label>
       </div>
       <div class="tln-row">
@@ -145,18 +147,18 @@ offerToolOutput(
       </div>
       <div class="tln-row">
         <input
-          v-model="sepRaw"
+          v-model="joiner"
           class="tln-field"
           :placeholder="$t('toolLines.joinWithEG')"
           :aria-label="$t('toolLines.separator')"
         />
         <label class="tln-chk"
-          ><input v-model="perLine" type="checkbox" /> {{ $t('toolLines.onePerLine') }}</label
+          ><input v-model="isPerLine" type="checkbox" /> {{ $t('toolLines.onePerLine') }}</label
         >
       </div>
     </div>
 
-    <p v-if="result.error" class="tln-err">{{ result.error }}</p>
+    <p v-if="error" class="tln-err">{{ error }}</p>
     <div v-else class="tln-block">
       <div class="tln-bh">
         <span
@@ -166,14 +168,14 @@ offerToolOutput(
           class="tln-copy"
           :aria-label="$t('common.copy')"
           :data-tip="$t('common.copy')"
-          @click="copy"
+          @click="copy(output)"
         >
           <AppIcon :name="copied ? 'check' : 'copy'" />
         </button>
       </div>
-      <pre class="tln-text">{{ result.output }}</pre>
+      <pre class="tln-text">{{ output }}</pre>
     </div>
   </div>
 </template>
 
-<style scoped src="./styles/ToolLines.css"></style>
+<style scoped src="./Styles/ToolLines.css"></style>

@@ -8,7 +8,7 @@ import { useSnippetFormat } from '../composables/useSnippetFormat'
 import { useSnippetStore } from '../stores/snippetStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ActionMenu from './ActionMenu.vue'
-import SnippetFormatControl from './SnippetFormatControl.vue'
+import { SnippetFormatControl } from '../../../Modules/TextTools/renderer'
 import { useClaudeStore } from '../features/claude'
 import { useTabsStore } from '../stores/tabsStore'
 
@@ -71,7 +71,7 @@ defineExpose({ flash: () => flash('text') })
 <template>
   <SnippetFormatControl
     v-model:type="formatControl.type.value"
-    :disabled="!canFormat"
+    :is-disabled="!canFormat"
     @format="formatControl.format"
   />
   <!-- Buttons that only some snippets have sit leftmost: the row is right-aligned. -->

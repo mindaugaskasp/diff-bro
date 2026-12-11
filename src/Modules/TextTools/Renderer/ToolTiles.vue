@@ -1,20 +1,19 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import { useCommands } from '../../../composables/useCommands'
-import { arrayOfShape } from '../../../utils/props'
-import { toolHue, toolTileGroups } from '../../../../../Modules/TextTools/renderer'
-import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
-import { useToolsStore } from '../../../../../App/Renderer/useToolsStore'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import type { NamedTool } from '../Domain/namedTools'
+import { toolHue } from '../Domain/toolHue'
+import type { ToolRow } from '../Domain/toolRows'
+import { toolTileGroups } from '../Domain/toolTileGroups'
+import type { ToolsStore } from './createToolsStore'
 
-const props = defineProps({
-  /** @type {import('vue').PropType<import('../../../types').ToolRow[]>} */
-  tools: { type: Array, required: true, validator: arrayOfShape('id', 'name', 'icon', 'action') }
-})
+const props = defineProps<{
+  tools: readonly NamedTool<ToolRow>[]
+  store: ToolsStore
+  runCommand: (action: string) => void
+}>()
 
-const store = useToolsStore()
-const { run } = useCommands()
-
-const groups = computed(() => toolTileGroups(props.tools, store.pinned))
+const groups = computed(() => toolTileGroups(props.tools, props.store.pinned))
 </script>
 
 <template>
@@ -32,7 +31,7 @@ const groups = computed(() => toolTileGroups(props.tools, store.pinned))
             type="button"
             class="tile tt-tile"
             :data-tip="tool.descKey ? $t(tool.descKey) : tool.name"
-            @click="run(tool.action)"
+            @click="runCommand(tool.action)"
           >
             <span class="glyph-well" :data-hue="toolHue(tool.id)"
               ><AppIcon :name="tool.icon"
@@ -59,4 +58,4 @@ const groups = computed(() => toolTileGroups(props.tools, store.pinned))
   </div>
 </template>
 
-<style scoped src="./styles/ToolTiles.css"></style>
+<style scoped src="./Styles/ToolTiles.css"></style>

@@ -6,7 +6,9 @@ import { useSidebarTags } from '../composables/useSidebarTags'
 import HomePanel from './HomePanel.vue'
 import DiffsPanel from './DiffsPanel.vue'
 import SnippetsPanel from './SnippetsPanel.vue'
-import { ToolsSection } from '../features/tools'
+import { ToolsSection } from '../../../Modules/TextTools/renderer'
+import { useToolsStore } from '../../../App/Renderer/useToolsStore'
+import { useCommands } from '../composables/useCommands'
 import { KeysPanel } from '../features/share'
 import TagManagePopover from './TagManagePopover.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -53,14 +55,13 @@ const panel = computed(() => settings.sidebarPanel)
 const filterable = computed(() => panel.value === 'diffs' || panel.value === 'snippets')
 // A leading # is choosing a tag scope, not searching for "#…".
 const search = computed(() => (ui.sidebarQuery.startsWith('#') ? '' : ui.sidebarQuery))
-const panelProps = computed(() =>
-  panel.value === 'home'
-    ? { search: search.value }
-    : {
-        search: search.value,
-        tags: filterable.value ? tags.active.value : []
-      }
-)
+const toolsStore = useToolsStore()
+const { run } = useCommands()
+const panelProps = computed(() => {
+  if (panel.value === 'home') return { search: search.value }
+  const filtered = { search: search.value, tags: filterable.value ? tags.active.value : [] }
+  return panel.value === 'tools' ? { ...filtered, store: toolsStore, runCommand: run } : filtered
+})
 const SEARCH_KEY = {
   home: 'savedDiffs.searchIn.home',
   diffs: 'savedDiffs.searchIn.diffs',

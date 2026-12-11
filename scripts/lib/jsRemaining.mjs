@@ -292,7 +292,6 @@ export const JS_REMAINING = [
   'src/renderer/src/features/share/shareStore.js',
   'src/renderer/src/features/share/useKeyName.js',
   'src/renderer/src/features/share/useShareNetwork.js',
-  'src/renderer/src/features/tools/index.js',
   'src/renderer/src/i18n/index.js',
   'src/renderer/src/keys.js',
   'src/renderer/src/main.js',

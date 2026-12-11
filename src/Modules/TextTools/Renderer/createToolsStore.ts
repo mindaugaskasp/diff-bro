@@ -24,6 +24,7 @@ interface ToolsActions {
 }
 
 export type ToolsStoreDefinition = StoreDefinition<'tools', ToolsState, ToolsGetters, ToolsActions>
+export type ToolsStore = ReturnType<ToolsStoreDefinition>
 
 // Pins have their own persisted name; they are this module's state.
 const NAME = 'tools'

@@ -6,7 +6,10 @@ import { useLauncherFocus } from '../composables/useLauncherFocus'
 import { enterHintKey } from '../utils/quickLookRow'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import QuickLookCompose from './QuickLookCompose.vue'
-import QuickLookConvert from './QuickLookConvert.vue'
+import { QuickLookConvert } from '../../../Modules/TextTools/renderer'
+import { copyText } from '../../../App/Renderer/copyText'
+import { hashFile } from '../../../App/Renderer/hashFile'
+import { hashText } from '../../../App/Renderer/hashText'
 import QuickLookFooter from './QuickLookFooter.vue'
 import QuickLookResults from './QuickLookResults.vue'
 import QuickLookSearch from './QuickLookSearch.vue'
@@ -73,7 +76,10 @@ onMounted(() => {
         v-if="lastTool"
         v-show="convertTool"
         :tool="lastTool"
-        :visible="!!convertTool"
+        :is-visible="!!convertTool"
+        :copy-text="copyText"
+        :hash-text="hashText"
+        :hash-file="hashFile"
         @back="exitConvert"
         @dismiss="dismiss"
       />

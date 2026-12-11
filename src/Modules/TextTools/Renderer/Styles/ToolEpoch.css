@@ -111,8 +111,8 @@
 }
 /* Calendar button: the app's own calendar icon (aligned, modern) with a
    transparent native datetime-local laid over it — clicking anywhere opens the
-   native picker, whose dropdown is themed via color-scheme (bound in the
-   component). The ugly default indicator glyph is never shown. */
+   native picker, whose dropdown takes the theme's inherited color-scheme. The
+   default indicator glyph is never shown. */
 .te-cal {
   position: relative;
   flex: none;

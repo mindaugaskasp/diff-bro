@@ -1,69 +1,70 @@
-<script setup>
-// The URL tool panel — hosted in the Tools dialog and the Quick Look launcher.
-// Encode/decode (component or full-URI), plus an editable query-param table that
-// rebuilds the URL as you edit. Pure logic in utils/url.
-import { useToolDraft } from '../../../Modules/TextTools/renderer'
+<script setup lang="ts">
+// Encode and decode, plus a query table that rebuilds the URL as it is edited.
 import { computed, ref, watch } from 'vue'
-import { encodeUrl, decodeUrl, parseQuery, buildQuery } from '../../../Modules/TextTools/renderer'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import type { CopyText } from '../../../Shared/Ports/CopyText'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { offerToolOutput } from '../../../Modules/TextTools/renderer'
-import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
-import { t } from '../i18n'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import { t } from '../../../Shared/Ui/t'
+import { buildQuery } from '../Domain/buildQuery'
+import { decodeUrl } from '../Domain/decodeUrl'
+import { encodeUrl } from '../Domain/encodeUrl'
+import { parseQuery } from '../Domain/parseQuery'
+import { offerToolOutput } from './offerToolOutput'
+import { useCopy } from './useCopy'
+import { useToolDraft } from './useToolDraft'
 
-defineProps({ compact: { type: Boolean, default: false } })
+const props = withDefaults(defineProps<{ isCompact?: boolean; copyText: CopyText }>(), {
+  isCompact: false
+})
+
+interface ParamDraft {
+  key: string
+  text: string
+}
 
 const MODES = [
   { id: 'encode', label: 'Encode' },
   { id: 'decode', label: 'Decode' }
 ]
-const SCOPES = [
+const scopes = computed(() => [
   { id: 'component', label: 'Component' },
   { id: 'full', label: t('toolUrl.fullUri') }
-]
+])
 
 const mode = ref('encode')
 const scope = ref('component')
 const input = useToolDraft('url.input')
-const component = computed(() => scope.value === 'component')
+const isComponent = computed(() => scope.value === 'component')
 const output = computed(() =>
   mode.value === 'encode'
-    ? encodeUrl(input.value, component.value)
-    : decodeUrl(input.value, component.value)
+    ? encodeUrl(input.value, isComponent.value)
+    : decodeUrl(input.value, isComponent.value)
 )
 
-// The query-param table is parsed from the input; editing a row rebuilds the URL
-// (a fresh input re-parses, replacing any row edits).
-const base = ref('')
-const params = ref([])
-watch(input, (v) => {
-  const parsed = parseQuery(v)
-  base.value = parsed.stem
-  params.value = parsed.params
+// The table is parsed from the input, so a fresh input replaces any row edits.
+const stem = ref('')
+const params = ref<ParamDraft[]>([])
+watch(input, (url) => {
+  const parsed = parseQuery(url)
+  stem.value = parsed.stem
+  params.value = parsed.params.map((param) => ({ ...param }))
 })
 const hasQuery = computed(() => input.value.includes('?'))
-const rebuilt = computed(() => buildQuery(base.value, params.value))
+const rebuilt = computed(() => buildQuery(stem.value, params.value))
 
-const { copied: copied, flash } = useCopyFeedback()
-async function copy(text) {
-  if (!text) return
-  const res = await window.api.copyText(text)
-  if (!res?.ok) return
-  flash(text)
-}
+const { copied, copyMarked } = useCopy((text) => props.copyText(text))
 
-// Offer this panel's result to the dialog's Save-as-snippet action.
 offerToolOutput(
-  () => output.value ?? '',
+  () => output.value,
   () => 'plaintext'
 )
 </script>
 
 <template>
-  <div class="tur" :class="{ compact }">
+  <div class="tur" :class="{ compact: isCompact }">
     <div class="tur-ctrls">
       <SegmentedControl v-model:picked="mode" :options="MODES" />
-      <SegmentedControl v-model:picked="scope" :options="SCOPES" />
+      <SegmentedControl v-model:picked="scope" :options="scopes" />
     </div>
 
     <textarea
@@ -80,7 +81,7 @@ offerToolOutput(
         :class="{ waiting: !output }"
         :aria-label="$t('toolUrl.copyResult')"
         :data-tip="$t('common.copy')"
-        @click="copy(output)"
+        @click="copyMarked(output)"
       >
         <AppIcon :name="copied === output ? 'check' : 'copy'" />
       </button>
@@ -119,7 +120,7 @@ offerToolOutput(
           class="tur-copy"
           :aria-label="$t('toolUrl.copyURL')"
           :data-tip="$t('common.copy')"
-          @click="copy(rebuilt)"
+          @click="copyMarked(rebuilt)"
         >
           <AppIcon :name="copied === rebuilt ? 'check' : 'copy'" />
         </button>
@@ -128,4 +129,4 @@ offerToolOutput(
   </div>
 </template>
 
-<style scoped src="./styles/ToolUrl.css"></style>
+<style scoped src="./Styles/ToolUrl.css"></style>

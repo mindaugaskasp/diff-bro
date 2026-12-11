@@ -1,50 +1,44 @@
-<script setup>
-// The regex tester. Matches are highlighted by rendering the SEGMENTS the pure
-// engine returns as spans — `v-html` is banned (rule 8), and building markup
-// from a user's own subject is exactly what that rule is for.
-import { useToolDraft } from '../../../Modules/TextTools/renderer'
+<script setup lang="ts">
+// Matches are highlighted by rendering the segments the engine returns as
+// spans: building markup from a user's own subject is what hard rule 8 forbids.
 import { computed, ref } from 'vue'
-import { REGEX_FLAGS, replaceAll, runRegex } from '../../../Modules/TextTools/renderer'
+import type { CopyText } from '../../../Shared/Ports/CopyText'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
+import { REGEX_FLAGS } from '../Domain/regexFlags'
+import { replaceAll } from '../Domain/replaceAll'
+import { runRegex } from '../Domain/runRegex'
+import { useCopy } from './useCopy'
+import { useToolDraft } from './useToolDraft'
 
-defineProps({ compact: { type: Boolean, default: false } })
+const props = withDefaults(defineProps<{ isCompact?: boolean; copyText: CopyText }>(), {
+  isCompact: false
+})
 
 const pattern = useToolDraft('regex.pattern')
-const flags = ref(['g'])
+const flags = ref<string[]>(['g'])
 const subject = useToolDraft('regex.subject')
 const replacement = ref('')
-const selected = ref(0)
 
-const toggleFlag = (f) =>
-  (flags.value = flags.value.includes(f) ? flags.value.filter((x) => x !== f) : [...flags.value, f])
-
-const result = computed(() =>
-  runRegex({ pattern: pattern.value, flags: flags.value }, subject.value ?? '')
-)
-const current = computed(() => result.value.matches[selected.value] ?? result.value.matches[0])
-const replaced = computed(() =>
-  replacement.value
-    ? replaceAll(
-        { pattern: pattern.value, flags: flags.value },
-        subject.value ?? '',
-        replacement.value
-      )
-    : null
-)
-
-const { copied, flash } = useCopyFeedback()
-async function copyOutput() {
-  const text = replaced.value?.output
-  if (!text) return
-  const res = await window.api.copyText(text)
-  if (!res?.ok) return
-  flash()
+const toggleFlag = (flag: string): void => {
+  flags.value = flags.value.includes(flag)
+    ? flags.value.filter((held) => held !== flag)
+    : [...flags.value, flag]
 }
+
+const search = computed(() => ({ pattern: pattern.value, flags: flags.value }))
+const outcome = computed(() => runRegex(search.value, subject.value))
+const current = computed(() => outcome.value.matches[0])
+const replacedText = computed(() => {
+  if (replacement.value === '') return ''
+  const replaced = replaceAll(search.value, subject.value, replacement.value)
+  return 'output' in replaced ? replaced.output : ''
+})
+
+const { copied, copy } = useCopy((text) => props.copyText(text))
 </script>
 
 <template>
-  <div class="tre" :class="{ compact }">
+  <div class="tre" :class="{ compact: isCompact }">
     <div class="tre-pat">
       <span class="tre-slash">/</span>
       <input
@@ -78,20 +72,20 @@ async function copyOutput() {
       :aria-label="$t('toolRegex.subjectText')"
     ></textarea>
 
-    <p v-if="result.error" class="tre-err">{{ result.error }}</p>
+    <p v-if="outcome.error" class="tre-err">{{ outcome.error }}</p>
     <template v-else>
       <div class="tre-bh">
-        <span>{{ $t('count.matches', result.matches.length) }}</span>
-        <span v-if="result.isTruncated" class="tre-warn">
+        <span>{{ $t('count.matches', outcome.matches.length) }}</span>
+        <span v-if="outcome.isTruncated" class="tre-warn">
           {{ $t('toolRegex.tooSlow') }}
         </span>
-        <span v-else-if="result.isCapped" class="tre-warn">{{
+        <span v-else-if="outcome.isCapped" class="tre-warn">{{
           $t('toolRegex.firstMatchesOnly')
         }}</span>
       </div>
 
       <p class="tre-out mono">
-        <span v-for="(seg, i) in result.segments" :key="i" :class="{ hit: seg.isMatch }">{{
+        <span v-for="(seg, i) in outcome.segments" :key="i" :class="{ hit: seg.isMatch }">{{
           seg.text
         }}</span>
       </p>
@@ -112,18 +106,18 @@ async function copyOutput() {
           :aria-label="$t('toolRegex.replacement')"
         />
         <button
-          v-if="replaced?.output"
+          v-if="replacedText"
           class="tre-copy"
           :aria-label="$t('common.copy')"
           :data-tip="$t('common.copy')"
-          @click="copyOutput"
+          @click="copy(replacedText)"
         >
           <AppIcon :name="copied ? 'check' : 'copy'" />
         </button>
       </div>
-      <pre v-if="replaced?.output" class="tre-preview mono">{{ replaced.output }}</pre>
+      <pre v-if="replacedText" class="tre-preview mono">{{ replacedText }}</pre>
     </template>
   </div>
 </template>
 
-<style scoped src="./styles/ToolRegex.css"></style>
+<style scoped src="./Styles/ToolRegex.css"></style>

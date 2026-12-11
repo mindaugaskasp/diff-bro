@@ -10,22 +10,40 @@ import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, toolById } from '../../../Modules/Te
 import { useSettingsStore } from '../stores/settingsStore'
 import { t } from '../i18n'
 import BaseDialog from './BaseDialog.vue'
-import ToolEpoch from './ToolEpoch.vue'
-import ToolUuid from './ToolUuid.vue'
-import ToolUrl from './ToolUrl.vue'
-import ToolJwt from './ToolJwt.vue'
-import ToolJson from './ToolJson.vue'
-import ToolLines from './ToolLines.vue'
-import ToolBase64 from './ToolBase64.vue'
-import ToolXml from './ToolXml.vue'
-import ToolHash from './ToolHash.vue'
-import ToolRegex from './ToolRegex.vue'
+import {
+  ToolBase64,
+  ToolEpoch,
+  ToolHash,
+  ToolJson,
+  ToolJwt,
+  ToolLines,
+  ToolRegex,
+  ToolUrl,
+  ToolUuid,
+  ToolXml
+} from '../../../Modules/TextTools/renderer'
+import { copyText } from '../../../App/Renderer/copyText'
+import { hashFile } from '../../../App/Renderer/hashFile'
+import { hashText } from '../../../App/Renderer/hashText'
 import { useUiStore } from '../stores/uiStore'
 
 const props = defineProps({
   // A tool id from the registry — which panel this dialog is showing.
   tool: { type: String, required: true }
 })
+
+const PANELS = {
+  epoch: ToolEpoch,
+  uuid: ToolUuid,
+  url: ToolUrl,
+  jwt: ToolJwt,
+  json: ToolJson,
+  lines: ToolLines,
+  base64: ToolBase64,
+  xml: ToolXml,
+  regex: ToolRegex
+}
+const panel = computed(() => (Object.hasOwn(PANELS, props.tool) ? PANELS[props.tool] : null))
 
 const ui = useUiStore()
 const settings = useSettingsStore()
@@ -69,16 +87,13 @@ function close() {
   >
     <p v-if="descKey" class="tt-desc">{{ t(descKey) }}</p>
     <div ref="body" class="tt-body">
-      <ToolEpoch v-if="tool === 'epoch'" />
-      <ToolUuid v-else-if="tool === 'uuid'" />
-      <ToolUrl v-else-if="tool === 'url'" />
-      <ToolJwt v-else-if="tool === 'jwt'" />
-      <ToolJson v-else-if="tool === 'json'" />
-      <ToolLines v-else-if="tool === 'lines'" />
-      <ToolBase64 v-else-if="tool === 'base64'" />
-      <ToolXml v-else-if="tool === 'xml'" />
-      <ToolHash v-else-if="tool === 'hash'" />
-      <ToolRegex v-else-if="tool === 'regex'" />
+      <ToolHash
+        v-if="tool === 'hash'"
+        :copy-text="copyText"
+        :hash-text="hashText"
+        :hash-file="hashFile"
+      />
+      <component :is="panel" v-else-if="panel" :copy-text="copyText" />
     </div>
     <template #actions>
       <button

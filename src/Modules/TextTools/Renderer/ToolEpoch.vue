@@ -1,72 +1,69 @@
-<script setup>
-// The Epoch / Date tool panel — hosted in both the Tools dialog and the Quick
-// Look launcher. Bidirectional: pick a date → epoch, and an epoch → readable
-// rows (ISO / relative / local). Pure conversions live in utils/epoch.js.
-import { useToolDraft } from '../../../Modules/TextTools/renderer'
+<script setup lang="ts">
+// Both ways: pick a date for its epoch, or read an epoch as ISO, relative and local.
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import {
-  nowEpoch,
-  epochRows,
-  pickToEpoch,
-  nowLocalInput
-} from '../../../Modules/TextTools/renderer'
-import { isDarkTheme } from '../utils/themes'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import type { CopyText } from '../../../Shared/Ports/CopyText'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { useSettingsStore } from '../stores/settingsStore'
-import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import { epochRows } from '../Domain/epochRows'
+import type { EpochUnit } from '../Domain/EpochUnit'
+import { nowEpoch } from '../Domain/nowEpoch'
+import { nowLocalInput } from '../Domain/nowLocalInput'
+import { pickToEpoch } from '../Domain/pickToEpoch'
+import type { TimeZone } from '../Domain/TimeZone'
+import { useCopy } from './useCopy'
+import { useToolDraft } from './useToolDraft'
 
-defineProps({ compact: { type: Boolean, default: false } })
+const props = withDefaults(defineProps<{ isCompact?: boolean; copyText: CopyText }>(), {
+  isCompact: false
+})
 
-const settings = useSettingsStore()
-// Theme the native date-picker dropdown (calendar + the HH:MM spinners); without
-// color-scheme it renders as a light widget on a dark surface.
-const colorScheme = computed(() =>
-  isDarkTheme(document.documentElement.dataset.theme || settings.theme) ? 'dark' : 'light'
-)
-
-const UNITS = [
+const TICK_MS = 1000
+const UNITS: { id: EpochUnit; label: string }[] = [
   { id: 'seconds', label: 'seconds' },
   { id: 'millis', label: 'millis' }
 ]
-const ZONES = [
+const ZONES: { id: TimeZone; label: string }[] = [
   { id: 'UTC', label: 'UTC' },
   { id: 'Local', label: 'Local' }
 ]
 
-const unit = ref('seconds')
-const tz = ref('UTC')
+const unit = ref<EpochUnit>('seconds')
+const zone = ref<TimeZone>('UTC')
 const picked = ref('')
-const epochIn = useToolDraft('epoch.input')
+const epochInput = useToolDraft('epoch.input')
 
 const live = ref(nowEpoch(unit.value))
-const timer = setInterval(() => (live.value = nowEpoch(unit.value)), 1000)
-watch(unit, () => (live.value = nowEpoch(unit.value)))
-onBeforeUnmount(() => clearInterval(timer))
+const tick = (): void => {
+  live.value = nowEpoch(unit.value)
+}
+const timer = setInterval(tick, TICK_MS)
+watch(unit, tick)
+onBeforeUnmount(() => {
+  clearInterval(timer)
+})
 
 const pickedEpoch = computed(() =>
-  pickToEpoch(picked.value ?? '', { unit: unit.value, zone: tz.value })
+  pickToEpoch(picked.value, { unit: unit.value, zone: zone.value })
 )
-const rows = computed(() => epochRows(epochIn.value ?? '', unit.value))
+const rows = computed(() => epochRows(epochInput.value, unit.value))
 
-// The field shows/accepts "YYYY-MM-DD HH:MM"; the calendar button fills it and
-// "Now" seeds it — both from the native "…THH:MM" form.
-const setNow = () => (picked.value = nowLocalInput(tz.value).replace('T', ' '))
-const fromPicker = (e) => {
-  if (e.target.value) picked.value = e.target.value.replace('T', ' ')
+// The field shows "YYYY-MM-DD HH:MM"; the calendar and Now both fill it from
+// the native form, which has a T.
+const pickNow = (): void => {
+  picked.value = nowLocalInput(zone.value).replace('T', ' ')
+}
+const onCalendarPick = (changed: Event): void => {
+  const field = changed.target
+  if (field instanceof HTMLInputElement && field.value !== '') {
+    picked.value = field.value.replace('T', ' ')
+  }
 }
 
-const { copied: copied, flash } = useCopyFeedback()
-async function copy(text) {
-  if (!text) return
-  const res = await window.api.copyText(text)
-  if (!res?.ok) return
-  flash(text)
-}
+const { copied, copyMarked } = useCopy((text) => props.copyText(text))
 </script>
 
 <template>
-  <div class="te" :class="{ compact }">
+  <div class="te" :class="{ compact: isCompact }">
     <div class="te-now">
       <span class="te-now-l"
         ><AppIcon name="clock" class="te-tick" /> {{ $t('toolEpoch.now') }}</span
@@ -74,7 +71,7 @@ async function copy(text) {
       <button
         class="te-now-v"
         :data-tip="$t('toolEpoch.copyValue', { value: live })"
-        @click="copy(live)"
+        @click="copyMarked(live)"
       >
         {{ live }}
       </button>
@@ -82,7 +79,11 @@ async function copy(text) {
 
     <div class="te-controls">
       <SegmentedControl v-model:picked="unit" :label="$t('toolEpoch.unit')" :options="UNITS" />
-      <SegmentedControl v-model:picked="tz" :label="$t('toolEpoch.pickedTime')" :options="ZONES" />
+      <SegmentedControl
+        v-model:picked="zone"
+        :label="$t('toolEpoch.pickedTime')"
+        :options="ZONES"
+      />
     </div>
 
     <div class="te-lanes">
@@ -103,12 +104,11 @@ async function copy(text) {
               type="datetime-local"
               class="te-cal-native"
               tabindex="-1"
-              :style="{ colorScheme }"
               :aria-label="$t('toolEpoch.pickFromACalendar')"
-              @input="fromPicker"
+              @input="onCalendarPick"
             />
           </span>
-          <button class="btn btn-sm" @click="setNow">{{ $t('toolEpoch.now') }}</button>
+          <button class="btn btn-sm" @click="pickNow">{{ $t('toolEpoch.now') }}</button>
         </div>
         <div class="te-out">
           <span class="te-out-v">{{ pickedEpoch || '—' }}</span>
@@ -117,7 +117,7 @@ async function copy(text) {
             class="te-copy"
             :aria-label="$t('toolEpoch.copyEpoch')"
             :data-tip="$t('common.copy')"
-            @click="copy(pickedEpoch)"
+            @click="copyMarked(pickedEpoch)"
           >
             <AppIcon :name="copied === pickedEpoch ? 'check' : 'copy'" />
           </button>
@@ -127,7 +127,7 @@ async function copy(text) {
       <section class="te-lane">
         <span class="te-lane-k">{{ $t('toolEpoch.epochDate') }}</span>
         <input
-          v-model="epochIn"
+          v-model="epochInput"
           type="text"
           inputmode="numeric"
           class="te-input"
@@ -138,15 +138,15 @@ async function copy(text) {
           <div v-for="r in rows" :key="r.key" class="te-res">
             <span class="te-res-k">{{ r.key }}</span>
             <span class="te-res-v">{{ r.text }}</span>
-            <button class="te-copy" :aria-label="$t('common.copy')" @click="copy(r.text)">
+            <button class="te-copy" :aria-label="$t('common.copy')" @click="copyMarked(r.text)">
               <AppIcon :name="copied === r.text ? 'check' : 'copy'" />
             </button>
           </div>
         </div>
-        <p v-else-if="epochIn" class="te-hint">{{ $t('toolEpoch.enterUnix') }} {{ unit }}</p>
+        <p v-else-if="epochInput" class="te-hint">{{ $t('toolEpoch.enterUnix') }} {{ unit }}</p>
       </section>
     </div>
   </div>
 </template>
 
-<style scoped src="./styles/ToolEpoch.css"></style>
+<style scoped src="./Styles/ToolEpoch.css"></style>

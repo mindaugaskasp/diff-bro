@@ -157,29 +157,6 @@
  */
 
 /**
- * An inline node in a parsed Jira/Confluence document (see utils/jiraRender).
- * @typedef {object} JiraInlineNode
- * @property {'text'|'strong'|'em'|'ins'|'del'|'code'|'link'} type
- * @property {string} [value]              text / inline-code / (unused) content
- * @property {JiraInlineNode[]} [inlines]  children for emphasis nodes
- * @property {string} [label]              link text
- * @property {string} [href]               link target
- */
-
-/**
- * A block node in a parsed Jira/Confluence document (see utils/jiraRender).
- * @typedef {object} JiraBlock
- * @property {'heading'|'paragraph'|'list'|'quote'|'code'} type
- * @property {number} [level]              heading level 1–6
- * @property {JiraInlineNode[]} [inlines]  heading text
- * @property {JiraInlineNode[][]} [lines]  paragraph lines, each a run of inlines
- * @property {boolean} [ordered]           numbered vs bulleted list
- * @property {{depth: number, inlines: JiraInlineNode[]}[]} [items]  list items
- * @property {JiraBlock[]} [children]      quote body blocks
- * @property {string} [code]               code-block text
- */
-
-/**
  * A formatting-toolbar button (see jiraMarkup / markdownMarkup, FormatToolbar).
  * @typedef {object} MarkupAction
  * @property {string} id        action id passed to the language's apply*Action
@@ -366,18 +343,6 @@
  * @property {number} y
  * @property {number} w
  * @property {number} h
- */
-
-/**
- * A registry tool as the sidebar section draws it — `utils/tools.js` `Tool`
- * plus the pin state `toolRows` resolves for that row.
- * @typedef {object} ToolRow
- * @property {string} id
- * @property {string} name
- * @property {string} icon      an ICONS key (src/Shared/Ui/Icons/icons.ts)
- * @property {string} kind      one-word action, shown as the row's trailing meta
- * @property {string} action    menu action that opens it
- * @property {boolean} pinned   heads the list, and marks itself
  */
 
 /**

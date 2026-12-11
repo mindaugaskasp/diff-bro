@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0, 1 and 2 done; checkpoint held 2026-12-11; Iteration 3 in progress on `refactor/ts-texttools`: slices B and A done, slice C's two groundwork steps done, the module's renderer not started |
-| **Progress** | 3 / 20 iterations — Iteration 3, `TextTools`: next is the module's renderer (slice C), from loop step 2, with its ports wired by D56 to D59. See "Slice C, as settled" under Iteration 3 for the list |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 3 done; checkpoint held 2026-12-11; Iteration 3 (`TextTools`) is on `refactor/ts-texttools`, local only |
+| **Progress** | 4 / 20 iterations — next is Iteration 4, `Clipboard`, from loop step 1 |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -702,7 +702,7 @@ point the numbers only go down.
 
 Each follows the module loop. Notes are what is specific to the module.
 
-- [ ] **3 — `TextTools`.** Many small pure functions; most stay functions (D34).
+- [x] **3 — `TextTools`.** Many small pure functions; most stay functions (D34).
       Tests the "function file named after its function" rule at volume.
 - [ ] **4 — `Clipboard`.** Sandbox exit: staging directory, `powershell.exe`
       `SetFileDropList`. Characterise that the path travels by environment
@@ -813,7 +813,7 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
       `prism.ts`, `isStepBack`, and the renderer's vue-i18n instance with `t`,
       `setLocale` and `activeLocale`. The legacy `renderer/src/i18n/index.js` is
       now a shim that starts the instance in the persisted locale.
-- [ ] *Groundwork 3: the first ports and the first `App/Renderer` composition
+- [x] *Groundwork 3: the first ports and the first `App/Renderer` composition
       root*, added with their first consumer (D44), so in the same commit as the
       module's renderer, and wired by D56 to D59: persistence for the tools
       store through `createToolsStore(storage)`, `copyText` and the module's
@@ -821,7 +821,7 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
       that use them, `runCommand` as a prop on `ToolTiles`. The composition root
       exports the built pieces; `TextToolDialog`, `QuickLook`, `HomePanel`,
       `SavedDiffs` and the sidebar import them and pass them down.
-- [ ] *The module's renderer.* The 17 components plus `JiraInline`, `ToolEpoch`
+- [x] *The module's renderer.* The 17 components plus `JiraInline`, `ToolEpoch`
       and `ToolLines` (D53), `features/tools` (store, index, two components),
       `monaco-jira.js`, `useContentEditable`, `useFormatToolbar`,
       `usePanelScroll`, `caret`, `domFormat`, `domToBlocks`; `utils/lines.js` to
@@ -846,16 +846,16 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
 
 | step | B — domain | A — main | C — renderer |
 | --- | --- | --- | --- |
-| 2 characterise | [x] 445 cases | [x] 84 cases | [ ] |
-| 3 prove | [x] 93.79% | [x] 84.21% | [ ] |
-| 4 freeze | [x] `193f784c` | [x] `b3caa36e` | [ ] |
-| 5 contract | none of its own | [x] four channels, the envelope | [ ] |
-| 6 domain | [x] | [x] the error and its message keys | [ ] |
-| 7 ports, application, infrastructure | none | [x] | [ ] |
-| 8 renderer | [x] the five that need a browser API | none | [ ] |
-| 9 wire and delete | [x] | [x] | [ ] |
-| 10 verify | [x] | [x] | [ ] |
-| 11 sweep | [x] | [x] | [ ] |
+| 2 characterise | [x] 445 cases | [x] 84 cases | [x] 113 cases |
+| 3 prove | [x] 93.79% | [x] 84.21% | [x] 89.27% |
+| 4 freeze | [x] `193f784c` | [x] `b3caa36e` | [x] `4777fa59` |
+| 5 contract | none of its own | [x] four channels, the envelope | [x] `HashClient` |
+| 6 domain | [x] | [x] the error and its message keys | [x] `transformLines`, `replaceText` |
+| 7 ports, application, infrastructure | none | [x] | [x] `Persistence`, `CopyText` |
+| 8 renderer | [x] the five that need a browser API | none | [x] 22 components, the store, the composables |
+| 9 wire and delete | [x] | [x] | [x] |
+| 10 verify | [x] | [x] | [x] |
+| 11 sweep | [x] | [x] | [x] |
 
 ### Iteration 19 — `App` shell
 
@@ -1557,3 +1557,58 @@ What a reviewer should know:
    `prism.ts` is ignored without a word. It is `prismjs.d.ts`.
 6. `git rm` refuses a file with unstaged edits, and a chained command then
    skips everything after it; twice a step ran only in part until checked.
+
+#### Slice C, the module's renderer — 2026-12-11
+
+Three commits: the legacy fixes the characterisation found, the frozen suite
+(`4777fa59`), the logic (`34256e37`), then the components.
+
+- **Legacy bugs, fixed first with red tests** (`e12608ae`): `toString` as a
+  dialect crashed the rendered editor's setup, as a toolbar action it threw from
+  `createElement`, and as a key name it scrolled a tool panel by `NaN`. Each was
+  a bare index into a lookup table. None is reachable from the UI.
+- **Frozen suite:** 113 cases in four files, bound in `rendererSubject.ts`. Alone
+  it kills 89.27% of the mutants in the eleven legacy files. After the
+  conversion it passes with only the binding changed, and the full suite kills
+  93.9% in the new files.
+- **Ports and the composition root** (D54 to D59): `Shared/Ports/Persistence`
+  and `Shared/Ports/CopyText`; `Contract/HashClient` is the module's own typed
+  client. `src/App/Renderer` builds `persistence` over the legacy `persist.js`,
+  `useToolsStore` from `createToolsStore(persistence)`, and `copyText`,
+  `hashText` and `hashFile` over `window.api`, typed in `bridge.d.ts`.
+  `runCommand` is not built there: `useCommands` drags every store into the
+  TypeScript project, so `SavedDiffs.vue` passes its own `run` down as the prop.
+- **`npm run check`** green; `make e2e` 830 passed, 4 skipped; theme sweep clean.
+
+What a reviewer should know:
+
+1. **`window.api.hashText` and `hashFile` are now the channels themselves**: one
+   request object in, a `Result` out. `ToolHash` was their last legacy caller,
+   so the two adapters left `legacyTextToolsApi`. The key set of `window.api` is
+   unchanged; `e2e/ipc-registrar.spec.mjs` was moved to the new shape.
+2. **`ToolEpoch` binds no colour scheme at all.** Every theme sets
+   `color-scheme` on the root and the property inherits, so the inline style and
+   the read of the settings store were dead weight. D53 expected a read of
+   `data-theme`; this needs neither. `e2e/epoch.spec.mjs` holds the native
+   picker's computed `color-scheme` under three themes.
+3. **Boolean props were renamed with their types**: `compact` to `is-compact`,
+   `tickable` to `is-tickable`, `disabled` to `is-disabled` on
+   `SnippetFormatControl`, `visible` to `is-visible` on `QuickLookConvert`.
+   `JsonTree` takes `tree` and `name` where it took `value` and `k`.
+4. **`SegmentedControl` is generic over its option ids**, so a panel's mode is a
+   union and not a string. `check-raw-text.mjs` read `generic="TId extends
+   string"` as UI copy; a `<script>` tag line is now skipped.
+5. **`TextToolDialog` picks its panel from a table** and mounts it through
+   `<component :is>`; `ToolHash` keeps its own branch because it alone takes the
+   hash client.
+6. **The renderer layer may import `Shared/Ports`.** The boundary table and
+   `.dependency-cruiser.mjs` forbade it, which D54 and D55 contradict.
+7. **A template ref the script never reads is "unused" to `vue-tsc`.**
+   `HighlightedTextarea` binds its two elements with function refs.
+8. **`RenderedEditor` hands its attributes and listeners to `JiraRendered` as
+   one bound object.** Strict templates reject a fallthrough attribute the child
+   does not declare.
+9. Hardcoded English in the panels (`Text`, `File`, `Encode`, `matches …`,
+   `N dups`) was carried over as it was. `check:rawtext` does not see a
+   one-word capital or a lowercase template; extracting them is `Shared/Ui`'s
+   or the close-out's job.
