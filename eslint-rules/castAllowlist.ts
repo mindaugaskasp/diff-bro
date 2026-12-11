@@ -52,5 +52,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/Backup/subject.ts',
     reason:
       'The frozen suite hands the surface archives and names of the wrong shape on purpose and reads answers of two eras; both are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Backup/rendererSubject.ts',
+    reason:
+      'The frozen suite reads legacy stores by the members it uses and installs a fake window.api; both are cast in here.'
   }
 ]
