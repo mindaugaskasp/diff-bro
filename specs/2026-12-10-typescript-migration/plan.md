@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0, 1 and 2 done; checkpoint held 2026-12-11; Iteration 3 in progress on `refactor/ts-texttools`: slices B and A done, slice C not started |
-| **Progress** | 3 / 20 iterations — Iteration 3, `TextTools`: the pure tools (slice B) and the main-process channels (slice A) are converted and committed locally; next is slice C, the renderer, from loop step 2 |
+| **Status**   | approved 2026-12-10 — Iterations 0, 1 and 2 done; checkpoint held 2026-12-11; Iteration 3 in progress on `refactor/ts-texttools`: slices B and A done, slice C's two groundwork steps done, the module's renderer not started |
+| **Progress** | 3 / 20 iterations — Iteration 3, `TextTools`: next is the module's renderer (slice C), from loop step 2, with its ports wired by D56 to D59. See "Slice C, as settled" under Iteration 3 for the list |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -1431,7 +1431,7 @@ Slice C, the renderer, is not started. The iteration is not done until it is.
 | mutation, new code, full suite | **95.49%** (2,817 of 2,950). Lowest: `toCanonicalUuid` 76.47 and `stringifyXml` 75.00, both raised afterwards by a test and by deleting a dead guard; `base64Decode` 77.78, whose survivors pad input that `atob` already forgives | **91.70%** (221 of 241). Lowest: `DecryptTextRawChannel` 66.67, its length caps |
 | `npm run check` | `check:static` exit 0; 5,914 tests with both slices in the tree; coverage 95.97 / 89.78 / 96.92 / 96.97 on slice B alone, against floors of 95 / 88 / 95 / 96 | as left |
 | the commit alone | slice B checked out by itself: 5,891 tests, types, lint and every ratchet clean | — |
-| e2e | `make e2e`: 825 passed, 4 skipped | see the commit |
+| e2e | `make e2e`: 825 passed, 4 skipped | `make e2e`: 825 passed, 4 skipped, and four new specs in `e2e/text-crypt.spec.mjs`, which is the first to drive the encrypt dialog through the real preload |
 
 #### Bugs the characterisation found
 
