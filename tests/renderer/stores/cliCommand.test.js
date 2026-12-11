@@ -9,7 +9,7 @@ import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import { MAX_TABS } from '../../../src/renderer/src/utils/tabs'
 import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore'
-import { useConfigBackupStore } from '../../../src/renderer/src/features/configBackup'
+import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
 import { runCliCommand } from '../../../src/renderer/src/utils/commands'
 
 // Dispatch left the store for the command registry; what these assert is still

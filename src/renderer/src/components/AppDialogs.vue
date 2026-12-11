@@ -22,7 +22,8 @@ import VaultCategoryDeleteDialog from './VaultCategoryDeleteDialog.vue'
 import RetagDiffDialog from './RetagDiffDialog.vue'
 import TabCloseDialog from './TabCloseDialog.vue'
 import TabEvictDialog from './TabEvictDialog.vue'
-import { ConfigBackupDialog, useConfigBackupStore } from '../features/configBackup'
+import { ConfigBackupDialog } from '../../../Modules/Backup/renderer'
+import { useConfigBackupStore } from '../../../App/Renderer/useConfigBackupStore'
 import SettingsDialog from './SettingsDialog.vue'
 import KeyboardShortcutsDialog from './KeyboardShortcutsDialog.vue'
 import MermaidViewerDialog from './MermaidViewerDialog.vue'
@@ -72,7 +73,7 @@ const openWith = useOpenWithStore()
   <RemoveTrustedKeyDialog v-if="share.pendingUntrust" />
   <ShareKeyDialog v-if="share.showShareKeyDialog" />
   <RotateKeyDialog v-if="share.showRotateKeyDialog" />
-  <ConfigBackupDialog v-if="configBackup.mode" />
+  <ConfigBackupDialog v-if="configBackup.mode" :store="configBackup" />
   <SettingsDialog v-if="ui.showSettingsDialog" />
   <KeyboardShortcutsDialog v-if="ui.showShortcutsDialog" />
   <CommandPalette v-if="ui.showCommandPalette" />

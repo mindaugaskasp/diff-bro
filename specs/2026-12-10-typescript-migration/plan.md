@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 5 done; checkpoint held 2026-12-11; Iteration 5 (`Mail`) is on `refactor/ts-mail`, stacked on `refactor/ts-clipboard`, local only |
-| **Progress** | 6 / 20 iterations — next is Iteration 6, `Backup`, from loop step 1. e2e and the theme sweep run once per iteration, at its end |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 6 done; checkpoint held 2026-12-11; Iteration 6 (`Backup`) is on `refactor/ts-backup`, stacked on `refactor/ts-mail`, local only |
+| **Progress** | 7 / 20 iterations — next is Iteration 7, `Cli`, from loop step 1. e2e and the theme sweep run once per iteration, at its end |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -711,7 +711,7 @@ Each follows the module loop. Notes are what is specific to the module.
       secret-snippet refusal, before anything moves.
 - [x] **5 — `Mail`.** `openExternal` call site. Characterise `mailto:` built in
       main only, `attach`/`attachment` refused, addresses from the trust store.
-- [ ] **6 — `Backup`.** Zip inflation bounds and config import are untrusted
+- [x] **6 — `Backup`.** Zip inflation bounds and config import are untrusted
       input: schema with size caps.
 - [ ] **7 — `Cli`.** Shares code with the renderer through `shared/`; that
       code becomes this module's `Domain/`.
@@ -1805,3 +1805,58 @@ What a reviewer should know:
 6. **From here on, e2e and the theme sweep run once per iteration, at its
    end** (the maintainer, 2026-12-11); unit tests and mutation checks cover
    the changes in between.
+
+### Iteration 6 — 2026-12-11 (`Backup`)
+
+Four commits on `refactor/ts-backup`: the frozen main suite (`67b6f25b`), the
+main-process conversion (`bded3fac`), the frozen store suite (`a8665375`), and
+the renderer conversion.
+
+- **Frozen suites:** 41 cases for main (92.38% of mutants killed alone;
+  `configBackup.js` 98.44%) and 15 for the store, at the level the app
+  composes it (87.23%). Both pass with only their bindings changed.
+- **Golden file:** a configuration archive written by the current release is
+  committed in `tests/Characterisation/Backup/goldenArchive.ts` and must open
+  for as long as the format is `diffbro-config/1`.
+- **The module:** `Domain` holds names, the window, the payload and the offered
+  prune ages; `Application` holds `RollingBackupService` and
+  `ConfigArchiveService`; `Infrastructure` holds the folder and store-file
+  gateways, the cipher, the destination check and the zip; `Contract` holds
+  three channels; `Renderer` holds `createConfigBackupStore` and its dialog.
+  Mutation score on the new code: 95.38% for main, 88.48% for the store and
+  its composition.
+- **`npm run check`** green (6,080 tests); `make e2e` and the theme sweep ran
+  once, at the end.
+
+What a reviewer should know:
+
+1. **The crypto is unchanged, and held three ways**: the negative cases
+   (tampered ciphertext, tag, nonce and salt; truncated ciphertext; wrong
+   passphrase; out-of-bounds key-derivation cost, refused before any key is
+   derived), the golden archive, and a round trip.
+2. **`KeyDeriver` is in `Shared/Ports`** now that a second module needs it.
+3. **Sharing still owns the `config:*` handlers.** The identity and the trusted
+   keys go into the envelope in main, so `share.js` is lent sealing, opening
+   and the zip at launch (`lendBackup`), and a store save still offers a
+   rolling backup through `setBackupHook`. `share.js` sits at its exact size
+   ratchet, so its own destination check went: the zip refuses the same paths.
+4. **A restore that cannot write answers `write-failed`**, where the legacy
+   handler answered the file system's own message.
+5. **`settingsBackup.js` did not move.** `module-map.md` placed it here, but it
+   is a mixin on the settings store and reads its state; it is `Settings`'.
+   `BackupSettings.vue` is a legacy settings pane too, and reaches the three
+   channels through `legacyBackupApi`.
+6. **The legacy prune adapter refuses an age the app does not offer.** A first
+   draft sent 7 for anything that was not 14; an age must never be swapped for
+   another, so the adapter answers `bad-request` without asking main, and a
+   test holds it.
+7. **Six notices and the passphrase hint left the source for the catalogue**
+   (`configBackupNotices.*`, `passphrase.tooShort`), word for word.
+   `MIN_PASSPHRASE_LENGTH` and `isPassphraseTooShort` are in `Shared/Kernel`;
+   the legacy `passphrase.js` reads the length from there.
+8. **The dialog's form logic is a store action, `submit`**, with unit tests it
+   never had: a backup passphrase under eight characters keeps the dialog open
+   and asks nothing of main; a restore takes any length.
+9. **Two file names that differ only in case are one file on macOS.**
+   `BackupPayload.ts` and `backupPayload.ts` overwrote each other before
+   `check:case` could see them. The type is `BackupContents`.

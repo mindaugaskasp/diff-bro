@@ -1256,6 +1256,17 @@
     "delete": "Delete",
     "confirm": "Delete {name}? This can’t be undone."
   },
+  "configBackupNotices": {
+    "backedUpTo": "Configuration backed up to {path}",
+    "writtenTo": "Backed up to {path}",
+    "failed": "Backup failed.",
+    "wrongPassphrase": "Wrong passphrase, or the file is corrupted.",
+    "notABackup": "That file is not a Diff Bro configuration backup.",
+    "restored": "Configuration restored — identity keys and trusted hosts are updated."
+  },
+  "passphrase": {
+    "tooShort": "Passphrase must be at least {count} characters."
+  },
   "configBackup": {
     "dialog": {
       "encryptsYourIdentityKeysTrusted": "Encrypts your identity keys, trusted hosts, snippets, saved diffs and settings into one passphrase-protected file. Diffs that expire are left out. Keep the passphrase safe — it's the only way to restore.",

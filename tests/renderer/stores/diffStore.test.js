@@ -8,7 +8,7 @@ import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
 import { useShareStore } from '../../../src/renderer/src/features/share'
-import { useConfigBackupStore } from '../../../src/renderer/src/features/configBackup'
+import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
 import { useImageExportStore } from '../../../src/renderer/src/features/imageExport'
 
 beforeEach(() => {

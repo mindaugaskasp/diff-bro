@@ -231,7 +231,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/features/claude/components/ProposalBar.vue': 1,
   'src/renderer/src/features/claude/components/ProposalUndoNotice.vue': 1,
   'src/renderer/src/features/claude/components/ProposalsGroup.vue': 7,
-  'src/renderer/src/features/configBackup/configBackupStore.js': 3,
   'src/renderer/src/features/imageExport/components/DiffImageDialog.vue': 1,
   'src/renderer/src/features/imageExport/imageExportStore.js': 13,
   'src/renderer/src/features/lan/components/AddCodeDialog.vue': 1,

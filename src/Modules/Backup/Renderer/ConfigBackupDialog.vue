@@ -1,39 +1,28 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useDiffStore } from '../../../stores/diffStore'
-import { useConfigBackupStore } from '../configBackupStore'
-import { PASSPHRASE_HINT, passphraseTooShort } from '../../../passphrase'
-import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import type { ConfigBackupStore } from './ConfigBackupStore'
 
-const diff = useDiffStore()
-const backup = useConfigBackupStore()
+const props = defineProps<{ store: ConfigBackupStore }>()
+
 const passphrase = ref('')
-const busy = ref(false)
-const isBackup = computed(() => backup.mode === 'backup')
-const destination = computed(() => backup.pendingPath)
+const isBusy = ref(false)
+const isBackup = computed(() => props.store.mode === 'backup')
+const destination = computed(() => props.store.pendingPath)
 
-async function submit() {
-  if (!passphrase.value || busy.value) return
-  // A backup creates the file, so require a minimum-length passphrase; a
-  // restore must accept whatever the backup was made with.
-  if (isBackup.value && passphraseTooShort(passphrase.value)) {
-    diff.showNotice(PASSPHRASE_HINT)
-    return
-  }
-  busy.value = true
-  try {
-    if (!isBackup.value) await backup.restore(passphrase.value)
-    else if (destination.value) await backup.runTo(destination.value, passphrase.value)
-    else await backup.run(passphrase.value)
-    close()
-  } finally {
-    busy.value = false
-  }
+function close(): void {
+  props.store.close()
+  passphrase.value = ''
 }
 
-function close() {
-  backup.close()
-  passphrase.value = ''
+async function submit(): Promise<void> {
+  if (passphrase.value === '' || isBusy.value) return
+  isBusy.value = true
+  try {
+    if ((await props.store.submit(passphrase.value)) === 'done') close()
+  } finally {
+    isBusy.value = false
+  }
 }
 </script>
 
@@ -70,7 +59,7 @@ function close() {
         />
       </label>
       <div class="dialog-actions">
-        <button type="submit" class="btn btn-primary" :disabled="!passphrase || busy">
+        <button type="submit" class="btn btn-primary" :disabled="!passphrase || isBusy">
           {{ isBackup ? $t('configBackupDialog.backUp') : $t('configBackupDialog.restore') }}
         </button>
         <button type="button" class="btn btn-ghost" @click="close">
@@ -81,4 +70,4 @@ function close() {
   </DialogShell>
 </template>
 
-<style scoped src="./styles/ConfigBackupDialog.css"></style>
+<style scoped src="./Styles/ConfigBackupDialog.css"></style>

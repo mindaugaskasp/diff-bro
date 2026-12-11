@@ -1,7 +1,7 @@
 // The one file that knows where the Backup module's renderer code lives. The
-// suite beside it is frozen through the conversion; only these bindings move.
+// suite beside it was frozen through the conversion; only these bindings moved.
 import { createPinia, setActivePinia } from 'pinia'
-import { useConfigBackupStore } from '../../../src/renderer/src/features/configBackup/index.js'
+import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
 import { loadPersisted, savePersisted } from '../../../src/renderer/src/persist.js'
 import { useDiffStore } from '../../../src/renderer/src/stores/diffStore.js'
 import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore.js'
@@ -80,8 +80,29 @@ export function relaunch(): void {
   installChannels()
 }
 
+// The store as the app composes it, over the real legacy stores. A write
+// answers in the shape main answered the legacy store in.
 export function backupStore(): BackupStore {
-  return useConfigBackupStore()
+  const store = useConfigBackupStore()
+  return {
+    get mode(): string | null {
+      return store.mode
+    },
+    get pendingPath(): string | null {
+      return store.pendingPath
+    },
+    set pendingPath(path: string | null) {
+      store.pendingPath = path
+    },
+    open: store.open,
+    close: store.close,
+    run: store.run,
+    runTo: async (target, passphrase): Promise<unknown> => {
+      const written = await store.runTo(target, passphrase)
+      return written.kind === 'written' ? { ok: true, path: written.path } : { ok: false }
+    },
+    restore: store.restore
+  }
 }
 
 export function settings(): Settings {
