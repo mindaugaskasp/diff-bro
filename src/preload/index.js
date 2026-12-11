@@ -4,6 +4,7 @@ import { composePreload } from '../App/Preload/composePreload'
 import { legacyTextToolsApi } from '../App/Preload/legacyTextToolsApi'
 import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
+import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
 
@@ -172,10 +173,8 @@ contextBridge.exposeInMainWorld('api', {
   onRunExit: (handler) => {
     ipcRenderer.on('run:exit', (_e, exit) => handler(exit))
   },
-  // Rolling local backups of snippets and kept diffs (src/main/autoBackup.js).
-  listBackups: () => ipcRenderer.invoke('backup:list'),
-  restoreBackup: (name) => ipcRenderer.invoke('backup:restore', name),
-  pruneBackups: (days) => ipcRenderer.invoke('backup:prune', days),
+  // Rolling local backups of snippets and kept diffs, served by the Backup module.
+  ...legacyBackupApi(modules),
   gitToolStatus: () => ipcRenderer.invoke('git:toolStatus'),
   gitToolRegister: () => ipcRenderer.invoke('git:register'),
   gitToolUnregister: () => ipcRenderer.invoke('git:unregister'),

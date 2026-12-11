@@ -15,7 +15,10 @@ describe('composePreload', () => {
       'copyAsFile',
       'canCopyAsFile',
       'mailHandoff',
-      'emailKey'
+      'emailKey',
+      'listBackups',
+      'pruneBackups',
+      'restoreBackup'
     ])
   })
 

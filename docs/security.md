@@ -610,7 +610,7 @@ restoring one months later would quietly undo that.
 `diffbro backup` writes the same envelope inside a zip. The destination is a
 path typed into a shell, so it is refused rather than trusted — a directory, a
 missing parent, an existing file, or anywhere inside the app's own data
-directory (`backupZip.checkDestination`).
+directory (`checkDestination`, `src/Modules/Backup`).
 
 ## Snippets
 

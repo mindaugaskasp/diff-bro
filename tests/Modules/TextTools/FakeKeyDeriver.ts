@@ -1,7 +1,4 @@
-import type {
-  KdfCost,
-  KeyDeriver
-} from '../../../src/Modules/TextTools/Application/Ports/KeyDeriver'
+import type { KdfCost, KeyDeriver } from '../../../src/Shared/Ports/KeyDeriver'
 
 export const FAKE_COST: KdfCost = { N: 2, r: 1, p: 1 }
 

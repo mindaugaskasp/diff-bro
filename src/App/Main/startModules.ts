@@ -74,6 +74,9 @@ export function startModules(legacy: LegacyMain): MainModules {
     ...textToolsPortsOf(legacy),
     ...clipboardPortsOf(legacy),
     mail: mailPortsOf(legacy),
+    appDirectory: () => legacy.storage.getDataDir(),
+    storeFilePath: (fileName) => legacy.storage.dataFile(fileName),
+    backupSettings: () => legacy.storage.readSettings(),
     host: {
       listen: (name, listener): void => {
         legacy.ipcMain.handle(name, listener)

@@ -14,9 +14,9 @@ import { registerDiffImageIpc } from './diffImage'
 import { hashBuffer, hashFile } from './hashing'
 import * as kdf from './kdf'
 import { startModules } from '../App/Main/startModules'
-import { backupIfDue, registerBackupIpc } from './backupRoute'
+import * as appData from './appData'
 import { readSettings, readSnippetStore, setBackupHook } from './appData'
-import { registerShareIpc } from './share'
+import { lendBackup, registerShareIpc } from './share'
 import { mailLent } from './mail'
 import { registerKeyExchangeIpc } from './keyExchange'
 import { registerSnippetIpc } from './snippets'
@@ -138,7 +138,11 @@ async function boot() {
 const named = (steps) => steps.map((step) => [step.name, step])
 
 const LENT = { ipcMain, appendLog, hashBuffer, hashFile, stat, kdf, dialog, clipboard, app }
-const registerModules = () => startModules({ ...LENT, mail: mailLent, translate: t })
+const registerModules = () => {
+  const { backup } = startModules({ ...LENT, mail: mailLent, storage: appData, translate: t })
+  lendBackup(backup)
+  setBackupHook(() => backup.backupIfDue())
+}
 const EARLY_IPC_STEPS = named([
   registerAppDataIpc,
   registerDemoIpc,
@@ -152,7 +156,6 @@ const IPC_STEPS = named([
   registerFileIpc,
   registerStreamedDiffIpc,
   registerDiffImageIpc,
-  registerBackupIpc,
   registerShareIpc,
   registerKeyExchangeIpc,
   registerSnippetIpc,
@@ -221,7 +224,6 @@ function startApp(draftPath) {
       ['locale', () => loadLocale(readSettings().locale)], // before installMenu: it builds from this
       ['menu', installMenu],
       ...IPC_STEPS,
-      ['backupHook', () => setBackupHook(backupIfDue)],
       ['bundleUpdate', watchForBundleUpdate],
       ...windowSteps(draftPath)
     ],

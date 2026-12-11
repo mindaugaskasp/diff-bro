@@ -4,7 +4,7 @@
 import { clipboard, dialog, ipcMain, safeStorage } from 'electron'
 import { readFile, rm, stat, writeFile } from 'fs/promises'
 import { basename } from 'path'
-import { dataFile, getDataDir } from './appData'
+import { dataFile } from './appData'
 import {
   KEY_FORMAT,
   createIdentityKeys,
@@ -19,8 +19,6 @@ import {
   verifyRotation
 } from './sealing'
 import { mayReadPath } from './files'
-import { openConfig, sealConfig } from './configBackup'
-import { checkDestination, writeBackupZip } from './backupZip'
 import { IdentityUnavailable, guardIdentity, validateRestoredConfig } from './shareCore'
 import { identityPersisted } from './identityEvents'
 import {
@@ -268,6 +266,10 @@ export async function vouchedBy(key) {
   return verifyRotation(record, previous.sign, key) ? previous.label || record.from : null
 }
 
+// Lent at launch by the Backup module: the configuration archive is its to seal and open.
+const backup = {}
+export const lendBackup = (lent) => Object.assign(backup, lent)
+
 export function registerShareIpc() {
   registerTrustedKeyIpc()
 
@@ -415,16 +417,14 @@ export function registerShareIpc() {
     })
   )
 
-  // The same seal, written to a path the CLI named instead of one a dialog
-  // chose, wrapped in a zip. backupZip owns whether that path may be written.
+  // The same seal as a zip at a path the CLI named; the module refuses a path it may not write.
   ipcMain.handle(
     'config:backupTo',
     guardIdentity(async (e, bundle, passphrase, target) => {
       if (typeof passphrase !== 'string' || !passphrase) return { error: 'bad-request' }
       if (typeof target !== 'string' || !target) return { error: 'bad-request' }
-      const problem = checkDestination(target, getDataDir())
-      if (problem) return { error: problem }
-      return writeBackupZip(target, await sealBundle(bundle, passphrase), getDataDir())
+      const zipped = backup.zipArchive(target, await sealBundle(bundle, passphrase))
+      return zipped.ok ? { ok: true, path: zipped.value } : { ok: false, error: zipped.error }
     })
   )
 
@@ -439,9 +439,9 @@ export function registerShareIpc() {
     const blob = await readConfigFile(filePaths[0])
     if (blob == null) return { error: 'not-a-config-file' }
 
-    const res = await openConfig(blob, passphrase)
+    const res = await backup.openConfig(blob, passphrase)
     if (!res.ok) return { error: res.error }
-    return applyRestoredConfig(res.bundle)
+    return applyRestoredConfig(res.value)
   })
 }
 
@@ -451,7 +451,7 @@ async function sealBundle(bundle, passphrase) {
   const identity = await getIdentity()
   const trusted = await readTrusted()
   const { snippets = null, settings = null, vault = null, session = null } = bundle ?? {}
-  return sealConfig({ identity, trusted, snippets, settings, vault, session }, passphrase)
+  return backup.sealConfig({ identity, trusted, snippets, settings, vault, session }, passphrase)
 }
 
 async function readConfigFile(path) {

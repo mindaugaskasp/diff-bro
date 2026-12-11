@@ -1,3 +1,6 @@
+import { backupsChannel } from '../../Modules/Backup/Contract/BackupsChannel'
+import { pruneBackupsChannel } from '../../Modules/Backup/Contract/PruneBackupsChannel'
+import { restoreBackupChannel } from '../../Modules/Backup/Contract/RestoreBackupChannel'
 import { canCopyAsFileChannel } from '../../Modules/Clipboard/Contract/CanCopyAsFileChannel'
 import { copyAsFileChannel } from '../../Modules/Clipboard/Contract/CopyAsFileChannel'
 import { copyTextChannel } from '../../Modules/Clipboard/Contract/CopyTextChannel'
@@ -21,5 +24,8 @@ export const CHANNELS = [
   copyAsFileChannel,
   canCopyAsFileChannel,
   mailHandoffChannel,
-  keyHandoffChannel
+  keyHandoffChannel,
+  backupsChannel,
+  pruneBackupsChannel,
+  restoreBackupChannel
 ] as const

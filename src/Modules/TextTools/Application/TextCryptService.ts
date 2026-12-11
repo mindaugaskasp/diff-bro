@@ -2,7 +2,7 @@ import type { TextCryptEnvelope } from '../Contract/TextCryptEnvelopeSchema'
 import { TextCryptError, type TextCryptErrorCode } from '../Domain/TextCryptError'
 import { envelopeOf } from './envelopeOf'
 import { keyMaterialBytes } from './keyMaterialBytes'
-import type { KeyDeriver } from './Ports/KeyDeriver'
+import type { KeyDeriver } from '../../../Shared/Ports/KeyDeriver'
 import type { SealedText, TextCipher } from './Ports/TextCipher'
 
 export interface RawKeyRequest {

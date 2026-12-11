@@ -67,6 +67,13 @@ interface LegacyMail {
   readonly showItemInFolder: (path: string) => void
 }
 
+// src/main/appData.js, by what a backup reads, under its own names.
+interface LegacyStorage {
+  readonly ['getDataDir']: () => string
+  readonly ['dataFile']: (fileName: string) => string
+  readonly ['readSettings']: () => Readonly<Record<string, unknown>>
+}
+
 export interface LegacyMain {
   // Electron's ipcMain, by the one method used: nothing here imports Electron.
   readonly ipcMain: Readonly<Record<'handle', ChannelHost['listen']>>
@@ -80,4 +87,5 @@ export interface LegacyMain {
   readonly clipboard: LegacyClipboard
   readonly app: LegacyApp
   readonly mail: LegacyMail
+  readonly storage: LegacyStorage
 }

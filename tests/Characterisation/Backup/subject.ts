@@ -1,65 +1,64 @@
 // The one file that knows where the Backup module's main-process code lives.
-// The suites beside it are frozen through the conversion; only these bindings move.
-import { vi } from 'vitest'
+// The suites beside it were frozen through the conversion; only these bindings moved.
+import { join } from 'node:path'
+import { startModules } from '../../../src/App/Main/startModules'
+import * as legacyKdf from '../../../src/main/kdf.js'
+import { RollingBackupService } from '../../../src/Modules/Backup/Application/RollingBackupService'
+import { BACKUP_ENTRY as MODULE_ENTRY } from '../../../src/Modules/Backup/Domain/backupEntry'
+import { backupName as moduleBackupName } from '../../../src/Modules/Backup/Domain/backupName'
+import { backupPayload as moduleBackupPayload } from '../../../src/Modules/Backup/Domain/backupPayload'
+import { backupTime as moduleBackupTime } from '../../../src/Modules/Backup/Domain/backupTime'
+import { clampWindowHours as moduleClamp } from '../../../src/Modules/Backup/Domain/clampWindowHours'
+import { CONFIG_FORMAT as MODULE_FORMAT } from '../../../src/Modules/Backup/Domain/configFormat'
+import { isDue as moduleIsDue } from '../../../src/Modules/Backup/Domain/isDue'
+import { KEEP_GENERATIONS as MODULE_GENERATIONS } from '../../../src/Modules/Backup/Domain/keepGenerations'
+import { WINDOW_HOURS as MODULE_WINDOW } from '../../../src/Modules/Backup/Domain/windowHours'
+import { BackupFolderGateway } from '../../../src/Modules/Backup/Infrastructure/BackupFolderGateway'
+import { checkDestination as moduleCheck } from '../../../src/Modules/Backup/Infrastructure/checkDestination'
+import { zipArchive } from '../../../src/Modules/Backup/Infrastructure/zipArchive'
+import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
 
-type Handler = (event: unknown, ...given: unknown[]) => unknown
+type Handler = (event: unknown, request: unknown) => unknown
 type Fields = Readonly<Record<string, unknown>>
+type Modules = ReturnType<typeof startModules>
 
-const world = vi.hoisted(() => {
-  const handlers = new Map<string, (event: unknown, ...given: unknown[]) => unknown>()
-  const app = { dataDir: '', settings: {} as Record<string, unknown> }
-  return { handlers, app }
-})
-
-vi.mock('electron', () => ({
-  ipcMain: {
-    handle: (name: string, handler: Handler): void => {
-      world.handlers.set(name, handler)
-    }
-  }
-}))
-
-vi.mock('../../../src/main/appData', () => ({
-  dataFile: (name: string): string => `${world.app.dataDir}/${name}`,
-  ['getDataDir']: (): string => world.app.dataDir,
-  ['readSettings']: (): Record<string, unknown> => world.app.settings
-}))
-
-const legacyAuto = await import('../../../src/main/autoBackup.js')
-const legacyRoute = await import('../../../src/main/backupRoute.js')
-const legacyZip = await import('../../../src/main/backupZip.js')
-const legacyConfig = await import('../../../src/main/configBackup.js')
-
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
+const world = {
+  handlers: new Map<string, Handler>(),
+  modules: null as Modules | null,
+  appDirectory: ''
 }
 
 const fieldsOf = (answer: unknown): Fields =>
   typeof answer === 'object' && answer !== null ? (answer as Fields) : {}
 
+// A folder on its own, as the service sees it; the store files are not its concern.
+function serviceOver(directory: string): RollingBackupService {
+  return new RollingBackupService({
+    folder: new BackupFolderGateway(() => directory),
+    stores: { storeOf: () => null, replace: (): void => undefined },
+    settings: () => ({})
+  })
+}
+
 // ── rolling backups: names, the window, the payload ──────────────────────────
 
-export const WINDOW_HOURS = {
-  min: legacyAuto.MIN_WINDOW_HOURS as number,
-  max: legacyAuto.MAX_WINDOW_HOURS as number,
-  fallback: legacyAuto.DEFAULT_WINDOW_HOURS as number
-}
-export const KEEP_GENERATIONS: number = legacyAuto.KEEP_GENERATIONS
+export const WINDOW_HOURS: { min: number; max: number; fallback: number } = MODULE_WINDOW
+export const KEEP_GENERATIONS: number = MODULE_GENERATIONS
 
 export function backupName(moment: number): string {
-  return ask(legacyAuto.backupName, moment) as string
+  return moduleBackupName(moment)
 }
 
 export function backupTime(name: unknown): number | null {
-  return ask(legacyAuto.backupTime, name) as number | null
+  return typeof name === 'string' ? moduleBackupTime(name) : null
 }
 
 export function clampWindowHours(hours: unknown): number {
-  return ask(legacyAuto.clampWindowHours, hours) as number
+  return moduleClamp(hours)
 }
 
 export function isDue(lastMoment: number | null, windowHours: unknown, now: number): boolean {
-  return ask(legacyAuto.isDue, lastMoment, windowHours, now) as boolean
+  return moduleIsDue(lastMoment, windowHours, now)
 }
 
 export interface Payload {
@@ -70,7 +69,7 @@ export interface Payload {
 }
 
 export function backupPayload(vault: unknown, snippets: unknown, moment: number): Payload {
-  return ask(legacyAuto.backupPayload, vault, snippets, moment) as Payload
+  return moduleBackupPayload(vault, snippets, moment)
 }
 
 // ── rolling backups on disk ──────────────────────────────────────────────────
@@ -89,28 +88,27 @@ export type ReadBack =
   | { readonly kind: 'refused'; readonly code: string }
 
 export function backupsIn(directory: string): Listed[] {
-  return ask(legacyAuto.listBackups, directory) as Listed[]
+  return serviceOver(directory).backups()
 }
 
 export function takeBackup(
   directory: string,
   stores: { readonly vault: unknown; readonly snippets: unknown; readonly at: number }
 ): Written {
-  const answer = fieldsOf(ask(legacyAuto.writeBackup, { dir: directory, ...stores }))
-  return answer['ok'] === true
-    ? { kind: 'written', name: String(answer['name']) }
-    : { kind: 'failed' }
+  const payload = moduleBackupPayload(stores.vault, stores.snippets, stores.at)
+  const taken = serviceOver(directory).take(payload)
+  return taken.kind === 'written' ? taken : { kind: 'failed' }
 }
 
 export function openBackup(directory: string, name: unknown): ReadBack {
-  const answer = fieldsOf(ask(legacyAuto.readBackup, directory, name))
-  return answer['ok'] === true
-    ? { kind: 'read', vault: answer['vault'], snippets: answer['snippets'] }
-    : { kind: 'refused', code: String(answer['error']) }
+  const opened = serviceOver(directory).open(typeof name === 'string' ? name : '')
+  return opened.ok
+    ? { kind: 'read', vault: opened.value.vault, snippets: opened.value.snippets }
+    : { kind: 'refused', code: opened.error }
 }
 
 export function rotate(directory: string, keep?: number): number {
-  return ask(legacyAuto.rotate, directory, keep) as number
+  return serviceOver(directory).rotate(keep)
 }
 
 export function pruneOlderThan(
@@ -118,20 +116,38 @@ export function pruneOlderThan(
   days: unknown,
   now: number
 ): { removed: number; freed: number } {
-  return ask(legacyAuto.pruneOlderThan, directory, days, now) as { removed: number; freed: number }
+  return serviceOver(directory).pruneOlderThan(typeof days === 'number' ? days : Number.NaN, now)
 }
 
 // ── the app around them: a data directory, its settings, the channels ────────
 
 // Starts the module over a data directory holding vault.json and snippets.json.
 export function launchApp(appDirectory: string, settings: Record<string, unknown> = {}): void {
-  world.app.dataDir = appDirectory
-  world.app.settings = settings
-  legacyRoute.registerBackupIpc()
+  world.modules = startModules({
+    ...idleLegacyMain(),
+    kdf: legacyKdf,
+    ipcMain: {
+      handle: (name, listener): void => {
+        world.handlers.set(name, listener)
+      }
+    },
+    storage: {
+      ['getDataDir']: () => appDirectory,
+      ['dataFile']: (fileName) => join(appDirectory, fileName),
+      ['readSettings']: () => settings
+    }
+  })
+  world.appDirectory = appDirectory
+}
+
+function runningApp(): Modules {
+  if (!world.modules) launchApp('')
+  if (!world.modules) throw new Error('the app was not launched')
+  return world.modules
 }
 
 export function backupDirectory(): string {
-  return ask(legacyRoute.backupDir) as string
+  return join(world.appDirectory, 'backups')
 }
 
 export type Taken =
@@ -141,23 +157,22 @@ export type Taken =
 
 // What a save offers: a backup, if the window has elapsed.
 export function backupIfDue(now: number): Taken {
-  const answer = fieldsOf(ask(legacyRoute.backupIfDue, now))
-  if (typeof answer['skipped'] === 'string') return { kind: 'skipped', why: answer['skipped'] }
-  return answer['ok'] === true
-    ? { kind: 'written', name: String(answer['name']) }
-    : { kind: 'failed' }
+  return runningApp().backup.backupIfDue(now)
 }
 
-async function invoke(name: string, ...given: readonly unknown[]): Promise<Fields> {
+// A request main refuses for its shape is thrown; the suites read that as a code.
+async function invoke(name: string, request: unknown): Promise<Fields> {
   const handler = world.handlers.get(name)
   if (!handler) throw new Error(`no handler for ${name}`)
-  return fieldsOf(await handler({}, ...given))
+  try {
+    return fieldsOf(await handler({}, request))
+  } catch {
+    return { ok: false, error: 'bad-request' }
+  }
 }
 
 export async function listedBackups(): Promise<Listed[]> {
-  const handler = world.handlers.get('backup:list')
-  if (!handler) throw new Error('no handler for backup:list')
-  return (await handler({})) as Listed[]
+  return (await invoke('backup:list', {}))['value'] as Listed[]
 }
 
 export type Pruned =
@@ -165,9 +180,10 @@ export type Pruned =
   | { readonly kind: 'refused'; readonly code: string }
 
 export async function pruneBackups(days: unknown): Promise<Pruned> {
-  const answer = await invoke('backup:prune', days)
+  const answer = await invoke('backup:prune', { days })
+  const pruned = fieldsOf(answer['value'])
   return answer['ok'] === true
-    ? { kind: 'pruned', removed: Number(answer['removed']), freed: Number(answer['freed']) }
+    ? { kind: 'pruned', removed: Number(pruned['removed']), freed: Number(pruned['freed']) }
     : { kind: 'refused', code: String(answer['error']) }
 }
 
@@ -176,35 +192,36 @@ export type Restored =
   | { readonly kind: 'refused'; readonly code: string }
 
 export async function restoreBackup(name: unknown): Promise<Restored> {
-  const answer = await invoke('backup:restore', name)
+  const answer = await invoke('backup:restore', { name })
+  const restored = fieldsOf(answer['value'])
   return answer['ok'] === true
-    ? { kind: 'restored', diffs: Number(answer['diffs']), snippets: Number(answer['snippets']) }
+    ? { kind: 'restored', diffs: Number(restored['diffs']), snippets: Number(restored['snippets']) }
     : { kind: 'refused', code: String(answer['error']) }
 }
 
 // ── the configuration archive ────────────────────────────────────────────────
 
-export const CONFIG_FORMAT: string = legacyConfig.CONFIG_FORMAT
-export const BACKUP_ENTRY: string = legacyZip.BACKUP_ENTRY
+export const CONFIG_FORMAT: string = MODULE_FORMAT
+export const BACKUP_ENTRY: string = MODULE_ENTRY
 
 export type Opened =
   | { readonly kind: 'opened'; readonly bundle: unknown }
   | { readonly kind: 'refused'; readonly code: string }
 
 export async function sealConfig(bundle: unknown, passphrase: string): Promise<string> {
-  return (await ask(legacyConfig.sealConfig, bundle, passphrase)) as string
+  return runningApp().backup.sealConfig(bundle, passphrase)
 }
 
 export async function openConfig(blob: unknown, passphrase: string): Promise<Opened> {
-  const answer = fieldsOf(await ask(legacyConfig.openConfig, blob, passphrase))
-  return answer['ok'] === true
-    ? { kind: 'opened', bundle: answer['bundle'] }
-    : { kind: 'refused', code: String(answer['error']) }
+  const opened = await runningApp().backup.openConfig(String(blob), passphrase)
+  return opened.ok
+    ? { kind: 'opened', bundle: opened.value }
+    : { kind: 'refused', code: opened.error }
 }
 
 // Why a destination cannot be written, in words for a terminal; null when it can.
 export function checkDestination(target: unknown, appDirectory: string): string | null {
-  return ask(legacyZip.checkDestination, target, appDirectory) as string | null
+  return moduleCheck(typeof target === 'string' ? target : '', appDirectory)
 }
 
 export type Zipped =
@@ -212,10 +229,10 @@ export type Zipped =
   | { readonly kind: 'refused'; readonly reason: string }
 
 export function zipBackup(target: string, sealed: string, appDirectory: string): Zipped {
-  const answer = fieldsOf(ask(legacyZip.writeBackupZip, target, sealed, appDirectory))
-  return answer['ok'] === true
-    ? { kind: 'written', path: String(answer['path']) }
-    : { kind: 'refused', reason: String(answer['error']) }
+  const zipped = zipArchive({ target, sealed, appDirectory })
+  return zipped.ok
+    ? { kind: 'written', path: zipped.value }
+    : { kind: 'refused', reason: zipped.error }
 }
 
 // An archive is base64 of a JSON envelope; the suites take one apart to tamper with it.

@@ -37,6 +37,11 @@ export function idleLegacyMain(): LegacyMain {
       showMessageBox: () => Promise.resolve({ response: 1 }),
       openExternal: () => Promise.resolve(),
       showItemInFolder: (): void => undefined
+    },
+    storage: {
+      ['getDataDir']: () => '',
+      ['dataFile']: (fileName) => fileName,
+      ['readSettings']: () => ({})
     }
   }
 }
