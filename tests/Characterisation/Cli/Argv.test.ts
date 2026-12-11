@@ -72,6 +72,19 @@ describe('a launch that is not a command', () => {
   })
 })
 
+describe('a word that names something every object has', () => {
+  // Looked up as a verb it ran a built-in, and the launch was read as no command at all.
+  it.each(['toString', 'constructor', 'valueOf', 'hasOwnProperty', '__proto__'])(
+    'is an unknown command like any other: %s',
+    (word) => {
+      expect(parse(word, 'a.json')).toEqual({
+        command: null,
+        error: `Unknown command: ${word} a.json`
+      })
+    }
+  )
+})
+
 describe('compare', () => {
   it.each([
     [['compare'], 'compare needs a file path.'],

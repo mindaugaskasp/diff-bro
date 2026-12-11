@@ -215,6 +215,6 @@ export function parseCli(argv, resolve = (p) => p) {
   }
   const [verb, ...rest] = words
   if (!verb) return { command: null, error: null }
-  const parsed = VERBS[verb]?.(rest, resolve, argv)
+  const parsed = Object.hasOwn(VERBS, verb) ? VERBS[verb](rest, resolve, argv) : null
   return parsed ?? { command: null, error: `Unknown command: ${[verb, ...rest].join(' ')}` }
 }
