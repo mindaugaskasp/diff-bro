@@ -57,5 +57,20 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/Backup/rendererSubject.ts',
     reason:
       'The frozen suite reads legacy stores by the members it uses and installs a fake window.api; both are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Cli/subject.ts',
+    reason:
+      'The frozen suite hands the parser and the completer argv and names of the wrong shape on purpose and reads answers of two eras; both are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Cli/ioSubject.ts',
+    reason:
+      'The frozen suite hands the draft reader paths of the wrong shape on purpose and reads the reader and shim answers of two eras; both are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Cli/rendererSubject.ts',
+    reason:
+      'The frozen suite reads the name completion of two eras by the members it uses; they are cast in here.'
   }
 ]
