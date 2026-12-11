@@ -1,5 +1,5 @@
 // The Tools menu's items, lifted out of buildMenus, which is at its size cap.
-// The Tools panel's job groups (utils/toolGroups.js), mirroring the native menu
+// The Tools panel's job groups (TextTools' toolGroups.ts), mirroring the native menu
 // (src/main/menuSections.js) and sharing its catalogue keys.
 import { MOD } from './keys'
 import { t } from './i18n'

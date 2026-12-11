@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useToolsStore } from '../../../../src/renderer/src/features/tools'
-import { TOOLS } from '../../../../src/renderer/src/utils/tools'
+import { TOOLS } from '../../../../src/Modules/TextTools/renderer'
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -66,7 +66,7 @@ describe('toolsStore', () => {
       'regex',
       ...TOOLS.map((t) => t.id).filter((id) => id !== 'json' && id !== 'regex')
     ])
-    expect(s.rows[0].pinned).toBe(true)
-    expect(s.rows.at(-1).pinned).toBe(false)
+    expect(s.rows[0].isPinned).toBe(true)
+    expect(s.rows.at(-1).isPinned).toBe(false)
   })
 })

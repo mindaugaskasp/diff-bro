@@ -152,7 +152,7 @@ describe('useContentEditable — the typing guard', () => {
     text.value = '# new'
     await Promise.resolve()
     expect(api.blocks.value).toEqual([
-      { type: 'heading', level: 1, inlines: [{ type: 'text', value: 'new' }] }
+      { type: 'heading', level: 1, inlines: [{ type: 'text', text: 'new' }] }
     ])
   })
 

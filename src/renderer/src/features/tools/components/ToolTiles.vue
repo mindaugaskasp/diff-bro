@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useCommands } from '../../../composables/useCommands'
 import { arrayOfShape } from '../../../utils/props'
-import { toolHue, toolTileGroups } from '../../../utils/toolGroups'
+import { toolHue, toolTileGroups } from '../../../../../Modules/TextTools/renderer'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { useToolsStore } from '../toolsStore'
 
@@ -42,16 +42,16 @@ const groups = computed(() => toolTileGroups(props.tools, store.pinned))
           <button
             type="button"
             class="tt-pin"
-            :class="{ on: tool.pinned }"
-            :aria-pressed="tool.pinned"
+            :class="{ on: tool.isPinned }"
+            :aria-pressed="tool.isPinned"
             :aria-label="
-              tool.pinned
+              tool.isPinned
                 ? $t('toolRow.unpin', { name: tool.name })
                 : $t('toolRow.pin', { name: tool.name })
             "
             @click="store.togglePin(tool.id)"
           >
-            <AppIcon :name="tool.pinned ? 'star-filled' : 'star'" />
+            <AppIcon :name="tool.isPinned ? 'star-filled' : 'star'" />
           </button>
         </div>
       </div>

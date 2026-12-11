@@ -29,7 +29,7 @@ const textOf = (node) => node.textContent ?? ''
 function inlineNode(el) {
   const wrapper = WRAPPERS[el.nodeName]
   if (wrapper) return { type: wrapper, inlines: inlinesOf(el) }
-  if (el.nodeName === 'CODE') return { type: 'code', value: textOf(el) }
+  if (el.nodeName === 'CODE') return { type: 'code', text: textOf(el) }
   if (el.classList?.contains('ji-link')) {
     return { type: 'link', label: textOf(el), href: el.getAttribute('title') ?? '' }
   }
@@ -39,13 +39,13 @@ function inlineNode(el) {
 // The whitelist miss falls through to text — the rule-8 safety net.
 function inlineOf(child) {
   if (child.nodeType === TEXT_NODE) {
-    return child.nodeValue ? { type: 'text', value: child.nodeValue } : null
+    return child.nodeValue ? { type: 'text', text: child.nodeValue } : null
   }
   if (child.nodeType !== ELEMENT_NODE) return null
   if (child.nodeName === 'BR' || child.nodeName === 'INPUT') return null
   const node = inlineNode(child)
   if (node) return node
-  return textOf(child) ? { type: 'text', value: textOf(child) } : null
+  return textOf(child) ? { type: 'text', text: textOf(child) } : null
 }
 
 const inlinesOf = (el) => [...(el.childNodes ?? [])].map(inlineOf).filter(Boolean)
@@ -70,7 +70,7 @@ function listItem(li) {
   const box = li.querySelector?.(':scope > input[type=checkbox]')
   const item = { depth: depthOf(li), inlines: inlinesOf(li) }
   // The live property: the attribute is only the box's initial value.
-  return box ? { ...item, task: true, checked: box.checked === true } : item
+  return box ? { ...item, isTask: true, isChecked: box.checked === true } : item
 }
 
 const alignOf = (cell) => cell.style.textAlign || null
@@ -96,7 +96,7 @@ function blockOf(el) {
   if (el.nodeName === 'UL' || el.nodeName === 'OL') {
     return {
       type: 'list',
-      ordered: el.nodeName === 'OL',
+      isOrdered: el.nodeName === 'OL',
       items: [...el.children].map(listItem)
     }
   }

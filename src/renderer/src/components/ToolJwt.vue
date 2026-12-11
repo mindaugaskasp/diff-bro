@@ -5,7 +5,7 @@
 // utils/jwt.
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed } from 'vue'
-import { parseJwt, jwtClaims } from '../utils/jwt'
+import { parseJwt, jwtClaims } from '../../../Modules/TextTools/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
@@ -53,11 +53,11 @@ offerToolOutput(
     <template v-else-if="ok">
       <div class="tj-summary">
         <span class="tj-badge">{{ claims.alg }}</span>
-        <span v-if="hasExp" class="tj-pill" :class="{ bad: claims.expired }">
-          <AppIcon :name="claims.expired ? 'x' : 'check'" />
-          {{ claims.expired ? $t('toolJwt.expired') : $t('toolJwt.notExpired') }}
+        <span v-if="hasExp" class="tj-pill" :class="{ bad: claims.isExpired }">
+          <AppIcon :name="claims.isExpired ? 'x' : 'check'" />
+          {{ claims.isExpired ? $t('toolJwt.expired') : $t('toolJwt.notExpired') }}
         </span>
-        <span v-if="claims.notYetValid" class="tj-pill bad">{{ $t('toolJwt.notYetValid') }}</span>
+        <span v-if="claims.isNotYetValid" class="tj-pill bad">{{ $t('toolJwt.notYetValid') }}</span>
       </div>
 
       <div v-if="claims.rows.length" class="tj-claims">

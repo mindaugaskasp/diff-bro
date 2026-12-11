@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CONVERT_TOOLS, convertItems } from '../../../src/renderer/src/utils/quickLookCommands'
 import { rank } from '../../../src/renderer/src/utils/quickLook'
-import { toolById } from '../../../src/renderer/src/utils/tools'
+import { toolById } from '../../../src/Modules/TextTools/renderer'
 import { createTranslator } from '../../../src/shared-legacy/i18n'
 
 // The REAL translator, not a stub: these rows are what the launcher searches,

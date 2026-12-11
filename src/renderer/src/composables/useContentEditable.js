@@ -1,8 +1,10 @@
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
-import { parseMarkdown } from '../utils/markdownRender'
-import { parseJira } from '../utils/jiraRender'
-import { serializeMarkdown } from '../utils/markdownSerialize'
-import { serializeJira } from '../utils/jiraSerialize'
+import {
+  parseMarkdown,
+  parseJira,
+  serializeMarkdown,
+  serializeJira
+} from '../../../Modules/TextTools/renderer'
 import { domToBlocks } from '../utils/domToBlocks'
 import { applyDomFormat, isInListItem } from '../utils/domFormat'
 import { caretOffset, restoreCaret } from '../utils/caret'

@@ -4,7 +4,7 @@
 // rebuilds the URL as you edit. Pure logic in utils/url.
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref, watch } from 'vue'
-import { encodeUrl, decodeUrl, parseQuery, buildQuery } from '../utils/url'
+import { encodeUrl, decodeUrl, parseQuery, buildQuery } from '../../../Modules/TextTools/renderer'
 import SegmentedControl from './SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
@@ -28,8 +28,8 @@ const input = useToolDraft('url.input')
 const component = computed(() => scope.value === 'component')
 const output = computed(() =>
   mode.value === 'encode'
-    ? encodeUrl(input.value, { component: component.value })
-    : decodeUrl(input.value, { component: component.value })
+    ? encodeUrl(input.value, component.value)
+    : decodeUrl(input.value, component.value)
 )
 
 // The query-param table is parsed from the input; editing a row rebuilds the URL
@@ -38,7 +38,7 @@ const base = ref('')
 const params = ref([])
 watch(input, (v) => {
   const parsed = parseQuery(v)
-  base.value = parsed.base
+  base.value = parsed.stem
   params.value = parsed.params
 })
 const hasQuery = computed(() => input.value.includes('?'))
@@ -96,7 +96,7 @@ offerToolOutput(
           :aria-label="$t('toolUrl.parameterKey')"
         />
         <input
-          v-model="p.value"
+          v-model="p.text"
           class="tur-cell"
           spellcheck="false"
           :aria-label="$t('toolUrl.parameterValue')"
@@ -110,7 +110,7 @@ offerToolOutput(
           <AppIcon name="x" />
         </button>
       </div>
-      <button class="btn btn-sm tur-add" @click="params.push({ key: '', value: '' })">
+      <button class="btn btn-sm tur-add" @click="params.push({ key: '', text: '' })">
         <AppIcon name="plus" /> {{ $t('toolUrl.parameter') }}
       </button>
       <div class="tur-out">

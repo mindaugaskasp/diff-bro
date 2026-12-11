@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import ToolTiles from './ToolTiles.vue'
 import { useToolsStore } from '../toolsStore'
 import { t } from '../../../i18n'
-import { namedTools } from '../../../utils/tools'
+import { namedTools } from '../../../../../Modules/TextTools/renderer'
 
 const props = defineProps({
   search: { type: String, default: '' },

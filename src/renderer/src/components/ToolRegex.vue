@@ -4,7 +4,7 @@
 // from a user's own subject is exactly what that rule is for.
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref } from 'vue'
-import { FLAGS, replaceAll, runRegex } from '../utils/regex'
+import { REGEX_FLAGS, replaceAll, runRegex } from '../../../Modules/TextTools/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
 
@@ -19,11 +19,17 @@ const selected = ref(0)
 const toggleFlag = (f) =>
   (flags.value = flags.value.includes(f) ? flags.value.filter((x) => x !== f) : [...flags.value, f])
 
-const result = computed(() => runRegex(pattern.value, flags.value, subject.value))
+const result = computed(() =>
+  runRegex({ pattern: pattern.value, flags: flags.value }, subject.value ?? '')
+)
 const current = computed(() => result.value.matches[selected.value] ?? result.value.matches[0])
 const replaced = computed(() =>
   replacement.value
-    ? replaceAll(pattern.value, flags.value, subject.value, replacement.value)
+    ? replaceAll(
+        { pattern: pattern.value, flags: flags.value },
+        subject.value ?? '',
+        replacement.value
+      )
     : null
 )
 
@@ -52,7 +58,7 @@ async function copyOutput() {
     </div>
     <div class="tre-flags">
       <button
-        v-for="f in FLAGS"
+        v-for="f in REGEX_FLAGS"
         :key="f"
         class="tre-flag"
         :class="{ on: flags.includes(f) }"
@@ -76,16 +82,16 @@ async function copyOutput() {
     <template v-else>
       <div class="tre-bh">
         <span>{{ $t('count.matches', result.matches.length) }}</span>
-        <span v-if="result.truncated" class="tre-warn">
+        <span v-if="result.isTruncated" class="tre-warn">
           {{ $t('toolRegex.tooSlow') }}
         </span>
-        <span v-else-if="result.capped" class="tre-warn">{{
+        <span v-else-if="result.isCapped" class="tre-warn">{{
           $t('toolRegex.firstMatchesOnly')
         }}</span>
       </div>
 
       <p class="tre-out mono">
-        <span v-for="(seg, i) in result.segments" :key="i" :class="{ hit: seg.match }">{{
+        <span v-for="(seg, i) in result.segments" :key="i" :class="{ hit: seg.isMatch }">{{
           seg.text
         }}</span>
       </p>
@@ -93,7 +99,7 @@ async function copyOutput() {
       <div v-if="current?.groups.length" class="tre-groups">
         <div v-for="g in current.groups" :key="g.name" class="tre-group">
           <span class="tre-gname">{{ g.name }}</span>
-          <span class="tre-gval mono">{{ g.value ?? '—' }}</span>
+          <span class="tre-gval mono">{{ g.text ?? '—' }}</span>
         </div>
       </div>
 

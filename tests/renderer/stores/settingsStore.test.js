@@ -8,7 +8,7 @@ import {
   MAX_EXPORT_HEIGHT_PX_CAP,
   MIN_EXPORT_HEIGHT_PX
 } from '../../../src/renderer/src/utils/settingsDefaults'
-import { MAX_RECENT_TOOLS, TOOLS, recentTools } from '../../../src/renderer/src/utils/tools'
+import { MAX_RECENT_TOOLS, TOOLS, recentTools } from '../../../src/Modules/TextTools/renderer'
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -258,7 +258,7 @@ describe('settingsStore', () => {
     )
     const s = useSettingsStore()
     expect(s.recentTools).toEqual(['json', 'gone', 'uuid'])
-    // A stale id survives storage but is dropped at render time (utils/tools).
+    // A stale id survives storage but is dropped at render time (recentTools).
     expect(recentTools(s.recentTools).map((t) => t.id)).toEqual(['json', 'uuid'])
   })
 })

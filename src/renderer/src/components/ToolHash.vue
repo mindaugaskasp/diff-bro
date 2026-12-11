@@ -5,7 +5,7 @@
 // (src/main/hashing.js); a file is streamed there, never read here.
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref, watch } from 'vue'
-import { HASH_LABELS, fileSize, matchingAlgorithm } from '../utils/hash'
+import { HASH_LABELS, fileSize, matchingAlgorithm } from '../../../Modules/TextTools/renderer'
 import SegmentedControl from './SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useCopyFeedback } from '../composables/useCopyFeedback'
@@ -97,7 +97,7 @@ async function copy(row) {
         :placeholder="$t('toolHash.pasteTheDigestYouWere')"
         :aria-label="$t('toolHash.expectedDigest')"
       />
-      <span v-if="check.checked" class="th-verdict" :class="{ ok: check.algorithm }">
+      <span v-if="check.isChecked" class="th-verdict" :class="{ ok: check.algorithm }">
         <AppIcon :name="check.algorithm ? 'check' : 'x'" />
         {{ check.algorithm ? `matches ${HASH_LABELS[check.algorithm]}` : $t('toolUuid.noMatch') }}
       </span>

@@ -9,7 +9,7 @@ import { useVaultStore } from './vaultStore'
 import { useSnippetStore } from './snippetStore'
 import { isSecret } from '../utils/secretSnippet'
 import { snippetSource } from '../utils/snippetSource'
-import { detectTextFormat, formatJson, formatXml } from '../utils/textFormats'
+import { detectTextFormat, formatJson, formatXml } from '../../../Modules/TextTools/renderer'
 import { applyUnifiedDiff } from '../../../shared-legacy/unifiedDiff'
 import { comparedSides } from '../utils/sideText'
 import { copyActions } from './diffCopy'
@@ -29,12 +29,12 @@ let diskNoticeTimer = null
 // null once dismissed for the current content, or once it's already pretty.
 function formatHintFor(file, dismissedContent) {
   if (!file?.content || file.content === dismissedContent) return null
-  const detected = detectTextFormat(file.content)
-  if (!detected) return null
-  if (!detected.valid) return detected // carries kind, error, and line/column when known
-  const pretty = detected.kind === 'json' ? formatJson(file.content) : formatXml(file.content)
+  const { isValid, ...hint } = detectTextFormat(file.content) ?? {}
+  if (!hint.kind) return null
+  if (!isValid) return { ...hint, valid: false } // carries kind, error, and line/column when known
+  const pretty = hint.kind === 'json' ? formatJson(file.content) : formatXml(file.content)
   if (pretty.trim() === file.content.trim()) return null // already pretty
-  return { kind: detected.kind, valid: true }
+  return { kind: hint.kind, valid: true }
 }
 
 const reloadedNote = (names) => {

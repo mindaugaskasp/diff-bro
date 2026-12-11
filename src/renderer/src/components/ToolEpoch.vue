@@ -4,7 +4,12 @@
 // rows (ISO / relative / local). Pure conversions live in utils/epoch.js.
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { nowEpoch, epochRows, pickToEpoch, nowLocalInput } from '../utils/epoch'
+import {
+  nowEpoch,
+  epochRows,
+  pickToEpoch,
+  nowLocalInput
+} from '../../../Modules/TextTools/renderer'
 import { isDarkTheme } from '../utils/themes'
 import SegmentedControl from './SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -39,8 +44,10 @@ const timer = setInterval(() => (live.value = nowEpoch(unit.value)), 1000)
 watch(unit, () => (live.value = nowEpoch(unit.value)))
 onBeforeUnmount(() => clearInterval(timer))
 
-const pickedEpoch = computed(() => pickToEpoch(picked.value, { unit: unit.value, tz: tz.value }))
-const rows = computed(() => epochRows(epochIn.value, { unit: unit.value }))
+const pickedEpoch = computed(() =>
+  pickToEpoch(picked.value ?? '', { unit: unit.value, zone: tz.value })
+)
+const rows = computed(() => epochRows(epochIn.value ?? '', unit.value))
 
 // The field shows/accepts "YYYY-MM-DD HH:MM"; the calendar button fills it and
 // "Now" seeds it — both from the native "…THH:MM" form.
@@ -130,9 +137,9 @@ async function copy(text) {
         <div v-if="rows.length" class="te-rows">
           <div v-for="r in rows" :key="r.key" class="te-res">
             <span class="te-res-k">{{ r.key }}</span>
-            <span class="te-res-v">{{ r.value }}</span>
-            <button class="te-copy" :aria-label="$t('common.copy')" @click="copy(r.value)">
-              <AppIcon :name="copied === r.value ? 'check' : 'copy'" />
+            <span class="te-res-v">{{ r.text }}</span>
+            <button class="te-copy" :aria-label="$t('common.copy')" @click="copy(r.text)">
+              <AppIcon :name="copied === r.text ? 'check' : 'copy'" />
             </button>
           </div>
         </div>

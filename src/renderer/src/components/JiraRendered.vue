@@ -2,7 +2,7 @@
 // A Jira block tree (utils/jiraRender) rendered as real elements — all text
 // interpolated, never HTML injection (rule 7).
 import { computed } from 'vue'
-import { parseJira } from '../utils/jiraRender'
+import { parseJira } from '../../../Modules/TextTools/renderer'
 import { arrayOfShape } from '../utils/props'
 import JiraInline from './JiraInline.vue'
 import JiraTable from './JiraTable.vue'
@@ -29,7 +29,7 @@ const indent = (depth) => (depth > 1 ? { marginInlineStart: `${(depth - 1) * 16}
       <component :is="`h${b.level}`" v-if="b.type === 'heading'" class="ji-h">
         <JiraInline :nodes="b.inlines" />
       </component>
-      <ol v-else-if="b.type === 'list' && b.ordered" class="ji-list">
+      <ol v-else-if="b.type === 'list' && b.isOrdered" class="ji-list">
         <li
           v-for="(it, k) in b.items"
           :key="k"
@@ -39,18 +39,18 @@ const indent = (depth) => (depth > 1 ? { marginInlineStart: `${(depth - 1) * 16}
           <JiraInline :nodes="it.inlines" />
         </li>
       </ol>
-      <ul v-else-if="b.type === 'list'" class="ji-list" :class="{ 'ji-tasks': b.items[0]?.task }">
+      <ul v-else-if="b.type === 'list'" class="ji-list" :class="{ 'ji-tasks': b.items[0]?.isTask }">
         <li
           v-for="(it, k) in b.items"
           :key="k"
           :style="indent(it.depth)"
           :data-depth="it.depth ?? 1"
-          :class="{ 'ji-task': it.task }"
+          :class="{ 'ji-task': it.isTask }"
         >
           <input
-            v-if="it.task"
+            v-if="it.isTask"
             type="checkbox"
-            :checked="it.checked"
+            :checked="it.isChecked"
             :disabled="!tickable"
             :tabindex="tickable ? 0 : -1"
           />

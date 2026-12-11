@@ -1,6 +1,10 @@
 import { computed } from 'vue'
-import { JIRA_ACTIONS, applyJiraAction } from '../utils/jiraMarkup'
-import { MARKDOWN_ACTIONS, applyMarkdownAction } from '../utils/markdownMarkup'
+import {
+  JIRA_ACTIONS,
+  applyJiraAction,
+  MARKDOWN_ACTIONS,
+  applyMarkdownAction
+} from '../../../Modules/TextTools/renderer'
 
 // The Jira/Markdown markup toolbar: which action set is live, and applying one
 // to whichever editor is on screen. Two languages and two editors, one row.

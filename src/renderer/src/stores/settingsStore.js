@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { loadPersisted, savePersisted } from '../persist'
 import { activeLocale, setLocale as applyLocale } from '../i18n'
 import { isValidAccelerator } from '../utils/accelerator'
-import { noteRecent } from '../utils/tools'
+import { noteRecent } from '../../../Modules/TextTools/renderer'
 import {
   applyTheme,
   isDarkTheme,

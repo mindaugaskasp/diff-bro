@@ -1,5 +1,5 @@
 <script setup>
-import { FORMAT_TYPES } from '../utils/formatType'
+import { FORMAT_TYPES } from '../../../Modules/TextTools/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({ disabled: { type: Boolean, default: false } })

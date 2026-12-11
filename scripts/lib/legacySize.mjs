@@ -23,7 +23,7 @@ export const LEGACY_SIZE = {
   'src/renderer/src/stores/diffStore.js': { file: 695 },
   'src/renderer/src/stores/snippetStore.js': { file: 431 },
   'src/renderer/src/stores/vaultStore.js': { file: 358 },
-  'src/renderer/src/utils/structuralDiff.js': { file: 279 }
+  'src/renderer/src/utils/structuralDiff.js': { file: 278 }
 }
 
 /** Files whose length is a declaration list, where a cap fires on adding a row. */

@@ -1,5 +1,5 @@
 <script setup>
-import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE } from '../utils/tools'
+import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE } from '../../../Modules/TextTools/renderer'
 import { useToolDraft } from '../composables/useToolDraft'
 import { ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'

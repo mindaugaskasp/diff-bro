@@ -24,19 +24,19 @@ describe('domToBlocks', () => {
         type: 'paragraph',
         lines: [
           [
-            { type: 'text', value: 'hello' },
-            { type: 'strong', inlines: [{ type: 'text', value: '!' }] }
+            { type: 'text', text: 'hello' },
+            { type: 'strong', inlines: [{ type: 'text', text: '!' }] }
           ]
         ]
       },
-      { type: 'paragraph', lines: [[{ type: 'text', value: 'world' }]] }
+      { type: 'paragraph', lines: [[{ type: 'text', text: 'world' }]] }
     ])
   })
 
   it('reads a heading and its level', () => {
     const blocks = domToBlocks(root('<h2 class="ji-h">Title</h2>'))
     expect(blocks).toEqual([
-      { type: 'heading', level: 2, inlines: [{ type: 'text', value: 'Title' }] }
+      { type: 'heading', level: 2, inlines: [{ type: 'text', text: 'Title' }] }
     ])
   })
 
@@ -45,7 +45,7 @@ describe('domToBlocks', () => {
     expect(blocks).toEqual([
       {
         type: 'paragraph',
-        lines: [[{ type: 'text', value: 'one' }], [{ type: 'text', value: 'two' }]]
+        lines: [[{ type: 'text', text: 'one' }], [{ type: 'text', text: 'two' }]]
       }
     ])
   })
@@ -58,11 +58,11 @@ describe('domToBlocks', () => {
       )
     )
     expect(blocks[0].lines[0]).toEqual([
-      { type: 'strong', inlines: [{ type: 'text', value: 'b' }] },
-      { type: 'em', inlines: [{ type: 'text', value: 'i' }] },
-      { type: 'ins', inlines: [{ type: 'text', value: 'u' }] },
-      { type: 'del', inlines: [{ type: 'text', value: 's' }] },
-      { type: 'code', value: 'c' },
+      { type: 'strong', inlines: [{ type: 'text', text: 'b' }] },
+      { type: 'em', inlines: [{ type: 'text', text: 'i' }] },
+      { type: 'ins', inlines: [{ type: 'text', text: 'u' }] },
+      { type: 'del', inlines: [{ type: 'text', text: 's' }] },
+      { type: 'code', text: 'c' },
       { type: 'link', label: 'l', href: 'u' }
     ])
   })
@@ -73,8 +73,8 @@ describe('domToBlocks', () => {
       {
         type: 'strong',
         inlines: [
-          { type: 'text', value: 'a' },
-          { type: 'em', inlines: [{ type: 'text', value: 'b' }] }
+          { type: 'text', text: 'a' },
+          { type: 'em', inlines: [{ type: 'text', text: 'b' }] }
         ]
       }
     ])
@@ -87,10 +87,10 @@ describe('domToBlocks', () => {
     expect(blocks).toEqual([
       {
         type: 'list',
-        ordered: false,
+        isOrdered: false,
         items: [
-          { depth: 1, inlines: [{ type: 'text', value: 'top' }] },
-          { depth: 2, inlines: [{ type: 'text', value: 'nested' }] }
+          { depth: 1, inlines: [{ type: 'text', text: 'top' }] },
+          { depth: 2, inlines: [{ type: 'text', text: 'nested' }] }
         ]
       }
     ])
@@ -98,7 +98,7 @@ describe('domToBlocks', () => {
 
   it('reads an ordered list', () => {
     const blocks = domToBlocks(root('<ol class="ji-list"><li data-depth="1">a</li></ol>'))
-    expect(blocks[0].ordered).toBe(true)
+    expect(blocks[0].isOrdered).toBe(true)
   })
 
   it('reads a task item and its checked state', () => {
@@ -111,8 +111,8 @@ describe('domToBlocks', () => {
       )
     )
     expect(blocks[0].items).toEqual([
-      { depth: 1, task: true, checked: false, inlines: [{ type: 'text', value: 'todo' }] },
-      { depth: 1, task: true, checked: true, inlines: [{ type: 'text', value: 'done' }] }
+      { depth: 1, isTask: true, isChecked: false, inlines: [{ type: 'text', text: 'todo' }] },
+      { depth: 1, isTask: true, isChecked: true, inlines: [{ type: 'text', text: 'done' }] }
     ])
   })
 
@@ -122,7 +122,7 @@ describe('domToBlocks', () => {
       '<ul class="ji-list ji-tasks"><li class="ji-task" data-depth="1"><input type="checkbox">x</li></ul>'
     )
     el.querySelector('input').checked = true
-    expect(domToBlocks(el)[0].items[0].checked).toBe(true)
+    expect(domToBlocks(el)[0].items[0].isChecked).toBe(true)
   })
 
   it('reads a code block verbatim', () => {
@@ -139,7 +139,7 @@ describe('domToBlocks', () => {
     expect(blocks).toEqual([
       {
         type: 'quote',
-        children: [{ type: 'paragraph', lines: [[{ type: 'text', value: 'in' }]] }]
+        children: [{ type: 'paragraph', lines: [[{ type: 'text', text: 'in' }]] }]
       }
     ])
   })
@@ -157,8 +157,8 @@ describe('domToBlocks', () => {
       {
         type: 'table',
         align: ['center'],
-        head: [[{ type: 'text', value: 'h' }]],
-        rows: [[[{ type: 'text', value: 'c' }]]]
+        head: [[{ type: 'text', text: 'h' }]],
+        rows: [[[{ type: 'text', text: 'c' }]]]
       }
     ])
   })
@@ -176,20 +176,20 @@ describe('domToBlocks', () => {
   // Rule 8's safety net: off-whitelist can only come back out as text.
   it('degrades an unknown element to its text', () => {
     const blocks = domToBlocks(root('<div><iframe src="evil"></iframe>hello</div>'))
-    expect(blocks).toEqual([{ type: 'paragraph', lines: [[{ type: 'text', value: 'hello' }]] }])
+    expect(blocks).toEqual([{ type: 'paragraph', lines: [[{ type: 'text', text: 'hello' }]] }])
   })
 
   it('degrades an unknown inline element to its text', () => {
     const blocks = domToBlocks(root('<p class="ji-p">a<span class="what">b</span></p>'))
     expect(blocks[0].lines[0]).toEqual([
-      { type: 'text', value: 'a' },
-      { type: 'text', value: 'b' }
+      { type: 'text', text: 'a' },
+      { type: 'text', text: 'b' }
     ])
   })
 
   it('skips a block that browsers leave behind as empty', () => {
     expect(domToBlocks(root('<p class="ji-p"></p><p class="ji-p">x</p>'))).toEqual([
-      { type: 'paragraph', lines: [[{ type: 'text', value: 'x' }]] }
+      { type: 'paragraph', lines: [[{ type: 'text', text: 'x' }]] }
     ])
   })
 })
@@ -210,7 +210,7 @@ describe('domToBlocks — shapes the browser leaves behind', () => {
       root('<blockquote class="ji-quote"><p class="ji-p">in</p></blockquote>')
     )
     expect(blocks[0].children).toEqual([
-      { type: 'paragraph', lines: [[{ type: 'text', value: 'in' }]] }
+      { type: 'paragraph', lines: [[{ type: 'text', text: 'in' }]] }
     ])
   })
 
@@ -218,12 +218,12 @@ describe('domToBlocks — shapes the browser leaves behind', () => {
     const el = root('<p class="ji-p">x</p>')
     el.querySelector('p').appendChild(document.createTextNode(''))
     expect(el.querySelector('p').childNodes.length).toBe(2)
-    expect(domToBlocks(el)[0].lines[0]).toEqual([{ type: 'text', value: 'x' }])
+    expect(domToBlocks(el)[0].lines[0]).toEqual([{ type: 'text', text: 'x' }])
   })
 
   it('ignores a comment node', () => {
     const el = root('<p class="ji-p">x</p>')
     el.querySelector('p').appendChild(document.createComment('note'))
-    expect(domToBlocks(el)[0].lines[0]).toEqual([{ type: 'text', value: 'x' }])
+    expect(domToBlocks(el)[0].lines[0]).toEqual([{ type: 'text', text: 'x' }])
   })
 })

@@ -1,7 +1,7 @@
 // Names here are search ALIASES — deliberately wordier than the registry label
 // ("Epoch / Date" so typing "date" finds it); icon and action word come from the
 // registry so the two surfaces agree. Keys, not text: utils/ is pure.
-import { toolById } from './tools'
+import { toolById } from '../../../Modules/TextTools/renderer'
 
 export const CONVERT_TOOLS = [
   { id: 'base64', nameKey: 'tools.alias.base64', panel: 'base64' },

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { applyDomFormat, isInListItem } from '../../../src/renderer/src/utils/domFormat'
 import { domToBlocks } from '../../../src/renderer/src/utils/domToBlocks'
-import { serializeMarkdown } from '../../../src/renderer/src/utils/markdownSerialize'
+import { serializeMarkdown } from '../../../src/Modules/TextTools/renderer'
 
 // Asserted through the serializer: the claim is that the snippet's MARKUP
 // changed, not that the DOM did.

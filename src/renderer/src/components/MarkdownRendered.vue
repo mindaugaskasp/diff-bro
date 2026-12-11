@@ -3,7 +3,7 @@
 // it through the same renderer the Jira preview uses — real DOM via
 // interpolation, never v-html (rule 7).
 import { computed } from 'vue'
-import { parseMarkdown } from '../utils/markdownRender'
+import { parseMarkdown } from '../../../Modules/TextTools/renderer'
 import JiraRendered from './JiraRendered.vue'
 
 const props = defineProps({

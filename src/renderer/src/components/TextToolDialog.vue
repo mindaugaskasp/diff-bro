@@ -6,7 +6,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useSnippetStore } from '../stores/snippetStore'
 import { toolOutput } from '../composables/useToolOutput'
-import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, toolById } from '../utils/tools'
+import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, toolById } from '../../../Modules/TextTools/renderer'
 import { useSettingsStore } from '../stores/settingsStore'
 import { t } from '../i18n'
 import BaseDialog from './BaseDialog.vue'

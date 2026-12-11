@@ -34,6 +34,12 @@ where the concept lives in this repo.
 - **Shelf** — Quick Look with nothing typed: Pinned, Recent, then the tools used
   last (`utils/quickLook.js`).
 
+## Text tools
+
+- **Text selection** — a whole text with the start and end of what is selected
+  in it. Every formatting-toolbar action takes one and answers a new one
+  (`src/Modules/TextTools/Domain/TextSelection.ts`).
+
 ## Security
 
 - **CSP** — _Content Security Policy._ A page-level allowlist (`connect-src

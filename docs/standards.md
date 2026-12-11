@@ -571,7 +571,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   focus trap). Its panel is BaseDialog's, so a dialog sizes itself with the
   `width` prop — scoped CSS cannot reach into a child. `:escape-closes="false"`
   for dialogs holding unsaved input. A new tool is an entry in the registry
-  (`utils/tools.js`), a `Tool*.vue` panel, and a case in `TextToolDialog` /
+  (`src/Modules/TextTools/Domain/tools.ts`), a `Tool*.vue` panel, and a case in `TextToolDialog` /
   `QuickLookConvert` — never another dialog component. Every tool is a panel:
   there is no text-buffer/validate path left to fall back on.
 - **A dialog is a sheet whose body scrolls, never the dialog** (#144, Q8). The

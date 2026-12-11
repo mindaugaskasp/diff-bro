@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { FORMAT_TYPES, formatAs, suggestedFormatType } from '../utils/formatType'
+import { FORMAT_TYPES, formatAs, suggestedFormatType } from '../../../Modules/TextTools/renderer'
 import { useDiffStore } from '../stores/diffStore'
 import { t } from '../i18n'
 

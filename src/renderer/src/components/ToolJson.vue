@@ -2,7 +2,7 @@
 import { useToolDraft } from '../composables/useToolDraft'
 import { t } from '../i18n'
 import { computed, ref } from 'vue'
-import { stringifyJson, jsonPath, sortDeep } from '../utils/json'
+import { stringifyJson, jsonPath, sortDeep } from '../../../Modules/TextTools/renderer'
 import SegmentedControl from './SegmentedControl.vue'
 import JsonTree from './JsonTree.vue'
 import HighlightedTextarea from './HighlightedTextarea.vue'

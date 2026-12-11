@@ -56,7 +56,7 @@ violated.
 - `utils/` imports no Vue/stores/components; `composables/` imports no component
 - `complexity` ≤ 10, `max-depth` ≤ 3, `max-params` ≤ 4
 - new format → `adapters/`, never a special case in `DiffViewer`
-- new modal → `BaseDialog` + `width` prop; new tool → `utils/tools.js` +
+- new modal → `BaseDialog` + `width` prop; new tool → `src/Modules/TextTools/Domain/tools.ts` +
   `Tool*.vue`
 - boundary objects → typedef in `types.js` + `shaped()` validator
 - new shortcut → **both** `src/main/index.js` and `MenuBar.vue`; `CmdOrCtrl` in

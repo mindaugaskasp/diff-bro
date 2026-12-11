@@ -62,11 +62,7 @@ export const KNIP_BASELINE = [
   'exports src/renderer/src/utils/changeRegister.js REGISTER_HEADER',
   'exports src/renderer/src/utils/lockfile/parse.js lockfileKind',
   'exports src/renderer/src/utils/lockfile/pnpm.js splitPackageKey',
-  'exports src/renderer/src/utils/markupEdit.js head',
-  'exports src/renderer/src/utils/markupEdit.js lineBounds',
-  'exports src/renderer/src/utils/markupEdit.js tail',
   'exports src/renderer/src/utils/nameComplete.js matchingNames',
-  'exports src/renderer/src/utils/regex.js MAX_SUBJECT',
   'exports src/renderer/src/utils/settingsDefaults.js DEFAULT_MAX_SNIPPET_SIZE_KB',
   'exports src/renderer/src/utils/settingsDefaults.js DEFAULT_SNIPPET_DIALOG_SIZE',
   'exports src/renderer/src/utils/settingsDefaults.js DIALOG_SIZE_MAX',
@@ -81,7 +77,6 @@ export const KNIP_BASELINE = [
   'exports src/renderer/src/utils/tabs.js UNTITLED',
   'exports src/renderer/src/utils/tabs.js firstLineOf',
   'exports src/renderer/src/utils/themes.js SYSTEM_THEME',
-  'exports src/renderer/src/utils/uuid.js uuidToBytes',
   'exports src/renderer/src/utils/vaultEntries.js readSharedTo',
   'unlisted tests/renderer/sfcTemplates.test.js @vue/compiler-sfc'
 ]

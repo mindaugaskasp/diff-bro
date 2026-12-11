@@ -64,7 +64,7 @@ export const securityMenu = (send) => ({
   ]
 })
 
-// The Tools panel's job groups (utils/toolGroups.js), so the menu and the panel agree.
+// The Tools panel's job groups (TextTools' toolGroups.ts), so the menu and the panel agree.
 /** @param {(action: string) => void} send */
 export const toolsMenu = (send) => ({
   label: t('menu.tools.title'),

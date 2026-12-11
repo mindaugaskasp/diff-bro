@@ -2,7 +2,7 @@
 // only on something distinctive (a false positive mis-colors a whole snippet, a
 // miss only lands on plaintext), ordered most-distinctive-first, and bounded —
 // the content can come from a snippet somebody else sealed.
-import { validateJson } from './textFormats'
+import { validateJson } from '../../../Modules/TextTools/renderer'
 import { isClaudeLink } from './claudeLink'
 import { looksLikeMermaid } from './mermaid'
 
@@ -204,7 +204,7 @@ const MARKDOWN_FENCE = /^```/m
 const MARKDOWN_STRONG = [/^#{1,6}\s+\S/m, /\[[^\]]+\]\([^)]+\)/]
 const MARKDOWN_WEAK = [/^[-*+]\s+\S/m, /^\d+\.\s+\S/m, /^>\s+\S/m]
 const jsonShaped = (t) => t[0] === '{' || t[0] === '['
-const isJson = (t) => jsonShaped(t) && validateJson(t).valid
+const isJson = (t) => jsonShaped(t) && validateJson(t).isValid
 
 // A heading or link alone is enough; the weaker list/quote signals (also common
 // in plain prose) must appear at least twice together.

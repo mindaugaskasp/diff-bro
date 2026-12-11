@@ -1,7 +1,7 @@
 <script setup>
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref } from 'vue'
-import { parseXml, stringifyXml, xpath } from '../utils/xml'
+import { parseXml, stringifyXml, xpath } from '../../../Modules/TextTools/renderer'
 import SegmentedControl from './SegmentedControl.vue'
 import XmlTree from './XmlTree.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'

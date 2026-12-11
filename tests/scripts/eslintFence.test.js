@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { loadESLint } from 'eslint'
 
 const FENCED = [
-  'src/renderer/src/utils/tools.js',
+  'src/renderer/src/utils/commands.js',
   'src/renderer/src/stores/diffStore.js',
   'src/renderer/src/composables/useCommands.js',
   'src/renderer/src/components/BaseDialog.vue',
@@ -36,7 +36,9 @@ describe('the renderer/main fence survives every narrower config block', () => {
   // The layering rules are the reason the fence is at risk: they are what adds
   // a second block for a renderer subdirectory in the first place.
   it('keeps utils/ pure on top of the fence', async () => {
-    const rule = (await configFor('src/renderer/src/utils/tools.js')).rules['no-restricted-imports']
+    const rule = (await configFor('src/renderer/src/utils/commands.js')).rules[
+      'no-restricted-imports'
+    ]
     const groups = rule[1].patterns.flatMap((p) => p.group)
     expect(groups).toContain('vue')
     expect(groups).toContain('**/features/**')

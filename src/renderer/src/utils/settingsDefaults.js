@@ -5,7 +5,7 @@ import { isLocale } from '../../../shared-legacy/i18n'
 import { defaultQuickLookShortcut, storedQuickLookShortcut } from '../../../shared-legacy/shortcuts'
 import { isValidAccelerator } from './accelerator'
 import { platformId } from '../keys'
-import { MAX_RECENT_TOOLS } from './tools'
+import { MAX_RECENT_TOOLS } from '../../../Modules/TextTools/renderer'
 import { normalizeTheme, osPrefersDark, resolveTheme } from './themes'
 
 export const DEFAULT_QUICKLOOK_SHORTCUT = defaultQuickLookShortcut(platformId)

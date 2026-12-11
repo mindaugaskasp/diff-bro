@@ -12,7 +12,7 @@ import {
 } from '../../../src/renderer/src/utils/commands'
 import { buildMenus } from '../../../src/renderer/src/menus'
 import { flattenCommands } from '../../../src/renderer/src/utils/commandPalette'
-import { TOOLS } from '../../../src/renderer/src/utils/tools'
+import { TOOLS } from '../../../src/Modules/TextTools/renderer'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
 import { createPinia, setActivePinia } from 'pinia'
 

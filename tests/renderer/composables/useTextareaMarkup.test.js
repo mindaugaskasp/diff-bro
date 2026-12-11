@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { useTextareaMarkup } from '../../../src/renderer/src/composables/useTextareaMarkup'
-import { applyMarkdownAction } from '../../../src/renderer/src/utils/markdownMarkup'
+import { applyMarkdownAction } from '../../../src/Modules/TextTools/renderer'
 
 // The launcher writes into a plain textarea, so the markup transforms — which
 // take whole text plus offsets — need the offsets read off the element and the

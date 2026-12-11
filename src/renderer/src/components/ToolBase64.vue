@@ -2,7 +2,7 @@
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref } from 'vue'
 import { t } from '../i18n'
-import { base64DecodeParts, base64Encode, byteLength } from '../utils/base64'
+import { base64DecodeParts, base64Encode, byteLength } from '../../../Modules/TextTools/renderer'
 import SegmentedControl from './SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
@@ -24,7 +24,7 @@ const result = computed(() => {
   if (!text) return { output: '' }
   try {
     if (mode.value === 'encode')
-      return { output: base64Encode(text, { urlSafe: urlSafe.value, wrap: wrap.value }) }
+      return { output: base64Encode(text, { isUrlSafe: urlSafe.value, shouldWrap: wrap.value }) }
     return { output: base64DecodeParts(text) }
   } catch {
     return { error: t('toolBase64.invalid') }

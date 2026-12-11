@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { loadPersistedJson, savePersisted } from '../../persist'
-import { TOOLS, toolById, toolRows } from '../../utils/tools'
+import { TOOLS, toolById, toolRows } from '../../../../Modules/TextTools/renderer'
 
 // Its own persisted key rather than a corner of settingsStore: pins are this
 // slice's state, and the core store is already at its size cap.

@@ -4,7 +4,7 @@
 // into a feature to satisfy a menu item.
 
 import { saveTabAsFile } from './snippetFileSave'
-import { TOOLS } from './tools'
+import { TOOLS } from '../../../Modules/TextTools/renderer'
 import { showsSplitView, showsWhitespaceToggle } from './viewChrome'
 import { MAX_TABS, blankSnapshot, isSnippetTab } from './tabs'
 import { tabsFullMessage } from './cliCommand'

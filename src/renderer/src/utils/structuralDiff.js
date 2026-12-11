@@ -2,8 +2,7 @@
 // key order and formatting are gone before anything is compared and only real
 // differences survive. Pure: no Vue, no store, no Monaco.
 import { parse as parseYaml } from 'yaml'
-import { detectTextFormat } from './textFormats'
-import { parseXml } from './xml'
+import { detectTextFormat, parseXml } from '../../../Modules/TextTools/renderer'
 
 /**
  * @typedef {object} TreeRow
@@ -96,7 +95,7 @@ const YAML_EXT = /\.(ya?ml)$/i
 function formatOf(side) {
   const text = side?.content ?? ''
   const sniffed = detectTextFormat(text)
-  if (sniffed) return sniffed.valid ? sniffed.kind : null
+  if (sniffed) return sniffed.isValid ? sniffed.kind : null
   if (!YAML_EXT.test(side?.name ?? '')) return null
   return parseStructured(text, 'yaml').error ? null : 'yaml'
 }

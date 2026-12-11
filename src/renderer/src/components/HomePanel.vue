@@ -6,8 +6,7 @@ import { useToolsStore } from '../features/tools'
 import { useHomeActions } from '../composables/useHomeActions'
 import { sidebarRecent } from '../utils/sidebarRecent'
 import { rowKind } from '../utils/rowKind'
-import { namedTools } from '../utils/tools'
-import { toolHue } from '../utils/toolGroups'
+import { namedTools, toolHue } from '../../../Modules/TextTools/renderer'
 import { ago } from '../utils/relativeTime'
 import { t } from '../i18n'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -51,7 +50,7 @@ const pinned = computed(() =>
       .filter((e) => e.favorite)
       .map((e) => fromEntry(e.from ? 'received' : 'diff', e)),
     ...snippets.entries.filter((e) => e.favorite).map((e) => fromEntry('snippet', e)),
-    ...tools.value.filter((tool) => tool.pinned).map(toolItem)
+    ...tools.value.filter((tool) => tool.isPinned).map(toolItem)
   ]
     .filter(matches)
     .slice(0, MAX_PINS)

@@ -10,10 +10,10 @@ import {
   uuidV6,
   uuidV7,
   formatUuid,
-  uuidInfo,
+  describeUuid,
   toCanonicalUuid,
   UUID_NAMESPACES
-} from '../utils/uuid'
+} from '../../../Modules/TextTools/renderer'
 import SegmentedControl from './SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
@@ -55,10 +55,10 @@ watch([namespace, name], () => isV5.value && generate())
 const canonical = computed(() => toCanonicalUuid(uuid.value))
 const display = computed(() =>
   canonical.value
-    ? formatUuid(canonical.value, { form: form.value, upper: caseOpt.value === 'upper' })
+    ? formatUuid(canonical.value, { form: form.value, isUpper: caseOpt.value === 'upper' })
     : ''
 )
-const info = computed(() => (canonical.value ? uuidInfo(canonical.value) : null))
+const info = computed(() => (canonical.value ? describeUuid(canonical.value) : null))
 
 // v5 is a one-way hash, so it can't be reversed to a name — but a candidate can
 // be verified: does it equal what this namespace + name produce?
