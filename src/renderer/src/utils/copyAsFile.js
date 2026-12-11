@@ -57,7 +57,7 @@ export function snippetFile(snippet) {
     return { error: "Secret snippets can't be copied as a file — use Copy content." }
   }
   if (!snippet.content) return { error: 'That snippet is empty — nothing to copy.' }
-  const ext = LANG_EXT[snippet.lang] ?? (snippet.lang || 'txt')
+  const ext = Object.hasOwn(LANG_EXT, snippet.lang) ? LANG_EXT[snippet.lang] : snippet.lang || 'txt'
   return { name: `${stem(snippet.name, 'snippet')}.${ext}`, content: snippet.content }
 }
 
