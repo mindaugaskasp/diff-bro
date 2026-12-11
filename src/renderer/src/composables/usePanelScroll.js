@@ -12,7 +12,12 @@ function fieldWantsIt(el, dir) {
   return dir > 0 ? el.selectionStart < el.value.length : el.selectionStart > 0
 }
 
-const DIRECTION = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }
+const DIRECTION = new Map([
+  ['ArrowDown', 1],
+  ['PageDown', 1],
+  ['ArrowUp', -1],
+  ['PageUp', -1]
+])
 
 /**
  * @param {{ value: HTMLElement|null }} panel  the scroll container
@@ -21,7 +26,7 @@ const DIRECTION = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }
 export function usePanelScroll(panel) {
   function onKeydown(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return
-    const dir = DIRECTION[e.key]
+    const dir = DIRECTION.get(e.key)
     const el = panel.value
     if (!dir || !el || fieldWantsIt(e.target, dir)) return
 

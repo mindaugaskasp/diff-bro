@@ -20,7 +20,7 @@ const DIALECTS = {
   jira: { parse: parseJira, serialize: serializeJira }
 }
 
-const dialectOf = (name) => DIALECTS[name] ?? DIALECTS.markdown
+const dialectOf = (name) => (Object.hasOwn(DIALECTS, name) ? DIALECTS[name] : DIALECTS.markdown)
 
 function insertText(root, text) {
   const selection = root?.ownerDocument?.defaultView?.getSelection?.()

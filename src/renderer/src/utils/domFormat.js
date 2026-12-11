@@ -203,13 +203,14 @@ function keepingCaret(root, retagBlock) {
  */
 export function applyDomFormat(root, id) {
   if (!root || !rangeIn(root)) return false
-  if (INLINE_TAG[id]) {
+  const isIn = (table) => Object.hasOwn(table, id)
+  if (isIn(INLINE_TAG)) {
     return wrapSelection(root, INLINE_TAG[id], (el) => {
       if (id === 'code') el.className = 'ji-mono'
     })
   }
-  if (HEADING_LEVEL[id]) return keepingCaret(root, () => heading(root, id))
-  if (LIST_KIND[id]) return keepingCaret(root, () => list(root, id))
+  if (isIn(HEADING_LEVEL)) return keepingCaret(root, () => heading(root, id))
+  if (isIn(LIST_KIND)) return keepingCaret(root, () => list(root, id))
   if (id === 'quote') return keepingCaret(root, () => quote(root))
-  return ACTIONS[id]?.(root) ?? false
+  return isIn(ACTIONS) ? ACTIONS[id](root) : false
 }
