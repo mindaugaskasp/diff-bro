@@ -89,7 +89,7 @@ regression test from decoration.
    it is fenced.** While Settings ▸ Integrations ▸ Network ▸ Share on this
    network is on (the default), main opens an mDNS socket (UDP 5353, TTL 1) and
    one TCP listener. The fences:
-   - Both live in `src/main/lan/` and nowhere else: `net` and `dgram` are
+   - Both live in `src/Modules/LAN/Infrastructure/` and nowhere else: `net` and `dgram` are
      lint-banned outside it, and `http`, `https`, `http2` and `tls` everywhere.
    - The TCP listener binds to private interface addresses only, never
      `0.0.0.0`. The mDNS socket listens on UDP 5353 on every interface, which

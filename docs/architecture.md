@@ -53,7 +53,7 @@ flowchart TB
 - **The network kill-switch keeps the app off the internet** — every request that
   isn't `file://` / `devtools://` / `blob:` / `data:` (or the Vite dev server in
   dev mode) is cancelled at the session level.
-- **The one exception is fenced in `src/main/lan/`.** Sharing on the local
+- **The one exception is fenced in `src/Modules/LAN/Infrastructure/`.** Sharing on the local
   network opens an mDNS socket and one TCP listener there and nowhere else
   (`net` and `dgram` are lint-banned outside it, HTTP and TLS everywhere), bound
   to private interface addresses only. What travels is a public key or the

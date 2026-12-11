@@ -1,25 +1,39 @@
 // The one file that knows where the pure rules of sharing on the local network
-// live. The suites beside it are frozen through the conversion; only these
-// bindings move.
-import * as legacyComputerName from '../../../src/main/lan/computerName.js'
-import * as legacyMdns from '../../../src/main/lan/dnsSd.js'
-import * as legacyFrames from '../../../src/main/lan/frames.js'
-import { cleanPeerName as legacyCleanPeerName } from '../../../src/main/lan/peerName.js'
-import * as legacyPeers from '../../../src/main/lan/peers.js'
-import * as legacyAddress from '../../../src/main/lan/privateAddress.js'
-import * as legacyLimit from '../../../src/main/lan/rateLimit.js'
-import * as legacyServer from '../../../src/main/lan/server.js'
+// live. The suites beside it were frozen through the conversion; only these
+// bindings moved.
+import { Admission } from '../../../src/Modules/LAN/Domain/Admission'
+import { cleanPeerName as moduleCleanPeerName } from '../../../src/Modules/LAN/Domain/cleanPeerName'
+import { FRAME_LIMITS as MODULE_LIMITS } from '../../../src/Modules/LAN/Domain/frameLimits'
+import { isValidHeader as moduleIsValidHeader } from '../../../src/Modules/LAN/Domain/isValidHeader'
+import { PeerTable as ModulePeerTable } from '../../../src/Modules/LAN/Domain/PeerTable'
+import { RateLimit as ModuleRateLimit } from '../../../src/Modules/LAN/Domain/RateLimit'
+import { shownPeers as moduleShownPeers } from '../../../src/Modules/LAN/Domain/shownPeers'
+import { announcementsFrom as moduleAnnouncementsFrom } from '../../../src/Modules/LAN/Infrastructure/announcementsFrom'
+import { burstRunner as moduleBurstRunner } from '../../../src/Modules/LAN/Infrastructure/burstRunner'
+import {
+  type Packet,
+  decodePacket as moduleDecodePacket
+} from '../../../src/Modules/LAN/Infrastructure/decodePacket'
+import { encodeAnnouncement as moduleEncodeAnnouncement } from '../../../src/Modules/LAN/Infrastructure/encodeAnnouncement'
+import { encodeFrame as moduleEncodeFrame } from '../../../src/Modules/LAN/Infrastructure/encodeFrame'
+import { encodeQuery as moduleEncodeQuery } from '../../../src/Modules/LAN/Infrastructure/encodeQuery'
+import { frameReader as moduleFrameReader } from '../../../src/Modules/LAN/Infrastructure/frameReader'
+import { isPrivateAddress as moduleIsPrivateAddress } from '../../../src/Modules/LAN/Infrastructure/isPrivateAddress'
+import { isServiceQuestion as moduleIsServiceQuestion } from '../../../src/Modules/LAN/Infrastructure/isServiceQuestion'
+import { MDNS } from '../../../src/Modules/LAN/Infrastructure/mdns'
+import {
+  type InterfaceTable,
+  privateInterfaceAddresses as modulePrivateAddresses
+} from '../../../src/Modules/LAN/Infrastructure/privateInterfaceAddresses'
+import { reachableAt as moduleReachableAt } from '../../../src/Modules/LAN/Infrastructure/reachableAt'
+import { readComputerName } from '../../../src/Modules/LAN/Infrastructure/readComputerName'
 
 type Fields = Readonly<Record<string, unknown>>
-
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
 
 // ── addresses ────────────────────────────────────────────────────────────────
 
 export function isPrivateAddress(address: unknown): boolean {
-  return ask(legacyAddress.isPrivateAddress, address) as boolean
+  return moduleIsPrivateAddress(address)
 }
 
 export interface InterfaceAddress {
@@ -31,24 +45,24 @@ export interface InterfaceAddress {
 
 // The addresses of this machine that sharing may bind to.
 export function privateInterfaceAddresses(table: unknown): InterfaceAddress[] {
-  return ask(legacyAddress.privateInterfaceAddresses, table) as InterfaceAddress[]
+  return modulePrivateAddresses(table as InterfaceTable)
 }
 
 // The address a peer named for itself when it is a private one, else where its packet came from.
 export function reachableAt(named: unknown, source: string): string {
-  return ask(legacyAddress.reachableAt, named, source) as string
+  return moduleReachableAt(named, source)
 }
 
 // ── frames ───────────────────────────────────────────────────────────────────
 
-export const FRAME_LIMITS = legacyFrames.FRAME_LIMITS
+export const FRAME_LIMITS = { header: MODULE_LIMITS.header, ['item']: MODULE_LIMITS.sealed }
 
 export function isValidHeader(header: unknown): boolean {
-  return ask(legacyFrames.validateHeader, header) as boolean
+  return moduleIsValidHeader(header)
 }
 
 export function encodeFrame(header: unknown, body?: Buffer | null): Buffer {
-  return ask(legacyFrames.encodeFrame, header, body) as Buffer
+  return moduleEncodeFrame(header, body)
 }
 
 interface Frame {
@@ -63,16 +77,16 @@ export interface FrameReader {
 }
 
 export function frameReader(accept?: (header: Fields) => boolean): FrameReader {
-  return ask(legacyFrames.createFrameReader, accept ? { accept } : undefined) as FrameReader
+  return moduleFrameReader(accept) as FrameReader
 }
 
 // ── finding peers ────────────────────────────────────────────────────────────
 
-export const SERVICE = legacyMdns.SERVICE as string
-export const ANNOUNCE_TTL = legacyMdns.ANNOUNCE_TTL as number
+export const SERVICE: string = MDNS.service
+export const ANNOUNCE_TTL: number = MDNS.announceTtl
 
 export function encodeQuery(): Buffer {
-  return ask(legacyMdns.encodeQuery) as Buffer
+  return moduleEncodeQuery()
 }
 
 export interface Announcement {
@@ -85,16 +99,16 @@ export interface Announcement {
 }
 
 export function encodeAnnouncement(announcement: Announcement): Buffer {
-  return ask(legacyMdns.encodeAnnouncement, announcement) as Buffer
+  return moduleEncodeAnnouncement(announcement)
 }
 
 // Null for bytes that are not a packet this reads.
 export function decodePacket(bytes: unknown): unknown {
-  return ask(legacyMdns.decodePacket, bytes)
+  return moduleDecodePacket(bytes)
 }
 
 export function isServiceQuestion(packet: unknown): boolean {
-  return ask(legacyMdns.asksForService, packet) as boolean
+  return moduleIsServiceQuestion(packet as Packet | null)
 }
 
 export interface Announced {
@@ -107,17 +121,18 @@ export interface Announced {
 }
 
 export function announcementsFrom(packet: unknown): Announced[] {
-  return ask(legacyMdns.announcementsFrom, packet) as Announced[]
+  return moduleAnnouncementsFrom(packet as Packet | null)
 }
 
 export function cleanPeerName(name: unknown, maxChars: number): string {
-  return ask(legacyCleanPeerName, name, maxChars) as string
+  return moduleCleanPeerName(name, maxChars)
 }
 
 // ── the peers seen ───────────────────────────────────────────────────────────
 
-export const MAX_PEERS = legacyPeers.MAX_PEERS as number
-export const MAX_PER_ADDRESS = legacyPeers.MAX_PER_ADDRESS as number
+// The table's own caps; the suite fills it to each and one past.
+export const MAX_PEERS = 256
+export const MAX_PER_ADDRESS = 16
 
 export interface Seen {
   readonly fp: string
@@ -145,17 +160,15 @@ export interface PeerTable {
 }
 
 export function peerTable(self?: string): PeerTable {
-  const table = ask(
-    legacyPeers.createPeerTable,
-    self === undefined ? undefined : { self }
-  ) as Record<string, (...given: unknown[]) => unknown>
+  const table = new ModulePeerTable(self ?? null)
   return {
-    isChangeSeen: (peer, now) => table['saw']?.(peer, now) as boolean,
-    isAnyExpired: (now) => table['expire']?.(now) as boolean,
-    rows: () => table['list']?.() as PeerRow[],
-    endpointOf: (fingerprint) =>
-      table['endpointOf']?.(fingerprint) as { address: string; port: number } | null,
-    clear: () => void table['clear']?.()
+    isChangeSeen: (peer, now) => table.noteSighting(peer, now) === 'changed',
+    isAnyExpired: (now) => table.forgetExpired(now) > 0,
+    rows: () => table.rows(),
+    endpointOf: (fingerprint) => table.endpointOf(fingerprint),
+    clear: (): void => {
+      table.clear()
+    }
   }
 }
 
@@ -168,8 +181,7 @@ export function shownPeers(
   peers: readonly PeerRow[],
   trusted: readonly { fingerprint: string; label: string }[]
 ): ShownPeer[] {
-  const rows = ask(legacyPeers.peerRows, peers, trusted) as (PeerRow & Record<'trusted', boolean>)[]
-  return rows.map(({ ['trusted']: isTrusted, ...row }) => ({ ...row, isTrusted }))
+  return moduleShownPeers(peers, trusted)
 }
 
 // ── limits ───────────────────────────────────────────────────────────────────
@@ -181,23 +193,31 @@ export interface RateLimit {
 }
 
 export function rateLimit(limit: number, windowMs: number): RateLimit {
-  return ask(legacyLimit.createRateLimit, { limit, windowMs }) as RateLimit
+  const rate = new ModuleRateLimit(limit, windowMs)
+  return { ['allow']: (key, now) => rate.isAllowed(key, now), size: () => rate.size() }
 }
 
 // Runs once, a while after the first of a burst of calls.
 export function burstRunner(run: () => void, delayMs: number): () => void {
-  return ask(legacyLimit.coalesce, run, delayMs) as () => void
+  return moduleBurstRunner(run, delayMs)
 }
 
-export const MAX_PER_REMOTE = legacyServer.MAX_PER_REMOTE as number
+// How many connections one address may hold; the suite opens that many and one more.
+export const MAX_PER_REMOTE = 4
 
-export interface Admission {
+export interface Admitting {
   readonly admit: (remote: string) => boolean
   readonly release: (remote: string) => void
 }
 
-export function admission(): Admission {
-  return ask(legacyServer.createAdmission) as Admission
+export function admission(): Admitting {
+  const open = new Admission()
+  return {
+    ['admit']: (remote) => open.isAdmitted(remote),
+    release: (remote): void => {
+      open.release(remote)
+    }
+  }
 }
 
 // ── this computer's name ─────────────────────────────────────────────────────
@@ -211,5 +231,5 @@ export interface Computer {
 }
 
 export function computerName(computer: Computer): Promise<string> {
-  return ask(legacyComputerName.readComputerName, computer) as Promise<string>
+  return readComputerName(computer)
 }

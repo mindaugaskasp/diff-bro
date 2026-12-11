@@ -333,7 +333,7 @@ Every call is logged by tool and item name.
 ## Local network sharing
 
 **Done.** DiffBro instances on one network share keys, diffs and snippets
-directly: mDNS discovery and one TCP listener, fenced in `src/main/lan/`.
+directly: mDNS discovery and one TCP listener, fenced in `src/Modules/LAN/Infrastructure/`.
 
 ```mermaid
 flowchart LR

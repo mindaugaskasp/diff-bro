@@ -1,17 +1,16 @@
 // The one file that knows where the TCP side of sharing on the local network
-// lives. The suite beside it is frozen through the conversion; only these
-// bindings move. Every real socket here is on the loopback.
-import * as legacyServer from '../../../src/main/lan/server.js'
+// lives. The suite beside it was frozen through the conversion; only these
+// bindings moved. Every real socket here is on the loopback.
+import { connectTo as moduleConnectTo } from '../../../src/Modules/LAN/Infrastructure/connectTo'
+import { connectionOver as moduleConnectionOver } from '../../../src/Modules/LAN/Infrastructure/connectionOver'
+import { listenOnPrivate as moduleListen } from '../../../src/Modules/LAN/Infrastructure/listenOnPrivate'
+import { SOCKET_LIMITS } from '../../../src/Modules/LAN/Infrastructure/socketLimits'
 
 type Fields = Readonly<Record<string, unknown>>
 
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
-
-export const IDLE_MS = legacyServer.IDLE_MS as number
-export const FRAME_DEADLINE_MS = legacyServer.FRAME_DEADLINE_MS as number
-export const MAX_CONNECTIONS = legacyServer.MAX_CONNECTIONS as number
+export const IDLE_MS: number = SOCKET_LIMITS.idleMs
+export const FRAME_DEADLINE_MS: number = SOCKET_LIMITS.frameDeadlineMs
+export const MAX_CONNECTIONS: number = SOCKET_LIMITS.maxConnections
 
 export interface Frame {
   readonly header: Fields
@@ -43,18 +42,14 @@ export function listenOnPrivate(
   addresses: readonly string[],
   handlers: Handlers
 ): Promise<Listening> {
-  const { isAccepted, ...others } = handlers
-  return ask(legacyServer.listenOnPrivate, addresses, {
-    ...others,
-    accept: isAccepted
-  }) as Promise<Listening>
+  return moduleListen(addresses, handlers as never)
 }
 
 export function connectTo(
   endpoint: { address: string; port: number },
   handlers: Handlers
 ): Promise<Connection> {
-  return ask(legacyServer.connectTo, endpoint, handlers) as Promise<Connection>
+  return moduleConnectTo(endpoint, handlers as never) as Promise<Connection>
 }
 
 // A socket, as much of one as a connection uses.
@@ -72,5 +67,5 @@ export function connectionOver(
   onFrame: Handlers['onFrame'],
   isAccepted?: Handlers['isAccepted']
 ): Connection {
-  return ask(legacyServer.wrapSocket, socket, onFrame, isAccepted) as Connection
+  return moduleConnectionOver(socket, onFrame as never, isAccepted) as Connection
 }

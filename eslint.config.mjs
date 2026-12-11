@@ -14,7 +14,7 @@ const banned = (names, message) =>
   names.flatMap((n) => [n, `node:${n}`]).map((name) => ({ name, message }))
 const SOCKET_MODULES = banned(
   ['net', 'dgram'],
-  'Sockets live only in src/main/lan, which binds to private interfaces (hard rule 1).'
+  'Sockets live only in src/Modules/LAN/Infrastructure, which binds to private interfaces (hard rule 1).'
 )
 const WEB_MODULES = banned(
   ['http', 'https', 'http2', 'tls'],
@@ -208,14 +208,28 @@ export default [
     languageOptions: { globals: { ...globals.node } }
   },
 
-  // Hard rule 1: the only sockets are the LAN ones, and they live in src/main/lan.
+  // Hard rule 1: the only sockets are the LAN ones, and they live in
+  // src/Modules/LAN/Infrastructure. The renderer's own block bans every Node
+  // module, so its folders are left to it: a second block would replace it.
   {
-    files: ['src/main/**', 'src/preload/**'],
-    ignores: ['src/main/lan/**'],
+    files: [
+      'src/main/**',
+      'src/preload/**',
+      'src/Modules/**',
+      'src/App/Main/**',
+      'src/App/Preload/**',
+      'src/Shared/**'
+    ],
+    ignores: [
+      'src/Modules/LAN/Infrastructure/**',
+      'src/Modules/*/Renderer/**',
+      'src/Modules/*/renderer.ts',
+      'src/Shared/Ui/**'
+    ],
     rules: { 'no-restricted-imports': ['error', { paths: [...SOCKET_MODULES, ...WEB_MODULES] }] }
   },
   {
-    files: ['src/main/lan/**'],
+    files: ['src/Modules/LAN/Infrastructure/**'],
     rules: { 'no-restricted-imports': ['error', { paths: WEB_MODULES }] }
   },
 

@@ -1,22 +1,20 @@
 // The one file that knows where the sharing session lives: what is opened and
 // closed when sharing turns on and off, and what is told to whom. The suite
-// beside it is frozen through the conversion; only these bindings move.
+// beside it was frozen through the conversion; only these bindings moved.
 //
 // No socket is opened here: the listener and the multicast socket are
 // recording stand-ins, and the machine's interfaces are what the suite says.
-import { vi } from 'vitest'
+import { lanSession } from '../../../src/Modules/LAN/index'
+import { ipv4AddressesOf } from '../../../src/Modules/LAN/Infrastructure/ipv4AddressesOf'
+import { sessionDiscovery } from '../../../src/Modules/LAN/Infrastructure/sessionDiscovery'
 import { announcementsFrom, decodePacket } from './subject'
 
 type Fields = Readonly<Record<string, unknown>>
 
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
-
 interface ListenHandlers {
   readonly onFrame: (frame: unknown, connection: unknown) => void
-  readonly accept: (header: Fields) => boolean
-  readonly onClose: (connection: unknown) => void
+  readonly isAccepted?: (header: Fields) => boolean
+  readonly onClose?: (connection: unknown) => void
 }
 
 interface DiscoveryOpening {
@@ -81,39 +79,33 @@ function fakeDiscovery(opening: DiscoveryOpening): Fields {
   }
 }
 
-vi.mock('../../../src/main/lan/privateAddress.js', async (original) => ({
-  ...(await original<Fields>()),
-  privateInterfaceAddresses: (): unknown[] => world.interfaces
-}))
-
-vi.mock('../../../src/main/lan/server.js', async (original) => ({
-  ...(await original<Fields>()),
-  listenOnPrivate: async (addresses: string[], handlers: ListenHandlers): Promise<Fields> => {
-    world.events.push('listen')
-    world.listenedOn.push(addresses)
-    world.handlers = handlers
-    await world.listenGate
-    return {
-      port: world.port,
-      close: (): Promise<void> => {
-        world.events.push('listener closed')
-        return Promise.resolve()
+// The two sockets, as recording stand-ins. Discovery is the module's own over
+// a multicast socket that keeps the packets it is handed.
+function socketsFor(selfFp: string): never {
+  return {
+    interfaceAddresses: (): string[] => ipv4AddressesOf(world.interfaces),
+    listen: async (addresses: string[], handlers: ListenHandlers): Promise<Fields> => {
+      world.events.push('listen')
+      world.listenedOn.push(addresses)
+      world.handlers = handlers
+      await world.listenGate
+      return {
+        port: world.port,
+        close: (): Promise<void> => {
+          world.events.push('listener closed')
+          return Promise.resolve()
+        }
       }
-    }
-  }
-}))
-
-vi.mock('../../../src/main/lan/discovery.js', () => ({
-  createDiscovery: (opening: DiscoveryOpening): Promise<Fields> => {
-    world.events.push('discover')
-    world.opening = opening
-    return world.canDiscover
-      ? Promise.resolve(fakeDiscovery(opening))
-      : Promise.reject(new Error('EADDRINUSE'))
-  }
-}))
-
-const { createLan } = await import('../../../src/main/lan/lan.js')
+    },
+    discover: sessionDiscovery(selfFp, ((opening: DiscoveryOpening): Promise<Fields> => {
+      world.events.push('discover')
+      world.opening = opening
+      return world.canDiscover
+        ? Promise.resolve(fakeDiscovery(opening))
+        : Promise.reject(new Error('EADDRINUSE'))
+    }) as never)
+  } as never
+}
 
 export function resetWorld(): void {
   Object.assign(world, {
@@ -169,46 +161,30 @@ export interface Session {
   readonly logLines: () => string[]
 }
 
-const legacySettings = ({ isEnabled, isVisible, name }: Settings): Fields => ({
-  enabled: isEnabled,
-  visible: isVisible,
-  popups: true,
-  silencedUntil: 0,
-  name
-})
-
 export function openSession(settings: Settings, selfFp: string, now: () => number): Session {
   const seen = { changes: 0, logged: [] as string[] }
-  const lan = ask(createLan, {
-    settings: legacySettings(settings),
+  const lan = lanSession({
+    settings,
     selfFp,
     now,
+    sockets: socketsFor(selfFp),
     onChange: (): void => {
       seen.changes += 1
     },
     log: (message: string): void => {
       seen.logged.push(message)
     }
-  }) as Record<string, (...given: unknown[]) => unknown>
+  })
   return {
-    start: () => lan['start']?.() as Promise<unknown>,
-    stop: () => lan['stop']?.() as Promise<unknown>,
-    apply: (next) => lan['apply']?.(legacySettings(next)) as Promise<unknown>,
-    on: (type, handler) => void lan['on']?.(type, handler),
-    accept: (type, check) => void lan['accept']?.(type, check),
-    onClosed: (handler) => void lan['onClosed']?.(handler),
-    onPeerSeen: (handler) => void lan['onPeerSeen']?.(handler),
-    endpointOf: (fingerprint) =>
-      lan['endpointOf']?.(fingerprint) as { address: string; port: number } | null,
-    peers: () => lan['peers']?.() as { fp: string; name: string; version: number }[],
-    isOnline: () => lan['isOnline']?.() as boolean,
-    settings: (): Settings => {
-      const kept = lan['settings']?.() as Fields
-      return {
-        isEnabled: kept['enabled'] === true,
-        isVisible: kept['visible'] === true,
-        name: String(kept['name'])
-      }
+    ...lan,
+    on: (type, handler): void => {
+      lan.on(type, handler)
+    },
+    accept: (type, check): void => {
+      lan.accept(type, check)
+    },
+    onClosed: (handler): void => {
+      lan.onClosed(handler)
     },
     changes: () => seen.changes,
     logLines: () => seen.logged
@@ -222,11 +198,11 @@ export function arrive(frame: unknown, connection: unknown): void {
 }
 
 export function isAccepted(header: Fields): boolean {
-  return world.handlers?.accept(header) ?? false
+  return world.handlers?.isAccepted?.(header) ?? false
 }
 
 export function closeConnection(connection: unknown): void {
-  world.handlers?.onClose(connection)
+  world.handlers?.onClose?.(connection)
 }
 
 export function announce(peer: Seen): void {

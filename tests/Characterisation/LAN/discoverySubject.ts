@@ -1,17 +1,13 @@
 // The one file that knows where the multicast side of sharing on the local
-// network lives. The suite beside it is frozen through the conversion; only
-// these bindings move.
+// network lives. The suite beside it was frozen through the conversion; only
+// these bindings moved.
 //
 // No packet leaves this machine: the socket is a recording fake, put in place
 // of the platform's before the code under test is loaded, and checked.
 import { EventEmitter } from 'node:events'
-import realDgram from 'node:dgram'
+import realDgram, * as dgramByName from 'node:dgram'
 import { syncBuiltinESMExports } from 'node:module'
 import { vi } from 'vitest'
-
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
 
 interface Sent {
   // The interface it left by.
@@ -111,7 +107,13 @@ const fakeSocket = (options: unknown): never => {
 vi.spyOn(realDgram, 'createSocket').mockImplementation(fakeSocket)
 syncBuiltinESMExports()
 
-const legacyDiscovery = await import('../../../src/main/lan/discovery.js')
+// The code under test imports the socket by name, so that is what is checked.
+if (!vi.isMockFunction(dgramByName.createSocket)) {
+  throw new Error('refusing to go on: the socket is the platform’s own')
+}
+
+const { openDiscovery: moduleOpenDiscovery } =
+  await import('../../../src/Modules/LAN/Infrastructure/openDiscovery')
 
 export interface Peer {
   readonly fp: string
@@ -143,7 +145,7 @@ export async function openDiscovery(
   opening: Opening
 ): Promise<{ discovery: Discovery; wire: Wire }> {
   const before = wires.length
-  const discovery = (await ask(legacyDiscovery.createDiscovery, opening)) as Discovery
+  const discovery = await moduleOpenDiscovery(opening as never)
   const wire = wires[before]
   if (!wire) throw new Error('refusing to go on: the socket was not the recording one')
   return { discovery, wire }
@@ -152,7 +154,7 @@ export async function openDiscovery(
 // A socket that fails to bind.
 export async function failedDiscovery(opening: Opening): Promise<unknown> {
   const before = wires.length
-  const pending = ask(legacyDiscovery.createDiscovery, opening) as Promise<unknown>
+  const pending: Promise<unknown> = moduleOpenDiscovery(opening as never)
   wires[before]?.fail(new Error('EADDRINUSE'))
   return pending.then(
     () => null,

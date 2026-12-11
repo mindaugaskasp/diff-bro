@@ -235,12 +235,20 @@ literally).
 
 - **LAN** — _Local Area Network._ The office or home network your computer is on.
   Diff Bro's network sharing stays inside it: sockets bind to private addresses
-  only, and announcements do not cross a router (`src/main/lan/`).
+  only, and announcements do not cross a router (`src/Modules/LAN`).
 - **mDNS** — _Multicast DNS._ How devices on one network announce themselves
   without a server (UDP 5353 on `224.0.0.251`). Diff Bro announces
   `_diffbro._tcp` with the name you chose, your key's fingerprint and a port.
+- **Peer table** — the computers heard announcing themselves, each kept until
+  its announcement runs out. Announcements are unauthenticated, so it is capped
+  and a live peer keeps the address it was first seen at.
+- **Rate limit** — how many times one sender or address may do a thing in a
+  moving window: three pairing requests a minute, ten items a minute.
+- **Admission** — how many connections one address may hold open at once (four),
+  so a single machine cannot take every slot the listener has.
 - **DNS-SD** — _DNS Service Discovery._ The record layout (PTR, SRV, TXT) mDNS
-  uses to say which services a device offers (`dnsSd.js`).
+  uses to say which services a device offers (`encodeAnnouncement.ts`,
+  `decodePacket.ts`).
 - **Pairing code** — the one-time six-character code shown on the screen of the
   person being added and typed by the person adding (`pairingCode.js`).
 - **Confirm code** — the four characters both screens show after a correct
