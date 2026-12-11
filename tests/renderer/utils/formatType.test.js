@@ -61,5 +61,6 @@ describe('formatAs', () => {
 
   it('refuses a type it does not know', () => {
     expect(formatAs('yaml', 'a: 1')).toEqual({ ok: false })
+    expect(formatAs('toString', 'a: 1')).toEqual({ ok: false })
   })
 })

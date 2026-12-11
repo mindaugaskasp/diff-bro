@@ -71,7 +71,7 @@ const isPlainObject = (n) => n !== null && typeof n === 'object' && !Array.isArr
 // Apply one path step to one node, appending any matches to `out`.
 function stepNode(tok, node, out) {
   if (tok.t === 'child') {
-    if (isPlainObject(node) && tok.k in node) out.push(node[tok.k])
+    if (isPlainObject(node) && Object.hasOwn(node, tok.k)) out.push(node[tok.k])
   } else if (tok.t === 'index') {
     if (Array.isArray(node) && tok.k < node.length) out.push(node[tok.k])
   } else if (tok.t === 'wild') {

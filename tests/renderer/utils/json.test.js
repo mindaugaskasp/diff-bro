@@ -96,6 +96,11 @@ describe('jsonPath', () => {
     expect(at('$.items[9]')).toEqual([])
   })
 
+  it('does not read an inherited key as a child', () => {
+    expect(at('$.toString')).toEqual([])
+    expect(at('$.constructor')).toEqual([])
+  })
+
   it('reports an unsupported path', () => {
     expect(jsonPath(DATA, '$[bad').error).toBeTruthy()
   })

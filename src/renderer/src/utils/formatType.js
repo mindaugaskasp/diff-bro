@@ -39,7 +39,7 @@ const FORMATTERS = {
  */
 export function formatAs(type, content) {
   try {
-    const text = FORMATTERS[type]?.(content)
+    const text = Object.hasOwn(FORMATTERS, type) ? FORMATTERS[type](content) : null
     return typeof text === 'string' ? { ok: true, text } : { ok: false }
   } catch {
     return { ok: false }
