@@ -7,7 +7,7 @@ import cssWorker from 'monaco-editor/language/css/css.worker?worker'
 import htmlWorker from 'monaco-editor/language/html/html.worker?worker'
 import tsWorker from 'monaco-editor/language/typescript/ts.worker?worker'
 import { registerMermaidLanguage } from './monaco-mermaid'
-import { registerJiraLanguage } from './monaco-jira'
+import { registerJiraLanguage } from '../../Modules/TextTools/renderer'
 import {
   conf as shellConf,
   language as shellGrammar

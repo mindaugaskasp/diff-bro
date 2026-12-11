@@ -4,7 +4,7 @@ import { useCommands } from '../../../composables/useCommands'
 import { arrayOfShape } from '../../../utils/props'
 import { toolHue, toolTileGroups } from '../../../../../Modules/TextTools/renderer'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
-import { useToolsStore } from '../toolsStore'
+import { useToolsStore } from '../../../../../App/Renderer/useToolsStore'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../../../types').ToolRow[]>} */

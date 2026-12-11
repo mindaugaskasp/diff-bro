@@ -1,10 +1,10 @@
 <script setup>
-import { useToolDraft } from '../composables/useToolDraft'
+import { useToolDraft } from '../../../Modules/TextTools/renderer'
 import { computed, ref } from 'vue'
-import { processLines } from '../utils/lines'
+import { transformLines } from '../../../Modules/TextTools/renderer'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { offerToolOutput } from '../composables/useToolOutput'
+import { offerToolOutput } from '../../../Modules/TextTools/renderer'
 import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })
@@ -38,16 +38,16 @@ const perLine = ref(true)
 
 const separator = computed(() => sepRaw.value + (perLine.value ? '\n' : ''))
 const result = computed(() =>
-  processLines(input.value, {
+  transformLines(input.value, {
     splitBy: splitBy.value,
-    trim: trim.value,
-    dropBlank: dropBlank.value,
-    dedupe: dedupe.value,
+    shouldTrim: trim.value,
+    shouldDropBlank: dropBlank.value,
+    shouldDedupe: dedupe.value,
     sort: sort.value,
     find: find.value,
     replace: replace.value,
     mode: mode.value,
-    caseInsensitive: caseInsensitive.value,
+    isCaseInsensitive: caseInsensitive.value,
     prefix: prefix.value,
     suffix: suffix.value,
     separator: separator.value

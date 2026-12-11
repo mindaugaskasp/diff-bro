@@ -3,7 +3,7 @@
 // a checksum tool answers is "which of these matches what they published" —
 // and the compare field answers it outright. Digests come from main
 // (src/main/hashing.js); a file is streamed there, never read here.
-import { useToolDraft } from '../composables/useToolDraft'
+import { useToolDraft } from '../../../Modules/TextTools/renderer'
 import { computed, ref, watch } from 'vue'
 import { HASH_LABELS, fileSize, matchingAlgorithm } from '../../../Modules/TextTools/renderer'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'

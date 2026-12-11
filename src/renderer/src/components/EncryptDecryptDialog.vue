@@ -4,7 +4,7 @@ import {
   TOOL_DIALOG_KEY,
   TOOL_DIALOG_SIZE
 } from '../../../Modules/TextTools/renderer'
-import { useToolDraft } from '../composables/useToolDraft'
+import { useToolDraft } from '../../../Modules/TextTools/renderer'
 import { ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { useSettingsStore } from '../stores/settingsStore'

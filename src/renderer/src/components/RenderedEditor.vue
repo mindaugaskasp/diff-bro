@@ -3,7 +3,7 @@
 // interpolation, never v-html (rule 8); useContentEditable owns the loop.
 import { computed, ref } from 'vue'
 import JiraRendered from './JiraRendered.vue'
-import { useContentEditable } from '../composables/useContentEditable'
+import { useContentEditable } from '../../../Modules/TextTools/renderer'
 
 const props = defineProps({
   content: { type: String, default: '' },

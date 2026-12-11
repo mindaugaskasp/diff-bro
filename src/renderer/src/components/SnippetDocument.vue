@@ -3,7 +3,7 @@ import { reactive, ref, computed, watch } from 'vue'
 import { useTabsStore } from '../stores/tabsStore'
 import { useDiffStore } from '../stores/diffStore'
 import { useSnippetDraft } from '../composables/useSnippetDraft'
-import { useFormatToolbar } from '../composables/useFormatToolbar'
+import { useFormatToolbar } from '../../../Modules/TextTools/renderer'
 import { useSnippetEditorView } from '../composables/useSnippetEditorView'
 import { useMonacoInput } from '../composables/useMonacoInput'
 import { useSnippetFileDrop } from '../composables/useSnippetFileDrop'
@@ -71,7 +71,7 @@ const renderedEditor = ref(null)
 const { actions: toolbarActions, applyAction } = useFormatToolbar({
   isMarkdown,
   applySelectionEdit,
-  plain,
+  isPlain: plain,
   rendered: renderedEditor
 })
 

@@ -2,7 +2,7 @@
 // The regex tester. Matches are highlighted by rendering the SEGMENTS the pure
 // engine returns as spans — `v-html` is banned (rule 8), and building markup
 // from a user's own subject is exactly what that rule is for.
-import { useToolDraft } from '../composables/useToolDraft'
+import { useToolDraft } from '../../../Modules/TextTools/renderer'
 import { computed, ref } from 'vue'
 import { REGEX_FLAGS, replaceAll, runRegex } from '../../../Modules/TextTools/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'

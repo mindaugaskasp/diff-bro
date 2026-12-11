@@ -5,7 +5,7 @@
 // case below, never another dialog component.
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useSnippetStore } from '../stores/snippetStore'
-import { toolOutput } from '../composables/useToolOutput'
+import { toolOutput } from '../../../Modules/TextTools/renderer'
 import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, toolById } from '../../../Modules/TextTools/renderer'
 import { useSettingsStore } from '../stores/settingsStore'
 import { t } from '../i18n'

@@ -2,7 +2,7 @@
 // The Tools panel: every registered tool, narrowed by the sidebar search.
 import { computed } from 'vue'
 import ToolTiles from './ToolTiles.vue'
-import { useToolsStore } from '../toolsStore'
+import { useToolsStore } from '../../../../../App/Renderer/useToolsStore'
 import { t } from '../../../i18n'
 import { namedTools } from '../../../../../Modules/TextTools/renderer'
 

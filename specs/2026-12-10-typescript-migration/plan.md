@@ -158,7 +158,7 @@ tests/
 | `Modules/X/Contract`         | `Modules/X/Domain`, `Shared/Kernel`, `Shared/Ipc`, `zod`                |
 | `Modules/X/Application`      | `X/Domain`, `X/Contract`, `Shared/Kernel`, `Shared/Ports`               |
 | `Modules/X/Infrastructure`   | `X/*` except `Renderer`, `Shared/*` except `Ui`, `electron`, `node:*`, and the npm packages named for `X` in `.dependency-cruiser.mjs` |
-| `Modules/X/Renderer`         | `X/Domain`, `X/Contract`, `Shared/Kernel`, `Shared/I18n`, `Shared/Ui`, `vue`, `pinia` |
+| `Modules/X/Renderer`         | `X/Domain`, `X/Contract`, `Shared/Kernel`, `Shared/Ports` (D54, D55), `Shared/I18n`, `Shared/Ui`, `vue`, `pinia` |
 | `Modules/X/**`               | never `Modules/Y/**`, never `App/**`                                    |
 | `Shared/**`                  | never `Modules/**`, never `App/**`                                      |
 | `App/Main`                   | `Modules/*/index.ts`, `Shared/**`                                       |

@@ -1,22 +1,14 @@
 // The one file that knows where the renderer half of TextTools lives. The
-// suites beside it are frozen through the conversion; only these bindings move.
+// suites beside it were frozen through the conversion; only these bindings moved.
 import { createPinia, setActivePinia } from 'pinia'
 import type { ComputedRef, Ref } from 'vue'
-import * as legacyContentEditable from '../../../src/renderer/src/composables/useContentEditable.js'
-import * as legacyFormatToolbar from '../../../src/renderer/src/composables/useFormatToolbar.js'
-import * as legacyPanelScroll from '../../../src/renderer/src/composables/usePanelScroll.js'
-import * as legacyToolDraft from '../../../src/renderer/src/composables/useToolDraft.js'
-import * as legacyToolOutput from '../../../src/renderer/src/composables/useToolOutput.js'
-import { useToolsStore } from '../../../src/renderer/src/features/tools/toolsStore.js'
-import * as legacyCaret from '../../../src/renderer/src/utils/caret.js'
-import * as legacyDomFormat from '../../../src/renderer/src/utils/domFormat.js'
-import * as legacyDomToBlocks from '../../../src/renderer/src/utils/domToBlocks.js'
-import * as legacyLines from '../../../src/renderer/src/utils/lines.js'
+import { useToolsStore } from '../../../src/App/Renderer/useToolsStore'
+import * as converted from '../../../src/Modules/TextTools/renderer'
 
 // The suites hand the surface fakes of events and elements on purpose; this is
 // where they are cast in and the answers cast out.
-function askLegacy(legacyFunction: unknown, ...given: readonly unknown[]): unknown {
-  return (legacyFunction as (...passed: readonly unknown[]) => unknown)(...given)
+function ask(subject: unknown, ...given: readonly unknown[]): unknown {
+  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
 }
 
 export interface LineChoices {
@@ -40,41 +32,34 @@ export interface LinesOutcome {
   readonly error?: string
 }
 
-export const SORTS = legacyLines.SORTS as readonly string[]
+export const SORTS: readonly string[] = converted.LINE_SORTS
 
 export function transformLines(text: string, choices: LineChoices): LinesOutcome {
-  const { shouldTrim, shouldDropBlank, shouldDedupe, isCaseInsensitive, ...shared } = choices
-  return askLegacy(legacyLines.processLines, text, {
-    ...shared,
-    trim: shouldTrim,
-    dropBlank: shouldDropBlank,
-    dedupe: shouldDedupe,
-    caseInsensitive: isCaseInsensitive
-  }) as LinesOutcome
+  return ask(converted.transformLines, text, choices) as LinesOutcome
 }
 
 export function caretOffset(root: Element | null): number | null {
-  return askLegacy(legacyCaret.caretOffset, root) as number | null
+  return ask(converted.caretOffset, root) as number | null
 }
 
 export function restoreCaret(root: Element | null, offset: number | null): void {
-  askLegacy(legacyCaret.restoreCaret, root, offset)
+  ask(converted.restoreCaret, root, offset)
 }
 
 export type Tree = readonly unknown[]
 
 export function domToBlocks(root: Element | null): Tree {
-  return askLegacy(legacyDomToBlocks.domToBlocks, root) as Tree
+  return ask(converted.domToBlocks, root) as Tree
 }
 
 export type FormatOutcome = 'formatted' | 'declined'
 
 export function formatDom(root: Element | null, id: string): FormatOutcome {
-  return askLegacy(legacyDomFormat.applyDomFormat, root, id) === true ? 'formatted' : 'declined'
+  return converted.formatDom(root, id)
 }
 
 export function isInListItem(root: Element | null): boolean {
-  return askLegacy(legacyDomFormat.isInListItem, root) as boolean
+  return ask(converted.isInListItem, root) as boolean
 }
 
 export interface ContentEditable {
@@ -92,7 +77,7 @@ export function useContentEditable(editor: {
   readonly content: Ref<string>
   readonly dialect: Ref<string>
 }): ContentEditable {
-  return askLegacy(legacyContentEditable.useContentEditable, editor) as ContentEditable
+  return ask(converted.useContentEditable, editor) as ContentEditable
 }
 
 export interface Selection {
@@ -114,39 +99,35 @@ export function useFormatToolbar(editors: {
   readonly isPlain?: Ref<boolean>
   readonly rendered?: Ref<{ readonly applyFormat: (id: string) => void } | null>
 }): FormatToolbar {
-  const { isPlain, ...shared } = editors
-  return askLegacy(legacyFormatToolbar.useFormatToolbar, {
-    ...shared,
-    plain: isPlain
-  }) as FormatToolbar
+  return ask(converted.useFormatToolbar, editors) as FormatToolbar
 }
 
 export function usePanelScroll(panel: Readonly<Record<'value', unknown>>): {
   readonly onKeydown: (pressed: unknown) => void
 } {
-  return askLegacy(legacyPanelScroll.usePanelScroll, panel) as {
+  return ask(converted.usePanelScroll, panel) as {
     onKeydown: (pressed: unknown) => void
   }
 }
 
 export function useToolDraft(key: string): Ref<string> {
-  return askLegacy(legacyToolDraft.useToolDraft, key) as Ref<string>
+  return ask(converted.useToolDraft, key) as Ref<string>
 }
 
 export function clearToolDrafts(): void {
-  askLegacy(legacyToolDraft.clearToolDrafts)
+  ask(converted.clearToolDrafts)
 }
 
 export function offerToolOutput(read: () => string, language: () => string): void {
-  askLegacy(legacyToolOutput.offerToolOutput, read, language)
+  ask(converted.offerToolOutput, read, language)
 }
 
 export function toolOutput(): { readonly text: string; readonly language: string } | null {
-  return askLegacy(legacyToolOutput.toolOutput) as { text: string; language: string } | null
+  return ask(converted.toolOutput) as { text: string; language: string } | null
 }
 
 export function clearToolOutput(): void {
-  askLegacy(legacyToolOutput.clearToolOutput)
+  ask(converted.clearToolOutput)
 }
 
 export interface ToolsStore {

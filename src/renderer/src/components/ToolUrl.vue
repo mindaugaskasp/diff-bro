@@ -2,12 +2,12 @@
 // The URL tool panel — hosted in the Tools dialog and the Quick Look launcher.
 // Encode/decode (component or full-URI), plus an editable query-param table that
 // rebuilds the URL as you edit. Pure logic in utils/url.
-import { useToolDraft } from '../composables/useToolDraft'
+import { useToolDraft } from '../../../Modules/TextTools/renderer'
 import { computed, ref, watch } from 'vue'
 import { encodeUrl, decodeUrl, parseQuery, buildQuery } from '../../../Modules/TextTools/renderer'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { offerToolOutput } from '../composables/useToolOutput'
+import { offerToolOutput } from '../../../Modules/TextTools/renderer'
 import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 import { t } from '../i18n'
 

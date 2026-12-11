@@ -91,7 +91,7 @@ export default {
       'Renderer never touches Node, Electron or the main-side layers (hard rule 3).',
       [
         '^src/Modules/$1/(Domain|Contract|Renderer)/',
-        '^src/Shared/(Kernel|I18n|Ui)/',
+        '^src/Shared/(Kernel|Ports|I18n|Ui)/',
         '^node_modules/(vue|pinia|@vue)/'
       ]
     ),

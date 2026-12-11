@@ -16,7 +16,7 @@ import {
 } from '../../../Modules/TextTools/renderer'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { offerToolOutput } from '../composables/useToolOutput'
+import { offerToolOutput } from '../../../Modules/TextTools/renderer'
 import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })

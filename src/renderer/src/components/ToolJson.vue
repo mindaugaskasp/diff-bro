@@ -1,5 +1,5 @@
 <script setup>
-import { useToolDraft } from '../composables/useToolDraft'
+import { useToolDraft } from '../../../Modules/TextTools/renderer'
 import { t } from '../i18n'
 import { computed, ref } from 'vue'
 import { stringifyJson, jsonPath, sortDeep } from '../../../Modules/TextTools/renderer'
@@ -8,7 +8,7 @@ import JsonTree from './JsonTree.vue'
 import HighlightedTextarea from './HighlightedTextarea.vue'
 import { miniLines } from '../../../Shared/Ui/miniLines'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { offerToolOutput } from '../composables/useToolOutput'
+import { offerToolOutput } from '../../../Modules/TextTools/renderer'
 import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })

@@ -3,11 +3,11 @@
 // Decodes header + payload, humanizes the time claims (iat/nbf/exp), and flags
 // the alg + expiry. Decode only — the signature is never verified. Pure logic in
 // utils/jwt.
-import { useToolDraft } from '../composables/useToolDraft'
+import { useToolDraft } from '../../../Modules/TextTools/renderer'
 import { computed } from 'vue'
 import { parseJwt, jwtClaims } from '../../../Modules/TextTools/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { offerToolOutput } from '../composables/useToolOutput'
+import { offerToolOutput } from '../../../Modules/TextTools/renderer'
 import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })

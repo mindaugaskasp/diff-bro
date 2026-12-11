@@ -2,7 +2,7 @@
 // The Epoch / Date tool panel — hosted in both the Tools dialog and the Quick
 // Look launcher. Bidirectional: pick a date → epoch, and an epoch → readable
 // rows (ISO / relative / local). Pure conversions live in utils/epoch.js.
-import { useToolDraft } from '../composables/useToolDraft'
+import { useToolDraft } from '../../../Modules/TextTools/renderer'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import {
   nowEpoch,

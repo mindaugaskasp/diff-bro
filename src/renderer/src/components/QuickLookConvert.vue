@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { usePanelScroll } from '../composables/usePanelScroll'
+import { usePanelScroll } from '../../../Modules/TextTools/renderer'
 import { isStepBack } from '../../../Shared/Ui/isStepBack'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ToolEpoch from './ToolEpoch.vue'
