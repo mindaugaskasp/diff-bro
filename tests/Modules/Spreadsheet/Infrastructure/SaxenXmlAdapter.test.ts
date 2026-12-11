@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { XmlSink } from '../../../../src/Modules/Spreadsheet/Domain/XmlSink'
 import { XlsxError } from '../../../../src/Modules/Spreadsheet/Domain/XlsxError'
-import { scanXml } from '../../../../src/Modules/Spreadsheet/Infrastructure/scanXml'
+import { SaxenXmlAdapter } from '../../../../src/Modules/Spreadsheet/Infrastructure/SaxenXmlAdapter'
+
+const scanner = new SaxenXmlAdapter()
 
 function recorder(stopAfter = Number.POSITIVE_INFINITY): { sink: XmlSink; events: string[] } {
   const events: string[] = []
@@ -18,13 +20,13 @@ function recorder(stopAfter = Number.POSITIVE_INFINITY): { sink: XmlSink; events
 }
 
 const scanMalformed = (): void => {
-  scanXml('<open><unclosed attr="x></open>', {}, 'sheet XML')
+  scanner.scan('<open><unclosed attr="x></open>', {}, 'sheet XML')
 }
 
-describe('scanXml', () => {
+describe('SaxenXmlAdapter', () => {
   it('sends each element, its text and its attributes, raw and decoded', () => {
     const { sink, events } = recorder()
-    scanXml('<a name="P&amp;L"><b>x &lt; y</b></a>', sink, 'XML')
+    scanner.scan('<a name="P&amp;L"><b>x &lt; y</b></a>', sink, 'XML')
     expect(events).toEqual([
       '<a P&amp;L|P&L>',
       '<b undefined|undefined>',
@@ -36,13 +38,13 @@ describe('scanXml', () => {
 
   it('walks a sink that listens to nothing', () => {
     expect(() => {
-      scanXml('<a><b>x</b></a>', {}, 'XML')
+      scanner.scan('<a><b>x</b></a>', {}, 'XML')
     }).not.toThrow()
   })
 
   it('stops as soon as the sink has enough', () => {
     const { sink, events } = recorder(3)
-    scanXml('<a><b/><c/><d/></a>', sink, 'XML')
+    scanner.scan('<a><b/><c/><d/></a>', sink, 'XML')
     expect(events).toEqual(['<a undefined|undefined>', '<b undefined|undefined>', '</b>'])
   })
 

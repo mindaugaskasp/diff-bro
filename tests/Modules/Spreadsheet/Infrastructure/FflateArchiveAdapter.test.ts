@@ -2,14 +2,16 @@ import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import type { ArchiveEntry } from '../../../../src/Modules/Spreadsheet/Domain/InflationPolicy'
 import { XlsxError } from '../../../../src/Modules/Spreadsheet/Domain/XlsxError'
-import { inflateArchive } from '../../../../src/Modules/Spreadsheet/Infrastructure/inflateArchive'
+import { FflateArchiveAdapter } from '../../../../src/Modules/Spreadsheet/Infrastructure/FflateArchiveAdapter'
 
 const ARCHIVE = zipSync({ 'a.xml': strToU8('A'.repeat(1000)), 'b.bin': strToU8('bbb') })
 
-describe('inflateArchive', () => {
+const adapter = new FflateArchiveAdapter()
+
+describe('FflateArchiveAdapter', () => {
   it('offers every entry with its sizes, and inflates the ones admitted', () => {
     const offered: ArchiveEntry[] = []
-    const parts = inflateArchive(ARCHIVE, (entry) => {
+    const parts = adapter.inflate(ARCHIVE, (entry) => {
       offered.push(entry)
       return entry.name === 'a.xml'
     })
@@ -23,7 +25,7 @@ describe('inflateArchive', () => {
   })
 
   it('refuses bytes that are not an archive', () => {
-    expect(() => inflateArchive(strToU8('not a zip'), () => true)).toThrow(
+    expect(() => adapter.inflate(strToU8('not a zip'), () => true)).toThrow(
       new XlsxError('unzip', 'not a readable .xlsx archive')
     )
   })

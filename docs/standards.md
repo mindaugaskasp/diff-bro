@@ -38,7 +38,9 @@ regression test from decoration.
   coverage thresholds. **Run it before declaring any task done.**
 - `npm run typecheck` (`vue-tsc -b`) / `npm run lint:fast` (oxlint, TypeScript
   only) / `npm run check:architecture` (dependency-cruiser) /
-  `npm run check:unused` (knip) / `npm run check:js` / `npm run check:naming` —
+  `npm run check:unused` (knip) / `npm run check:js` / `npm run check:naming` /
+  `npm run check:mirror` / `npm run check:case` (two paths that differ only in
+  letter case) —
   the gates the TypeScript migration added; all run inside `check`.
 - `.githooks/pre-commit` and `.githooks/pre-push` run the fast gates before CI.
   `npm install` points git at them. They find Node through nvm when `PATH` has

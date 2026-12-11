@@ -12,8 +12,8 @@ import { StylesParser } from '../Domain/StylesParser'
 import { WorkbookPartParser } from '../Domain/WorkbookPartParser'
 import { XlsxError } from '../Domain/XlsxError'
 import type { XmlSink } from '../Domain/XmlSink'
-import type { InflateArchive } from './Ports/InflateArchive'
-import type { ScanXml } from './Ports/ScanXml'
+import type { ArchiveInflater } from './Ports/ArchiveInflater'
+import type { XmlScanner } from './Ports/XmlScanner'
 
 type Parts = ReadonlyMap<string, Uint8Array>
 
@@ -35,8 +35,8 @@ function textOf(parts: Parts, name: string): string | null {
 // Read-only: no formula is ever evaluated.
 export class WorkbookReaderService {
   public constructor(
-    private readonly inflate: InflateArchive,
-    private readonly scan: ScanXml
+    private readonly inflater: ArchiveInflater,
+    private readonly scanner: XmlScanner
   ) {}
 
   public parse(bytes: Uint8Array, limits: Partial<ReaderLimits> = {}): Workbook {
@@ -68,7 +68,7 @@ export class WorkbookReaderService {
   private partsOf(bytes: Uint8Array, limits: ReaderLimits): Parts {
     const policy = new InflationPolicy(limits)
     policy.checkInput(bytes.length)
-    const parts = this.inflate(bytes, (entry) => {
+    const parts = this.inflater.inflate(bytes, (entry) => {
       if (!isWorkbookPart(entry.name)) return false
       policy.weigh(entry)
       return !policy.hasRefused()
@@ -95,7 +95,7 @@ export class WorkbookReaderService {
   private walk<TSink extends XmlSink>(xml: string | null, sink: TSink, subject = 'XML'): TSink {
     if (!xml) return sink
     rejectDoctype(xml)
-    this.scan(xml, sink, subject)
+    this.scanner.scan(xml, sink, subject)
     return sink
   }
 }

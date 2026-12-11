@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0, 1 and 2 done; the limits and vocabulary checkpoint is next |
-| **Progress** | 3 / 20 iterations — the `Spreadsheet` pilot done 2026-12-11 on `refactor/ts-spreadsheet-pilot` (local, not yet merged); next is the checkpoint, then Iteration 3 |
+| **Status**   | approved 2026-12-10 — Iterations 0, 1 and 2 done; checkpoint held 2026-12-11; Iteration 3 not started |
+| **Progress** | 3 / 20 iterations — the `Spreadsheet` pilot done 2026-12-11 on `refactor/ts-spreadsheet-pilot` (local, not yet merged); next is Iteration 3, `TextTools` |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -109,6 +109,10 @@ maintainer's sign-off and an edit to this table.
 | D45 | The program-running port is `ProgramRunner`, not `ProcessRunner`: `process` stays a banned word. Settled 2026-12-10. |
 | D46 | `module-map.md` is signed off. The maintainer delegated the file-by-file review on 2026-12-10 and asked for standard practice, so three rules settle what the import graph cannot: a file that draws on four or more modules is the app shell and goes to `App/Renderer`; generic code several modules import goes to `Shared`; a file that couples two or three modules goes to the one it uses most, and the other dependency is inverted when that module converts (a port in `Shared/Ports`, a prop or slot, or a command). Each module's iteration may move a file the map placed wrongly, and says so in its Findings. |
 | D47 | Nothing is pushed and no PR is opened until the whole migration is done. Each iteration is committed locally, on a branch stacked on the one before. This replaces D28's "each iteration is a git-spice stack merged into it". Settled 2026-12-11. |
+| D48 | Checkpoint, 2026-12-11. `class-methods-use-this` ignores a class that implements an interface, so a stateless adapter is a class behind its port. The pilot's two adapters were converted: `FflateArchiveAdapter` behind `ArchiveInflater`, `SaxenXmlAdapter` behind `XmlScanner`. |
+| D49 | Checkpoint, 2026-12-11. `Builder` joins the role suffixes, for `Domain` and `Application`: an object that accumulates and then answers. |
+| D50 | Checkpoint, 2026-12-11. `npm run check:case` fails on two tracked paths that differ only in letter case. |
+| D51 | Checkpoint, 2026-12-11. Everything else stands: complexity 6 (it counts `??` and `?.`), the boolean-prefix rule with no exception for a wire format (a format is a Zod schema with a mapper at each edge), and every naming rule in tests. From here the numbers only go down. |
 
 ## Target architecture
 
@@ -397,6 +401,7 @@ export const ROLE_SUFFIXES = {
   Policy: ['Domain'],
   Validator: ['Domain', 'Contract'],
   Factory: ['Domain', 'Application'],
+  Builder: ['Domain', 'Application'],
   Parser: ['Domain'],
   Formatter: ['Domain'],
   Repository: ['Infrastructure'],
@@ -675,6 +680,8 @@ one (parsers against complexity 6 and 15 statements are the likely place),
 which vocabulary bans produced awkward names, how long each loop step took.
 
 ### Checkpoint — limits and vocabulary review
+
+**Held 2026-12-11; see D48 to D51.**
 
 Not an iteration. The maintainer reads the pilot report and confirms or adjusts
 the numbers in **Gates** and the lists in `vocabulary.ts`. Any adjustment is an

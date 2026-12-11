@@ -2,10 +2,10 @@ import { WorkbookReaderService } from './Application/WorkbookReaderService'
 import { toWireSheet } from './Contract/toWireSheet'
 import type { WireSheet } from './Contract/WireSheetSchema'
 import type { ReaderLimits } from './Domain/readerDefaults'
-import { inflateArchive } from './Infrastructure/inflateArchive'
-import { scanXml } from './Infrastructure/scanXml'
+import { FflateArchiveAdapter } from './Infrastructure/FflateArchiveAdapter'
+import { SaxenXmlAdapter } from './Infrastructure/SaxenXmlAdapter'
 
-const reader = new WorkbookReaderService(inflateArchive, scanXml)
+const reader = new WorkbookReaderService(new FflateArchiveAdapter(), new SaxenXmlAdapter())
 
 // Throws an XlsxError when the bytes are refused.
 export function parseXlsx(

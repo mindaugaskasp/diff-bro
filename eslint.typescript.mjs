@@ -135,7 +135,11 @@ const CLASS_DESIGN = {
   'diffbro/no-inheritance': 'error',
   '@typescript-eslint/no-extraneous-class': 'error',
   'class-methods-use-this': 'off',
-  '@typescript-eslint/class-methods-use-this': 'error',
+  // Checkpoint, 2026-12-11: a stateless adapter may be a class behind its port.
+  '@typescript-eslint/class-methods-use-this': [
+    'error',
+    { ignoreClassesThatImplementAnInterface: true }
+  ],
   'diffbro/no-public-mutable-field': 'error',
   'diffbro/max-class-lines': ['error', { max: 150 }],
   'diffbro/max-public-methods': ['error', { max: 7 }],

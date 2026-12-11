@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { InflateArchive } from '../../../../src/Modules/Spreadsheet/Application/Ports/InflateArchive'
-import type { ScanXml } from '../../../../src/Modules/Spreadsheet/Application/Ports/ScanXml'
+import type { ArchiveInflater } from '../../../../src/Modules/Spreadsheet/Application/Ports/ArchiveInflater'
+import type { XmlScanner } from '../../../../src/Modules/Spreadsheet/Application/Ports/XmlScanner'
 import { WorkbookReaderService } from '../../../../src/Modules/Spreadsheet/Application/WorkbookReaderService'
 import type { XmlSink } from '../../../../src/Modules/Spreadsheet/Domain/XmlSink'
 import { XlsxError } from '../../../../src/Modules/Spreadsheet/Domain/XlsxError'
@@ -22,10 +22,10 @@ class Workbench {
   }
 
   public reader(): WorkbookReaderService {
-    return new WorkbookReaderService(this.inflate, this.scan)
+    return new WorkbookReaderService({ inflate: this.inflate }, { scan: this.scan })
   }
 
-  private readonly inflate: InflateArchive = (_bytes, shouldInflate) => {
+  private readonly inflate: ArchiveInflater['inflate'] = (_bytes, shouldInflate) => {
     const kept = [...this.parts].filter(([name, text]) => {
       this.offered.push(name)
       return shouldInflate({ name, packedSize: text.length, size: text.length })
@@ -33,7 +33,7 @@ class Workbench {
     return new Map(kept.map(([name, text]) => [name, new TextEncoder().encode(text)]))
   }
 
-  private readonly scan: ScanXml = (xml, sink, subject) => {
+  private readonly scan: XmlScanner['scan'] = (xml, sink, subject) => {
     this.scanned.push(`${subject}: ${xml}`)
     this.scripts.get(xml)?.(sink)
   }
@@ -66,7 +66,9 @@ const workbench = (): Workbench =>
 
 const BYTES = new Uint8Array(4)
 
-const inflateMore: InflateArchive = () => new Map([['xl/workbook.xml', new Uint8Array(50)]])
+const inflateMore: ArchiveInflater = {
+  inflate: () => new Map([['xl/workbook.xml', new Uint8Array(50)]])
+}
 
 describe('WorkbookReaderService', () => {
   it('reads each sheet through its relationship, with shared strings and styles applied', () => {
@@ -159,7 +161,7 @@ describe('WorkbookReaderService', () => {
   })
 
   it('checks what was inflated, whatever the entries declared', () => {
-    const reader = new WorkbookReaderService(inflateMore, () => undefined)
+    const reader = new WorkbookReaderService(inflateMore, { scan: (): void => undefined })
     expect(() => reader.parse(BYTES, { maxEntryBytes: 49 })).toThrow(
       new XlsxError('bomb', 'an inflated entry is too large')
     )

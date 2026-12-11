@@ -5,6 +5,7 @@ export const ROLE_SUFFIXES = {
   Policy: ['Domain'],
   Validator: ['Domain', 'Contract'],
   Factory: ['Domain', 'Application'],
+  Builder: ['Domain', 'Application'],
   Parser: ['Domain'],
   Formatter: ['Domain'],
   Repository: ['Infrastructure'],
