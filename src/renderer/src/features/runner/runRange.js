@@ -185,7 +185,7 @@ const STANDS_ALONE = new Set(['curl'])
  * @returns {Set<number>} the 1-based lines that get a play button
  */
 export function runnableLines(language, text) {
-  if (!SYNTAX[language]) return new Set()
+  if (!Object.hasOwn(SYNTAX, language)) return new Set()
   const scans = lineScanFor(language, text)
   const lines = new Set()
   for (let n = 1; n < scans.length; n++) if (isRunnable(language, scans, n)) lines.add(n)
@@ -199,7 +199,7 @@ export function runnableLines(language, text) {
  * @returns {import('../../types').LineRange | null} null when that line gets no button
  */
 export function lineRangeFor(language, text, line) {
-  if (!SYNTAX[language]) return null
+  if (!Object.hasOwn(SYNTAX, language)) return null
   const scans = lineScanFor(language, text)
   if (!isRunnable(language, scans, line)) return null
   const firstLine = STANDS_ALONE.has(language) ? line : 1

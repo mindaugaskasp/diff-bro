@@ -9,7 +9,7 @@ function outcomeDetails({ reason, code, ms, stopAfterMinutes }) {
   if (reason === 'exit') details.push({ key: 'runner.pane.exit', params: { code } })
   else if (reason === 'timeout') {
     details.push({ key: 'runner.pane.timeout', params: { minutes: stopAfterMinutes } })
-  } else if (OUTCOME[reason]) details.push(OUTCOME[reason])
+  } else if (Object.hasOwn(OUTCOME, reason)) details.push(OUTCOME[reason])
   if (ms != null) details.push({ key: 'runner.pane.ms', params: { ms } })
   return details
 }
