@@ -113,6 +113,10 @@ maintainer's sign-off and an edit to this table.
 | D49 | Checkpoint, 2026-12-11. `Builder` joins the role suffixes, for `Domain` and `Application`: an object that accumulates and then answers. |
 | D50 | Checkpoint, 2026-12-11. `npm run check:case` fails on two tracked paths that differ only in letter case. |
 | D51 | Checkpoint, 2026-12-11. Everything else stands: complexity 6 (it counts `??` and `?.`), the boolean-prefix rule with no exception for a wire format (a format is a Zod schema with a mapper at each edge), and every naming rule in tests. From here the numbers only go down. |
+| D52 | The message catalogue (`en.json`, `en-XA.json`, the translator and the locale helpers) moves to `src/Shared/I18n` in Iteration 3, slice C, ahead of Shared's own iteration: module code needs `t()` and may import nothing legacy. Settled 2026-12-11. |
+| D53 | `ToolEpoch.vue` and `ToolLines.vue` are `TextTools` components, and `utils/lines.js` is its Domain: every tool panel lives in one module. `ToolEpoch` reads the colour scheme from the document's `data-theme` alone. This corrects `module-map.md`, which had placed them in `Settings` and `Comparison`. Settled 2026-12-11. |
+| D54 | A module's store reaches persistence through a port in `Shared/Ports`, provided by the `App/Renderer` composition root over the legacy `persist.js`, which stays legacy until `Vault` and `Settings` convert. Settled 2026-12-11. |
+| D55 | Module renderer code never names `window.api`. Another module's capability is an injected port (`Shared/Ports`); a module's own channels are a typed client built from its `Contract`. Both are provided by the `App/Renderer` composition root. Settled 2026-12-11. |
 
 ## Target architecture
 
@@ -794,6 +798,25 @@ slice C starts: generic code several modules import goes to `Shared`.
 under `tests/renderer/utils`, three composable tests, `toolsStore.test.js`, and
 four that reach it indirectly (`commands`, `quickLookCommands`,
 `settingsStore`, `serializeRoundTrip`).
+
+**Slice C, as settled on 2026-12-11 (D52 to D55), in two commits:**
+
+1. *Groundwork, no TextTools file yet.* The catalogue to `Shared/I18n` (D52),
+   with every reader re-pointed: main's `i18n.js`, the renderer's `i18n/index.js`,
+   `check-i18n.mjs`, `pseudolocale.mjs`, `labelRules`, the tests and the docs.
+   The generic, store-free code slice C imports to `Shared/Ui` as TypeScript:
+   `SegmentedControl.vue`, `useCopyFeedback`, `useHighlightedInput`,
+   `useQuickLookKeys`, `useToolDraft`, `useToolOutput`, `keys.js`,
+   `utils/miniHighlight.js` with `prism-setup.js`. The first ports in
+   `Shared/Ports` (persistence, clipboard copy, running a command) and the first
+   `App/Renderer` composition root that provides them (D54, D55, and the plan's
+   provide/inject pattern for `useCommands`).
+2. *The module's renderer.* The 17 components plus `JiraInline`, `ToolEpoch`
+   and `ToolLines` (D53), `features/tools`, `menuTools.js`, `monaco-jira.js`,
+   the three composables and the three DOM utilities; `utils/lines.js` to
+   Domain. Characterise first what has logic and no e2e of its own: the tools
+   store, `useContentEditable`, `useFormatToolbar`, `usePanelScroll`, `caret`,
+   `domFormat`, `domToBlocks`. A component move needs `make theme-sweep`.
 
 **Loop steps, per slice** (1 is the inventory above):
 
