@@ -7,7 +7,7 @@ import { BACKUP_HOURS } from '../utils/settingsDefaults'
 import { ago } from '../utils/relativeTime'
 import { byteSize } from '../utils/byteSize'
 import SettingToggle from './SettingToggle.vue'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 
 const settings = useSettingsStore()
 const backups = ref([])
@@ -23,8 +23,8 @@ const latest = computed(() => backups.value[0] ?? null)
 // What the backups are costing, and what a prune would give back — named before
 // it happens, so the button is never a guess.
 const AGES = [
-  { value: '7', label: '1 week' },
-  { value: '14', label: '2 weeks' }
+  { id: '7', label: '1 week' },
+  { id: '14', label: '2 weeks' }
 ]
 const age = ref('7')
 const used = computed(() => backups.value.reduce((n, b) => n + (b.bytes ?? 0), 0))
@@ -91,8 +91,8 @@ const hoursLabel = (h) => (h === 1 ? 'hour' : h === 24 ? 'day' : `${h} hours`)
     <!-- The button names its consequence, not just "clear old backups". -->
     <div v-if="backups.length" class="prune">
       <SegmentedControl
-        v-model:value="age"
-        compact
+        v-model:picked="age"
+        is-compact
         :label="$t('backupSettings.olderThan')"
         :options="AGES"
       />

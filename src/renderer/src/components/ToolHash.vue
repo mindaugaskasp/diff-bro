@@ -6,15 +6,15 @@
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref, watch } from 'vue'
 import { HASH_LABELS, fileSize, matchingAlgorithm } from '../../../Modules/TextTools/renderer'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { useCopyFeedback } from '../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })
 
 const SOURCES = [
-  { value: 'text', label: 'Text' },
-  { value: 'file', label: 'File' }
+  { id: 'text', label: 'Text' },
+  { id: 'file', label: 'File' }
 ]
 
 const source = ref('text')
@@ -65,7 +65,7 @@ async function copy(row) {
 <template>
   <div class="th" :class="{ compact }">
     <div class="th-top">
-      <SegmentedControl v-model:value="source" :label="$t('toolHash.of')" :options="SOURCES" />
+      <SegmentedControl v-model:picked="source" :label="$t('toolHash.of')" :options="SOURCES" />
       <label class="th-chk"
         ><input v-model="upper" type="checkbox" /> {{ $t('toolHash.uPPER') }}</label
       >

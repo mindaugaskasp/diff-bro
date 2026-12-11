@@ -1,3 +1,5 @@
+import { isStepBack } from '../../../Shared/Ui/isStepBack'
+
 // Keyboard driver for the quick look-up list. Pulled out of the component and
 // unit-tested like useBackdropClose; takes plain accessors so the test drives it
 // with no Vue mount.
@@ -23,17 +25,6 @@ function copyChord({ count, selected, onCopy }) {
     if (count() > 0) onCopy(selected.value)
     return true
   }
-}
-
-const hasModifier = (e) => e.shiftKey || e.altKey || e.metaKey || e.ctrlKey
-const MOVES_WITHOUT_CARET = 'select, input:not([type="checkbox"]), [contenteditable]'
-
-// ← is a cursor key until the caret has nowhere left to go, and a held key stops there.
-export function isStepBack(e) {
-  if (e.key !== 'ArrowLeft' || e.repeat || e.isComposing || hasModifier(e)) return false
-  const t = e.target
-  if (t?.selectionStart != null) return t.selectionStart === 0 && t.selectionEnd === 0
-  return !t?.closest?.(MOVES_WITHOUT_CARET)
 }
 
 /**

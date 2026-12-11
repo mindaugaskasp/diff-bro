@@ -5,21 +5,21 @@
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref, watch } from 'vue'
 import { encodeUrl, decodeUrl, parseQuery, buildQuery } from '../../../Modules/TextTools/renderer'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
-import { useCopyFeedback } from '../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 import { t } from '../i18n'
 
 defineProps({ compact: { type: Boolean, default: false } })
 
 const MODES = [
-  { value: 'encode', label: 'Encode' },
-  { value: 'decode', label: 'Decode' }
+  { id: 'encode', label: 'Encode' },
+  { id: 'decode', label: 'Decode' }
 ]
 const SCOPES = [
-  { value: 'component', label: 'Component' },
-  { value: 'full', label: t('toolUrl.fullUri') }
+  { id: 'component', label: 'Component' },
+  { id: 'full', label: t('toolUrl.fullUri') }
 ]
 
 const mode = ref('encode')
@@ -62,8 +62,8 @@ offerToolOutput(
 <template>
   <div class="tur" :class="{ compact }">
     <div class="tur-ctrls">
-      <SegmentedControl v-model:value="mode" :options="MODES" />
-      <SegmentedControl v-model:value="scope" :options="SCOPES" />
+      <SegmentedControl v-model:picked="mode" :options="MODES" />
+      <SegmentedControl v-model:picked="scope" :options="SCOPES" />
     </div>
 
     <textarea

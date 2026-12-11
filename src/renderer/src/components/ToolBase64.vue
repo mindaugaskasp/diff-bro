@@ -3,16 +3,16 @@ import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref } from 'vue'
 import { t } from '../i18n'
 import { base64DecodeParts, base64Encode, byteLength } from '../../../Modules/TextTools/renderer'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
-import { useCopyFeedback } from '../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })
 
 const modes = computed(() => [
-  { value: 'encode', label: t('toolBase64.encode') },
-  { value: 'decode', label: t('toolBase64.decode') }
+  { id: 'encode', label: t('toolBase64.encode') },
+  { id: 'decode', label: t('toolBase64.decode') }
 ])
 const input = useToolDraft('base64.input')
 const mode = ref('encode')
@@ -55,7 +55,7 @@ offerToolOutput(
 
 <template>
   <div class="tb" :class="{ compact }">
-    <SegmentedControl v-model:value="mode" :options="modes" />
+    <SegmentedControl v-model:picked="mode" :options="modes" />
     <textarea
       v-model="input"
       class="tb-in"

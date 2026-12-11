@@ -1,6 +1,6 @@
 <script setup>
 import { toRef } from 'vue'
-import { useHighlightedInput } from '../composables/useHighlightedInput'
+import { useHighlightedInput } from '../../../Shared/Ui/useHighlightedInput'
 
 const props = defineProps({
   language: { type: String, required: true },

@@ -1,9 +1,9 @@
 <script setup>
 // Highlighted textarea (useHighlightedInput), never Monaco: it would cost the instant summon.
 import { computed, nextTick, toRef } from 'vue'
-import { useHighlightedInput } from '../composables/useHighlightedInput'
+import { useHighlightedInput } from '../../../Shared/Ui/useHighlightedInput'
 import { useFormatToolbar } from '../composables/useFormatToolbar'
-import { isStepBack } from '../composables/useQuickLookKeys'
+import { isStepBack } from '../../../Shared/Ui/isStepBack'
 import { useTextareaMarkup } from '../composables/useTextareaMarkup'
 import FormatToolbar from './FormatToolbar.vue'
 import JiraRendered from './JiraRendered.vue'

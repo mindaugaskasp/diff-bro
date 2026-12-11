@@ -9,7 +9,7 @@ import { GRID_ROW_H } from '../utils/virtualRows'
 import { zoomedPx } from '../utils/diffZoom'
 import { useUiStore } from '../stores/uiStore'
 import SheetTabBar from './SheetTabBar.vue'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import { RowMatchMenu, SpreadsheetGrid } from '../../../Modules/Spreadsheet/renderer'
 import SpreadsheetStatusBand from './SpreadsheetStatusBand.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -62,7 +62,7 @@ onMounted(() => {
       <SheetTabBar :sheets="sheets" :active="active" @select="select" />
       <div class="grid-tools">
         <SegmentedControl
-          v-model:value="toleranceId"
+          v-model:picked="toleranceId"
           :label="$t('spreadsheetDiffViewer.tolerance')"
           :options="TOLERANCES"
           :data-tip="$t('spreadsheetDiffViewer.numbersCloserThanThisCount')"
@@ -82,8 +82,8 @@ onMounted(() => {
             :data-tip="$t('spreadsheetDiffViewer.leaveItEmptyToCompare')"
           />
           <SegmentedControl
-            v-model:value="customUnit"
-            compact
+            v-model:picked="customUnit"
+            is-compact
             :label="$t('spreadsheetDiffViewer.unit')"
             :options="TOLERANCE_UNITS"
           />

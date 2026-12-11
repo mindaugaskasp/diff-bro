@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { useCopyFeedback } from '../../../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../../../Shared/Ui/useCopyFeedback'
 import { useSnippetStore } from '../../../stores/snippetStore'
 import { t } from '../../../i18n'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'

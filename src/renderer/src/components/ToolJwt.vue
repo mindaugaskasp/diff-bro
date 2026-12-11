@@ -8,7 +8,7 @@ import { computed } from 'vue'
 import { parseJwt, jwtClaims } from '../../../Modules/TextTools/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
-import { useCopyFeedback } from '../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })
 

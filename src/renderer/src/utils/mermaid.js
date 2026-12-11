@@ -126,9 +126,9 @@ export function looksLikeMermaid(text) {
 
 // The one-of-N ground choice, shared by the viewer and the editor preview.
 export const DIAGRAM_THEME_OPTIONS = [
-  { value: 'auto', label: 'Auto' },
-  { value: 'light', label: 'Light' },
-  { value: 'dark', label: 'Dark' }
+  { id: 'auto', label: 'Auto' },
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' }
 ]
 
 /** @param {unknown} value @returns {boolean} */

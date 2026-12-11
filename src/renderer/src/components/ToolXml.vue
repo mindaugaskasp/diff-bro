@@ -2,17 +2,17 @@
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref } from 'vue'
 import { parseXml, stringifyXml, xpath } from '../../../Modules/TextTools/renderer'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import XmlTree from './XmlTree.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
-import { useCopyFeedback } from '../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })
 
 const MODES = [
-  { value: 'pretty', label: 'Pretty' },
-  { value: 'minify', label: 'Minify' }
+  { id: 'pretty', label: 'Pretty' },
+  { id: 'minify', label: 'Minify' }
 ]
 const input = useToolDraft('xml.input')
 const mode = ref('pretty')
@@ -68,7 +68,7 @@ offerToolOutput(
 
     <template v-else-if="parsed.root">
       <div class="txm-ctrls">
-        <SegmentedControl v-model:value="mode" :options="MODES" />
+        <SegmentedControl v-model:picked="mode" :options="MODES" />
         <input
           v-model="filter"
           class="txm-filter"

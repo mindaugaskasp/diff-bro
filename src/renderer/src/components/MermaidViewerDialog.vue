@@ -7,7 +7,7 @@ import { useResizable } from '../composables/useResizable'
 import { useFullScreen } from '../composables/useFullScreen'
 import { useZoomPan } from '../composables/useZoomPan'
 import MermaidDiagram from './MermaidDiagram.vue'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { DIAGRAM_THEME_OPTIONS } from '../utils/mermaid'
 import { useUiStore } from '../stores/uiStore'
@@ -124,11 +124,11 @@ onBeforeUnmount(() => {
             {{ $t('mermaidViewerDialog.fit') }}
           </button>
           <SegmentedControl
-            compact
+            is-compact
             :label="$t('mermaidViewerDialog.theme')"
-            :value="diagramTheme"
+            :picked="diagramTheme"
             :options="DIAGRAM_THEME_OPTIONS"
-            @update:value="diagramTheme = $event"
+            @update:picked="diagramTheme = $event"
           />
           <button
             class="tbtn"

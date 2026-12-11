@@ -11,10 +11,10 @@ import {
   nowLocalInput
 } from '../../../Modules/TextTools/renderer'
 import { isDarkTheme } from '../utils/themes'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useSettingsStore } from '../stores/settingsStore'
-import { useCopyFeedback } from '../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })
 
@@ -26,12 +26,12 @@ const colorScheme = computed(() =>
 )
 
 const UNITS = [
-  { value: 'seconds', label: 'seconds' },
-  { value: 'millis', label: 'millis' }
+  { id: 'seconds', label: 'seconds' },
+  { id: 'millis', label: 'millis' }
 ]
 const ZONES = [
-  { value: 'UTC', label: 'UTC' },
-  { value: 'Local', label: 'Local' }
+  { id: 'UTC', label: 'UTC' },
+  { id: 'Local', label: 'Local' }
 ]
 
 const unit = ref('seconds')
@@ -81,8 +81,8 @@ async function copy(text) {
     </div>
 
     <div class="te-controls">
-      <SegmentedControl v-model:value="unit" :label="$t('toolEpoch.unit')" :options="UNITS" />
-      <SegmentedControl v-model:value="tz" :label="$t('toolEpoch.pickedTime')" :options="ZONES" />
+      <SegmentedControl v-model:picked="unit" :label="$t('toolEpoch.unit')" :options="UNITS" />
+      <SegmentedControl v-model:picked="tz" :label="$t('toolEpoch.pickedTime')" :options="ZONES" />
     </div>
 
     <div class="te-lanes">

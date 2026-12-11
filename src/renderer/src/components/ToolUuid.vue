@@ -14,23 +14,23 @@ import {
   toCanonicalUuid,
   UUID_NAMESPACES
 } from '../../../Modules/TextTools/renderer'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
-import { useCopyFeedback } from '../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })
 
-const VERSIONS = ['v1', 'v4', 'v5', 'v6', 'v7'].map((v) => ({ value: v, label: v }))
+const VERSIONS = ['v1', 'v4', 'v5', 'v6', 'v7'].map((v) => ({ id: v, label: v }))
 const CASES = [
-  { value: 'lower', label: 'lower' },
-  { value: 'upper', label: 'UPPER' }
+  { id: 'lower', label: 'lower' },
+  { id: 'upper', label: 'UPPER' }
 ]
 const FORMS = [
-  { value: 'canonical', label: 'canonical' },
-  { value: 'hex', label: '32-hex' },
-  { value: 'urn', label: 'urn' },
-  { value: 'braced', label: '{ }' }
+  { id: 'canonical', label: 'canonical' },
+  { id: 'hex', label: '32-hex' },
+  { id: 'urn', label: 'urn' },
+  { id: 'braced', label: '{ }' }
 ]
 const NS = UUID_NAMESPACES
 const NS_KEYS = Object.keys(NS)
@@ -87,7 +87,7 @@ offerToolOutput(
   <div class="tu" :class="{ compact }">
     <div class="tu-top">
       <SegmentedControl
-        v-model:value="version"
+        v-model:picked="version"
         :label="$t('toolUuid.version')"
         :options="VERSIONS"
       />
@@ -153,8 +153,8 @@ offerToolOutput(
     </div>
 
     <div class="tu-opts">
-      <SegmentedControl v-model:value="caseOpt" :label="$t('toolUuid.case')" :options="CASES" />
-      <SegmentedControl v-model:value="form" :label="$t('toolUuid.form')" :options="FORMS" />
+      <SegmentedControl v-model:picked="caseOpt" :label="$t('toolUuid.case')" :options="CASES" />
+      <SegmentedControl v-model:picked="form" :label="$t('toolUuid.form')" :options="FORMS" />
     </div>
 
     <div class="tu-out">

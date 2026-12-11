@@ -5,7 +5,7 @@ import { usePreviewResize } from '../composables/usePreviewResize'
 import { useZoomPan } from '../composables/useZoomPan'
 import { DIAGRAM_THEME_OPTIONS } from '../utils/mermaid'
 import MermaidDiagram from './MermaidDiagram.vue'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({ code: { type: String, default: '' } })
@@ -37,9 +37,9 @@ const { scale, tx, ty, pct, zoom, fit, onWheel, onDown, onMove, onUp } = useZoom
         <span>{{ $t('mermaidPreview.diagramPreview') }}</span>
         <SegmentedControl
           :label="$t('mermaidPreview.theme')"
-          :value="diagramTheme"
+          :picked="diagramTheme"
           :options="DIAGRAM_THEME_OPTIONS"
-          @update:value="diagramTheme = $event"
+          @update:picked="diagramTheme = $event"
         />
         <div class="mmd-tools">
           <button

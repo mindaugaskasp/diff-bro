@@ -2,23 +2,23 @@
 import { useToolDraft } from '../composables/useToolDraft'
 import { computed, ref } from 'vue'
 import { processLines } from '../utils/lines'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
-import { useCopyFeedback } from '../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })
 
 const MODES = [
-  { value: 'text', label: 'Text' },
-  { value: 'word', label: 'Word' },
-  { value: 'regex', label: 'Regex' }
+  { id: 'text', label: 'Text' },
+  { id: 'word', label: 'Word' },
+  { id: 'regex', label: 'Regex' }
 ]
 const SORT_OPTS = [
-  { value: 'none', label: 'Original' },
-  { value: 'asc', label: 'A→Z' },
-  { value: 'desc', label: 'Z→A' },
-  { value: 'natural', label: 'Natural' }
+  { id: 'none', label: 'Original' },
+  { id: 'asc', label: 'A→Z' },
+  { id: 'desc', label: 'Z→A' },
+  { id: 'natural', label: 'Natural' }
 ]
 
 const input = useToolDraft('lines.input')
@@ -98,7 +98,7 @@ offerToolOutput(
       >
     </div>
 
-    <SegmentedControl v-model:value="sort" :label="$t('toolLines.sort')" :options="SORT_OPTS" />
+    <SegmentedControl v-model:picked="sort" :label="$t('toolLines.sort')" :options="SORT_OPTS" />
 
     <div class="tln-build">
       <div class="tln-row">
@@ -124,7 +124,7 @@ offerToolOutput(
         />
       </div>
       <div class="tln-row">
-        <SegmentedControl v-model:value="mode" :options="MODES" />
+        <SegmentedControl v-model:picked="mode" :options="MODES" />
         <label class="tln-chk">
           <input v-model="caseInsensitive" type="checkbox" /> {{ $t('toolLines.ignoreCase') }}
         </label>

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { usePanelScroll } from '../composables/usePanelScroll'
-import { isStepBack } from '../composables/useQuickLookKeys'
+import { isStepBack } from '../../../Shared/Ui/isStepBack'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ToolEpoch from './ToolEpoch.vue'
 import ToolUuid from './ToolUuid.vue'

@@ -2,7 +2,7 @@
 // The same buttons viewing and editing, so none moves under the pointer.
 import { t } from '../i18n'
 import { computed, toRef } from 'vue'
-import { useCopyFeedback } from '../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 import { useSnippetDocMenu } from '../composables/useSnippetDocMenu'
 import { useSnippetFormat } from '../composables/useSnippetFormat'
 import { useSnippetStore } from '../stores/snippetStore'

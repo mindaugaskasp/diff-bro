@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { useCopyFeedback } from './useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 // "Take it and get out of the way" — the launcher's whole reason to exist. The
 // copy and the dismissal are one concern because every copy ends in one: the

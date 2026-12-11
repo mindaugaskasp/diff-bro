@@ -5,7 +5,7 @@
 // shows the preview it was handed.
 import { computed, ref } from 'vue'
 import { useImageExportStore } from '../imageExportStore'
-import { useCopyFeedback } from '../../../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../../../Shared/Ui/useCopyFeedback'
 import BaseDialog from '../../../components/BaseDialog.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { t } from '../../../i18n'

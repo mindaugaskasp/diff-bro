@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  isStepBack,
-  useQuickLookKeys
-} from '../../../src/renderer/src/composables/useQuickLookKeys'
+import { useQuickLookKeys } from '../../../src/renderer/src/composables/useQuickLookKeys'
 
 // A plain {value} stands in for the Vue ref; count() is a getter over the list
 // length. The KeyboardEvent is faked down to the two things the driver reads.
@@ -136,57 +133,6 @@ describe('useQuickLookKeys — leaving', () => {
     const h = harness(3, 1)
     h.press('ArrowLeft', { target: { selectionStart: 0, selectionEnd: 0, value: 'auth' } })
     expect(h.onDismiss).not.toHaveBeenCalled()
-  })
-})
-
-describe('isStepBack', () => {
-  const left = (target, extra = {}) => ({ key: 'ArrowLeft', target, ...extra })
-  const field = (start, end = start, value = 'auth') => ({
-    selectionStart: start,
-    selectionEnd: end,
-    value
-  })
-  const element = (tag, type) => {
-    const el = document.createElement(tag)
-    if (type) el.type = type
-    return el
-  }
-
-  it('steps back from a caret at the start, or an empty field', () => {
-    expect(isStepBack(left(field(0)))).toBe(true)
-    expect(isStepBack(left(field(0, 0, '')))).toBe(true)
-  })
-
-  it('leaves a caret with room to move, or a selection to collapse', () => {
-    expect(isStepBack(left(field(2)))).toBe(false)
-    expect(isStepBack(left(field(0, 4)))).toBe(false)
-  })
-
-  it('stops at the start when the key is held', () => {
-    expect(isStepBack(left(field(0), { repeat: true }))).toBe(false)
-  })
-
-  it('leaves text mid-composition to the input method', () => {
-    expect(isStepBack(left(field(0), { isComposing: true }))).toBe(false)
-  })
-
-  it.each(['shiftKey', 'altKey', 'metaKey', 'ctrlKey'])('leaves %s chords alone', (modifier) => {
-    expect(isStepBack(left(field(0), { [modifier]: true }))).toBe(false)
-  })
-
-  it('steps back from a control that has no use for the key', () => {
-    expect(isStepBack(left(element('button')))).toBe(true)
-    expect(isStepBack(left(element('input', 'checkbox')))).toBe(true)
-    expect(isStepBack(left(element('div')))).toBe(true)
-  })
-
-  it('leaves a control that moves with ← without reporting a caret', () => {
-    expect(isStepBack(left(element('select')))).toBe(false)
-    expect(isStepBack(left(element('input', 'datetime-local')))).toBe(false)
-  })
-
-  it('answers no for any other key', () => {
-    expect(isStepBack({ key: 'ArrowRight', target: field(0) })).toBe(false)
   })
 })
 

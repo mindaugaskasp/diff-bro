@@ -3,19 +3,19 @@ import { computed, ref } from 'vue'
 // An absolute floor kills float-rounding noise; a percentage is what
 // materiality means. Neither covers the other, so both are offered.
 export const TOLERANCES = [
-  { value: 'exact', label: 'Exact', tolerance: null },
-  { value: 'abs', label: '±0.01', tolerance: { abs: 0.01 } },
-  { value: 'half', label: '±0.5%', tolerance: { pct: 0.5 } },
-  { value: 'one', label: '±1%', tolerance: { pct: 1 } },
+  { id: 'exact', label: 'Exact', tolerance: null },
+  { id: 'abs', label: '±0.01', tolerance: { abs: 0.01 } },
+  { id: 'half', label: '±0.5%', tolerance: { pct: 0.5 } },
+  { id: 'one', label: '±1%', tolerance: { pct: 1 } },
   // The threshold the engagement set, which is never one of four numbers.
-  { value: 'custom', label: 'Custom', tolerance: null }
+  { id: 'custom', label: 'Custom', tolerance: null }
 ]
 
 // Explicit, never sniffed from the text: "50" meaning half a percent or fifty
 // pounds is not something to guess at.
 export const TOLERANCE_UNITS = [
-  { value: 'pct', label: '%' },
-  { value: 'abs', label: 'abs' }
+  { id: 'pct', label: '%' },
+  { id: 'abs', label: 'abs' }
 ]
 
 /** How close two numbers have to be to count as the same figure. */
@@ -33,7 +33,7 @@ export function useToleranceChoice() {
   const tolerance = computed(() =>
     toleranceId.value === 'custom'
       ? customTolerance.value
-      : (TOLERANCES.find((t) => t.value === toleranceId.value)?.tolerance ?? null)
+      : (TOLERANCES.find((t) => t.id === toleranceId.value)?.tolerance ?? null)
   )
 
   return { toleranceId, customValue, customUnit, tolerance }

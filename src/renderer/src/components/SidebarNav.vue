@@ -5,14 +5,14 @@ import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useSidebarNavKeys } from '../composables/useSidebarNavKeys'
 import { useClaudeStore } from '../features/claude'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 
 const PLACES = [
-  { value: 'home', icon: 'home', labelKey: 'sidebarNav.home' },
-  { value: 'diffs', icon: 'diff', labelKey: 'sidebarNav.diffs' },
-  { value: 'snippets', icon: 'code', labelKey: 'sidebarNav.snippets' },
-  { value: 'tools', icon: 'grid', labelKey: 'sidebarNav.tools' },
-  { value: 'keys', icon: 'key', labelKey: 'sidebarNav.keys' }
+  { id: 'home', icon: 'home', labelKey: 'sidebarNav.home' },
+  { id: 'diffs', icon: 'diff', labelKey: 'sidebarNav.diffs' },
+  { id: 'snippets', icon: 'code', labelKey: 'sidebarNav.snippets' },
+  { id: 'tools', icon: 'grid', labelKey: 'sidebarNav.tools' },
+  { id: 'keys', icon: 'key', labelKey: 'sidebarNav.keys' }
 ]
 
 const { t } = useI18n()
@@ -28,7 +28,7 @@ const waiting = computed(() => ({
 const options = computed(() =>
   PLACES.map((p) => {
     const label = t(p.labelKey)
-    const n = waiting.value[p.value] ?? 0
+    const n = waiting.value[p.id] ?? 0
     return n
       ? { ...p, label, badge: n, badgeLabel: t('sidebarNav.waiting', { place: label, n }) }
       : { ...p, label }
@@ -45,7 +45,7 @@ async function selectByKey(id) {
   el.value?.querySelector(`[data-value="${id}"]`)?.focus()
 }
 const onKeydown = useSidebarNavKeys(
-  computed(() => PLACES.map((p) => p.value)),
+  computed(() => PLACES.map((p) => p.id)),
   panel,
   selectByKey
 )
@@ -53,7 +53,7 @@ const onKeydown = useSidebarNavKeys(
 
 <template>
   <nav ref="el" class="sidebar-nav band" :aria-label="$t('sidebarNav.label')" @keydown="onKeydown">
-    <SegmentedControl v-model:value="panel" :options="options" compact />
+    <SegmentedControl v-model:picked="panel" :options="options" is-compact />
   </nav>
 </template>
 

@@ -3,22 +3,22 @@ import { useToolDraft } from '../composables/useToolDraft'
 import { t } from '../i18n'
 import { computed, ref } from 'vue'
 import { stringifyJson, jsonPath, sortDeep } from '../../../Modules/TextTools/renderer'
-import SegmentedControl from './SegmentedControl.vue'
+import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import JsonTree from './JsonTree.vue'
 import HighlightedTextarea from './HighlightedTextarea.vue'
-import { miniLines } from '../utils/miniHighlight'
+import { miniLines } from '../../../Shared/Ui/miniLines'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { offerToolOutput } from '../composables/useToolOutput'
-import { useCopyFeedback } from '../composables/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 
 defineProps({ compact: { type: Boolean, default: false } })
 
 // A computed, not a const: a t() resolved once at setup freezes whatever
 // locale the app started in — the same trap `utils/` is barred from entirely.
 const modes = computed(() => [
-  { value: 'pretty', label: t('toolJson.pretty') },
-  { value: 'minify', label: t('toolJson.minify') },
-  { value: 'sort', label: t('toolJson.sortKeys') }
+  { id: 'pretty', label: t('toolJson.pretty') },
+  { id: 'minify', label: t('toolJson.minify') },
+  { id: 'sort', label: t('toolJson.sortKeys') }
 ])
 const input = useToolDraft('json.input')
 const mode = ref('pretty')
@@ -81,7 +81,7 @@ offerToolOutput(
 
     <template v-else-if="hasValue">
       <div class="tjs-ctrls">
-        <SegmentedControl v-model:value="mode" :options="modes" />
+        <SegmentedControl v-model:picked="mode" :options="modes" />
         <input
           v-model="filter"
           class="tjs-filter"
