@@ -17,5 +17,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/Spreadsheet/subject.ts',
     reason:
       'The frozen suites feed the surface loosely typed and malformed input on purpose; it is cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/TextTools/subject.ts',
+    reason:
+      'The frozen suites hand the surface half-formed trees and loosely typed input on purpose; it is cast in here.'
   }
 ]
