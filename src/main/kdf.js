@@ -1,4 +1,4 @@
-// Shared passphrase key-derivation (textCrypt, snippetSealing, configBackup).
+// Shared passphrase key-derivation (the TextTools module, snippetSealing, configBackup).
 // Pinned scrypt cost N=2^17 (well above Node's default), async so it doesn't
 // freeze the event loop, and the params travel in the envelope (`kdf`) so a
 // file still opens after the pin changes.

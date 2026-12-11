@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { lanApi } from './lanApi'
 import { composePreload } from '../App/Preload/composePreload'
+import { legacyTextToolsApi } from '../App/Preload/legacyTextToolsApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
 
@@ -53,13 +54,8 @@ contextBridge.exposeInMainWorld('api', {
   // the key never enters the renderer.
   vaultEncrypt: (plaintext, aad) => ipcRenderer.invoke('vault:encrypt', plaintext, aad),
   vaultDecrypt: (box, aad) => ipcRenderer.invoke('vault:decrypt', box, aad),
-  // Tools menu: local passphrase-based text encrypt/decrypt (unrelated to
-  // the vault above) — same main-process-only crypto rule applies.
-  encryptText: (plaintext, passphrase, algorithm) =>
-    ipcRenderer.invoke('crypto:encryptText', plaintext, passphrase, algorithm),
-  decryptText: (blob, passphrase) => ipcRenderer.invoke('crypto:decryptText', blob, passphrase),
-  // Decrypt-only raw-key interop (AES-256-CBC, unauthenticated); key is user input.
-  decryptTextRaw: (payload) => ipcRenderer.invoke('crypto:decryptTextRaw', payload),
+  // Tools menu: text encrypt/decrypt and checksums, served by the TextTools module.
+  ...legacyTextToolsApi(modules),
   // Sealed diff sharing (sign-then-encrypt, keys managed in main).
   listTrustedKeys: () => ipcRenderer.invoke('share:listTrusted'),
   myFingerprint: () => ipcRenderer.invoke('share:myFingerprint'),
@@ -182,8 +178,6 @@ contextBridge.exposeInMainWorld('api', {
   listBackups: () => ipcRenderer.invoke('backup:list'),
   restoreBackup: (name) => ipcRenderer.invoke('backup:restore', name),
   pruneBackups: (days) => ipcRenderer.invoke('backup:prune', days),
-  hashText: (text) => modules.hashText({ text }).then((digested) => digested.value),
-  hashFile: () => ipcRenderer.invoke('hash:file'),
   gitToolStatus: () => ipcRenderer.invoke('git:toolStatus'),
   gitToolRegister: () => ipcRenderer.invoke('git:register'),
   gitToolUnregister: () => ipcRenderer.invoke('git:unregister'),

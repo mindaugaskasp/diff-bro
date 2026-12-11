@@ -1,4 +1,5 @@
-import { app, ipcMain } from 'electron'
+import { stat } from 'node:fs/promises'
+import { app, dialog, ipcMain } from 'electron'
 import { applyHeadlessSwitches, installNetworkKillSwitch } from './security'
 import { createWindow } from './window'
 import { registerAppDataIpc } from './appData'
@@ -11,9 +12,8 @@ import { registerClipboardIpc } from './clipboard'
 import { registerFileIpc } from './files'
 import { registerStreamedDiffIpc } from './streamedDiff'
 import { registerDiffImageIpc } from './diffImage'
-import { registerTextToolsIpc } from './textTools'
-import { registerHashIpc } from './hashTools'
-import { hashBuffer } from './hashing'
+import { hashBuffer, hashFile } from './hashing'
+import * as kdf from './kdf'
 import { startModules } from '../App/Main/startModules'
 import { backupIfDue, registerBackupIpc } from './backupRoute'
 import { readSettings, readSnippetStore, setBackupHook } from './appData'
@@ -139,7 +139,8 @@ async function boot() {
 
 const named = (steps) => steps.map((step) => [step.name, step])
 
-const registerModules = () => startModules({ ipcMain, appendLog, hashBuffer })
+const registerModules = () =>
+  startModules({ ipcMain, appendLog, hashBuffer, hashFile, stat, kdf, dialog, translate: t })
 const EARLY_IPC_STEPS = named([
   registerAppDataIpc,
   registerDemoIpc,
@@ -154,8 +155,6 @@ const IPC_STEPS = named([
   registerFileIpc,
   registerStreamedDiffIpc,
   registerDiffImageIpc,
-  registerTextToolsIpc,
-  registerHashIpc,
   registerBackupIpc,
   registerShareIpc,
   registerMailIpc,

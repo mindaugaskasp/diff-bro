@@ -1,84 +1,78 @@
 // The one file that knows where the main-process half of TextTools lives. The
-// suites beside it are frozen through the conversion; only these bindings move.
-import { vi } from 'vitest'
+// suites beside it were frozen through the conversion; only these bindings moved.
+import { stat } from 'node:fs/promises'
+import { startModules } from '../../../src/App/Main/startModules'
+import { hashBuffer, hashFile as legacyHashFile } from '../../../src/main/hashing.js'
+import * as legacyKdf from '../../../src/main/kdf.js'
+import { createTranslator } from '../../../src/shared-legacy/i18n/index.js'
 
-type Listener = (event: unknown, ...given: readonly unknown[]) => unknown
+type Listener = (event: unknown, request: unknown) => Promise<unknown>
 
 // Electron's own answer, under Electron's own names.
 type PickAnswer = Readonly<Record<'canceled', boolean>> & { readonly filePaths: readonly string[] }
 
-const electron = vi.hoisted(() => ({
-  listeners: new Map<string, Listener>(),
-  asked: [] as unknown[],
-  answer: { canceled: true, filePaths: [] as string[] }
-}))
+const listeners = new Map<string, Listener>()
+const asked: unknown[] = []
+let pickAnswer: PickAnswer = { canceled: true, filePaths: [] }
 
-vi.mock('electron', () => ({
-  app: {},
+// The module's channels as the app registers them, with the legacy main process
+// lending what it still owns and a picker that answers as the suite tells it.
+startModules({
   ipcMain: {
-    handle: (name: string, listener: Listener): void => {
-      electron.listeners.set(name, listener)
+    handle: (name, listener): void => {
+      listeners.set(name, listener)
     }
   },
+  appendLog: () => undefined,
+  hashBuffer,
+  hashFile: legacyHashFile,
+  stat,
+  kdf: legacyKdf,
   dialog: {
-    showOpenDialog: (options: unknown): Promise<PickAnswer> => {
-      electron.asked.push(options)
-      return Promise.resolve(electron.answer)
+    showOpenDialog: (options) => {
+      asked.push(options)
+      return Promise.resolve(pickAnswer)
     }
-  }
-}))
+  },
+  translate: createTranslator('en')
+})
 
-const { registerHashIpc } = await import('../../../src/main/hashTools.js')
-const { registerTextToolsIpc } = await import('../../../src/main/textTools.js')
-registerTextToolsIpc()
-registerHashIpc()
-
-function invoke(name: string, ...given: readonly unknown[]): unknown {
-  const listener = electron.listeners.get(name)
+function invoke(name: string, request: unknown): Promise<unknown> {
+  const listener = listeners.get(name)
   if (!listener) throw new Error(`no handler for ${name}`)
-  return listener({}, ...given)
+  return listener({}, request)
 }
 
 export type CryptOutcome =
   { readonly ok: true; readonly text: string } | { readonly ok: false; readonly code: string }
 
-// The legacy handlers answer in English sentences; the suites hold them to codes.
-const CODES: Readonly<Record<string, string>> = {
-  'Not a valid encrypted blob.': 'invalid-blob',
-  'Wrong passphrase, or the data is corrupted.': 'wrong-passphrase',
-  'Enter the ciphertext, key, and IV.': 'bad-request',
-  'Key must be 32 bytes (64 hex digits or base64) for AES-256.': 'bad-key',
-  'IV must be 16 bytes (32 hex digits or base64).': 'bad-iv',
-  'Ciphertext must be whole 16-byte blocks (hex or base64).': 'bad-ciphertext',
-  'Decryption failed — wrong key or IV, or the data is corrupted.': 'decrypt-failed'
-}
+const fieldsOf = (answer: unknown): Readonly<Record<string, unknown>> =>
+  typeof answer === 'object' && answer !== null ? (answer as Record<string, unknown>) : {}
 
-const fieldsOf = (request: unknown): Readonly<Record<string, unknown>> =>
-  typeof request === 'object' && request !== null ? (request as Record<string, unknown>) : {}
-
-function decryptOutcome(answer: unknown): CryptOutcome {
-  const { ok, plaintext, error } = fieldsOf(answer)
-  if (ok === true) return { ok: true, text: String(plaintext) }
-  return { ok: false, code: CODES[String(error)] ?? `unknown: ${String(error)}` }
-}
-
-export async function encryptText(request: unknown): Promise<CryptOutcome> {
-  const { plaintext, passphrase, algorithm } = fieldsOf(request)
+async function cryptOutcome(
+  name: string,
+  request: unknown,
+  field: 'blob' | 'plaintext'
+): Promise<CryptOutcome> {
   try {
-    const blob = await invoke('crypto:encryptText', plaintext, passphrase, algorithm)
-    return { ok: true, text: String(blob) }
+    const answer = fieldsOf(await invoke(name, request))
+    if (answer['ok'] !== true) return { ok: false, code: String(answer['error']) }
+    return { ok: true, text: String(fieldsOf(answer['value'])[field]) }
   } catch {
     return { ok: false, code: 'bad-request' }
   }
 }
 
-export async function decryptText(request: unknown): Promise<CryptOutcome> {
-  const { blob, passphrase } = fieldsOf(request)
-  return decryptOutcome(await invoke('crypto:decryptText', blob, passphrase))
+export function encryptText(request: unknown): Promise<CryptOutcome> {
+  return cryptOutcome('crypto:encryptText', request, 'blob')
 }
 
-export async function decryptTextRaw(request: unknown): Promise<CryptOutcome> {
-  return decryptOutcome(await invoke('crypto:decryptTextRaw', request))
+export function decryptText(request: unknown): Promise<CryptOutcome> {
+  return cryptOutcome('crypto:decryptText', request, 'plaintext')
+}
+
+export function decryptTextRaw(request: unknown): Promise<CryptOutcome> {
+  return cryptOutcome('crypto:decryptTextRaw', request, 'plaintext')
 }
 
 export type ChecksumOutcome =
@@ -92,28 +86,32 @@ export type ChecksumOutcome =
     }
 
 // What the picker was asked for, each time it was shown.
-export const pickerRequests: readonly unknown[] = electron.asked
+export const pickerRequests: readonly unknown[] = asked
 
-// Answers the picker with one path, or with a cancel, and asks for a checksum.
-export async function hashFile(pickedPath: string | null): Promise<ChecksumOutcome> {
-  electron.answer =
-    pickedPath === null
-      ? { canceled: true, filePaths: [] }
-      : { canceled: false, filePaths: [pickedPath] }
-  const answer = fieldsOf(await invoke('hash:file'))
-  if (answer['canceled'] === true) return { kind: 'canceled' }
-  if (typeof answer['error'] === 'string') return { kind: 'failed' }
+async function checksumOutcome(): Promise<ChecksumOutcome> {
+  const answer = fieldsOf(await invoke('hash:file', {}))
+  if (answer['ok'] !== true) return { kind: 'failed' }
+  if (answer['value'] === null) return { kind: 'canceled' }
+  const hashed = fieldsOf(answer['value'])
   return {
     kind: 'hashed',
-    name: String(answer['name']),
-    size: Number(answer['size']),
-    digests: answer['digests'] as Record<string, string>
+    name: String(hashed['name']),
+    size: Number(hashed['size']),
+    digests: hashed['digests'] as Record<string, string>
   }
 }
 
+// Answers the picker with one path, or with a cancel, and asks for a checksum.
+export function hashFile(pickedPath: string | null): Promise<ChecksumOutcome> {
+  pickAnswer =
+    pickedPath === null
+      ? { canceled: true, filePaths: [] }
+      : { canceled: false, filePaths: [pickedPath] }
+  return checksumOutcome()
+}
+
 // The picker answering "not cancelled" with no path at all.
-export async function hashNoFile(): Promise<ChecksumOutcome> {
-  electron.answer = { canceled: false, filePaths: [] }
-  const answer = fieldsOf(await invoke('hash:file'))
-  return answer['canceled'] === true ? { kind: 'canceled' } : { kind: 'failed' }
+export function hashNoFile(): Promise<ChecksumOutcome> {
+  pickAnswer = { canceled: false, filePaths: [] }
+  return checksumOutcome()
 }

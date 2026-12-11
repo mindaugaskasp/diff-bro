@@ -4,7 +4,13 @@ import { composePreload } from '../../../src/App/Preload/composePreload'
 describe('composePreload', () => {
   it('exposes each module channel under its method name', () => {
     const api = composePreload(async () => Promise.resolve(undefined))
-    expect(Object.keys(api)).toEqual(['hashText'])
+    expect(Object.keys(api)).toEqual([
+      'hashText',
+      'hashFile',
+      'encryptText',
+      'decryptText',
+      'decryptTextRaw'
+    ])
   })
 
   it('forwards to the channel’s wire name', async () => {

@@ -1,7 +1,7 @@
 // Checksum core. node:crypto has MD5 and SHA-1, which SubtleCrypto deliberately
 // does not, and a file is read as a STREAM so a gigabyte never has to exist in
 // memory — least of all the renderer's. Pure of Electron, so it is unit-tested;
-// the IPC lives in hashTools.js.
+// the IPC lives in the TextTools module.
 
 import { createHash } from 'node:crypto'
 import { crc32 } from 'node:zlib'

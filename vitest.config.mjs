@@ -84,7 +84,6 @@ export default defineConfig({
         'src/main/dataFiles.js',
         'src/main/snippetSealing.js',
         'src/main/vaultCrypt.js',
-        'src/main/textCrypt.js',
         'src/main/kdf.js',
         'src/main/configBackup.js',
         'src/main/issueUrl.js',

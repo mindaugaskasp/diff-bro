@@ -74,8 +74,9 @@ flowchart TB
   for the few limits main enforces, like the large-file threshold), and the
   pure, unit-tested crypto cores: `sealing.js`
   (sealed diff sharing), `vaultCrypt.js` (saved-diff vault), `snippetSealing.js`
-  (snippet export), `textCrypt.js` (Tools encrypt/decrypt), `configBackup.js`
-  (config backup). `share.js` is the thin Electron glue. The streamed
+  (snippet export), `configBackup.js` (config backup). The Tools encrypt/decrypt
+  core is `src/Modules/TextTools/Application/TextCryptService.ts`, behind the
+  module's channels. `share.js` is the thin Electron glue. The streamed
   comparison follows the same split: `lineIndexCore.js` (chunked line scanning +
   digests), `lineIndex.js` (the index and its windowed reads), `hashDiff.js`
   (alignment over digests) and `streamWindow.js` (range policy) are pure and

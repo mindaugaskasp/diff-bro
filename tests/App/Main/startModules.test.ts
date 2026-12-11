@@ -8,9 +8,11 @@ function legacyMain(hashBuffer: LegacyMain['hashBuffer']): {
   legacy: LegacyMain
   listeners: Map<string, Listener>
   logged: Parameters<LegacyMain['appendLog']>[0][]
+  asked: unknown[]
 } {
   const listeners = new Map<string, Listener>()
   const logged: Parameters<LegacyMain['appendLog']>[0][] = []
+  const asked: unknown[] = []
   const legacy: LegacyMain = {
     ipcMain: {
       handle: (name, listener): void => {
@@ -18,9 +20,23 @@ function legacyMain(hashBuffer: LegacyMain['hashBuffer']): {
       }
     },
     appendLog: (entry) => logged.push(entry),
-    hashBuffer
+    hashBuffer,
+    hashFile: () => Promise.resolve({ md5: 'file-md5' }),
+    stat: () => Promise.resolve({ size: 7 }),
+    kdf: {
+      SCRYPT_PARAMS: { N: 2, r: 1, p: 1 },
+      scryptParamsFor: () => null,
+      deriveKey: () => Promise.resolve(new Uint8Array(32))
+    },
+    dialog: {
+      showOpenDialog: (options) => {
+        asked.push(options)
+        return Promise.resolve({ canceled: false, filePaths: ['/picked/notes.txt', '/second'] })
+      }
+    },
+    translate: (key) => `translated ${key}`
   }
-  return { legacy, listeners, logged }
+  return { legacy, listeners, logged, asked }
 }
 
 const sha256Only = (bytes: Uint8Array): Record<string, string> => ({
@@ -31,7 +47,13 @@ describe('startModules', () => {
   it('registers every module channel on the legacy ipcMain', () => {
     const { legacy, listeners } = legacyMain(sha256Only)
     startModules(legacy)
-    expect([...listeners.keys()]).toEqual(['hash:text'])
+    expect([...listeners.keys()]).toEqual([
+      'hash:text',
+      'hash:file',
+      'crypto:encryptText',
+      'crypto:decryptText',
+      'crypto:decryptTextRaw'
+    ])
   })
 
   it('hashes the text as UTF-8 bytes', async () => {
@@ -41,6 +63,38 @@ describe('startModules', () => {
       ok: true,
       value: { sha256: createHash('sha256').update(Buffer.from('é', 'utf8')).digest('hex') }
     })
+  })
+
+  it('shows the legacy picker under a translated title and hashes its first path', async () => {
+    const { legacy, listeners, asked } = legacyMain(sha256Only)
+    startModules(legacy)
+    await expect(listeners.get('hash:file')?.({}, {})).resolves.toEqual({
+      ok: true,
+      value: {
+        name: 'notes.txt',
+        size: 7,
+        digests: { md5: 'file-md5', sha1: '', sha256: '', sha512: '', crc32: '' }
+      }
+    })
+    expect(asked).toEqual([{ title: 'translated dialog.checksumFile', properties: ['openFile'] }])
+  })
+
+  it('asks the legacy key deriver whether a recorded cost is in bounds', async () => {
+    const { legacy, listeners } = legacyMain(sha256Only)
+    startModules(legacy)
+    const envelope = {
+      format: 'diffbro-textcrypt/1',
+      algo: 'aes-256-gcm',
+      kdf: { N: 2, r: 1, p: 1 },
+      salt: '',
+      iv: '',
+      ciphertext: '',
+      tag: ''
+    }
+    const blob = Buffer.from(JSON.stringify(envelope)).toString('base64')
+    await expect(
+      listeners.get('crypto:decryptText')?.({}, { blob, passphrase: 'pw' })
+    ).resolves.toEqual({ ok: false, error: 'invalid-blob' })
   })
 
   it('logs a fault with its channel and keeps its message on this side', async () => {

@@ -618,6 +618,14 @@
     "keyAndIvNeeded": "Enter the key and IV.",
     "copied": "Copied to clipboard."
   },
+  "textCrypt": {
+    "invalidBlob": "Not a valid encrypted blob.",
+    "wrongPassphrase": "Wrong passphrase, or the data is corrupted.",
+    "badKey": "Key must be 32 bytes (64 hex digits or base64) for AES-256.",
+    "badIv": "IV must be 16 bytes (32 hex digits or base64).",
+    "badCiphertext": "Ciphertext must be whole 16-byte blocks (hex or base64).",
+    "decryptFailed": "Decryption failed — wrong key or IV, or the data is corrupted."
+  },
   "errorReportDialog": {
     "somethingWentWrong": "Something went wrong",
     "revealLog": "Reveal log",

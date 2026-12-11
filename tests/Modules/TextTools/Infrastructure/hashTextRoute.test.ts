@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { textToolsRoutes } from '../../../../src/Modules/TextTools/index'
 import { hashTextRoute } from '../../../../src/Modules/TextTools/Infrastructure/hashTextRoute'
+import { FakeKeyDeriver } from '../FakeKeyDeriver'
 
 const digestsOf = (
   text: string
@@ -30,8 +31,20 @@ describe('hashTextRoute', () => {
     })
   })
 
-  it('is the module’s one route', () => {
-    const routes = textToolsRoutes({ hashText: digestsOf })
-    expect(routes.map((entry) => entry.channel.name)).toEqual(['hash:text'])
+  it('is the first of the module’s five routes', () => {
+    const routes = textToolsRoutes({
+      hashText: digestsOf,
+      hashFile: () => Promise.resolve(digestsOf('file')),
+      fileSize: () => Promise.resolve(0),
+      pickChecksumFile: () => Promise.resolve(null),
+      keyDeriver: new FakeKeyDeriver()
+    })
+    expect(routes.map((entry) => entry.channel.name)).toEqual([
+      'hash:text',
+      'hash:file',
+      'crypto:encryptText',
+      'crypto:decryptText',
+      'crypto:decryptTextRaw'
+    ])
   })
 })

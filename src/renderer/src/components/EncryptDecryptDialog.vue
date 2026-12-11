@@ -1,5 +1,9 @@
 <script setup>
-import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE } from '../../../Modules/TextTools/renderer'
+import {
+  TEXT_CRYPT_ERROR_KEYS,
+  TOOL_DIALOG_KEY,
+  TOOL_DIALOG_SIZE
+} from '../../../Modules/TextTools/renderer'
 import { useToolDraft } from '../composables/useToolDraft'
 import { ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
@@ -72,7 +76,7 @@ async function run(op) {
     if (res.ok) output.value = res.plaintext
     else {
       output.value = ''
-      error.value = res.error
+      error.value = t(TEXT_CRYPT_ERROR_KEYS[res.error])
     }
   } finally {
     busy.value = false
