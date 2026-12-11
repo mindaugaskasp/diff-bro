@@ -73,8 +73,9 @@ export function createMcpSession(handlers, serverInfo) {
   const methods = methodsFor(handlers, serverInfo)
 
   async function dispatch(msg) {
+    if (!Object.hasOwn(methods, msg.method))
+      throw new RpcError(METHOD_NOT_FOUND, 'Method not found')
     const method = methods[msg.method]
-    if (!method) throw new RpcError(METHOD_NOT_FOUND, 'Method not found')
     if (!ALWAYS_OPEN.has(msg.method) && !handlers.isEnabled()) {
       throw new RpcError(CONNECTION_OFF, 'The Claude connection is turned off in DiffBro Settings')
     }
