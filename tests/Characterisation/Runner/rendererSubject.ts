@@ -1,27 +1,34 @@
 // The one file that knows where the Runner's renderer code lives and what the
-// bridge to main looks like. The suites beside it are frozen through the
-// conversion; only these bindings move.
+// bridge to main looks like. The suites beside it were frozen through the
+// conversion; only these bindings moved.
 import { createPinia, setActivePinia } from 'pinia'
-import { vi } from 'vitest'
-import { type Ref, createApp, ref } from 'vue'
-import * as legacyField from '../../../src/renderer/src/features/runner/programField.js'
-import * as legacyDetails from '../../../src/renderer/src/features/runner/runDetails.js'
-import { useRunnerStore } from '../../../src/renderer/src/features/runner/runnerStore.js'
-import * as legacyRange from '../../../src/renderer/src/features/runner/runRange.js'
-import {
-  useProgramField,
-  useStopAfter
-} from '../../../src/renderer/src/features/runner/useProgramField.js'
-import { useRunGutter } from '../../../src/renderer/src/features/runner/useRunGutter.js'
-import { useSnippetRun } from '../../../src/renderer/src/features/runner/useSnippetRun.js'
-
-vi.mock('monaco-editor', () => ({ editor: { ['EditorOption']: { lineHeight: 'lineHeight' } } }))
+import { type Ref, computed, createApp, ref } from 'vue'
+import type { RunnerClient } from '../../../src/Modules/Runner/Contract/RunnerClient'
+import { codeForLine as moduleCodeForLine } from '../../../src/Modules/Runner/Domain/codeForLine'
+import { foundPrograms as moduleFoundPrograms } from '../../../src/Modules/Runner/Domain/foundPrograms'
+import { hasProgramMenu as moduleHasProgramMenu } from '../../../src/Modules/Runner/Domain/hasProgramMenu'
+import type { Language } from '../../../src/Modules/Runner/Domain/Language'
+import { lineRangeFor as moduleLineRangeFor } from '../../../src/Modules/Runner/Domain/lineRangeFor'
+import { runButtonLabel as moduleRunButtonLabel } from '../../../src/Modules/Runner/Domain/runButtonLabel'
+import { runDetails as moduleRunDetails } from '../../../src/Modules/Runner/Domain/runDetails'
+import { runnableLines as moduleRunnableLines } from '../../../src/Modules/Runner/Domain/runnableLines'
+import type { LanguageStatus as ModuleStatus } from '../../../src/Modules/Runner/Domain/RunnerStatus'
+import type { RunState } from '../../../src/Modules/Runner/Domain/RunState'
+import { shownVersion as moduleShownVersion } from '../../../src/Modules/Runner/Domain/shownVersion'
+import { stopAfterFrom as moduleStopAfterFrom } from '../../../src/Modules/Runner/Domain/stopAfterFrom'
+import { typedPathToUse as moduleTypedPathToUse } from '../../../src/Modules/Runner/Domain/typedPathToUse'
+import { createRunnerStore } from '../../../src/Modules/Runner/Renderer/createRunnerStore'
+import type { GutterEditor } from '../../../src/Modules/Runner/Renderer/gutterSpot'
+import type {
+  RunnerStore as ModuleStore,
+  RunnerStoreDefinition
+} from '../../../src/Modules/Runner/Renderer/RunnerStore'
+import { useProgramField } from '../../../src/Modules/Runner/Renderer/useProgramField'
+import { useRunGutter } from '../../../src/Modules/Runner/Renderer/useRunGutter'
+import { useSnippetRun } from '../../../src/Modules/Runner/Renderer/useSnippetRun'
+import { useStopAfter } from '../../../src/Modules/Runner/Renderer/useStopAfter'
 
 type Fields = Readonly<Record<string, unknown>>
-
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
 
 // ── which lines can run ──────────────────────────────────────────────────────
 
@@ -31,11 +38,11 @@ export interface LineRange {
 }
 
 export function runnableLines(language: string, text: string): number[] {
-  return [...(ask(legacyRange.runnableLines, language, text) as Set<number>)]
+  return [...moduleRunnableLines(language, text)]
 }
 
 export function lineRangeFor(language: string, text: string, line: number): LineRange | null {
-  return ask(legacyRange.lineRangeFor, language, text, line) as LineRange | null
+  return moduleLineRangeFor(language, text, line)
 }
 
 export function codeForLine(
@@ -43,7 +50,7 @@ export function codeForLine(
   text: string,
   line: number
 ): (LineRange & { readonly code: string }) | null {
-  return ask(legacyRange.codeForLine, language, text, line) as (LineRange & { code: string }) | null
+  return moduleCodeForLine(language, text, line)
 }
 
 // ── what main said, in the window's words ────────────────────────────────────
@@ -56,24 +63,11 @@ export interface LanguageStatus {
   readonly candidates?: readonly { readonly path: string; readonly version: string }[]
 }
 
-export type Status = Readonly<Record<string, LanguageStatus>>
+type Status = Readonly<Record<string, LanguageStatus>>
 
-function legacyLanguage(status: LanguageStatus | null): Fields | null {
-  if (status === null) return null
-  const { isEnabled, ...others } = status
-  return { ...others, enabled: isEnabled }
-}
-
-function legacyStatus(status: Status): Fields {
-  return Object.fromEntries(
-    Object.entries(status).map(([language, kept]) => [language, legacyLanguage(kept)])
-  )
-}
-
-function languageOf(kept: unknown): LanguageStatus | null {
-  if (typeof kept !== 'object' || kept === null) return null
-  const { enabled, ...others } = kept as Fields
-  return { ...others, isEnabled: enabled === true } as LanguageStatus
+// The suite's fixtures name only what a case is about; main always sends the rest.
+function whole(status: LanguageStatus | null): ModuleStatus | null {
+  return status === null ? null : { stopAfterMinutes: 2, candidates: [], ...status }
 }
 
 // A message's catalogue key and what it is filled with.
@@ -97,23 +91,19 @@ export interface RunView {
 }
 
 export function runDetails(run: RunView, elapsedSeconds?: number): Detail[] {
-  return ask(
-    legacyDetails.runDetails,
-    run,
-    elapsedSeconds === undefined ? undefined : { elapsedSeconds }
-  ) as Detail[]
+  return moduleRunDetails(run as RunState, elapsedSeconds)
 }
 
 export function runButtonLabel(range: LineRange): Detail {
-  return ask(legacyDetails.runButtonLabel, range) as Detail
+  return moduleRunButtonLabel(range)
 }
 
 export function typedPathToUse(draft: string, status: LanguageStatus | null): string | null {
-  return ask(legacyField.typedPathToUse, draft, legacyLanguage(status)) as string | null
+  return moduleTypedPathToUse(draft, whole(status))
 }
 
 export function shownVersion(draft: string, status: LanguageStatus | null): string | null {
-  return ask(legacyField.shownVersion, draft, legacyLanguage(status)) as string | null
+  return moduleShownVersion(draft, whole(status))
 }
 
 export interface FoundProgram {
@@ -124,15 +114,15 @@ export interface FoundProgram {
 }
 
 export function foundPrograms(status: LanguageStatus | null): FoundProgram[] {
-  return ask(legacyField.foundPrograms, legacyLanguage(status)) as FoundProgram[]
+  return moduleFoundPrograms(whole(status))
 }
 
 export function hasProgramMenu(status: LanguageStatus | null): boolean {
-  return ask(legacyField.hasProgramMenu, legacyLanguage(status)) as boolean
+  return moduleHasProgramMenu(whole(status))
 }
 
 export function stopAfterFrom(text: unknown): number | null {
-  return ask(legacyField.stopAfterFrom, text) as number | null
+  return moduleStopAfterFrom(text)
 }
 
 // ── main, as the suite scripts it ────────────────────────────────────────────
@@ -166,19 +156,53 @@ export interface Main {
   listenings: number
 }
 
-function legacyReply(outcome: Outcome): Fields {
-  if (outcome.kind === 'canceled') return { canceled: true }
-  if (outcome.kind === 'refused') return { error: outcome.reason, message: outcome.message }
-  if (outcome.kind === 'started') {
-    const { runId, version, stopAfterMinutes } = outcome
-    return { runId, version, stopAfterMinutes }
+function choiceReply(outcome: Outcome): Fields {
+  if (outcome.kind === 'canceled') return { ok: true, value: { kind: 'canceled' } }
+  if (outcome.kind === 'refused') return { ok: false, error: outcome.reason }
+  if (outcome.kind === 'started') throw new Error('a change of settings starts nothing')
+  const { status, notice, problem } = outcome
+  return { ok: true, value: { kind: 'changed', status, notice, problem } }
+}
+
+function startReply(outcome: Outcome): Fields {
+  if (outcome.kind === 'canceled') return { ok: true, value: { kind: 'canceled' } }
+  if (outcome.kind === 'refused') {
+    return { ok: false, error: { code: outcome.reason, message: outcome.message } }
   }
-  return {
-    ok: true,
-    status: legacyStatus(outcome.status),
-    notice: outcome.notice,
-    error: outcome.problem
+  if (outcome.kind === 'status') throw new Error('a run answers with no status')
+  const { runId, version = null, stopAfterMinutes } = outcome
+  return { ok: true, value: { kind: 'started', runId, version, stopAfterMinutes } }
+}
+
+const UNSCRIPTED: Outcome = { kind: 'refused', reason: 'unscripted' }
+
+let useStore: RunnerStoreDefinition | null = null
+
+function clientOver(main: Main): RunnerClient {
+  const answering =
+    (name: string, replyOf: (outcome: Outcome) => Fields) =>
+    async (...given: unknown[]): Promise<Fields> => {
+      main.asked.push([name, ...given])
+      return replyOf((await main.answers[name]) ?? UNSCRIPTED)
+    }
+  const choice = (name: string): ((...given: unknown[]) => Promise<Fields>) =>
+    answering(name, choiceReply)
+  const client: Record<string, (request: Fields) => Promise<Fields>> = {
+    runnerStatus: () => Promise.resolve({ ok: true, value: main.status }),
+    enableLanguage: ({ language }) => choice('enable')(language),
+    browseProgram: ({ language }) => choice('browse')(language),
+    chooseProgram: ({ language, index }) => choice('choose')(language, index),
+    useProgramPath: ({ language, path }) => choice('usePath')(language, path),
+    findPrograms: ({ language }) => choice('findAgain')(language),
+    disableLanguage: ({ language }) => choice('disable')(language),
+    setStopAfter: ({ language, minutes }) => choice('setStopAfter')(language, minutes),
+    startRun: (request) => answering('start', startReply)(request),
+    stopRun: ({ runId }) => {
+      main.asked.push(['stop', runId])
+      return Promise.resolve({ ok: true, value: null })
+    }
   }
+  return client as unknown as RunnerClient
 }
 
 // Installs a main process that answers as the suite scripts it, and a fresh store.
@@ -193,41 +217,29 @@ export function installMain(): Main {
     sendOutput: (report) => listeners.output?.(report),
     sendExit: (report) => listeners.exit?.(report)
   }
-  const answering =
-    (name: string) =>
-    async (...given: unknown[]): Promise<Fields> => {
-      main.asked.push([name, ...given])
-      return legacyReply((await main.answers[name]) ?? { kind: 'refused', reason: 'unscripted' })
-    }
-  Object.assign(window, {
-    api: {
-      ['runStatus']: () => Promise.resolve(legacyStatus(main.status)),
-      ['runEnable']: answering('enable'),
-      ['runChange']: answering('browse'),
-      ['runChoose']: answering('choose'),
-      ['runUsePath']: answering('usePath'),
-      ['runFindAgain']: answering('findAgain'),
-      ['runDisable']: answering('disable'),
-      ['runSetStopAfter']: answering('setStopAfter'),
-      ['runStart']: answering('start'),
-      ['runStop']: (runId: unknown): void => {
-        main.asked.push(['stop', runId])
-      },
-      ['onRunOutput']: (listener: (report: Fields) => void): void => {
+  useStore = createRunnerStore({
+    client: clientOver(main),
+    reports: {
+      onOutput: (listener): void => {
         main.listenings += 1
-        listeners.output = listener
+        listeners.output = listener as unknown as (report: Fields) => void
       },
-      ['onRunExit']: (listener: (report: Fields) => void): void => {
-        listeners.exit = listener
+      onExit: (listener): void => {
+        listeners.exit = listener as unknown as (report: Fields) => void
       }
     }
   })
   return main
 }
 
+function storeNow(): ModuleStore {
+  if (!useStore) throw new Error('install a main first')
+  return useStore()
+}
+
 // ── the store ────────────────────────────────────────────────────────────────
 
-export interface RunRequest {
+interface RunRequest {
   readonly language: string
   readonly code: string
   readonly snippetId?: string | null
@@ -257,33 +269,37 @@ export interface RunnerStore {
   readonly outputText: (key: string) => string
 }
 
+const asLanguage = (language: string): Language => language as Language
+
 // The store over the main installed last.
 export function runnerStore(): RunnerStore {
-  const store = (useRunnerStore as unknown as () => Record<string, unknown>)()
-  const act =
-    (name: string) =>
-    (...given: unknown[]): Promise<void> =>
-      ask(store[name], ...given) as Promise<void>
-  const status = (): Fields => (store['status'] ?? {}) as Fields
+  const store = storeNow()
   return {
-    load: act('load'),
-    enable: act('enable'),
-    browse: act('change'),
-    choose: act('choose'),
-    usePath: act('usePath'),
-    findAgain: act('findAgain'),
-    disable: act('disable'),
-    setStopAfter: act('setStopAfter'),
-    languageOf: (language) => languageOf(status()[language]),
-    errorFor: (language) => ask(store['errorFor'], language) as string | null,
-    noticeFor: (language) => ask(store['noticeFor'], language) as string | null,
-    isEnabled: (language) => ask(store['isEnabled'], language) as boolean,
-    start: act('start'),
-    stop: (key) => void ask(store['stop'], key),
-    clear: (key) => void ask(store['clear'], key),
-    close: (key) => void ask(store['close'], key),
-    runFor: (key) => ask(store['runFor'], key) as RunView | null,
-    outputText: (key) => ask(store['outputText'], key) as string
+    load: () => store.load(),
+    enable: (language) => store.enable(asLanguage(language)),
+    browse: (language) => store.browse(asLanguage(language)),
+    choose: (language, index) => store.choose(asLanguage(language), index),
+    usePath: (language, path) => store.usePath(asLanguage(language), path),
+    findAgain: (language) => store.findAgain(asLanguage(language)),
+    disable: (language) => store.disable(asLanguage(language)),
+    setStopAfter: (language, minutes) => store.setStopAfter(asLanguage(language), minutes),
+    languageOf: (language) => (store.status as Status | null)?.[language] ?? null,
+    errorFor: (language) => store.errorFor(language),
+    noticeFor: (language) => store.noticeFor(language),
+    isEnabled: (language) => store.isEnabled(language),
+    start: (key, request) =>
+      store.start(key, { ...request, language: asLanguage(request.language) }),
+    stop: (key): void => {
+      store.stop(key)
+    },
+    clear: (key): void => {
+      store.clear(key)
+    },
+    close: (key): void => {
+      store.close(key)
+    },
+    runFor: (key) => store.runFor(key),
+    outputText: (key) => store.outputText(key)
   }
 }
 
@@ -333,34 +349,36 @@ export interface SnippetRun {
 
 // One snippet tab's run controls, mounted as the tab mounts them.
 export function snippetRun(tab: SnippetTab): Mounted<SnippetRun> {
-  const { view, unmount } = inComponent(
-    () =>
-      ask(useSnippetRun, {
-        tab: { id: tab.tabId },
-        draft: { language: tab.language, content: tab.content, secret: tab.isSecret },
-        editing: { id: tab.snippetId },
-        editorInstance: () => null,
-        ready: ref(false)
-      }) as Record<string, unknown>
+  const { view, unmount } = inComponent(() =>
+    useSnippetRun({
+      store: storeNow(),
+      copyText: () => Promise.resolve({ ok: true }),
+      keepAsSnippet: () => undefined,
+      tab: { id: tab.tabId },
+      draft: { language: tab.language, content: tab.content, secret: tab.isSecret },
+      editing: { id: tab.snippetId },
+      editorInstance: () => null,
+      lineHeightOf: () => 0,
+      ready: ref(false)
+    })
   )
-  const shown = (name: string): unknown => (view[name] as Ref<unknown>).value
   return {
     unmount,
     view: {
-      canRun: () => shown('canRun') as boolean,
-      hasCode: () => shown('hasCode') as boolean,
-      isRunning: () => shown('isRunning') as boolean,
-      runnableLines: () => [...(shown('runnableLines') as Set<number>)],
-      lineRangeFor: (line) => ask(view['lineRangeFor'], line) as LineRange | null,
-      start: () => void ask(view['start']),
-      startLine: (line) => void ask(view['startLine'], line),
-      runAgain: () => void ask(view['runAgain']),
-      stop: () => void ask(view['stop'])
+      canRun: () => view.canRun.value,
+      hasCode: () => view.hasCode.value,
+      isRunning: () => view.isRunning.value,
+      runnableLines: () => [...view.runnableLines.value],
+      lineRangeFor: view.lineRangeFor,
+      start: view.start,
+      startLine: view.startLine,
+      runAgain: view.runAgain,
+      stop: view.stop
     }
   }
 }
 
-export interface Spot extends LineRange {
+interface Spot extends LineRange {
   readonly line: number
   readonly top: number
   readonly left: number
@@ -383,15 +401,15 @@ export function runGutter(given: {
   readonly lineRangeFor: (line: number) => LineRange | null
   readonly startLine: (line: number) => void
 }): Mounted<RunGutter> {
-  return inComponent(
-    () =>
-      ask(useRunGutter, {
-        editorInstance: given.editor,
-        ready: given.ready,
-        runnableLines: given.runnableLines,
-        lineRangeFor: given.lineRangeFor,
-        startLine: given.startLine
-      }) as RunGutter
+  return inComponent(() =>
+    useRunGutter({
+      editorInstance: given.editor as () => GutterEditor | null,
+      lineHeightOf: (editor) => Number(editor.getOption(0)),
+      ready: given.ready,
+      runnableLines: given.runnableLines,
+      lineRangeFor: given.lineRangeFor,
+      startLine: given.startLine
+    })
   )
 }
 
@@ -412,37 +430,40 @@ export function programField(
   language: string,
   status: Ref<LanguageStatus | null>
 ): Mounted<ProgramField> {
-  const legacy = ref(legacyLanguage(status.value))
-  const { view, unmount } = inComponent(
-    () => ask(useProgramField, language, legacy) as Record<string, unknown>
+  const { view, unmount } = inComponent(() =>
+    useProgramField({
+      store: storeNow(),
+      language: language as Language,
+      status: computed(() => whole(status.value))
+    })
   )
-  const shown = (name: string): unknown => {
-    legacy.value = legacyLanguage(status.value)
-    return (view[name] as Ref<unknown>).value
-  }
   return {
     unmount,
     view: {
-      draft: view['draft'] as Ref<string>,
-      version: () => shown('version') as string | null,
-      programs: () => shown('programs') as FoundProgram[],
-      hasMenu: () => shown('hasMenu') as boolean,
-      canFindAgain: () => shown('canFindAgain') as boolean,
-      submit: () => void ask(view['submit']),
-      choose: (index) => void ask(view['choose'], index),
-      findAgain: () => void ask(view['findAgain']),
-      browse: () => void ask(view['browse'])
+      draft: view.draft,
+      version: () => view.version.value,
+      programs: () => view.programs.value,
+      hasMenu: () => view.hasMenu.value,
+      canFindAgain: () => view.canFindAgain.value,
+      submit: view.submit,
+      choose: view.choose,
+      findAgain: view.findAgain,
+      browse: view.browse
     }
   }
 }
 
 // Commits what was typed into the minutes field; answers what the field shows after.
 export function committedMinutes(language: string, status: LanguageStatus, typed: string): string {
-  const { view, unmount } = inComponent(
-    () => ask(useStopAfter, language, ref(legacyLanguage(status))) as Record<string, unknown>
+  const { view, unmount } = inComponent(() =>
+    useStopAfter({
+      store: storeNow(),
+      language: language as Language,
+      status: ref(whole(status))
+    })
   )
   const input = Object.assign(document.createElement('input'), { ['value']: typed })
-  ask(view['commit'], { target: input })
+  view.commit({ target: input } as unknown as Event)
   unmount()
   return input.value
 }

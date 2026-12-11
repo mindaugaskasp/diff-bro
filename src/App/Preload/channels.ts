@@ -4,6 +4,16 @@ import { restoreBackupChannel } from '../../Modules/Backup/Contract/RestoreBacku
 import { installShimChannel } from '../../Modules/Cli/Contract/InstallShimChannel'
 import { removeShimChannel } from '../../Modules/Cli/Contract/RemoveShimChannel'
 import { shimStatusChannel } from '../../Modules/Cli/Contract/ShimStatusChannel'
+import { browseProgramChannel } from '../../Modules/Runner/Contract/BrowseProgramChannel'
+import { chooseProgramChannel } from '../../Modules/Runner/Contract/ChooseProgramChannel'
+import { disableLanguageChannel } from '../../Modules/Runner/Contract/DisableLanguageChannel'
+import { enableLanguageChannel } from '../../Modules/Runner/Contract/EnableLanguageChannel'
+import { findProgramsChannel } from '../../Modules/Runner/Contract/FindProgramsChannel'
+import { runnerStatusChannel } from '../../Modules/Runner/Contract/RunnerStatusChannel'
+import { setStopAfterChannel } from '../../Modules/Runner/Contract/SetStopAfterChannel'
+import { startRunChannel } from '../../Modules/Runner/Contract/StartRunChannel'
+import { stopRunChannel } from '../../Modules/Runner/Contract/StopRunChannel'
+import { useProgramPathChannel } from '../../Modules/Runner/Contract/UseProgramPathChannel'
 import { canCopyAsFileChannel } from '../../Modules/Clipboard/Contract/CanCopyAsFileChannel'
 import { copyAsFileChannel } from '../../Modules/Clipboard/Contract/CopyAsFileChannel'
 import { copyTextChannel } from '../../Modules/Clipboard/Contract/CopyTextChannel'
@@ -33,5 +43,15 @@ export const CHANNELS = [
   restoreBackupChannel,
   shimStatusChannel,
   installShimChannel,
-  removeShimChannel
+  removeShimChannel,
+  runnerStatusChannel,
+  enableLanguageChannel,
+  browseProgramChannel,
+  chooseProgramChannel,
+  useProgramPathChannel,
+  findProgramsChannel,
+  disableLanguageChannel,
+  setStopAfterChannel,
+  startRunChannel,
+  stopRunChannel
 ] as const

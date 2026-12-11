@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                    |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 7 done; checkpoint held 2026-12-11; Iteration 7 (`Cli`) is on `refactor/ts-cli`, stacked on `refactor/ts-backup`, local only |
-| **Progress** | 8 / 20 iterations — next is Iteration 8, `Runner`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                    |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                      |
-| **Started**  | 2026-12-10                                                                                                                                                         |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                           |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                       |
+|              |                                                                                                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 8 done; checkpoint held 2026-12-11; Iteration 8 (`Runner`) is on `refactor/ts-runner`, stacked on `refactor/ts-cli`, local only |
+| **Progress** | 9 / 20 iterations — next is Iteration 9, `Claude`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                       |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                         |
+| **Started**  | 2026-12-10                                                                                                                                                            |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                              |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                          |
 
 ## How an agent uses this file
 
@@ -745,7 +745,7 @@ Each follows the module loop. Notes are what is specific to the module.
       input: schema with size caps.
 - [x] **7 — `Cli`.** Shares code with the renderer through `shared/`; that
       code becomes this module's `Domain/`.
-- [ ] **8 — `Runner`.** `spawn`/`execFile` behind one `ProcessRunner` gateway.
+- [x] **8 — `Runner`.** `spawn`/`execFile` behind one `ProcessRunner` gateway.
       Characterise: language not enabled is refused, secret snippet refused,
       typed path rules, renderer picks by index, fixed argv, curl splitting
       refuses shell syntax.
@@ -1954,3 +1954,75 @@ What a reviewer should know:
 11. **The Windows install case runs only on Windows.** On a POSIX host a
     Windows target is one file with backslashes in its name, written into the
     working directory; the first draft of the suite left one in the repo.
+
+### Iteration 8 — 2026-12-11 (`Runner`)
+
+Four commits on `refactor/ts-runner`: the frozen main suite (`5fcdb051`), a
+legacy fix in the renderer (`f7ef3997`), the frozen renderer suite
+(`f06a7ba8`), and the conversion of both halves together.
+
+- **Frozen suites:** 185 cases for main through two subject files (93.72% of
+  mutants killed alone) and 91 for the renderer through one (88.10%, no file
+  under 81%). Main is held at two levels: the rules, and the ten channels with
+  Electron mocked and stand-in interpreters on disk. All 276 pass on the new
+  code with only the three subject files changed.
+- **The module:** `Domain` holds the curl splitter, the fixed argv per
+  language, the runners file's shape, version and trap rules, and the
+  renderer's line scanner and pane text; `Application` holds `RunService`,
+  `RunRegistryService`, `ProgramChoiceService` and five ports; `Infrastructure`
+  holds `ProgramRunnerGateway` with `ChildRunAdapter`, the settings file, the
+  program finder, the dialogs and the routes; `Contract` holds ten channels;
+  `Renderer` holds the store, three composables and six components. Mutation
+  score on the new code: 89.18%.
+- **`npm run check`** green (674 JavaScript files left); `make e2e` and the
+  theme sweep ran once, at the end.
+
+What a reviewer should know:
+
+1. **A program that never started could have taken the app with it.** The
+   first draft of the kill path turned a missing pid into group id zero, which
+   is the caller's own process group. The legacy code threw there and fell
+   back to killing the child alone. Stryker found it by dying twice at the
+   same mutant. A test was seen to fail, and only a real pid is now ever
+   turned into a group id (`killTree.ts`).
+2. **Two more inherited-key lookups, in the legacy renderer.** Asking which
+   lines of a `constructor` snippet can run threw, and an exit reason of
+   `constructor` put a function into the pane's details. Fixed in the legacy
+   code first; the new tables are a `Map` or an own-key record.
+3. **`spawn` and `execFile` are called in one file, `nodeChildProcesses.ts`,
+   behind `ProgramRunnerGateway`.** The plan called the port `ProcessRunner`;
+   the naming rule refuses the word, so it is `ProgramRunner`.
+4. **A request of the wrong shape is refused by the channel's schema**, as a
+   rejection, where the legacy handler answered `bad-request`: a language the
+   app cannot run, minutes that are not whole, a typed path that is empty, too
+   long or holds a NUL, code past eight mebibytes. The store reads a
+   rejection as a refusal, and the frozen suite reads both as `bad-request`.
+5. **The wire names are unchanged; the bridge methods are the channels.**
+   `runStatus`, `runEnable` and the rest became `runnerStatus`,
+   `enableLanguage`, `browseProgram`, `chooseProgram`, `useProgramPath`,
+   `findPrograms`, `disableLanguage`, `setStopAfter`, `startRun` and
+   `stopRun`, each taking one object and answering a `Result`. Four e2e specs
+   that called the bridge directly moved with them.
+6. **`runners.json` is written under the names it always had** (`enabled`,
+   `confirmed`), though the code says `isEnabled` and `isConfirmed`. A frozen
+   case compares the file byte for byte.
+7. **`run:output` and `run:exit` are still plain events.** The channel kernel
+   has no push from main, so a run reports through an `Audience` port made
+   from the request's sender.
+8. **`src/main/runner.js` is a twenty-line lender**: Electron's dialogs over
+   the asking window, the runners file's path, and whether a snippet id is
+   secret. The dialog texts and the rules are the module's.
+9. **`RUNNABLE_LANGUAGES` and `STOP_AFTER_MINUTES` are the module's.**
+   `shared-legacy/snippetLanguages.js` lost them and `labelKeyOf`, which
+   nothing else used.
+10. **Monaco stays out of the module.** The gutter needs the editor's line
+    height, which only Monaco's own enum can ask for; the composition root
+    passes it in (`App/Renderer/useTabRun.ts`), along with the copy port and
+    what keeps a run's output as a snippet.
+11. **The store's readers are actions**, not getters: `errorFor`,
+    `noticeFor`, `isEnabled`, `runFor`, `outputText`. They read the same
+    reactive state.
+12. **The `LanguageRow` DOM test came across as a unit test** against the new
+    component, with the same selectors and texts.
+13. **The channel suite's stand-in interpreters are shell scripts**, so those
+    cases run on POSIX only.

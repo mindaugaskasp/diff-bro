@@ -22,7 +22,8 @@ import { JiraRendered, MarkdownRendered, RenderedEditor } from '../../../Modules
 import { useTabContent } from '../composables/useTabContent'
 import { t } from '../i18n'
 import { docTitleKey } from '../utils/snippetState'
-import { RunButton, RunGutterButton, RunPane, useSnippetRun } from '../features/runner'
+import { RunButton, RunGutterButton, RunPane } from '../../../Modules/Runner/renderer'
+import { useTabRun } from '../../../App/Renderer/useTabRun'
 
 const props = defineProps({ tab: { type: Object, required: true } })
 const tabs = useTabsStore()
@@ -90,7 +91,7 @@ const formatting = useFormatConfirm({
   run: inline.repair
 })
 
-const snippetRun = useSnippetRun({ tab: props.tab, draft, editing, editorInstance, ready })
+const snippetRun = useTabRun({ tab: props.tab, draft, editing, editorInstance, ready })
 const showHistory = ref(false)
 const compareWith = () =>
   editing.id

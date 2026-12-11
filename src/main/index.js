@@ -33,7 +33,7 @@ import { registerLanIpc, stopLanSharing } from './lan/lanIpc'
 import { runSteps } from './startSteps'
 import { isDebugLaunch } from './launchGuard'
 import { reportWhenSmokeTested } from './smoke'
-import { registerRunnerIpc } from './runner'
+import { runnerLent } from './runner'
 import { watchForBundleUpdate } from './bundleUpdate'
 import { batchOpenFiles } from './openFileBatch'
 
@@ -131,7 +131,14 @@ const named = (steps) => steps.map((step) => [step.name, step])
 
 const LENT = { ipcMain, appendLog, hashBuffer, hashFile, stat, kdf, dialog, clipboard, app }
 const registerModules = () => {
-  const { backup } = startModules({ ...LENT, cli, mail: mailLent, storage: appData, translate: t })
+  const { backup } = startModules({
+    ...LENT,
+    cli,
+    runner: runnerLent,
+    mail: mailLent,
+    storage: appData,
+    translate: t
+  })
   lendBackup(backup)
   setBackupHook(() => backup.backupIfDue())
 }
@@ -153,7 +160,6 @@ const IPC_STEPS = named([
   registerSnippetIpc,
   registerLoggerIpc,
   registerLinkIpc,
-  registerRunnerIpc,
   registerCliIpc,
   registerTrayIpc,
   registerClaudeIpc,

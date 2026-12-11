@@ -15,7 +15,8 @@ import { EmailSettings } from '../../../Modules/Mail/renderer'
 import { useEmailStore } from '../../../App/Renderer/useEmailStore'
 import { ClaudeSettings } from '../features/claude'
 import { NetworkSettings } from '../features/lan'
-import { LanguagesSettings } from '../features/runner'
+import { LanguagesSettings } from '../../../Modules/Runner/renderer'
+import { useRunnerStore } from '../../../App/Renderer/useRunnerStore'
 import { ToursSettings, useOnboardingStore } from '../features/onboarding'
 import { useUiStore } from '../stores/uiStore'
 import { useSettingsDraft } from '../composables/useSettingsDraft'
@@ -66,7 +67,7 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
 
         <DesktopSettings v-else-if="nav.page === 'desktop'" />
 
-        <LanguagesSettings v-else-if="nav.page === 'languages'" />
+        <LanguagesSettings v-else-if="nav.page === 'languages'" :store="useRunnerStore()" />
 
         <ClaudeSettings v-else-if="nav.page === 'claude'" />
 

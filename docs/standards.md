@@ -251,21 +251,22 @@ regression test from decoration.
 
    The renderer names only the target, never a command or a path.
 
-   **Running a snippet** (`runner.js`, `runnerCore.js`) spawns the interpreter
-   the user chose, and `runnerSettings.js` is where it is chosen. The program
+   **Running a snippet** (`src/Modules/Runner`: `RunService`,
+   `ProgramRunnerGateway`) spawns the interpreter the user chose, and
+   `ProgramChoiceService` is where it is chosen. The program
    reaches main one of three ways, and the renderer never hands main a path it
    adopts unchecked:
    - **Detected**, only after the user confirms enabling (or presses Find again
      while the language is on): main scans the `PATH` dirs plus fixed per-OS
-     dirs (`runnerDetect.js`; Homebrew is listed outright, because a Dock launch
+     dirs (`ProgramFinderGateway`; Homebrew is listed outright, because a Dock launch
      has a minimal `PATH`) with `fs`, never a shell, and asks each candidate
-     `--version` through `readVersion`'s `execFile`. The Windows Store alias and
+     `--version` through `ProgramRunnerGateway`'s `execFile`. The Windows Store alias and
      macOS's `/usr/bin/python3` without the Command Line Tools are skipped
      unrun: both open an installer. The renderer picks one by **index** into
      main's own list, never by path.
    - **Browsed**, in main's own file dialog.
    - **Typed**: main refuses it unless it is absolute, not a UNC path, and an
-     existing executable regular file (`runnerProgram.js`), then confirms it in
+     existing executable regular file (`typedPathRefusal.ts`), then confirms it in
      a native dialog that shows the path BEFORE anything runs, and only then
      asks it `--version`.
 
@@ -275,7 +276,7 @@ regression test from decoration.
    path, an argument or a command; the argv is fixed per language, there is no
    shell, and the code goes over stdin with no temp file. curl is the one
    exception: it reads no program, so main splits the snippet into argv
-   (`curlCommand.js`) and refuses anything a shell would act on rather than
+   (`curlArgs.ts`) and refuses anything a shell would act on rather than
    interpreting it. Main refuses a
    language that is not enabled and a snippet id that is secret. The first run
    ever is confirmed in main. Because the code comes from the renderer, a

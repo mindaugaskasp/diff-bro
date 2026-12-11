@@ -21,7 +21,17 @@ describe('composePreload', () => {
       'restoreBackup',
       'shimStatus',
       'installShim',
-      'removeShim'
+      'removeShim',
+      'runnerStatus',
+      'enableLanguage',
+      'browseProgram',
+      'chooseProgram',
+      'useProgramPath',
+      'findPrograms',
+      'disableLanguage',
+      'setStopAfter',
+      'startRun',
+      'stopRun'
     ])
   })
 

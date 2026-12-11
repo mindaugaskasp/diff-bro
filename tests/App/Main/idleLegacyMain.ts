@@ -43,6 +43,19 @@ export function idleLegacyMain(): LegacyMain {
       ['dataFile']: (fileName) => fileName,
       ['readSettings']: () => ({})
     },
-    cli: { routes: [] }
+    cli: { routes: [] },
+    runner: {
+      settingsFile: () => '',
+      isSecretSnippet: () => false,
+      senderOf: () => ({
+        id: 0,
+        isDestroyed: () => true,
+        send: (): void => undefined,
+        once: (): void => undefined
+      }),
+      showMessageBox: () => Promise.resolve({ response: 0 }),
+      showOpenDialog: () => Promise.resolve({ canceled: true, filePaths: [] }),
+      homedir: () => ''
+    }
   }
 }

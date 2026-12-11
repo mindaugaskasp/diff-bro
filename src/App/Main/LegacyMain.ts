@@ -68,6 +68,25 @@ interface LegacyMail {
   readonly showItemInFolder: (path: string) => void
 }
 
+// A window's web contents, by what a run's reports need.
+interface LegacySender {
+  readonly id: number
+  isDestroyed(): boolean
+  send(channel: string, report: unknown): void
+  once(event: 'destroyed', listener: () => void): unknown
+}
+
+// What src/main/runner.js lends: Electron's dialogs over the asking window,
+// the runners file and the library's secrets. Each takes the IPC event.
+interface LegacyRunner {
+  readonly settingsFile: () => string
+  readonly isSecretSnippet: (snippetId: string) => boolean
+  readonly senderOf: (event: unknown) => LegacySender
+  readonly showMessageBox: (event: unknown, options: object) => Promise<LegacyAnswer>
+  readonly showOpenDialog: (event: unknown, options: object) => Promise<LegacyAnswer>
+  readonly homedir: () => string
+}
+
 // src/main/appData.js, by what a backup reads, under its own names.
 interface LegacyStorage {
   readonly ['getDataDir']: () => string
@@ -89,6 +108,7 @@ export interface LegacyMain {
   readonly app: LegacyApp
   readonly mail: LegacyMail
   readonly storage: LegacyStorage
+  readonly runner: LegacyRunner
   // The terminal command is started before the app is ready, so it arrives
   // here already running and only its channels are left to register.
   readonly cli: { readonly routes: Route[] }

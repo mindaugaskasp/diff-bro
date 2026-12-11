@@ -156,18 +156,18 @@ contextBridge.exposeInMainWorld('api', {
   shimStatus: modules.shimStatus,
   installShim: modules.installShim,
   removeShim: modules.removeShim,
-  // Running a snippet (src/main/runner.js). A program is an index into what main
-  // found, or a typed path main checks and confirms in its own dialog.
-  runStatus: () => ipcRenderer.invoke('run:status'),
-  runEnable: (language) => ipcRenderer.invoke('run:enable', language),
-  runChange: (language) => ipcRenderer.invoke('run:change', language),
-  runChoose: (language, index) => ipcRenderer.invoke('run:choose', language, index),
-  runUsePath: (language, path) => ipcRenderer.invoke('run:usePath', language, path),
-  runFindAgain: (language) => ipcRenderer.invoke('run:findAgain', language),
-  runDisable: (language) => ipcRenderer.invoke('run:disable', language),
-  runSetStopAfter: (language, minutes) => ipcRenderer.invoke('run:setStopAfter', language, minutes),
-  runStart: (request) => ipcRenderer.invoke('run:start', request),
-  runStop: (runId) => ipcRenderer.invoke('run:stop', runId),
+  // Running a snippet, served by the Runner module. A program is a row of what
+  // main found, or a typed path main checks and confirms in its own dialog.
+  runnerStatus: modules.runnerStatus,
+  enableLanguage: modules.enableLanguage,
+  browseProgram: modules.browseProgram,
+  chooseProgram: modules.chooseProgram,
+  useProgramPath: modules.useProgramPath,
+  findPrograms: modules.findPrograms,
+  disableLanguage: modules.disableLanguage,
+  setStopAfter: modules.setStopAfter,
+  startRun: modules.startRun,
+  stopRun: modules.stopRun,
   onRunOutput: (handler) => {
     ipcRenderer.on('run:output', (_e, chunk) => handler(chunk))
   },

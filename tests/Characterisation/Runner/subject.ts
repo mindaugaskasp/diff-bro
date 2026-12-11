@@ -1,28 +1,43 @@
 // The one file that knows where the Runner module's rules live. The suites
-// beside it are frozen through the conversion; only these bindings move.
-import { vi } from 'vitest'
-
-vi.mock('electron', () => ({ app: { ['getLocale']: (): string => 'en' } }))
-
-const legacyConfig = await import('../../../src/main/runnerConfig.js')
-const legacyCore = await import('../../../src/main/runnerCore.js')
-const legacyCurl = await import('../../../src/main/curlCommand.js')
-const legacyDetect = await import('../../../src/main/runnerDetect.js')
-const legacyProgram = await import('../../../src/main/runnerProgram.js')
-const legacyRuns = await import('../../../src/main/runnerRuns.js')
-
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
-
-type Fields = Readonly<Record<string, unknown>>
+// beside it were frozen through the conversion; only these bindings moved.
+import type { Spawning } from '../../../src/Modules/Runner/Application/Ports/ProgramRunner'
+import { outputBatch as moduleOutputBatch } from '../../../src/Modules/Runner/Application/outputBatch'
+import { programForEnable as moduleProgramForEnable } from '../../../src/Modules/Runner/Application/programForEnable'
+import { RunRegistryService } from '../../../src/Modules/Runner/Application/RunRegistryService'
+import { startRunChannel } from '../../../src/Modules/Runner/Contract/StartRunChannel'
+import { useProgramPathChannel } from '../../../src/Modules/Runner/Contract/UseProgramPathChannel'
+import { childEnvironment as moduleChildEnvironment } from '../../../src/Modules/Runner/Domain/childEnvironment'
+import { curlArgs as moduleCurlArgs } from '../../../src/Modules/Runner/Domain/curlArgs'
+import { invocationFor as moduleInvocationFor } from '../../../src/Modules/Runner/Domain/invocationFor'
+import { isRunnableLanguage } from '../../../src/Modules/Runner/Domain/isRunnableLanguage'
+import { isStopAfterMinutes as moduleIsStopAfter } from '../../../src/Modules/Runner/Domain/isStopAfterMinutes'
+import { isTrap as moduleIsTrap } from '../../../src/Modules/Runner/Domain/isTrap'
+import type { Language } from '../../../src/Modules/Runner/Domain/Language'
+import { newestFirst as moduleNewestFirst } from '../../../src/Modules/Runner/Domain/newestFirst'
+import type { RunnerSettings } from '../../../src/Modules/Runner/Domain/RunnerSettings'
+import { runRefusal } from '../../../src/Modules/Runner/Domain/runRefusal'
+import { settingsFrom as moduleSettingsFrom } from '../../../src/Modules/Runner/Domain/settingsFrom'
+import { versionIn as moduleVersionIn } from '../../../src/Modules/Runner/Domain/versionIn'
+import { withLanguage } from '../../../src/Modules/Runner/Domain/withLanguage'
+import { withoutAnsi as moduleWithoutAnsi } from '../../../src/Modules/Runner/Domain/withoutAnsi'
+import { candidatePaths as moduleCandidatePaths } from '../../../src/Modules/Runner/Infrastructure/candidatePaths'
+import type { ChildProcesses } from '../../../src/Modules/Runner/Infrastructure/ChildProcesses'
+import { DISK_FILES } from '../../../src/Modules/Runner/Infrastructure/diskFiles'
+import type { Machine as ModuleMachine } from '../../../src/Modules/Runner/Infrastructure/Machine'
+import { NODE_CHILD_PROCESSES } from '../../../src/Modules/Runner/Infrastructure/nodeChildProcesses'
+import { ProgramFinderGateway } from '../../../src/Modules/Runner/Infrastructure/ProgramFinderGateway'
+import { ProgramRunnerGateway } from '../../../src/Modules/Runner/Infrastructure/ProgramRunnerGateway'
+import { RunnerSettingsGateway } from '../../../src/Modules/Runner/Infrastructure/RunnerSettingsGateway'
+import { searchFolders } from '../../../src/Modules/Runner/Infrastructure/searchFolders'
+import { typedPathRefusal as moduleTypedPathRefusal } from '../../../src/Modules/Runner/Infrastructure/typedPathRefusal'
 
 // ── what a snippet becomes ───────────────────────────────────────────────────
 
 export type Curl = { readonly args: string[] } | { readonly error: string; readonly char?: string }
 
 export function curlArgs(code: string): Curl {
-  return ask(legacyCurl.parseCurlCommand, code) as Curl
+  const args = moduleCurlArgs(code)
+  return Array.isArray(args) ? { args } : args
 }
 
 export type Invocation =
@@ -30,23 +45,23 @@ export type Invocation =
   | { readonly error: string; readonly char?: string }
 
 export function invocationFor(language: string, code: string): Invocation {
-  return ask(legacyCore.invocationFor, language, code) as Invocation
+  return moduleInvocationFor(language as Language, code)
 }
 
 export function isRunnable(language: unknown): boolean {
-  return ask(legacyCore.isRunnableLanguage, language) as boolean
+  return isRunnableLanguage(language)
 }
 
 export function versionIn(language: string, output: string): string | null {
-  return ask(legacyCore.parseVersion, language, output) as string | null
+  return moduleVersionIn(language, output)
 }
 
 export function withoutAnsi(text: string): string {
-  return ask(legacyCore.stripAnsi, text) as string
+  return moduleWithoutAnsi(text)
 }
 
 export function childEnvironment(environment: Record<string, string>): Record<string, string> {
-  return ask(legacyCore.childEnv, environment) as Record<string, string>
+  return moduleChildEnvironment(environment) as Record<string, string>
 }
 
 // ── which programs there are ─────────────────────────────────────────────────
@@ -70,28 +85,20 @@ export interface Program {
   readonly version: string
 }
 
-function legacyFs(files: Files): Fields {
-  return {
-    ['readdir']: files.names,
-    isProgramFile: files.isProgram,
-    ['realpath']: files.realPath
-  }
-}
-
 export function searchDirs(machine: Machine): string[] {
-  return ask(legacyDetect.searchDirs, machine) as string[]
+  return searchFolders(machine as ModuleMachine)
 }
 
 export function candidatePaths(machine: Machine, names: Files['names']): string[] {
-  return ask(legacyDetect.candidatePaths, { ...machine, ['readdir']: names }) as string[]
+  return moduleCandidatePaths(machine as ModuleMachine, names)
 }
 
 export function isTrap(path: string, platform: string, files: Files): boolean {
-  return ask(legacyDetect.isTrap, path, { platform, fs: legacyFs(files) }) as boolean
+  return moduleIsTrap(path, { platform, isProgram: files.isProgram })
 }
 
 export function newestFirst(programs: readonly Program[]): Program[] {
-  return ask(legacyDetect.newestFirst, programs) as Program[]
+  return moduleNewestFirst(programs)
 }
 
 export function detectPrograms(
@@ -99,21 +106,17 @@ export function detectPrograms(
   files: Files,
   askVersion: (exe: string) => Promise<string | null>
 ): Promise<Program[]> {
-  return ask(legacyDetect.detectPrograms, {
-    ...machine,
-    fs: legacyFs(files),
-    ['readVersion']: ({ exe }: { exe: string }) => askVersion(exe)
-  }) as Promise<Program[]>
+  const finder = new ProgramFinderGateway({
+    machine: (): Machine => machine,
+    files,
+    versionOf: askVersion
+  })
+  return finder.find(machine.language as Language)
 }
 
-const legacyDisk = legacyProgram.programFs as Record<string, (path: string) => unknown>
+export const diskFiles: Files = DISK_FILES
 
-export const diskFiles: Files = {
-  names: (directory) => legacyDisk['readdir']?.(directory) as string[],
-  isProgram: (path) => legacyDisk['isProgramFile']?.(path) as boolean,
-  realPath: (path) => legacyDisk['realpath']?.(path) as string
-}
-
+// A typed path reaches the rules only once the channel has taken it as text.
 export function typedPathRefusal(
   path: unknown,
   rules: {
@@ -122,11 +125,13 @@ export function typedPathRefusal(
     readonly isTrap?: (path: string) => boolean
   }
 ): string | null {
-  return ask(legacyProgram.typedPathRefusal, path, {
+  const asked = useProgramPathChannel.request.safeParse({ language: 'python', path })
+  if (!asked.success) return 'bad-request'
+  return moduleTypedPathRefusal(asked.data.path, {
     platform: rules.platform,
-    fs: { isProgramFile: rules.isProgram },
+    isProgram: rules.isProgram,
     isTrap: rules.isTrap ?? ((): boolean => false)
-  }) as string | null
+  })
 }
 
 export interface Choice {
@@ -140,17 +145,12 @@ export function programForEnable(asked: {
   readonly detect: () => Promise<Program[]>
   readonly pick: () => Promise<string | null>
 }): Promise<Choice> {
-  return ask(legacyProgram.programForEnable, {
-    known: asked.known,
-    fs: { isProgramFile: asked.isProgram },
-    detect: asked.detect,
-    pick: asked.pick
-  }) as Promise<Choice>
+  return moduleProgramForEnable(asked)
 }
 
 // ── what the user turned on ──────────────────────────────────────────────────
 
-export interface LanguageSettings {
+interface LanguageSettings {
   readonly isEnabled: boolean
   readonly path: string | null
   readonly version: string | null
@@ -163,52 +163,36 @@ export interface Settings {
   readonly isConfirmed: boolean
 }
 
-function settingsOf(config: unknown): Settings {
-  const { languages, confirmed } = config as {
-    languages: Record<string, Fields>
-    confirmed: unknown
-  }
-  return {
-    languages: Object.fromEntries(
-      Object.entries(languages).map(([language, kept]) => [
-        language,
-        {
-          isEnabled: kept['enabled'] === true,
-          path: kept['path'] as string | null,
-          version: kept['version'] as string | null,
-          stopAfterMinutes: kept['stopAfterMinutes'] as number
-        }
-      ])
-    ),
-    isConfirmed: confirmed === true
-  }
-}
-
 // What a runners file holding this adds up to.
 export function settingsFrom(raw: unknown): Settings {
-  return settingsOf(ask(legacyConfig.sanitizeConfig, raw))
+  return moduleSettingsFrom(raw)
 }
 
 export function settingsAt(file: string): Settings {
-  return settingsOf(ask(legacyConfig.readConfig, file))
+  return new RunnerSettingsGateway(() => file).settings()
 }
 
 // Turns one language on at a path, and keeps the file.
 export function keepEnabled(file: string, language: string, program: Program): void {
-  const config = ask(legacyConfig.readConfig, file)
-  ask(
-    legacyConfig.writeConfig,
-    file,
-    ask(legacyConfig.withLanguage, config, language, { enabled: true, ...program })
-  )
+  const store = new RunnerSettingsGateway(() => file)
+  store.keep(withLanguage(store.settings(), language as Language, { isEnabled: true, ...program }))
 }
 
 export function isStopAfterMinutes(minutes: unknown): boolean {
-  return ask(legacyConfig.isStopAfterMinutes, minutes) as boolean
+  return moduleIsStopAfter(minutes)
 }
 
 // ── what may run ─────────────────────────────────────────────────────────────
 
+function isSecretIn(store: unknown, snippetId: unknown): boolean {
+  const entries = (store as { entries?: unknown } | null)?.entries
+  if (!Array.isArray(entries) || !snippetId) return false
+  return entries.some(
+    (entry: { id?: unknown; secret?: unknown }) => entry.id === snippetId && entry.secret === true
+  )
+}
+
+// A request reaches the rules only once the channel has taken its shape.
 export function refusalFor(request: {
   readonly language: unknown
   readonly code: unknown
@@ -217,13 +201,18 @@ export function refusalFor(request: {
   readonly runners: unknown
   readonly store: unknown
 }): string | null {
-  return ask(legacyRuns.refusalFor, {
+  const asked = startRunChannel.request.safeParse({
     language: request.language,
-    code: request.code,
-    snippetId: request.snippetId,
-    config: ask(legacyConfig.sanitizeConfig, request.runners),
-    store: request.store
-  }) as string | null
+    code: request.code
+  })
+  if (!asked.success) return 'bad-request'
+  const settings: RunnerSettings = moduleSettingsFrom(request.runners)
+  return runRefusal({
+    language: asked.data.language,
+    code: asked.data.code,
+    settings,
+    isSecret: isSecretIn(request.store, request.snippetId)
+  })
 }
 
 export interface Chunk {
@@ -255,16 +244,40 @@ export interface RunControl {
   readonly stop: () => void
 }
 
-export function startRun(options: RunOptions): RunControl {
-  return ask(legacyCore.startRun, options) as RunControl
+function runnerOver(options: Pick<RunOptions, 'spawn' | 'platform'>): ProgramRunnerGateway {
+  return new ProgramRunnerGateway({
+    spawn: (options.spawn ?? NODE_CHILD_PROCESSES.spawn) as ChildProcesses['spawn'],
+    execFile: NODE_CHILD_PROCESSES.execFile,
+    platform: options.platform ?? process.platform
+  })
 }
 
-export function versionOf(asked: {
+export function startRun(options: RunOptions): RunControl {
+  const invocation = moduleInvocationFor(options.language as Language, options.code)
+  if ('error' in invocation) throw new Error(invocation.error)
+  const { timeoutMs, maxOutputBytes } = options.limits ?? {}
+  return runnerOver(options).start({
+    exe: options.exe,
+    args: options.args ?? invocation.args,
+    stdin: invocation.stdin,
+    timeoutMs,
+    maxOutputBytes,
+    onOutput: options.onOutput,
+    onExit: options.onExit
+  })
+}
+
+export async function versionOf(asked: {
   readonly exe: string
   readonly language: string
   readonly execFile?: (...given: never[]) => unknown
 }): Promise<string | null> {
-  return ask(legacyCore.readVersion, asked) as Promise<string | null>
+  const runner = new ProgramRunnerGateway({
+    spawn: NODE_CHILD_PROCESSES.spawn,
+    execFile: (asked.execFile ?? NODE_CHILD_PROCESSES.execFile) as ChildProcesses['execFile'],
+    platform: process.platform
+  })
+  return moduleVersionIn(asked.language, (await runner.versionOutput(asked.exe)) ?? '')
 }
 
 export interface Runs {
@@ -282,10 +295,38 @@ export interface Runs {
 
 // The runs going, over a starter the suite supplies.
 export function runsOver(start: (options: RunOptions) => RunControl): Runs {
-  const runs = ask(legacyRuns.createRuns, { start }) as Runs
+  const registry = new RunRegistryService((spawning: Spawning) =>
+    start({
+      exe: spawning.exe,
+      language: 'php',
+      code: '',
+      onOutput: spawning.onOutput as (chunk: Chunk) => void,
+      onExit: spawning.onExit as (exit: Exit) => void
+    })
+  )
   return {
-    ...runs,
-    begin: (run) => runs.begin({ exe: 'x', language: 'php', code: '', ...run } as never)
+    begin: (run) =>
+      registry.begin({
+        owner: run.owner,
+        key: run.key,
+        exe: 'x',
+        args: [],
+        stdin: '',
+        onOutput: run.onOutput,
+        onExit: run.onExit
+      }),
+    stop: (runId): void => {
+      registry.stop(runId)
+    },
+    stopIfOwner: (runId, owner): void => {
+      registry.stopIfOwner(runId, owner)
+    },
+    stopAll: (): void => {
+      registry.stopAll()
+    },
+    stopOwnedBy: (owner): void => {
+      registry.stopOwnedBy(owner)
+    }
   }
 }
 
@@ -299,5 +340,5 @@ export function outputBatch(options: {
   readonly intervalMs?: number
   readonly maxChars?: number
 }): Batch {
-  return ask(legacyRuns.createOutputBatch, options) as Batch
+  return moduleOutputBatch(options) as Batch
 }

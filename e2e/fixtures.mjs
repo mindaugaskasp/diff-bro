@@ -428,7 +428,7 @@ export const PYTHON = (() => {
 export async function enablePython(app, page) {
   await stubMessageBox(app, 1)
   await stubOpenDialog(app, PYTHON)
-  return page.evaluate(() => window.api.runEnable('python'))
+  return page.evaluate(() => window.api.enableLanguage({ language: 'python' }))
 }
 
 export const outputPane = (page) => page.getByRole('region', { name: 'Output' })

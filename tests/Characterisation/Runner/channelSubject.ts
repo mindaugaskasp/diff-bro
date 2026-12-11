@@ -1,12 +1,15 @@
 // The one file that knows how the Runner's channels are served. The suite
-// beside it is frozen through the conversion; only these bindings move.
+// beside it was frozen through the conversion; only these bindings moved.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { vi } from 'vitest'
+import { startModules } from '../../../src/App/Main/startModules'
+import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
+import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
 
 type Fields = Readonly<Record<string, unknown>>
-type Listener = (event: unknown, ...given: unknown[]) => unknown
+type Listener = (event: unknown, request: unknown) => Promise<unknown>
 
 interface Question {
   readonly message: string
@@ -33,18 +36,7 @@ export const dialogs = {
 }
 
 vi.mock('electron', () => ({
-  app: {
-    ['getPath']: (): string => directory,
-    ['getLocale']: (): string => 'en',
-    on: (name: string, listener: () => void): void => {
-      if (name === 'will-quit') quitListeners.push(listener)
-    }
-  },
-  ipcMain: {
-    handle: (name: string, listener: Listener): void => {
-      listeners.set(name, listener)
-    }
-  },
+  app: { ['getPath']: (): string => directory, ['getLocale']: (): string => 'en' },
   ['BrowserWindow']: { fromWebContents: (): undefined => undefined },
   dialog: {
     showMessageBox: (_parent: unknown, options: Fields): Promise<{ response: number }> => {
@@ -71,8 +63,26 @@ vi.mock('../../../src/main/appData.js', () => ({
   ['readSnippetStore']: (): string | null => storeText
 }))
 
-const { registerRunnerIpc } = await import('../../../src/main/runner.js')
-registerRunnerIpc()
+// The module as the app starts it: the legacy main process lends Electron's
+// dialogs, the profile and the library through src/main/runner.js.
+const { runnerLent } = await import('../../../src/main/runner.js')
+
+startModules({
+  ...idleLegacyMain(),
+  ipcMain: {
+    handle: (name, listener): void => {
+      listeners.set(name, listener)
+    }
+  },
+  app: {
+    ['getPath']: () => directory,
+    on: (_name, listener): void => {
+      quitListeners.push(() => void listener())
+    }
+  },
+  runner: runnerLent,
+  translate: createTranslator('en')
+})
 
 // ── the profile ──────────────────────────────────────────────────────────────
 
@@ -109,7 +119,7 @@ export function setSnippets(entries: readonly unknown[]): void {
 
 // ── a window ─────────────────────────────────────────────────────────────────
 
-export interface RunEvent {
+interface RunEvent {
   readonly name: string
   readonly key: unknown
   readonly runId: unknown
@@ -161,7 +171,7 @@ export function quitApp(): void {
 
 // ── the channels ─────────────────────────────────────────────────────────────
 
-export interface LanguageStatus {
+interface LanguageStatus {
   readonly isEnabled: boolean
   readonly path: string | null
   readonly version: string | null
@@ -187,82 +197,78 @@ export type Outcome =
       readonly stopAfterMinutes: number
     }
 
-function statusOf(raw: unknown): Status {
-  return Object.fromEntries(
-    Object.entries(raw as Record<string, Fields>).map(([language, kept]) => {
-      const { enabled, ...shown } = kept
-      return [language, { ...shown, isEnabled: enabled === true }]
-    })
-  ) as Status
-}
-
-function optional(key: string, found: unknown): Fields {
-  return found === undefined ? {} : { [key]: found }
-}
-
-function outcomeOf(reply: unknown): Outcome {
-  const answer = (reply ?? {}) as Fields
-  if (answer['ok'] === true) {
-    return {
-      kind: 'status',
-      status: statusOf(answer['status']),
-      ...optional('notice', answer['notice']),
-      ...optional('problem', answer['error'])
-    }
-  }
-  if (typeof answer['runId'] === 'string') return { kind: 'started', ...answer } as Outcome
-  if (answer['canceled'] === true) return { kind: 'canceled' }
-  return {
-    kind: 'refused',
-    reason: String(answer['error']),
-    ...optional('message', answer['message'])
-  }
-}
-
-function invoke(name: string, window: Window | null, ...given: unknown[]): Promise<unknown> {
+// A request main refuses for its shape never reaches a handler.
+async function answerTo(name: string, window: Window | null, request: unknown): Promise<Fields> {
   const listener = listeners.get(name)
   if (!listener) throw new Error(`no handler for ${name}`)
-  return Promise.resolve(listener({ sender: (window ?? openWindow()).sender }, ...given))
+  try {
+    return (await listener({ sender: (window ?? openWindow()).sender }, request)) as Fields
+  } catch {
+    return { ok: false, error: 'bad-request' }
+  }
+}
+
+function refusalOf(error: unknown): Outcome {
+  if (typeof error === 'string') return { kind: 'refused', reason: error }
+  const { code, message } = error as { code: string; message?: string }
+  return message === undefined
+    ? { kind: 'refused', reason: code }
+    : { kind: 'refused', reason: code, message }
+}
+
+function outcomeOf(answer: Fields): Outcome {
+  if (answer['ok'] !== true) return refusalOf(answer['error'])
+  const { kind, ...told } = answer['value'] as Fields
+  if (kind === 'changed') return { kind: 'status', ...told } as Outcome
+  return { kind, ...told } as Outcome
+}
+
+async function choice(name: string, request: unknown): Promise<Outcome> {
+  const outcome = outcomeOf(await answerTo(name, null, request))
+  if (outcome.kind !== 'status') return outcome
+  // An absent notice or problem is absent, not undefined.
+  return JSON.parse(JSON.stringify(outcome)) as Outcome
 }
 
 export async function status(): Promise<Status> {
-  return statusOf(await invoke('run:status', null))
+  const answer = await answerTo('run:status', null, {})
+  return answer['value'] as Status
 }
 
-export async function enable(language: unknown): Promise<Outcome> {
-  return outcomeOf(await invoke('run:enable', null, language))
+export function enable(language: unknown): Promise<Outcome> {
+  return choice('run:enable', { language })
 }
 
-export async function disable(language: unknown): Promise<Outcome> {
-  return outcomeOf(await invoke('run:disable', null, language))
+export function disable(language: unknown): Promise<Outcome> {
+  return choice('run:disable', { language })
 }
 
 // Shows main's own file picker.
-export async function browse(language: unknown): Promise<Outcome> {
-  return outcomeOf(await invoke('run:change', null, language))
+export function browse(language: unknown): Promise<Outcome> {
+  return choice('run:change', { language })
 }
 
 // Names a program only as a row of what main found.
-export async function choose(language: unknown, index: unknown): Promise<Outcome> {
-  return outcomeOf(await invoke('run:choose', null, language, index))
+export function choose(language: unknown, index: unknown): Promise<Outcome> {
+  return choice('run:choose', { language, index })
 }
 
-export async function usePath(language: unknown, path: unknown): Promise<Outcome> {
-  return outcomeOf(await invoke('run:usePath', null, language, path))
+export function usePath(language: unknown, path: unknown): Promise<Outcome> {
+  return choice('run:usePath', { language, path })
 }
 
-export async function findAgain(language: unknown): Promise<Outcome> {
-  return outcomeOf(await invoke('run:findAgain', null, language))
+export function findAgain(language: unknown): Promise<Outcome> {
+  return choice('run:findAgain', { language })
 }
 
-export async function setStopAfter(language: unknown, minutes: unknown): Promise<Outcome> {
-  return outcomeOf(await invoke('run:setStopAfter', null, language, minutes))
+export function setStopAfter(language: unknown, minutes: unknown): Promise<Outcome> {
+  return choice('run:setStopAfter', { language, minutes })
 }
 
 export async function start(window: Window, request: unknown): Promise<Outcome> {
-  return outcomeOf(await invoke('run:start', window, request))
+  return outcomeOf(await answerTo('run:start', window, request))
 }
 
 export async function stop(window: Window, runId: unknown): Promise<void> {
-  await invoke('run:stop', window, runId)
+  await answerTo('run:stop', window, { runId })
 }

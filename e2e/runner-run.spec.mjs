@@ -12,7 +12,7 @@ test.skip(!PYTHON, 'needs python3 on the machine')
 
 async function enablePython(app, page) {
   const reply = await enable(app, page)
-  expect(reply.status.python.enabled).toBe(true)
+  expect(reply.value.status.python.isEnabled).toBe(true)
 }
 
 // Collects a run through window.api, the way the pane will.
@@ -23,8 +23,8 @@ const runPython = (page, code, snippetId = null) =>
         const chunks = []
         window.api.onRunOutput((chunk) => chunks.push(chunk))
         window.api.onRunExit((exit) => resolve({ chunks, exit }))
-        window.api.runStart({ key: 'spec', language: 'python', code, snippetId }).then((reply) => {
-          if (!reply.runId) resolve({ reply })
+        window.api.startRun({ key: 'spec', language: 'python', code, snippetId }).then((reply) => {
+          if (!reply.ok || reply.value.kind !== 'started') resolve({ reply })
         })
       }),
     { code, snippetId }
@@ -64,7 +64,7 @@ test('cancelling the warning runs nothing, and it asks again next time', async (
   await enablePython(app, page)
   await stubMessageBox(app, 0)
   const { reply } = await runPython(page, 'print(1)')
-  expect(reply.canceled).toBe(true)
+  expect(reply).toEqual({ ok: true, value: { kind: 'canceled' } })
   await stubMessageBox(app, 1)
   const { chunks } = await runPython(page, 'print(2)')
   expect(chunks.map((c) => c.text).join('')).toBe('2\n')
@@ -72,7 +72,7 @@ test('cancelling the warning runs nothing, and it asks again next time', async (
 
 test('a language that is off refuses', async ({ page }) => {
   const { reply } = await runPython(page, 'print(1)')
-  expect(reply.error).toBe('not-enabled')
+  expect(reply).toEqual({ ok: false, error: { code: 'not-enabled' } })
 })
 
 test('a secret snippet refuses', async ({ app, page }) => {
@@ -87,7 +87,7 @@ test('a secret snippet refuses', async ({ app, page }) => {
     return entries.find((e) => e.secret).id
   })
   const { reply } = await runPython(page, 'print(1)', id)
-  expect(reply.error).toBe('secret')
+  expect(reply).toEqual({ ok: false, error: { code: 'secret' } })
 })
 
 test('a run can be stopped', async ({ app, page }) => {
@@ -98,8 +98,8 @@ test('a run can be stopped', async ({ app, page }) => {
       new Promise((resolve) => {
         window.api.onRunExit(resolve)
         window.api
-          .runStart({ key: 'spec', language: 'python', code: 'import time\ntime.sleep(60)' })
-          .then(({ runId }) => setTimeout(() => window.api.runStop(runId), 200))
+          .startRun({ key: 'spec', language: 'python', code: 'import time\ntime.sleep(60)' })
+          .then(({ value }) => setTimeout(() => window.api.stopRun({ runId: value.runId }), 200))
       })
   )
   expect(exit.reason).toBe('stopped')

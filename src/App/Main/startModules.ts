@@ -3,6 +3,7 @@ import type { KeyDeriver, TextToolsPorts } from '../../Modules/TextTools/index'
 import { type MainModules, composeMain } from './composeMain'
 import type { LegacyMain } from './LegacyMain'
 import { mailPortsOf } from './mailPortsOf'
+import { runnerPortsOf } from './runnerPortsOf'
 
 export type { LegacyMain } from './LegacyMain'
 
@@ -74,6 +75,7 @@ export function startModules(legacy: LegacyMain): MainModules {
     ...textToolsPortsOf(legacy),
     ...clipboardPortsOf(legacy),
     mail: mailPortsOf(legacy),
+    runner: runnerPortsOf(legacy),
     appDirectory: () => legacy.storage.getDataDir(),
     storeFilePath: (fileName) => legacy.storage.dataFile(fileName),
     backupSettings: () => legacy.storage.readSettings(),

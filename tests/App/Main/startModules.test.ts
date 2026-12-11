@@ -63,7 +63,17 @@ describe('startModules', () => {
       'mail:keyHandoff',
       'backup:list',
       'backup:prune',
-      'backup:restore'
+      'backup:restore',
+      'run:status',
+      'run:enable',
+      'run:change',
+      'run:choose',
+      'run:usePath',
+      'run:findAgain',
+      'run:disable',
+      'run:setStopAfter',
+      'run:start',
+      'run:stop'
     ])
   })
 

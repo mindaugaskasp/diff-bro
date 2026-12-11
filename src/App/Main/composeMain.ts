@@ -5,6 +5,7 @@ import {
   startClipboard
 } from '../../Modules/Clipboard/index'
 import { type HandoffPorts, mailRoutes } from '../../Modules/Mail/index'
+import { type RunnerPorts, startRunner } from '../../Modules/Runner/index'
 import { type TextToolsPorts, textToolsRoutes } from '../../Modules/TextTools/index'
 import type { Route } from '../../Shared/Ipc/route'
 import {
@@ -16,6 +17,7 @@ import {
 export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   // The clipboard half of the hand-off is the Clipboard module's, wired here.
   readonly mail: Omit<HandoffPorts, 'stageFile' | 'copyPath'>
+  readonly runner: RunnerPorts
   // The terminal command's channels: it was started before the app was ready.
   readonly cliRoutes: Route[]
   readonly host: ChannelHost
@@ -32,6 +34,12 @@ export interface MainModules {
 export function composeMain(ports: MainPorts): MainModules {
   const clipboard = startClipboard(ports)
   const backup = startBackup(ports)
+  const runner = startRunner(ports.runner)
+  // No program a snippet started outlives the app.
+  ports.onQuit(async () => {
+    runner.stopAll()
+    await Promise.resolve()
+  })
   const mail = { ...ports.mail, stageFile: clipboard.stageFile, copyPath: clipboard.copyPath }
   registerChannels(
     ports.host,
@@ -40,7 +48,8 @@ export function composeMain(ports: MainPorts): MainModules {
       ...clipboard.routes,
       ...mailRoutes(mail),
       ...backup.routes,
-      ...ports.cliRoutes
+      ...ports.cliRoutes,
+      ...runner.routes
     ],
     ports.reportFault
   )

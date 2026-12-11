@@ -437,7 +437,7 @@ The first run ever says so in a dialog from main, then never asks again.
   folder the app was launched from: Python puts its working directory first on
   `sys.path`, so a launch folder could otherwise plant a module.
 - curl reads no program, so a curl snippet's own words are its argv
-  (`curlCommand.js`), after a fixed `--no-progress-meter`. Main splits them the
+  (`curlArgs.ts`), after a fixed `--no-progress-meter`. Main splits them the
   way a shell splits words (quotes, backslashes, continued lines) and refuses
   anything a shell would act on instead: `| & ; < > ( ) $` and backticks outside
   single quotes, a second command, an unclosed quote. Nothing is expanded, and
