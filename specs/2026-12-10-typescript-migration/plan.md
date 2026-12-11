@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0, 1 and 2 done; checkpoint held 2026-12-11; Iteration 3 not started |
-| **Progress** | 3 / 20 iterations — the `Spreadsheet` pilot done 2026-12-11 on `refactor/ts-spreadsheet-pilot` (local, not yet merged); next is Iteration 3, `TextTools` |
+| **Status**   | approved 2026-12-10 — Iterations 0, 1 and 2 done; checkpoint held 2026-12-11; Iteration 3 inventoried (loop step 1), on `refactor/ts-texttools` |
+| **Progress** | 3 / 20 iterations — the `Spreadsheet` pilot done 2026-12-11 on `refactor/ts-spreadsheet-pilot` (local, not yet merged); next is Iteration 3, `TextTools`, from loop step 2 |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -756,6 +756,12 @@ slices, each run through the loop and committed on its own (local, D47).
 | A — main | `main/{textTools,textCrypt,hashTools}.js` | three channels of its own (`crypto:encryptText`, `crypto:decryptText`, `crypto:decryptTextRaw`) and `hash:file`, beside `hash:text` from Iteration 1; the passphrase crypto core |
 | B — domain | `utils/{base64,epoch,formatType,hash,jiraMarkup,jiraRender,jiraSerialize,json,jwt,markdownMarkup,markdownRender,markdownSerialize,markupEdit,regex,sqlFormat,textFormats,toolGroups,tools,url,uuid,xml}.js` | pure functions, about 2,300 lines, 20 test files |
 | C — renderer | 17 components, `features/tools/*`, `menuTools.js`, `monaco-jira.js`, `composables/{useContentEditable,useFormatToolbar,usePanelScroll}.js`, `utils/{caret,domFormat,domToBlocks}.js` | the three `utils` files touch the DOM, so they are `Renderer`, not `Domain` |
+
+**Start with slice B**: it needs no port and no decision. **A utility that
+needs a global outside `ES2023` does not compile in `Domain`**: `jwt.js` uses
+`atob`, `TextDecoder` and `Date#toLocaleString`, and `base64`, `url`, `uuid`,
+`hash` and `xml` are likely the same. Such a file goes to `Renderer`, or takes
+what it needs as a parameter; decide per file, at step 6.
 
 **`window.api` members:** `encryptText`, `decryptText`, `decryptTextRaw`,
 `hashText`, `hashFile`.
