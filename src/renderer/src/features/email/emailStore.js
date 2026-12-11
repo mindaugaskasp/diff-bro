@@ -20,7 +20,8 @@ function failureNotice(res) {
   if (res.error === 'no-address') return `No email address for ${(res.who || []).join(', ')}.`
   // The fallback stays email-specific: a generic "That failed." does not tell
   // the user which of the things they were doing went wrong.
-  const why = t(HANDOFF_ERROR_KEYS[res.error] ?? 'emailNotices.couldNotOpenYourMail')
+  const known = Object.hasOwn(HANDOFF_ERROR_KEYS, res.error)
+  const why = t(known ? HANDOFF_ERROR_KEYS[res.error] : 'emailNotices.couldNotOpenYourMail')
   return res.path ? `${why} The sealed file is saved as ${res.name || res.path}.` : why
 }
 
