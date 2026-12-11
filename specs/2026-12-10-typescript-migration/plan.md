@@ -799,24 +799,41 @@ under `tests/renderer/utils`, three composable tests, `toolsStore.test.js`, and
 four that reach it indirectly (`commands`, `quickLookCommands`,
 `settingsStore`, `serializeRoundTrip`).
 
-**Slice C, as settled on 2026-12-11 (D52 to D55), in two commits:**
+**Slice C, as settled on 2026-12-11 (D52 to D55):**
 
-1. *Groundwork, no TextTools file yet.* The catalogue to `Shared/I18n` (D52),
-   with every reader re-pointed: main's `i18n.js`, the renderer's `i18n/index.js`,
-   `check-i18n.mjs`, `pseudolocale.mjs`, `labelRules`, the tests and the docs.
-   The generic, store-free code slice C imports to `Shared/Ui` as TypeScript:
-   `SegmentedControl.vue`, `useCopyFeedback`, `useHighlightedInput`,
-   `useQuickLookKeys`, `useToolDraft`, `useToolOutput`, `keys.js`,
-   `utils/miniHighlight.js` with `prism-setup.js`. The first ports in
-   `Shared/Ports` (persistence, clipboard copy, running a command) and the first
-   `App/Renderer` composition root that provides them (D54, D55, and the plan's
-   provide/inject pattern for `useCommands`).
-2. *The module's renderer.* The 17 components plus `JiraInline`, `ToolEpoch`
-   and `ToolLines` (D53), `features/tools`, `menuTools.js`, `monaco-jira.js`,
-   the three composables and the three DOM utilities; `utils/lines.js` to
-   Domain. Characterise first what has logic and no e2e of its own: the tools
-   store, `useContentEditable`, `useFormatToolbar`, `usePanelScroll`, `caret`,
-   `domFormat`, `domToBlocks`. A component move needs `make theme-sweep`.
+- [x] *Groundwork 1: the catalogue in `Shared/I18n`* (D52, `58ef0eef`).
+- [x] *Groundwork 2: generic renderer code in `Shared/Ui`.* `SegmentedControl.vue`,
+      `useCopyFeedback`, `useHighlightedInput`, `miniSpans` and `miniLines` with
+      `prism.ts`, `isStepBack`, and the renderer's vue-i18n instance with `t`,
+      `setLocale` and `activeLocale`. The legacy `renderer/src/i18n/index.js` is
+      now a shim that starts the instance in the persisted locale.
+- [ ] *Groundwork 3: the first ports and the first `App/Renderer` composition
+      root*, added with their first consumer (D44), so in the same commit as the
+      module's renderer: persistence for the tools store (D54), clipboard copy
+      and the module's own typed client for `hashText` and `hashFile` (D55), and
+      running a command for `ToolTiles` (the plan's provide/inject pattern, in
+      place of `useCommands`). Both renderer entries, `main.js` and
+      `quicklook.js`, are Vue apps and both must be given them.
+- [ ] *The module's renderer.* The 17 components plus `JiraInline`, `ToolEpoch`
+      and `ToolLines` (D53), `features/tools` (store, index, two components),
+      `monaco-jira.js`, `useContentEditable`, `useFormatToolbar`,
+      `usePanelScroll`, `caret`, `domFormat`, `domToBlocks`; `utils/lines.js` to
+      Domain. `useToolDraft` and `useToolOutput` are the module's own and are
+      exported from `renderer.ts` for the two legacy dialogs that share them.
+      `HighlightedTextarea.vue` is the module's. Characterise first what has
+      logic and no e2e of its own: the tools store, `useContentEditable`,
+      `useFormatToolbar`, `usePanelScroll`, `caret`, `domFormat`, `domToBlocks`,
+      `utils/lines`. A component move needs `make theme-sweep`.
+
+**Corrections to the inventory, found on the way:**
+
+- `menuTools.js` builds the in-app Tools menu from run callbacks and shortcut
+  labels. It is menu wiring and stays for the `App` shell (Iteration 19), so
+  `keys.js` does not have to move now.
+- `QuickLookConvert.vue` needs one function of `useQuickLookKeys`, `isStepBack`.
+  Only that moved to `Shared/Ui`; the composable stays legacy and imports it.
+- `persist.js` does not move (D54), and `useCommands` is not imported by the
+  module (a port instead).
 
 **Loop steps, per slice** (1 is the inventory above):
 
@@ -1496,3 +1513,40 @@ is the legacy one, kept so the suite stays frozen.
    counts `SCRYPT_KEYLEN` as used.
 5. The mutation run on new code takes about 20 minutes for slice B: a mutant in
    a module-level constant runs the whole suite.
+
+#### Slice C groundwork — 2026-12-11
+
+Two commits ahead of the module's renderer, each green alone.
+
+- **The catalogue is in `src/Shared/I18n`** (D52). `en.json` and `en-XA.json`
+  moved as they are; `createTranslator`, `allMessages`, `isLocale`,
+  `normalizeLocale`, `preferredLocale`, `DEFAULT_LOCALE` and `LOCALES` are
+  TypeScript, one to a file. Their imports carry `.ts` extensions and the JSON
+  import attribute: `scripts/seed-worker.cjs` loads main's `appData.js` under
+  Electron's own Node with no bundler, and that Node (24.19 in Electron 42)
+  strips the types. Checked by importing `createTranslator.ts` under
+  `ELECTRON_RUN_AS_NODE`. `make e2e`: 829 passed, 4 skipped.
+- **Generic renderer code is in `src/Shared/Ui`**: seven `.js` files left
+  `jsRemaining` (787 → 780).
+
+What a reviewer should know:
+
+1. **`SegmentedControl`'s contract changed with its types.** An option is
+   `{ id, label }`, no longer `{ value, label }`; the model is `v-model:picked`;
+   the dense flag is `is-compact`. Eleven option lists and fifteen tags in
+   legacy JavaScript were changed by hand. `data-value` on each button is kept,
+   because e2e and the sidebar's keyboard driver select by it.
+2. **e2e caught what nothing else could.** The two Mermaid theme controls bind
+   with `:value` and `@update:value` instead of `v-model`, so the scripted
+   rename missed them, and five `mermaid-theme` specs failed. No unit test
+   mounts those components and the legacy side has no compiler. A prop renamed
+   on a `Shared` component is only as safe as the e2e that drives each caller.
+3. **`isLocale` now narrows to the shipped ids** (`'en' | 'en-XA'`), which
+   vue-i18n's typed `locale` needs.
+4. **A single nested Prism token is now flattened** where the legacy code
+   stringified it and then fell back to plain text. Prism does not produce one
+   for the grammars loaded; the existing cases pass unchanged.
+5. **A declaration file cannot share a name with a module**: `prism.d.ts` beside
+   `prism.ts` is ignored without a word. It is `prismjs.d.ts`.
+6. `git rm` refuses a file with unstaged edits, and a chained command then
+   skips everything after it; twice a step ran only in part until checked.
