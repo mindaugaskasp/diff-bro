@@ -654,7 +654,6 @@ export const NAMING_DEBT = {
   'tests/scripts/releaseVerified.test.js': 3,
   'tests/scripts/seedData.test.js': 2,
   'tests/setup.js': 5,
-  'tests/shared-legacy/i18n/index.test.js': 8,
   'tests/shared-legacy/unifiedDiff.test.js': 18,
   'tests/stress/diff-stress.test.js': 10
 }

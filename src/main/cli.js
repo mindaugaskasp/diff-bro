@@ -11,7 +11,7 @@ import { t } from './i18n'
 
 const pad = (s, n) => s + ' '.repeat(Math.max(0, n - s.length))
 // The catalogue holds the prose flush left — indentation there is a source
-// artifact, which tests/shared-legacy/i18n guards against. Terminal layout is the
+// artifact, which tests/Shared/I18n guards against. Terminal layout is the
 // printer's job, so it is added here.
 const indent = (text) =>
   text

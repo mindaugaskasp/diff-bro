@@ -1,16 +1,14 @@
-// The main process's half of the catalogue. Thin glue over src/shared-legacy/i18n so
+// The main process's half of the catalogue. Thin glue over src/Shared/I18n so
 // the translation logic stays testable without Electron.
 //
 // `t` keeps its conventional one-letter name rather than the naming rules'
 // verb-or-noun phrase: it appears hundreds of times inside menu templates, and
 // every reader of any i18n codebase already knows what it returns.
 import { app } from 'electron'
-import {
-  DEFAULT_LOCALE,
-  createTranslator,
-  normalizeLocale,
-  preferredLocale
-} from '../shared-legacy/i18n/index.js'
+import { createTranslator } from '../Shared/I18n/createTranslator.ts'
+import { DEFAULT_LOCALE } from '../Shared/I18n/defaultLocale.ts'
+import { normalizeLocale } from '../Shared/I18n/normalizeLocale.ts'
+import { preferredLocale } from '../Shared/I18n/preferredLocale.ts'
 
 let active = DEFAULT_LOCALE
 let translate = createTranslator(active)

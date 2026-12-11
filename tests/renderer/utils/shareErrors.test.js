@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { errorMessage } from '../../../src/renderer/src/utils/shareErrors'
-import { createTranslator } from '../../../src/shared-legacy/i18n'
+import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 
 const t = createTranslator('en')
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ICONS } from '../../../src/Shared/Ui/Icons/icons'
-import { createTranslator } from '../../../src/shared-legacy/i18n/index.js'
+import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 import {
   MAX_RECENT_TOOLS,
   TOOLS,

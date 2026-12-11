@@ -19,7 +19,7 @@ import { isStaleGenerated, pseudoTree } from './lib/pseudo.mjs'
 const UNUSED_IS_ERROR = true
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const i18nDir = join(root, 'src/shared-legacy/i18n')
+const i18nDir = join(root, 'src/Shared/I18n')
 const EXTS = ['.js', '.ts', '.vue', '.mjs']
 
 function walk(dir, out = []) {

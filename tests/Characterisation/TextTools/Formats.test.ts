@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '../../../src/shared-legacy/i18n/index.js'
+import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 import {
   FORMAT_TYPES,
   detectTextFormat,

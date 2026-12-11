@@ -4,7 +4,7 @@ import { stat } from 'node:fs/promises'
 import { startModules } from '../../../src/App/Main/startModules'
 import { hashBuffer, hashFile as legacyHashFile } from '../../../src/main/hashing.js'
 import * as legacyKdf from '../../../src/main/kdf.js'
-import { createTranslator } from '../../../src/shared-legacy/i18n/index.js'
+import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
 

@@ -20,7 +20,7 @@ import {
   EXAMPLE_SNIPPET_V2
 } from '../../../src/renderer/src/utils/snippetExamples'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
-import { createTranslator } from '../../../src/shared-legacy/i18n'
+import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 
 const t = createTranslator('en')
 

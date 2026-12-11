@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { TextCryptError } from '../../../../src/Modules/TextTools/Domain/TextCryptError'
 import { TEXT_CRYPT_ERROR_KEYS } from '../../../../src/Modules/TextTools/Domain/textCryptErrorKeys'
 import { DomainError } from '../../../../src/Shared/Kernel/DomainError'
-import { createTranslator } from '../../../../src/shared-legacy/i18n/index.js'
+import { createTranslator } from '../../../../src/Shared/I18n/createTranslator'
 
 describe('TextCryptError', () => {
   it('is a domain error that carries its code', () => {

@@ -1,7 +1,7 @@
 // Defaults, limits and the sanitizers that clamp a hand-edited settings file
 // back into range. Pure data and pure functions — no store, so the clamping is
 // testable on its own.
-import { isLocale } from '../../../shared-legacy/i18n'
+import { isLocale } from '../../../Shared/I18n/isLocale'
 import { defaultQuickLookShortcut, storedQuickLookShortcut } from '../../../shared-legacy/shortcuts'
 import { isValidAccelerator } from './accelerator'
 import { platformId } from '../keys'
