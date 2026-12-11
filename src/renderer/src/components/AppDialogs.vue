@@ -37,7 +37,8 @@ import {
   TrustedKeysDialog,
   useShareStore
 } from '../features/share'
-import { EmailHandoffDialog, useEmailStore } from '../features/email'
+import { EmailHandoffDialog } from '../../../Modules/Mail/renderer'
+import { useEmailStore } from '../../../App/Renderer/useEmailStore'
 import { ConflictsDialog, useConflictsStore } from '../features/merge'
 import { ComparePromptDialog, useOpenWithStore } from '../features/openWith'
 import { PairingDialogs } from '../features/lan'
@@ -65,7 +66,7 @@ const openWith = useOpenWithStore()
   <ReplaceDiffDialog v-if="store.pendingReplace || store.pendingPick" />
   <ShareDiffDialog v-if="share.shareEntryId || share.shareDraft || share.shareSnippet" />
   <SendFailedDialog v-if="share.sendFailure" />
-  <EmailHandoffDialog v-if="email.draft" />
+  <EmailHandoffDialog v-if="email.draft" :store="email" />
   <DiffImageDialog v-if="imageExport.imageEntry" />
   <TrustedKeysDialog v-if="share.showTrustedKeysDialog" />
   <RemoveTrustedKeyDialog v-if="share.pendingUntrust" />

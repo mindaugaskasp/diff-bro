@@ -10,7 +10,8 @@ import SettingsNav from './SettingsNav.vue'
 import ShortcutCapture from './ShortcutCapture.vue'
 import SettingsLimits from './SettingsLimits.vue'
 import StorageSettings from './StorageSettings.vue'
-import { EmailSettings } from '../features/email'
+import { EmailSettings } from '../../../Modules/Mail/renderer'
+import { useEmailStore } from '../../../App/Renderer/useEmailStore'
 import { ClaudeSettings } from '../features/claude'
 import { NetworkSettings } from '../features/lan'
 import { LanguagesSettings } from '../features/runner'
@@ -75,7 +76,7 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
           <GitToolSettings />
         </template>
 
-        <EmailSettings v-else-if="nav.page === 'email'" />
+        <EmailSettings v-else-if="nav.page === 'email'" :store="useEmailStore()" />
 
         <StorageSettings v-else-if="nav.page === 'storage'" />
 

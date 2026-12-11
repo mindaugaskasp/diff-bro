@@ -13,29 +13,25 @@ function apiAnswering(answer: unknown): { api: LegacyMailApi; sent: Sent[] } {
   return { api: legacyMailApi(modules), sent }
 }
 
-const DIFF = { entry: { name: 'n' }, recipientFps: ['fp'] }
-
 describe('legacyMailApi', () => {
-  it("sends the reveal preference under the channel's name for it", async () => {
+  it("sends the reveal preference under the channel's name for it, and a label only when it is text", async () => {
     const { api, sent } = apiAnswering({ ok: true, value: { kind: 'cancelled' } })
-    await api.mailHandoff({ ...DIFF, note: 'hi', reveal: false })
     await api.emailKey({ label: 'Work', reveal: true })
     await api.emailKey()
     expect(sent).toEqual([
-      ['mail:handoff', { ...DIFF, note: 'hi', shouldReveal: false }],
       ['mail:keyHandoff', { label: 'Work', shouldReveal: true }],
       ['mail:keyHandoff', { label: undefined, shouldReveal: undefined }]
     ])
   })
 
   it('answers an opened draft, a cancel and a refusal in the shapes the legacy renderer reads', async () => {
-    const opened = { kind: 'opened', path: '/p', name: 'n', isCopied: true, to: 'Ana' }
-    await expect(apiAnswering({ ok: true, value: opened }).api.mailHandoff(DIFF)).resolves.toEqual({
+    const opened = { kind: 'opened', path: '/p', name: 'n', isCopied: true, to: '' }
+    await expect(apiAnswering({ ok: true, value: opened }).api.emailKey()).resolves.toEqual({
       ok: true,
       path: '/p',
       name: 'n',
       copied: true,
-      to: 'Ana'
+      to: ''
     })
     await expect(
       apiAnswering({ ok: true, value: { kind: 'cancelled', path: '/p' } }).api.emailKey()
@@ -44,10 +40,10 @@ describe('legacyMailApi', () => {
       apiAnswering({
         ok: false,
         error: { code: 'no-mail-app', path: '/p', isCopied: false }
-      }).api.mailHandoff(DIFF)
+      }).api.emailKey()
     ).resolves.toEqual({ error: 'no-mail-app', path: '/p', copied: false })
     await expect(
-      apiAnswering({ ok: false, error: { code: 'no-address', who: ['Ana'] } }).api.mailHandoff(DIFF)
-    ).resolves.toEqual({ error: 'no-address', who: ['Ana'] })
+      apiAnswering({ ok: false, error: { code: 'identity-unavailable' } }).api.emailKey()
+    ).resolves.toEqual({ error: 'identity-unavailable' })
   })
 })

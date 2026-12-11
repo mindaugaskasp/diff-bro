@@ -1,26 +1,13 @@
 // The one file that knows where the Mail module's renderer code lives. The
-// suite beside it is frozen through the conversion; only these bindings move.
+// suite beside it was frozen through the conversion; only these bindings moved.
 import { createPinia, setActivePinia } from 'pinia'
-import { vi } from 'vitest'
 import { composePreload } from '../../../src/App/Preload/composePreload'
-import { legacyMailApi } from '../../../src/App/Preload/legacyMailApi'
+import { persistence } from '../../../src/App/Renderer/persistence'
+import { DEFAULT_NOTE as MODULE_DEFAULT_NOTE } from '../../../src/Modules/Mail/Domain/defaultNote'
+import { DEFAULT_SUBJECT as MODULE_DEFAULT_SUBJECT } from '../../../src/Modules/Mail/Domain/defaultSubject'
+import { createEmailStore } from '../../../src/Modules/Mail/renderer'
 
-const world = vi.hoisted(() => {
-  const notices: string[] = []
-  return { notices }
-})
-
-vi.mock('../../../src/renderer/src/stores/diffStore', () => ({
-  useDiffStore: (): { showNotice: (text: string) => void } => ({
-    showNotice: (text): void => {
-      world.notices.push(text)
-    }
-  })
-}))
-
-const legacyStore = await import('../../../src/renderer/src/features/email/emailStore.js')
-
-export interface Recipient {
+interface Recipient {
   readonly fingerprint?: string
   readonly label: string
   readonly email: string | null
@@ -52,12 +39,7 @@ export interface EmailStore {
   readonly send: (note: string) => Promise<void>
 }
 
-type Fields = Record<string, unknown>
-
 const STORAGE_KEY = 'diffbro.email'
-
-export const DEFAULT_SUBJECT: string = legacyStore.DEFAULT_SUBJECT
-export const DEFAULT_NOTE: string = legacyStore.DEFAULT_NOTE
 
 // What is kept on disk for the store, as the text it was written as.
 export function keepEmailSettings(saved: string | null): void {
@@ -70,8 +52,12 @@ export function keptEmailSettings(): unknown {
   return saved === null ? null : (JSON.parse(saved) as unknown)
 }
 
+export const DEFAULT_SUBJECT: string = MODULE_DEFAULT_SUBJECT
+export const DEFAULT_NOTE: string = MODULE_DEFAULT_NOTE
+
 const desk = {
   requests: [] as unknown[],
+  notices: [] as string[],
   // What main answers a hand-off with, in the channel's own shape; a function
   // is called for it, so a case can hold the answer back or reject.
   answer: (): Promise<unknown> => Promise.resolve({ ok: true, value: { kind: 'cancelled' } })
@@ -87,54 +73,52 @@ export const mailbox = {
   },
   // Holds every answer back until the returned function is called.
   holdAnswers: (answer: unknown): (() => void) => {
-    const held = Promise.withResolvers<unknown>()
-    desk.answer = (): Promise<unknown> => held.promise
+    const resolvers: ((given: unknown) => void)[] = []
+    const held = new Promise<unknown>((resolve) => {
+      resolvers.push(resolve)
+    })
+    desk.answer = (): Promise<unknown> => held
     return (): void => {
-      held.resolve(answer)
+      resolvers[0]?.(answer)
     }
   },
   requests: (): readonly unknown[] => desk.requests,
-  notices: (): readonly string[] => world.notices
+  notices: (): readonly string[] => desk.notices
 }
 
-function installChannel(): void {
-  const api = legacyMailApi(
-    composePreload((name, request) => {
-      desk.requests.push([name, request])
-      return desk.answer()
-    })
-  )
-  ;(window as unknown as { api: unknown }).api = { mailHandoff: api.mailHandoff }
-}
+// The channel as the preload exposes it to the module.
+const channel = composePreload((name, request) => {
+  desk.requests.push([name, request])
+  return desk.answer()
+})
 
-function facadeOf(store: Fields): EmailStore {
-  const call =
-    (name: string) =>
-    (...given: unknown[]): unknown =>
-      (store[name] as (...passed: unknown[]) => unknown)(...given)
+type Store = ReturnType<ReturnType<typeof createEmailStore>>
+
+function facadeOf(store: Store): EmailStore {
   return {
     get subjectTemplate(): string {
-      return store['subjectTemplate'] as string
+      return store.subjectTemplate
     },
     get noteTemplate(): string {
-      return store['noteTemplate'] as string
+      return store.noteTemplate
     },
     get shouldReveal(): boolean {
-      return store['revealAfterCreate'] as boolean
+      return store.shouldRevealAfterCreate
     },
     get draft(): EmailStore['draft'] {
-      return store['draft'] as EmailStore['draft']
+      return store.draft as EmailStore['draft']
     },
     get isSending(): boolean {
-      return store['sending'] as boolean
+      return store.isSending
     },
-    setSubjectTemplate: call('setSubjectTemplate'),
-    setNoteTemplate: call('setNoteTemplate'),
-    setReveal: call('setRevealAfterCreate'),
-    resetTemplates: call('resetTemplates'),
-    compose: (composing) => (call('compose')(composing) === true ? 'opened' : 'refused'),
-    cancel: call('cancel'),
-    send: call('send') as EmailStore['send']
+    setSubjectTemplate: store.setSubjectTemplate,
+    setNoteTemplate: store.setNoteTemplate,
+    setReveal: store.setRevealAfterCreate,
+    resetTemplates: store.resetTemplates,
+    compose: (composing) =>
+      store.compose({ ...composing, entry: composing.entry as Record<string, unknown> }),
+    cancel: store.cancel,
+    send: store.send
   }
 }
 
@@ -142,11 +126,15 @@ function facadeOf(store: Fields): EmailStore {
 // with nothing left of an earlier compose.
 export function openEmailStore(): EmailStore {
   setActivePinia(createPinia())
-  world.notices.length = 0
+  desk.notices.length = 0
   desk.requests.length = 0
   mailbox.answerWith({ ok: true, value: { kind: 'cancelled' } })
-  installChannel()
-  const store = facadeOf(legacyStore.useEmailStore() as unknown as Fields)
-  store.cancel()
-  return store
+  const useEmailStore = createEmailStore({
+    persistence,
+    showNotice: (text): void => {
+      desk.notices.push(text)
+    },
+    mailHandoff: channel.mailHandoff
+  })
+  return facadeOf(useEmailStore())
 }

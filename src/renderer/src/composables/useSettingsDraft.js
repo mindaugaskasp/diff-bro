@@ -5,7 +5,7 @@ import { useSettingsStore } from '../stores/settingsStore'
 import { useEditorFontStore } from '../stores/editorFontStore'
 import { useUiStore } from '../stores/uiStore'
 import { useOnboardingStore } from '../features/onboarding'
-import { useEmailStore } from '../features/email'
+import { useEmailStore } from '../../../App/Renderer/useEmailStore'
 
 // Every key a Settings control writes. Operations that act outside the app
 // (moving the data folder, installing the CLI, start at login) are not drafts.

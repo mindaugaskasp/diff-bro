@@ -1522,6 +1522,12 @@
   },
   "emailNotices": {
     "couldNotOpenYourMail": "Could not open your mail app.",
+    "noAddressFor": "No email address for {who}.",
+    "noAddressAddOne": "No email address for {who} — add one under Security → Trusted keys.",
+    "savedAs": "{why} The sealed file is saved as {file}.",
+    "openAndCopied": "Your message is open in your mail app and {name} is on the clipboard — paste it in.",
+    "openAttach": "Your message is open in your mail app. {name} is saved — attach it from there.",
+    "openNoLocalCopy": "{name} is on the clipboard and your message is open — but your own copy could not be saved, so this diff is not in your saved list.",
     "nothingWasOpenedTheSealed": "Nothing was opened. The sealed file is saved.",
     "cancelledNothingWasSealedOr": "Cancelled — nothing was sealed or saved.",
     "oneOfThoseRecipientsIs": "One of those recipients is no longer a trusted key.",

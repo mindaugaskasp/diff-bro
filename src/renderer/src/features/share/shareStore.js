@@ -7,7 +7,7 @@ import { toRaw } from 'vue'
 import { defineStore } from 'pinia'
 import { useDiffStore } from '../../stores/diffStore'
 import { useVaultStore } from '../../stores/vaultStore'
-import { useEmailStore } from '../email'
+import { useEmailStore } from '../../../../App/Renderer/useEmailStore'
 import { errorMessage } from '../../utils/shareErrors'
 import { t } from '../../i18n'
 import { keyExchangeActions } from './keyExchangeActions'
@@ -96,7 +96,7 @@ export const useShareStore = defineStore('share', {
         to: (picked ?? []).map(({ fingerprint, label, email }) => ({ fingerprint, label, email })),
         onSealed
       })
-      if (opened) this.dismissShare()
+      if (opened === 'opened') this.dismissShare()
     },
     async shareTo(recipientFps) {
       const diff = useDiffStore()

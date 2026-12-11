@@ -153,14 +153,14 @@ registerChannels(
   () => undefined
 )
 
-// The legacy renderer's window.api over those channels, as the preload builds it.
-const api = legacyMailApi(
-  composePreload((name, request) => {
-    const handler = world.handlers.get(name)
-    if (!handler) throw new Error(`no handler for ${name}`)
-    return handler({ sender: { id: 'sender' } }, request)
-  })
-)
+// The channels as the preload exposes them. The key hand-off still goes through
+// the adapter the legacy renderer calls it by.
+const channels = composePreload((name, request) => {
+  const handler = world.handlers.get(name)
+  if (!handler) throw new Error(`no handler for ${name}`)
+  return handler({ sender: { id: 'sender' } }, request)
+})
+const api = legacyMailApi(channels)
 
 export const SEALED_PATH = '/out/3f9c1ab27de40852.diffbro'
 export const senderWindow: unknown = SENDER_WINDOW
@@ -265,13 +265,24 @@ export interface HandoffRequest {
 
 const ENTRY = { name: 'config-v1 ↔ config-v2', expiresAt: Date.UTC(2026, 7, 5) }
 
-type ApiRequest = Parameters<typeof api.mailHandoff>[0]
+type DiffRequest = Parameters<typeof channels.mailHandoff>[0]
 type KeyRequest = Parameters<typeof api.emailKey>[0]
+
+// The channel's own answer, read as the suites read a hand-off.
+function outcomeOfAnswer(answer: Awaited<ReturnType<typeof channels.mailHandoff>>): Outcome {
+  if (!answer.ok) {
+    const { code, ...rest } = answer.error
+    return outcomeOf({ error: code, ...rest, copied: rest.isCopied })
+  }
+  if (answer.value.kind === 'cancelled') return outcomeOf({ canceled: true, ...answer.value })
+  return outcomeOf({ ok: true, ...answer.value, copied: answer.value.isCopied })
+}
 
 // Seals a diff for trusted recipients and hands it to the mail client.
 export async function handoff(request: HandoffRequest = {}): Promise<Outcome> {
-  const whole = { entry: ENTRY, recipientFps: ['fp-ana'], ...request }
-  return outcomeOf(await api.mailHandoff(whole as ApiRequest))
+  const { reveal, ...rest } = request
+  const whole = { entry: ENTRY, recipientFps: ['fp-ana'], ...rest, shouldReveal: reveal }
+  return outcomeOfAnswer(await channels.mailHandoff(whole as DiffRequest))
 }
 
 // Stages this machine's public key and opens an unaddressed draft for it.

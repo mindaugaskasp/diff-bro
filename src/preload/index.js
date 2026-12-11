@@ -61,6 +61,7 @@ contextBridge.exposeInMainWorld('api', {
   // Text and files on the OS clipboard, served by the Clipboard module.
   ...legacyClipboardApi(modules),
   // Seal, then hand off to the OS mail client. No path and no URL crosses here.
+  mailHandoff: modules.mailHandoff,
   ...legacyMailApi(modules),
   hashText: modules.hashText,
   hashFile: modules.hashFile,

@@ -1,26 +1,26 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
-import { useEmailStore } from '../emailStore'
-import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
-import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import type { EmailStore } from './EmailStore'
 
-const email = useEmailStore()
-const note = ref(email.noteTemplate)
+const props = defineProps<{ store: EmailStore }>()
+const note = ref(props.store.noteTemplate)
 </script>
 
 <template>
   <DialogShell
-    v-if="email.draft"
+    v-if="store.draft"
     width="440px"
     :title="$t('email.handoffDialog.emailThisDiff')"
     :should-close-on-escape="false"
-    @close="email.cancel()"
+    @close="store.cancel()"
   >
-    <form class="dialog-form" @submit.prevent="email.send(note)">
+    <form class="dialog-form" @submit.prevent="store.send(note)">
       <div class="field">
         <span class="field-label">{{ $t('email.handoffDialog.toFromTheirTrustedKeys') }}</span>
         <ul class="to">
-          <li v-for="r in email.draft.to" :key="r.fingerprint ?? r.email" class="chip">
+          <li v-for="r in store.draft.to" :key="r.fingerprint ?? r.email ?? r.label" class="chip">
             <AppIcon name="shield" />
             <span class="who">{{ r.label }}</span>
             <span class="addr">{{ r.email }}</span>
@@ -47,15 +47,15 @@ const note = ref(email.noteTemplate)
       </p>
 
       <div class="dialog-actions">
-        <button type="submit" class="btn btn-primary" :disabled="email.sending">
+        <button type="submit" class="btn btn-primary" :disabled="store.isSending">
           {{
-            email.sending
+            store.isSending
               ? $t('emailHandoffDialog.creating')
               : $t('emailHandoffDialog.createOpenMail')
           }}
         </button>
         <span class="spacer" />
-        <button type="button" class="btn btn-ghost" @click="email.cancel()">
+        <button type="button" class="btn btn-ghost" @click="store.cancel()">
           {{ $t('common.cancel') }}
         </button>
       </div>
@@ -63,4 +63,4 @@ const note = ref(email.noteTemplate)
   </DialogShell>
 </template>
 
-<style scoped src="./styles/EmailHandoffDialog.css"></style>
+<style scoped src="./Styles/EmailHandoffDialog.css"></style>

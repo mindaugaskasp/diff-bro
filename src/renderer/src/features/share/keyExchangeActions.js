@@ -2,7 +2,7 @@
 // sits near its size cap). Both halves land in the SAME naming/confirm dialog
 // — a key is never trusted without it, whatever surface it arrived through.
 import { useDiffStore } from '../../stores/diffStore'
-import { useEmailStore } from '../email'
+import { useEmailStore } from '../../../../App/Renderer/useEmailStore'
 import { t } from '../../i18n'
 import { MAX_KEY_NAME } from '../../../../shared-legacy/keyName'
 
@@ -29,7 +29,7 @@ export const keyExchangeActions = {
     const diff = useDiffStore()
     const res = await window.api.emailKey({
       label,
-      reveal: useEmailStore().revealAfterCreate
+      reveal: useEmailStore().shouldRevealAfterCreate
     })
     if (res?.canceled || this.reopenForKeyName(res?.error)) return
     this.showShareKeyDialog = false

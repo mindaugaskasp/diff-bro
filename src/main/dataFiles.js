@@ -14,7 +14,7 @@ export const STORE_NAMES = [
   'session', // the comparisons left open (encrypted at rest) — stores/tabsStore.js
   'settings', // preferences — stores/settingsStore.js, and readSettings in main
   'theme', // chosen theme — stores/settingsStore.js, renderer/quicklook.js
-  'email', // mail hand-off defaults — features/email/emailStore.js
+  'email', // mail hand-off defaults — src/Modules/Mail (createEmailStore)
   'onboarding', // tour progress — features/onboarding/onboardingStore.js
   'sidebar', // sidebar width — composables/useSidebarResize.js
   'historyPanel', // snippet history panel width — composables/useHistoryResize.js

@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 4 done; checkpoint held 2026-12-11; Iteration 5 (`Mail`) in progress on `refactor/ts-mail`, stacked on `refactor/ts-clipboard`, local only: main process done, renderer waits on a decision |
-| **Progress** | 5 / 20 iterations — Iteration 5, `Mail`: the main process is converted; next is its renderer (`features/email`), which needs the dialog shell decided first. See Findings, Iteration 5 |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 5 done; checkpoint held 2026-12-11; Iteration 5 (`Mail`) is on `refactor/ts-mail`, stacked on `refactor/ts-clipboard`, local only |
+| **Progress** | 6 / 20 iterations — next is Iteration 6, `Backup`, from loop step 1. e2e and the theme sweep run once per iteration, at its end |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -709,7 +709,7 @@ Each follows the module loop. Notes are what is specific to the module.
       `SetFileDropList`. Characterise that the path travels by environment
       variable and never in argv, the 30-minute prune, both sweeps, and the
       secret-snippet refusal, before anything moves.
-- [ ] **5 — `Mail`.** `openExternal` call site. Characterise `mailto:` built in
+- [x] **5 — `Mail`.** `openExternal` call site. Characterise `mailto:` built in
       main only, `attach`/`attachment` refused, addresses from the trust store.
 - [ ] **6 — `Backup`.** Zip inflation bounds and config import are untrusted
       input: schema with size caps.
@@ -1768,3 +1768,40 @@ What a reviewer should know:
 6. **The drag zones are grips.** `handle` is a banned word too.
 7. `useDialogResize` reports the size it started at for a press that never
    moved; the legacy version reported nulls.
+
+#### The renderer slice — 2026-12-11
+
+Three commits: a legacy fix (`c59928dc`), the frozen store suite (`ecd19aaa`)
+and the conversion.
+
+- **Legacy bug, fixed first with a red test:** a refusal code named after an
+  inherited key (`toString`) handed a function to the translator and the notice
+  drew it. Main never answers with such a code.
+- **Frozen suite:** 35 cases, bound in `rendererSubject.ts`. Alone it kills
+  91.84% of the mutants in the legacy store. It passes against the factory with
+  only the binding changed.
+- **The slice:** `createEmailStore(ports)` with `persistence`, `showNotice` and
+  the module's own `mailHandoff` client; `handoffNotice`; `EmailHandoffDialog`
+  and `EmailSettings`, each taking the store as a prop (D58).
+  `src/App/Renderer/useEmailStore.ts` builds it once.
+
+What a reviewer should know:
+
+1. **The renderer composition root can import legacy stores.**
+   `tsconfig.renderer.json` now includes the legacy JavaScript unchecked, so
+   `src/App/Renderer/showNotice.ts` imports the comparison store, as D59
+   meant. `runCommand` of Iteration 3 can be built there too.
+2. **`window.api.mailHandoff` is the channel itself now.** The store was its
+   last legacy caller. `legacyMailApi` keeps only `emailKey`, which Sharing
+   still calls.
+3. **Six notices left the source for the catalogue**, word for word, so the
+   frozen suite holds them: `emailNotices.noAddressFor`, `.noAddressAddOne`,
+   `.savedAs`, `.openAndCopied`, `.openAttach`, `.openNoLocalCopy`.
+4. **The store's booleans took their prefixes** (`shouldRevealAfterCreate`,
+   `isSending`), and `compose` answers `'opened'` or `'refused'`. On disk the
+   preference keeps the key it was first written under, `revealAfterCreate`.
+5. **The decrypted entry is held in the factory's closure**, no longer at
+   module scope, so two stores can never share a pending draft.
+6. **From here on, e2e and the theme sweep run once per iteration, at its
+   end** (the maintainer, 2026-12-11); unit tests and mutation checks cover
+   the changes in between.
