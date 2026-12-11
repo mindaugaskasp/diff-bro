@@ -87,5 +87,20 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/Runner/rendererSubject.ts',
     reason:
       'The frozen suite reads the store and composables of two eras by the members it uses and installs a scripted main; both are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Claude/subject.ts',
+    reason:
+      'The frozen suite composes an MCP session over a profile on disk and reads grants, replies and proposals of two eras; they are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Claude/connectSubject.ts',
+    reason:
+      'The frozen suite reads the setup, config and hand-over answers of two eras by the members it uses; they are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Claude/channelSubject.ts',
+    reason:
+      'The frozen suite installs a fake Electron and reads channel answers of two eras by the members it uses; both are cast in here.'
   }
 ]
