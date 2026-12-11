@@ -23,20 +23,22 @@ export function useQuickLookHandoff({ snippets, results }) {
   const copiedName = ref('')
   const copiedIndex = ref(-1)
 
-  function animateOut() {
+  // Stays faded until the next summon's reset: Windows re-presents a hidden
+  // window's last frame on the next show, so that frame must be the empty one.
+  let pendingExit = null
+  function animateOut(then = () => window.api.quickLookHide()) {
     if (closing.value) return
     closing.value = true
-    setTimeout(() => {
-      window.api.quickLookHide()
-      closing.value = false
-    }, CLOSE_ANIM_MS)
+    pendingExit = setTimeout(then, CLOSE_ANIM_MS)
   }
+  window.api.onQuickLookDismiss(() => animateOut())
+  const openInApp = ({ kind, id }) => animateOut(() => window.api.quickLookOpen({ kind, id }))
 
   function confirm(name, index) {
     copiedName.value = name
     copiedIndex.value = index
     flash()
-    setTimeout(animateOut, HIDE_AFTER_COPY_MS)
+    setTimeout(() => animateOut(), HIDE_AFTER_COPY_MS)
   }
 
   // Full contents (the preview is truncated), via the main process —
@@ -52,6 +54,7 @@ export function useQuickLookHandoff({ snippets, results }) {
   }
 
   function reset() {
+    clearTimeout(pendingExit)
     copiedName.value = ''
     copiedIndex.value = -1
     closing.value = false
@@ -60,5 +63,15 @@ export function useQuickLookHandoff({ snippets, results }) {
   // A preview-line copy names the range instead of the snippet, so it has no row.
   const confirmLine = (name) => confirm(name, -1)
 
-  return { closing, copied, copiedName, copiedIndex, copy, confirmLine, animateOut, reset }
+  return {
+    closing,
+    copied,
+    copiedName,
+    copiedIndex,
+    copy,
+    confirmLine,
+    animateOut,
+    openInApp,
+    reset
+  }
 }

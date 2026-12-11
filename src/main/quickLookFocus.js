@@ -53,7 +53,8 @@ export function allowMainFocus(main) {
  * @param {string} o.platform
  */
 export function hideLauncher({ launcher, main, platform }) {
-  const parks = platform === 'darwin' && !!main && main.isVisible() && !main.isMinimized()
+  const parks =
+    platform === 'darwin' && !!main && main.isVisible() && !main.isMinimized() && !main.isFocused()
   if (parks) main.setFocusable(false)
   launcher?.hide()
   if (!parks) return

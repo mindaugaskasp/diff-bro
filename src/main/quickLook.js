@@ -79,7 +79,7 @@ function build() {
   })
 
   // Spotlight-like: hide on click-away. Kept warm (hidden, never destroyed).
-  w.on('blur', () => w.hide())
+  w.on('blur', () => fadeOut())
 
   if (DEV_URL) {
     w.loadURL(`${DEV_URL}/quicklook.html`)
@@ -142,6 +142,7 @@ function logDiag(event, displays, cursor, launcher) {
 
 // Repositioned every summon onto the display holding the pointer.
 function reveal() {
+  fading = false
   const w = ensure()
   const point = screen.getCursorScreenPoint()
   const displays = screen.getAllDisplays()
@@ -157,6 +158,7 @@ function reveal() {
 }
 
 function dismiss() {
+  fading = false
   logDiag('hide', screen.getAllDisplays(), screen.getCursorScreenPoint(), win?.getBounds())
   hideLauncher({ launcher: win, main: mainWindow(), platform: process.platform })
 }
@@ -168,9 +170,19 @@ function resize(w, bounds) {
   w.setResizable(false)
 }
 
+// Windows re-shows a hidden window's last frame, so the renderer fades the card
+// out and then asks for the hide itself.
+let fading = false
+function fadeOut() {
+  if (!win?.isVisible() || fading) return
+  if (win.webContents.isLoading()) return dismiss()
+  fading = true
+  win.webContents.send('quicklook:dismiss')
+}
+
 export function toggleQuickLook() {
   const w = ensure()
-  if (w.isVisible()) dismiss()
+  if (w.isVisible() && !fading) fadeOut()
   else reveal()
 }
 

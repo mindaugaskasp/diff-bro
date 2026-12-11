@@ -118,6 +118,67 @@ test('a tool used in the main window is listed by name, above All tools', async 
   await expect(ql.locator('.ql-results')).toBeHidden()
 })
 
+const launcherVisible = (app) =>
+  app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()
+      .find((x) => x.webContents.getURL().includes('quicklook'))
+      .isVisible()
+  )
+
+// Windows re-presents a hidden window's last frame on the next show, so a card
+// still drawn when the shortcut hides it flashes up stale before the fresh paint.
+test('the shortcut fades the card out before the window hides', async ({ app, page }) => {
+  await summon(app, page)
+  await app.evaluate(({ BrowserWindow }) => {
+    const w = BrowserWindow.getAllWindows().find((x) =>
+      x.webContents.getURL().includes('quicklook')
+    )
+    const hide = w.hide.bind(w)
+    w.hide = async () => {
+      globalThis.lastLauncherFrame = await w.webContents.executeJavaScript(`(() => {
+        const card = document.querySelector('.ql')
+        return { closing: card.classList.contains('closing'), opacity: Number(getComputedStyle(card).opacity) }
+      })()`)
+      hide()
+    }
+  })
+
+  await page.evaluate(() => window.api.quickLookToggle())
+
+  await expect.poll(() => app.evaluate(() => globalThis.lastLauncherFrame ?? null)).not.toBeNull()
+  const frame = await app.evaluate(() => globalThis.lastLauncherFrame)
+  expect(frame.closing).toBe(true)
+  expect(frame.opacity).toBeLessThan(0.05)
+})
+
+// The card keeps its fade until the next summon, so a stale opaque frame is never
+// the last one; that summon has to bring it back.
+test('the card is drawn again on the next summon', async ({ app, page }) => {
+  await summon(app, page)
+  await page.evaluate(() => window.api.quickLookToggle())
+  const ql = app.windows().find((w) => w.url().includes('quicklook'))
+  await expect(ql.locator('.ql')).toHaveClass(/closing/)
+  await expect.poll(() => launcherVisible(app)).toBe(false)
+
+  await page.evaluate(() => window.api.quickLookToggle())
+  await expect(ql.locator('.ql')).not.toHaveClass(/closing/)
+})
+
+test('a summon that keeps an open tool still draws the card', async ({ app, page }) => {
+  const ql = await summon(app, page)
+  await ql.locator('.ql-input').fill('epoch')
+  await ql.keyboard.press('Enter')
+  await expect(ql.locator('.qc')).toBeVisible()
+
+  await page.evaluate(() => window.api.quickLookToggle())
+  await expect(ql.locator('.ql')).toHaveClass(/closing/)
+  await expect.poll(() => launcherVisible(app)).toBe(false)
+  await page.evaluate(() => window.api.quickLookToggle())
+
+  await expect(ql.locator('.qc')).toBeVisible()
+  await expect(ql.locator('.ql')).not.toHaveClass(/closing/)
+})
+
 test('summons the launcher with the seeded snippet', async ({ app, page }) => {
   await seededReady(page)
   const ql = await summon(app, page)
