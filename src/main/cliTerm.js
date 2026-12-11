@@ -23,7 +23,7 @@ const CODES = { dim: 2, bold: 1, cyan: 36, green: 32, red: 31, amber: 33 }
  * @param {{ colour: boolean }} term
  */
 export const paint = (name, text, term) =>
-  term.colour && CODES[name] ? `${ESC}[${CODES[name]}m${text}${ESC}[0m` : text
+  term.colour && Object.hasOwn(CODES, name) ? `${ESC}[${CODES[name]}m${text}${ESC}[0m` : text
 
 /**
  * The syntax list as help under the prompt rather than a menu above it. Ten
