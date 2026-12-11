@@ -186,8 +186,9 @@ regression test from decoration.
    snippet's link against an http(s)-only scheme check (`linkPolicy.js`). The
    scheme check is the fence: openExternal will otherwise open a local file, run
    a script handler, or launch another application. Adding a fourth call site
-   needs the same treatment. The third is `src/main/mail.js`, the mail hand-off:
-   the `mailto:` is BUILT in main from validated parts (`mailto.js`, addresses
+   needs the same treatment. The third is `src/main/mail.js`, which lends the
+   call to the mail hand-off (`src/Modules/Mail`, `MailHandoffService`):
+   the `mailto:` is BUILT in main from validated parts (`buildMailto`, addresses
    resolved from the trust store, never from the renderer) and checked on the way
    out by `linkPolicy.isSafeMailtoUrl` — `mailto:` scheme only, and an
    `attach`/`attachment` parameter is REFUSED rather than ignored, because some

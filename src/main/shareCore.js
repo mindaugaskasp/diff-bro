@@ -2,7 +2,7 @@
 // validation a restored config must pass. Kept here so they are unit-testable —
 // share.js itself is glue, and logic hidden inside it goes unmeasured.
 import { fingerprint } from './sealing'
-import { isValidEmail } from './mailAddress'
+import { isValidEmail } from '../Modules/Mail/index'
 
 export class IdentityUnavailable extends Error {
   constructor() {

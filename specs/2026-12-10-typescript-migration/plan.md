@@ -2,8 +2,8 @@
 
 |              |                                                                    |
 | ------------ | ------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 4 done; checkpoint held 2026-12-11; Iteration 4 (`Clipboard`) is on `refactor/ts-clipboard`, stacked on `refactor/ts-texttools`, local only |
-| **Progress** | 5 / 20 iterations — next is Iteration 5, `Mail`, from loop step 1 |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 4 done; checkpoint held 2026-12-11; Iteration 5 (`Mail`) in progress on `refactor/ts-mail`, stacked on `refactor/ts-clipboard`, local only: main process done, renderer waits on a decision |
+| **Progress** | 5 / 20 iterations — Iteration 5, `Mail`: the main process is converted; next is its renderer (`features/email`), which needs the dialog shell decided first. See Findings, Iteration 5 |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28) |
 | **Started**  | 2026-12-10                                                         |
 | **Release**  | one tag, cut at close-out (Decision D27)                           |
@@ -1680,3 +1680,60 @@ What a reviewer should know:
    holds that.
 10. The Windows write path cannot run in CI's e2e (Linux) or here; it is held by
     the unit cases and by the packaged smoke on Windows.
+
+### Iteration 5 — 2026-12-11 (`Mail`), main process
+
+Two commits on `refactor/ts-mail`: the frozen suite (`cf0df2fd`) and the
+conversion. The renderer slice (`features/email`) is not started.
+
+- **Frozen suite:** 85 cases in two files, bound in `subject.ts`. Alone it kills
+  93.16% of the mutants in `mail.js`, `mailto.js` and `mailAddress.js`. It
+  passes against the module with only the binding changed, and the binding now
+  goes through the real preload adapter, so the legacy `window.api` shapes are
+  held by it too.
+- **The module:** `Domain` holds address validation, header and body text, the
+  subject template and the key message. `Application` holds `buildMailto` and
+  `MailHandoffService` over one ports interface. `Contract` holds two channels
+  that answer one `Result`. Mutation score on the new code, full suite: 95.36%.
+- **`npm run check`** green (6,030 tests); `make e2e` 830 passed, 4 skipped; the
+  email specs pass natively on macOS.
+
+What a reviewer should know:
+
+1. **The fences of hard rules 1 and 7 are unchanged and each is held by a named
+   case**: nothing in the module's import graph opens a socket; the `mailto:`
+   is built in main from the trust store's addresses; the link policy is asked
+   about the very URL that is opened; the user confirms in a box on the
+   sender's window before the OS is handed anything; a refusal past the write
+   names the written file.
+2. **`shell.openExternal` still has three call sites.** `src/main/mail.js` is
+   now 26 lines that lend the Mail module what is still legacy: Sharing's trust
+   store, sealer and identity key, the App shell's link policy, and Electron's
+   dialog and shell, each called at call time because e2e replaces them on
+   Electron's own objects. The file goes when `Sharing` and the shell convert.
+3. **A route now sees its caller.** `Shared/Ipc` passes Electron's event to the
+   route as a second, opaque argument, so the confirm box stays attached to the
+   window the request came from. The checksum picker of Iteration 3 is still
+   unparented, as it was written; it can take the same argument.
+4. **A request of the wrong shape is refused before anything runs.** The legacy
+   handlers passed whatever arrived to the trust store and the sealer.
+   `legacyMailApi` keeps one leniency the legacy renderer relied on: a key
+   label that is not text is no label.
+5. **The channel's preference is `shouldReveal`**; the legacy renderer still
+   says `reveal` and the adapter renames it.
+6. **`isValidEmail` and `normalizeEmail` take `unknown`.** They are boundary
+   validators over stored, untrusted values, and the legacy trust store calls
+   them with whatever a file held.
+7. **The key message is still English text in code** (`My Diff Bro key`). It is
+   the body of an email to another person, not UI; whether it follows the UI
+   locale is a product question nobody has asked.
+8. **`MailHandoffService` may not import `node:path`** (the Application layer's
+   boundary), so the file name of a path is a Domain helper, `fileNameOf`.
+9. **Invisible characters in a test source must be escapes.** A bundle written
+   through a tool call turned some `\uXXXX` sequences into the characters
+   themselves; the suite was scanned and they were put back.
+
+**Open, for the maintainer, before the renderer slice:** `EmailHandoffDialog`
+renders the legacy `BaseDialog`, and `EmailSettings` the legacy
+`SettingToggle`. A module component may import neither. Every later module
+with a dialog meets the same wall, so the answer is a decision, not a detail.

@@ -58,7 +58,9 @@ describe('startModules', () => {
       'clipboard:write',
       'clipboard:read',
       'clipboard:writeFile',
-      'clipboard:canWriteFile'
+      'clipboard:canWriteFile',
+      'mail:handoff',
+      'mail:keyHandoff'
     ])
   })
 

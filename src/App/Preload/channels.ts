@@ -2,6 +2,8 @@ import { canCopyAsFileChannel } from '../../Modules/Clipboard/Contract/CanCopyAs
 import { copyAsFileChannel } from '../../Modules/Clipboard/Contract/CopyAsFileChannel'
 import { copyTextChannel } from '../../Modules/Clipboard/Contract/CopyTextChannel'
 import { readTextChannel } from '../../Modules/Clipboard/Contract/ReadTextChannel'
+import { keyHandoffChannel } from '../../Modules/Mail/Contract/KeyHandoffChannel'
+import { mailHandoffChannel } from '../../Modules/Mail/Contract/MailHandoffChannel'
 import { decryptTextChannel } from '../../Modules/TextTools/Contract/DecryptTextChannel'
 import { decryptTextRawChannel } from '../../Modules/TextTools/Contract/DecryptTextRawChannel'
 import { encryptTextChannel } from '../../Modules/TextTools/Contract/EncryptTextChannel'
@@ -17,5 +19,7 @@ export const CHANNELS = [
   copyTextChannel,
   readTextChannel,
   copyAsFileChannel,
-  canCopyAsFileChannel
+  canCopyAsFileChannel,
+  mailHandoffChannel,
+  keyHandoffChannel
 ] as const

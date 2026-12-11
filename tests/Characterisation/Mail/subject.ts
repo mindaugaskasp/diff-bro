@@ -1,8 +1,28 @@
 // The one file that knows where the Mail module's main-process code lives. The
-// suites beside it are frozen through the conversion; only these bindings move.
-import { vi } from 'vitest'
+// suites beside it were frozen through the conversion; only these bindings moved.
+import { mailPortsOf } from '../../../src/App/Main/mailPortsOf'
+import { composePreload } from '../../../src/App/Preload/composePreload'
+import { legacyMailApi } from '../../../src/App/Preload/legacyMailApi'
+import * as legacyPolicy from '../../../src/main/linkPolicy.js'
+import * as legacyCore from '../../../src/main/shareCore.js'
+import { buildMailto as moduleBuildMailto } from '../../../src/Modules/Mail/Application/buildMailto'
+import { bodyText as moduleBodyText } from '../../../src/Modules/Mail/Domain/bodyText'
+import { fillTemplate as moduleFillTemplate } from '../../../src/Modules/Mail/Domain/fillTemplate'
+import { headerText as moduleHeaderText } from '../../../src/Modules/Mail/Domain/headerText'
+import { keyMessage as moduleKeyMessage } from '../../../src/Modules/Mail/Domain/keyMessage'
+import { MAX_MAILTO_LENGTH as MODULE_MAX_LENGTH } from '../../../src/Modules/Mail/Domain/maxMailtoLength'
+import {
+  isValidEmail as moduleIsValidEmail,
+  mailRoutes,
+  normalizeEmail as moduleNormalizeEmail
+} from '../../../src/Modules/Mail/index'
+import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
+import { registerChannels } from '../../../src/Shared/Ipc/registerChannels'
+import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
 
 type Handler = (event: unknown, request: unknown) => Promise<unknown>
+type LegacyMail = ReturnType<typeof idleLegacyMain>['mail']
+type Clipboard = Pick<Parameters<typeof mailRoutes>[0], 'stageFile' | 'copyPath'>
 
 export interface Confirm {
   readonly message: string
@@ -25,105 +45,122 @@ interface Desk {
   staged: { readonly path: string } | { readonly code: string }
 }
 
-const world = vi.hoisted(() => {
-  const handlers = new Map<string, (event: unknown, request: unknown) => Promise<unknown>>()
-  const desk: Partial<Desk> = {}
-  const opened: string[] = []
-  const revealed: string[] = []
-  const copies: string[] = []
-  const stagedNames: string[] = []
-  const stagedTexts: string[] = []
-  const confirms: unknown[] = []
-  const sealRequests: unknown[] = []
-  const addressRequests: unknown[] = []
-  const keyLabels: unknown[] = []
-  return {
-    handlers,
-    desk,
-    opened,
-    revealed,
-    copies,
-    stagedNames,
-    stagedTexts,
-    confirms,
-    sealRequests,
-    addressRequests,
-    keyLabels
-  }
-})
+const world = {
+  handlers: new Map<string, Handler>(),
+  opened: [] as string[],
+  revealed: [] as string[],
+  copies: [] as string[],
+  stagedNames: [] as string[],
+  stagedTexts: [] as string[],
+  confirms: [] as unknown[],
+  sealRequests: [] as unknown[],
+  addressRequests: [] as unknown[],
+  keyLabels: [] as unknown[]
+}
 
 const SENDER_WINDOW = { id: 'sender-window' }
 
-// Electron, under its own names.
-vi.mock('electron', () => ({
-  app: { ['getLocale']: (): string => 'en', on: (): void => undefined },
-  ipcMain: {
-    handle: (name: string, handler: Handler): void => {
-      world.handlers.set(name, handler)
-    }
-  },
-  BrowserWindow: { fromWebContents: (): unknown => SENDER_WINDOW },
-  dialog: {
-    showMessageBox: (parent: unknown, options: Record<string, unknown>): Promise<unknown> => {
-      world.confirms.push({ ...options, parent })
-      return Promise.resolve({ response: world.desk.willConfirm === true ? 0 : 1 })
-    }
-  },
-  shell: {
-    openExternal: (url: string): Promise<void> => {
-      if (world.desk.hasMailApp !== true) return Promise.reject(new Error('no handler'))
-      world.opened.push(url)
-      return Promise.resolve()
-    },
-    showItemInFolder: (path: string): void => {
-      world.revealed.push(path)
-    }
-  }
-}))
-
-vi.mock('../../../src/main/trustedKeys', () => ({
-  addressesFor: (fingerprints: unknown): Promise<unknown> => {
-    world.addressRequests.push(fingerprints)
-    return Promise.resolve(world.desk.resolved)
-  }
-}))
-
-vi.mock('../../../src/main/shareExport', () => ({
-  sealAndWrite: (request: unknown): Promise<unknown> => {
-    world.sealRequests.push(request)
-    return Promise.resolve(world.desk.sealed)
-  }
-}))
-
-vi.mock('../../../src/main/sealing', () => ({
-  encodePublicKey: (pub: { fingerprint: string }): string => `KEYFILE ${pub.fingerprint}`
-}))
-
-vi.mock('../../../src/main/share', async () => {
-  const legacyCore = await import('../../../src/main/shareCore.js')
-  const identity = (): Promise<unknown> =>
-    world.desk.hasIdentity === true
-      ? Promise.resolve({ priv: {}, pub: { fingerprint: 'me' } })
-      : Promise.reject(new legacyCore.IdentityUnavailable())
-  return {
-    ['getIdentity']: identity,
-    pubWithLabel: async (label: unknown): Promise<unknown> => {
-      world.keyLabels.push(label)
-      await identity()
-      return { sign: 'SIGN', box: 'BOX', label: label ?? 'Ana laptop', fingerprint: 'fp1234abcd' }
-    },
-    keyFileBasename: (label: string): string => `${label || 'diffbro-public-key'}.diffbrokey`
-  }
-})
-
-const legacyMail = await import('../../../src/main/mail.js')
-
 // The entry file of everything the mail hand-off runs: nothing in its import
 // graph may open a socket (hard rule 1).
-export const MAIL_ENTRY = 'src/main/mail.js'
+export const MAIL_ENTRY = 'src/Modules/Mail/index.ts'
 
-// The same object the fakes above read, filled by resetDesk before each case.
-export const desk = world.desk as Desk
+export const desk: Desk = {
+  resolved: null,
+  sealed: null,
+  hasIdentity: true,
+  willConfirm: true,
+  hasMailApp: true,
+  canCopy: true,
+  staged: { path: '/stage/c-1/Ana laptop.diffbrokey' }
+}
+
+function identity(): Promise<unknown> {
+  return desk.hasIdentity
+    ? Promise.resolve({ priv: {}, pub: { fingerprint: 'me' } })
+    : Promise.reject(new legacyCore.IdentityUnavailable())
+}
+
+// What src/main/mail.js lends, with Sharing and Electron faked behind it. The
+// identity guard and the link policy are the real, still legacy, ones.
+const lentMail: LegacyMail = {
+  addressesFor: (fingerprints) => {
+    world.addressRequests.push(fingerprints)
+    return Promise.resolve(desk.resolved)
+  },
+  sealAndWrite: (request) => {
+    world.sealRequests.push(request)
+    return Promise.resolve(desk.sealed)
+  },
+  ['getIdentity']: identity,
+  pubWithLabel: async (label) => {
+    world.keyLabels.push(label)
+    await identity()
+    return { sign: 'SIGN', box: 'BOX', label: label ?? 'Ana laptop', fingerprint: 'fp1234abcd' }
+  },
+  keyFileBasename: (label) => `${label || 'diffbro-public-key'}.diffbrokey`,
+  encodePublicKey: () => 'KEYFILE fp1234abcd',
+  guardIdentity: (run) => {
+    const guarded: () => Promise<unknown> = legacyCore.guardIdentity(run)
+    return guarded
+  },
+  isSafeMailtoUrl: (url, options) => legacyPolicy.isSafeMailtoUrl(url, options),
+  windowOf: () => SENDER_WINDOW,
+  showMessageBox: (parent, options) => {
+    world.confirms.push({ ...options, parent })
+    return Promise.resolve({ response: desk.willConfirm ? 0 : 1 })
+  },
+  openExternal: (url) => {
+    if (!desk.hasMailApp) return Promise.reject(new Error('no handler'))
+    world.opened.push(url)
+    return Promise.resolve()
+  },
+  showItemInFolder: (path): void => {
+    world.revealed.push(path)
+  }
+}
+
+// The Clipboard module's half of the hand-off, faked: the suites say where a key
+// is staged and whether a copy lands.
+const clipboard = {
+  stageFile: (name: string, bytes: Uint8Array): ReturnType<Clipboard['stageFile']> => {
+    world.stagedNames.push(name)
+    world.stagedTexts.push(Buffer.from(bytes).toString('utf8'))
+    return Promise.resolve(
+      'path' in desk.staged
+        ? { ok: true as const, value: desk.staged.path }
+        : { ok: false as const, error: desk.staged.code }
+    )
+  },
+  copyPath: (path: string): ReturnType<Clipboard['copyPath']> => {
+    world.copies.push(path)
+    return Promise.resolve(
+      desk.canCopy
+        ? { ok: true as const, value: null }
+        : { ok: false as const, error: 'unsupported' }
+    )
+  }
+}
+
+const legacy = { ...idleLegacyMain(), translate: createTranslator('en'), mail: lentMail }
+
+registerChannels(
+  {
+    listen: (name, listener): void => {
+      world.handlers.set(name, listener)
+    }
+  },
+  mailRoutes({ ...mailPortsOf(legacy), ...clipboard }),
+  () => undefined
+)
+
+// The legacy renderer's window.api over those channels, as the preload builds it.
+const api = legacyMailApi(
+  composePreload((name, request) => {
+    const handler = world.handlers.get(name)
+    if (!handler) throw new Error(`no handler for ${name}`)
+    return handler({ sender: { id: 'sender' } }, request)
+  })
+)
 
 export const SEALED_PATH = '/out/3f9c1ab27de40852.diffbro'
 export const senderWindow: unknown = SENDER_WINDOW
@@ -152,24 +189,6 @@ export function resetDesk(): void {
   ]) {
     record.length = 0
   }
-  legacyMail.lendClipboard({
-    stageFile: (name: string, bytes: Uint8Array) => {
-      world.stagedNames.push(name)
-      world.stagedTexts.push(Buffer.from(bytes).toString('utf8'))
-      return Promise.resolve(
-        'path' in desk.staged
-          ? { ok: true, value: desk.staged.path }
-          : { ok: false, error: desk.staged.code }
-      )
-    },
-    copyPath: (path: string) => {
-      world.copies.push(path)
-      return Promise.resolve(
-        desk.canCopy ? { ok: true, value: null } : { ok: false, error: 'unsupported' }
-      )
-    }
-  })
-  legacyMail.registerMailIpc()
 }
 
 export const records = {
@@ -236,12 +255,6 @@ function outcomeOf(answer: unknown): Outcome {
   }
 }
 
-async function invoke(name: string, request: unknown): Promise<Outcome> {
-  const handler = world.handlers.get(name)
-  if (!handler) throw new Error(`no handler for ${name}`)
-  return outcomeOf(await handler({ sender: { id: 'sender' } }, request))
-}
-
 export interface HandoffRequest {
   readonly entry?: unknown
   readonly recipientFps?: unknown
@@ -252,40 +265,45 @@ export interface HandoffRequest {
 
 const ENTRY = { name: 'config-v1 ↔ config-v2', expiresAt: Date.UTC(2026, 7, 5) }
 
+type ApiRequest = Parameters<typeof api.mailHandoff>[0]
+type KeyRequest = Parameters<typeof api.emailKey>[0]
+
 // Seals a diff for trusted recipients and hands it to the mail client.
-export function handoff(request: HandoffRequest = {}): Promise<Outcome> {
-  return invoke('mail:handoff', { entry: ENTRY, recipientFps: ['fp-ana'], ...request })
+export async function handoff(request: HandoffRequest = {}): Promise<Outcome> {
+  const whole = { entry: ENTRY, recipientFps: ['fp-ana'], ...request }
+  return outcomeOf(await api.mailHandoff(whole as ApiRequest))
 }
 
 // Stages this machine's public key and opens an unaddressed draft for it.
-export function keyHandoff(request: { label?: unknown; reveal?: unknown } = {}): Promise<Outcome> {
-  return invoke('mail:keyHandoff', request)
+export async function keyHandoff(
+  request: { label?: unknown; reveal?: unknown } = {}
+): Promise<Outcome> {
+  return outcomeOf(await api.emailKey(request as KeyRequest))
 }
 
 // ── addresses and the mailto: URL ────────────────────────────────────────────
 
-const legacyAddress = await import('../../../src/main/mailAddress.js')
-const legacyMailto = await import('../../../src/main/mailto.js')
-const legacyPolicy = await import('../../../src/main/linkPolicy.js')
-
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
+// The module's functions take text; the suites also hand them what JavaScript
+// callers once could.
+function textOf(given: unknown): string {
+  if (typeof given === 'string') return given
+  return typeof given === 'number' ? String(given) : ''
 }
 
 export function isValidEmail(raw: unknown): boolean {
-  return ask(legacyAddress.isValidEmail, raw) as boolean
+  return moduleIsValidEmail(raw)
 }
 
 export function normalizeEmail(raw: unknown): string {
-  return ask(legacyAddress.normalizeEmail, raw) as string
+  return moduleNormalizeEmail(raw)
 }
 
 export function headerText(raw: unknown, max?: number): string {
-  return ask(legacyAddress.headerText, raw, max) as string
+  return moduleHeaderText(textOf(raw), max)
 }
 
 export function bodyText(raw: unknown, max?: number): string {
-  return ask(legacyAddress.bodyText, raw, max) as string
+  return moduleBodyText(textOf(raw), max)
 }
 
 export interface Message {
@@ -300,24 +318,24 @@ export type Built =
   | { readonly kind: 'built'; readonly url: string }
   | { readonly kind: 'refused'; readonly code: string }
 
-export function buildMailto(message?: Message): Built {
-  const legacyMessage = message && {
-    to: message.to,
-    subject: message.subject,
-    body: message.body,
-    allowEmptyTo: message.isUnaddressedAllowed === true
-  }
-  const answer = ask(legacyMailto.buildMailto, legacyMessage) as Fields
-  return answer['ok'] === true
-    ? { kind: 'built', url: String(answer['url']) }
-    : { kind: 'refused', code: String(answer['error']) }
+const addressesOf = (given: unknown): string[] =>
+  (Array.isArray(given) ? given : [given]).map(textOf)
+
+export function buildMailto(message: Message = {}): Built {
+  const built = moduleBuildMailto({
+    to: addressesOf(message.to),
+    subject: textOf(message.subject),
+    body: textOf(message.body),
+    isUnaddressedAllowed: message.isUnaddressedAllowed
+  })
+  return built.ok ? { kind: 'built', url: built.value } : { kind: 'refused', code: built.error }
 }
 
 export function keyMessage(
   label: unknown,
   fingerprint: unknown
 ): { subject: string; body: string } {
-  return ask(legacyMailto.keyMessage, { label, fingerprint }) as { subject: string; body: string }
+  return moduleKeyMessage(textOf(label), textOf(fingerprint))
 }
 
 export function fillTemplate(parts: {
@@ -325,15 +343,17 @@ export function fillTemplate(parts: {
   readonly name?: unknown
   readonly expires?: unknown
 }): string {
-  return ask(legacyMailto.fillTemplate, parts) as string
+  return moduleFillTemplate({
+    template: textOf(parts.template),
+    name: textOf(parts.name),
+    expires: textOf(parts.expires)
+  })
 }
 
-export const MAX_MAILTO_LENGTH: number = legacyMailto.MAX_MAILTO_LENGTH
+export const MAX_MAILTO_LENGTH: number = MODULE_MAX_LENGTH
 
 // The policy every URL is checked against on its way to the OS. It is the App
 // shell's and is not converted here.
 export function isSafeMailtoUrl(url: unknown, isUnaddressedAllowed = false): boolean {
-  return ask(legacyPolicy.isSafeMailtoUrl, url, {
-    allowEmptyAddressee: isUnaddressedAllowed
-  }) as boolean
+  return legacyPolicy.isSafeMailtoUrl(url, { allowEmptyAddressee: isUnaddressedAllowed })
 }

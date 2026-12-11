@@ -1,0 +1,83 @@
+import type { KdfCost } from '../../Modules/TextTools/index'
+import type { ChannelHost } from '../../Shared/Ipc/registerChannels'
+
+interface LogRecord {
+  readonly source: string
+  readonly message: string
+  readonly stack?: string | undefined
+}
+
+// src/main/kdf.js, under its own names.
+interface LegacyKdf {
+  readonly SCRYPT_PARAMS: KdfCost
+  readonly scryptParamsFor: (envelope: { readonly kdf: unknown }) => KdfCost | null
+  readonly deriveKey: (passphrase: string, salt: Uint8Array, cost: KdfCost) => Promise<Uint8Array>
+}
+
+// Electron's dialog, by the one method used and under Electron's own names.
+type PickAnswer = Readonly<Record<'canceled', boolean>> & { readonly filePaths: readonly string[] }
+
+interface LegacyDialog {
+  showOpenDialog(options: {
+    readonly title: string
+    readonly properties: readonly string[]
+  }): Promise<PickAnswer>
+}
+
+// Electron's clipboard, by the methods used and under Electron's own names.
+interface LegacyClipboard {
+  readonly ['readText']: () => string
+  readonly ['writeText']: (text: string) => void
+  readonly clear: () => void
+  readonly ['writeBuffer']: (format: string, bytes: Buffer) => void
+}
+
+// Electron's app, by the two methods used.
+interface LegacyApp {
+  readonly ['getPath']: (name: 'temp') => string
+  readonly on: (event: 'will-quit', listener: () => unknown) => unknown
+}
+
+// An answer of the legacy main process, whose shape is its own.
+type LegacyAnswer = unknown
+
+// What src/main/mail.js lends: Sharing's trust store, sealer and identity key,
+// the App shell's link policy, and Electron's dialog and shell.
+interface LegacyMail {
+  readonly addressesFor: (fingerprints: readonly string[]) => Promise<LegacyAnswer>
+  readonly sealAndWrite: (request: {
+    readonly entry: unknown
+    readonly recipientFps: readonly string[]
+    readonly identity: unknown
+  }) => Promise<LegacyAnswer>
+  readonly ['getIdentity']: () => Promise<unknown>
+  readonly pubWithLabel: (label: string | null) => Promise<LegacyAnswer>
+  readonly keyFileBasename: (label: string, fingerprint: string) => string
+  readonly encodePublicKey: (pub: unknown) => string | Uint8Array
+  // Answers with { error } when the identity key cannot be read.
+  readonly guardIdentity: (run: () => Promise<unknown>) => () => Promise<LegacyAnswer>
+  readonly isSafeMailtoUrl: (
+    url: string,
+    options: Readonly<Record<'allowEmptyAddressee', boolean>>
+  ) => boolean
+  // The window a request came from, or none.
+  readonly windowOf: (sender: unknown) => unknown
+  readonly showMessageBox: (parent: unknown, options: object) => Promise<LegacyAnswer>
+  readonly openExternal: (url: string) => Promise<void>
+  readonly showItemInFolder: (path: string) => void
+}
+
+export interface LegacyMain {
+  // Electron's ipcMain, by the one method used: nothing here imports Electron.
+  readonly ipcMain: Readonly<Record<'handle', ChannelHost['listen']>>
+  readonly appendLog: (entry: LogRecord) => void
+  readonly hashBuffer: (bytes: Uint8Array) => Record<string, string>
+  readonly hashFile: (path: string) => Promise<Record<string, string>>
+  readonly stat: (path: string) => Promise<{ readonly size: number }>
+  readonly kdf: LegacyKdf
+  readonly dialog: LegacyDialog
+  readonly translate: (key: string, named?: Readonly<Record<string, string>>) => string
+  readonly clipboard: LegacyClipboard
+  readonly app: LegacyApp
+  readonly mail: LegacyMail
+}

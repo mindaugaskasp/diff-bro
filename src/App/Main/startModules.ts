@@ -1,58 +1,10 @@
 import type { ClipboardPorts } from '../../Modules/Clipboard/index'
-import type { KdfCost, KeyDeriver, TextToolsPorts } from '../../Modules/TextTools/index'
-import type { ChannelHost } from '../../Shared/Ipc/registerChannels'
+import type { KeyDeriver, TextToolsPorts } from '../../Modules/TextTools/index'
 import { type MainModules, composeMain } from './composeMain'
+import type { LegacyMain } from './LegacyMain'
+import { mailPortsOf } from './mailPortsOf'
 
-interface LogRecord {
-  readonly source: string
-  readonly message: string
-  readonly stack?: string | undefined
-}
-
-// src/main/kdf.js, under its own names.
-interface LegacyKdf {
-  readonly SCRYPT_PARAMS: KdfCost
-  readonly scryptParamsFor: (envelope: { readonly kdf: unknown }) => KdfCost | null
-  readonly deriveKey: (passphrase: string, salt: Uint8Array, cost: KdfCost) => Promise<Uint8Array>
-}
-
-// Electron's dialog, by the one method used and under Electron's own names.
-type PickAnswer = Readonly<Record<'canceled', boolean>> & { readonly filePaths: readonly string[] }
-
-interface LegacyDialog {
-  showOpenDialog(options: {
-    readonly title: string
-    readonly properties: readonly string[]
-  }): Promise<PickAnswer>
-}
-
-// Electron's clipboard, by the methods used and under Electron's own names.
-interface LegacyClipboard {
-  readonly ['readText']: () => string
-  readonly ['writeText']: (text: string) => void
-  readonly clear: () => void
-  readonly ['writeBuffer']: (format: string, bytes: Buffer) => void
-}
-
-// Electron's app, by the two methods used.
-interface LegacyApp {
-  readonly ['getPath']: (name: 'temp') => string
-  readonly on: (event: 'will-quit', listener: () => unknown) => unknown
-}
-
-export interface LegacyMain {
-  // Electron's ipcMain, by the one method used: this file never imports Electron.
-  readonly ipcMain: Readonly<Record<'handle', ChannelHost['listen']>>
-  readonly appendLog: (entry: LogRecord) => void
-  readonly hashBuffer: (bytes: Uint8Array) => Record<string, string>
-  readonly hashFile: (path: string) => Promise<Record<string, string>>
-  readonly stat: (path: string) => Promise<{ readonly size: number }>
-  readonly kdf: LegacyKdf
-  readonly dialog: LegacyDialog
-  readonly translate: (key: string) => string
-  readonly clipboard: LegacyClipboard
-  readonly app: LegacyApp
-}
+export type { LegacyMain } from './LegacyMain'
 
 type Digests = ReturnType<TextToolsPorts['hashText']>
 
@@ -65,7 +17,7 @@ function digestsOf(found: Readonly<Record<string, string>>): Digests {
   return { md5, sha1, sha256, sha512, crc32 }
 }
 
-function keyDeriverOf(kdf: LegacyKdf): KeyDeriver {
+function keyDeriverOf(kdf: LegacyMain['kdf']): KeyDeriver {
   return {
     pinnedCost: kdf.SCRYPT_PARAMS,
     costFrom: (recorded) => kdf.scryptParamsFor({ kdf: recorded }),
@@ -121,6 +73,7 @@ export function startModules(legacy: LegacyMain): MainModules {
   return composeMain({
     ...textToolsPortsOf(legacy),
     ...clipboardPortsOf(legacy),
+    mail: mailPortsOf(legacy),
     host: {
       listen: (name, listener): void => {
         legacy.ipcMain.handle(name, listener)

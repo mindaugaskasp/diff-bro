@@ -3,6 +3,7 @@ import { lanApi } from './lanApi'
 import { composePreload } from '../App/Preload/composePreload'
 import { legacyTextToolsApi } from '../App/Preload/legacyTextToolsApi'
 import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
+import { legacyMailApi } from '../App/Preload/legacyMailApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
 
@@ -59,6 +60,8 @@ contextBridge.exposeInMainWorld('api', {
   ...legacyTextToolsApi(modules),
   // Text and files on the OS clipboard, served by the Clipboard module.
   ...legacyClipboardApi(modules),
+  // Seal, then hand off to the OS mail client. No path and no URL crosses here.
+  ...legacyMailApi(modules),
   hashText: modules.hashText,
   hashFile: modules.hashFile,
   // Sealed diff sharing (sign-then-encrypt, keys managed in main).
@@ -123,9 +126,6 @@ contextBridge.exposeInMainWorld('api', {
   // Language change: main re-reads the catalogue and rebuilds the application
   // menu, which is built once from a template at startup.
   setLocale: (id) => ipcRenderer.invoke('app:setLocale', id),
-  // Seal, then hand off to the OS mail client. No path and no URL crosses here.
-  mailHandoff: (args) => ipcRenderer.invoke('mail:handoff', args),
-  emailKey: (args) => ipcRenderer.invoke('mail:keyHandoff', args),
   peekClipboardKey: () => ipcRenderer.invoke('share:peekClipboardKey'),
   // Opens a stored link ONLY if main validates it as a claude.ai URL, after a
   // confirm dialog; any other URL is refused (see src/main/links.js).

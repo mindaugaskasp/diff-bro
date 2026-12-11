@@ -106,8 +106,6 @@ export default defineConfig({
         'src/main/hashDiff.js',
         'src/main/streamWindow.js',
         'src/main/linkPolicy.js',
-        'src/main/mailAddress.js',
-        'src/main/mailto.js',
         'src/main/demoContent.js',
         'src/main/conflictList.js',
         'src/main/conflictSession.js',

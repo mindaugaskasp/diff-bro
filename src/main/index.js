@@ -17,7 +17,7 @@ import { startModules } from '../App/Main/startModules'
 import { backupIfDue, registerBackupIpc } from './backupRoute'
 import { readSettings, readSnippetStore, setBackupHook } from './appData'
 import { registerShareIpc } from './share'
-import { lendClipboard, registerMailIpc } from './mail'
+import { mailLent } from './mail'
 import { registerKeyExchangeIpc } from './keyExchange'
 import { registerSnippetIpc } from './snippets'
 import { ensureMainWindow, registerQuickLook, destroyQuickLook, toggleQuickLook } from './quickLook'
@@ -138,7 +138,7 @@ async function boot() {
 const named = (steps) => steps.map((step) => [step.name, step])
 
 const LENT = { ipcMain, appendLog, hashBuffer, hashFile, stat, kdf, dialog, clipboard, app }
-const registerModules = () => lendClipboard(startModules({ ...LENT, translate: t }).clipboard)
+const registerModules = () => startModules({ ...LENT, mail: mailLent, translate: t })
 const EARLY_IPC_STEPS = named([
   registerAppDataIpc,
   registerDemoIpc,
@@ -154,7 +154,6 @@ const IPC_STEPS = named([
   registerDiffImageIpc,
   registerBackupIpc,
   registerShareIpc,
-  registerMailIpc,
   registerKeyExchangeIpc,
   registerSnippetIpc,
   registerLoggerIpc,

@@ -23,6 +23,20 @@ export function idleLegacyMain(): LegacyMain {
       clear: (): void => undefined,
       ['writeBuffer']: (): void => undefined
     },
-    app: { ['getPath']: () => '', on: (): void => undefined }
+    app: { ['getPath']: () => '', on: (): void => undefined },
+    mail: {
+      addressesFor: () => Promise.resolve({ error: 'unknown-recipient' }),
+      sealAndWrite: () => Promise.resolve({ canceled: true }),
+      ['getIdentity']: () => Promise.resolve({}),
+      pubWithLabel: () => Promise.resolve({ fingerprint: '' }),
+      keyFileBasename: () => 'key.diffbrokey',
+      encodePublicKey: () => '',
+      guardIdentity: (run) => run,
+      isSafeMailtoUrl: () => false,
+      windowOf: () => undefined,
+      showMessageBox: () => Promise.resolve({ response: 1 }),
+      openExternal: () => Promise.resolve(),
+      showItemInFolder: (): void => undefined
+    }
   }
 }

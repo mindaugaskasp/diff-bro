@@ -13,7 +13,9 @@ describe('composePreload', () => {
       'copyText',
       'readText',
       'copyAsFile',
-      'canCopyAsFile'
+      'canCopyAsFile',
+      'mailHandoff',
+      'emailKey'
     ])
   })
 

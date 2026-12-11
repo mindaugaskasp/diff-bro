@@ -10,9 +10,9 @@ export interface ChannelHost {
 
 export type ReportFault = (channelName: string, fault: unknown) => void
 
-async function answerOf(entry: Route, request: unknown): Promise<unknown> {
+async function answerOf(entry: Route, request: unknown, caller: unknown): Promise<unknown> {
   try {
-    return await entry.answer(request)
+    return await entry.answer(request, caller)
   } catch (fault) {
     if (fault instanceof DomainError) return err(fault.code)
     if (fault instanceof z.ZodError) throw new BadRequestError(entry.channel.name)
@@ -29,9 +29,9 @@ export function registerChannels(
   reportFault: ReportFault
 ): void {
   for (const entry of routes) {
-    host.listen(entry.channel.name, async (_event, request) => {
+    host.listen(entry.channel.name, async (event, request) => {
       try {
-        return await answerOf(entry, request)
+        return await answerOf(entry, request, event)
       } catch (fault) {
         if (fault instanceof BadRequestError) throw fault
         reportFault(entry.channel.name, fault)
