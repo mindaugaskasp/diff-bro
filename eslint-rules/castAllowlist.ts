@@ -27,5 +27,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/TextTools/mainSubject.ts',
     reason:
       'The frozen suites send requests of the wrong shape on purpose, and read answers of either the legacy shape or a Result; both are cast here.'
+  },
+  {
+    file: 'tests/Characterisation/TextTools/rendererSubject.ts',
+    reason:
+      'The frozen suites hand the surface faked events and elements on purpose; they are cast in here.'
   }
 ]
