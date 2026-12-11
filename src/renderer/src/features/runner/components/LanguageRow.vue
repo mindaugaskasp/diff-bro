@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useRunnerStore } from '../runnerStore'
 import { useProgramField, useStopAfter } from '../useProgramField'
 import { shaped } from '../../../utils/props'
-import SettingToggle from '../../../components/SettingToggle.vue'
+import SettingToggle from '../../../../../Shared/Ui/SettingToggle.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import ProgramMenu from './ProgramMenu.vue'
 
@@ -39,7 +39,7 @@ async function toggle(on) {
 
 <template>
   <div class="lang-row" :class="{ 'is-off': !isOn }">
-    <SettingToggle :key="toggleRemountKey" :checked="isOn" @change="toggle">
+    <SettingToggle :key="toggleRemountKey" :is-checked="isOn" @change="toggle">
       {{ $t(language.labelKey) }}
     </SettingToggle>
     <div class="lang-field anchor" @keydown="onMenuKeydown">

@@ -1,5 +1,5 @@
 <script setup>
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import DesktopSettings from './DesktopSettings.vue'
 import LogSettings from './LogSettings.vue'
 import CliSettings from './CliSettings.vue'
@@ -27,10 +27,10 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="870px"
     tour="settings"
-    :escape-closes="false"
+    :should-close-on-escape="false"
     :title="$t('settingsDialog.settings')"
     @close="draft.requestClose()"
   >
@@ -94,7 +94,7 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
       </button>
     </template>
     <SettingsUnsavedDialog v-if="draft.asking.value" @answer="draft.answer" />
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/SettingsDialog.css"></style>

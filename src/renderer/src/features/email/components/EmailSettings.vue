@@ -1,6 +1,6 @@
 <script setup>
 import { useEmailStore } from '../emailStore'
-import SettingToggle from '../../../components/SettingToggle.vue'
+import SettingToggle from '../../../../../Shared/Ui/SettingToggle.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 const email = useEmailStore()
@@ -28,7 +28,7 @@ const email = useEmailStore()
     </label>
 
     <h4>{{ $t('email.settings.afterCreatingTheFile') }}</h4>
-    <SettingToggle :checked="email.revealAfterCreate" @change="email.setRevealAfterCreate">
+    <SettingToggle :is-checked="email.revealAfterCreate" @change="email.setRevealAfterCreate">
       {{ $t('email.settings.alsoShowTheSealedFile') }}
     </SettingToggle>
 

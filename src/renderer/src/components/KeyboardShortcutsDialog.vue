@@ -5,7 +5,7 @@ import { useSettingsStore } from '../stores/settingsStore'
 import { SHORTCUT_GROUPS } from '../utils/shortcuts'
 import { acceleratorLabel } from '../utils/accelerator'
 import { isMac } from '../keys'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { useUiStore } from '../stores/uiStore'
 
 const ui = useUiStore()
@@ -37,7 +37,7 @@ function close() {
 </script>
 
 <template>
-  <BaseDialog width="500px" :title="$t('shortcutsDialog.title')" @close="close">
+  <DialogShell width="500px" :title="$t('shortcutsDialog.title')" @close="close">
     <p class="dialog-note">
       {{ $t('keyboardShortcutsDialog.shortcutsFor') }} <strong>{{ platform }}</strong
       >.
@@ -55,7 +55,7 @@ function close() {
         </ul>
       </section>
     </div>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/KeyboardShortcutsDialog.css"></style>

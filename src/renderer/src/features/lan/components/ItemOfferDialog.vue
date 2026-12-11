@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import SilenceMenu from './SilenceMenu.vue'
 import { daysLeft } from '../../../utils/countdown'
@@ -14,9 +14,9 @@ const menuOpen = ref(false)
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="460px"
-    :escape-closes="!menuOpen"
+    :should-close-on-escape="!menuOpen"
     :title="$t(isSnippet ? 'lan.items.sharedSnippet' : 'lan.items.sharedDiff', { name: item.from })"
     @close="lan.dismissOffers()"
   >
@@ -42,7 +42,7 @@ const menuOpen = ref(false)
         {{ $t('lan.items.open') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/ItemOfferDialog.css"></style>

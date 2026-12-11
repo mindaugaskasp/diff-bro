@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useShareStore } from '../shareStore'
 import { useKeyName } from '../useKeyName'
 import { takenBy } from '../../../../../shared-legacy/keyName'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import KeyNameHint from './KeyNameHint.vue'
 
 const share = useShareStore()
@@ -58,7 +58,7 @@ function close() {
 </script>
 
 <template>
-  <BaseDialog width="420px" :title="$t('share.keyDialog.shareMyPublicKey')" @close="close">
+  <DialogShell width="420px" :title="$t('share.keyDialog.shareMyPublicKey')" @close="close">
     <i18n-t keypath="share.keyDialog.intro" tag="p" class="dialog-note">
       <template #your
         ><strong>{{ $t('share.keyDialog.your') }}</strong></template
@@ -113,7 +113,7 @@ function close() {
       </button>
       <button class="btn btn-ghost" @click="close">{{ $t('common.close') }}</button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/ShareKeyDialog.css"></style>

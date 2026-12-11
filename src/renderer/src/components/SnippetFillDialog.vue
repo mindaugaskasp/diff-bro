@@ -1,6 +1,6 @@
 <script setup>
 import { useSnippetFill } from '../composables/useSnippetFill'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const { name, vars, values, copyFilled, close } = useSnippetFill()
 // Held in script so the literal braces don't prematurely close the mustache.
@@ -8,7 +8,7 @@ const marker = '{{…}}'
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="440px"
     tour="fill-dialog"
     :title="$t('snippetFillDialog.fillInTitle', { name })"
@@ -38,7 +38,7 @@ const marker = '{{…}}'
         </button>
       </div>
     </form>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/SnippetFillDialog.css"></style>

@@ -9,7 +9,7 @@ import { toolOutput } from '../../../Modules/TextTools/renderer'
 import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, toolById } from '../../../Modules/TextTools/renderer'
 import { useSettingsStore } from '../stores/settingsStore'
 import { t } from '../i18n'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import {
   ToolBase64,
   ToolEpoch,
@@ -77,9 +77,10 @@ function close() {
 </script>
 
 <template>
-  <BaseDialog
-    resizable
-    close-on-backdrop
+  <DialogShell
+    is-resizable
+    :is-maximized="settings.maximizeDialogs"
+    should-close-on-backdrop
     :initial-size="settings.dialogSize(TOOL_DIALOG_KEY) ?? TOOL_DIALOG_SIZE"
     :title="title"
     @close="close"
@@ -106,7 +107,7 @@ function close() {
       </button>
       <button class="btn btn-ghost" @click="close">{{ $t('common.close') }}</button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/TextToolDialog.css"></style>

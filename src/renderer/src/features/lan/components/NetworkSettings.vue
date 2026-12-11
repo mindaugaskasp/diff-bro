@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, ref, watch } from 'vue'
-import SettingToggle from '../../../components/SettingToggle.vue'
+import SettingToggle from '../../../../../Shared/Ui/SettingToggle.vue'
 import { useLanStore } from '../lanStore'
 import { needsUpdate } from '../peerVersion'
 
@@ -22,21 +22,21 @@ function commitName() {
 <template>
   <section class="network-settings">
     <h4>{{ $t('lan.settings.title') }}</h4>
-    <SettingToggle :checked="lan.enabled" @change="(on) => lan.update({ enabled: on })">
+    <SettingToggle :is-checked="lan.enabled" @change="(on) => lan.update({ enabled: on })">
       {{ $t('lan.settings.share') }}
     </SettingToggle>
     <p class="dialog-note">{{ $t('lan.settings.shareNote') }}</p>
     <SettingToggle
-      :checked="lan.visible"
-      :disabled="!lan.enabled"
+      :is-checked="lan.visible"
+      :is-disabled="!lan.enabled"
       @change="(on) => lan.update({ visible: on })"
     >
       {{ $t('lan.settings.visible') }}
     </SettingToggle>
     <p class="dialog-note">{{ $t('lan.settings.visibleNote') }}</p>
     <SettingToggle
-      :checked="lan.popups"
-      :disabled="!lan.enabled"
+      :is-checked="lan.popups"
+      :is-disabled="!lan.enabled"
       @change="(on) => lan.update({ popups: on })"
     >
       {{ $t('lan.settings.popups') }}

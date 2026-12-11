@@ -4,7 +4,7 @@ import { useSettingsStore } from '../stores/settingsStore'
 import { t } from '../i18n'
 import { SYSTEM_TILE, THEMES } from '../utils/themes'
 import { LOCALES } from '../../../Shared/I18n/locales'
-import SettingToggle from './SettingToggle.vue'
+import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 import ThemeTile from './ThemeTile.vue'
 import EditorTextSetting from './EditorTextSetting.vue'
 
@@ -50,7 +50,7 @@ function toggleDailyTheme(on) {
         />
       </div>
     </template>
-    <SettingToggle :checked="settings.rotateThemeDaily" @change="toggleDailyTheme">
+    <SettingToggle :is-checked="settings.rotateThemeDaily" @change="toggleDailyTheme">
       {{ $t('settingsDialog.rotateTheAppThemeDaily') }}
     </SettingToggle>
     <p class="hint">{{ $t('settingsDialog.offByDefaultWhenOff') }}</p>

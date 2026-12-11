@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { effectScope, nextTick } from 'vue'
+import { OPEN_DIALOG_COUNT } from '../../../../src/Shared/Ui/openDialogCount'
 import { useOnboardingStore } from '../../../../src/renderer/src/features/onboarding'
 import { useDailyTip } from '../../../../src/renderer/src/features/onboarding/useDailyTip'
 import { useTipShowMe } from '../../../../src/renderer/src/features/onboarding/useTipShowMe'
@@ -8,6 +9,10 @@ import { localDay } from '../../../../src/renderer/src/features/onboarding/tipSc
 import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
 import { useSnippetStore } from '../../../../src/renderer/src/stores/snippetStore'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'
+
+beforeEach(() => {
+  OPEN_DIALOG_COUNT.value = 0
+})
 
 const EXISTING = { schema: 2, offerTours: true, tours: {}, offer: false, version: '0.16.0' }
 const stored = () => JSON.parse(localStorage.getItem('diffbro.onboarding') ?? 'null')
@@ -87,10 +92,10 @@ describe('when a tip shows', () => {
 
 describe('what it waits for', () => {
   it('waits for a dialog to close', async () => {
-    ctx.ui.noteDialog(true)
+    OPEN_DIALOG_COUNT.value += 1
     await focus()
     expect(ctx.tour.tipCard).toBeNull()
-    ctx.ui.noteDialog(false)
+    OPEN_DIALOG_COUNT.value -= 1
     await nextTick()
     expect(ctx.tour.tipCard).toBe('hash-scope-search')
   })
@@ -129,9 +134,9 @@ describe('what it waits for', () => {
 
   it('hides under a dialog opened over it, and comes back', async () => {
     await focus()
-    ctx.ui.noteDialog(true)
+    OPEN_DIALOG_COUNT.value += 1
     expect(ctx.tip.visible.value).toBe(false)
-    ctx.ui.noteDialog(false)
+    OPEN_DIALOG_COUNT.value -= 1
     expect(ctx.tip.visible.value).toBe(true)
   })
 

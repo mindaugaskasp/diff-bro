@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useSnippetStore } from '../stores/snippetStore'
 import { useDiffStore } from '../stores/diffStore'
 import { PASSPHRASE_HINT, passphraseTooShort } from '../passphrase'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { t } from '../i18n'
 
 const store = useSnippetStore()
@@ -68,7 +68,7 @@ function close() {
 </script>
 
 <template>
-  <BaseDialog width="360px" :title="title" @close="close">
+  <DialogShell width="360px" :title="title" @close="close">
     <form class="dialog-form" @submit.prevent="submit">
       <p class="dialog-note">
         {{
@@ -100,6 +100,6 @@ function close() {
         </button>
       </div>
     </form>
-  </BaseDialog>
+  </DialogShell>
 </template>
 <style scoped src="./styles/SnippetPassphraseDialog.css"></style>

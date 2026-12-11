@@ -2,13 +2,13 @@
 // For the share dialog, which cannot send you to the sidebar mid-pick.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useShareStore } from '../shareStore'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import TrustedKeyList from './TrustedKeyList.vue'
 
 const share = useShareStore()
 const editingCount = ref(0)
 
-// BaseDialog's capture-phase Escape closed the manager mid-edit, so this owns it.
+// DialogShell's capture-phase Escape closed the manager mid-edit, so this owns it.
 function onEscape(e) {
   if (e.key !== 'Escape' || editingCount.value > 0) return
   e.stopPropagation()
@@ -24,10 +24,10 @@ function close() {
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="480px"
     :title="$t('share.trustedKeysDialog.trustedKeys')"
-    :escape-closes="false"
+    :should-close-on-escape="false"
     @close="close"
   >
     <p class="dialog-note">{{ $t('share.trustedKeysDialog.publicKeysOfPeopleYou') }}</p>
@@ -43,7 +43,7 @@ function close() {
       </button>
       <button class="btn btn-ghost" @click="close">{{ $t('common.close') }}</button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/TrustedKeysDialog.css"></style>

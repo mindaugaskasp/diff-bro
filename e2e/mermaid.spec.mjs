@@ -24,7 +24,7 @@ test('a Mermaid snippet opens a rendered SVG in the diagram viewer', async ({ pa
   // Scope to the diagram host — the viewer's toolbar buttons are AppIcon <svg>s too.
   await expect(viewer.locator('.mermaid-diagram svg').first()).toBeVisible()
 
-  // Escape closes it (the viewer's own key handler, not a BaseDialog).
+  // Escape closes it (the viewer's own key handler, not a DialogShell).
   await page.keyboard.press('Escape')
   await expect(viewer).toBeHidden()
 })

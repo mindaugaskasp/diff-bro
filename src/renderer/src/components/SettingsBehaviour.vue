@@ -1,6 +1,6 @@
 <script setup>
 import { useSettingsStore } from '../stores/settingsStore'
-import SettingToggle from './SettingToggle.vue'
+import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 
 const settings = useSettingsStore()
 </script>
@@ -8,17 +8,17 @@ const settings = useSettingsStore()
 <template>
   <section class="settings-behaviour">
     <h4>{{ $t('settingsAppearance.behaviour') }}</h4>
-    <SettingToggle :checked="settings.showRowTags" @change="settings.setShowRowTags">
+    <SettingToggle :is-checked="settings.showRowTags" @change="settings.setShowRowTags">
       {{ $t('settingsDialog.showTagsOnSidebarRows') }}
     </SettingToggle>
     <p class="hint">{{ $t('settingsAppearance.rowTagsHint') }}</p>
-    <SettingToggle :checked="settings.nestMultiTag" @change="settings.setNestMultiTag">
+    <SettingToggle :is-checked="settings.nestMultiTag" @change="settings.setNestMultiTag">
       {{ $t('settingsDialog.nestMultiTag') }}
     </SettingToggle>
-    <SettingToggle :checked="settings.shutterSound" @change="settings.setShutterSound">
+    <SettingToggle :is-checked="settings.shutterSound" @change="settings.setShutterSound">
       {{ $t('settingsDialog.playAShutterSoundWhen') }}
     </SettingToggle>
-    <SettingToggle :checked="settings.maximizeDialogs" @change="settings.setMaximizeDialogs">
+    <SettingToggle :is-checked="settings.maximizeDialogs" @change="settings.setMaximizeDialogs">
       {{ $t('settingsDialog.maximizeToolSnippet') }}
     </SettingToggle>
   </section>

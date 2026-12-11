@@ -5,7 +5,7 @@ import { computed } from 'vue'
 import { useShareStore } from '../shareStore'
 import { useVaultStore } from '../../../stores/vaultStore'
 import { ago } from '../../../utils/relativeTime'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 
 const share = useShareStore()
 const vault = useVaultStore()
@@ -29,10 +29,10 @@ function cancel() {
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="420px"
     :title="$t('share.removeTrustedKeyDialog.removeTrustedKey')"
-    :closable="false"
+    :is-closable="false"
     @close="cancel"
   >
     <i18n-t keypath="share.removeTrustedKeyDialog.confirm" tag="p" class="dialog-note">
@@ -58,7 +58,7 @@ function cancel() {
       <button class="btn btn-destructive" @click="confirm">{{ $t('common.remove') }}</button>
       <button class="btn btn-ghost" @click="cancel">{{ $t('common.cancel') }}</button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/RemoveTrustedKeyDialog.css"></style>

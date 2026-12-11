@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useShareStore } from '../shareStore'
 import { useRecipientPicker } from '../../../composables/useRecipientPicker'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import RecipientPicker from './RecipientPicker.vue'
 import NearbyPeople from './NearbyPeople.vue'
 import { useLanStore } from '../../lan'
@@ -24,7 +24,7 @@ const nearby = computed(() => {
 })
 const isPicking = computed(() => recipients.value.length > 0 || lan.nearby.length > 0)
 
-// BaseDialog listens for Escape on WINDOW in the capture phase and stops the
+// DialogShell listens for Escape on WINDOW in the capture phase and stops the
 // event, so a handler on the search input never sees it — which is why this
 // dialog opts out of that and owns the two-stage Escape itself. Registered in
 // capture too, so it runs wherever focus happens to be inside the dialog.
@@ -74,11 +74,11 @@ function submit() {
 
 <template>
   <!-- Normal case: at least one trusted recipient exists. -->
-  <BaseDialog
+  <DialogShell
     v-if="isPicking"
     width="452px"
     :title="$t(share.shareSnippet ? 'lan.share.titleSnippet' : 'share.diffDialog.shareDiff')"
-    :escape-closes="false"
+    :should-close-on-escape="false"
     @close="close"
   >
     <form class="dialog-form" @submit.prevent="submit">
@@ -110,10 +110,10 @@ function submit() {
         @close="close"
       />
     </form>
-  </BaseDialog>
+  </DialogShell>
 
   <!-- First-time setup: no trusted keys yet. -->
-  <BaseDialog
+  <DialogShell
     v-else
     width="400px"
     :title="$t('share.diffDialog.shareDiffOneTimeSetup')"
@@ -167,6 +167,6 @@ function submit() {
     <template #actions>
       <button type="button" class="btn btn-ghost" @click="close">{{ $t('common.cancel') }}</button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 <style scoped src="./styles/ShareDiffDialog.css"></style>

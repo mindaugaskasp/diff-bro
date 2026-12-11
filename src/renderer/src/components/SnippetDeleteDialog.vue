@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useSnippetStore } from '../stores/snippetStore'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { t } from '../i18n'
 
 const store = useSnippetStore()
@@ -30,11 +30,11 @@ const destructive = computed(() => !isTag.value || (withEntries.value && total.v
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     v-if="pending"
     width="380px"
     :title="$t('snippetDeleteDialog.deleteTitle', { name: label })"
-    :closable="false"
+    :is-closable="false"
     @close="store.cancelDelete()"
   >
     <p class="dialog-note">
@@ -73,6 +73,6 @@ const destructive = computed(() => !isTag.value || (withEntries.value && total.v
         {{ $t('common.cancel') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 <style scoped src="./styles/SnippetDeleteDialog.css"></style>

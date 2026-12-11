@@ -2,7 +2,7 @@
 // Confirm before overwriting an active UNSAVED comparison (a saved one skips this).
 import { computed } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const diff = useDiffStore()
 
@@ -19,7 +19,7 @@ const onConfirm = () => (isPick.value ? diff.confirmPick() : diff.confirmReplace
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="420px"
     :title="$t('replaceDiffDialog.replaceCurrentComparison')"
     @close="onCancel"
@@ -40,7 +40,7 @@ const onConfirm = () => (isPick.value ? diff.confirmPick() : diff.confirmReplace
         {{ $t('replaceDiffDialog.replaceAnyway') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/ReplaceDiffDialog.css"></style>

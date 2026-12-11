@@ -1,11 +1,11 @@
 <script setup>
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const emit = defineEmits(['answer'])
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="380px"
     :title="$t('settingsDialog.unsaved.title')"
     @close="emit('answer', 'keep')"
@@ -22,5 +22,5 @@ const emit = defineEmits(['answer'])
         {{ $t('settingsDialog.unsaved.keepEditing') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>

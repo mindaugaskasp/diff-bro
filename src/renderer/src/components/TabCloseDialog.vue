@@ -6,7 +6,7 @@ import { computed } from 'vue'
 import { useTabsStore } from '../stores/tabsStore'
 import { tabLabel } from '../utils/tabs'
 import { closePromptKeys } from '../utils/tabClosePrompt'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const tabs = useTabsStore()
 
@@ -23,10 +23,10 @@ const only = computed(() => (risky.value.length ? tabLabel(risky.value[0]) : 'th
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     :width="many ? '400px' : '340px'"
     :title="$t(keys.titleKey)"
-    :closable="false"
+    :is-closable="false"
     @close="tabs.cancelClose()"
   >
     <p v-if="many" class="dialog-note">
@@ -55,7 +55,7 @@ const only = computed(() => (risky.value.length ? tabLabel(risky.value[0]) : 'th
         {{ many ? $t('tabCloseDialog.keepThemOpen') : $t('tabCloseDialog.keepItOpen') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/TabCloseDialog.css"></style>

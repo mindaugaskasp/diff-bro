@@ -1,15 +1,15 @@
 <script setup>
 import { useOpenWithStore } from '../openWithStore'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 const openWith = useOpenWithStore()
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="460px"
-    close-on-backdrop
+    should-close-on-backdrop
     :title="$t('openWith.prompt.title', { name: openWith.prompt.previous })"
     @close="openWith.choose('tab')"
   >
@@ -40,7 +40,7 @@ const openWith = useOpenWithStore()
         {{ $t('openWith.prompt.compare') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/ComparePromptDialog.css"></style>

@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useTabsStore } from '../stores/tabsStore'
-import SettingToggle from './SettingToggle.vue'
+import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 import BackupSettings from './BackupSettings.vue'
 import { useDataDirMove } from '../composables/useDataDirMove'
 
@@ -66,13 +66,13 @@ function reveal() {
     <BackupSettings />
 
     <h4>{{ $t('storageSettings.onLaunch') }}</h4>
-    <SettingToggle :checked="settings.restoreSession" @change="tabs.setRestoreSession">
+    <SettingToggle :is-checked="settings.restoreSession" @change="tabs.setRestoreSession">
       {{ $t('storageSettings.reopenTheComparisonsThatWere') }}
     </SettingToggle>
     <p class="hint">{{ $t('storageSettings.onByDefaultTurningIt') }}</p>
 
     <h4>{{ $t('storageSettings.whenTheStripIsFull') }}</h4>
-    <SettingToggle :checked="settings.autoCloseOldest" @change="settings.setAutoCloseOldest">
+    <SettingToggle :is-checked="settings.autoCloseOldest" @change="settings.setAutoCloseOldest">
       {{ $t('storageSettings.closeTheOldestComparison') }}
     </SettingToggle>
     <p class="hint">{{ $t('storageSettings.offByDefaultAnUnsaved') }}</p>

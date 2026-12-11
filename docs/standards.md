@@ -306,7 +306,7 @@ reviewer holds:
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | **naming**     | `camelcase` · `new-cap` · `no-underscore-dangle` (src only) · the `vue/*-casing` rules, which now FAIL rather than warn (`--max-warnings 0`)                                                 | intent-revealing names — see **Naming a function by what it gives back** below |
 | **size**       | `max-lines-per-function` 60 and `max-lines` 250 on `src/**/*.js`, matching the cap `.vue` already had · `complexity` 10 · `max-depth` 3 · `max-params` 4 · `sonarjs/cognitive-complexity` 15 | — length is the one thing lint expresses completely                            |
-| **separation** | `check-architecture.mjs` (import cycles and module boundaries, through dependency-cruiser) · `no-restricted-imports` layering · the size caps as the proxy                                   | which pattern applies: adapter, `BaseDialog`, tools registry, composable       |
+| **separation** | `check-architecture.mjs` (import cycles and module boundaries, through dependency-cruiser) · `no-restricted-imports` layering · the size caps as the proxy                                   | which pattern applies: adapter, `DialogShell`, tools registry, composable      |
 
 ### Do not reinvent what a package already does
 
@@ -568,9 +568,9 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   character. Text
   glyphs used as _prose_ (⌘ in a shortcut label, ↔ in a diff name, the − on the
   deletions count) stay text; only standalone/interactive icons are SVG.
-- Every modal is a `BaseDialog` (backdrop, header, `#actions` slot, Escape,
-  focus trap). Its panel is BaseDialog's, so a dialog sizes itself with the
-  `width` prop — scoped CSS cannot reach into a child. `:escape-closes="false"`
+- Every modal is a `DialogShell` (backdrop, header, `#actions` slot, Escape,
+  focus trap). Its panel is DialogShell's, so a dialog sizes itself with the
+  `width` prop — scoped CSS cannot reach into a child. `:should-close-on-escape="false"`
   for dialogs holding unsaved input. A new tool is an entry in the registry
   (`src/Modules/TextTools/Domain/tools.ts`), a `Tool*.vue` panel, and a case in `TextToolDialog` /
   `QuickLookConvert` — never another dialog component. Every tool is a panel:

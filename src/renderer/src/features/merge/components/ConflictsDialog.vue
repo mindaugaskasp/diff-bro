@@ -3,7 +3,7 @@
 // behind it. Picking a row opens the three-way view; Ours / Theirs answer a
 // whole file from the index without opening anything.
 import { computed } from 'vue'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import ConflictRow from './ConflictRow.vue'
 import { useConflictsStore } from '../conflictsStore'
 import { useMergeStore } from '../mergeStore'
@@ -41,7 +41,7 @@ const takeRow = async (index, side) => {
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="720px"
     :title="$t('merge.conflictsTitle')"
     data-testid="conflicts-dialog"
@@ -89,7 +89,7 @@ const takeRow = async (index, side) => {
         {{ $t('merge.resolveRow') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/ConflictsDialog.css"></style>

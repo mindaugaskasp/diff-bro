@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { formatCode } from '../../../../../shared-legacy/pairingCodeText'
 import { useCountdown } from '../../../composables/useCountdown'
@@ -19,10 +19,10 @@ async function copy() {
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="440px"
     :title="$t('lan.code.title', { name: lan.pairing.name })"
-    :escape-closes="false"
+    :should-close-on-escape="false"
     @close="lan.cancelPairing()"
   >
     <div class="show-code">
@@ -54,7 +54,7 @@ async function copy() {
         {{ $t('common.cancel') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/ShowCodeDialog.css"></style>

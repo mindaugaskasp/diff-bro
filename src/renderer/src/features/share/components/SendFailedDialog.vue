@@ -1,12 +1,16 @@
 <script setup>
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import { useShareStore } from '../shareStore'
 
 const share = useShareStore()
 </script>
 
 <template>
-  <BaseDialog width="440px" :title="$t('lan.share.couldNotSend')" @close="share.closeSendFailure()">
+  <DialogShell
+    width="440px"
+    :title="$t('lan.share.couldNotSend')"
+    @close="share.closeSendFailure()"
+  >
     <p class="dialog-note">{{ $t('lan.share.couldNotSendNote') }}</p>
     <template #actions>
       <span class="spacer" />
@@ -22,7 +26,7 @@ const share = useShareStore()
         {{ $t('share.diffDialog.createFile') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/SendFailedDialog.css"></style>

@@ -6,7 +6,7 @@ import { useSettingsStore } from '../stores/settingsStore'
 import { BACKUP_HOURS } from '../utils/settingsDefaults'
 import { ago } from '../utils/relativeTime'
 import { byteSize } from '../utils/byteSize'
-import SettingToggle from './SettingToggle.vue'
+import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 
 const settings = useSettingsStore()
@@ -60,7 +60,7 @@ const hoursLabel = (h) => (h === 1 ? 'hour' : h === 24 ? 'day' : `${h} hours`)
       {{ $t('backupSettings.keepsARollingCopyOf') }}
     </p>
 
-    <SettingToggle :checked="settings.autoBackup" @change="settings.setAutoBackup">
+    <SettingToggle :is-checked="settings.autoBackup" @change="settings.setAutoBackup">
       {{ $t('backupSettings.backUpAutomatically') }}
     </SettingToggle>
 

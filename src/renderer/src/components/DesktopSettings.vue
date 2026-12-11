@@ -3,7 +3,7 @@
 // machine-level change.
 import { onMounted, ref } from 'vue'
 import { useSettingsStore } from '../stores/settingsStore'
-import SettingToggle from './SettingToggle.vue'
+import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 
 const settings = useSettingsStore()
 // Main owns this one — it is a registry entry, not a stored preference, so it is
@@ -24,12 +24,12 @@ async function setAtLogin(on) {
   <section>
     <h4>{{ $t('settingsDialog.desktop') }}</h4>
 
-    <SettingToggle :checked="settings.closeToTray" @change="settings.setCloseToTray">
+    <SettingToggle :is-checked="settings.closeToTray" @change="settings.setCloseToTray">
       {{ $t('settingsDialog.keepRunningInTheTray') }}
     </SettingToggle>
     <p class="hint">{{ $t('settingsDialog.keepRunningHint') }}</p>
 
-    <SettingToggle :checked="atLogin" @change="setAtLogin">
+    <SettingToggle :is-checked="atLogin" @change="setAtLogin">
       {{ $t('settingsDialog.startWhenISignIn') }}
     </SettingToggle>
     <p class="hint">{{ $t('settingsDialog.startWhenISignInHint') }}</p>

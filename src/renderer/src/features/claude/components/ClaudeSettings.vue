@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted } from 'vue'
 import { useClaudeStore, CLAUDE_SCOPES } from '../claudeStore'
-import SettingToggle from '../../../components/SettingToggle.vue'
+import SettingToggle from '../../../../../Shared/Ui/SettingToggle.vue'
 import ClaudeSetup from './ClaudeSetup.vue'
 import ClaudeActivity from './ClaudeActivity.vue'
 
@@ -24,8 +24,8 @@ const onMaster = (on) => (on ? claude.requestEnable() : claude.disable())
     <h4>{{ $t('claude.settings.title') }}</h4>
 
     <SettingToggle
-      :checked="claude.enabled || claude.confirming"
-      :disabled="!claude.connection"
+      :is-checked="claude.enabled || claude.confirming"
+      :is-disabled="!claude.connection"
       @change="onMaster"
     >
       {{ $t('claude.settings.enable') }}
@@ -65,7 +65,7 @@ const onMaster = (on) => (on ? claude.requestEnable() : claude.disable())
       <SettingToggle
         v-for="scope in CLAUDE_SCOPES"
         :key="scope"
-        :checked="claude.scopes[scope]"
+        :is-checked="claude.scopes[scope]"
         @change="claude.setScope(scope, $event)"
       >
         {{ $t(SCOPE_KEYS[scope]) }}

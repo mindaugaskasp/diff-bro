@@ -3,7 +3,7 @@
 // rewrites them in place — the snapshot is never decrypted or re-encrypted.
 import { computed, ref } from 'vue'
 import { useVaultStore } from '../stores/vaultStore'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import TagChipsField from './TagChipsField.vue'
 
 const vault = useVaultStore()
@@ -19,11 +19,11 @@ function save() {
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     v-if="pending"
     width="340px"
     :title="$t('retagDiffDialog.editTags')"
-    :escape-closes="false"
+    :should-close-on-escape="false"
     @close="vault.cancelRetag()"
   >
     <form class="dialog-form" @submit.prevent="save">
@@ -38,7 +38,7 @@ function save() {
         {{ $t('common.cancel') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/RetagDiffDialog.css"></style>

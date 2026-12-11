@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useEmailStore } from '../emailStore'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 
 const email = useEmailStore()
@@ -9,11 +9,11 @@ const note = ref(email.noteTemplate)
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     v-if="email.draft"
     width="440px"
     :title="$t('email.handoffDialog.emailThisDiff')"
-    :escape-closes="false"
+    :should-close-on-escape="false"
     @close="email.cancel()"
   >
     <form class="dialog-form" @submit.prevent="email.send(note)">
@@ -60,7 +60,7 @@ const note = ref(email.noteTemplate)
         </button>
       </div>
     </form>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/EmailHandoffDialog.css"></style>

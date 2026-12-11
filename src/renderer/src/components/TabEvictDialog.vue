@@ -5,7 +5,7 @@
 import { computed } from 'vue'
 import { useTabsStore } from '../stores/tabsStore'
 import { tabLabel } from '../utils/tabs'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const tabs = useTabsStore()
 const victim = computed(() => tabs.tabs.find((t) => t.id === tabs.pendingEvict?.id))
@@ -13,10 +13,10 @@ const name = computed(() => (victim.value ? tabLabel(victim.value) : ''))
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="380px"
     :title="$t('tabEvictDialog.makeRoom')"
-    :closable="false"
+    :is-closable="false"
     @close="tabs.cancelEvict()"
   >
     <p class="dialog-note">
@@ -34,5 +34,5 @@ const name = computed(() => (victim.value ? tabLabel(victim.value) : ''))
         {{ $t('tabEvictDialog.keepItOpen') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>

@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { usePasteToCompareStore } from '../pasteToCompareStore'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 
 const paste = usePasteToCompareStore()
 const overwrite = computed(() => paste.prompt === 'overwrite')
@@ -13,7 +13,7 @@ function confirm() {
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="420px"
     :title="
       overwrite
@@ -34,5 +34,5 @@ function confirm() {
         {{ overwrite ? $t('pasteConfirmDialog.overwrite') : $t('pasteConfirmDialog.paste') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>

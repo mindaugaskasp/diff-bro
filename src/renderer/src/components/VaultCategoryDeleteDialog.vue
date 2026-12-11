@@ -1,18 +1,18 @@
 <script setup>
 import { computed } from 'vue'
 import { useVaultStore } from '../stores/vaultStore'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const vault = useVaultStore()
 const pending = computed(() => vault.pendingDelete)
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     v-if="pending"
     width="320px"
     :title="$t('vaultCategoryDeleteDialog.deleteSavedDiff')"
-    :closable="false"
+    :is-closable="false"
     @close="vault.cancelDelete()"
   >
     <p class="dialog-note">
@@ -30,6 +30,6 @@ const pending = computed(() => vault.pendingDelete)
         {{ $t('common.cancel') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 <style scoped src="./styles/VaultCategoryDeleteDialog.css"></style>

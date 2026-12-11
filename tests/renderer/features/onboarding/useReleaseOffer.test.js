@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { effectScope, nextTick } from 'vue'
+import { OPEN_DIALOG_COUNT } from '../../../../src/Shared/Ui/openDialogCount'
 import { useOnboardingStore } from '../../../../src/renderer/src/features/onboarding'
 import { useReleaseOffer } from '../../../../src/renderer/src/features/onboarding/useReleaseOffer'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'
+
+beforeEach(() => {
+  OPEN_DIALOG_COUNT.value = 0
+})
 
 const release = (id, introducedIn) => ({
   id,
@@ -41,11 +46,11 @@ describe('the release card', () => {
   })
 
   it('waits while a dialog is open, and shows once it closes', async () => {
-    ctx.ui.noteDialog(true)
+    OPEN_DIALOG_COUNT.value += 1
     ctx.tour.registry.push(release('run', '0.17.0'))
     await nextTick()
     expect(ctx.tour.releaseCard).toBeNull()
-    ctx.ui.noteDialog(false)
+    OPEN_DIALOG_COUNT.value -= 1
     await nextTick()
     expect(ctx.offer.visible.value).toBe(true)
   })
@@ -63,9 +68,9 @@ describe('the release card', () => {
   it('hides behind a dialog opened over it, and comes back', async () => {
     ctx.tour.registry.push(release('run', '0.17.0'))
     await nextTick()
-    ctx.ui.noteDialog(true)
+    OPEN_DIALOG_COUNT.value += 1
     expect(ctx.offer.visible.value).toBe(false)
-    ctx.ui.noteDialog(false)
+    OPEN_DIALOG_COUNT.value -= 1
     expect(ctx.offer.visible.value).toBe(true)
   })
 

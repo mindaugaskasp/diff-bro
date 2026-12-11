@@ -30,7 +30,7 @@ function seedTrustedKeys(dir) {
   writeFileSync(join(dir, 'trusted-keys.json'), JSON.stringify(keys))
 }
 
-// BaseDialog stops Escape on window in capture, so the row's own cancel handler
+// DialogShell stops Escape on window in capture, so the row's own cancel handler
 // never ran: Escape closed the whole manager and discarded what was being typed.
 test('Escape cancels an in-progress edit and leaves the list in place', async () => {
   test.setTimeout(60_000)

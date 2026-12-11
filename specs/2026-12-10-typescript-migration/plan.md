@@ -121,6 +121,7 @@ maintainer's sign-off and an edit to this table.
 | D57 | One prop per capability: a component declares exactly what it uses (`copyText` on the panels that copy, `hashText` and `hashFile` on `ToolHash`, `runCommand` on `ToolTiles`). No bundled ports prop, so a component cannot reach what it does not declare. Settled 2026-12-11. |
 | D58 | A module's store is created once, by the composition root, from the module's factory (`createToolsStore(storage)`). Hosts pass the store instance to the module's components as a prop; nothing inside a module holds a singleton. Settled 2026-12-11. |
 | D59 | The renderer's composition root is TypeScript under `src/App/Renderer`. It builds each composed piece once at import and exports it; legacy hosts import from it and pass props down. It is the one place that may hold these singletons and import legacy code, until Iteration 19 types the shell. Settled 2026-12-11. |
+| D60 | The dialog shell (`BaseDialog`, renamed `DialogShell`), `SettingToggle` and the dialog-resize helpers move to `src/Shared/Ui` in Iteration 5, ahead of Shared's own iteration: a module dialog may import nothing legacy, and every later module with a dialog needs the shell. "Maximized" is an explicit prop on the two resizable callers; the only shared state is a count of open dialogs, which the UI store reads. Chosen by the maintainer over the shell as a prop, a body-only module component, and leaving dialogs legacy. Settled 2026-12-11. |
 
 ## Target architecture
 
@@ -1733,7 +1734,37 @@ What a reviewer should know:
    through a tool call turned some `\uXXXX` sequences into the characters
    themselves; the suite was scanned and they were put back.
 
-**Open, for the maintainer, before the renderer slice:** `EmailHandoffDialog`
-renders the legacy `BaseDialog`, and `EmailSettings` the legacy
-`SettingToggle`. A module component may import neither. Every later module
-with a dialog meets the same wall, so the answer is a decision, not a detail.
+#### Groundwork for the renderer slice: the dialog shell in `Shared/Ui` (D60)
+
+`EmailHandoffDialog` renders the dialog shell and `EmailSettings` the setting
+toggle, and a module component may import nothing legacy. The maintainer chose
+to move both to `Shared/Ui` now.
+
+- `DialogShell.vue` (was `BaseDialog`), `SettingToggle.vue`, `useDialogResize`,
+  `resizeCentered`, `RESIZE_GRIPS`, `trapTab` and `OPEN_DIALOG_COUNT` are
+  TypeScript in `src/Shared/Ui`, with their tests under `tests/Shared/Ui`.
+- `npm run check` green (6,034 tests); `make e2e` 830 passed, 4 skipped; theme
+  sweep clean.
+
+What a reviewer should know:
+
+1. **The shell is `DialogShell`.** The naming rules ban `base` in a name under
+   the new layout, so 38 files changed a tag and an import. `docs/standards.md`
+   and the three skills say `DialogShell` now.
+2. **Its boolean props took their prefixes**: `is-closable`, `is-resizable`,
+   `should-close-on-escape`, `should-close-on-backdrop`; on `SettingToggle`,
+   `is-checked` and `is-disabled`. Each was rewritten only inside its own
+   component's opening tag, and a scan afterwards found no old attribute left.
+3. **"Maximized" is a prop, not a store read.** Only `TextToolDialog` and
+   `EncryptDecryptDialog` are resizable, so each passes
+   `:is-maximized="settings.maximizeDialogs"`.
+4. **The UI store no longer counts dialogs.** The shell counts itself in and out
+   of `OPEN_DIALOG_COUNT`, and `hasOpenDialog` reads it. `noteDialog` and
+   `openDialogs` are gone; three legacy tests set the count directly and reset
+   it before each case, because it outlives a Pinia instance.
+5. **The focus trap is its own unit, `trapTab`**, with the tests the inline
+   version never had. One thing they recorded and did not change: an `input`
+   with `tabindex="-1"` still counts as a stop.
+6. **The drag zones are grips.** `handle` is a banned word too.
+7. `useDialogResize` reports the size it started at for a press that never
+   moved; the legacy version reported nulls.

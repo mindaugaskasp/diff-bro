@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useShareStore } from '../shareStore'
 import { useKeyName } from '../useKeyName'
 import { distinctKeyName, normalizeKeyName, takenBy } from '../../../../../shared-legacy/keyName'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import KeyNameHint from './KeyNameHint.vue'
 
 const share = useShareStore()
@@ -44,7 +44,7 @@ function chooseFileInstead() {
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="360px"
     :title="$t('share.addTrustedKeyDialog.addTrustedKey')"
     @close="share.cancelTrustedKey()"
@@ -97,7 +97,7 @@ function chooseFileInstead() {
         </button>
       </div>
     </form>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/AddTrustedKeyDialog.css"></style>

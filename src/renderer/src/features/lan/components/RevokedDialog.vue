@@ -1,12 +1,12 @@
 <script setup>
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import { useLanStore } from '../lanStore'
 
 const lan = useLanStore()
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="440px"
     :title="$t('lan.stop.toldTitle', { name: lan.revokedBy.name })"
     @close="lan.revokedBy = null"
@@ -18,7 +18,7 @@ const lan = useLanStore()
         {{ $t('lan.stop.ok') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/StopSharingDialog.css"></style>

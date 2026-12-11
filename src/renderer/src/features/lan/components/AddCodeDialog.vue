@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { normalizeCode } from '../../../../../shared-legacy/pairingCodeText'
 import { useLanStore } from '../lanStore'
@@ -23,10 +23,10 @@ function submit() {
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="440px"
     :title="$t('lan.add.title', { name: lan.pairing.name })"
-    :escape-closes="false"
+    :should-close-on-escape="false"
     @close="lan.cancelPairing()"
   >
     <form class="dialog-form add-code" @submit.prevent="submit">
@@ -62,7 +62,7 @@ function submit() {
         </button>
       </div>
     </form>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/AddCodeDialog.css"></style>

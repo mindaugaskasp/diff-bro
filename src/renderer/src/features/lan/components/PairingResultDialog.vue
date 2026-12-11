@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import { pairingResult } from '../pairingResult'
 import { useLanStore } from '../lanStore'
 
@@ -9,7 +9,7 @@ const result = computed(() => pairingResult(lan.pairing))
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="440px"
     :title="$t(result.title, { name: lan.pairing.name })"
     @close="lan.dismissPairing()"
@@ -29,7 +29,7 @@ const result = computed(() => pairingResult(lan.pairing))
         {{ $t('common.close') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/PairingResultDialog.css"></style>

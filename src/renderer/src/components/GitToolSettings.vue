@@ -2,7 +2,7 @@
 // Registers Diff Bro as git's difftool and mergetool. The checkbox IS the
 // registration — unticking it removes the launcher and the git config again.
 import { onMounted, ref } from 'vue'
-import SettingToggle from './SettingToggle.vue'
+import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 import { t } from '../i18n'
 
 const status = ref(null)
@@ -32,8 +32,8 @@ async function toggle(on) {
 
     <SettingToggle
       v-if="status?.available"
-      :checked="!!status?.registered"
-      :disabled="busy"
+      :is-checked="!!status?.registered"
+      :is-disabled="busy"
       @change="toggle"
     >
       {{ $t('gitToolSettings.openGitComparisonsInDiff') }}

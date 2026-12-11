@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import { useCountdown } from '../../../composables/useCountdown'
 import { useLanStore } from '../lanStore'
 
@@ -10,12 +10,12 @@ const remaining = useCountdown(() => lan.pairing.expiresAt)
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="440px"
     :title="
       $t(isHolder ? 'lan.confirm.title' : 'lan.confirm.waitingTitle', { name: lan.pairing.name })
     "
-    :escape-closes="false"
+    :should-close-on-escape="false"
     @close="isHolder ? lan.confirmAdd(false) : lan.cancelPairing()"
   >
     <div class="show-code">
@@ -45,7 +45,7 @@ const remaining = useCountdown(() => lan.pairing.expiresAt)
         {{ $t('common.cancel') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/ShowCodeDialog.css"></style>

@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import { useLanStore } from '../lanStore'
 
 const lan = useLanStore()
@@ -9,7 +9,7 @@ const waiting = computed(() => lan.items.filter((i) => i.fp === person.value.fp)
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="460px"
     :title="$t('lan.stop.title', { name: person.name })"
     @close="lan.confirmStop = null"
@@ -25,7 +25,7 @@ const waiting = computed(() => lan.items.filter((i) => i.fp === person.value.fp)
         {{ $t('lan.stop.confirm') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/StopSharingDialog.css"></style>

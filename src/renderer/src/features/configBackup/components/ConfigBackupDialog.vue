@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useDiffStore } from '../../../stores/diffStore'
 import { useConfigBackupStore } from '../configBackupStore'
 import { PASSPHRASE_HINT, passphraseTooShort } from '../../../passphrase'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 
 const diff = useDiffStore()
 const backup = useConfigBackupStore()
@@ -38,7 +38,7 @@ function close() {
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="380px"
     :title="
       isBackup
@@ -78,7 +78,7 @@ function close() {
         </button>
       </div>
     </form>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/ConfigBackupDialog.css"></style>

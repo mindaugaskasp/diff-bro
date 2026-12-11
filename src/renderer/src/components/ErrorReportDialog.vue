@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useErrorStore } from '../stores/errorStore'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const store = useErrorStore()
 const copied = ref(false)
@@ -26,7 +26,7 @@ function report() {
 </script>
 
 <template>
-  <BaseDialog width="460px" :title="$t('errorReportDialog.somethingWentWrong')" @close="close">
+  <DialogShell width="460px" :title="$t('errorReportDialog.somethingWentWrong')" @close="close">
     <i18n-t keypath="errorReportDialog.intro" tag="p" class="dialog-note">
       <template #local
         ><strong>{{ $t('errorReportDialog.machineOnly') }}</strong></template
@@ -42,7 +42,7 @@ function report() {
       <button class="btn" @click="report">{{ $t('errorReportDialog.reportOnGitHub') }}</button>
       <button class="btn btn-primary" @click="close">{{ $t('errorReportDialog.dismiss') }}</button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/ErrorReportDialog.css"></style>

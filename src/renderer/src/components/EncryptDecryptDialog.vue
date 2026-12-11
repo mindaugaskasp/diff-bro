@@ -10,7 +10,7 @@ import { useDiffStore } from '../stores/diffStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { PASSPHRASE_HINT, passphraseTooShort } from '../passphrase'
 import { useFileTextDrop } from '../composables/useFileDrop'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { useUiStore } from '../stores/uiStore'
 import { t } from '../i18n'
 
@@ -100,9 +100,10 @@ function close() {
 </script>
 
 <template>
-  <BaseDialog
-    resizable
-    close-on-backdrop
+  <DialogShell
+    is-resizable
+    :is-maximized="settings.maximizeDialogs"
+    should-close-on-backdrop
     :initial-size="settings.dialogSize(TOOL_DIALOG_KEY) ?? TOOL_DIALOG_SIZE"
     :title="$t('encryptDecryptDialog.encryptDecryptText')"
     @close="close"
@@ -198,7 +199,7 @@ function close() {
       </button>
       <button class="btn btn-ghost" @click="close">{{ $t('common.close') }}</button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/EncryptDecryptDialog.css"></style>

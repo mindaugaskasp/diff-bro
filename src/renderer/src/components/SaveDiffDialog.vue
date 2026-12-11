@@ -6,7 +6,7 @@ import { TTL_OPTIONS } from '../stores/vaultStore'
 import { useSnippetStore } from '../stores/snippetStore'
 import { useTabsStore } from '../stores/tabsStore'
 import { useSaveDiffTarget } from '../composables/useSaveDiffTarget'
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import TagChipsField from './TagChipsField.vue'
 import { useShareStore } from '../features/share'
 
@@ -98,7 +98,7 @@ function cancel() {
 </script>
 
 <template>
-  <BaseDialog width="340px" :title="dialogTitle" @close="cancel">
+  <DialogShell width="340px" :title="dialogTitle" @close="cancel">
     <form class="dialog-form" @submit.prevent="save">
       <label>
         {{ $t('saveDiffDialog.name') }}
@@ -136,7 +136,7 @@ function cancel() {
         </button>
       </div>
     </form>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/SaveDiffDialog.css"></style>

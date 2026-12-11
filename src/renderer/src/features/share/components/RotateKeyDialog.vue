@@ -4,7 +4,7 @@
 // key stops being able to sign in your name.
 import { onMounted, ref } from 'vue'
 import { useShareStore } from '../shareStore'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 
 const share = useShareStore()
 const busy = ref(false)
@@ -35,7 +35,7 @@ const close = () => (share.showRotateKeyDialog = false)
 </script>
 
 <template>
-  <BaseDialog width="460px" :title="$t('share.rotateKeyDialog.replaceMyKey')" @close="close">
+  <DialogShell width="460px" :title="$t('share.rotateKeyDialog.replaceMyKey')" @close="close">
     <template v-if="done">
       <i18n-t keypath="share.rotateKeyDialog.doneNote" tag="p" class="dialog-note">
         <template #fp
@@ -82,7 +82,7 @@ const close = () => (share.showRotateKeyDialog = false)
         {{ done ? $t('common.done') : $t('common.cancel') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/RotateKeyDialog.css"></style>

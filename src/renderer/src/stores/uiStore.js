@@ -4,6 +4,7 @@
 import { defineStore } from 'pinia'
 import { ZOOM_DEFAULT, steppedZoom } from '../utils/diffZoom'
 import { useSettingsStore } from './settingsStore'
+import { OPEN_DIALOG_COUNT } from '../../../Shared/Ui/openDialogCount'
 
 // How long a moved row stays washed. Matches the created-row wash so the two
 // read as one language.
@@ -71,17 +72,13 @@ export const useUiStore = defineStore('ui', {
     // the way a create's does.
     lastMovedRowId: null,
     // Which pane Settings opens on; null is its default.
-    settingsTab: null,
-    openDialogs: 0
+    settingsTab: null
   }),
   getters: {
-    hasOpenDialog: (s) => s.openDialogs > 0 || s.showCommandPalette || !!s.mermaidView
+    // Every DialogShell counts itself in and out (src/Shared/Ui).
+    hasOpenDialog: (s) => OPEN_DIALOG_COUNT.value > 0 || s.showCommandPalette || !!s.mermaidView
   },
   actions: {
-    /** @param {boolean} open */
-    noteDialog(open) {
-      this.openDialogs = Math.max(0, this.openDialogs + (open ? 1 : -1))
-    },
     showSidebarNotice(text) {
       this.sidebarNotice = text
       clearTimeout(sidebarNoticeTimer)

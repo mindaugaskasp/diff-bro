@@ -176,7 +176,7 @@ Tick each step, update **Progress**, append decisions as they are made.
 - `.vue` ≤ 250 / template ≤ 120 / script ≤ 100; CSS in `styles/<Name>.css`
 - `utils/` stays pure; event logic → `composables/`, never inline in the SFC
 - `<AppIcon>`, the control-height scale, `.band` on strips
-- new format → adapter; modal → `BaseDialog`; tool → registry; shortcut → both
+- new format → adapter; modal → `DialogShell`; tool → registry; shortcut → both
   `src/main/index.js` and `MenuBar.vue`
 - `npx prettier --write` on touched files only
 

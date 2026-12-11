@@ -1,5 +1,5 @@
 <script setup>
-import BaseDialog from './BaseDialog.vue'
+import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { MOD } from '../keys'
 
 defineProps({ name: { type: String, default: '' } })
@@ -7,7 +7,7 @@ const emit = defineEmits(['confirm', 'cancel'])
 </script>
 
 <template>
-  <BaseDialog width="420px" :title="$t('snippetDocument.formatTitle')" @close="emit('cancel')">
+  <DialogShell width="420px" :title="$t('snippetDocument.formatTitle')" @close="emit('cancel')">
     <p class="dialog-note">{{ $t('snippetDocument.formatNote', { name, undo: `${MOD}+Z` }) }}</p>
     <template #actions>
       <span class="spacer" />
@@ -16,5 +16,5 @@ const emit = defineEmits(['confirm', 'cancel'])
         {{ $t('snippetDocument.format') }}
       </button>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>

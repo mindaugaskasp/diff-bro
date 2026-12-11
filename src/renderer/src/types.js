@@ -150,7 +150,7 @@
  */
 
 /**
- * A remembered dialog panel size in px (see BaseDialog's resizable dialogs).
+ * A remembered dialog panel size in px (see DialogShell's resizable dialogs).
  * @typedef {object} DialogSize
  * @property {number} width
  * @property {number} height

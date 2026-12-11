@@ -10,7 +10,7 @@ const FENCED = [
   'src/renderer/src/utils/commands.js',
   'src/renderer/src/stores/diffStore.js',
   'src/renderer/src/composables/useCommands.js',
-  'src/renderer/src/components/BaseDialog.vue',
+  'src/renderer/src/components/AppDialogs.vue',
   'src/renderer/src/App.vue'
 ]
 
@@ -113,7 +113,7 @@ describe('the import bans actually match', () => {
     ['src/renderer/src/features/share/probe.js', "'../../stores/diffStore'"],
     ['src/renderer/src/features/share/components/Probe.vue', "'../../../stores/diffStore'"],
     ['src/renderer/src/features/share/components/Probe.vue', "'../shareStore'"],
-    ['src/renderer/src/features/share/components/Probe.vue', "'../../../components/BaseDialog.vue'"]
+    ['src/renderer/src/features/share/components/Probe.vue', "'../../../components/SidebarNav.vue'"]
   ])('allows %s to import %s', async (file, spec) => {
     const body = `import x from ${spec}`
     const src = file.endsWith('.vue')

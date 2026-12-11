@@ -6,7 +6,7 @@
 import { computed, ref } from 'vue'
 import { useImageExportStore } from '../imageExportStore'
 import { useCopyFeedback } from '../../../../../Shared/Ui/useCopyFeedback'
-import BaseDialog from '../../../components/BaseDialog.vue'
+import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { t } from '../../../i18n'
 
@@ -40,7 +40,7 @@ async function save() {
 </script>
 
 <template>
-  <BaseDialog
+  <DialogShell
     width="720px"
     :title="$t('imageExport.diffImageDialog.exportAsImage')"
     @close="imageExport.closeImageExport()"
@@ -83,7 +83,7 @@ async function save() {
         </button>
       </div>
     </template>
-  </BaseDialog>
+  </DialogShell>
 </template>
 
 <style scoped src="./styles/DiffImageDialog.css"></style>

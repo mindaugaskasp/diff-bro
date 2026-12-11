@@ -80,7 +80,7 @@ other is still running, and never predict what it will say.**
 >   than calling `t()`; `composables/` imports no component
 > - feature slices import only another slice's `index.js`; core imports no slice
 > - anything triggerable is a row in `utils/commands.js`, not a core action
-> - new format → `adapters/`; new modal → `BaseDialog` + `width`; new tool →
+> - new format → `adapters/`; new modal → `DialogShell` + `width`; new tool →
 >   `src/Modules/TextTools/Domain/tools.ts` + `Tool*.vue`
 > - new shortcut → **both** `src/main/index.js` and `MenuBar.vue`
 > - icons from `<AppIcon>`; a standalone Unicode glyph is a finding

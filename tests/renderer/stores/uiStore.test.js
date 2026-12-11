@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
+import { OPEN_DIALOG_COUNT } from '../../../src/Shared/Ui/openDialogCount'
 import {
   MOVED_ROW_MS,
   SIDEBAR_NOTICE_MS,
@@ -19,12 +20,10 @@ describe('uiStore', () => {
   it('knows while any dialog is open, however many are stacked', () => {
     const ui = useUiStore()
     expect(ui.hasOpenDialog).toBe(false)
-    ui.noteDialog(true)
-    ui.noteDialog(true)
-    ui.noteDialog(false)
+    OPEN_DIALOG_COUNT.value = 2
+    OPEN_DIALOG_COUNT.value -= 1
     expect(ui.hasOpenDialog).toBe(true)
-    ui.noteDialog(false)
-    ui.noteDialog(false)
+    OPEN_DIALOG_COUNT.value -= 1
     expect(ui.hasOpenDialog).toBe(false)
     ui.showCommandPalette = true
     expect(ui.hasOpenDialog).toBe(true)

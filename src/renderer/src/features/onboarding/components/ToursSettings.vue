@@ -1,6 +1,6 @@
 <script setup>
 import { onBeforeUnmount, ref } from 'vue'
-import SettingToggle from '../../../components/SettingToggle.vue'
+import SettingToggle from '../../../../../Shared/Ui/SettingToggle.vue'
 import { useOnboardingStore } from '../onboardingStore'
 import TourRow from './TourRow.vue'
 
@@ -41,11 +41,11 @@ onBeforeUnmount(() => clearTimeout(timer))
       />
     </template>
     <h5 class="ts-sub">{{ $t('settingsTours.afterUpdate') }}</h5>
-    <SettingToggle :checked="tour.offerTours" @change="tour.setOfferTours">
+    <SettingToggle :is-checked="tour.offerTours" @change="tour.setOfferTours">
       {{ $t('settingsTours.offerTours') }}
     </SettingToggle>
     <h5 class="ts-sub">{{ $t('settingsTours.dailyTips') }}</h5>
-    <SettingToggle :checked="tour.tips.on" @change="tour.setShowTips">
+    <SettingToggle :is-checked="tour.tips.on" @change="tour.setShowTips">
       {{ $t('settingsTours.showTips') }}
     </SettingToggle>
     <p class="ts-bring-back">
