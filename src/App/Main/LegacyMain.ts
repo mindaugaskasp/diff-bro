@@ -1,4 +1,4 @@
-import type { KdfCost } from '../../Modules/TextTools/index'
+import type { VaultModule } from '../../Modules/Vault/index'
 import type { ChannelHost } from '../../Shared/Ipc/registerChannels'
 import type { Route } from '../../Shared/Ipc/route'
 import type { LegacyClaude } from './LegacyClaude'
@@ -8,13 +8,6 @@ interface LogRecord {
   readonly source: string
   readonly message: string
   readonly stack?: string | undefined
-}
-
-// src/main/kdf.js, under its own names.
-interface LegacyKdf {
-  readonly SCRYPT_PARAMS: KdfCost
-  readonly scryptParamsFor: (envelope: { readonly kdf: unknown }) => KdfCost | null
-  readonly deriveKey: (passphrase: string, salt: Uint8Array, cost: KdfCost) => Promise<Uint8Array>
 }
 
 // Electron's dialog, by the one method used and under Electron's own names.
@@ -89,27 +82,25 @@ interface LegacyRunner {
   readonly homedir: () => string
 }
 
-// src/main/appData.js, by what a backup reads, under its own names.
-interface LegacyStorage {
-  readonly ['getDataDir']: () => string
-  readonly ['dataFile']: (fileName: string) => string
-  readonly ['readSettings']: () => Readonly<Record<string, unknown>>
-}
+type SyncListen = (name: string, listener: (event: object, request: unknown) => void) => void
 
 export interface LegacyMain {
-  // Electron's ipcMain, by the one method used: nothing here imports Electron.
-  readonly ipcMain: Readonly<Record<'handle', ChannelHost['listen']>>
+  // Electron's ipcMain, by the two methods used: nothing here imports Electron.
+  // A test that opens no window lends no `on`: nothing waits on a sync channel.
+  readonly ipcMain: Readonly<Record<'handle', ChannelHost['listen']>> &
+    Partial<Record<'on', SyncListen>>
   readonly appendLog: (entry: LogRecord) => void
   readonly hashBuffer: (bytes: Uint8Array) => Record<string, string>
   readonly hashFile: (path: string) => Promise<Record<string, string>>
   readonly stat: (path: string) => Promise<{ readonly size: number }>
-  readonly kdf: LegacyKdf
   readonly dialog: LegacyDialog
   readonly translate: (key: string, named?: Readonly<Record<string, string>>) => string
   readonly clipboard: LegacyClipboard
   readonly app: LegacyApp
   readonly mail: LegacyMail
-  readonly storage: LegacyStorage
+  // Started by src/main/vault.js, which both processes load: it arrives here
+  // already running.
+  readonly vault: Pick<VaultModule, 'routes' | 'syncRoutes' | 'folder' | 'fileAt' | 'settings'>
   readonly runner: LegacyRunner
   readonly claude: LegacyClaude
   readonly lan: LegacyLan

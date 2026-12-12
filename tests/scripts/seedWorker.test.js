@@ -1,11 +1,11 @@
-// seed-worker.cjs imports these src/main modules directly, under Node's own ESM
+// seed-worker.cjs imports these src modules directly, under Node's own ESM
 // loader rather than a bundler: an extensionless relative import anywhere in
 // their graph is unresolvable there, and `make local-seed` dies at startup.
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const MAIN = resolve('src/main')
+const SRC = resolve('src')
 const WORKER = resolve('scripts/seed-worker.cjs')
 const RELATIVE_IMPORT = /(?:from|import)\s*\(?\s*['"](\.[^'"]*)['"]/g
 
@@ -15,16 +15,18 @@ function unresolvableImports(entry) {
   const visit = (file) => {
     if (seen.has(file)) return
     seen.add(file)
-    for (const [, spec] of readFileSync(file, 'utf-8').matchAll(RELATIVE_IMPORT)) {
+    // A type-only import is stripped before the file runs, so it loads nothing.
+    const source = readFileSync(file, 'utf-8').replace(/^import type .*$/gm, '')
+    for (const [, spec] of source.matchAll(RELATIVE_IMPORT)) {
       const target = resolve(dirname(file), spec)
       if (!extname(spec) || !existsSync(target)) {
-        bad.push(`${relative(MAIN, file)} imports '${spec}'`)
+        bad.push(`${relative(SRC, file)} imports '${spec}'`)
         continue
       }
       visit(target)
     }
   }
-  visit(join(MAIN, entry))
+  visit(join(SRC, entry))
   return bad
 }
 
@@ -33,10 +35,15 @@ const workerEntries = () => {
   return [...src.matchAll(/import\(join\(src, '([^']+)'\)\)/g)].map(([, name]) => name)
 }
 
-describe('the src/main modules make local-seed loads standalone', () => {
+describe('the src modules make local-seed loads standalone', () => {
   it('finds the entry modules the worker imports', () => {
     expect(workerEntries()).toEqual(
-      expect.arrayContaining(['appData.js', 'vaultCrypt.js', 'sealing.js'])
+      expect.arrayContaining([
+        'Modules/Vault/Infrastructure/recordedFolder.ts',
+        'Modules/Vault/Infrastructure/sealText.ts',
+        'Modules/Vault/Infrastructure/openText.ts',
+        'main/sealing.js'
+      ])
     )
   })
 

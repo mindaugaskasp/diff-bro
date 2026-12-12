@@ -2,19 +2,16 @@ import { stat } from 'node:fs/promises'
 import { app, clipboard, dialog, ipcMain } from 'electron'
 import { applyHeadlessSwitches, installNetworkKillSwitch } from './security'
 import { createWindow } from './window'
-import { registerAppDataIpc } from './appData'
 import { registerDemoIpc } from './demoFiles'
 import { registerQuickLookFocusIpc } from './quickLookFocus'
 import { registerPresentationIpc } from './presentation'
 import { installMenu, registerMenuIpc } from './menu'
-import { registerVaultIpc } from './vault'
+import { vault } from './vault'
 import { registerFileIpc } from './files'
 import { registerStreamedDiffIpc } from './streamedDiff'
 import { registerDiffImageIpc } from './diffImage'
 import { hashBuffer, hashFile } from './hashing'
-import * as kdf from './kdf'
 import { startModules } from '../App/Main/startModules'
-import * as appData from './appData'
 import { readSettings, readSnippetStore, setBackupHook } from './appData'
 import { lendBackup, registerShareIpc } from './share'
 import { mailLent } from './mail'
@@ -129,7 +126,7 @@ async function boot() {
 
 const named = (steps) => steps.map((step) => [step.name, step])
 
-const LENT = { ipcMain, appendLog, hashBuffer, hashFile, stat, kdf, dialog, clipboard, app }
+const LENT = { ipcMain, appendLog, hashBuffer, hashFile, stat, vault, dialog, clipboard, app }
 // Sharing on the local network opens its sockets later, in its own step.
 let startLanSharing = () => {}
 const registerModules = () => {
@@ -140,23 +137,16 @@ const registerModules = () => {
     claude: claudeLent,
     lan: lanLent,
     mail: mailLent,
-    storage: appData,
     translate: t
   })
   startLanSharing = lan.start
   lendBackup(backup)
   setBackupHook(() => backup.backupIfDue())
 }
-const EARLY_IPC_STEPS = named([
-  registerAppDataIpc,
-  registerDemoIpc,
-  registerQuickLookFocusIpc,
-  registerPresentationIpc
-])
+const EARLY_IPC_STEPS = named([registerDemoIpc, registerQuickLookFocusIpc, registerPresentationIpc])
 
 const IPC_STEPS = named([
   registerMenuIpc,
-  registerVaultIpc,
   registerFileIpc,
   registerStreamedDiffIpc,
   registerDiffImageIpc,

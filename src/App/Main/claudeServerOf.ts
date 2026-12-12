@@ -1,4 +1,5 @@
 import { type ServerPorts, inboxDirectoryOf, mcpSession } from '../../Modules/Claude/index'
+import { diffBinding, openText, snippetBinding } from '../../Modules/Vault/index'
 import { fieldOf } from './fieldOf'
 import { inboxOf } from './inboxOf'
 import type { LegacyClaudeServer } from './LegacyClaude'
@@ -26,19 +27,19 @@ function libraryOf(legacy: LegacyClaudeServer): Library {
   return {
     snippetsText: () => legacy.snippetsText(),
     vaultText: () => legacy.vaultText(),
-    openedText: (key, entry, aad) => legacy.vaultDecrypt(key, entry, aad),
-    snippetAad: (entry) => legacy.snippetAad(entry['id'], entry['aadSalt'], entry['createdAt']),
+    openedText: (key, entry, aad) => openText(key, entry, aad),
+    snippetAad: (entry) => snippetBinding(entry['id'], entry['aadSalt'], entry['createdAt']),
     diffAad: (entry) =>
-      legacy.diffAad(entry['id'], entry['createdAt'], entry['expiresAt'], entry['from'])
+      diffBinding(entry['id'], entry['createdAt'], entry['expiresAt'], entry['from'])
   }
 }
 
-// The server a Claude app starts, over the legacy vault, library and inbox.
+// The server a Claude app starts, over the vault and the legacy library.
 export function claudeServerOf(legacy: LegacyClaudeServer): ReturnType<typeof mcpSession> {
   return mcpSession({
     profile: () => legacy.profile(),
     key: () => legacy.key(),
-    inbox: inboxOf(legacy.inbox, () => inboxDirectoryOf(legacy.profile())),
+    inbox: inboxOf(() => inboxDirectoryOf(legacy.profile())),
     library: libraryOf(legacy),
     differ: differOf(legacy),
     vocabulary: {

@@ -1,8 +1,9 @@
 import type { ClipboardPorts } from '../../Modules/Clipboard/index'
-import type { KeyDeriver, TextToolsPorts } from '../../Modules/TextTools/index'
+import type { TextToolsPorts } from '../../Modules/TextTools/index'
+import { scryptDeriver } from '../../Modules/Vault/index'
 import { claudePortsOf } from './claudePortsOf'
 import { lanPortsOf } from './lanPortsOf'
-import { type MainModules, composeMain } from './composeMain'
+import { type MainModules, type MainPorts, composeMain } from './composeMain'
 import type { LegacyMain } from './LegacyMain'
 import { mailPortsOf } from './mailPortsOf'
 import { runnerPortsOf } from './runnerPortsOf'
@@ -20,14 +21,6 @@ function digestsOf(found: Readonly<Record<string, string>>): Digests {
   return { md5, sha1, sha256, sha512, crc32 }
 }
 
-function keyDeriverOf(kdf: LegacyMain['kdf']): KeyDeriver {
-  return {
-    pinnedCost: kdf.SCRYPT_PARAMS,
-    costFrom: (recorded) => kdf.scryptParamsFor({ kdf: recorded }),
-    deriveKey: async (passphrase, salt, cost) => kdf.deriveKey(passphrase, salt, cost)
-  }
-}
-
 // The renderer never names the path: main shows the picker.
 async function pickChecksumFile(legacy: LegacyMain): Promise<string | null> {
   const picked = await legacy.dialog.showOpenDialog({
@@ -43,7 +36,7 @@ function textToolsPortsOf(legacy: LegacyMain): TextToolsPorts {
     hashFile: async (path) => digestsOf(await legacy.hashFile(path)),
     fileSize: async (path) => (await legacy.stat(path)).size,
     pickChecksumFile: async () => pickChecksumFile(legacy),
-    keyDeriver: keyDeriverOf(legacy.kdf)
+    keyDeriver: scryptDeriver
   }
 }
 
@@ -70,6 +63,20 @@ function clipboardPortsOf(legacy: LegacyMain): ClipboardPorts {
   }
 }
 
+function hostOf(legacy: LegacyMain): MainPorts['host'] {
+  return {
+    listen: (name, listener): void => {
+      legacy.ipcMain.handle(name, listener)
+    },
+    // The window is blocked until returnValue is set.
+    listenSync: (name, listener): void => {
+      legacy.ipcMain.on?.(name, (event, request) => {
+        Object.assign(event, { returnValue: listener(request) })
+      })
+    }
+  }
+}
+
 // Until each module owns its own infrastructure, the legacy main process lends
 // its implementations here, and this adapts them to the ports composeMain takes.
 export function startModules(legacy: LegacyMain): MainModules {
@@ -80,15 +87,12 @@ export function startModules(legacy: LegacyMain): MainModules {
     runner: runnerPortsOf(legacy),
     claude: claudePortsOf(legacy),
     lan: lanPortsOf(legacy),
-    appDirectory: () => legacy.storage.getDataDir(),
-    storeFilePath: (fileName) => legacy.storage.dataFile(fileName),
-    backupSettings: () => legacy.storage.readSettings(),
+    appDirectory: () => legacy.vault.folder(),
+    storeFilePath: (fileName) => legacy.vault.fileAt(fileName),
+    backupSettings: () => legacy.vault.settings(),
+    vault: legacy.vault,
     cliRoutes: legacy.cli.routes,
-    host: {
-      listen: (name, listener): void => {
-        legacy.ipcMain.handle(name, listener)
-      }
-    },
+    host: hostOf(legacy),
     reportFault: (channelName, fault): void => {
       legacy.appendLog({
         source: 'main',

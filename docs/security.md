@@ -344,7 +344,7 @@ next call. A missing, malformed or forged grant reads as off.
 **Writes are proposals.** Claude cannot change or delete anything. A proposed
 snippet or comparison is written by the MCP process as one AES-GCM file in
 `userData/claude-inbox/`, encrypted with the vault key and with its id, kind
-and timestamps bound as AAD (`inboxStore.js`). It lands atomically (temp, then
+and timestamps bound as AAD (`ProposalInboxGateway`, in `src/Modules/Vault`). It lands atomically (temp, then
 rename). Home lists it under **From Claude**, and only **Accept** turns it into
 a snippet or saved diff, through the same stores the user's own edits use.
 Only the MCP process creates inbox files and only the app deletes them, so the

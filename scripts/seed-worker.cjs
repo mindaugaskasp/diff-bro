@@ -5,13 +5,14 @@
 // an empty-password key, and the seed then writes a vault the real app can
 // never read. That is why none of this runs in the app's renderer.
 //
-// CommonJS, and only modules whose import graph carries file extensions: the
-// rest of src/main is bundler-targeted (share.js imports './appData') and will
-// not load standalone. tests/scripts/seedWorker.test.js guards the three below.
+// CommonJS, and only modules that load with no bundler: every runtime import
+// in their graph carries its file extension, and the TypeScript ones hold
+// nothing Electron's own Node cannot strip. tests/scripts/seedWorker.test.js
+// guards the four below.
 
 const { app, safeStorage } = require('electron')
 const { randomBytes, randomUUID } = require('node:crypto')
-const { readFileSync, rmSync, writeFileSync } = require('node:fs')
+const { mkdirSync, readFileSync, rmSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
 
 const [payloadPath, resultPath] = process.argv.slice(-2)
@@ -275,10 +276,16 @@ function runSeed({ dataFile, sealing, crypt, payload, stores }) {
 
 async function run() {
   const payload = JSON.parse(readFileSync(payloadPath, 'utf-8'))
-  const src = join(ROOT, 'src', 'main')
-  const { dataFile } = await import(join(src, 'appData.js'))
-  const crypt = await import(join(src, 'vaultCrypt.js'))
-  const sealing = await import(join(src, 'sealing.js'))
+  const src = join(ROOT, 'src')
+  const located = await import(join(src, 'Modules/Vault/Infrastructure/recordedFolder.ts'))
+  const { sealText } = await import(join(src, 'Modules/Vault/Infrastructure/sealText.ts'))
+  const { openText } = await import(join(src, 'Modules/Vault/Infrastructure/openText.ts'))
+  const sealing = await import(join(src, 'main/sealing.js'))
+  const profile = app.getPath('userData')
+  const folder = located.recordedFolder(profile) ?? profile
+  mkdirSync(folder, { recursive: true })
+  const dataFile = (name) => join(folder, name)
+  const crypt = { vaultEncrypt: sealText, vaultDecrypt: openText }
   const stores = {
     snippetStore: readStore(dataFile, 'snippets'),
     vaultStore: readStore(dataFile, 'vault')

@@ -1,16 +1,14 @@
-// What the Claude module is lent: Electron, the vault key and the inbox.
+// What the Claude module is lent: Electron and the vault key.
 import { BrowserWindow, app, dialog } from 'electron'
 import { execFile } from 'node:child_process'
 import { mkdirSync, watch } from 'fs'
 import { homedir } from 'os'
 import { promisify } from 'util'
 import { getVaultKey } from './vault'
-import * as inbox from './inboxStore'
 
 export const claudeLent = {
   profile: () => app.getPath('userData'),
   vaultKey: () => getVaultKey().catch(() => null),
-  inbox,
   showMessageBox: (event, options) =>
     dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender) ?? undefined, options),
   launch: () => ({

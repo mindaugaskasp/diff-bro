@@ -24,7 +24,7 @@ import { signGrant } from './Infrastructure/signGrant'
 import { verifyGrant } from './Infrastructure/verifyGrant'
 import { type InboxWatch, watchInbox } from './Infrastructure/watchInbox'
 
-export type { Inbox, Proposal } from './Application/Ports/Inbox'
+export type { Inbox } from './Application/Ports/Inbox'
 export { forwardLaunches } from './Infrastructure/forwardLaunches'
 export { inboxDirectoryOf } from './Infrastructure/inboxDirectoryOf'
 

@@ -36,7 +36,7 @@ flowchart LR
     IPC["ipcMain handlers<br/>validate every call"]
     FILES["files.js<br/>path allowlist + per-type size caps"]
     XLSX["xlsx reader<br/>bomb caps · formulas captured, never evaluated · DOCTYPE reject"]
-    VAULT["vaultCrypt / sealing<br/>AES-256-GCM · Ed25519"]
+    VAULT["Vault cipher / sealing<br/>AES-256-GCM · Ed25519"]
     LOGGER["logger.js<br/>local daily error log"]
     SEC["security.js<br/>kill switch · deny-all perms · will-navigate"]
   end
@@ -153,7 +153,7 @@ is unlocked from the OS keychain inside main and never crosses the bridge.
 sequenceDiagram
   autonumber
   participant R as Renderer
-  participant M as Main (vault.js)
+  participant M as Main (Vault module)
   participant K as OS keychain (safeStorage)
 
   R->>M: invoke('vault:encrypt', plaintext, aad)

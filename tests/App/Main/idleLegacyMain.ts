@@ -10,11 +10,6 @@ export function idleLegacyMain(): LegacyMain {
     hashBuffer: () => ({}),
     hashFile: () => Promise.resolve({}),
     stat: () => Promise.resolve({ size: 0 }),
-    kdf: {
-      SCRYPT_PARAMS: { N: 2, r: 1, p: 1 },
-      scryptParamsFor: () => null,
-      deriveKey: () => Promise.resolve(new Uint8Array(0))
-    },
     dialog: { showOpenDialog: () => Promise.resolve({ canceled: true, filePaths: [] }) },
     translate: (key) => key,
     clipboard: {
@@ -38,10 +33,12 @@ export function idleLegacyMain(): LegacyMain {
       openExternal: () => Promise.resolve(),
       showItemInFolder: (): void => undefined
     },
-    storage: {
-      ['getDataDir']: () => '',
-      ['dataFile']: (fileName) => fileName,
-      ['readSettings']: () => ({})
+    vault: {
+      routes: [],
+      syncRoutes: [],
+      folder: () => '',
+      fileAt: (fileName) => fileName,
+      settings: () => ({})
     },
     cli: { routes: [] },
     runner: {
@@ -60,13 +57,6 @@ export function idleLegacyMain(): LegacyMain {
     claude: {
       profile: () => '',
       vaultKey: () => Promise.resolve(null),
-      inbox: {
-        ['writeProposal']: () => ({ error: 'inbox-full' }),
-        ['listProposals']: () => [],
-        ['readProposal']: () => null,
-        ['discardProposal']: () => false,
-        ['proposalSummary']: () => ({})
-      },
       showMessageBox: () => Promise.resolve({ response: 1 }),
       launch: () => ({ exePath: '', appPath: null }),
       announceInbox: (): void => undefined,

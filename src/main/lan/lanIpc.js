@@ -10,7 +10,7 @@ import { checkedTrustedName, readTrusted, removeTrusted, storeTrusted } from '..
 import { pairingKeyText, parsePairingKey } from '../keyText'
 import { openSealedWith, sealEntry, ttlError } from '../sealing'
 import { readSnippetStore } from '../appData'
-import { entriesOf, isSecretEntry, parseStore } from '../storeEntries'
+import { entriesOf, isSecretEntry, parsedStore as parseStore } from '../../Modules/Vault/index'
 import { appendLog } from '../logger'
 import { onIdentityPersisted } from '../identityEvents'
 

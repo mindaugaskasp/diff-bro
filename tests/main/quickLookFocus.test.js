@@ -9,7 +9,10 @@ vi.mock('electron', () => ({
 // ever sending the false.
 const sender = () => {
   const once = []
-  return { once: (event, fn) => once.push([event, fn]), destroy: () => once.forEach(([, fn]) => fn()) }
+  return {
+    once: (event, fn) => once.push([event, fn]),
+    destroy: () => once.forEach(([, fn]) => fn())
+  }
 }
 
 const { allowMainFocus, hideLauncher, isCapturingShortcut, registerQuickLookFocusIpc } =

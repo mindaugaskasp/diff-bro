@@ -6,27 +6,20 @@ import { join } from 'path'
 import { execFile } from 'child_process'
 import { claudeServerOf } from '../App/Main/claudeServerOf'
 import { forwardLaunches } from '../Modules/Claude/index'
-import { diffAad, snippetAad } from '../shared-legacy/entryAad'
 import { EXPLICIT_LANGUAGES } from '../shared-legacy/snippetLanguages'
 import { MAX_TAG_DEPTH, isTagTooDeep } from '../shared-legacy/tagPath'
 import { diffLines, toUnifiedDiff } from '../shared-legacy/unifiedDiff'
 import { installNetworkKillSwitch } from './security'
 import { readSnippetStore, readVaultStore } from './appData'
 import { readExistingVaultKey } from './vault'
-import { vaultDecrypt } from './vaultCrypt'
-import * as inbox from './inboxStore'
 import { batchOpenFiles } from './openFileBatch'
 
 const sessionFor = (keyOf) =>
   claudeServerOf({
     profile: () => app.getPath('userData'),
     key: keyOf,
-    inbox,
     snippetsText: readSnippetStore,
     vaultText: readVaultStore,
-    vaultDecrypt,
-    snippetAad,
-    diffAad,
     diffLines,
     toUnifiedDiff,
     languages: EXPLICIT_LANGUAGES,

@@ -1,15 +1,21 @@
-// The one file that knows where this install's data folder lives: where it
+// The one file that knows where this install's storage folder lives: where it
 // is, the named stores a window reads and writes, and moving it. The suite
-// beside it is frozen through the conversion; only these bindings move.
+// beside it was frozen through the conversion; only these bindings moved. The
+// module is reached the way the app reaches it: through src/main/vault.js and
+// src/main/appData.js, over Electron.
 //
 // Electron's dialogs and shell are stand-ins that record what they were asked.
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { vi } from 'vitest'
+import type { Route } from '../../../src/Shared/Ipc/route'
+import type { Result } from '../../../src/Shared/Kernel/Result'
+import type { SyncRoute } from '../../../src/Shared/Ipc/syncRoute'
 
 type Fields = Readonly<Record<string, unknown>>
-type Listener = (event: Record<string, unknown>, ...given: readonly unknown[]) => unknown
+type Listener = (event: unknown, request: unknown) => Promise<unknown>
+type SyncListener = (request: unknown) => unknown
 
 interface Script {
   // The folder the person picks, or null when they close the picker.
@@ -28,7 +34,7 @@ interface World {
   profile: string
   script: Script
   handlers: Map<string, Listener>
-  syncHandlers: Map<string, Listener>
+  syncHandlers: Map<string, SyncListener>
 }
 
 const newScript = (): Script => ({
@@ -69,14 +75,6 @@ vi.mock('electron', () => ({
       return Promise.resolve({ response: world.script.isConfirmed ? 0 : 1 })
     }
   },
-  ipcMain: {
-    on: (channel: string, listener: Listener): void => {
-      world.syncHandlers.set(channel, listener)
-    },
-    handle: (channel: string, listener: Listener): void => {
-      world.handlers.set(channel, listener)
-    }
-  },
   shell: {
     openPath: (path: string): void => {
       world.script.handed.push(['open', path])
@@ -88,12 +86,19 @@ vi.mock('electron', () => ({
 }))
 
 // An answer, read by meaning: what it told, why it refused, or that the
-// person backed out.
-function outcomeOf(answer: unknown): Fields {
-  const told = (answer ?? {}) as Fields
-  if (told['error'] !== undefined) return { refusal: told['error'] }
-  if (told['canceled'] === true) return { isCancelled: true }
-  return Object.fromEntries(Object.entries(told).filter(([name]) => name !== 'ok'))
+// person backed out. A request the channel's schema refuses is a refusal.
+function toldOf(answer: Result<Fields | null, unknown>): Fields {
+  if (answer.ok) return answer.value ?? {}
+  return answer.error === 'cancelled' ? { isCancelled: true } : { refusal: answer.error }
+}
+
+async function outcomeOf(asked: Promise<unknown> | undefined): Promise<Fields> {
+  try {
+    return toldOf((await asked) as Result<Fields | null, unknown>)
+  } catch (fault) {
+    const message = fault instanceof Error ? fault.message : String(fault)
+    return { refusal: message.startsWith('bad-request') ? 'bad-request' : message }
+  }
 }
 
 export interface Storage {
@@ -137,15 +142,27 @@ export async function openStorage(profile: string): Promise<Storage> {
     handlers: new Map(),
     syncHandlers: new Map()
   })
-  const legacy = (await import('../../../src/main/appData.js')) as Record<string, unknown>
+  const lender = (await import('../../../src/main/appData.js')) as Record<string, unknown>
+  const { vault } = (await import('../../../src/main/vault.js')) as {
+    vault: { routes: Route[]; syncRoutes: SyncRoute[] }
+  }
+  // Loaded with the lenders, so both hold the same error classes.
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const { registerSyncChannels } = await import('../../../src/Shared/Ipc/registerSyncChannels')
   const run = (name: string, ...given: readonly unknown[]): unknown =>
-    (legacy[name] as (...passed: readonly unknown[]) => unknown)(...given)
-  run('registerAppDataIpc')
+    (lender[name] as (...passed: readonly unknown[]) => unknown)(...given)
   run('setBackupHook', () => {
     world.script.backupOffers += 1
   })
-  const answerOf = async (channel: string, ...given: readonly unknown[]): Promise<Fields> =>
-    outcomeOf(await world.handlers.get(channel)?.({}, ...given))
+  const host = {
+    listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener),
+    listenSync: (name: string, listener: SyncListener): void =>
+      void world.syncHandlers.set(name, listener)
+  }
+  registerChannels(host, vault.routes, (): void => undefined)
+  registerSyncChannels(host, vault.syncRoutes, (): void => undefined)
+  const answerOf = (channel: string, request: unknown = {}): Promise<Fields> =>
+    outcomeOf(world.handlers.get(channel)?.({}, request))
   return {
     profile,
     pointerFile: join(profile, 'data-location.json'),
@@ -153,11 +170,13 @@ export async function openStorage(profile: string): Promise<Storage> {
     folder: () => run('getDataDir') as string,
     fileAt: (name) => run('dataFile', name) as string,
     storedText: (name): unknown => {
-      const event: Record<string, unknown> = {}
-      world.syncHandlers.get('store:load')?.(event, name)
-      return event['returnValue']
+      const answer = world.syncHandlers.get('store:load')?.({ name }) as Result<
+        unknown,
+        never
+      > | null
+      return answer?.ok === true ? answer.value : null
     },
-    save: (name, contents) => answerOf('store:save', name, contents),
+    save: (name, contents) => answerOf('store:save', { name, contents }),
     settings: () => run('readSettings'),
     snippetStoreText: () => run('readSnippetStore') as string | null,
     vaultStoreText: () => run('readVaultStore') as string | null,
@@ -165,7 +184,7 @@ export async function openStorage(profile: string): Promise<Storage> {
     choose: () => answerOf('datadir:choose'),
     reset: () => answerOf('datadir:reset'),
     reveal: () => answerOf('datadir:reveal'),
-    revealStore: (name) => answerOf('store:reveal', name),
-    relaunch: () => Promise.resolve(world.handlers.get('app:relaunch')?.({}))
+    revealStore: (name) => answerOf('store:reveal', { name }),
+    relaunch: () => answerOf('app:relaunch')
   }
 }

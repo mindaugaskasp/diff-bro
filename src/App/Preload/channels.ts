@@ -47,6 +47,15 @@ import { decryptTextRawChannel } from '../../Modules/TextTools/Contract/DecryptT
 import { encryptTextChannel } from '../../Modules/TextTools/Contract/EncryptTextChannel'
 import { hashFileChannel } from '../../Modules/TextTools/Contract/HashFileChannel'
 import { hashTextChannel } from '../../Modules/TextTools/Contract/HashTextChannel'
+import { sealTextChannel } from '../../Modules/Vault/Contract/SealTextChannel'
+import { openTextChannel } from '../../Modules/Vault/Contract/OpenTextChannel'
+import { saveStoreChannel } from '../../Modules/Vault/Contract/SaveStoreChannel'
+import { storageFolderChannel } from '../../Modules/Vault/Contract/StorageFolderChannel'
+import { chooseStorageFolderChannel } from '../../Modules/Vault/Contract/ChooseStorageFolderChannel'
+import { resetStorageFolderChannel } from '../../Modules/Vault/Contract/ResetStorageFolderChannel'
+import { revealStorageFolderChannel } from '../../Modules/Vault/Contract/RevealStorageFolderChannel'
+import { revealStoreChannel } from '../../Modules/Vault/Contract/RevealStoreChannel'
+import { relaunchAppChannel } from '../../Modules/Vault/Contract/RelaunchAppChannel'
 
 export const CHANNELS = [
   hashTextChannel,
@@ -97,5 +106,14 @@ export const CHANNELS = [
   waitingOffersChannel,
   openOfferChannel,
   declineOfferChannel,
-  stopSharingWithChannel
+  stopSharingWithChannel,
+  sealTextChannel,
+  openTextChannel,
+  saveStoreChannel,
+  storageFolderChannel,
+  chooseStorageFolderChannel,
+  resetStorageFolderChannel,
+  revealStorageFolderChannel,
+  revealStoreChannel,
+  relaunchAppChannel
 ] as const

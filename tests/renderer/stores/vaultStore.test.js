@@ -1,10 +1,11 @@
 // Integration-style store tests: the mocked window.api routes through the
-// REAL main-process crypto (vaultCrypt), so the whole save/load/tamper path
+// REAL main-process crypto (the Vault module's cipher), so the whole save/load/tamper path
 // is exercised — only Electron IPC itself is skipped.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { randomBytes } from 'crypto'
-import { vaultDecrypt, vaultEncrypt } from '../../../src/main/vaultCrypt'
+import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastructure/openText'
+import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import {
   MAX_KEEP_HOURS,
   TTL_OPTIONS,

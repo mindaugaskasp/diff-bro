@@ -12,7 +12,7 @@ import {
   sign,
   verify
 } from 'crypto'
-import { SCRYPT_PARAMS, deriveKey, scryptParamsFor } from './kdf'
+import { scryptDeriver } from '../Modules/Vault/index'
 
 export const SNIPPET_FORMAT = 'diffbro-snippets/1'
 
@@ -119,14 +119,14 @@ export async function sealSnippets(bundle, passphrase, sender) {
   )
 
   const salt = randomBytes(16)
-  const key = await deriveKey(passphrase, salt)
+  const key = await scryptDeriver.deriveKey(passphrase, salt, scryptDeriver.pinnedCost)
   const iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm', key, iv)
   const ciphertext = Buffer.concat([cipher.update(inner), cipher.final()])
 
   return {
     format: SNIPPET_FORMAT,
-    kdf: SCRYPT_PARAMS,
+    kdf: scryptDeriver.pinnedCost,
     salt: salt.toString('base64'),
     iv: iv.toString('base64'),
     tag: cipher.getAuthTag().toString('base64'),
@@ -176,13 +176,13 @@ function signerFrom(trustedList, signerKey) {
 }
 
 export async function openSnippets(file, passphrase, trustedList = []) {
-  const params = scryptParamsFor(file)
+  const params = scryptDeriver.costFrom(file?.kdf)
   if (!hasEnvelopeShape(file, params)) return { error: 'not-a-snippet-file' }
 
   let inner
   try {
     const salt = Buffer.from(file.salt, 'base64')
-    const key = await deriveKey(passphrase, salt, params)
+    const key = await scryptDeriver.deriveKey(passphrase, salt, params)
     const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(file.iv, 'base64'))
     decipher.setAuthTag(Buffer.from(file.tag, 'base64'))
     inner = JSON.parse(

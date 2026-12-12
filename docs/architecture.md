@@ -68,12 +68,13 @@ flowchart TB
 ### Directory map
 
 - `src/main` — Electron main: window, menu, file dialogs + reads (binary/size
-  detection, `chardet`/`iconv-lite` encoding), `appData.js` (the configurable
-  data directory + file-backed store where diffs/snippets/keys live, so data
-  survives a reinstall; it also reads the renderer's plaintext `settings.json`
-  for the few limits main enforces, like the large-file threshold), and the
-  pure, unit-tested crypto cores: `sealing.js`
-  (sealed diff sharing), `vaultCrypt.js` (saved-diff vault), `snippetSealing.js`
+  detection, `chardet`/`iconv-lite` encoding), `src/Modules/Vault` (the
+  configurable storage folder and file-backed stores where diffs/snippets/keys
+  live, so they survive a reinstall; the vault key and its cipher; it also
+  reads the renderer's plaintext `settings.json` for the few limits main
+  enforces, like the large-file threshold; `vault.js` and `appData.js` lend it
+  Electron), and the pure, unit-tested crypto cores: `sealing.js`
+  (sealed diff sharing), `snippetSealing.js`
   (snippet export), `src/Modules/Backup` (`ConfigArchiveService`, config backup). The Tools encrypt/decrypt
   core is `src/Modules/TextTools/Application/TextCryptService.ts`, behind the
   module's channels. `share.js` is the thin Electron glue. The streamed

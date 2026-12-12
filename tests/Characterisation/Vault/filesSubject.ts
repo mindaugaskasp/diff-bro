@@ -1,24 +1,24 @@
-// The one file that knows where the list of this install's data files lives,
-// and how a move of the data folder is planned. The suite beside it is frozen
-// through the conversion; only these bindings move.
-import * as legacy from '../../../src/main/dataFiles.js'
-
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
+// The one file that knows where the list of this install's files lives, and
+// how a move of the storage folder is planned. The suite beside it was frozen
+// through the conversion; only these bindings moved.
+import { isStoreName as moduleIsStoreName } from '../../../src/Modules/Vault/Domain/isStoreName'
+import { plannedCopies as modulePlannedCopies } from '../../../src/Modules/Vault/Domain/plannedCopies'
+import { revealableStoreFile as moduleRevealableStoreFile } from '../../../src/Modules/Vault/Domain/revealableStoreFile'
+import { STORE_NAMES as MODULE_STORE_NAMES } from '../../../src/Modules/Vault/Domain/storeNames'
+import { TRAVELLING_FILES as MODULE_TRAVELLING_FILES } from '../../../src/Modules/Vault/Domain/travellingFiles'
 
 // The window's named stores, each kept as <name>.json.
-export const STORE_NAMES: readonly string[] = legacy.STORE_NAMES
-// Every file that travels when the data folder moves.
-export const TRAVELLING_FILES: readonly string[] = legacy.DATA_FILES
+export const STORE_NAMES: readonly string[] = MODULE_STORE_NAMES
+// Every file that travels when the storage folder moves.
+export const TRAVELLING_FILES: readonly string[] = MODULE_TRAVELLING_FILES
 
 export function isStoreName(name: unknown): boolean {
-  return ask(legacy.isStoreName, name) as boolean
+  return moduleIsStoreName(name)
 }
 
 // The store file Show in folder may select, or null.
 export function revealableStoreFile(name: unknown): string | null {
-  return ask(legacy.revealableStoreFile, name) as string | null
+  return moduleRevealableStoreFile(name)
 }
 
 export interface Copy {
@@ -34,18 +34,17 @@ export interface Move {
   readonly existing: readonly string[]
   readonly from: string
   readonly to: string
-  // A reset: the data in use wins over what sits at the destination.
+  // A reset: what is in use wins over what sits at the destination.
   readonly isSourceWinning?: boolean
 }
 
 export function plannedCopies(move: Move): Copy[] {
-  const { files, existing, isSourceWinning } = move
-  return ask(legacy.planDataDirMove, {
-    files,
-    ['exists']: (path: string) => existing.includes(path),
+  return modulePlannedCopies({
+    files: move.files,
+    hasFile: (path) => move.existing.includes(path),
     from: move.from,
     to: move.to,
-    join: (folder: string, name: string) => `${folder}/${name}`,
-    ...(isSourceWinning === undefined ? {} : { sourceWins: isSourceWinning })
-  }) as Copy[]
+    join: (folder, name) => `${folder}/${name}`,
+    isSourceWinning: move.isSourceWinning
+  })
 }

@@ -11,7 +11,7 @@ export function claudePortsOf({ claude, translate }: LegacyMain): ClaudePorts {
     translate,
     profile: () => claude.profile(),
     vaultKey: () => claude.vaultKey(),
-    inbox: inboxOf(claude.inbox, () => inboxDirectoryOf(claude.profile())),
+    inbox: inboxOf(() => inboxDirectoryOf(claude.profile())),
     native: {
       choice: async (caller, question): Promise<number> => {
         const pressed = fieldOf(await claude.showMessageBox(caller, question), 'response')

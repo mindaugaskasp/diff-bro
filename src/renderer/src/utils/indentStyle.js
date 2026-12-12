@@ -1,5 +1,14 @@
 // Each language's own convention; code that already has an indent keeps it (Monaco's detectIndentation).
-const TWO_SPACES = new Set(['yaml', 'json', 'javascript', 'typescript', 'html', 'xml', 'css', 'mermaid'])
+const TWO_SPACES = new Set([
+  'yaml',
+  'json',
+  'javascript',
+  'typescript',
+  'html',
+  'xml',
+  'css',
+  'mermaid'
+])
 const TABS = new Set(['go'])
 
 /**

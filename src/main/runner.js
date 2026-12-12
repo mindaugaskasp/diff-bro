@@ -4,7 +4,7 @@ import { app, BrowserWindow, dialog } from 'electron'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { readSnippetStore } from './appData'
-import { entriesOf, isSecretEntry, parseStore } from './storeEntries'
+import { entriesOf, isSecretEntry, parsedStore as parseStore } from '../Modules/Vault/index'
 
 const windowOf = (event) => BrowserWindow.fromWebContents(event.sender)
 

@@ -53,7 +53,16 @@ describe('composePreload', () => {
       'waitingOffers',
       'openOffer',
       'declineOffer',
-      'stopSharingWith'
+      'stopSharingWith',
+      'sealText',
+      'openText',
+      'saveStore',
+      'storageFolder',
+      'chooseStorageFolder',
+      'resetStorageFolder',
+      'revealStorageFolder',
+      'revealStore',
+      'relaunchApp'
     ])
   })
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createCipheriv, createDecipheriv } from 'crypto'
 import { createIdentityKeys } from '../../src/main/sealing'
-import { deriveKey } from '../../src/main/kdf'
+import { scryptDeriver } from '../../src/Modules/Vault/Infrastructure/scryptDeriver'
 import {
   SNIPPET_FORMAT,
   SNIPPET_LIMITS,
@@ -9,6 +9,9 @@ import {
   sealSnippets,
   validateSnippetBundle
 } from '../../src/main/snippetSealing'
+
+const deriveKey = (passphrase, salt) =>
+  scryptDeriver.deriveKey(passphrase, salt, scryptDeriver.pinnedCost)
 
 const BUNDLE = {
   snippets: [

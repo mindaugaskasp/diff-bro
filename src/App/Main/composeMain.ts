@@ -9,12 +9,14 @@ import { type LanModule, type LanPorts, startLan } from '../../Modules/LAN/index
 import { type HandoffPorts, mailRoutes } from '../../Modules/Mail/index'
 import { type RunnerPorts, startRunner } from '../../Modules/Runner/index'
 import { type TextToolsPorts, textToolsRoutes } from '../../Modules/TextTools/index'
+import type { VaultModule } from '../../Modules/Vault/index'
 import type { Route } from '../../Shared/Ipc/route'
 import {
   type ChannelHost,
   type ReportFault,
   registerChannels
 } from '../../Shared/Ipc/registerChannels'
+import { type SyncChannelHost, registerSyncChannels } from '../../Shared/Ipc/registerSyncChannels'
 
 export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   // The clipboard half of the hand-off is the Clipboard module's, wired here.
@@ -24,7 +26,10 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   readonly lan: LanPorts
   // The terminal command's channels: it was started before the app was ready.
   readonly cliRoutes: Route[]
-  readonly host: ChannelHost
+  // The vault was started before the app was ready too: its key and folder
+  // are read by both processes.
+  readonly vault: Pick<VaultModule, 'routes' | 'syncRoutes'>
+  readonly host: ChannelHost & SyncChannelHost
   readonly reportFault: ReportFault
 }
 
@@ -58,9 +63,11 @@ export function composeMain(ports: MainPorts): MainModules {
       ...ports.cliRoutes,
       ...runner.routes,
       ...startClaude(ports.claude).routes,
-      ...lan.routes
+      ...lan.routes,
+      ...ports.vault.routes
     ],
     ports.reportFault
   )
+  registerSyncChannels(ports.host, ports.vault.syncRoutes, ports.reportFault)
   return { clipboard, backup, lan }
 }

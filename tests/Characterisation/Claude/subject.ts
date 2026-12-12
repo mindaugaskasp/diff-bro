@@ -4,8 +4,6 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { claudeServerOf } from '../../../src/App/Main/claudeServerOf'
-import * as legacyInbox from '../../../src/main/inboxStore.js'
-import { vaultDecrypt, vaultEncrypt } from '../../../src/main/vaultCrypt.js'
 import type { Grant as ModuleGrant } from '../../../src/Modules/Claude/Domain/Grant'
 import { SCOPES as MODULE_SCOPES } from '../../../src/Modules/Claude/Domain/scopes'
 import { ClaudeFilesGateway } from '../../../src/Modules/Claude/Infrastructure/ClaudeFilesGateway'
@@ -13,7 +11,10 @@ import { claudePathsOf } from '../../../src/Modules/Claude/Infrastructure/claude
 import { inboxDirectoryOf } from '../../../src/Modules/Claude/Infrastructure/inboxDirectoryOf'
 import { signGrant } from '../../../src/Modules/Claude/Infrastructure/signGrant'
 import { verifyGrant } from '../../../src/Modules/Claude/Infrastructure/verifyGrant'
-import { diffAad, snippetAad } from '../../../src/shared-legacy/entryAad.js'
+import { diffBinding as diffAad } from '../../../src/Modules/Vault/Domain/diffBinding'
+import { snippetBinding as snippetAad } from '../../../src/Modules/Vault/Domain/snippetBinding'
+import { proposalInbox } from '../../../src/Modules/Vault/Infrastructure/proposalInbox'
+import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { EXPLICIT_LANGUAGES } from '../../../src/shared-legacy/snippetLanguages.js'
 import { MAX_TAG_DEPTH, isTagTooDeep } from '../../../src/shared-legacy/tagPath.js'
 import { diffLines, toUnifiedDiff } from '../../../src/shared-legacy/unifiedDiff.js'
@@ -156,12 +157,8 @@ export function sessionOver(profile: Profile): Session {
   const session = claudeServerOf({
     profile: () => profile.directory,
     key: () => profile.key,
-    inbox: legacyInbox as never,
     snippetsText: () => profile.snippetsText,
     vaultText: () => profile.vaultText,
-    vaultDecrypt: vaultDecrypt as never,
-    snippetAad: snippetAad as never,
-    diffAad: diffAad as never,
     diffLines: diffLines as never,
     toUnifiedDiff: toUnifiedDiff as never,
     languages: SNIPPET_LANGUAGES,
@@ -208,12 +205,10 @@ export interface Proposal {
 
 // What waits in the inbox for the user, oldest first, opened under the vault key.
 export function proposalsOf(profile: Profile): Proposal[] {
-  const waiting = ask(
-    legacyInbox.listProposals,
-    pathsOf(profile).inbox,
-    profile.key,
+  const waiting = proposalInbox(() => pathsOf(profile).inbox).proposals(
+    profile.key ?? Buffer.alloc(0),
     profile.now
-  ) as Proposal[]
+  )
   return waiting.map(({ kind, body }) => ({ kind, body }))
 }
 

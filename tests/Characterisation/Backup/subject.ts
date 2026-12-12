@@ -2,7 +2,6 @@
 // The suites beside it were frozen through the conversion; only these bindings moved.
 import { join } from 'node:path'
 import { startModules } from '../../../src/App/Main/startModules'
-import * as legacyKdf from '../../../src/main/kdf.js'
 import { RollingBackupService } from '../../../src/Modules/Backup/Application/RollingBackupService'
 import { BACKUP_ENTRY as MODULE_ENTRY } from '../../../src/Modules/Backup/Domain/backupEntry'
 import { backupName as moduleBackupName } from '../../../src/Modules/Backup/Domain/backupName'
@@ -125,16 +124,17 @@ export function pruneOlderThan(
 export function launchApp(appDirectory: string, settings: Record<string, unknown> = {}): void {
   world.modules = startModules({
     ...idleLegacyMain(),
-    kdf: legacyKdf,
     ipcMain: {
       handle: (name, listener): void => {
         world.handlers.set(name, listener)
       }
     },
-    storage: {
-      ['getDataDir']: () => appDirectory,
-      ['dataFile']: (fileName) => join(appDirectory, fileName),
-      ['readSettings']: () => settings
+    vault: {
+      routes: [],
+      syncRoutes: [],
+      folder: () => appDirectory,
+      fileAt: (fileName) => join(appDirectory, fileName),
+      settings: () => settings
     }
   })
   world.appDirectory = appDirectory

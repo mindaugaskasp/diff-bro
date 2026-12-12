@@ -25,11 +25,6 @@ function legacyMain(hashBuffer: LegacyMain['hashBuffer']): {
     hashBuffer,
     hashFile: () => Promise.resolve({ md5: 'file-md5' }),
     stat: () => Promise.resolve({ size: 7 }),
-    kdf: {
-      SCRYPT_PARAMS: { N: 2, r: 1, p: 1 },
-      scryptParamsFor: () => null,
-      deriveKey: () => Promise.resolve(new Uint8Array(32))
-    },
     dialog: {
       showOpenDialog: (options) => {
         asked.push(options)
@@ -122,13 +117,13 @@ describe('startModules', () => {
     expect(asked).toEqual([{ title: 'translated dialog.checksumFile', properties: ['openFile'] }])
   })
 
-  it('asks the legacy key deriver whether a recorded cost is in bounds', async () => {
+  it("refuses a blob whose recorded cost the vault's key deriver finds out of bounds", async () => {
     const { legacy, listeners } = legacyMain(sha256Only)
     startModules(legacy)
     const envelope = {
       format: 'diffbro-textcrypt/1',
       algo: 'aes-256-gcm',
-      kdf: { N: 2, r: 1, p: 1 },
+      kdf: { N: 3, r: 1, p: 1 },
       salt: '',
       iv: '',
       ciphertext: '',

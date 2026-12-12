@@ -154,7 +154,7 @@ regression test from decoration.
    `vault:encrypt`/`vault:decrypt`; identity private keys stay behind
    `safeStorage` in userData. Never add an IPC handler that returns key
    material to the renderer.
-5. **Crypto invariants** (see `src/main/sealing.js` and `vaultCrypt.js`):
+5. **Crypto invariants** (see `src/main/sealing.js` and `src/Modules/Vault`):
    sealed shares are sign-then-encrypt, bound to the AUDIENCE (the sorted,
    digested recipient set — see `audienceOf`) in both the signature
    (payload ‖ audience) and the content GCM AAD, with each per-recipient
@@ -201,11 +201,12 @@ regression test from decoration.
    Four sibling surfaces hand a PATH to the OS rather than a URL, and are
    fenced the same way. `shell.showItemInFolder` has three call sites —
    `mail.js`, which reveals the sealed file it just wrote; `logger.js`
-   (`log:reveal`, which also uses `shell.openPath`); and `appData.js`
-   (`store:reveal`, Show in folder on a saved diff or snippet row).
-   `shell.openPath` has one more at `appData.js` (`datadir:reveal`). In all of
-   them the path is COMPUTED IN MAIN and the renderer names no file:
-   `store:reveal` takes a store NAME, and `revealableStoreFile` (`dataFiles.js`)
+   (`log:reveal`, which also uses `shell.openPath`); and `vault.js`, which
+   lends it to the Vault module (`store:reveal`, Show in folder on a saved
+   diff or snippet row). `shell.openPath` has one more at `vault.js`
+   (`datadir:reveal`). In all of them the path is COMPUTED IN MAIN and the
+   renderer names no file: `store:reveal` takes a store NAME, and
+   `revealableStoreFile` (`src/Modules/Vault/Domain`)
    allows only `vault` and `snippets`, so a traversing or absolute name, or any
    other store, is refused before a path exists. `mail.js` reveals the sealed file it just wrote — the path is the one main computed, never round-tripped through
    the renderer, and there is no handler that reveals an arbitrary one.
@@ -693,12 +694,12 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   new event guard. _Layout_ (alignment, sizing, overlap) can't be asserted in
   jsdom — verify it in the Docker env with screenshots, and encode the
   invariant as a shared class/token (see the band system) so it can't drift.
-- Every behavior change in `src/main/sealing.js`, `vaultCrypt.js`, the
+- Every behavior change in `src/main/sealing.js`, `src/Modules/Vault`, the
   Pinia stores, or the adapters needs a test in the same change. Crypto
   code additionally needs negative tests (tamper, wrong key, expiry).
 - Keep pure logic out of Electron-importing files so it stays unit-testable:
-  `share.js`/`index.js` are thin glue; `sealing.js`/`vaultCrypt.js` are the
-  testable cores. Follow that split for new main-process logic.
+  `share.js`/`index.js` are thin glue; `sealing.js` and the Vault module are
+  the testable cores. Follow that split for new main-process logic.
 - UI-level changes are verified in the Docker test env (screenshots via
   `xdotool`/`scrot` inside the container; keyboard via `xdotool`, not the
   noVNC page — see `docker/README.md`).

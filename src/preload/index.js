@@ -5,6 +5,7 @@ import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyLanApi } from '../App/Preload/legacyLanApi'
+import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
 import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
@@ -57,10 +58,9 @@ contextBridge.exposeInMainWorld('api', {
     if (path) ipcRenderer.invoke('file:allowDropPath', path)
     return path
   },
-  // Saved-diff vault crypto. All AES-GCM work happens in the main process;
-  // the key never enters the renderer.
-  vaultEncrypt: (plaintext, aad) => ipcRenderer.invoke('vault:encrypt', plaintext, aad),
-  vaultDecrypt: (box, aad) => ipcRenderer.invoke('vault:decrypt', box, aad),
+  // The vault's cipher, the named stores and the storage folder. All AES-GCM
+  // work happens in main; the key never enters the renderer.
+  ...legacyVaultApi(modules, (name, request) => ipcRenderer.sendSync(name, request)),
   // Tools menu: text encrypt/decrypt and checksums, served by the TextTools module.
   ...legacyTextToolsApi(modules),
   // Text and files on the OS clipboard, served by the Clipboard module.
@@ -121,14 +121,9 @@ contextBridge.exposeInMainWorld('api', {
   logDirGet: () => ipcRenderer.invoke('log:getDir'),
   logDirChoose: () => ipcRenderer.invoke('log:chooseDir'),
   logDirReset: () => ipcRenderer.invoke('log:resetDir'),
-  // Durable key/value store backed by files in the configurable data directory
-  // (so data survives a reinstall). Loads are synchronous so the Pinia stores
-  // can read their state during setup, exactly like localStorage did.
-  storeLoad: (name) => ipcRenderer.sendSync('store:load', name),
   // The installed app version, resolved once at preload so the renderer has it
   // synchronously for the window title and Help menu.
   appVersion: ipcRenderer.sendSync('app:version'),
-  storeSave: (name, contents) => ipcRenderer.invoke('store:save', name, contents),
   // Language change: main re-reads the catalogue and rebuilds the application
   // menu, which is built once from a template at startup.
   setLocale: (id) => ipcRenderer.invoke('app:setLocale', id),
@@ -137,15 +132,8 @@ contextBridge.exposeInMainWorld('api', {
   // confirm dialog; any other URL is refused (see src/main/links.js).
   openLink: (url) => ipcRenderer.invoke('link:open', url),
   openClaudeLink: (url) => ipcRenderer.invoke('link:openClaude', url),
-  // Data-location settings.
-  dataDirGet: () => ipcRenderer.invoke('datadir:get'),
   // The tour's demo pair, contents and all. Nothing is passed in.
   demoFiles: () => ipcRenderer.invoke('demo:files'),
-  dataDirChoose: () => ipcRenderer.invoke('datadir:choose'),
-  dataDirReset: () => ipcRenderer.invoke('datadir:reset'),
-  dataDirReveal: () => ipcRenderer.invoke('datadir:reveal'),
-  storeReveal: (name) => ipcRenderer.invoke('store:reveal', name),
-  relaunch: () => ipcRenderer.invoke('app:relaunch'),
   onAppUpdated: (handler) => {
     ipcRenderer.on('app:updated', (_e, version) => handler(String(version)))
   },

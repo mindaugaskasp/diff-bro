@@ -1,6 +1,7 @@
 // The one file that knows where the vault key lives: how it is made, kept and
 // read, and the two channels that seal and open with it. The suite beside it
-// is frozen through the conversion; only these bindings move.
+// was frozen through the conversion; only these bindings moved. The module is
+// reached the way the app reaches it: through src/main/vault.js, over Electron.
 //
 // The OS keychain is a stand-in that wraps a text reversibly, so a wrapped key
 // file can be told from a plain one.
@@ -8,10 +9,11 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { vi } from 'vitest'
+import type { Route } from '../../../src/Shared/Ipc/route'
+import type { Result } from '../../../src/Shared/Kernel/Result'
 import { type Box, boxOf, keptBox } from './cryptSubject'
 
-type Fields = Readonly<Record<string, unknown>>
-type Listener = (event: unknown, ...given: readonly unknown[]) => unknown
+type Listener = (event: unknown, request: unknown) => Promise<unknown>
 
 interface Keychain {
   isAvailable: boolean
@@ -40,12 +42,6 @@ vi.mock('electron', () => ({
   },
   dialog: {},
   shell: {},
-  ipcMain: {
-    on: (): void => undefined,
-    handle: (channel: string, listener: Listener): void => {
-      world.handlers.set(channel, listener)
-    }
-  },
   safeStorage: {
     isEncryptionAvailable: (): boolean => world.keychain.isAvailable,
     encryptString: (text: string): Buffer =>
@@ -76,15 +72,23 @@ export interface Vault {
   readonly open: (box: unknown, bound: unknown) => Promise<unknown>
 }
 
+const isRefusal = (answer: unknown): boolean =>
+  typeof answer === 'object' && answer !== null && 'refusal' in answer
+
 const refusalOf = (fault: unknown): Refusal => ({
   refusal: fault instanceof Error ? fault.message : String(fault)
 })
 
-// An answer, read by meaning: what it told, or why it refused.
-function outcomeOf(answer: unknown): unknown {
-  if (typeof answer !== 'object' || answer === null) return answer
-  const told = answer as Fields
-  return 'error' in told ? { refusal: told['error'] } : boxOf(told)
+// An answer, read by meaning: what it told, or why it refused. A request the
+// channel's schema refuses is a refusal like any other.
+async function outcomeOf(asked: Promise<unknown> | undefined): Promise<unknown> {
+  try {
+    const answer = (await asked) as Result<unknown, unknown>
+    return answer.ok ? answer.value : { refusal: answer.error }
+  } catch (fault) {
+    const { refusal } = refusalOf(fault)
+    return { refusal: refusal.startsWith('bad-request') ? 'bad-request' : refusal }
+  }
 }
 
 export function newFolder(): string {
@@ -108,19 +112,27 @@ export async function openVault(folder: string): Promise<Vault> {
   vi.resetModules()
   world.profile = folder
   world.handlers = new Map()
-  const legacy = (await import('../../../src/main/vault.js')) as Record<string, unknown>
-  ;(legacy['registerVaultIpc'] as () => void)()
-  const answerOf = async (channel: string, ...given: readonly unknown[]): Promise<unknown> =>
-    outcomeOf(await world.handlers.get(channel)?.({}, ...given))
+  const lender = (await import('../../../src/main/vault.js')) as Record<string, unknown>
+  // Loaded with the lender, so both hold the same error classes.
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const { routes } = lender['vault'] as { routes: Route[] }
+  const host = {
+    listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)
+  }
+  registerChannels(host, routes, (): void => undefined)
+  const answerOf = (channel: string, request: unknown): Promise<unknown> =>
+    outcomeOf(world.handlers.get(channel)?.({}, request))
   return {
     folder,
     keyFile: join(folder, 'vault.key'),
     keychain: world.keychain,
-    key: () => keyOr(legacy['getVaultKey']),
-    existingKey: () => keyOr(legacy['readExistingVaultKey']),
-    seal: async (plaintext, bound) =>
-      (await answerOf('vault:encrypt', plaintext, bound)) as Box | Refusal,
-    open: (box, bound) => answerOf('vault:decrypt', keptBox(box), bound)
+    key: () => keyOr(lender['getVaultKey']),
+    existingKey: () => keyOr(lender['readExistingVaultKey']),
+    seal: async (plaintext, bound): Promise<Box | Refusal> => {
+      const sealed = await answerOf('vault:encrypt', { plaintext, aad: bound })
+      return (isRefusal(sealed) ? sealed : boxOf(sealed)) as Box | Refusal
+    },
+    open: (box, bound) => answerOf('vault:decrypt', { box: keptBox(box), aad: bound })
   }
 }
 

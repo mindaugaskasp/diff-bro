@@ -8,8 +8,6 @@ import { type ChecksumPorts, hashFileRoute } from './Infrastructure/hashFileRout
 import { type HashText, hashTextRoute } from './Infrastructure/hashTextRoute'
 import { NodeCipherGateway } from './Infrastructure/NodeCipherGateway'
 
-export type { KdfCost, KeyDeriver } from '../../Shared/Ports/KeyDeriver'
-
 export interface TextToolsPorts extends ChecksumPorts {
   readonly hashText: HashText
   readonly keyDeriver: KeyDeriver

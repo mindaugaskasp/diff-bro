@@ -3,7 +3,6 @@
 import { stat } from 'node:fs/promises'
 import { startModules } from '../../../src/App/Main/startModules'
 import { hashBuffer, hashFile as legacyHashFile } from '../../../src/main/hashing.js'
-import * as legacyKdf from '../../../src/main/kdf.js'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
 
@@ -29,7 +28,6 @@ startModules({
   hashBuffer,
   hashFile: legacyHashFile,
   stat,
-  kdf: legacyKdf,
   dialog: {
     showOpenDialog: (options) => {
       asked.push(options)
