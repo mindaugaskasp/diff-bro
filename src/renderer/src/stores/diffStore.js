@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { adapterFor } from '../../../App/Renderer/adapterFor'
 import { delimitedComparable, delimitedKind } from '../../../Modules/Spreadsheet/renderer'
+import { changeRegister, toCsv } from '../../../Modules/Spreadsheet/renderer'
 import {
   STREAMED_LIMITS,
   applyUnifiedDiff,
@@ -20,7 +21,6 @@ import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { isSecret, snippetSource } from '../../../Modules/Snippets/renderer'
 import { formatJson, formatXml } from '../../../Modules/TextTools/renderer'
 import { copyActions } from './diffCopy'
-import { changeRegister, toCsv } from '../utils/changeRegister'
 import { clipboardSnippetName } from '../../../Modules/Cli/renderer'
 import { detectSnippetLanguage } from '../../../App/Renderer/detectSnippetLanguage'
 import { t } from '../i18n'
