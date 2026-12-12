@@ -48,8 +48,7 @@ const snippetStore = useSnippetStore()
             ? $t('snippetEditorDialog.aSnippetNeedsAName')
             : $t('snippetEditorDialog.snippetName')
         "
-        :store="snippetStore"
-        :is-read-only="readOnly"
+        :readonly="readOnly"
         :invalid="needsName"
       >
         <SnippetNameHint v-if="editMode" :name="name" />

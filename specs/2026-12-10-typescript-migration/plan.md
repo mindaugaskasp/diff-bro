@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 13 done; checkpoint held 2026-12-11; Iteration 13 (`Merge`) is on `refactor/ts-merge`, stacked on `refactor/ts-sharing`, local only |
-| **Progress** | 14 / 20 iterations — next is Iteration 14, `Snippets`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                       |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                             |
-| **Started**  | 2026-12-10                                                                                                                                                                |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                  |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                              |
+|              |                                                                                                                                                                               |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 14 done; checkpoint held 2026-12-11; Iteration 14 (`Snippets`) is on `refactor/ts-snippets`, stacked on `refactor/ts-merge`, local only |
+| **Progress** | 15 / 20 iterations — next is Iteration 15, `Comparison`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                         |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                 |
+| **Started**  | 2026-12-10                                                                                                                                                                    |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                      |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                  |
 
 ## How an agent uses this file
 
@@ -770,7 +770,7 @@ Each follows the module loop. Notes are what is specific to the module.
       A file sealed by the new code must open in the _current release build_
       and the reverse — run both directions in Docker. 90% mutation score.
 - [x] **13 — `Merge`.**
-- [ ] **14 — `Snippets`.** `snippetStore` is 431 lines of legacy size debt; it
+- [x] **14 — `Snippets`.** `snippetStore` is 431 lines of legacy size debt; it
       ends as a thin store over Domain classes and its `legacySize` entry is
       deleted.
 - [ ] **15 — `Comparison`.** The largest. `diffStore` (696 lines) is split
@@ -2414,3 +2414,49 @@ JavaScript files left. `make e2e`: 831 passed, 4 skipped. Theme sweep clean.
    `*Subject.ts` files.
 10. **`eslintFence.test.js` uses `openWith` as its example slice**; `merge`
     is gone from `features/`.
+
+### Iteration 14 — 2026-12-12 (`Snippets`)
+
+288 frozen cases: 24 for the snippet file, 100 for the pure rules, 100 for
+the store, 64 for the composables. Mutation on the legacy code: 92.13%,
+93.57%, 90.84%, 91.87%. On the new: 94.23% (main), 84.27% (Domain), 89.54%
+(store), 92.20% (composables). `npm run check`: 7,884 tests, 439 JavaScript
+files left. `make e2e`: 830 passed, 4 skipped, and the one failure fixed and
+rerun on its own. Theme sweep clean.
+
+1. **`src/main/snippets.js` is a lender.** It starts the module with
+   Electron's dialogs and the Sharing module's sealing under the Vault
+   module's key derivation. Export and import answer a `Result`.
+2. **The store's getters are reader actions** (`favorites()`, `others()`,
+   `tagList()`, `defaultCount()`, `hasDiagrams()`), `add` is `create`, and
+   the file actions answer a `Result`. `others` is what `listed` was; the
+   reorder group is still named `listed`.
+3. **Two regressions the unit suites could not see, caught by `make e2e`.**
+   The snippets panel reached a group as `store[name]`, which was a getter;
+   no row rendered and 271 specs failed. A scripted prop rename also hit the
+   name field beside the tag row. A search for old member names has to cover
+   bracket access, and a scripted edit one occurrence at a time.
+4. **The dev-mode template check scanned only the legacy folder.** Every
+   component moved since Iteration 2 had left it. `sfcTemplates.test.js` now
+   scans `renderer/src`, `Modules`, `App` and `Shared`: 224 templates, up
+   from 113.
+5. **Entries are typed with what a file may lack.** `SnippetEntry` requires
+   only what a row reads; `keptEntry` keeps each other field only as what it
+   should be. A field this build does not know is dropped on read.
+6. **The secret notice moved into the catalogue** (`snippetRow.secretNotice`).
+   It was a string in `utils/`.
+7. **Each composable takes the store and a small desk.** `App/Renderer`
+   binds them (`snippetDesks.ts`, `snippetComposables.ts`). Components take
+   the store as a prop, with no wrapper, so a parent's template ref still
+   reaches what the tag field exposes.
+8. **`Shared/Ui/t` takes a count beside named values**, for a plural with a
+   number in it. `clampMenu` moved to `Shared/Ui`; `utils/tabMenu.js`
+   re-exports it.
+9. **Left legacy, each with a reason.** `RetagDiffDialog` is a Vault dialog
+   around a Snippets view; `SnippetDocumentHead`, `SnippetNameField` and
+   `useSnippetNameComplete` need the Cli module's name completion;
+   `QuickLookResults` is the launcher's. They go with the app shell or
+   their own iteration. `tabSnippets.js` and `snippetFileSave.js` are parts
+   of the tabs store and wait for Iteration 16.
+10. **`legacySize` lost two entries** (`snippetStore.js`, `useTagInput.js`),
+    and `shared-legacy` lost `tagPath`, `snippetLanguages` and `entryAad`.

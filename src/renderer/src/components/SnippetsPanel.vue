@@ -41,7 +41,7 @@ const items = computed(() => [...byTag(visibleFavorites.value), ...byTag(visible
 // whatever a filter hides; the section in the group key confines the drag to it.
 const storeGroup = (entry) => (entry.favorite ? 'favorites' : 'listed')
 const groupOf = (entry, section) => `${storeGroup(entry)}|${section}`
-const indexOf = (entry) => store[storeGroup(entry)].indexOf(entry)
+const indexOf = (entry) => (entry.favorite ? store.favorites() : store.others()).indexOf(entry)
 
 const reorder = provideRowReorder((group, from, to) =>
   ui.markMovedRow(store.reorder(group.split('|')[0], from, to))
