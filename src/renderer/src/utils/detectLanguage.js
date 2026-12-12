@@ -7,7 +7,7 @@ import { isClaudeLink } from '../../../Modules/Claude/Domain/isClaudeLink'
 import { looksLikeMermaid } from './mermaid'
 
 // The picker's options live in src/shared-legacy so the CLI prompt offers the same set.
-export { SNIPPET_LANGUAGES } from '../../../shared-legacy/snippetLanguages'
+export { SNIPPET_LANGUAGES } from '../../../Modules/Snippets/renderer'
 
 const firstLine = (t) => {
   const nl = t.indexOf('\n')

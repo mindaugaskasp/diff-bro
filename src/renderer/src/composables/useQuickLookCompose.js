@@ -1,7 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { isInlineEditable } from '../utils/quickLookRow'
 import { detectSnippetLanguage } from '../utils/detectLanguage'
-import { effectiveLanguage } from '../utils/snippetState'
+import { effectiveLanguage } from '../../../Modules/Snippets/renderer'
 
 // Creating a snippet from the launcher, without raising the app. The draft's
 // language must stay 'auto': an explicit one overrides the store's own

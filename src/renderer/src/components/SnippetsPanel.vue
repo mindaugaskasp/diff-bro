@@ -1,9 +1,8 @@
 <script setup>
 // Snippets sidebar layout; filtering is useSnippetFilters, rows SnippetRow.
 import { computed, watch } from 'vue'
-import { matchesTags } from '../utils/tagFilter'
+import { hasMatchingTag, ownTags } from '../../../Modules/Snippets/renderer'
 import { useSnippetStore } from '../stores/snippetStore'
-import { ownTags } from '../utils/snippetState'
 import { useSnippetFilters } from '../composables/useSnippetFilters'
 import { useNewRowMarker } from '../composables/useNewRowMarker'
 import { provideRowReorder } from '../composables/useRowReorder'
@@ -35,7 +34,7 @@ watch(
   (v) => (query.value = v),
   { immediate: true }
 )
-const byTag = (list) => list.filter((e) => matchesTags(e.tags, props.tags))
+const byTag = (list) => list.filter((e) => hasMatchingTag(e.tags, props.tags))
 // Favorites first; TagTree sorts them into sections.
 const items = computed(() => [...byTag(visibleFavorites.value), ...byTag(visibleListed.value)])
 // A row's place is in the FULL store group, so a drop means the same thing

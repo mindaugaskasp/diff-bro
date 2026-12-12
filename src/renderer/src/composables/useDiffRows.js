@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { matchesTags } from '../utils/tagFilter'
+import { hasMatchingTag } from '../../../Modules/Snippets/renderer'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 
 export const OWN_GROUPS = ['favoritesOwn', 'ownActive']
@@ -14,15 +14,15 @@ export function useDiffRows(filter, [starred, rest]) {
   const vault = useVaultStore()
   const q = computed(() => filter().search.trim().toLowerCase())
   const filtering = computed(() => !!q.value || filter().tags.length > 0)
-  const matches = (e) =>
+  const isMatch = (e) =>
     (!q.value ||
       e.name.toLowerCase().includes(q.value) ||
       e.tags.some((t) => t.includes(q.value))) &&
-    matchesTags(e.tags, filter().tags)
+    hasMatchingTag(e.tags, filter().tags)
   // A row keeps its index in the FULL group, so a drop means the same with a filter on.
   const placed = (group) => {
     const members = vault[group]()
-    return members.filter(matches).map((entry) => ({ entry, group, index: members.indexOf(entry) }))
+    return members.filter(isMatch).map((entry) => ({ entry, group, index: members.indexOf(entry) }))
   }
   const rows = computed(() => [...placed(starred), ...placed(rest)])
   const items = computed(() => rows.value.map((r) => r.entry))

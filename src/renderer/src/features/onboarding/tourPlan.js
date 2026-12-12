@@ -1,4 +1,4 @@
-import { EXAMPLE_TAG } from '../../utils/snippetExamples'
+import { EXAMPLE_TAG } from '../../../../Modules/Snippets/renderer'
 
 export const SCHEMA = 2
 const ENDED = ['done', 'skipped']

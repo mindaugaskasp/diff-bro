@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { useSnippetStore, MAX_TAGS, TAG_PALETTE, cleanTag } from '../stores/snippetStore'
-import { MAX_TAG_DEPTH, isTagTooDeep, tagPath } from '../utils/tagTree'
+import { MAX_TAG_DEPTH, isTagTooDeep, tagPath } from '../../../Modules/Snippets/renderer'
 
 // The snippet editor's tag chips field. Colors for new tags are held locally and
 // only written to the registry on save, so abandoning the editor leaves no stray.

@@ -3,7 +3,7 @@
 // Untagged. Rows come from the list that owns them, through the `row` slot.
 import { computed, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { buildTagTree } from '../utils/tagTree'
+import { buildTagTree } from '../../../Modules/Snippets/renderer'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useTagSections } from '../composables/useTagSections'
 import TagSection from './TagSection.vue'
@@ -26,7 +26,7 @@ const sections = useTagSections(props.list, toRef(props, 'searching'))
 const tree = computed(() =>
   buildTagTree(props.items, {
     within: props.scope,
-    nest: settings.nestMultiTag,
+    isNested: settings.nestMultiTag,
     tagsOf: props.tagsOf
   })
 )

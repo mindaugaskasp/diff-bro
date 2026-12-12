@@ -2,13 +2,18 @@
 // two rules that matter are testable without a real drag: what goes ON the drag
 // (an id, never the body) and what is accepted OFF one.
 
-import { isSecret } from '../utils/secretSnippet'
-import { DRAG_TYPE, dragIdsFrom, setRowDragPayload } from '../utils/snippetSource'
+import {
+  SNIPPET_DRAG_TYPE,
+  dragIdsFrom,
+  isSecret,
+  setRowDragPayload
+} from '../../../Modules/Snippets/renderer'
 
 // dragenter/dragover see a PROTECTED drag data store: `types` is readable but
 // getData() returns "". A guard that reads the payload therefore never fires on
 // a real drag, so the enter path asks the types and nothing else.
-export const isSnippetDragType = (transfer) => Array.from(transfer?.types ?? []).includes(DRAG_TYPE)
+export const isSnippetDragType = (transfer) =>
+  Array.from(transfer?.types ?? []).includes(SNIPPET_DRAG_TYPE)
 
 export function useSnippetDrag() {
   /**
@@ -23,7 +28,7 @@ export function useSnippetDrag() {
       return
     }
     // The id alone: a drop target we do not own can read this payload.
-    setRowDragPayload(e.dataTransfer, DRAG_TYPE, [entry.id])
+    setRowDragPayload(e.dataTransfer, SNIPPET_DRAG_TYPE, [entry.id])
   }
 
   return {

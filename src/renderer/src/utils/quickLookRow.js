@@ -1,5 +1,5 @@
 import { rowKind } from './rowKind'
-import { TAGS_BEFORE_MORE } from './snippetState'
+import { TAGS_BEFORE_MORE } from '../../../Modules/Snippets/renderer'
 
 // The launcher lacks a diagram viewer and a prompt's fill dialog; a secret must never render here.
 const MAIN_WINDOW_LANGUAGES = new Set(['mermaid', 'claude'])

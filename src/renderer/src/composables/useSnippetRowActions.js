@@ -2,7 +2,7 @@ import { languageOf, useSnippetStore } from '../stores/snippetStore'
 import { useDiffStore } from '../stores/diffStore'
 import { useUiStore } from '../stores/uiStore'
 import { firstClaudeUrl } from '../../../Modules/Claude/renderer'
-import { fillVars } from '../utils/templateVars'
+import { fillVars } from '../../../Modules/Snippets/renderer'
 import { t } from '../i18n'
 
 // What a snippet row's buttons DO, out of the row that draws them. Every one of

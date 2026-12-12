@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue'
-import { scopeOptions } from '../utils/tagTree'
+import { scopeOptions } from '../../../Modules/Snippets/renderer'
 
 /**
  * The sidebar search's tag scopes (#121): listed while the query starts with #,

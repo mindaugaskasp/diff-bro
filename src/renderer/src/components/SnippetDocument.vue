@@ -21,7 +21,7 @@ import FormatToolbar from './FormatToolbar.vue'
 import { JiraRendered, MarkdownRendered, RenderedEditor } from '../../../Modules/TextTools/renderer'
 import { useTabContent } from '../composables/useTabContent'
 import { t } from '../i18n'
-import { docTitleKey } from '../utils/snippetState'
+import { docTitleKey } from '../../../Modules/Snippets/renderer'
 import { RunButton, RunGutterButton, RunPane } from '../../../Modules/Runner/renderer'
 import { useTabRun } from '../../../App/Renderer/useTabRun'
 
@@ -82,7 +82,7 @@ const { onDropFile } = useSnippetFileDrop(tabs)
 const saveSnippet = () => draft.save(head.value.tagValues())
 
 const docLabel = computed(() =>
-  t(docTitleKey({ isNew: draft.isNew.value, editing: editMode.value }))
+  t(docTitleKey({ isNew: draft.isNew.value, isEditing: editMode.value }))
 )
 
 const inline = useSnippetInlineEdit({ draft, tab: props.tab, head, save: saveSnippet, onDropFile })

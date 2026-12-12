@@ -7,8 +7,7 @@ import { randomBytes } from 'crypto'
 import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
-import { MAX_SNIPPET_HISTORY } from '../../../src/renderer/src/utils/snippetHistory'
-import { readLibrary } from '../../../src/renderer/src/utils/snippetState'
+import { MAX_SNIPPET_HISTORY, libraryFrom } from '../../../src/Modules/Snippets/renderer'
 
 const KEY = randomBytes(32)
 
@@ -103,7 +102,7 @@ describe('hostile shapes and boundaries', () => {
         { ...entry, id: 'c', history: [{ savedAt: 1, iv: 'x', data: 'y' }, { savedAt: 'bad' }] }
       ]
     }
-    const state = readLibrary(parsed, 'Untitled')
+    const state = libraryFrom(parsed, 'Untitled')
     expect(state.entries[0].history).toEqual([])
     expect(state.entries[1].history).toEqual([])
     expect(state.entries[2].history).toEqual([{ savedAt: 1, iv: 'x', data: 'y' }])

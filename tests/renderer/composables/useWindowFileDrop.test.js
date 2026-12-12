@@ -3,10 +3,10 @@ import { ref } from 'vue'
 import { useWindowFileDrop } from '../../../src/renderer/src/composables/useFileDrop'
 import {
   DIFF_DRAG_TYPE,
-  DRAG_TYPE,
   SAMPLE_DRAG_TYPE,
+  SNIPPET_DRAG_TYPE,
   TAB_DRAG_TYPE
-} from '../../../src/renderer/src/utils/snippetSource'
+} from '../../../src/Modules/Snippets/renderer'
 import {
   registerTabContent,
   unregisterTabContent
@@ -29,7 +29,7 @@ const targetIn = (region) => ({
 
 const snippetDrop = (region) => ({
   dataTransfer: {
-    types: [DRAG_TYPE],
+    types: [SNIPPET_DRAG_TYPE],
     getData: () => JSON.stringify(['snip-1'])
   },
   target: targetIn(region)

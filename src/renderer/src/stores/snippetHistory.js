@@ -1,6 +1,6 @@
 // Version actions, spread into snippetStore — its own module because the store
 // file sits at its size ratchet, the way snippetTags.js is.
-import { entryAad } from '../utils/snippetState'
+import { snippetAad as entryAad } from '../../../shared-legacy/entryAad'
 
 export const historyActions = {
   /**

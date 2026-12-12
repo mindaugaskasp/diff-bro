@@ -1,5 +1,5 @@
 import { onBeforeUnmount } from 'vue'
-import { TAB_DRAG_TYPE } from '../utils/snippetSource'
+import { TAB_DRAG_TYPE } from '../../../Modules/Snippets/renderer'
 import { useTabsStore } from '../stores/tabsStore'
 import { registerTabContent, tabSnippetSource, unregisterTabContent } from '../utils/tabContent'
 import { saveTabAsFile } from '../utils/snippetFileSave'

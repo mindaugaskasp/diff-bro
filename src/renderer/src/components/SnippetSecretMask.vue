@@ -1,7 +1,7 @@
 <script setup>
 // What stands in for a secret snippet's contents wherever they would otherwise
 // be drawn. The mask is a fixed width so it cannot hint at the real length.
-import { SECRET_MASK, SECRET_NOTICE } from '../utils/secretSnippet'
+import { SECRET_MASK } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({
@@ -13,7 +13,7 @@ defineProps({
 <template>
   <div class="secret-mask" :class="{ compact }">
     <span class="sm-dots">{{ SECRET_MASK }}</span>
-    <span class="sm-note"><AppIcon name="lock" />{{ SECRET_NOTICE }}</span>
+    <span class="sm-note"><AppIcon name="lock" />{{ $t('snippetRow.secretNotice') }}</span>
   </div>
 </template>
 

@@ -6,7 +6,7 @@
 import { watch } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { useSnippetStore } from '../stores/snippetStore'
-import { snippetSource } from '../utils/snippetSource'
+import { snippetSource } from '../../../Modules/Snippets/renderer'
 
 const SIDES = ['left', 'right']
 

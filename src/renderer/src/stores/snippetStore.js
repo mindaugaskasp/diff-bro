@@ -3,36 +3,36 @@ import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
 import { useUiStore } from './uiStore'
 import { loadPersisted, savePersisted } from '../persist'
 import {
+  EXAMPLE_SNIPPETS,
   MAX_TAGS,
   TAG_PALETTE,
   cleanTag,
   derivedFrom,
   effectiveLanguage,
-  entryAad,
-  readLibrary,
+  historyWith,
+  libraryFrom,
   nextColor,
   nextRank,
-  promptVars
-} from '../utils/snippetState'
-import { recordVersion } from '../utils/snippetHistory'
+  parseSnippetImport,
+  promptVars,
+  sentenceCaseName,
+  untitledName
+} from '../../../Modules/Snippets/renderer'
+export { MAX_TAGS, TAG_PALETTE, cleanTag } from '../../../Modules/Snippets/renderer'
 import { detectSnippetLanguage } from '../utils/detectLanguage'
-import { parseSnippetImport } from '../utils/snippetImport'
-import { sentenceCaseName, untitledName } from '../utils/snippetName'
+import { snippetAad as entryAad } from '../../../shared-legacy/entryAad'
+import { historyActions } from './snippetHistory'
 import { refusalText } from '../../../App/Renderer/refusalText'
 import { t } from '../i18n'
 import { forgetTag, tagActions } from './snippetTags'
 import { markActions } from './snippetMarks'
-import { EXAMPLE_SNIPPETS } from '../utils/snippetExamples'
-import { historyActions } from './snippetHistory'
 import { NEW_ENTRY_ORDER, orderedBy, reorderAction } from '../utils/rowOrder'
 
 // These snippets hold a link and are deliberately never shared.
 export const URL_LANGUAGE = 'url'
 
-// Personal, non-expiring text library, encrypted at rest with the vault key (crypto
-// in main). Organized by TAGS: plaintext metadata, NOT in the AAD, so retagging
-// never re-encrypts. Re-exported: many modules import these from this path.
-export { MAX_TAGS, TAG_PALETTE, cleanTag } from '../utils/snippetState'
+// Personal, non-expiring text library, encrypted at rest with the vault key.
+// Tags are plaintext metadata, NOT in the AAD, so retagging never re-encrypts.
 
 // The one seam every save runs through — add() and update() directly, and
 // import/restore by way of add() — so sentence-casing here covers them all.
@@ -49,7 +49,7 @@ function readState() {
       parsed = null
     }
   }
-  return readLibrary(parsed, t('snippetNotices.untitledSnippet'))
+  return libraryFrom(parsed, t('snippetNotices.untitledSnippet'))
 }
 
 // Effective syntax: the explicit language, else the `detected` one recorded at
@@ -224,10 +224,10 @@ export const useSnippetStore = defineStore('snippets', {
       const file = await window.api.openFile('snippets')
       if (!file) return { cancelled: true }
       if (file.error || typeof file.content !== 'string') return { count: 0 }
-      const { snippets, error } = parseSnippetImport(file.content, file.name)
-      if (error) return { error }
+      const parsed = parseSnippetImport(file.content, file.name)
+      if (!parsed.ok) return { error: parsed.error }
       let count = 0
-      for (const draft of snippets) {
+      for (const draft of parsed.value) {
         if (await this.add({ ...draft, marks: false })) count++
       }
       return { count }
@@ -250,7 +250,7 @@ export const useSnippetStore = defineStore('snippets', {
         return null
       }
       this.keyError = null
-      const derived = derivedFrom(entry, content)
+      const derived = derivedFrom(entry, content, detectSnippetLanguage)
       if (derived.detected !== entry.detected || derived.vars !== entry.vars) {
         Object.assign(entry, derived)
         this.persist()
@@ -270,7 +270,7 @@ export const useSnippetStore = defineStore('snippets', {
         this.keyError = box.error
         return
       }
-      if (contentChanged) recordVersion(entry)
+      if (contentChanged) entry.history = historyWith(entry)
       entry.name = cleanName(name, entry.name)
       entry.detected = detectSnippetLanguage(content)
       if (language) entry.language = language

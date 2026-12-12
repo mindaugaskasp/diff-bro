@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { rowKind } from '../../../src/renderer/src/utils/rowKind'
 import { ICONS } from '../../../src/Shared/Ui/Icons/icons'
-import { EXPLICIT_LANGUAGES } from '../../../src/shared-legacy/snippetLanguages'
+import { EXPLICIT_LANGUAGES } from '../../../src/Modules/Snippets/renderer'
 import en from '../../../src/Shared/I18n/en.json'
 
 const message = (key) => key.split('.').reduce((node, part) => node?.[part], en)

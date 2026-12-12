@@ -18,7 +18,7 @@ export const LEGACY_SIZE = {
   'src/renderer/src/composables/useTabContextMenu.js': { fn: 70 },
   'src/renderer/src/composables/useTagInput.js': { fn: 78 },
   'src/renderer/src/monaco-mermaid.js': { fn: 94 },
-  'src/renderer/src/stores/diffStore.js': { file: 695 },
+  'src/renderer/src/stores/diffStore.js': { file: 694 },
   'src/renderer/src/stores/snippetStore.js': { file: 431 },
   'src/renderer/src/utils/structuralDiff.js': { file: 278 }
 }

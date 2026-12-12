@@ -3,7 +3,7 @@ import { useDiffStore } from '../stores/diffStore'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { DEFAULT_TTL_HOURS } from '../../../App/Renderer/sharingViews'
 import { useTabsStore } from '../stores/tabsStore'
-import { EXAMPLE_TAG } from '../utils/snippetExamples'
+import { EXAMPLE_TAG } from '../../../Modules/Snippets/renderer'
 
 // Where a save lands. A tab and the diff it was opened from are the same
 // comparison (renaming the tab already renames the diff), so an edited one is

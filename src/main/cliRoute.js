@@ -5,7 +5,7 @@ import { app, clipboard, dialog, ipcMain } from 'electron'
 import { homedir, tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { startCli } from '../Modules/Cli/index'
-import { EXPLICIT_LANGUAGES } from '../shared-legacy/snippetLanguages'
+import { EXPLICIT_LANGUAGES } from '../Modules/Snippets/index'
 import {
   REVISION_ERROR_KEYS,
   isRevisionSide,

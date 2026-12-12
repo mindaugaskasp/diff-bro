@@ -1,6 +1,6 @@
 <script setup>
 import { useSnippetStore } from '../stores/snippetStore'
-import { TAGS_BEFORE_MORE } from '../utils/snippetState'
+import { TAGS_BEFORE_MORE } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({

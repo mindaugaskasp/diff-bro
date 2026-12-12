@@ -24,7 +24,7 @@ import { tabsFullMessage as moduleTabsFull } from '../../../src/Modules/Cli/Doma
 import type { Term } from '../../../src/Modules/Cli/Domain/Term'
 import { termOf } from '../../../src/Modules/Cli/Domain/termOf'
 import { startCli } from '../../../src/Modules/Cli/index'
-import { EXPLICIT_LANGUAGES } from '../../../src/shared-legacy/snippetLanguages.js'
+import { EXPLICIT_LANGUAGES } from '../../../src/Modules/Snippets/Domain/explicitLanguages'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 
 export type { CommandEntry } from '../../../src/Modules/Cli/Domain/commands'
@@ -106,7 +106,7 @@ export function completeLine(names: readonly string[], line: string): [string[],
 
 // ── the conversation's pure parts ────────────────────────────────────────────
 
-export const SYNTAXES = EXPLICIT_LANGUAGES as readonly string[]
+export const SYNTAXES = EXPLICIT_LANGUAGES
 export const BODY_SAVE = BODY_SAVE_WORDS
 export const BODY_ABORT = BODY_ABORT_WORDS
 

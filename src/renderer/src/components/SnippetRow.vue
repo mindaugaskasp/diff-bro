@@ -2,12 +2,11 @@
 import { computed } from 'vue'
 import { useSnippetStore, languageOf } from '../stores/snippetStore'
 import { rowKind } from '../utils/rowKind'
-import { ownTags } from '../utils/snippetState'
+import { isSecret, ownTags } from '../../../Modules/Snippets/renderer'
 import { shaped } from '../utils/props'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ShowInFolderButton from './ShowInFolderButton.vue'
 import RowMeta from './RowMeta.vue'
-import { SECRET_NOTICE, isSecret } from '../utils/secretSnippet'
 import { useSnippetDrag } from '../composables/useSnippetDrag'
 import { injectRowReorder } from '../composables/useRowReorder'
 import { useUiStore } from '../stores/uiStore'
@@ -85,7 +84,7 @@ function onDragStart(e) {
             v-if="isSecret(entry)"
             class="secret-mark"
             name="lock"
-            :data-tip="SECRET_NOTICE"
+            :data-tip="$t('snippetRow.secretNotice')"
           />
           <span class="nm">{{ entry.name }}</span>
         </span>

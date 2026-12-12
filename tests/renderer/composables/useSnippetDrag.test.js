@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { useSnippetDrag } from '../../../src/renderer/src/composables/useSnippetDrag'
-import { DRAG_TYPE } from '../../../src/renderer/src/utils/snippetSource'
+import { SNIPPET_DRAG_TYPE } from '../../../src/Modules/Snippets/renderer'
 
 // A DataTransfer stand-in that records what was set, so the test can assert what
 // actually travels rather than that a method was called.
@@ -28,7 +28,7 @@ describe('useSnippetDrag — starting a drag', () => {
     const dt = transfer()
     startDrag({ dataTransfer: dt }, { id: 'e1', name: 'Deploy config', secret: false })
 
-    expect(JSON.parse(dt._data[DRAG_TYPE])).toEqual(['e1'])
+    expect(JSON.parse(dt._data[SNIPPET_DRAG_TYPE])).toEqual(['e1'])
     // The whole payload, checked as one string: nothing may carry the body.
     expect(JSON.stringify(dt._data)).not.toContain('Deploy config')
   })
@@ -39,7 +39,7 @@ describe('useSnippetDrag — starting a drag', () => {
     const e = { dataTransfer: dt, preventDefault: vi.fn() }
     startDrag(e, { id: 's1', name: 'Prod API key', secret: true })
 
-    expect(dt._data[DRAG_TYPE]).toBeUndefined()
+    expect(dt._data[SNIPPET_DRAG_TYPE]).toBeUndefined()
     expect(e.preventDefault).toHaveBeenCalled()
   })
 
@@ -69,12 +69,11 @@ describe('useSnippetDrag — recognising a drop', () => {
 
   // A drag from outside the app can claim our type and say anything.
   it('does not trust a hand-crafted payload', () => {
-    expect(snippetIdsIn(transfer({ [DRAG_TYPE]: 'not json' }))).toEqual([])
-    expect(snippetIdsIn(transfer({ [DRAG_TYPE]: '{"id":"a"}' }))).toEqual([])
-    expect(snippetIdsIn(transfer({ [DRAG_TYPE]: JSON.stringify(['a', 'b', 'c']) }))).toEqual([
-      'a',
-      'b'
-    ])
+    expect(snippetIdsIn(transfer({ [SNIPPET_DRAG_TYPE]: 'not json' }))).toEqual([])
+    expect(snippetIdsIn(transfer({ [SNIPPET_DRAG_TYPE]: '{"id":"a"}' }))).toEqual([])
+    expect(
+      snippetIdsIn(transfer({ [SNIPPET_DRAG_TYPE]: JSON.stringify(['a', 'b', 'c']) }))
+    ).toEqual(['a', 'b'])
   })
 })
 
@@ -87,7 +86,7 @@ describe('useSnippetDrag — the dragenter guard', () => {
 
   it('recognises a snippet drag from the types alone', () => {
     const protectedTransfer = {
-      types: [DRAG_TYPE],
+      types: [SNIPPET_DRAG_TYPE],
       getData: () => {
         throw new Error('getData must not be called during dragenter')
       }

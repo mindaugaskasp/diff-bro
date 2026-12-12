@@ -5,7 +5,7 @@ import {
   tabSnippetSource,
   unregisterTabContent
 } from '../../../src/renderer/src/composables/useTabContent'
-import { TAB_DRAG_TYPE } from '../../../src/renderer/src/utils/snippetSource'
+import { TAB_DRAG_TYPE } from '../../../src/Modules/Snippets/renderer'
 
 const live = (over = {}) => ({
   name: 'Notes',

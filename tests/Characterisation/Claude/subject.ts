@@ -15,8 +15,9 @@ import { diffBinding as diffAad } from '../../../src/Modules/Vault/Domain/diffBi
 import { snippetBinding as snippetAad } from '../../../src/Modules/Vault/Domain/snippetBinding'
 import { proposalInbox } from '../../../src/Modules/Vault/Infrastructure/proposalInbox'
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { EXPLICIT_LANGUAGES } from '../../../src/shared-legacy/snippetLanguages.js'
-import { MAX_TAG_DEPTH, isTagTooDeep } from '../../../src/shared-legacy/tagPath.js'
+import { EXPLICIT_LANGUAGES } from '../../../src/Modules/Snippets/Domain/explicitLanguages'
+import { isTagTooDeep } from '../../../src/Modules/Snippets/Domain/isTagTooDeep'
+import { MAX_TAG_DEPTH } from '../../../src/Modules/Snippets/Domain/maxTagDepth'
 import { diffLines, toUnifiedDiff } from '../../../src/shared-legacy/unifiedDiff.js'
 
 type Fields = Readonly<Record<string, unknown>>
@@ -30,7 +31,7 @@ function ask(subject: unknown, ...given: readonly unknown[]): unknown {
 export const SCOPES: readonly string[] = MODULE_SCOPES
 
 // The languages a proposed snippet may name: the editor's own.
-export const SNIPPET_LANGUAGES = EXPLICIT_LANGUAGES as readonly string[]
+export const SNIPPET_LANGUAGES = EXPLICIT_LANGUAGES
 
 export interface Grant {
   readonly isEnabled: boolean

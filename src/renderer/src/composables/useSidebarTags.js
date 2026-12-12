@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { toggleTag } from '../utils/tagFilter'
+import { toggledTags } from '../../../Modules/Snippets/renderer'
 import { useSnippetStore } from '../stores/snippetStore'
 import { useUiStore } from '../stores/uiStore'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
@@ -32,7 +32,7 @@ export function useSidebarTags() {
     all,
     /** The tags carried in one list, for the search box's # scope. */
     namesIn: (panel) => unique(panel === 'snippets' ? snippets.entries : vault.entries),
-    pick: (name) => (ui.sidebarTags = toggleTag(ui.sidebarTags, name)),
+    pick: (name) => (ui.sidebarTags = toggledTags(ui.sidebarTags, name)),
     clear: () => (ui.sidebarTags = [])
   }
 }

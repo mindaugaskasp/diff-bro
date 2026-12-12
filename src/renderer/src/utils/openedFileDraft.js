@@ -1,5 +1,5 @@
 import { languageForName } from '../adapters/textAdapter'
-import { EXPLICIT_LANGUAGES } from '../../../shared-legacy/snippetLanguages'
+import { EXPLICIT_LANGUAGES } from '../../../Modules/Snippets/renderer'
 
 const folderOf = (path) => String(path).replace(/[\\/][^\\/]*$/, '')
 

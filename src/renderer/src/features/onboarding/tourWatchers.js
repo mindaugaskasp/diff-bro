@@ -4,7 +4,7 @@ import { useTabsStore } from '../../stores/tabsStore'
 import { useUiStore } from '../../stores/uiStore'
 import { isSnippetTab } from '../../utils/tabs'
 import { tabContent } from '../../utils/tabContent'
-import { parseTemplateVars } from '../../utils/templateVars'
+import { parseTemplateVars } from '../../../../Modules/Snippets/renderer'
 
 const isNewSnippetTab = (tab) => isSnippetTab(tab) && !tab.snippet.id
 

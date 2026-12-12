@@ -1,5 +1,10 @@
 import { computed, ref } from 'vue'
-import { DIFF_DRAG_TYPE, TAB_DRAG_TYPE, dragIdsFrom, isSampleDrag } from '../utils/snippetSource'
+import {
+  DIFF_DRAG_TYPE,
+  TAB_DRAG_TYPE,
+  dragIdsFrom,
+  isSampleDrag
+} from '../../../Modules/Snippets/renderer'
 import { tabSnippetSource } from './useTabContent'
 import { openSavedDiff } from './useSavedDiffOpen'
 import { isSnippetDragType } from './useSnippetDrag'

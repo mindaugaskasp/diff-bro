@@ -2,8 +2,15 @@
 // tags are a concern of their own and the store they live in is at its cap.
 // `deleteTag` stays behind: it sweeps the vault too, and importing vaultStore
 // from here would close a new cycle through snippetStore.
-import { MAX_TAGS, TAG_PALETTE, cleanTag, dropTag, nextRank } from '../utils/snippetState'
+import { MAX_TAGS, TAG_PALETTE, cleanTag, nextRank } from '../../../Modules/Snippets/renderer'
 import { useUiStore } from './uiStore'
+
+function dropTag(entries, name) {
+  for (const entry of entries ?? []) {
+    const place = entry.tags?.indexOf(name) ?? -1
+    if (place > -1) entry.tags.splice(place, 1)
+  }
+}
 
 // Also from the sidebar filter, which would otherwise hide rows behind a tag with no chip left.
 export function forgetTag(name, ...entryLists) {

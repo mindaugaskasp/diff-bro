@@ -1,5 +1,5 @@
 import { snippetFile } from '../../../Modules/Clipboard/renderer'
-import { isSecret } from './secretSnippet'
+import { isSecret } from '../../../Modules/Snippets/renderer'
 import { tabContent } from './tabContent'
 
 /**

@@ -1001,6 +1001,7 @@
     "imported": "Snippets imported. {note}"
   },
   "snippetRow": {
+    "secretNotice": "Hidden — copy it to use it.",
     "copiedNotice": "Copied Snippet - {name}",
     "viewDiagram": "View diagram",
     "openLinkInBrowser": "Open link in browser",

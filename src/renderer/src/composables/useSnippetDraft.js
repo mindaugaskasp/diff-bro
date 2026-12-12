@@ -4,12 +4,15 @@ import { useDiffStore } from '../stores/diffStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useImageExportStore } from '../features/imageExport'
 import { detectSnippetLanguage } from '../utils/detectLanguage'
-import { expandTemplates } from '../utils/snippetTemplates'
+import {
+  expandTemplates,
+  fillVars,
+  isSameTagSet,
+  isSecret,
+  ownTags
+} from '../../../Modules/Snippets/renderer'
 import { repairMermaid } from '../utils/mermaid'
 import { useUiStore } from '../stores/uiStore'
-import { isSecret } from '../utils/secretSnippet'
-import { isSameTagSet, ownTags } from '../utils/snippetState'
-import { fillVars } from '../utils/templateVars'
 
 // A blank draft or the existing snippet's metadata; its content arrives later
 // (decrypted).

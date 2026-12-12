@@ -3,8 +3,7 @@ import { useDiffStore } from '../stores/diffStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useSnippetStore } from '../stores/snippetStore'
 import { useUiStore } from '../stores/uiStore'
-import { fillTemplate, parseTemplateVars } from '../utils/templateVars'
-import { presetFills } from '../utils/snippetTemplates'
+import { fillTemplate, parseTemplateVars, presetFills } from '../../../Modules/Snippets/renderer'
 import { t } from '../i18n'
 
 // A blank left empty is copied as written.

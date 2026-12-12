@@ -1,6 +1,10 @@
 import { t } from '../../i18n'
 import { useSnippetStore } from '../../stores/snippetStore'
-import { EXAMPLE_SNIPPET, EXAMPLE_SNIPPET_V2, EXAMPLE_TAG } from '../../utils/snippetExamples'
+import {
+  EXAMPLE_TAG,
+  MERMAID_EXAMPLE,
+  MERMAID_EXAMPLE_V2
+} from '../../../../Modules/Snippets/renderer'
 
 async function exampleId(snippets, { nameKey, ...example }) {
   const name = t(nameKey)
@@ -15,7 +19,7 @@ async function exampleId(snippets, { nameKey, ...example }) {
  */
 export async function ensureDiagramExamples() {
   const snippets = useSnippetStore()
-  const v2 = await exampleId(snippets, EXAMPLE_SNIPPET_V2)
-  const example = await exampleId(snippets, EXAMPLE_SNIPPET)
+  const v2 = await exampleId(snippets, MERMAID_EXAMPLE_V2)
+  const example = await exampleId(snippets, MERMAID_EXAMPLE)
   return example && v2 ? { example, v2 } : null
 }

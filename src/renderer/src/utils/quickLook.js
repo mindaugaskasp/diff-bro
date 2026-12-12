@@ -1,4 +1,4 @@
-import { isSecret } from './secretSnippet'
+import { isSecret } from '../../../Modules/Snippets/renderer'
 import { matchScore } from '../../../Shared/Ui/matchScore'
 import { NO_MATCH as NO_ROW_MATCH } from '../../../Shared/Ui/noMatch'
 import { rankedMatches } from '../../../Shared/Ui/rankedMatches'
