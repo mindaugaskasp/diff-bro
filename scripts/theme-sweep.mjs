@@ -2100,7 +2100,9 @@ async function main() {
     process.exit(1)
   }
   const userDataDir = mkdtempSync(join(tmpdir(), 'diffbro-sweep-'))
-  const { fingerprint } = await import(pathToFileURL(join(ROOT, 'src/main/sealing.js')).href)
+  const { fingerprintOf: fingerprint } = await import(
+    pathToFileURL(join(ROOT, 'src/Modules/Sharing/Infrastructure/fingerprintOf.ts')).href
+  )
   // Seed the trust store on disk before launch — the manager reads it on open.
   const keys = [
     { label: 'Ana — work laptop', email: 'ana.petrauskas@example.com' },

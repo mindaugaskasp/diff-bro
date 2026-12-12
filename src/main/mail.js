@@ -5,9 +5,8 @@ import { BrowserWindow, dialog, shell } from 'electron'
 import { isSafeMailtoUrl } from './linkPolicy'
 import { addressesFor } from './trustedKeys'
 import { sealAndWrite } from './shareExport'
-import { encodePublicKey } from './sealing'
+import { encodePublicKey, guardedByIdentity as guardIdentity } from '../Modules/Sharing/index'
 import { getIdentity, keyFileBasename, pubWithLabel } from './share'
-import { guardIdentity } from './shareCore'
 
 export const mailLent = {
   addressesFor,

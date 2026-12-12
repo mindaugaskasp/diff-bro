@@ -5,7 +5,7 @@
 import { dialog } from 'electron'
 import { writeFile } from 'fs/promises'
 import { dirname, join } from 'path'
-import { sealEntry, shareFilename, ttlError } from './sealing'
+import { sealEntry, shareFilename, ttlRefusal as ttlError } from '../Modules/Sharing/index'
 import { readTrusted } from './trustedKeys'
 import { t } from './i18n'
 

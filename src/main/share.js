@@ -1,4 +1,4 @@
-// Secure diff sharing — Electron glue (crypto is in sealing.js). Each install
+// Secure diff sharing — Electron glue (crypto is in src/Modules/Sharing). Each install
 // has two keypairs (private halves wrapped by the OS keychain); peers exchange
 // public .diffbrokey files both ways before a (single-recipient) share works.
 import { clipboard, dialog, ipcMain, safeStorage } from 'electron'
@@ -7,27 +7,28 @@ import { basename } from 'path'
 import { dataFile } from './appData'
 import {
   KEY_FORMAT,
-  createIdentityKeys,
+  IdentityUnavailableError as IdentityUnavailable,
+  bundleRefusal as validateSnippetBundle,
   decodePublicKey,
   encodePublicKey,
-  fingerprint,
+  fingerprintOf as fingerprint,
+  guardedByIdentity as guardIdentity,
+  importedKeyName,
   isAcceptedKeyFormat,
-  rebuiltPublicKey,
+  isRotationValid as verifyRotation,
+  keyNameProblem,
+  keyReadRefusal as keyReadError,
+  newIdentityKeys as createIdentityKeys,
+  normalizeKeyName,
   openSealedWith,
+  rebuiltPublicKey,
   shareFilename,
   signRotation,
-  verifyRotation
-} from './sealing'
+  vettedConfig
+} from '../Modules/Sharing/index'
+import { isValidEmail } from '../Modules/Mail/index'
 import { mayReadPath } from './files'
-import { IdentityUnavailable, guardIdentity, validateRestoredConfig } from './shareCore'
 import { identityPersisted } from './identityEvents'
-import {
-  importedKeyName,
-  keyNameProblem,
-  keyReadError,
-  normalizeKeyName
-} from '../shared-legacy/keyName'
-import { validateSnippetBundle } from './snippetSealing'
 import {
   checkedTrustedName,
   readTrusted,
@@ -60,8 +61,7 @@ export async function getIdentity() {
   ])
   const missing = (r) => r.status === 'rejected' && r.reason?.code === 'ENOENT'
 
-  // Only BOTH halves missing is "first run" — a partial/unreadable state must
-  // never regenerate over a recoverable key.
+  // Only BOTH halves missing is "first run": never regenerate over a recoverable key.
   if (missing(privRes) && missing(pubRes)) {
     const { priv, pub } = createIdentityKeys()
     await persistIdentity(priv, pub)
@@ -482,9 +482,9 @@ async function retireCurrentIdentity(incomingFp) {
 // A decryptable backup is still validated (same checks as a snippet import)
 // before anything is applied.
 async function applyRestoredConfig({ identity, trusted, snippets, settings, vault, session }) {
-  const vetted = validateRestoredConfig(
+  const vetted = vettedConfig(
     { identity, trusted, snippets, vault },
-    { snippetError: validateSnippetBundle }
+    { isValidEmail, snippetRefusal: validateSnippetBundle }
   )
   if (vetted.error) return { error: vetted.error }
   if (vetted.identity) {

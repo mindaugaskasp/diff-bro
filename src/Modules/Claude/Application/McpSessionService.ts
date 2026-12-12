@@ -1,7 +1,7 @@
 import { PROTOCOL_VERSIONS } from '../Domain/protocolVersions'
 import { RPC_CODES } from '../Domain/rpcCodes'
 import { RpcError } from '../Domain/RpcError'
-import { utf8Length } from '../Domain/utf8Length'
+import { utf8Length } from '../../../Shared/Kernel/utf8Length'
 import type { McpHandlers } from './McpHandlers'
 
 type Fields = Readonly<Record<string, unknown>>

@@ -280,7 +280,14 @@ async function run() {
   const located = await import(join(src, 'Modules/Vault/Infrastructure/recordedFolder.ts'))
   const { sealText } = await import(join(src, 'Modules/Vault/Infrastructure/sealText.ts'))
   const { openText } = await import(join(src, 'Modules/Vault/Infrastructure/openText.ts'))
-  const sealing = await import(join(src, 'main/sealing.js'))
+  const keys = await import(join(src, 'Modules/Sharing/Infrastructure/newIdentityKeys.ts'))
+  const prints = await import(join(src, 'Modules/Sharing/Infrastructure/fingerprintOf.ts'))
+  const seals = await import(join(src, 'Modules/Sharing/Infrastructure/sealEntry.ts'))
+  const sealing = {
+    createIdentityKeys: keys.newIdentityKeys,
+    fingerprint: prints.fingerprintOf,
+    sealEntry: seals.sealEntry
+  }
   const profile = app.getPath('userData')
   const folder = located.recordedFolder(profile) ?? profile
   mkdirSync(folder, { recursive: true })

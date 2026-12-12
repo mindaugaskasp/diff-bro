@@ -1,5 +1,5 @@
 // Sending a diff to someone and trusting the keys that make it possible. The
-// sealing itself lives in main (src/main/sealing.js) behind IPC — nothing here
+// sealing itself lives in main (src/Modules/Sharing) behind IPC — nothing here
 // touches key material, and nothing here decides who a file is sealed for
 // beyond passing the fingerprints the user chose.
 

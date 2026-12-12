@@ -1,18 +1,25 @@
 // The one file that knows where a key as text and a key's name live: what a
 // pasted block is read as, and the rules a contact's name is held to. The
-// suite beside it is frozen through the conversion; only these bindings move.
-import * as legacyText from '../../../src/main/keyText.js'
-import * as legacyName from '../../../src/shared-legacy/keyName.js'
+// suite beside it was frozen through the conversion; only these bindings moved.
+import { distinctKeyName as moduleDistinctKeyName } from '../../../src/Modules/Sharing/Domain/distinctKeyName'
+import { importedKeyName as moduleImportedKeyName } from '../../../src/Modules/Sharing/Domain/importedKeyName'
+import { isSameKeyName as moduleIsSameKeyName } from '../../../src/Modules/Sharing/Domain/isSameKeyName'
+import { keyNameLength as moduleKeyNameLength } from '../../../src/Modules/Sharing/Domain/keyNameLength'
+import { keyNameProblem as moduleKeyNameProblem } from '../../../src/Modules/Sharing/Domain/keyNameProblem'
+import { keyReadRefusal as moduleKeyReadRefusal } from '../../../src/Modules/Sharing/Domain/keyReadRefusal'
+import { MAX_KEY_NAME as MODULE_MAX_KEY_NAME } from '../../../src/Modules/Sharing/Domain/maxKeyName'
+import { nameHolder } from '../../../src/Modules/Sharing/Domain/nameHolder'
+import { normalizeKeyName as moduleNormalizeKeyName } from '../../../src/Modules/Sharing/Domain/normalizeKeyName'
+import { MAX_KEY_TEXT_BYTES as MODULE_MAX_KEY_TEXT_BYTES } from '../../../src/Modules/Sharing/Infrastructure/maxKeyTextBytes'
+import { pairingKeyText as modulePairingKeyText } from '../../../src/Modules/Sharing/Infrastructure/pairingKeyText'
+import { parseKeyText } from '../../../src/Modules/Sharing/Infrastructure/parseKeyText'
+import { parsePairingKey } from '../../../src/Modules/Sharing/Infrastructure/parsePairingKey'
 
 type Fields = Readonly<Record<string, unknown>>
 
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
-
 // ── a key as text ────────────────────────────────────────────────────────────
 
-export const MAX_KEY_TEXT_BYTES: number = legacyText.MAX_KEY_TEXT_BYTES
+export const MAX_KEY_TEXT_BYTES: number = MODULE_MAX_KEY_TEXT_BYTES
 
 export interface ParsedKey {
   // The key, rebuilt to the current format.
@@ -23,9 +30,10 @@ export interface ParsedKey {
   readonly refusal?: string
 }
 
-function parsedBy(parse: unknown, text: unknown): ParsedKey {
+function parsedBy(parse: (text: unknown) => object, text: unknown): ParsedKey {
   try {
-    return ask(parse, text) as ParsedKey
+    const parsed = parse(text) as Required<ParsedKey>
+    return { key: { ...parsed.key }, fp: parsed.fp, defaultLabel: parsed.defaultLabel }
   } catch (fault) {
     return { refusal: fault instanceof Error ? fault.message : String(fault) }
   }
@@ -33,37 +41,37 @@ function parsedBy(parse: unknown, text: unknown): ParsedKey {
 
 // What a pasted block is read as: a key, or why it is not one.
 export function parsedKeyText(text: unknown): ParsedKey {
-  return parsedBy(legacyText.parseKeyText, text)
+  return parsedBy(parseKeyText, text)
 }
 
 // A key exchanged by pairing: the name inside it is never read.
 export function parsedPairingKey(text: unknown): ParsedKey {
-  return parsedBy(legacyText.parsePairingKey, text)
+  return parsedBy(parsePairingKey, text)
 }
 
 export function pairingKeyText(key: unknown): string {
-  return ask(legacyText.pairingKeyText, key) as string
+  return modulePairingKeyText(Object(key) as object)
 }
 
 // ── a key's name ─────────────────────────────────────────────────────────────
 
-export const MAX_KEY_NAME: number = legacyName.MAX_KEY_NAME
+export const MAX_KEY_NAME: number = MODULE_MAX_KEY_NAME
 
 export function normalizeKeyName(name: unknown): string {
-  return ask(legacyName.normalizeKeyName, name) as string
+  return moduleNormalizeKeyName(name)
 }
 
 // In characters as a reader counts them.
 export function keyNameLength(name: string): number {
-  return ask(legacyName.keyNameLength, name) as number
+  return moduleKeyNameLength(name)
 }
 
 export function keyNameProblem(name: unknown): string | null {
-  return ask(legacyName.keyNameProblem, name) as string | null
+  return moduleKeyNameProblem(name)
 }
 
 export function isSameKeyName(first: unknown, second: unknown): boolean {
-  return ask(legacyName.isSameKeyName, first, second) as boolean
+  return moduleIsSameKeyName(first, second)
 }
 
 export interface Named {
@@ -77,7 +85,7 @@ export function holderOf(
   name: unknown,
   fingerprint: unknown
 ): Named | null {
-  return ask(legacyName.takenBy, trusted, name, fingerprint) as Named | null
+  return nameHolder(trusted, name, fingerprint)
 }
 
 // The name with the first free " (n)" after it, shortened so it still fits.
@@ -86,18 +94,13 @@ export function distinctKeyName(
   trusted: readonly Named[],
   fingerprint?: string
 ): string {
-  return ask(
-    legacyName.distinctKeyName,
-    name,
-    trusted,
-    ...(fingerprint ? [fingerprint] : [])
-  ) as string
+  return moduleDistinctKeyName(name, trusted, fingerprint ?? null)
 }
 
 // A name read from a key file or text: refused, never cut, when too long.
 export function importedKeyName(name: unknown): { name: string } | { refusal: string } {
   try {
-    return { name: ask(legacyName.importedKeyName, name) as string }
+    return { name: moduleImportedKeyName(name) }
   } catch (fault) {
     return { refusal: fault instanceof Error ? fault.message : String(fault) }
   }
@@ -105,9 +108,5 @@ export function importedKeyName(name: unknown): { name: string } | { refusal: st
 
 // What a failed key read reports: that its name was too long, or the fallback.
 export function keyReadRefusal(fault: unknown, fallback?: string): string {
-  return ask(
-    legacyName.keyReadError,
-    fault,
-    ...(fallback === undefined ? [] : [fallback])
-  ) as string
+  return moduleKeyReadRefusal(fault, fallback)
 }

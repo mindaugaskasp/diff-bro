@@ -7,8 +7,13 @@ import { join } from 'path'
 import { promisify } from 'util'
 import { decryptionIdentities, getIdentity } from '../share'
 import { checkedTrustedName, readTrusted, removeTrusted, storeTrusted } from '../trustedKeys'
-import { pairingKeyText, parsePairingKey } from '../keyText'
-import { openSealedWith, sealEntry, ttlError } from '../sealing'
+import {
+  openSealedWith,
+  pairingKeyText,
+  parsePairingKey,
+  sealEntry,
+  ttlRefusal as ttlError
+} from '../../Modules/Sharing/index'
 import { readSnippetStore } from '../appData'
 import { entriesOf, isSecretEntry, parsedStore as parseStore } from '../../Modules/Vault/index'
 import { appendLog } from '../logger'

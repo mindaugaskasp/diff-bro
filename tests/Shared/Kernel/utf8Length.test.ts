@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { utf8Length } from '../../../../src/Modules/Claude/Domain/utf8Length'
+import { utf8Length } from '../../../src/Shared/Kernel/utf8Length'
 
 describe('utf8Length', () => {
   it.each([

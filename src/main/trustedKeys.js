@@ -10,7 +10,7 @@ import { ipcMain } from 'electron'
 import { readFile, writeFile } from 'fs/promises'
 import { dataFile } from './appData'
 import { isValidEmail, normalizeEmail } from '../Modules/Mail/index'
-import { keyNameProblem, normalizeKeyName, takenBy } from '../shared-legacy/keyName'
+import { keyNameProblem, nameHolder as takenBy, normalizeKeyName } from '../Modules/Sharing/index'
 
 const trustPath = () => dataFile('trusted-keys.json')
 
@@ -28,7 +28,7 @@ const writeTrusted = (list) => writeFile(trustPath(), JSON.stringify(list, null,
 
 /**
  * Replace the whole list — a config restore, and the only caller that may. The
- * list must already have been vetted (shareCore.validateRestoredConfig): this
+ * list must already have been vetted (the Sharing module's vettedConfig): this
  * writes what it is given.
  */
 export const replaceTrusted = (list) => writeTrusted(list)

@@ -22,7 +22,9 @@ vi.mock('electron', () => ({
 }))
 vi.mock('../../src/main/trustedKeys', () => ({ readTrusted: () => Promise.resolve(state.trusted) }))
 
-const { createIdentityKeys, shareFilename } = await import('../../src/main/sealing')
+const { newIdentityKeys: createIdentityKeys } =
+  await import('../../src/Modules/Sharing/Infrastructure/newIdentityKeys')
+const { shareFilename } = await import('../../src/Modules/Sharing/Infrastructure/shareFilename')
 const { sealAndWrite } = await import('../../src/main/shareExport')
 
 const HOUR = 3600_000

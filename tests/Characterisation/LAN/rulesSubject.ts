@@ -1,7 +1,7 @@
 // The one file that knows where the rules of pairing, sending and revoking
 // live. The suites beside it were frozen through the conversion; only these
 // bindings moved. Identity keys are made by Sharing, which is still legacy.
-import { createIdentityKeys } from '../../../src/main/sealing.js'
+import { newIdentityKeys as createIdentityKeys } from '../../../src/Modules/Sharing/Infrastructure/newIdentityKeys'
 import { cleanFingerprints as moduleCleanFingerprints } from '../../../src/Modules/LAN/Domain/cleanFingerprints'
 import { CODE_ALPHABET as MODULE_ALPHABET } from '../../../src/Modules/LAN/Domain/codeAlphabet'
 import { CODE_LENGTH as MODULE_CODE_LENGTH } from '../../../src/Modules/LAN/Domain/codeLength'

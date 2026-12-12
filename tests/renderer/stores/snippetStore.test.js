@@ -7,8 +7,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { randomBytes } from 'crypto'
 import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { createIdentityKeys } from '../../../src/main/sealing'
-import { openSnippets, sealSnippets } from '../../../src/main/snippetSealing'
+import { newIdentityKeys as createIdentityKeys } from '../../../src/Modules/Sharing/Infrastructure/newIdentityKeys'
+import { openSnippets as openWith } from '../../../src/Modules/Sharing/Infrastructure/openSnippets'
+import { sealSnippets as sealWith } from '../../../src/Modules/Sharing/Infrastructure/sealSnippets'
+import { scryptDeriver as deriver } from '../../../src/Modules/Vault/Infrastructure/scryptDeriver'
+
+const sealSnippets = (bundle, passphrase, sender) =>
+  sealWith(bundle, { passphrase, deriver }, sender)
+const openSnippets = (file, passphrase, trusted) => openWith(file, { passphrase, deriver }, trusted)
 import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 import {
   MAX_TAGS,

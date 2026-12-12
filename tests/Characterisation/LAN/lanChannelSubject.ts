@@ -8,7 +8,9 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { vi } from 'vitest'
-import { createIdentityKeys, encodePublicKey, sealEntry } from '../../../src/main/sealing.js'
+import { encodePublicKey } from '../../../src/Modules/Sharing/Infrastructure/encodePublicKey'
+import { newIdentityKeys as createIdentityKeys } from '../../../src/Modules/Sharing/Infrastructure/newIdentityKeys'
+import { sealEntry } from '../../../src/Modules/Sharing/Infrastructure/sealEntry'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, request: unknown) => Promise<unknown>

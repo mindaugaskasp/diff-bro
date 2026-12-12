@@ -81,7 +81,7 @@ where the concept lives in this repo.
   random salt) into the actual AES key.
 - **Sign-then-encrypt** — the sealing order: sign the payload, then encrypt, so
   the ciphertext reveals nothing and only the addressed recipient can open it
-  (`src/main/sealing.js`).
+  (`src/Modules/Sharing`).
 - **Fingerprint** — a short hash of a public key, recomputed on import to
   identify a trusted peer.
 

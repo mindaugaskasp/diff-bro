@@ -154,7 +154,7 @@ regression test from decoration.
    `vault:encrypt`/`vault:decrypt`; identity private keys stay behind
    `safeStorage` in userData. Never add an IPC handler that returns key
    material to the renderer.
-5. **Crypto invariants** (see `src/main/sealing.js` and `src/Modules/Vault`):
+5. **Crypto invariants** (see `src/Modules/Sharing` and `src/Modules/Vault`):
    sealed shares are sign-then-encrypt, bound to the AUDIENCE (the sorted,
    digested recipient set — see `audienceOf`) in both the signature
    (payload ‖ audience) and the content GCM AAD, with each per-recipient
@@ -694,12 +694,12 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   new event guard. _Layout_ (alignment, sizing, overlap) can't be asserted in
   jsdom — verify it in the Docker env with screenshots, and encode the
   invariant as a shared class/token (see the band system) so it can't drift.
-- Every behavior change in `src/main/sealing.js`, `src/Modules/Vault`, the
+- Every behavior change in `src/Modules/Sharing`, `src/Modules/Vault`, the
   Pinia stores, or the adapters needs a test in the same change. Crypto
   code additionally needs negative tests (tamper, wrong key, expiry).
 - Keep pure logic out of Electron-importing files so it stays unit-testable:
-  `share.js`/`index.js` are thin glue; `sealing.js` and the Vault module are
-  the testable cores. Follow that split for new main-process logic.
+  `share.js`/`index.js` are thin glue; the Sharing and Vault modules are the
+  testable cores. Follow that split for new main-process logic.
 - UI-level changes are verified in the Docker test env (screenshots via
   `xdotool`/`scrot` inside the container; keyboard via `xdotool`, not the
   noVNC page — see `docker/README.md`).

@@ -3,10 +3,12 @@
 // renderer never supplies the text, and the same naming/confirm dialog gates
 // this that gates a picked file: there is no silent-add path.
 import { clipboard, ipcMain } from 'electron'
-import { parseKeyText } from './keyText'
-import { keyReadError } from '../shared-legacy/keyName'
+import {
+  guardedByIdentity as guardIdentity,
+  keyReadRefusal as keyReadError,
+  parseKeyText
+} from '../Modules/Sharing/index'
 import { getIdentity, vouchedBy } from './share'
-import { guardIdentity } from './shareCore'
 
 export function registerKeyExchangeIpc() {
   ipcMain.handle(

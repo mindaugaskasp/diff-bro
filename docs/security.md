@@ -589,7 +589,7 @@ import dialog names which key vouched and still says to verify.
   ~2¹²⁸ and collisions (adversary controls both keys) at ~2⁶⁴.
 - Wire formats are versioned (`diffbro-key/2`, `diffbro-share/4`) and matched
   exactly. **Rotation:** if a format is found vulnerable, bump its version
-  constant in `src/main/sealing.js` and ship a release — old-format files then
+  constant in `src/Modules/Sharing/Domain` and ship a release — old-format files then
   stop opening and all new files use the new version. (The current versions
   revoked the earlier 64-bit-fingerprint key/share formats.)
 

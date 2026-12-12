@@ -4,7 +4,8 @@ import { mailPortsOf } from '../../../src/App/Main/mailPortsOf'
 import { composePreload } from '../../../src/App/Preload/composePreload'
 import { legacyMailApi } from '../../../src/App/Preload/legacyMailApi'
 import * as legacyPolicy from '../../../src/main/linkPolicy.js'
-import * as legacyCore from '../../../src/main/shareCore.js'
+import { guardedByIdentity } from '../../../src/Modules/Sharing/Application/guardedByIdentity'
+import { IdentityUnavailableError } from '../../../src/Modules/Sharing/Domain/IdentityUnavailableError'
 import { buildMailto as moduleBuildMailto } from '../../../src/Modules/Mail/Application/buildMailto'
 import { bodyText as moduleBodyText } from '../../../src/Modules/Mail/Domain/bodyText'
 import { fillTemplate as moduleFillTemplate } from '../../../src/Modules/Mail/Domain/fillTemplate'
@@ -77,7 +78,7 @@ export const desk: Desk = {
 function identity(): Promise<unknown> {
   return desk.hasIdentity
     ? Promise.resolve({ priv: {}, pub: { fingerprint: 'me' } })
-    : Promise.reject(new legacyCore.IdentityUnavailable())
+    : Promise.reject(new IdentityUnavailableError())
 }
 
 // What src/main/mail.js lends, with Sharing and Electron faked behind it. The
@@ -100,7 +101,7 @@ const lentMail: LegacyMail = {
   keyFileBasename: (label) => `${label || 'diffbro-public-key'}.diffbrokey`,
   encodePublicKey: () => 'KEYFILE fp1234abcd',
   guardIdentity: (run) => {
-    const guarded: () => Promise<unknown> = legacyCore.guardIdentity(run)
+    const guarded: () => Promise<unknown> = guardedByIdentity(run)
     return guarded
   },
   isSafeMailtoUrl: (url, options) => legacyPolicy.isSafeMailtoUrl(url, options),

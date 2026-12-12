@@ -42,7 +42,9 @@ describe('the src modules make local-seed loads standalone', () => {
         'Modules/Vault/Infrastructure/recordedFolder.ts',
         'Modules/Vault/Infrastructure/sealText.ts',
         'Modules/Vault/Infrastructure/openText.ts',
-        'main/sealing.js'
+        'Modules/Sharing/Infrastructure/newIdentityKeys.ts',
+        'Modules/Sharing/Infrastructure/fingerprintOf.ts',
+        'Modules/Sharing/Infrastructure/sealEntry.ts'
       ])
     )
   })

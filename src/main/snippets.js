@@ -1,10 +1,14 @@
-// Snippets export/import — Electron glue around snippetSealing.js. Signs with
+// Snippets export/import — Electron glue around the Sharing module's snippet file. Signs with
 // this install's identity; import is gated only by the passphrase (no peer setup).
 import { dialog, ipcMain } from 'electron'
 import { readFile, stat, writeFile } from 'fs/promises'
 import { getIdentity } from './share'
-import { guardIdentity } from './shareCore'
-import { openSnippets, sealSnippets } from './snippetSealing'
+import {
+  guardedByIdentity as guardIdentity,
+  openSnippets,
+  sealSnippets
+} from '../Modules/Sharing/index'
+import { scryptDeriver } from '../Modules/Vault/index'
 import { readTrusted } from './trustedKeys'
 import { t } from './i18n'
 
@@ -31,7 +35,7 @@ export function registerSnippetIpc() {
       })
       if (canceled || !filePath) return { canceled: true }
 
-      const file = await sealSnippets(bundle, passphrase, identity)
+      const file = await sealSnippets(bundle, { passphrase, deriver: scryptDeriver }, identity)
       await writeFile(filePath, JSON.stringify(file, null, 2))
       return { ok: true, path: filePath }
     })
@@ -55,6 +59,6 @@ export function registerSnippetIpc() {
       return { error: 'not-a-snippet-file' }
     }
 
-    return await openSnippets(file, passphrase, await readTrusted())
+    return await openSnippets(file, { passphrase, deriver: scryptDeriver }, await readTrusted())
   })
 }
