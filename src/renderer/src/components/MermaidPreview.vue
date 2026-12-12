@@ -3,7 +3,8 @@
 import { ref } from 'vue'
 import { usePreviewResize } from '../../../App/Renderer/usePreviewResize'
 import { DIAGRAM_THEME_OPTIONS, useZoomPan } from '../../../Modules/Comparison/renderer'
-import MermaidDiagram from './MermaidDiagram.vue'
+import { MermaidDiagram } from '../../../Modules/Comparison/renderer'
+import { diagramDesk } from '../../../App/Renderer/diagramDesk'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
@@ -92,7 +93,12 @@ const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, on
           class="transform"
           :style="{ transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})` }"
         >
-          <MermaidDiagram :code="code" :theme="diagramTheme" @paper="paper = $event" />
+          <MermaidDiagram
+            :desk="diagramDesk"
+            :code="code"
+            :theme="diagramTheme"
+            @paper="paper = $event"
+          />
         </div>
       </div>
     </div>

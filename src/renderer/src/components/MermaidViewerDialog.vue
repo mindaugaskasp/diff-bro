@@ -4,7 +4,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useBackdropClose } from '../../../Shared/Ui/useBackdropClose'
 import { useFullScreen } from '../composables/useFullScreen'
-import MermaidDiagram from './MermaidDiagram.vue'
+import { MermaidDiagram } from '../../../Modules/Comparison/renderer'
+import { diagramDesk } from '../../../App/Renderer/diagramDesk'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import {
@@ -170,6 +171,7 @@ onBeforeUnmount(() => {
           :style="{ transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})` }"
         >
           <MermaidDiagram
+            :desk="diagramDesk"
             :code="view.code"
             :debounce="0"
             :theme="diagramTheme"

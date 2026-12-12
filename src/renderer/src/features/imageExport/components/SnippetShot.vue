@@ -5,7 +5,8 @@ import { computed, ref } from 'vue'
 import { useImageExportStore } from '../imageExportStore'
 import { useCaptureRegion } from '../../../composables/useCaptureRegion'
 import { shaped } from '../../../utils/props'
-import MermaidDiagram from '../../../components/MermaidDiagram.vue'
+import { MermaidDiagram } from '../../../../../Modules/Comparison/renderer'
+import { diagramDesk } from '../../../../../App/Renderer/diagramDesk'
 import SnippetCode from '../../../components/SnippetCode.vue'
 
 const props = defineProps({
@@ -29,6 +30,7 @@ const isDiagram = computed(() => props.shot.lang === 'mermaid')
     <div ref="body" class="shot-body">
       <div v-if="isDiagram" class="shot-figure">
         <MermaidDiagram
+          :desk="diagramDesk"
           :code="shot.code"
           :debounce="0"
           @rendered="imageExport.snippetShotPainted()"

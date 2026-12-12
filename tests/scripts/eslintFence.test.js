@@ -90,13 +90,13 @@ describe('the import bans actually match', () => {
   // sibling is `../imageExport/…`, which does not — and `../*/*` cannot stand in
   // because `*` matches `..` and would ban the core. These pin both directions.
   it.each([
-    ['src/renderer/src/features/openWith/probe.js', "'../imageExport/imageExportStore'"],
+    ['src/renderer/src/features/onboarding/probe.js', "'../imageExport/imageExportStore'"],
     [
-      'src/renderer/src/features/openWith/components/Probe.vue',
+      'src/renderer/src/features/onboarding/components/Probe.vue',
       "'../../imageExport/imageExportStore'"
     ],
     [
-      'src/renderer/src/features/openWith/components/Probe.vue',
+      'src/renderer/src/features/onboarding/components/Probe.vue',
       "'../../imageExport/components/SnippetShot.vue'"
     ]
   ])('bans a sibling slice reached from %s', async (file, spec) => {
@@ -108,13 +108,13 @@ describe('the import bans actually match', () => {
   })
 
   it.each([
-    ['src/renderer/src/features/openWith/probe.js', "'../imageExport'"],
-    ['src/renderer/src/features/openWith/probe.js', "'./openWithStore'"],
-    ['src/renderer/src/features/openWith/probe.js', "'../../stores/uiStore'"],
-    ['src/renderer/src/features/openWith/components/Probe.vue', "'../../../stores/uiStore'"],
-    ['src/renderer/src/features/openWith/components/Probe.vue', "'../openWithStore'"],
+    ['src/renderer/src/features/onboarding/probe.js', "'../imageExport'"],
+    ['src/renderer/src/features/onboarding/probe.js', "'./onboardingStore'"],
+    ['src/renderer/src/features/onboarding/probe.js', "'../../stores/uiStore'"],
+    ['src/renderer/src/features/onboarding/components/Probe.vue', "'../../../stores/uiStore'"],
+    ['src/renderer/src/features/onboarding/components/Probe.vue', "'../onboardingStore'"],
     [
-      'src/renderer/src/features/openWith/components/Probe.vue',
+      'src/renderer/src/features/onboarding/components/Probe.vue',
       "'../../../components/SidebarNav.vue'"
     ]
   ])('allows %s to import %s', async (file, spec) => {

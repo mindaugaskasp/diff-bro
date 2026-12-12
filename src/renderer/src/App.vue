@@ -4,6 +4,8 @@ import { useDiffStore } from '../../App/Renderer/useDiffStore'
 import { comparisonViewerDesk as viewerDesk } from '../../App/Renderer/comparisonViewerDesk'
 import {
   DepsDiffViewer,
+  DiagramDiffViewer,
+  DiffViewer,
   DiskChangeNotice,
   FormatHintBanner,
   StreamedDiffViewer,
@@ -19,9 +21,7 @@ import { useWindowFileDrop } from './composables/useFileDrop'
 import { useSnippetDiffSync } from '../../App/Renderer/snippetComposables'
 import { usePasteShortcut } from './composables/usePasteShortcut'
 import { useSessionPersistence } from './composables/useSessionPersistence'
-import DiffViewer from './components/DiffViewer.vue'
 import SpreadsheetDiffViewer from './components/SpreadsheetDiffViewer.vue'
-import DiagramDiffViewer from './components/DiagramDiffViewer.vue'
 import { MergeView } from '../../App/Renderer/mergeViews'
 import { useMergeStore } from '../../App/Renderer/useMergeStore'
 import StartSurface from './components/StartSurface.vue'
@@ -153,9 +153,12 @@ useWindowFocusRefresh()
           <template v-else-if="store.isReady()">
             <template v-if="store.comparableKind() === 'text'">
               <FormatHintBanner :store="store" />
-              <DiffViewer />
+              <DiffViewer :desk="viewerDesk" />
             </template>
-            <DiagramDiffViewer v-else-if="store.comparableKind() === 'diagram'" />
+            <DiagramDiffViewer
+              v-else-if="store.comparableKind() === 'diagram'"
+              :desk="viewerDesk"
+            />
             <DepsDiffViewer v-else-if="store.comparableKind() === 'deps'" :desk="viewerDesk" />
             <StructureDiffViewer v-else-if="store.comparableKind() === 'tree'" :desk="viewerDesk" />
             <StreamedDiffViewer

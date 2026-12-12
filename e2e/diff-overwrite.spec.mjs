@@ -16,10 +16,13 @@ async function pasteCompare(page, left, right) {
 async function stubOpenFile(app, name) {
   await app.evaluate(({ ipcMain }, fileName) => {
     ipcMain.removeHandler('file:open')
-    ipcMain.handle('file:open', (_e, side) => ({
-      path: `/virtual/${side}-${fileName}`,
-      name: fileName,
-      content: `content of ${fileName}`
+    ipcMain.handle('file:open', (_e, { side }) => ({
+      ok: true,
+      value: {
+        path: `/virtual/${side}-${fileName}`,
+        name: fileName,
+        content: `content of ${fileName}`
+      }
     }))
   }, name)
 }
