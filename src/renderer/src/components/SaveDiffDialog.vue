@@ -2,7 +2,7 @@
 import { t } from '../i18n'
 import { computed, nextTick, ref, onMounted } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
-import { TTL_OPTIONS } from '../stores/vaultStore'
+import { TTL_OPTIONS } from '../../../App/Renderer/vaultViews'
 import { useSnippetStore } from '../stores/snippetStore'
 import { useTabsStore } from '../stores/tabsStore'
 import { useSaveDiffTarget } from '../composables/useSaveDiffTarget'

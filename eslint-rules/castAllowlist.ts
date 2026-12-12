@@ -176,5 +176,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/Vault/rendererSubject.ts',
     reason:
       'The frozen suite reads the vault store of two eras by the members it uses and installs a scripted main, tag registry and tabs; they are cast in here.'
+  },
+  {
+    file: 'tests/legacyVaultBridge.ts',
+    reason:
+      'Legacy tests script the bridge as plain objects of functions; the two old names are called through casts in here.'
   }
 ]

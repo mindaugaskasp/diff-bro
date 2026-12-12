@@ -3,7 +3,7 @@
 // (like AddTrustedKeyDialog); the manager re-fetches when this closes.
 import { computed } from 'vue'
 import { useShareStore } from '../shareStore'
-import { useVaultStore } from '../../../stores/vaultStore'
+import { useVaultStore } from '../../../../../App/Renderer/useVaultStore'
 import { ago } from '../../../utils/relativeTime'
 import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 

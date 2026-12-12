@@ -8,7 +8,8 @@ import { useToolDraft } from '../../../Modules/TextTools/renderer'
 import { ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { useSettingsStore } from '../stores/settingsStore'
-import { PASSPHRASE_HINT, passphraseTooShort } from '../passphrase'
+import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
+import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
 import { useFileTextDrop } from '../composables/useFileDrop'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { useUiStore } from '../stores/uiStore'
@@ -37,8 +38,8 @@ async function encrypt() {
     error.value = t('encryptDecryptDialog.passphraseFirst')
     return
   }
-  if (passphraseTooShort(passphrase.value)) {
-    error.value = PASSPHRASE_HINT
+  if (isPassphraseTooShort(passphrase.value)) {
+    error.value = t('passphrase.tooShort', { count: MIN_PASSPHRASE_LENGTH })
     return
   }
   busy.value = true

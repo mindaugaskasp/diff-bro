@@ -4,7 +4,7 @@ import PresentationExit from './PresentationExit.vue'
 import { useDiffStore } from '../stores/diffStore'
 import { DiffImageDialog, useImageExportStore } from '../features/imageExport'
 import { useSnippetStore } from '../stores/snippetStore'
-import { useVaultStore } from '../stores/vaultStore'
+import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useTabsStore } from '../stores/tabsStore'
 import { useErrorStore } from '../stores/errorStore'
 import ErrorReportDialog from './ErrorReportDialog.vue'
@@ -18,7 +18,7 @@ import SnippetColorMenu from './SnippetColorMenu.vue'
 import SnippetPassphraseDialog from './SnippetPassphraseDialog.vue'
 import SnippetDeleteDialog from './SnippetDeleteDialog.vue'
 import SnippetFillDialog from './SnippetFillDialog.vue'
-import VaultCategoryDeleteDialog from './VaultCategoryDeleteDialog.vue'
+import { DeleteDiffDialog } from '../../../App/Renderer/vaultViews'
 import RetagDiffDialog from './RetagDiffDialog.vue'
 import TabCloseDialog from './TabCloseDialog.vue'
 import TabEvictDialog from './TabEvictDialog.vue'
@@ -85,7 +85,7 @@ const openWith = useOpenWithStore()
   <SnippetPassphraseDialog v-if="snippets.pendingExport || snippets.pendingImport" />
   <SnippetDeleteDialog v-if="snippets.pendingDelete" />
   <SnippetFillDialog v-if="snippets.pendingFill" />
-  <VaultCategoryDeleteDialog v-if="vault.pendingDelete" />
+  <DeleteDiffDialog v-if="vault.pendingDelete" />
   <RetagDiffDialog v-if="vault.pendingRetag" />
   <TabCloseDialog v-if="tabs.pendingClose" />
   <TabEvictDialog v-if="tabs.pendingEvict" />

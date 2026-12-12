@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { reactive } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
-import { useVaultStore } from '../../../src/renderer/src/stores/vaultStore'
+import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 import {
   useDiffRows,
   OWN_GROUPS,

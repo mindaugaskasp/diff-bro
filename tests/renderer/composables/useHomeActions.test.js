@@ -11,7 +11,7 @@ vi.mock('../../../src/renderer/src/composables/useCommands', () => ({
 const { useHomeActions } = await import('../../../src/renderer/src/composables/useHomeActions')
 const { useSnippetStore } = await import('../../../src/renderer/src/stores/snippetStore')
 const { useDiffStore } = await import('../../../src/renderer/src/stores/diffStore')
-const { useVaultStore } = await import('../../../src/renderer/src/stores/vaultStore')
+const { useVaultStore } = await import('../../../src/App/Renderer/useVaultStore')
 
 beforeEach(() => {
   setActivePinia(createPinia())

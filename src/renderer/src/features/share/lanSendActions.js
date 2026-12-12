@@ -1,6 +1,6 @@
 import { toRaw } from 'vue'
 import { useDiffStore } from '../../stores/diffStore'
-import { useVaultStore } from '../../stores/vaultStore'
+import { useVaultStore } from '../../../../App/Renderer/useVaultStore'
 import { t } from '../../i18n'
 
 async function diffEntry(store) {

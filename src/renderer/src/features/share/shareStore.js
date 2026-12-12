@@ -6,7 +6,7 @@
 import { toRaw } from 'vue'
 import { defineStore } from 'pinia'
 import { useDiffStore } from '../../stores/diffStore'
-import { useVaultStore } from '../../stores/vaultStore'
+import { useVaultStore } from '../../../../App/Renderer/useVaultStore'
 import { useEmailStore } from '../../../../App/Renderer/useEmailStore'
 import { errorMessage } from '../../utils/shareErrors'
 import { t } from '../../i18n'

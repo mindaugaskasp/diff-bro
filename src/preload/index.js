@@ -61,6 +61,8 @@ contextBridge.exposeInMainWorld('api', {
   // The vault's cipher, the named stores and the storage folder. All AES-GCM
   // work happens in main; the key never enters the renderer.
   ...legacyVaultApi(modules, (name, request) => ipcRenderer.sendSync(name, request)),
+  sealText: modules.sealText,
+  openText: modules.openText,
   // Tools menu: text encrypt/decrypt and checksums, served by the TextTools module.
   ...legacyTextToolsApi(modules),
   // Text and files on the OS clipboard, served by the Clipboard module.

@@ -16,7 +16,7 @@ const entryForShare = vi.fn(async () => ({
 vi.mock('../../../../src/renderer/src/stores/diffStore', () => ({
   useDiffStore: () => ({ showNotice })
 }))
-vi.mock('../../../../src/renderer/src/stores/vaultStore', () => ({
+vi.mock('../../../../src/App/Renderer/useVaultStore', () => ({
   useVaultStore: () => ({ draftEntry, entryForShare })
 }))
 vi.mock('../../../../src/renderer/src/i18n', () => ({

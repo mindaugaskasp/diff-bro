@@ -4,7 +4,7 @@
 
 import { defineStore } from 'pinia'
 import { useDiffStore } from '../../stores/diffStore'
-import { useVaultStore } from '../../stores/vaultStore'
+import { useVaultStore } from '../../../../App/Renderer/useVaultStore'
 import { useSettingsStore } from '../../stores/settingsStore'
 import { languageOf, useSnippetStore } from '../../stores/snippetStore'
 import { isSecret } from '../../utils/secretSnippet'

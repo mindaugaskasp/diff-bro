@@ -2,7 +2,7 @@
 // The "External diffs" section: diffs shared by others, each signed by its sender.
 import { computed } from 'vue'
 import { useDiffRows, RECEIVED_GROUPS } from '../composables/useDiffRows'
-import { useVaultStore } from '../stores/vaultStore'
+import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import SavedDiffRow from './SavedDiffRow.vue'
 import { provideRowReorder } from '../composables/useRowReorder'
 import SectionHeader from './SectionHeader.vue'
@@ -28,7 +28,7 @@ const share = useShareStore()
 const reorder = provideRowReorder((group, from, to) =>
   ui.markMovedRow(vault.reorder(group, from, to))
 )
-const hasImported = computed(() => vault.importedActive.length > 0)
+const hasImported = computed(() => vault.receivedDiffs().length > 0)
 
 // The mirror of SavedDiffsSection: this one owns a marked diff only when it
 // came from someone else, so the two never both retire the same mark.
@@ -36,13 +36,13 @@ useNewRowMarker({
   markedId: () => ui.lastCreatedRowId,
   locate: (id) => {
     if (rows.value.some((r) => r.entry.id === id)) return 'visible'
-    return vault.importedActive.some((e) => e.id === id) ? 'filtered' : 'elsewhere'
+    return vault.receivedDiffs().some((e) => e.id === id) ? 'filtered' : 'elsewhere'
   },
   retire: () => ui.clearNewRow(ui.lastCreatedRowId),
   onHidden: (id) =>
     useDiffStore().showNotice(
       t('newRow.hiddenByFilter', {
-        name: vault.importedActive.find((e) => e.id === id)?.name ?? ''
+        name: vault.receivedDiffs().find((e) => e.id === id)?.name ?? ''
       })
     )
 })

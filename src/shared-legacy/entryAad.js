@@ -1,3 +1,2 @@
-// Shared by the renderer stores and the MCP reader: any drift between them reads as tamper.
+// What a snippet's box is bound to, under the name the snippet store calls it by.
 export { snippetBinding as snippetAad } from '../Modules/Vault/Domain/snippetBinding'
-export { diffBinding as diffAad } from '../Modules/Vault/Domain/diffBinding'

@@ -1,7 +1,7 @@
 <script setup>
 // openSealed rejects an unverified import, so every stored external diff earns its trust mark.
 import { computed } from 'vue'
-import { useVaultStore } from '../stores/vaultStore'
+import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useImageExportStore } from '../features/imageExport'
 import { useDiffStore } from '../stores/diffStore'
 import { openSavedDiff } from '../composables/useSavedDiffOpen'

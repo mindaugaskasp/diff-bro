@@ -2,7 +2,7 @@
 // The "Saved diffs" group: your own encrypted, auto-expiring (or kept) diffs.
 import { computed } from 'vue'
 import { useDiffRows, OWN_GROUPS } from '../composables/useDiffRows'
-import { useVaultStore } from '../stores/vaultStore'
+import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import SavedDiffRow from './SavedDiffRow.vue'
 import TagTree from './TagTree.vue'
 import { useSnippetStore } from '../stores/snippetStore'
@@ -36,7 +36,7 @@ const indexOf = (entry) => vault[storeGroup(entry)].indexOf(entry)
 const reorder = provideRowReorder((group, from, to) =>
   ui.markMovedRow(vault.reorder(group.split('|')[0], from, to))
 )
-const hasOwn = computed(() => vault.active.some((e) => !e.from))
+const hasOwn = computed(() => vault.activeDiffs().some((e) => !e.from))
 
 // This section owns a marked diff only if it is one of yours; an imported one
 // belongs to ExternalDiffsSection, which arms its own timer for it.
@@ -44,12 +44,12 @@ useNewRowMarker({
   markedId: () => ui.lastCreatedRowId,
   locate: (id) => {
     if (rows.value.some((r) => r.entry.id === id)) return 'visible'
-    return vault.active.some((e) => e.id === id && !e.from) ? 'filtered' : 'elsewhere'
+    return vault.activeDiffs().some((e) => e.id === id && !e.from) ? 'filtered' : 'elsewhere'
   },
   retire: () => ui.clearNewRow(ui.lastCreatedRowId),
   onHidden: (id) =>
     useDiffStore().showNotice(
-      t('newRow.hiddenByFilter', { name: vault.active.find((e) => e.id === id)?.name ?? '' })
+      t('newRow.hiddenByFilter', { name: vault.activeDiffs().find((e) => e.id === id)?.name ?? '' })
     )
 })
 </script>

@@ -23,7 +23,6 @@ export const KNIP_BASELINE = [
   'exports src/renderer/src/features/onboarding/useTourStep.js resolveSelector',
   'exports src/renderer/src/stores/snippetStore.js URL_LANGUAGE',
   'exports src/renderer/src/stores/snippetStore.js formatTagFor',
-  'exports src/renderer/src/stores/vaultStore.js diffFormatTag',
   'exports src/renderer/src/utils/captureTarget.js STAGE_SELECTOR',
   'exports src/renderer/src/utils/changeRegister.js REGISTER_HEADER',
   'exports src/renderer/src/utils/lockfile/parse.js lockfileKind',
@@ -42,6 +41,5 @@ export const KNIP_BASELINE = [
   'exports src/renderer/src/utils/tabs.js UNTITLED',
   'exports src/renderer/src/utils/tabs.js firstLineOf',
   'exports src/renderer/src/utils/themes.js SYSTEM_THEME',
-  'exports src/renderer/src/utils/vaultEntries.js readSharedTo',
   'unlisted tests/renderer/sfcTemplates.test.js @vue/compiler-sfc'
 ]

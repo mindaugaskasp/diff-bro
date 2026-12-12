@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { useVaultStore } from './vaultStore'
+import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
 import { useUiStore } from './uiStore'
 import { loadPersisted, savePersisted } from '../persist'
 import {
@@ -118,7 +118,7 @@ export const useSnippetStore = defineStore('snippets', {
       const has = (e) => e.tags?.includes(n)
       return {
         snippets: s.entries.filter(has).length,
-        diffs: useVaultStore().entries.filter(has).length
+        diffs: vaultStore().entries.filter(has).length
       }
     }
   },
@@ -315,7 +315,7 @@ export const useSnippetStore = defineStore('snippets', {
       const n = cleanTag(name)
       if (!this.tags[n]) return
       delete this.tags[n]
-      const vault = useVaultStore()
+      const vault = vaultStore()
       if (withEntries) {
         for (const e of this.entries.filter((e) => e.tags.includes(n))) this.remove(e.id)
         for (const e of vault.entries.filter((e) => e.tags?.includes(n))) vault.remove(e.id)

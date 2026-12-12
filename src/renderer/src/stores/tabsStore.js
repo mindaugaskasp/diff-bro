@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { useDiffStore } from './diffStore'
-import { useVaultStore } from './vaultStore'
+import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
 import {
   blankSnapshot,
   canAddTab,
@@ -235,7 +235,7 @@ export const useTabsStore = defineStore('tabs', {
       tab.customTitle = tabNameFor(tab, name)
       // A tab holding a saved diff IS that diff, so the sidebar follows the
       // name rather than drifting from it.
-      if (tab.entryId && tab.customTitle) useVaultStore().rename(tab.entryId, tab.customTitle)
+      if (tab.entryId && tab.customTitle) vaultStore().rename(tab.entryId, tab.customTitle)
     },
     // The live document changed under us (a file was picked, text pasted), so
     // the tab's label should follow without waiting for a switch.

@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { toggleTag } from '../utils/tagFilter'
 import { useSnippetStore } from '../stores/snippetStore'
 import { useUiStore } from '../stores/uiStore'
-import { useVaultStore } from '../stores/vaultStore'
+import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 
 // The sidebar's tag filter, which the search box's # chip sets (#121).
 

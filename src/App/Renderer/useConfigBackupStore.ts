@@ -7,8 +7,8 @@ import {
 import { loadPersisted, savePersisted } from '../../renderer/src/persist.js'
 import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
 import { useSnippetStore } from '../../renderer/src/stores/snippetStore.js'
-import { useVaultStore } from '../../renderer/src/stores/vaultStore.js'
 import { showNotice } from './showNotice'
+import { useVaultStore } from './useVaultStore'
 
 const fieldOf = (answer: unknown, name: string): unknown =>
   typeof answer === 'object' && answer !== null ? Reflect.get(answer, name) : undefined

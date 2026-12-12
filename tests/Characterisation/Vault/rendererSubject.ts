@@ -1,6 +1,7 @@
 // The one file that knows where the window's side of the vault lives: the
 // saved diffs it lists, seals, opens, orders and shares. The suites beside it
-// are frozen through the conversion; only these bindings move.
+// were frozen through the conversion; only these bindings moved. The store is
+// reached the way the app reaches it: through its bindings in App/Renderer.
 //
 // Main is a script: a real cipher under a key that can be made unavailable,
 // the store file in memory, and Sharing's file dialogs as stand-ins. The tag
@@ -8,24 +9,20 @@
 import { randomBytes } from 'node:crypto'
 import { createPinia, setActivePinia } from 'pinia'
 import { vi } from 'vitest'
+import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
+import { diffFormatTag as moduleDiffFormatTag } from '../../../src/Modules/Vault/Domain/diffFormatTag'
+import type { SavedDiff } from '../../../src/Modules/Vault/Domain/SavedDiff'
+import { savedDiffsFrom } from '../../../src/Modules/Vault/Domain/savedDiffsFrom'
+import { TTL_OPTIONS } from '../../../src/Modules/Vault/Domain/ttlOptions'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { t } from '../../../src/Shared/Ui/t'
-import {
-  TTL_OPTIONS as LEGACY_TTL_OPTIONS,
-  useVaultStore
-} from '../../../src/renderer/src/stores/vaultStore.js'
-import * as legacyEntries from '../../../src/renderer/src/utils/vaultEntries.js'
 
 type Fields = Readonly<Record<string, unknown>>
 
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
-
 // ── what the suite scripts ───────────────────────────────────────────────────
 
-export interface Main {
+interface Main {
   // A locked keychain: nothing seals or opens, and nothing may be purged.
   isKeyAvailable: boolean
   readonly key: Uint8Array
@@ -39,7 +36,7 @@ export interface Main {
   readonly importedPaths: string[]
 }
 
-export interface Desk {
+interface Desk {
   // Every ask of the tag registry: the tags, and the colours picked for them.
   readonly registered: { tags: unknown; colors: unknown }[]
   // Saved diffs the tabs were told are gone.
@@ -97,19 +94,18 @@ vi.mock('../../../src/renderer/src/stores/uiStore.js', () => ({
   })
 }))
 
-const KEY_UNAVAILABLE = { error: 'vault-key-unavailable' }
-
+const KEY_UNAVAILABLE = { ok: false, error: 'vault-key-unavailable' }
 const main = (): Main => world.main
+const told = (answer: unknown): Promise<unknown> =>
+  Promise.resolve(main().isKeyAvailable ? { ok: true, value: answer } : KEY_UNAVAILABLE)
 
 function installMain(): void {
   Object.assign(window, {
     api: {
-      vaultEncrypt: (plaintext: string, aad: string): Promise<unknown> =>
-        Promise.resolve(
-          main().isKeyAvailable ? sealText(main().key, plaintext, aad) : KEY_UNAVAILABLE
-        ),
-      vaultDecrypt: (box: Fields, aad: string): Promise<unknown> =>
-        Promise.resolve(main().isKeyAvailable ? openText(main().key, box, aad) : KEY_UNAVAILABLE),
+      sealText: ({ plaintext, aad }: { plaintext: string; aad: string }): Promise<unknown> =>
+        told(sealText(main().key, plaintext, aad)),
+      openText: ({ box, aad }: { box: Fields; aad: string }): Promise<unknown> =>
+        told(openText(main().key, box, aad)),
       storeLoad: (name: string): string | null => main().stored.get(name) ?? null,
       storeSave: (name: string, contents: string): void => void main().stored.set(name, contents),
       shareExport: (sealable: Fields, fps: unknown): Promise<Fields> => {
@@ -132,12 +128,12 @@ export const UNTITLED: string = t('vaultNotices.untitledDiff')
 
 // How long a saved diff may be kept for, as the save dialog offers it.
 export function ttlOptions(): { label: string; hours: number }[] {
-  return LEGACY_TTL_OPTIONS.map(({ label, hours }) => ({ label, hours }))
+  return TTL_OPTIONS.map(({ label, hours }) => ({ label, hours }))
 }
 
 // The format a row's icon is drawn from: the compared files' extension.
 export function diffFormatTag(payload: unknown): string | null {
-  return ask(legacyEntries.diffFormatTag, payload) as string | null
+  return moduleDiffFormatTag(payload)
 }
 
 // ── a saved diff, as a list shows it ─────────────────────────────────────────
@@ -158,33 +154,47 @@ export interface Entry {
   readonly sharedTo: { fp: string; at: number }[]
 }
 
-function entryOf(kept: Fields): Entry {
-  const { id, name, createdAt, expiresAt, from, order, format, favorite, tags, sharedTo } = kept
+function entryOf(kept: SavedDiff): Entry {
+  const { id, name, createdAt, expiresAt, from, order, format, tags, sharedTo } = kept
   return {
-    ...({ id, name, createdAt, expiresAt, from, order, format } as Entry),
-    isFavorite: favorite === true,
-    tags: [...((tags ?? []) as string[])],
-    sharedTo: ((sharedTo ?? []) as Entry['sharedTo']).map((record) => ({ ...record }))
+    id,
+    name,
+    createdAt,
+    expiresAt,
+    from,
+    order,
+    format,
+    isFavorite: kept.favorite,
+    tags: [...tags],
+    sharedTo: sharedTo.map((record) => ({ ...record }))
   }
 }
 
-const entriesOf = (kept: unknown): Entry[] => (kept as Fields[]).map(entryOf)
+const entriesOf = (kept: readonly SavedDiff[]): Entry[] => kept.map(entryOf)
+
+function parsedText(text: string | null): unknown {
+  try {
+    return JSON.parse(text ?? 'null')
+  } catch {
+    return null
+  }
+}
 
 // What a store file's text is read as: its entries, each made safe to show.
 export function entriesFrom(text: string | null): Entry[] {
-  return entriesOf(ask(legacyEntries.readEntries, text, UNTITLED))
+  return entriesOf(savedDiffsFrom(parsedText(text), UNTITLED))
 }
 
-export type Group = 'favoritesOwn' | 'ownActive' | 'importedFavorites' | 'importedOthers'
+type Group = 'favoritesOwn' | 'ownActive' | 'importedFavorites' | 'importedOthers'
 
-export interface Draft {
+interface Draft {
   readonly name: string
   readonly ttlHours: number | null
   readonly snapshot: Fields
   readonly tags?: string[]
 }
 
-export interface Received {
+interface Received {
   readonly name: string
   readonly payload: Fields
   readonly createdAt: number
@@ -195,7 +205,7 @@ export interface Received {
 
 // ── the store ────────────────────────────────────────────────────────────────
 
-export interface VaultStore {
+interface VaultStore {
   readonly entries: () => Entry[]
   // The store file as it was last written: every entry, under its file names.
   readonly persistedEntries: () => Fields[]
@@ -250,58 +260,73 @@ function fileNamed({ isFavorite, ...change }: Partial<Entry>): Fields {
   return isFavorite === undefined ? change : { ...change, favorite: isFavorite }
 }
 
-function viewOf(store: Record<string, unknown>): VaultStore {
-  const run = (name: string, ...given: readonly unknown[]): unknown =>
-    (store[name] as (...passed: readonly unknown[]) => unknown).call(store, ...given)
-  const held = (): Fields[] => store['entries'] as Fields[]
+function viewOf(store: ReturnType<typeof useVaultStore>): VaultStore {
   return {
-    entries: () => entriesOf(held()),
+    entries: () => entriesOf(store.entries),
     persistedEntries: () =>
       (JSON.parse(world.main.stored.get('vault') ?? '{"entries":[]}') as { entries: Fields[] })
         .entries,
-    now: () => store['now'] as number,
-    keyError: () => (store['keyError'] as string | null) ?? null,
-    activeEntries: () => entriesOf(store['active']),
-    receivedEntries: () => entriesOf(store['importedActive']),
-    group: (name) => entriesOf(store[name]),
-    sharedWith: (fingerprint) => (store['sharedWith'] as (asked: string) => never[])(fingerprint),
-    reload: (): void => void run('reload'),
-    tick: (): void => void run('tick'),
-    save: (...given) => run('save', ...given) as Promise<string | null>,
+    now: () => store.now,
+    keyError: () => store.keyError,
+    activeEntries: () => entriesOf(store.activeDiffs()),
+    receivedEntries: () => entriesOf(store.receivedDiffs()),
+    group: (name) => entriesOf(store[name]()),
+    sharedWith: (fingerprint) => store.sharedWith(fingerprint),
+    reload: (): void => {
+      store.reload()
+    },
+    tick: (): void => {
+      store.tick()
+    },
+    save: (...given) => store.save(...given),
     update: (id, { name, ttlHours, snapshot, tags }) =>
-      run('update', id, {
-        name,
-        ttlHours,
-        payload: snapshot,
-        ...(tags ? { tags } : {})
-      }) as Promise<string | null>,
-    addShared: (received) => run('addShared', received) as Promise<string | null>,
-    reorder: (group, fromIndex, toIndex) =>
-      (run('reorder', group, fromIndex, toIndex) as string | undefined) ?? null,
-    setTags: (id, tags, colors): void => void run('setTags', id, tags, ...(colors ? [colors] : [])),
-    rename: (id, name): void => void run('rename', id, name),
-    requestRetag: (id): void => void run('requestRetag', id),
-    cancelRetag: (): void => void run('cancelRetag'),
-    pendingRetag: () => (store['pendingRetag'] as Fields | null) ?? null,
-    requestDelete: (id, name): void => void run('requestDelete', id, name),
-    confirmDelete: (): void => void run('confirmDelete'),
-    cancelDelete: (): void => void run('cancelDelete'),
-    pendingDelete: () => (store['pendingDelete'] as Fields | null) ?? null,
-    entryForShare: (id) => run('entryForShare', id) as Promise<Fields | null>,
-    draftEntry: (draft) => run('draftEntry', draft) as Fields,
-    share: (id, fps) => run('share', id, fps) as Promise<Fields>,
-    shareDraft: (draft, fps) => run('shareDraft', draft, fps) as Promise<Fields>,
-    isShareTwinSaved: (draft, fps) => run('saveShareTwin', draft, fps) as Promise<boolean>,
-    importShared: () => run('importShared') as Promise<Fields>,
-    importSharedFromPath: (path) => run('importSharedFromPath', path) as Promise<Fields>,
-    load: (id) => run('load', id) as Promise<Fields | null>,
-    fullBundle: () => run('fullBundle') as Promise<Fields>,
-    restoreBundle: (bundle) => run('restoreBundle', bundle) as Promise<void>,
-    recordShare: (id, fps): void => void run('recordShare', id, fps),
-    remove: (id): void => void run('remove', id),
-    toggleFavorite: (id): void => void run('toggleFavorite', id),
+      store.update(id, { name, ttlHours, payload: snapshot, tags }),
+    addShared: (received) => store.receive(received),
+    reorder: (group, fromIndex, toIndex) => store.reorder(group, fromIndex, toIndex),
+    setTags: (id, tags, colors): void => {
+      store.setTags(id, tags, colors)
+    },
+    rename: (id, name): void => {
+      store.rename(id, name)
+    },
+    requestRetag: (id): void => {
+      store.requestRetag(id)
+    },
+    cancelRetag: (): void => {
+      store.cancelRetag()
+    },
+    pendingRetag: () => store.pendingRetag && { ...store.pendingRetag },
+    requestDelete: (id, name): void => {
+      store.requestDelete(id, name)
+    },
+    confirmDelete: (): void => {
+      store.confirmDelete()
+    },
+    cancelDelete: (): void => {
+      store.cancelDelete()
+    },
+    pendingDelete: () => store.pendingDelete && { ...store.pendingDelete },
+    entryForShare: (id) => store.entryForShare(id),
+    draftEntry: (draft) => store.draftEntry(draft),
+    share: (id, fps) => store.share(id, fps),
+    shareDraft: (draft, fps) => store.shareDraft(draft, fps),
+    isShareTwinSaved: async (draft, fps) => (await store.saveShareTwin(draft, fps)) !== null,
+    importShared: () => store.importShared(),
+    importSharedFromPath: (path) => store.importSharedFromPath(path),
+    load: (id) => store.load(id),
+    fullBundle: () => store.fullBundle(),
+    restoreBundle: (bundle) => store.restoreBundle(bundle),
+    recordShare: (id, fps): void => {
+      store.recordShare(id, fps)
+    },
+    remove: (id): void => {
+      store.remove(id)
+    },
+    toggleFavorite: (id): void => {
+      store.toggleFavorite(id)
+    },
     amend: (id, change): void => {
-      const entry = held().find((kept) => kept['id'] === id)
+      const entry = store.entries.find((kept) => kept.id === id)
       if (entry) Object.assign(entry, fileNamed(change))
     }
   }
@@ -317,7 +342,7 @@ export interface World {
 
 function openStore(): VaultStore {
   setActivePinia(createPinia())
-  return viewOf(ask(useVaultStore) as Record<string, unknown>)
+  return viewOf(useVaultStore())
 }
 
 // A fresh window: main as scripted, with the vault's file as given.

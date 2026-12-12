@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
-import { useVaultStore } from '../stores/vaultStore'
+import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useSidebarResize } from '../composables/useSidebarResize'
 import { useSidebarTags } from '../composables/useSidebarTags'
 import HomePanel from './HomePanel.vue'

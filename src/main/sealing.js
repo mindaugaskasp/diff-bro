@@ -28,7 +28,7 @@ export const KEY_FORMAT = 'diffbro-key/2'
 // share/4 seals to an AUDIENCE rather than one recipient: the diff is encrypted
 // once under a random content key, and that key is wrapped per recipient.
 export const SHARE_FORMAT = 'diffbro-share/4'
-// Enforced when signing AND when opening. Keep in step with vaultStore's
+// Enforced when signing AND when opening. Keep in step with shareEntry's
 // MAX_KEEP_HOURS. With no replay protection by design, this IS the replay window.
 
 // Key FILES stay importable across the bump: the fingerprint is always

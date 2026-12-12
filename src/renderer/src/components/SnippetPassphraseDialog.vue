@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import { useSnippetStore } from '../stores/snippetStore'
 import { useDiffStore } from '../stores/diffStore'
-import { PASSPHRASE_HINT, passphraseTooShort } from '../passphrase'
+import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
+import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { t } from '../i18n'
 
@@ -47,8 +48,8 @@ async function submit() {
   if (!passphrase.value || busy.value) return
   // Enforce a minimum only when creating a file; import must accept whatever
   // the file was made with.
-  if (mode.value === 'export' && passphraseTooShort(passphrase.value)) {
-    diff.showNotice(PASSPHRASE_HINT)
+  if (mode.value === 'export' && isPassphraseTooShort(passphrase.value)) {
+    diff.showNotice(t('passphrase.tooShort', { count: MIN_PASSPHRASE_LENGTH }))
     return
   }
   busy.value = true

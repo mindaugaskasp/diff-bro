@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useVaultStore } from '../stores/vaultStore'
+import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useSnippetStore, languageOf } from '../stores/snippetStore'
 import { useToolsStore } from '../../../App/Renderer/useToolsStore'
 import { useHomeActions } from '../composables/useHomeActions'
@@ -46,7 +46,8 @@ const toolItem = (tool) => ({
 
 const pinned = computed(() =>
   [
-    ...vault.active
+    ...vault
+      .activeDiffs()
       .filter((e) => e.favorite)
       .map((e) => fromEntry(e.from ? 'received' : 'diff', e)),
     ...snippets.entries.filter((e) => e.favorite).map((e) => fromEntry('snippet', e)),
@@ -56,7 +57,7 @@ const pinned = computed(() =>
     .slice(0, MAX_PINS)
 )
 const recent = computed(() =>
-  sidebarRecent({ diffs: vault.active, snippets: snippets.entries, now: vault.now })
+  sidebarRecent({ diffs: vault.activeDiffs(), snippets: snippets.entries, now: vault.now })
     .map((group) => ({
       ...group,
       items: group.items

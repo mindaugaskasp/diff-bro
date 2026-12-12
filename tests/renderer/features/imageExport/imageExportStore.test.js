@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDiffStore } from '../../../../src/renderer/src/stores/diffStore'
 import { useImageExportStore } from '../../../../src/renderer/src/features/imageExport'
-import { useVaultStore } from '../../../../src/renderer/src/stores/vaultStore'
+import { useVaultStore } from '../../../../src/App/Renderer/useVaultStore'
 import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
 import { useSnippetStore } from '../../../../src/renderer/src/stores/snippetStore'
 import {

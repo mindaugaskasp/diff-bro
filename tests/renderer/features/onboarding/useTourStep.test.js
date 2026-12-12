@@ -10,7 +10,7 @@ import { useDiffStore } from '../../../../src/renderer/src/stores/diffStore'
 import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
 import { useTabsStore } from '../../../../src/renderer/src/stores/tabsStore'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'
-import { useVaultStore } from '../../../../src/renderer/src/stores/vaultStore'
+import { useVaultStore } from '../../../../src/App/Renderer/useVaultStore'
 
 const SAMPLE = [
   { name: 'config-v1.json', path: null, content: '{"replicas":2}' },

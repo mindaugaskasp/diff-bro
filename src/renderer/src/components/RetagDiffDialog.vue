@@ -2,7 +2,7 @@
 // Retag a saved diff. Tags are plaintext metadata beside the ciphertext, so this
 // rewrites them in place — the snapshot is never decrypted or re-encrypted.
 import { computed, ref } from 'vue'
-import { useVaultStore } from '../stores/vaultStore'
+import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import TagChipsField from './TagChipsField.vue'
 

@@ -2,7 +2,7 @@ import { openSavedDiff } from './useSavedDiffOpen'
 import { useCommands } from './useCommands'
 import { useSnippetStore } from '../stores/snippetStore'
 import { useDiffStore } from '../stores/diffStore'
-import { useVaultStore } from '../stores/vaultStore'
+import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { t } from '../i18n'
 
 // Each item opens the way its own panel's row does, so the two cannot drift.

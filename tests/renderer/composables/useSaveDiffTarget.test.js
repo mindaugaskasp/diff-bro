@@ -7,7 +7,7 @@ import { randomBytes } from 'crypto'
 import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
-import { useVaultStore } from '../../../src/renderer/src/stores/vaultStore'
+import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import { useSaveDiffTarget } from '../../../src/renderer/src/composables/useSaveDiffTarget'
 
@@ -132,7 +132,7 @@ describe('where a save lands', () => {
     const vault = useVaultStore()
     const tabs = useTabsStore()
     tabs.init()
-    const id = await vault.addShared({
+    const id = await vault.receive({
       name: 'Theirs',
       payload: snapshot('a.txt', 'b.txt'),
       createdAt: Date.now(),

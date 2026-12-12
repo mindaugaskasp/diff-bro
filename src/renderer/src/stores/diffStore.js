@@ -5,7 +5,7 @@ import { delimitedComparable, delimitedKind } from '../../../Modules/Spreadsheet
 import { restoredSemanticView, shouldOpenSemantic } from '../utils/viewChrome'
 import { lockPairOf } from '../utils/lockfile/lockPair'
 import { structurePairDiff } from '../utils/structurePair'
-import { useVaultStore } from './vaultStore'
+import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
 import { useSnippetStore } from './snippetStore'
 import { isSecret } from '../utils/secretSnippet'
 import { snippetSource } from '../utils/snippetSource'
@@ -671,7 +671,7 @@ export const useDiffStore = defineStore('diff', {
     async openFromQuickLook(payload) {
       if (!payload?.id) return
       if (payload.kind === 'snippet') return useSnippetStore().openFromLauncher(payload.id)
-      const p = await useVaultStore().load(payload.id)
+      const p = await vaultStore().load(payload.id)
       if (p) this.restore(p)
     },
     clear() {

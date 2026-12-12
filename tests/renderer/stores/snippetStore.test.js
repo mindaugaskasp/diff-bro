@@ -9,7 +9,7 @@ import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastruct
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { createIdentityKeys } from '../../../src/main/sealing'
 import { openSnippets, sealSnippets } from '../../../src/main/snippetSealing'
-import { useVaultStore } from '../../../src/renderer/src/stores/vaultStore'
+import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 import {
   MAX_TAGS,
   TAG_PALETTE,

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useShareStore } from '../../../../src/renderer/src/features/share'
 import { useDiffStore } from '../../../../src/renderer/src/stores/diffStore'
-import { useVaultStore } from '../../../../src/renderer/src/stores/vaultStore'
+import { useVaultStore } from '../../../../src/App/Renderer/useVaultStore'
 
 // shareTo had no unit test at all, and its untested branches are the ones where
 // a user LOSES something: the localCopy split decides whether the sender is told

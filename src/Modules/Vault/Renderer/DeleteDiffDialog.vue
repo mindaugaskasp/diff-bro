@@ -1,10 +1,11 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import { useVaultStore } from '../stores/vaultStore'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import type { VaultStore } from './VaultStore'
 
-const vault = useVaultStore()
-const pending = computed(() => vault.pendingDelete)
+const props = defineProps<{ store: VaultStore }>()
+
+const pending = computed(() => props.store.pendingDelete)
 </script>
 
 <template>
@@ -13,7 +14,7 @@ const pending = computed(() => vault.pendingDelete)
     width="320px"
     :title="$t('vaultCategoryDeleteDialog.deleteSavedDiff')"
     :is-closable="false"
-    @close="vault.cancelDelete()"
+    @close="store.cancelDelete()"
   >
     <p class="dialog-note">
       <i18n-t keypath="vaultCategoryDeleteDialog.confirm" tag="span">
@@ -23,13 +24,13 @@ const pending = computed(() => vault.pendingDelete)
       </i18n-t>
     </p>
     <template #actions>
-      <button class="btn btn-destructive" @click="vault.confirmDelete()">
+      <button class="btn btn-destructive" @click="store.confirmDelete()">
         {{ $t('vaultCategoryDeleteDialog.delete') }}
       </button>
-      <button class="btn btn-ghost" @click="vault.cancelDelete()">
+      <button class="btn btn-ghost" @click="store.cancelDelete()">
         {{ $t('common.cancel') }}
       </button>
     </template>
   </DialogShell>
 </template>
-<style scoped src="./styles/VaultCategoryDeleteDialog.css"></style>
+<style scoped src="./Styles/DeleteDiffDialog.css"></style>

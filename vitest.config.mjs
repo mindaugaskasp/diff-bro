@@ -15,7 +15,7 @@ export default defineConfig({
     environment: 'jsdom',
     // localStorage needs a non-opaque origin in jsdom
     environmentOptions: { jsdom: { url: 'http://localhost/' } },
-    setupFiles: ['tests/setup.js'],
+    setupFiles: ['tests/setup.js', 'tests/legacyVaultBridge.ts'],
     // MUTATE_SUITE narrows a mutation run to one suite (stryker.config.mjs).
     include: process.env.MUTATE_SUITE
       ? [`${process.env.MUTATE_SUITE}/**/*.test.ts`]

@@ -1,5 +1,5 @@
 import { useTabsStore } from '../stores/tabsStore'
-import { useVaultStore } from '../stores/vaultStore'
+import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 
 // Opening a SAVED diff by id — one path for the row click and for a row dropped
 // into the comparison column, so the two cannot drift. Its own module because
