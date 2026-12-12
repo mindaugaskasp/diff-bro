@@ -1,23 +1,28 @@
-<script setup>
-// The snippet editor's live Mermaid preview + an "expand to full viewer" button.
+<script setup lang="ts">
 import { ref } from 'vue'
-import { usePreviewResize } from '../../../App/Renderer/usePreviewResize'
-import { DIAGRAM_THEME_OPTIONS, useZoomPan } from '../../../Modules/Comparison/renderer'
-import { MermaidDiagram } from '../../../Modules/Comparison/renderer'
-import { diagramDesk } from '../../../App/Renderer/diagramDesk'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import SegmentedControl from '../../../../Shared/Ui/SegmentedControl.vue'
+import { DIAGRAM_THEME_OPTIONS } from '../../Domain/diagramThemeOptions'
+import type { DiagramDesk } from '../DiagramDesk'
+import { usePreviewResize } from '../usePreviewResize'
+import { useZoomPan } from '../useZoomPan'
+import MermaidDiagram from './MermaidDiagram.vue'
 
-defineProps({ code: { type: String, default: '' } })
-const emit = defineEmits(['expand'])
+// The live preview of a diagram under the snippet editor, with a button
+// that opens it in the full viewer.
+const props = withDefaults(defineProps<{ desk: DiagramDesk; code?: string }>(), { code: '' })
+const emit = defineEmits<{ expand: [theme: string] }>()
 
-// Scoped to this editor session, never persisted: picking a ground to read one
-// diagram on is not a preference about every future diagram.
+// For this editing session only: a ground picked to read one diagram on
+// says nothing of the next.
 const diagramTheme = ref('auto')
-// Same rule as the full viewer: whatever CLIPS the diagram wears the paper.
+// Whatever clips the diagram wears the paper.
 const paper = ref('')
-const root = ref(null)
-const size = usePreviewResize(() => root.value?.parentElement?.clientHeight ?? Infinity)
+const root = ref<HTMLElement | null>(null)
+const size = usePreviewResize(
+  () => root.value?.parentElement?.clientHeight ?? Infinity,
+  props.desk.persistence
+)
 const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
 </script>
 
@@ -71,7 +76,7 @@ const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, on
           <button
             type="button"
             class="btn btn-sm"
-            :disabled="!code.trim()"
+            :disabled="code.trim() === ''"
             :data-tip="$t('mermaidPreview.openTheFullResizableDiagram')"
             @click="emit('expand', diagramTheme)"
           >
@@ -81,7 +86,7 @@ const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, on
       </div>
       <div
         class="mmd-preview-body"
-        :data-paper="paper || null"
+        :data-paper="paper === '' ? null : paper"
         :style="{ height: `${size.height.value}px` }"
         @wheel="onWheel"
         @pointerdown="onDown"
@@ -93,16 +98,11 @@ const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, on
           class="transform"
           :style="{ transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})` }"
         >
-          <MermaidDiagram
-            :desk="diagramDesk"
-            :code="code"
-            :theme="diagramTheme"
-            @paper="paper = $event"
-          />
+          <MermaidDiagram :desk="desk" :code="code" :theme="diagramTheme" @paper="paper = $event" />
         </div>
       </div>
     </div>
   </div>
 </template>
 
-<style scoped src="./styles/MermaidPreview.css"></style>
+<style scoped src="../Styles/MermaidPreview.css"></style>

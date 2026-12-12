@@ -57,7 +57,6 @@ export const JS_REMAINING = [
   'src/renderer/src/composables/useFileDrop.js',
   'src/renderer/src/composables/useFirstRunExamples.js',
   'src/renderer/src/composables/useFormatConfirm.js',
-  'src/renderer/src/composables/useFullScreen.js',
   'src/renderer/src/composables/useHighlightedCode.js',
   'src/renderer/src/composables/useHistoryResize.js',
   'src/renderer/src/composables/useHomeActions.js',

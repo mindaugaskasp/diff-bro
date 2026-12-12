@@ -43,6 +43,8 @@ interface Bridge
   readonly onRunOutput: RunnerStorePorts['reports']['onOutput']
   readonly onRunExit: RunnerStorePorts['reports']['onExit']
   readonly copyText: CopyText
+  // Main says each time the window enters or leaves full screen.
+  readonly onFullScreenChange: (listener: (isFullScreen: boolean) => void) => void
   // A file the person picks, read by legacy main: its name and text, or null
   // when the picker was closed.
   readonly openFile: (kind: string) => Promise<LegacyAnswer | null>

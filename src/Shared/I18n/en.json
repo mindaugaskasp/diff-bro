@@ -707,7 +707,8 @@
     "restoreThePreviousSize": "Restore the previous size",
     "fillTheWindow": "Fill the window",
     "restoreSize": "Restore size",
-    "maximize": "Maximize"
+    "maximize": "Maximize",
+    "diagram": "Diagram"
   },
   "pasteInput": {
     "nameThisSide": "Name this side…",

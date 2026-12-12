@@ -1,3 +1,4 @@
+import type { Persistence } from '../../../Shared/Ports/Persistence'
 import type { Graph } from '../Domain/Graph'
 
 // What drawing a diagram reaches outside the module.
@@ -10,4 +11,8 @@ export interface DiagramDesk {
   // A source as a graph: a fault for what does not parse, null for a kind
   // of diagram with no graph.
   readonly model: (text: unknown) => Promise<Graph | { error: string } | null>
+  // Whether the app's window fills the screen.
+  readonly isFullScreen: () => boolean
+  // Where the height of the preview is kept between sessions.
+  readonly persistence: Persistence
 }

@@ -11,9 +11,11 @@ import { useErrorStore } from '../stores/errorStore'
 import ErrorReportDialog from './ErrorReportDialog.vue'
 import { usePasteToCompareStore } from '../../../App/Renderer/usePasteToCompareStore'
 import { useOpenWithStore } from '../../../App/Renderer/useOpenWithStore'
+import { diagramDesk } from '../../../App/Renderer/diagramDesk'
 import {
   CliBlockedDialog,
   ComparePromptDialog,
+  MermaidViewerDialog,
   PasteConfirmDialog,
   ReplaceDiffDialog
 } from '../../../Modules/Comparison/renderer'
@@ -34,7 +36,6 @@ import { ConfigBackupDialog } from '../../../Modules/Backup/renderer'
 import { useConfigBackupStore } from '../../../App/Renderer/useConfigBackupStore'
 import SettingsDialog from './SettingsDialog.vue'
 import KeyboardShortcutsDialog from './KeyboardShortcutsDialog.vue'
-import MermaidViewerDialog from './MermaidViewerDialog.vue'
 import CommandPalette from './CommandPalette.vue'
 import {
   AddTrustedKeyDialog,
@@ -85,7 +86,12 @@ const openWith = useOpenWithStore()
   <SettingsDialog v-if="ui.showSettingsDialog" />
   <KeyboardShortcutsDialog v-if="ui.showShortcutsDialog" />
   <CommandPalette v-if="ui.showCommandPalette" />
-  <MermaidViewerDialog v-if="ui.mermaidView" />
+  <MermaidViewerDialog
+    v-if="ui.mermaidView"
+    :desk="diagramDesk"
+    :view="ui.mermaidView"
+    @close="ui.closeMermaid()"
+  />
   <AddTrustedKeyDialog v-if="share.pendingKey" />
   <TextToolDialog v-if="ui.textTool" :key="ui.textTool" :tool="ui.textTool" />
   <EncryptDecryptDialog v-if="ui.showCryptDialog" />

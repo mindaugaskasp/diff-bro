@@ -16,7 +16,8 @@ import SnippetHistoryPanel from './SnippetHistoryPanel.vue'
 import SnippetStatusBar from './SnippetStatusBar.vue'
 import SnippetFormatConfirm from './SnippetFormatConfirm.vue'
 import { useFormatConfirm } from '../composables/useFormatConfirm'
-import MermaidPreview from './MermaidPreview.vue'
+import { MermaidPreview } from '../../../Modules/Comparison/renderer'
+import { diagramDesk } from '../../../App/Renderer/diagramDesk'
 import FormatToolbar from './FormatToolbar.vue'
 import { JiraRendered, MarkdownRendered, RenderedEditor } from '../../../Modules/TextTools/renderer'
 import { useTabContent } from '../composables/useTabContent'
@@ -188,7 +189,12 @@ const compareWith = () =>
         <p v-if="editMode && !content.trim()" class="required-hint">
           {{ $t('snippetEditorDialog.aSnippetNeedsContentTo') }}
         </p>
-        <MermaidPreview v-if="isMermaid && !masked" :code="content" @expand="draft.expandDiagram" />
+        <MermaidPreview
+          v-if="isMermaid && !masked"
+          :desk="diagramDesk"
+          :code="content"
+          @expand="draft.expandDiagram"
+        />
         <SnippetStatusBar
           v-if="!masked"
           v-model:plain="plain"
