@@ -48,7 +48,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/GitToolSettings.vue': 2,
   'src/renderer/src/components/HomePanel.vue': 9,
   'src/renderer/src/components/KeyboardShortcutsDialog.vue': 2,
-  'src/renderer/src/components/LanguageSelect.vue': 1,
   'src/renderer/src/components/LogSettings.vue': 3,
   'src/renderer/src/components/MenuBar.vue': 2,
   'src/renderer/src/components/NyanLane.vue': 2,

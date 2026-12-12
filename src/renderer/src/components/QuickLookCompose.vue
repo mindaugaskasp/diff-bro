@@ -8,7 +8,7 @@ import { useTextareaMarkup } from '../composables/useTextareaMarkup'
 import FormatToolbar from './FormatToolbar.vue'
 import { JiraRendered, MarkdownRendered } from '../../../Modules/TextTools/renderer'
 import SnippetNameField from './SnippetNameField.vue'
-import LanguageSelect from './LanguageSelect.vue'
+import { LanguageSelect } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({

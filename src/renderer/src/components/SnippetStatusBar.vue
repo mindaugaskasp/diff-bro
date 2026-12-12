@@ -6,7 +6,7 @@ import { contentStats, zoomLabel } from '../../../Modules/Comparison/renderer'
 import { fillVars } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import TemplateTagsPopover from './TemplateTagsPopover.vue'
-import LanguageSelect from './LanguageSelect.vue'
+import { LanguageSelect } from '../../../Modules/Snippets/renderer'
 
 const props = defineProps({
   content: { type: String, default: '' },
