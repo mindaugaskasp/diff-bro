@@ -6,12 +6,14 @@ import { homedir, tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { startCli } from '../Modules/Cli/index'
 import { EXPLICIT_LANGUAGES } from '../shared-legacy/snippetLanguages'
-import { splitRevisionArg } from './gitRevisionArg'
-import { gitToolStatus, registerGitTool, sweepGitTemp, unregisterGitTool } from './gitTool'
+import {
+  REVISION_ERROR_KEYS,
+  isRevisionSide,
+  revisionArgument,
+  startMerge
+} from '../Modules/Merge/index'
 import { ensureMainWindow } from './quickLook'
 import { allowCliPath } from './files'
-import { fileAtRevision, isRevisionSide, REVISION_ERROR_KEYS } from './gitCliFiles'
-import { registerMergeIpc, routeMerge } from './mergeRoute'
 import { t } from './i18n'
 import { appendLog } from './logger'
 
@@ -39,11 +41,23 @@ const confirmed = async (message, detail) =>
     })
   ).response === 1
 
+// Git's side of the app: a mergetool run, a file read out of a revision, and
+// registering as git's tool. Registering asks first, like the shim.
+export const merge = startMerge({
+  installing: () => {
+    const { exePath: executable, entryPath: entry, home } = where()
+    return { home, platform: process.platform, executable, entry }
+  },
+  isRegisterConfirmed: () =>
+    confirmed(t('dialog.gitRegister.message'), t('dialog.gitRegister.detail')),
+  leftoversFolder: () => tmpdir()
+})
+
 // Started at import, before the app is ready: help and a malformed command
 // answer in the terminal and exit before any window exists.
 export const cli = startCli({
   translate: t,
-  splitRevision: splitRevisionArg,
+  splitRevision: revisionArgument,
   syntaxes: EXPLICIT_LANGUAGES,
   shimPlace: () => ({ ...where(), platform: process.platform }),
   isInstallConfirmed: () => confirmed(t('dialog.cliInstall.message'), t('dialog.cliInstall.detail'))
@@ -126,7 +140,7 @@ async function withRevisionsResolved(command, cwd) {
       files.push(side)
       continue
     }
-    const res = await fileAtRevision(side, cwd || process.cwd())
+    const res = await merge.fileAt(side, cwd || process.cwd())
     if (res.error) {
       process.stderr.write(`${t(REVISION_ERROR_KEYS[res.error] ?? 'cliErrors.not-a-repo')}\n`)
       return null
@@ -148,6 +162,14 @@ function deliverResolved(command, cwd) {
     .catch(() => process.stderr.write(`${t('cliErrors.refused')}\n`))
 }
 
+// A mergetool launch: the window is shown the merge, or the terminal is told
+// why not. A file already answered releases its launcher and shows nothing.
+async function showMerge(command) {
+  const launched = await merge.launch(command.merged)
+  if (launched.kind === 'shown') deliver(launched.shown)
+  if (launched.kind === 'refused') process.stderr.write(`${t(launched.key)}\n`)
+}
+
 const needsGit = (command) => command?.name === 'compare' && command.files.some(isRevisionSide)
 
 // The verbs that need something done before the renderer hears about them.
@@ -155,7 +177,7 @@ const SPECIAL = {
   // `open` with no file has nothing to tell the renderer — the window IS the
   // answer, so it never reaches deliver's pending queue.
   raise: () => void ensureMainWindow()?.focus(),
-  merge: (command) => routeMerge(command, deliver),
+  merge: (command) => void showMerge(command),
   'clipboard-save': (command) => deliver({ ...command, text: clipboard.readText() })
 }
 
@@ -179,17 +201,8 @@ export function registerCliIpc() {
       pending = null
     }
   })
-  registerMergeIpc()
-  ipcMain.handle('git:toolStatus', () => gitToolStatus(where()))
-  ipcMain.handle('git:register', async () =>
-    (await confirmed(t('dialog.gitRegister.message'), t('dialog.gitRegister.detail')))
-      ? registerGitTool(where())
-      : { canceled: true }
-  )
-  ipcMain.handle('git:unregister', () => unregisterGitTool(where()))
-
-  // The launcher's copies of git's temp files have no other owner. Swept on quit
+  // The launcher's copies of git's own files have no other owner. Swept on quit
   // as well as launch: a crash skips will-quit, and these are repo file contents.
-  sweepGitTemp(tmpdir())
-  app.on('will-quit', () => sweepGitTemp(tmpdir()))
+  merge.sweepLeftovers()
+  app.on('will-quit', () => merge.sweepLeftovers())
 }

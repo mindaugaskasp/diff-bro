@@ -2,32 +2,28 @@
 // scripts, the `git config` vectors that add and remove the registration, and
 // the sweep of what the launcher leaves behind. The suites beside it are
 // frozen through the conversion; only these bindings move.
-import { gitMergeScript, gitMergeTarget } from '../../../src/main/gitMergeTool.js'
-import {
-  GIT_TOOL_NAME as LEGACY_NAME,
-  TEMP_PREFIX as LEGACY_PREFIX,
-  TEMP_TTL_MS as LEGACY_TTL,
-  gitToolScript,
-  gitToolStatus,
-  gitToolTarget,
-  registerArgs,
-  registerGitTool,
-  runGit,
-  sweepGitTemp,
-  unregisterArgs,
-  unregisterGitTool
-} from '../../../src/main/gitTool.js'
-import { MARK as LEGACY_MARK } from '../../../src/main/gitToolMark.js'
+import { GitToolService } from '../../../src/Modules/Merge/Application/GitToolService'
+import { diffLauncherScript } from '../../../src/Modules/Merge/Domain/diffLauncherScript'
+import { LAUNCHER_MARK } from '../../../src/Modules/Merge/Domain/launcherMark'
+import { LEFTOVER_PREFIX as MODULE_PREFIX } from '../../../src/Modules/Merge/Domain/leftoverPrefix'
+import { LEFTOVER_TTL_MS as MODULE_TTL } from '../../../src/Modules/Merge/Domain/leftoverTtlMs'
+import { mergeLauncherScript } from '../../../src/Modules/Merge/Domain/mergeLauncherScript'
+import { registerVectors as moduleRegisterVectors } from '../../../src/Modules/Merge/Domain/registerVectors'
+import { TOOL_NAME as MODULE_NAME } from '../../../src/Modules/Merge/Domain/toolName'
+import { unregisterVectors as moduleUnregisterVectors } from '../../../src/Modules/Merge/Domain/unregisterVectors'
+import { gitConfig } from '../../../src/Modules/Merge/Infrastructure/gitConfig'
+import { LauncherFilesGateway } from '../../../src/Modules/Merge/Infrastructure/LauncherFilesGateway'
+import { launcherPaths } from '../../../src/Modules/Merge/Infrastructure/launcherPaths'
+import { sweptLeftovers } from '../../../src/Modules/Merge/Infrastructure/sweptLeftovers'
+import type { Result } from '../../../src/Shared/Kernel/Result'
+import { t } from '../../../src/Shared/Ui/t'
 
-type Loose = (...given: readonly unknown[]) => unknown
-type Fields = Readonly<Record<string, unknown>>
-
-export const TOOL_NAME: string = LEGACY_NAME
+export const TOOL_NAME: string = MODULE_NAME
 // What the diff launcher's folders are named with, and how long they are kept.
-export const LEFTOVER_PREFIX: string = LEGACY_PREFIX
-export const LEFTOVER_TTL_MS: number = LEGACY_TTL
+export const LEFTOVER_PREFIX: string = MODULE_PREFIX
+export const LEFTOVER_TTL_MS: number = MODULE_TTL
 // The line that marks a launcher as this app's own.
-export const MARK: string = LEGACY_MARK
+export const MARK: string = LAUNCHER_MARK
 
 // The machine a launcher is installed on.
 export interface Machine {
@@ -44,35 +40,33 @@ export interface GitAnswer {
 }
 export type Git = (vector: string[]) => Promise<GitAnswer>
 
-const legacyMachine = ({ localFolder, ...machine }: Machine): object => ({
-  ...machine,
-  ...(localFolder === undefined ? {} : { localAppData: localFolder })
-})
+const pathsOf = (machine: Machine): ReturnType<typeof launcherPaths> =>
+  launcherPaths({ ...machine, platform: machine.platform ?? process.platform })
 
 export function diffLauncherPath(machine: Machine): string {
-  return (gitToolTarget as Loose)(legacyMachine(machine)) as string
+  return pathsOf(machine).diffLauncher
 }
 
 export function mergeLauncherPath(machine: Machine): string {
-  return gitMergeTarget(diffLauncherPath(machine))
+  return pathsOf(machine).mergeLauncher
 }
 
 export function diffLauncher(executable: string, entry?: string): string {
-  const script =
-    entry === undefined ? gitToolScript(executable) : (gitToolScript as Loose)(executable, entry)
-  return script as string
+  return entry === undefined
+    ? diffLauncherScript(executable)
+    : diffLauncherScript(executable, entry)
 }
 
 export function mergeLauncher(executable: string, entry?: string): string {
-  const script =
-    entry === undefined ? gitMergeScript(executable) : (gitMergeScript as Loose)(executable, entry)
-  return script as string
+  return entry === undefined
+    ? mergeLauncherScript(executable)
+    : mergeLauncherScript(executable, entry)
 }
 
 export function registerVectors(diffScript: string, mergeScript?: string): string[][] {
   return mergeScript === undefined
-    ? registerArgs(diffScript)
-    : registerArgs(diffScript, mergeScript)
+    ? moduleRegisterVectors(diffScript)
+    : moduleRegisterVectors(diffScript, mergeScript)
 }
 
 // What git names as its default tools now.
@@ -82,9 +76,7 @@ export interface Defaults {
 }
 
 export function unregisterVectors(defaults?: Defaults): string[][] {
-  return defaults === undefined
-    ? unregisterArgs()
-    : ((unregisterArgs as Loose)(defaults) as string[][])
+  return defaults === undefined ? moduleUnregisterVectors() : moduleUnregisterVectors(defaults)
 }
 
 export interface Status {
@@ -93,22 +85,46 @@ export interface Status {
   readonly target: string
 }
 
-export async function status(machine: Machine, git: Git): Promise<Status> {
-  const told = (await (gitToolStatus as Loose)({ ...legacyMachine(machine), git })) as Fields
-  return {
-    isAvailable: told['available'] === true,
-    isRegistered: told['registered'] === true,
-    target: String(told['target'])
-  }
+function serviceOver(
+  machine: Machine,
+  git: Git,
+  launched?: { executable: string; entry?: string }
+): GitToolService {
+  const platform = machine.platform ?? process.platform
+  const isUnix = (): boolean => platform !== 'win32' && process.platform !== 'win32'
+  return new GitToolService({
+    configure: async (vector): Promise<{ isDone: boolean; output: string }> => {
+      const { ok: isDone, stdout: output } = await git([...vector])
+      return { isDone, output }
+    },
+    files: new LauncherFilesGateway(isUnix),
+    place: () => ({
+      ...pathsOf(machine),
+      executable: launched?.executable ?? '',
+      entry: launched?.entry ?? null
+    })
+  })
+}
+
+export function status(machine: Machine, git: Git): Promise<Status> {
+  return serviceOver(machine, git).status()
 }
 
 // Done, or why not.
 export type Outcome =
   { readonly isDone: true } | { readonly isDone: false; readonly reason: string }
 
-function outcomeOf(answer: unknown): Outcome {
-  const { ok: isDone, error } = answer as { ok: boolean; error?: string }
-  return isDone ? { isDone: true } : { isDone: false, reason: String(error) }
+// What the settings page says for the refusals it has words for.
+const SAID: Readonly<Record<string, string>> = {
+  'git-missing': 'gitToolSettings.gitMissing',
+  occupied: 'gitToolSettings.occupied',
+  'git-refused': 'gitToolSettings.gitRefused'
+}
+
+function outcomeOf(answer: Result<null, string>): Outcome {
+  if (answer.ok) return { isDone: true }
+  const key = SAID[answer.error]
+  return { isDone: false, reason: key === undefined ? answer.error : t(key) }
 }
 
 export interface Installing extends Machine {
@@ -117,21 +133,20 @@ export interface Installing extends Machine {
 }
 
 export async function register(installing: Installing, git: Git): Promise<Outcome> {
-  const { executable, entry, ...machine } = installing
-  const asked = { ...legacyMachine(machine), exePath: executable, entryPath: entry, git }
-  return outcomeOf(await (registerGitTool as Loose)(asked))
+  return outcomeOf(await serviceOver(installing, git, installing).register())
 }
 
 export async function unregister(machine: Machine, git: Git): Promise<Outcome> {
-  return outcomeOf(await (unregisterGitTool as Loose)({ ...legacyMachine(machine), git }))
+  return outcomeOf(await serviceOver(machine, git).unregister())
 }
 
 // How many folders the launcher left behind were removed.
 export function sweep(folder: string, now?: number): number {
-  return now === undefined ? sweepGitTemp(folder) : sweepGitTemp(folder, now)
+  return now === undefined ? sweptLeftovers(folder) : sweptLeftovers(folder, now)
 }
 
 // The real git, as the registration runs it.
-export function realGit(vector: string[]): Promise<GitAnswer> {
-  return runGit(vector)
+export async function realGit(vector: string[]): Promise<GitAnswer> {
+  const { isDone, output } = await gitConfig(vector)
+  return { ok: isDone, stdout: output }
 }

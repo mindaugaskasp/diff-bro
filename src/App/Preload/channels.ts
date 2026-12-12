@@ -77,6 +77,15 @@ import { rotateKeyChannel } from '../../Modules/Sharing/Contract/RotateKeyChanne
 import { trustKeyChannel } from '../../Modules/Sharing/Contract/TrustKeyChannel'
 import { trustedEmailChannel } from '../../Modules/Sharing/Contract/TrustedEmailChannel'
 import { trustedKeysChannel } from '../../Modules/Sharing/Contract/TrustedKeysChannel'
+import { cancelMergeChannel } from '../../Modules/Merge/Contract/CancelMergeChannel'
+import { conflictRowsChannel } from '../../Modules/Merge/Contract/ConflictRowsChannel'
+import { endMergeWalkChannel } from '../../Modules/Merge/Contract/EndMergeWalkChannel'
+import { gitToolStatusChannel } from '../../Modules/Merge/Contract/GitToolStatusChannel'
+import { openConflictChannel } from '../../Modules/Merge/Contract/OpenConflictChannel'
+import { registerGitToolChannel } from '../../Modules/Merge/Contract/RegisterGitToolChannel'
+import { saveMergeChannel } from '../../Modules/Merge/Contract/SaveMergeChannel'
+import { takeConflictSideChannel } from '../../Modules/Merge/Contract/TakeConflictSideChannel'
+import { unregisterGitToolChannel } from '../../Modules/Merge/Contract/UnregisterGitToolChannel'
 
 export const CHANNELS = [
   hashTextChannel,
@@ -157,5 +166,14 @@ export const CHANNELS = [
   rotateKeyChannel,
   trustKeyChannel,
   trustedEmailChannel,
-  trustedKeysChannel
+  trustedKeysChannel,
+  cancelMergeChannel,
+  conflictRowsChannel,
+  endMergeWalkChannel,
+  gitToolStatusChannel,
+  openConflictChannel,
+  registerGitToolChannel,
+  saveMergeChannel,
+  takeConflictSideChannel,
+  unregisterGitToolChannel
 ] as const

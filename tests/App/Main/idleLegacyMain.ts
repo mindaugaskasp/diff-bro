@@ -34,6 +34,7 @@ export function idleLegacyMain(): LegacyMain {
       showItemInFolder: (): void => undefined
     },
     sharing: { routes: [] },
+    merge: { routes: [] },
     vault: {
       routes: [],
       syncRoutes: [],

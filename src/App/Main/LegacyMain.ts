@@ -104,6 +104,8 @@ export interface LegacyMain {
   // Started by src/main/share.js, which the rest of legacy main reaches it
   // through: only its channels are left to register.
   readonly sharing: { readonly routes: Route[] }
+  // Started by src/main/cliRoute.js, which routes a mergetool launch to it.
+  readonly merge: { readonly routes: Route[] }
   readonly runner: LegacyRunner
   readonly claude: LegacyClaude
   readonly lan: LegacyLan

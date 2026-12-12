@@ -30,6 +30,7 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   // are read by both processes.
   readonly vault: Pick<VaultModule, 'routes' | 'syncRoutes'>
   readonly sharing: { readonly routes: Route[] }
+  readonly merge: { readonly routes: Route[] }
   readonly host: ChannelHost & SyncChannelHost
   readonly reportFault: ReportFault
 }
@@ -40,6 +41,11 @@ export interface MainModules {
   readonly backup: BackupModule
   // Sharing on the local network starts when the app says so.
   readonly lan: Pick<LanModule, 'start'>
+}
+
+// The routes of modules a lender in legacy main started before this ran.
+function lentRoutes({ vault, sharing, merge }: MainPorts): Route[] {
+  return [...vault.routes, ...sharing.routes, ...merge.routes]
 }
 
 // The main process's composition root: the one place that knows every module.
@@ -65,8 +71,7 @@ export function composeMain(ports: MainPorts): MainModules {
       ...runner.routes,
       ...startClaude(ports.claude).routes,
       ...lan.routes,
-      ...ports.vault.routes,
-      ...ports.sharing.routes
+      ...lentRoutes(ports)
     ],
     ports.reportFault
   )

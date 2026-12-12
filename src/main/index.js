@@ -21,7 +21,7 @@ import { attachCloseToTray, installTray, markQuitting, registerTrayIpc } from '.
 import { startsHidden } from './trayCore'
 import { registerLinkIpc } from './links'
 import { appendLog, installCrashHooks, registerLoggerIpc } from './logger'
-import { cli, registerCliIpc, routeCliArgv, routeOpenWith } from './cliRoute'
+import { cli, merge, registerCliIpc, routeCliArgv, routeOpenWith } from './cliRoute'
 import { loadLocale, t } from './i18n'
 import { startMcp } from './mcp'
 import { claudeLent } from './claude'
@@ -133,6 +133,7 @@ const LENT = {
   stat,
   vault,
   sharing,
+  merge,
   dialog,
   clipboard,
   app

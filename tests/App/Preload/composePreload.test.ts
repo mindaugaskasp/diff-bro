@@ -83,7 +83,16 @@ describe('composePreload', () => {
       'rotateKey',
       'trustKey',
       'keepTrustedEmail',
-      'trustedKeys'
+      'trustedKeys',
+      'cancelMerge',
+      'conflictRows',
+      'endMergeWalk',
+      'gitToolStatus',
+      'openConflict',
+      'registerGitTool',
+      'saveMerge',
+      'takeConflictSide',
+      'unregisterGitTool'
     ])
   })
 

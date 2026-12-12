@@ -653,7 +653,10 @@
     "aMergeOpensItsTwo": "A merge opens its two conflicting versions, takes a choice per conflict, and writes the merged file back — so git is told the merge is done rather than asking you.",
     "intro": "Makes {difftool} and {mergetool} open the comparison here instead of in the terminal.",
     "notOnPath": "git isn’t on your PATH, so there is nothing to register.",
-    "configFailed": "Could not change the git configuration."
+    "configFailed": "Could not change the git configuration.",
+    "gitMissing": "git is not on your PATH.",
+    "occupied": "A different diffbro-git exists there.",
+    "gitRefused": "git refused the configuration."
   },
   "jiraRendered": {
     "nothingToPreviewYetSwitch": "Nothing to preview yet — switch to Plain to write."

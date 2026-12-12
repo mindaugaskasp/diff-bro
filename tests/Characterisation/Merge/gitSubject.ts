@@ -2,81 +2,75 @@
 // main may run, the revisions and paths it lets through, and reading a file
 // out of a revision. The suites beside it are frozen through the conversion;
 // only these bindings move.
-import {
-  REVISION_ERROR_KEYS as LEGACY_ERROR_KEYS,
-  fileAtRevision,
-  isRevisionSide as legacyIsRevisionSide
-} from '../../../src/main/gitCliFiles.js'
-import {
-  HARDENING as LEGACY_HARDENING,
-  gitEnv,
-  isSafeRevision as legacyIsSafeRevision,
-  readBlobArgs,
-  readStageArgs,
-  repoPathOfArgs,
-  repoRootArgs,
-  resolveRevisionArgs,
-  revisionNameArgs,
-  runGitBytesIn,
-  runGitIn,
-  splitNulPaths,
-  unmergedArgs
-} from '../../../src/main/gitRepo.js'
-import { splitRevisionArg } from '../../../src/main/gitRevisionArg.js'
+import { RevisionFileService } from '../../../src/Modules/Merge/Application/RevisionFileService'
+import { blobVector } from '../../../src/Modules/Merge/Domain/blobVector'
+import { branchNameVector } from '../../../src/Modules/Merge/Domain/branchNameVector'
+import { gitEnvironment as moduleEnvironment } from '../../../src/Modules/Merge/Domain/gitEnvironment'
+import { HARDENING as MODULE_HARDENING } from '../../../src/Modules/Merge/Domain/hardening'
+import { isRevisionSide as moduleIsRevisionSide } from '../../../src/Modules/Merge/Domain/isRevisionSide'
+import { isSafeRevision as moduleIsSafeRevision } from '../../../src/Modules/Merge/Domain/isSafeRevision'
+import { nulPaths as moduleNulPaths } from '../../../src/Modules/Merge/Domain/nulPaths'
+import { pathInRepositoryVector } from '../../../src/Modules/Merge/Domain/pathInRepositoryVector'
+import { repositoryRootVector } from '../../../src/Modules/Merge/Domain/repositoryRootVector'
+import { resolveRevisionVector } from '../../../src/Modules/Merge/Domain/resolveRevisionVector'
+import { revisionArgument as moduleRevisionArgument } from '../../../src/Modules/Merge/Domain/revisionArgument'
+import { REVISION_ERROR_KEYS as MODULE_ERROR_KEYS } from '../../../src/Modules/Merge/Domain/revisionErrorKeys'
+import { stageVector } from '../../../src/Modules/Merge/Domain/stageVector'
+import { unmergedVector } from '../../../src/Modules/Merge/Domain/unmergedVector'
+import { GitGateway } from '../../../src/Modules/Merge/Infrastructure/GitGateway'
 
 type Fields = Readonly<Record<string, unknown>>
-type Loose = (...given: readonly unknown[]) => unknown
 
 // Flags every invocation carries, so a repository's own config runs nothing.
-export const HARDENING: readonly string[] = LEGACY_HARDENING
+export const HARDENING: readonly string[] = MODULE_HARDENING
 
 export function isSafeRevision(revision: unknown): boolean {
-  return legacyIsSafeRevision(revision)
+  return moduleIsSafeRevision(revision)
 }
 
 // The vector, or why none is made.
-function vectorOr(make: Loose, ...given: readonly unknown[]): string[] | { refusal: string } {
+function vectorOr(make: () => string[]): string[] | { refusal: string } {
   try {
-    return make(...given) as string[]
+    return make()
   } catch (fault) {
     return { refusal: fault instanceof Error ? fault.message : String(fault) }
   }
 }
 
 export const vectors = {
-  repositoryRoot: (): string[] => repoRootArgs(),
-  listUnmerged: (): string[] => unmergedArgs(),
-  pathInRepository: (file: string): string[] => repoPathOfArgs(file) as string[],
+  repositoryRoot: (): string[] => repositoryRootVector(),
+  listUnmerged: (): string[] => unmergedVector(),
+  pathInRepository: (file: string): string[] => pathInRepositoryVector(file),
   resolveRevision: (revision: unknown): string[] | { refusal: string } =>
-    vectorOr(resolveRevisionArgs as Loose, revision),
+    vectorOr(() => resolveRevisionVector(revision)),
   stageOf: (stage: unknown, path: unknown): string[] | { refusal: string } =>
-    vectorOr(readStageArgs as Loose, stage, path),
+    vectorOr(() => stageVector(stage, path)),
   branchName: (ref: unknown): string[] | { refusal: string } =>
-    vectorOr(revisionNameArgs as Loose, ref),
+    vectorOr(() => branchNameVector(ref)),
   blobOf: (revision: unknown, path: unknown): string[] | { refusal: string } =>
-    vectorOr(readBlobArgs as Loose, revision, path)
+    vectorOr(() => blobVector(revision, path))
 }
 
 // The fields of git's NUL-terminated output.
 export function nulPaths(stdout: unknown): string[] {
-  return (splitNulPaths as Loose)(stdout) as string[]
+  return moduleNulPaths(stdout as string | null | undefined)
 }
 
 // The environment an invocation gets, from the one the app was launched in.
 export function gitEnvironment(inherited?: Record<string, string | undefined>): Fields {
-  return { ...(inherited === undefined ? gitEnv() : gitEnv(inherited)) }
+  return { ...moduleEnvironment(inherited ?? process.env) }
 }
 
 // `revision:path` as a command-line argument, or null for an ordinary path.
 export function revisionArgument(argument: unknown): { revision: string; relPath: string } | null {
-  return splitRevisionArg(argument)
+  return moduleRevisionArgument(argument)
 }
 
 export function isRevisionSide(side: unknown): boolean {
-  return (legacyIsRevisionSide as Loose)(side) as boolean
+  return moduleIsRevisionSide(side)
 }
 
-export const REVISION_ERROR_KEYS: Readonly<Record<string, string>> = LEGACY_ERROR_KEYS
+export const REVISION_ERROR_KEYS: Readonly<Record<string, string>> = MODULE_ERROR_KEYS
 
 export interface LoadedFile {
   readonly path: null
@@ -89,9 +83,8 @@ export async function fileAt(
   side: { revision: string; relPath: string },
   folder: string
 ): Promise<{ file: LoadedFile } | { refusal: string }> {
-  const answer = (await fileAtRevision(side, folder)) as Fields
-  const refusal = answer['error']
-  return typeof refusal === 'string' ? { refusal } : { file: answer['file'] as LoadedFile }
+  const answer = await new RevisionFileService(new GitGateway()).fileAt(side, folder)
+  return answer.file ? { file: answer.file } : { refusal: answer.error }
 }
 
 export interface Ran {
@@ -100,15 +93,14 @@ export interface Ran {
   readonly complaint: string
 }
 
-export async function ranGit(vector: string[], folder: string): Promise<Ran> {
-  const { ok: isDone, stdout, error } = await runGitIn(vector, folder)
-  return { isDone, output: stdout, complaint: error }
+export function ranGit(vector: string[], folder: string): Promise<Ran> {
+  return new GitGateway().run(vector, folder)
 }
 
 export async function ranGitBytes(
   vector: string[],
   folder: string
 ): Promise<{ isDone: boolean; bytes: Buffer }> {
-  const { ok: isDone, stdout } = await runGitBytesIn(vector, folder)
-  return { isDone, bytes: stdout }
+  const { isDone, bytes } = await new GitGateway().runBytes(vector, folder)
+  return { isDone, bytes: Buffer.from(bytes) }
 }

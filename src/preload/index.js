@@ -5,6 +5,7 @@ import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
+import { legacyMergeApi } from '../App/Preload/legacyMergeApi'
 import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
@@ -18,16 +19,9 @@ contextBridge.exposeInMainWorld('api', {
   openFile: (side) => ipcRenderer.invoke('file:open', side),
   readClipboardFiles: () => ipcRenderer.invoke('clipboard:readFiles'),
   readFile: (path, opts) => ipcRenderer.invoke('file:read', path, opts),
-  writeMerged: (text) => ipcRenderer.invoke('merge:write', text),
-  cancelMerge: () => ipcRenderer.invoke('merge:cancel'),
-  // The conflicted files of the merge git is walking. A row is addressed by its
-  // INDEX into the list main built — the renderer never learns, or names, a
-  // path, which is what keeps the one write the app makes outside its own files
-  // fenced in main.
-  conflictList: () => ipcRenderer.invoke('merge:list'),
-  takeConflictSide: (index, side) => ipcRenderer.invoke('merge:take', index, side),
-  openConflict: (index) => ipcRenderer.invoke('merge:open', index),
-  endMergeWalk: () => ipcRenderer.invoke('merge:endWalk'),
+  // A merge git is waiting on, and registering as git's tool. A file is
+  // never named from here: text, and a row's index.
+  ...legacyMergeApi(modules),
   // `format` names a row of main's own export table; never an extension.
   exportDiffFile: (payload) => ipcRenderer.invoke('diff:exportFile', payload),
   // Streamed comparison: files too large to hold are indexed by line in main
@@ -162,9 +156,6 @@ contextBridge.exposeInMainWorld('api', {
   },
   // Rolling local backups of snippets and kept diffs, served by the Backup module.
   ...legacyBackupApi(modules),
-  gitToolStatus: () => ipcRenderer.invoke('git:toolStatus'),
-  gitToolRegister: () => ipcRenderer.invoke('git:register'),
-  gitToolUnregister: () => ipcRenderer.invoke('git:unregister'),
   onMenuAction: (handler) => {
     ipcRenderer.on('menu:action', (_e, action) => handler(action))
   },

@@ -9,6 +9,15 @@ const status = ref(null)
 const busy = ref(false)
 const error = ref('')
 
+// Main answers a code for the refusals it can name; anything else is the
+// system's own message.
+const SAID = {
+  'git-missing': 'gitToolSettings.gitMissing',
+  occupied: 'gitToolSettings.occupied',
+  'git-refused': 'gitToolSettings.gitRefused'
+}
+const saidFor = (code) => (SAID[code] ? t(SAID[code]) : code || t('gitToolSettings.configFailed'))
+
 const refresh = async () => (status.value = await window.api.gitToolStatus())
 onMounted(refresh)
 
@@ -16,7 +25,7 @@ async function toggle(on) {
   busy.value = true
   error.value = ''
   const res = on ? await window.api.gitToolRegister() : await window.api.gitToolUnregister()
-  if (res && res.ok === false) error.value = res.error || t('gitToolSettings.configFailed')
+  if (res && res.ok === false) error.value = saidFor(res.error)
   await refresh()
   busy.value = false
 }

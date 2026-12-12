@@ -3,46 +3,43 @@
 // channels a window answers through. The suites beside it are frozen through
 // the conversion; only these bindings move.
 //
-// The repositories are real. Electron's channel registry is a map, and what
-// main prints to the terminal is a catalogue key.
+// The repositories are real, and the channel registry is a map.
 import { existsSync, readFileSync, rmSync } from 'node:fs'
-import { vi } from 'vitest'
-import {
-  conflictTally as legacyTally,
-  entryFor,
-  isRepoRelative as legacyIsRepoRelative,
-  pickEntry,
-  visibleEntries
-} from '../../../src/main/conflictList.js'
-import {
-  MAX_MERGE_BYTES as LEGACY_MAX_BYTES,
-  hasConflictMarkers as legacyHasMarkers,
-  isBinaryBuffer as legacyIsBinary
-} from '../../../src/main/mergeGuards.js'
+import { tmpdir } from 'node:os'
+import { conflictEntries } from '../../../src/Modules/Merge/Domain/conflictEntries'
+import { conflictTally as moduleTally } from '../../../src/Modules/Merge/Domain/conflictTally'
+import { entryOf as moduleEntryOf } from '../../../src/Modules/Merge/Domain/entryOf'
+import { hasConflictMarkers as moduleHasMarkers } from '../../../src/Modules/Merge/Domain/hasConflictMarkers'
+import { isBinary as moduleIsBinary } from '../../../src/Modules/Merge/Domain/isBinary'
+import { isRepoRelative as moduleIsRepoRelative } from '../../../src/Modules/Merge/Domain/isRepoRelative'
+import { MAX_MERGE_BYTES as MODULE_MAX_BYTES } from '../../../src/Modules/Merge/Domain/maxMergeBytes'
+import { pickedEntry as modulePickedEntry } from '../../../src/Modules/Merge/Domain/pickedEntry'
+import { startMerge } from '../../../src/Modules/Merge/index'
+import { registerChannels } from '../../../src/Shared/Ipc/registerChannels'
+import type { Result } from '../../../src/Shared/Kernel/Result'
 
 type Fields = Readonly<Record<string, unknown>>
-type Loose = (...given: readonly unknown[]) => unknown
-type Listener = (event: unknown, ...given: readonly unknown[]) => unknown
+type Listener = (event: unknown, request: unknown) => unknown
 
 // ── what a merge refuses, and what a row is ──────────────────────────────────
 
-export const MAX_MERGE_BYTES: number = LEGACY_MAX_BYTES
+export const MAX_MERGE_BYTES: number = MODULE_MAX_BYTES
 
 export function isBinary(bytes: Uint8Array): boolean {
-  return (legacyIsBinary as Loose)(Buffer.from(bytes)) as boolean
+  return moduleIsBinary(bytes)
 }
 
 export function hasConflictMarkers(text: unknown): boolean {
-  return (legacyHasMarkers as Loose)(text) as boolean
+  return moduleHasMarkers(text as string | null | undefined)
 }
 
 // How many regions a working copy still shows.
 export function conflictTally(text: unknown): number {
-  return (legacyTally as Loose)(text) as number
+  return moduleTally(text as string | null | undefined)
 }
 
 export function isRepoRelative(path: unknown): boolean {
-  return legacyIsRepoRelative(path)
+  return moduleIsRepoRelative(path)
 }
 
 // A row of the list, as main holds it: the path never leaves main.
@@ -59,13 +56,10 @@ export interface Read {
   readonly bytes: Uint8Array | null
 }
 
-const legacyRead = ({ size, bytes }: Read): Fields => ({
-  ...(size === undefined ? {} : { size }),
-  buffer: bytes === null ? null : Buffer.from(bytes)
-})
+type ModuleEntry = NonNullable<ReturnType<typeof moduleEntryOf>>
 
 export function entryOf(rel: unknown, read: Read): Entry | null {
-  return (entryFor as Loose)({ rel, ...legacyRead(read) }) as Entry | null
+  return moduleEntryOf(rel, read)
 }
 
 export function entriesOf(
@@ -73,34 +67,18 @@ export function entriesOf(
   bytesAt: (rel: string) => Read,
   resolved?: ReadonlySet<string>
 ): Entry[] {
-  const source = { paths, ['read']: (rel: string): Fields => legacyRead(bytesAt(rel)) }
-  return (visibleEntries as Loose)(resolved ? { ...source, resolved } : source) as Entry[]
+  return conflictEntries({ paths, copyOf: bytesAt, resolved })
 }
 
 // The row a window named by its index, or null.
 export function pickedEntry(entries: readonly Entry[], index: unknown): Entry | null {
-  return (pickEntry as Loose)(entries, index) as Entry | null
+  return modulePickedEntry(entries as readonly ModuleEntry[], index)
 }
 
 // ── a run ────────────────────────────────────────────────────────────────────
 
-const world: { handlers: Map<string, Listener>; printed: string[] } = {
-  handlers: new Map(),
-  printed: []
-}
-
-vi.mock('electron', () => ({
-  ipcMain: {
-    handle: (channel: string, listener: Listener): void => {
-      world.handlers.set(channel, listener)
-    }
-  }
-}))
-
-vi.mock('../../../src/main/i18n.js', () => ({ t: (key: string): string => key }))
-
 // What a row shows a window: never a path.
-export interface Row {
+interface Row {
   readonly name: string
   readonly dir: string
   readonly tally: number
@@ -109,12 +87,12 @@ export interface Row {
 
 // What a launch came to: the window was shown a merge, main refused it in
 // the terminal, or the launcher was released at once.
-export type Launched =
+type Launched =
   | { readonly kind: 'shown'; readonly shown: Fields }
   | { readonly kind: 'refused'; readonly key: string }
   | { readonly kind: 'released' }
 
-export type Outcome = Fields & { readonly isDone: boolean }
+type Outcome = Fields & { readonly isDone: boolean }
 
 export interface App {
   // git launches the tool for one file, with the two sides it copied out.
@@ -140,57 +118,51 @@ export function takenVerdict(merged: string): string | null {
   return verdict
 }
 
-function outcomeOf(answer: unknown): Outcome {
-  const { ok: isDone, error, ...told } = answer as Fields
-  return { ...told, isDone: isDone === true, ...(error === undefined ? {} : { reason: error }) }
+type Answer = Result<unknown, unknown>
+
+// What a channel told, beside whether it was done; what is nothing is left out.
+function toldOf(answer: Answer): Fields {
+  const told = answer.ok && typeof answer.value === 'object' ? answer.value : null
+  return Object.fromEntries(Object.entries(told ?? {}).filter(([, field]) => field !== null))
 }
 
-const pause = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 5))
-
-// A launch settles when the window is shown something, the terminal is told
-// why not, or the launcher is released.
-async function settledLaunch(merged: string, shown: Fields[]): Promise<Launched> {
-  for (let tries = 0; tries < 2000; tries += 1) {
-    const [payload] = shown
-    if (payload) return { kind: 'shown', shown: payload }
-    const [key] = world.printed.splice(0)
-    if (key !== undefined) return { kind: 'refused', key: key.trim() }
-    if (existsSync(sentinelOf(merged))) return { kind: 'released' }
-    await pause()
-  }
-  throw new Error('the launch never settled')
+function outcomeOf(answer: Answer): Outcome {
+  if (answer.ok) return { ...toldOf(answer), isDone: true }
+  return { isDone: false, reason: answer.error }
 }
+
+// A row answered whole says whether it was the launch's own.
+function takenOutcome(answer: Answer): Outcome {
+  if (!answer.ok) return { isDone: false, reason: answer.error, wasCurrent: false }
+  return { isDone: true, wasCurrent: toldOf(answer)['isCurrent'] === true }
+}
+
+const toldRows = (answer: Answer): Row[] => (answer.ok ? (answer.value as Row[]) : [])
 
 // A fresh main process: no walk, no merge in progress.
-export async function openApp(): Promise<App> {
-  vi.resetModules()
-  world.handlers = new Map()
-  world.printed = []
-  vi.spyOn(process.stderr, 'write').mockImplementation((text) => {
-    world.printed.push(String(text))
-    return true
+export function openApp(): Promise<App> {
+  const merge = startMerge({
+    installing: () => ({ home: tmpdir(), platform: process.platform, executable: '', entry: null }),
+    isRegisterConfirmed: () => Promise.resolve(false),
+    leftoversFolder: () => tmpdir()
   })
-  const route = (await import('../../../src/main/mergeRoute.js')) as unknown as {
-    routeMerge: (command: Fields, deliver: (payload: Fields) => void) => void
-    registerMergeIpc: () => void
+  const handlers = new Map<string, Listener>()
+  const host = {
+    listen: (name: string, listener: Listener): void => void handlers.set(name, listener)
   }
-  route.registerMergeIpc()
-  const call = (channel: string, ...given: unknown[]): Promise<unknown> =>
-    Promise.resolve(world.handlers.get(channel)?.({}, ...given))
-  return {
-    launch: (merged): Promise<Launched> => {
-      const shown: Fields[] = []
-      const command = { merged, local: `${merged}.LOCAL`, remote: `${merged}.REMOTE` }
-      route.routeMerge(command, (payload) => void shown.push(payload))
-      return settledLaunch(merged, shown)
-    },
-    rows: () => call('merge:list') as Promise<Row[]>,
-    save: async (text) => outcomeOf(await call('merge:write', text)),
-    cancel: async () => outcomeOf(await call('merge:cancel')),
-    take: async (index, side) => outcomeOf(await call('merge:take', index, side)),
-    open: async (index) => outcomeOf(await call('merge:open', index)),
+  registerChannels(host, merge.routes, (): void => undefined)
+  const call = async (channel: string, request: Fields = {}): Promise<Answer> =>
+    (await handlers.get(channel)?.({}, request)) as Answer
+  return Promise.resolve({
+    launch: (merged): Promise<Launched> => merge.launch(merged),
+    rows: async () => toldRows(await call('merge:list')),
+    save: async (text) => outcomeOf(await call('merge:write', { text })),
+    // Nothing declined says so, and no more.
+    cancel: async () => ({ isDone: (await call('merge:cancel')).ok }),
+    take: async (index, side) => takenOutcome(await call('merge:take', { index, side })),
+    open: async (index) => outcomeOf(await call('merge:open', { index })),
     endWalk: async (): Promise<void> => {
       await call('merge:endWalk')
     }
-  }
+  })
 }
