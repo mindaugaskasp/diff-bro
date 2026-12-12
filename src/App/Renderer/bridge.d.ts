@@ -1,5 +1,5 @@
 import type { ClaudeClient, ClaudeStorePorts } from '../../Modules/Claude/renderer'
-import type { StreamedDiffPorts } from '../../Modules/Comparison/renderer'
+import type { ViewerDesk } from '../../Modules/Comparison/renderer'
 import type { ShimClient } from '../../Modules/Cli/renderer'
 import type { LanClient, LanEvents } from '../../Modules/LAN/renderer'
 import type { RunnerClient, RunnerStorePorts } from '../../Modules/Runner/renderer'
@@ -12,7 +12,7 @@ import type { VaultClient } from '../../Modules/Vault/renderer'
 import type { CopyText } from '../../Shared/Ports/CopyText'
 
 // The stream channels, as the streamed view calls them.
-type StreamClient = StreamedDiffPorts['streams']
+type StreamClient = ViewerDesk['streams']
 
 // An answer of a legacy channel, whose shape is its own.
 type LegacyAnswer = Readonly<Record<string, unknown>>

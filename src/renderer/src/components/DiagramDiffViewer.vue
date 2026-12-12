@@ -10,7 +10,7 @@ import {
   useZoomPan
 } from '../../../Modules/Comparison/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import PaneLabels from './PaneLabels.vue'
+import { PaneLabels } from '../../../Modules/Comparison/renderer'
 import MermaidDiagram from './MermaidDiagram.vue'
 import DiagramChangeRegister from './DiagramChangeRegister.vue'
 import { t } from '../i18n'
@@ -150,7 +150,7 @@ watch(
       </span>
     </div>
 
-    <PaneLabels />
+    <PaneLabels :store="store" />
     <div class="dg-body">
       <div
         ref="stage"

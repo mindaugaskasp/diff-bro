@@ -1083,7 +1083,8 @@
     "bestFit": "alignment is a best fit — the files differ too widely to match line for line",
     "lineCounts": "{left} ↔ {right} lines",
     "notPermitted": "These files can no longer be read.",
-    "unreadable": "This comparison could not be read from disk."
+    "unreadable": "This comparison could not be read from disk.",
+    "needsAnotherFile": "A file this large can only be compared with another file — not with pasted text."
   },
   "streamedMarker": {
     "streamed": "Streamed",

@@ -129,6 +129,8 @@ export interface DrawActions {
   showStats: (stats: ComparisonState['stats']) => void
   // What is on screen is now what was asked for: a picture waits for this.
   markDrawn: () => void
+  // Whether a tree shows its unchanged rows too.
+  showAllStructure: (isWhole: boolean) => void
 }
 
 export interface LibraryActions {

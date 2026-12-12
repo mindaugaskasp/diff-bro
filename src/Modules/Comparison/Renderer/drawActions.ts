@@ -8,6 +8,9 @@ export function drawActions(): DrawActions & ThisType<ComparisonSelf> {
     },
     markDrawn(): void {
       this.diffRevision += 1
+    },
+    showAllStructure(isWhole): void {
+      this.structureShowAll = isWhole
     }
   }
 }

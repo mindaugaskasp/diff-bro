@@ -2,7 +2,10 @@
 import { computed } from 'vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import SingleFileView from './SingleFileView.vue'
-import PaneLabels from './PaneLabels.vue'
+import { PaneLabels } from '../../../Modules/Comparison/renderer'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
+
+const store = useDiffStore()
 
 const props = defineProps({
   name: { type: String, required: true },
@@ -24,7 +27,7 @@ const isViewable = computed(
 
 <template>
   <div class="waiting">
-    <PaneLabels class="waiting-labels" />
+    <PaneLabels class="waiting-labels" :store="store" />
     <template v-for="pane in paneOrder" :key="pane">
       <section v-if="pane === 'loaded'" class="wait-pane loaded">
         <SingleFileView v-if="isViewable" :comparable="comparable" />

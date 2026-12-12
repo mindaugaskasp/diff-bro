@@ -1,6 +1,14 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useDiffStore } from '../../App/Renderer/useDiffStore'
+import { comparisonViewerDesk as viewerDesk } from '../../App/Renderer/comparisonViewerDesk'
+import {
+  DepsDiffViewer,
+  DiskChangeNotice,
+  FormatHintBanner,
+  StreamedDiffViewer,
+  StructureDiffViewer
+} from '../../Modules/Comparison/renderer'
 import { SnippetShot, useImageExportStore } from './features/imageExport'
 import { TourLayer } from './features/onboarding'
 import { usePasteToCompareStore } from './features/pasteToCompare'
@@ -14,11 +22,8 @@ import { useSessionPersistence } from './composables/useSessionPersistence'
 import DiffViewer from './components/DiffViewer.vue'
 import SpreadsheetDiffViewer from './components/SpreadsheetDiffViewer.vue'
 import DiagramDiffViewer from './components/DiagramDiffViewer.vue'
-import DepsDiffViewer from './components/DepsDiffViewer.vue'
 import { MergeView } from '../../App/Renderer/mergeViews'
 import { useMergeStore } from '../../App/Renderer/useMergeStore'
-import StructureDiffViewer from './components/StructureDiffViewer.vue'
-import StreamedDiffViewer from './components/StreamedDiffViewer.vue'
 import StartSurface from './components/StartSurface.vue'
 import SnippetDocument from './components/SnippetDocument.vue'
 import { useSnippetTabs } from './composables/useSnippetTabs'
@@ -36,8 +41,6 @@ import { isMac } from './keys'
 import { ProposalBar, ProposalUndoNotice } from '../../App/Renderer/claudeViews'
 import { ReceivedBar } from '../../App/Renderer/lanViews'
 import { useTabsStore } from './stores/tabsStore'
-import FormatHintBanner from './components/FormatHintBanner.vue'
-import DiskChangeNotice from './components/DiskChangeNotice.vue'
 import AppUpdatedNotice from './components/AppUpdatedNotice.vue'
 import { seedFirstRunExamples } from './composables/useFirstRunExamples'
 import { useDiagramWarmup } from '../../App/Renderer/snippetComposables'
@@ -149,13 +152,16 @@ useWindowFocusRefresh()
           <!-- Content router: pick the viewer by comparable kind. -->
           <template v-else-if="store.isReady()">
             <template v-if="store.comparableKind() === 'text'">
-              <FormatHintBanner />
+              <FormatHintBanner :store="store" />
               <DiffViewer />
             </template>
             <DiagramDiffViewer v-else-if="store.comparableKind() === 'diagram'" />
-            <DepsDiffViewer v-else-if="store.comparableKind() === 'deps'" />
-            <StructureDiffViewer v-else-if="store.comparableKind() === 'tree'" />
-            <StreamedDiffViewer v-else-if="store.comparableKind() === 'streamed'" />
+            <DepsDiffViewer v-else-if="store.comparableKind() === 'deps'" :desk="viewerDesk" />
+            <StructureDiffViewer v-else-if="store.comparableKind() === 'tree'" :desk="viewerDesk" />
+            <StreamedDiffViewer
+              v-else-if="store.comparableKind() === 'streamed'"
+              :desk="viewerDesk"
+            />
             <SpreadsheetDiffViewer v-else />
           </template>
           <WaitingForSecond
@@ -173,7 +179,7 @@ useWindowFocusRefresh()
           </transition>
           <ProposalUndoNotice />
 
-          <DiskChangeNotice />
+          <DiskChangeNotice :store="store" />
           <AppUpdatedNotice />
 
           <!-- The photo studio: covers this column while a snippet is shot. -->

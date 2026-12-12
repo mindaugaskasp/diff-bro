@@ -1,10 +1,10 @@
-<script setup>
-// Thin renderer of diffStore.formatBanner (one banner covering both sides).
+<script setup lang="ts">
 import { computed } from 'vue'
-import { useDiffStore } from '../../../App/Renderer/useDiffStore'
+import type { ComparisonStore } from '../ComparisonStore'
 
-const store = useDiffStore()
-const banner = computed(() => store.formatBanner())
+// One banner for both sides: what could be formatted, or why it cannot.
+const props = defineProps<{ store: ComparisonStore }>()
+const banner = computed(() => props.store.formatBanner())
 </script>
 
 <template>
@@ -28,4 +28,4 @@ const banner = computed(() => store.formatBanner())
   </div>
 </template>
 
-<style scoped src="./styles/FormatHintBanner.css"></style>
+<style scoped src="../Styles/FormatHintBanner.css"></style>

@@ -10,7 +10,7 @@ import { diffEditorOptions, diffLineStats } from '../../../Modules/Comparison/re
 import { monacoDiffScroller, setDiffScroller } from '../utils/diffScroller'
 import { MONACO_THEME, applyMonacoTheme } from '../composables/useMonacoTheme'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import PaneLabels from './PaneLabels.vue'
+import { PaneLabels } from '../../../Modules/Comparison/renderer'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useTabScroll } from '../composables/useTabScroll'
 import { useEditorText } from '../composables/useEditorText'
@@ -93,7 +93,7 @@ onBeforeUnmount(() => {
       <AppIcon name="check" class="ok" />
       <span>{{ $t('diffViewer.noDifferencesBothSidesAre') }}</span>
     </div>
-    <PaneLabels />
+    <PaneLabels :store="store" />
     <div ref="container" class="diff-container"></div>
     <!-- The same band the diagram diff carries, in the same words: what changed
          reads alike whichever kind of comparison you are looking at. -->

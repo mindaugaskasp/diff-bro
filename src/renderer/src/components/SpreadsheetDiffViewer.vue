@@ -17,7 +17,7 @@ import {
 } from '../../../Modules/Spreadsheet/renderer'
 import SpreadsheetStatusBand from './SpreadsheetStatusBand.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import PaneLabels from './PaneLabels.vue'
+import { PaneLabels } from '../../../Modules/Comparison/renderer'
 
 const store = useDiffStore()
 const {
@@ -137,7 +137,7 @@ function exportRegister() {
       <span>{{ $t('spreadsheetDiffViewer.noDifferencesEverySheetMatches') }}</span>
     </div>
 
-    <PaneLabels class="grid-labels" />
+    <PaneLabels class="grid-labels" :store="store" />
     <div
       v-if="activeSheet"
       ref="grids"
