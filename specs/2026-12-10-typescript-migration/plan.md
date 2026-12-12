@@ -2460,3 +2460,53 @@ rerun on its own. Theme sweep clean.
    of the tabs store and wait for Iteration 16.
 10. **`legacySize` lost two entries** (`snippetStore.js`, `useTagInput.js`),
     and `shared-legacy` lost `tagPath`, `snippetLanguages` and `entryAad`.
+
+### Iteration 15 — 2026-12-12 (`Comparison`), in progress
+
+Done so far: the main side, and the pure rules of a comparison. Left: the
+adapters, the comparison store, the viewers and their composables, and the
+`openWith` and `pasteToCompare` slices.
+
+1. **The main side is a lender.** `src/main/files.js` starts the module
+   with Electron's dialogs and clipboard, the profile folder, the size
+   limits and the Spreadsheet reader. Eight legacy main files are gone. The
+   legacy renderer reads the file and stream channels through
+   `legacyComparisonApi`. `exportTarget.js` is lent from legacy: it is
+   ImageExport's.
+2. **The line scanner is faster than the one it replaces** (about 35% on a
+   million lines), and the digest alignment is byte for byte the same.
+   `chardet` is declared in the dependency-cruiser table of packages an
+   Infrastructure folder may import.
+3. **Parsers are handed in.** The Domain imports no package and no other
+   module, so YAML, XML, format detection and Mermaid are bound in
+   `App/Renderer` (`lockPair`, `structureComparison`, `diagramModel`,
+   `formatHintOf`).
+4. **Four bugs the legacy code carried were fixed, each with a test that
+   failed first.**
+   - List members past the 200th place all read as one member in the
+     structure comparison: the member's place was passed as a depth. An
+     insertion there cascaded into changes.
+   - A key named like something every map inherits (`toString`,
+     `__proto__`) read as present on both sides.
+   - A quote in a diagram label was written as a broken entity: the strip
+     that followed took the entity's own semicolon. One frozen case had
+     pinned that string and now states the working one.
+   - Nothing else in the frozen suites changed.
+5. **A quirk is pinned and kept.** Two leaves more than 200 levels below
+   the last row the structure comparison draws cannot be told apart: the
+   canonical form stops there. It is what bounds the recursion.
+6. **`mermaidAPI.getDiagramFromText` is deprecated and still the only way
+   to the parsed model**: `parse()` hands back the type alone. The one call
+   carries a lint exemption with the reason beside it.
+7. **The unified diff answers a `Result`** and is on both surfaces of the
+   module. The Claude connection's differ is composed from it directly, so
+   `LegacyClaudeServer` lost two fields.
+8. **The structure adapter folded into `treeComparable`.** It had one
+   caller and was never in the adapter registry.
+9. **Two strings are still English in the Domain**, as they were in
+   `utils/`: the HTML page's footer line and the placeholder names of a
+   pasted side. They move to the catalogue with the store.
+10. **`ComparisonView` keeps two of the store's own names** (`ready`,
+    `renderSideBySide`) until the store converts.
+11. **Ratchets.** 366 JavaScript files left, from 439. The comparison
+    store's size entry went from 696 to 684.
