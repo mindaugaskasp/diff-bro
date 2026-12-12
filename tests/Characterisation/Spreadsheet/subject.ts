@@ -1,5 +1,9 @@
 // The one file that knows where the Spreadsheet module's code lives. The suites
 // beside it were frozen through the conversion; only these bindings moved.
+import {
+  changeRegister as legacyRegister,
+  toCsv as legacyCsv
+} from '../../../src/renderer/src/utils/changeRegister.js'
 import { DelimitedParser } from '../../../src/Modules/Spreadsheet/Domain/DelimitedParser'
 import { sniffDelimiter as moduleSniffDelimiter } from '../../../src/Modules/Spreadsheet/Domain/sniffDelimiter'
 import { parseXlsx } from '../../../src/Modules/Spreadsheet/index'
@@ -251,3 +255,14 @@ export function shownText(sheet: SheetOutcome, side: 'left' | 'right', spot: Cel
     spot.showing === 'formulas'
   )
 }
+
+// The changes of a workbook diff as a table a reviewer takes away: a
+// header, then one row a change.
+export function changeRegister(sheets?: readonly SheetOutcome[]): string[][] {
+  const build = legacyRegister as (sheets?: readonly SheetOutcome[]) => string[][]
+  return sheets === undefined ? build() : build(sheets)
+}
+
+// Rows as CSV text.
+export const registerCsv = (rows: readonly (readonly unknown[])[]): string =>
+  (legacyCsv as (rows: readonly (readonly unknown[])[]) => string)(rows)
