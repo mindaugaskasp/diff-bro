@@ -10,8 +10,6 @@ export const KNIP_BASELINE = [
   'exports scripts/lib/seedLocal.mjs sizeRangeDiffs',
   'exports src/main/files.js STREAM_THRESHOLD_BYTES',
   'exports src/main/logger.js readCurrentLog',
-  'exports src/main/sealing.js audienceOf',
-  'exports src/main/sealing.js hasShareShape',
   'exports src/main/share.js destroyRetiredKeys',
   'exports src/main/share.js rotateIdentity',
   'exports src/main/tray.js setStartAtLogin',

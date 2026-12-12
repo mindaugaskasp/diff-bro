@@ -150,36 +150,42 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Vault/cryptSubject.ts',
-    reason:
-      'The frozen suite calls the cipher, the key derivation and the store readers of two eras; their answers are cast in here.'
+    reason: 'The frozen suite casts the answers of the cipher and deriver of two eras.'
   },
   {
     file: 'tests/Characterisation/Vault/filesSubject.ts',
-    reason:
-      'The frozen suite reads the file list and the move plan of two eras; they are cast in here.'
+    reason: 'The frozen suite casts the file list and move plan of two eras.'
   },
   {
     file: 'tests/Characterisation/Vault/inboxSubject.ts',
-    reason: 'The frozen suite reads proposals kept by two eras; their answers are cast in here.'
+    reason: 'The frozen suite casts proposals kept by two eras.'
   },
   {
     file: 'tests/Characterisation/Vault/keySubject.ts',
-    reason:
-      'The frozen suite installs a fake Electron and keychain and reads channel answers of two eras; they are cast in here.'
+    reason: 'The frozen suite casts a fake keychain and channel answers of two eras.'
   },
   {
     file: 'tests/Characterisation/Vault/storageSubject.ts',
-    reason:
-      'The frozen suite installs a fake Electron, dialogs and shell and reads channel answers of two eras; they are cast in here.'
+    reason: 'The frozen suite casts fake dialogs and channel answers of two eras.'
   },
   {
     file: 'tests/Characterisation/Vault/rendererSubject.ts',
-    reason:
-      'The frozen suite reads the vault store of two eras by the members it uses and installs a scripted main, tag registry and tabs; they are cast in here.'
+    reason: 'The frozen suite casts a scripted main and the store of two eras.'
   },
   {
     file: 'tests/legacyVaultBridge.ts',
-    reason:
-      'Legacy tests script the bridge as plain objects of functions; the two old names are called through casts in here.'
+    reason: 'Legacy tests script the bridge as plain objects; two old names are cast.'
+  },
+  {
+    file: 'tests/Characterisation/Sharing/sealingSubject.ts',
+    reason: 'The frozen suite casts the answers of the sealing core of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Sharing/keysSubject.ts',
+    reason: 'The frozen suite casts the answers of the key rules of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Sharing/bundleSubject.ts',
+    reason: 'The frozen suite casts the snippet file and vetting of two eras.'
   }
 ]

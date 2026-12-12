@@ -1,0 +1,50 @@
+{
+  "ana": {
+    "priv": {
+      "sign": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIIqqjMzsmnBK+Y1zXav06w5fJS3eGMNbB5DULXQXawtm\n-----END PRIVATE KEY-----\n",
+      "box": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VuBCIEIAAldX1gzhPew4cBvzHJ/+zUVHmtRn9/LMgxVsTYKclx\n-----END PRIVATE KEY-----\n"
+    },
+    "pub": {
+      "format": "diffbro-key/2",
+      "sign": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAFa97d8mN8yFgCquY/G1TnYHfW3vD3UDUDE+KEZHYS30=\n-----END PUBLIC KEY-----\n",
+      "box": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VuAyEAMeHWhvbFFUFyUmyaviT1nFr4qGC4v0SvvlJUW/vuh04=\n-----END PUBLIC KEY-----\n",
+      "fingerprint": "becd3d760be1c26ba9eb9efa7da29465"
+    }
+  },
+  "ben": {
+    "priv": {
+      "sign": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIOXoWu2sJZMHARotyMTTQke21mE+axi5rH7tvImooZ31\n-----END PRIVATE KEY-----\n",
+      "box": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VuBCIEILCSfhUddKwCSN7kzjdKUpvGAyQ5dcZamLmxkNLQuUlT\n-----END PRIVATE KEY-----\n"
+    },
+    "pub": {
+      "format": "diffbro-key/2",
+      "sign": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEARgR1eI5Wnc7joZto/hnt4fYssKSET6TUkH3TUjRFWyc=\n-----END PUBLIC KEY-----\n",
+      "box": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VuAyEAHpSl0sGidwZhTlNIPNJO7faPdqasSxxVwaWrCrWsww8=\n-----END PUBLIC KEY-----\n",
+      "fingerprint": "f0420beefcadef11884dc7d8e1c8973e"
+    }
+  },
+  "cy": {
+    "priv": {
+      "sign": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIMDshYI+/5QDvYxRamUvvXXMiwxfyrsuyp2wj0ze3Pz/\n-----END PRIVATE KEY-----\n",
+      "box": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VuBCIEIIh8UV8pRxvHvTx0cVWq1kBTCOA5XrQKz+16cNUgh8BZ\n-----END PRIVATE KEY-----\n"
+    },
+    "pub": {
+      "format": "diffbro-key/2",
+      "sign": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAJrDJnQgOqOBkKAPNWLkg2WAoHi41ejr5X+XVeLZiGPQ=\n-----END PUBLIC KEY-----\n",
+      "box": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VuAyEA6kK5kZhegMy362306E+zplSWPmy64R1Dv1BXs5y9Ux0=\n-----END PUBLIC KEY-----\n",
+      "fingerprint": "cbab310f2307f2726b1315405b4a0d43"
+    }
+  },
+  "benNext": {
+    "priv": {
+      "sign": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIHoOyEErYHMBI4SacYTf89PF8xTgrHYL4xbrnnzinEjM\n-----END PRIVATE KEY-----\n",
+      "box": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VuBCIEIEBiToLXdLOMsgtxbDQzgTY641Ql7XfhqDg/S10pyaVE\n-----END PRIVATE KEY-----\n"
+    },
+    "pub": {
+      "format": "diffbro-key/2",
+      "sign": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAv4mnBZRa13WaeWrFrdAabgi+xwqbb70vRftGDAGq3KQ=\n-----END PUBLIC KEY-----\n",
+      "box": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VuAyEASG4CXrkCStA53VdElpUg2sVlXtGkE7LQ4YbCOzjYmhY=\n-----END PUBLIC KEY-----\n",
+      "fingerprint": "49e71aa29c597f6365bb614cd254ecdd"
+    }
+  }
+}

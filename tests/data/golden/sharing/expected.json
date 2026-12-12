@@ -1,0 +1,42 @@
+{
+  "shareName": "d11d0f747439f28ccc0e6d802c41f64b.diffbro",
+  "entry": {
+    "name": "Before/after — žalia 🌿",
+    "createdAt": 1765400000000,
+    "expiresAt": 1766004800000,
+    "snapshot": {
+      "mode": "paste",
+      "pasteLeft": "alpha\nbeta\n",
+      "pasteRight": "alpha\ngamma\n"
+    },
+    "tags": [
+      "release"
+    ]
+  },
+  "rotation": {
+    "format": "diffbro-rotation/1",
+    "from": "f0420beefcadef11884dc7d8e1c8973e",
+    "to": "49e71aa29c597f6365bb614cd254ecdd",
+    "at": 1765400000000,
+    "byPrevious": "rYns4i5eNzPnL5PxpxAire5q+OM6r5uGTiqgXItbSMO+Kp0hYOq5zcZCBjLzN3477+R3SNoxmHA33ADpyXnuAA==",
+    "bySelf": "NSMBIPSbVC82ko/oJOQIUU2r3g4Jg4jwXfC4mMKEA2horEGKoKAvW+PZshM//X5D/W6V7OncnJgjz0lNls/OBw=="
+  },
+  "bundle": {
+    "tags": {
+      "ops": {
+        "color": "#aabbcc"
+      }
+    },
+    "snippets": [
+      {
+        "name": "Restart api",
+        "content": "kubectl rollout restart deploy/api",
+        "language": "shell",
+        "tags": [
+          "ops"
+        ]
+      }
+    ]
+  },
+  "passphrase": "correct horse battery staple"
+}
