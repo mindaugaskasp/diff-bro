@@ -1,0 +1,264 @@
+// The one file that knows where Sharing is served: this machine's identity
+// and its retired keys, the trust store, and every channel a window shares,
+// imports and exchanges keys through. The suites beside it are frozen through
+// the conversion; only these bindings move.
+//
+// Electron's dialogs, clipboard and keychain are stand-ins; the profile is a
+// folder made for each case. The configuration archive is the Backup
+// module's, so it is a stand-in that records what it was handed.
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { vi } from 'vitest'
+import type { Identity } from './sealingSubject'
+
+type Fields = Readonly<Record<string, unknown>>
+type Listener = (event: unknown, ...given: readonly unknown[]) => unknown
+
+export interface Script {
+  // The OS keychain: gone, or present and refusing to unwrap.
+  hasKeychain: boolean
+  isKeychainLocked: boolean
+  // What the open and save dialogs answer: a path, or null when closed.
+  openPath: string | null
+  savePath: string | null
+  // What each dialog was shown with.
+  readonly dialogs: Fields[]
+  clipboardText: string
+  // Paths a window was allowed to read: a dropped or picked file.
+  readonly readable: Set<string>
+  // The archive the Backup module seals and opens.
+  readonly sealedConfigs: { bundle: Fields; passphrase: string }[]
+  opensTo: Fields
+  readonly zipped: { target: string; blob: unknown }[]
+  // How many times the identity was written.
+  identityChanges: number
+}
+
+interface World {
+  profile: string
+  script: Script
+  handlers: Map<string, Listener>
+}
+
+const newScript = (): Script => ({
+  hasKeychain: true,
+  isKeychainLocked: false,
+  openPath: null,
+  savePath: null,
+  dialogs: [],
+  clipboardText: '',
+  readable: new Set(),
+  sealedConfigs: [],
+  opensTo: { ok: false, error: 'wrong-passphrase' },
+  zipped: [],
+  identityChanges: 0
+})
+
+const world: World = { profile: '', script: newScript(), handlers: new Map() }
+
+// How the stand-in keychain marks what it wrapped.
+export const WRAPPED_PREFIX = 'keychain:'
+
+function pickedAnswer(path: string | null, field: 'filePaths' | 'filePath'): Fields {
+  if (path === null) return { canceled: true, filePaths: [] }
+  return { canceled: false, [field]: field === 'filePaths' ? [path] : path }
+}
+
+vi.mock('electron', () => ({
+  app: {
+    ['getPath']: (name: string): string => (name === 'userData' ? world.profile : '/nowhere')
+  },
+  shell: {},
+  ipcMain: {
+    on: (): void => undefined,
+    handle: (channel: string, listener: Listener): void => {
+      world.handlers.set(channel, listener)
+    }
+  },
+  dialog: {
+    showOpenDialog: (options: Fields): Promise<Fields> => {
+      world.script.dialogs.push(options)
+      return Promise.resolve(pickedAnswer(world.script.openPath, 'filePaths'))
+    },
+    showSaveDialog: (options: Fields): Promise<Fields> => {
+      world.script.dialogs.push(options)
+      return Promise.resolve(pickedAnswer(world.script.savePath, 'filePath'))
+    }
+  },
+  clipboard: {
+    ['readText']: (): string => world.script.clipboardText,
+    ['writeText']: (text: string): void => {
+      world.script.clipboardText = text
+    }
+  },
+  safeStorage: {
+    isEncryptionAvailable: (): boolean => world.script.hasKeychain,
+    encryptString: (text: string): Buffer =>
+      Buffer.from(WRAPPED_PREFIX + Buffer.from(text).toString('hex')),
+    decryptString: (wrapped: Buffer): string => {
+      const text = wrapped.toString()
+      if (world.script.isKeychainLocked || !text.startsWith(WRAPPED_PREFIX))
+        throw new Error('locked')
+      return Buffer.from(text.slice(WRAPPED_PREFIX.length), 'hex').toString()
+    }
+  }
+}))
+
+// The read gate is the Comparison module's: here a path is readable when the
+// case says a window was handed it.
+vi.mock('../../../src/main/files.js', () => ({
+  mayReadPath: (path: unknown): boolean =>
+    typeof path === 'string' && world.script.readable.has(path)
+}))
+
+// An answer, read by meaning: what it told, why it refused, or that the
+// person closed the dialog.
+function outcomeOf(answer: unknown): unknown {
+  if (typeof answer !== 'object' || answer === null || Array.isArray(answer)) return answer
+  const told = answer as Fields
+  if (told['canceled'] === true) return { isCancelled: true }
+  const kept = Object.entries(told).filter(([name]) => name !== 'ok' && name !== 'error')
+  const refusal = told['error']
+  return { ...Object.fromEntries(kept), ...(refusal === undefined ? {} : { refusal }) }
+}
+
+interface TrustedRow {
+  readonly fingerprint: string
+  readonly label: string
+  readonly email: string | null
+}
+
+// One running app over a profile folder.
+export interface Sharing {
+  readonly profile: string
+  readonly script: Script
+  // Files of the profile, by name.
+  readonly fileAt: (name: string) => string
+  // ── this machine's identity ──
+  readonly identity: () => Promise<Identity | { refusal: string }>
+  // Every key this machine can open with: the current one, then the retired.
+  readonly decryptionIdentities: () => Promise<Identity[]>
+  readonly fingerprint: () => Promise<unknown>
+  readonly label: () => Promise<unknown>
+  readonly rotate: () => Promise<Fields>
+  readonly retiredCount: () => Promise<unknown>
+  readonly destroyRetired: () => Promise<Fields>
+  // ── this machine's public key, handed out ──
+  readonly exportKey: (label?: unknown) => Promise<Fields>
+  readonly copyKey: (label?: unknown) => Promise<Fields>
+  readonly keyFileName: (label: string, fingerprint: string) => string
+  // ── keys of others ──
+  readonly pickKeyFile: () => Promise<Fields>
+  readonly readKeyFile: (path: unknown) => Promise<Fields>
+  readonly peekClipboardKey: () => Promise<Fields>
+  readonly trustKey: (key: unknown, label: unknown) => Promise<Fields>
+  readonly trustedRows: () => Promise<TrustedRow[]>
+  readonly trustStore: () => Promise<Fields[]>
+  readonly renameTrusted: (fingerprint: unknown, label: unknown) => Promise<Fields>
+  readonly setTrustedEmail: (fingerprint: unknown, email: unknown) => Promise<Fields>
+  readonly removeTrusted: (fingerprint: unknown) => Promise<Fields>
+  // Addresses for some keys, in the order asked, or why there are none.
+  readonly addressesFor: (fingerprints: unknown) => Promise<Fields>
+  // Who vouches for a key by a rotation record: a trusted key's name, or null.
+  readonly vouchedBy: (key: unknown) => Promise<unknown>
+  // ── sealed diffs ──
+  readonly exportDiff: (entry: unknown, fingerprints: unknown) => Promise<Fields>
+  readonly importDiff: () => Promise<Fields>
+  readonly importDiffAt: (path: unknown) => Promise<Fields>
+  // ── the configuration archive ──
+  readonly backupConfig: (bundle: unknown, passphrase: unknown) => Promise<Fields>
+  readonly backupConfigTo: (
+    ...given: [bundle: unknown, passphrase: unknown, target: unknown]
+  ) => Promise<Fields>
+  readonly restoreConfig: (passphrase: unknown) => Promise<Fields>
+}
+
+export function newProfile(): string {
+  return mkdtempSync(join(tmpdir(), 'diffbro-sharing-'))
+}
+
+export function removeProfile(profile: string): void {
+  rmSync(profile, { recursive: true, force: true })
+}
+
+type Legacy = Record<string, (...given: readonly unknown[]) => unknown>
+
+function lendBackup(share: Legacy): void {
+  share['lendBackup']?.({
+    sealConfig: (bundle: Fields, passphrase: string): Promise<string> => {
+      world.script.sealedConfigs.push({ bundle, passphrase })
+      return Promise.resolve('sealed-config-blob')
+    },
+    openConfig: (): Promise<Fields> => Promise.resolve(world.script.opensTo),
+    zipArchive: (target: string, blob: unknown): Fields => {
+      world.script.zipped.push({ target, blob })
+      return target.endsWith('.zip')
+        ? { ok: true, value: target }
+        : { ok: false, error: 'bad-target' }
+    }
+  })
+}
+
+async function refusalOr<TTold>(asked: Promise<TTold>): Promise<TTold | { refusal: string }> {
+  try {
+    return await asked
+  } catch (fault) {
+    return { refusal: fault instanceof Error ? fault.message : String(fault) }
+  }
+}
+
+// A fresh process over a profile: nothing it read before is remembered. A
+// fresh script comes with it unless the case keeps the one it has.
+export async function openSharing(profile: string, kept?: Script): Promise<Sharing> {
+  vi.resetModules()
+  Object.assign(world, { profile, script: kept ?? newScript(), handlers: new Map() })
+  const share = (await import('../../../src/main/share.js')) as Legacy
+  const trust = (await import('../../../src/main/trustedKeys.js')) as Legacy
+  const exchange = (await import('../../../src/main/keyExchange.js')) as Legacy
+  const events = (await import('../../../src/main/identityEvents.js')) as Legacy
+  const storage = (await import('../../../src/main/appData.js')) as Legacy
+  share['registerShareIpc']?.()
+  exchange['registerKeyExchangeIpc']?.()
+  lendBackup(share)
+  events['onIdentityPersisted']?.(() => {
+    world.script.identityChanges += 1
+  })
+  const call = async (channel: string, ...given: readonly unknown[]): Promise<Fields> =>
+    outcomeOf(await world.handlers.get(channel)?.({}, ...given)) as Fields
+  const raw = (channel: string, ...given: readonly unknown[]): Promise<unknown> =>
+    Promise.resolve(world.handlers.get(channel)?.({}, ...given))
+  return {
+    profile,
+    script: world.script,
+    fileAt: (name) => storage['dataFile']?.(name) as string,
+    identity: () => refusalOr(share['getIdentity']?.() as Promise<Identity>),
+    decryptionIdentities: () => share['decryptionIdentities']?.() as Promise<Identity[]>,
+    fingerprint: () => raw('share:myFingerprint'),
+    label: () => raw('share:myLabel'),
+    rotate: () => call('share:rotate'),
+    retiredCount: () => raw('share:retiredCount'),
+    destroyRetired: () => call('share:destroyRetired'),
+    exportKey: (label) => call('share:exportPublicKey', label),
+    copyKey: (label) => call('share:copyPublicKey', label),
+    keyFileName: (label, fingerprint) => share['keyFileBasename']?.(label, fingerprint) as string,
+    pickKeyFile: () => call('share:addTrustedKey'),
+    readKeyFile: (path) => call('share:readKeyFile', path),
+    peekClipboardKey: () => call('share:peekClipboardKey'),
+    trustKey: (key, label) => call('share:addTrustedKeyNamed', key, label),
+    trustedRows: () => raw('share:listTrusted') as Promise<TrustedRow[]>,
+    trustStore: () => trust['readTrusted']?.() as Promise<Fields[]>,
+    renameTrusted: (fingerprint, label) => call('share:renameTrusted', fingerprint, label),
+    setTrustedEmail: (fingerprint, email) => call('share:setTrustedEmail', fingerprint, email),
+    removeTrusted: (fingerprint) => call('share:removeTrusted', fingerprint),
+    addressesFor: async (fingerprints) =>
+      outcomeOf(await trust['addressesFor']?.(fingerprints)) as Fields,
+    vouchedBy: (key) => Promise.resolve(share['vouchedBy']?.(key)),
+    exportDiff: (entry, fingerprints) => call('share:export', entry, fingerprints),
+    importDiff: () => call('share:import'),
+    importDiffAt: (path) => call('share:importPath', path),
+    backupConfig: (bundle, passphrase) => call('config:backup', bundle, passphrase),
+    backupConfigTo: (...given) => call('config:backupTo', ...given),
+    restoreConfig: (passphrase) => call('config:restore', passphrase)
+  }
+}

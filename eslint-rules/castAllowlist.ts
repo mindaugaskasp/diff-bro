@@ -187,5 +187,9 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/Sharing/bundleSubject.ts',
     reason: 'The frozen suite casts the snippet file and vetting of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Sharing/glueSubject.ts',
+    reason: 'The frozen suite casts a fake Electron and channel answers of two eras.'
   }
 ]
