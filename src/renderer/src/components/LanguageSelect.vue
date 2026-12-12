@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { SNIPPET_LANGUAGES } from '../utils/detectLanguage'
+import { SNIPPET_LANGUAGES } from '../../../Modules/Snippets/renderer'
 import { t } from '../i18n'
 
 const props = defineProps({

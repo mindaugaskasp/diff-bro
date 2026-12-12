@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
-import { resolveAdapter } from '../adapters'
+import { adapterFor } from '../../../App/Renderer/adapterFor'
 import { delimitedComparable, delimitedKind } from '../../../Modules/Spreadsheet/renderer'
 import {
   STREAMED_LIMITS,
   applyUnifiedDiff,
   comparedSides,
+  isMermaid,
   diffToHtml,
   mergeFormatBanner,
   shouldOpenSemantic,
@@ -21,8 +22,7 @@ import { formatJson, formatXml } from '../../../Modules/TextTools/renderer'
 import { copyActions } from './diffCopy'
 import { changeRegister, toCsv } from '../utils/changeRegister'
 import { clipboardSnippetName } from '../../../Modules/Cli/renderer'
-import { detectSnippetLanguage } from '../utils/detectLanguage'
-import { looksLikeMermaid } from '../utils/mermaid'
+import { detectSnippetLanguage } from '../../../App/Renderer/detectSnippetLanguage'
 import { t } from '../i18n'
 
 let noticeTimer = null
@@ -123,8 +123,8 @@ export const useDiffStore = defineStore('diff', {
         ? !!(this.pasteLeft || this.pasteRight || this.pasteLeftFile || this.pasteRightFile)
         : this.ready
     },
-    leftComparable: (s) => (s.left ? resolveAdapter(s.left).toComparable(s.left) : null),
-    rightComparable: (s) => (s.right ? resolveAdapter(s.right).toComparable(s.right) : null),
+    leftComparable: (s) => (s.left ? adapterFor(s.left).comparableOf(s.left) : null),
+    rightComparable: (s) => (s.right ? adapterFor(s.right).comparableOf(s.right) : null),
     // The format both sides are, or null when a structural comparison is not on
     // offer (different formats, unparseable, or not structured at all).
     structuredFormat: (s) =>
@@ -147,9 +147,7 @@ export const useDiffStore = defineStore('diff', {
     canCompareDiagram() {
       if (this.isStreamed) return false
       const [l, r] = [this.left?.content, this.right?.content]
-      return (
-        typeof l === 'string' && typeof r === 'string' && looksLikeMermaid(l) && looksLikeMermaid(r)
-      )
+      return typeof l === 'string' && typeof r === 'string' && isMermaid(l) && isMermaid(r)
     },
     // What the toggle calls itself: delimited text becomes a grid, everything
     // else a tree. A KEY — as a word it stayed English in every locale.
@@ -516,7 +514,7 @@ export const useDiffStore = defineStore('diff', {
           return { name: file.name, held: true }
         }
         // What counts as changed is the format's business, not this one's.
-        if (resolveAdapter(file).sameContent(file, current)) return null
+        if (adapterFor(file).isSameContent(file, current)) return null
         this[slot] = slot.startsWith('paste')
           ? { name: file.name, content: file.content, path: file.path }
           : file

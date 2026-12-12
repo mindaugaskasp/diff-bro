@@ -19,7 +19,7 @@ import type {
 import { snippetBinding } from '../../../src/Modules/Vault/Domain/snippetBinding'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { detectSnippetLanguage } from '../../../src/renderer/src/utils/detectLanguage.js'
+import { detectSnippetLanguage } from '../../../src/App/Renderer/detectSnippetLanguage'
 import { err } from '../../../src/Shared/Kernel/err'
 import { ok } from '../../../src/Shared/Kernel/ok'
 

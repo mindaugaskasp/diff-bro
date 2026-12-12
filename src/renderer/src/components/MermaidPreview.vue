@@ -3,7 +3,7 @@
 import { ref } from 'vue'
 import { usePreviewResize } from '../composables/usePreviewResize'
 import { useZoomPan } from '../composables/useZoomPan'
-import { DIAGRAM_THEME_OPTIONS } from '../utils/mermaid'
+import { DIAGRAM_THEME_OPTIONS } from '../../../Modules/Comparison/renderer'
 import MermaidDiagram from './MermaidDiagram.vue'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'

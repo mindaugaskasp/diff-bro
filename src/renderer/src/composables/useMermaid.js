@@ -2,11 +2,11 @@
 // chunk. securityLevel MUST stay 'strict' — DOMPurify at that level stops a
 // diagram from smuggling script into the SVG. Never lower it.
 import {
-  MERMAID_BASE_CONFIG as BASE_CONFIG,
+  MERMAID_CONFIG as BASE_CONFIG,
   mermaidThemeFor,
   nextDiagramId,
   stripMermaidFence
-} from '../utils/mermaid'
+} from '../../../Modules/Comparison/renderer'
 
 let mermaidPromise = null
 function loadMermaid() {

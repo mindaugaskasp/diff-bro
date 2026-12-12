@@ -3,7 +3,8 @@
 // (rule 7); Mermaid already sanitized it at securityLevel 'strict'.
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useSettingsStore } from '../stores/settingsStore'
-import { diagramPaperFor, effectiveDiagramMode } from '../utils/mermaid'
+import { diagramPaperFor, effectiveDiagramMode } from '../../../Modules/Comparison/renderer'
+import { isDarkTheme } from '../utils/themes'
 import { renderMermaid } from '../composables/useMermaid'
 import { t } from '../i18n'
 
@@ -22,14 +23,16 @@ const settings = useSettingsStore()
 const host = ref(null)
 const error = ref('')
 const loading = ref(false)
-const mode = computed(() => effectiveDiagramMode(settings.theme, props.theme || 'auto'))
+const mode = computed(() =>
+  effectiveDiagramMode(isDarkTheme(settings.theme), props.theme || 'auto')
+)
 // The mode the SVG ON SCREEN was drawn for, which lags `mode` by one async
 // render. The paper is computed from THAT, not from the preference: flipping the
 // ground the moment the button is pressed leaves the old diagram — drawn for the
 // opposite ground — sitting on the new sheet for a few hundred ms. Deriving it
 // from the painted mode also keeps an app-theme flip correct with no re-render.
 const painted = ref(mode.value)
-const paper = computed(() => diagramPaperFor(settings.theme, painted.value))
+const paper = computed(() => diagramPaperFor(isDarkTheme(settings.theme), painted.value))
 // A pinned ground belongs to whatever CLIPS the diagram, not to the box that
 // pans and zooms inside it. Painted only here, the viewer's paper was a
 // rectangle the reader could drag aside to reveal the app's own surface

@@ -1,5 +1,5 @@
 import { useFileTextDrop } from './useFileDrop'
-import { openedFileDraft } from '../utils/openedFileDraft'
+import { openedFileDraft } from '../../../App/Renderer/openedFileDraft'
 
 /**
  * A file dropped on an open snippet opens beside it, never over it.

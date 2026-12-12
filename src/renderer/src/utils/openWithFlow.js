@@ -2,7 +2,7 @@ import { openWithTarget } from '../../../Modules/Comparison/renderer'
 import { tabsFullMessage } from '../../../Modules/Cli/renderer'
 import { MAX_TABS } from './tabCost'
 import { isSnippetTab } from './tabs'
-import { openedFileDraft } from './openedFileDraft'
+import { openedFileDraft } from '../../../App/Renderer/openedFileDraft'
 
 // Finder sends one `open-file` per file, back to back, and each read is async.
 // Unserialised, both ask where they go before either has landed and two files

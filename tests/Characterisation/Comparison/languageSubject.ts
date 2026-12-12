@@ -3,53 +3,57 @@
 // mode a diagram is drawn in, the adapter a loaded file is read by, and
 // the draft an opened file becomes. The suites beside it are frozen through
 // the conversion; only these bindings move.
-import { resolveAdapter } from '../../../src/renderer/src/adapters/index.js'
-import { streamedAdapter as legacyStreamed } from '../../../src/renderer/src/adapters/streamedAdapter.js'
-import {
-  languageForName as legacyLanguageForName,
-  textAdapter as legacyText
-} from '../../../src/renderer/src/adapters/textAdapter.js'
-import { detectSnippetLanguage as legacyDetect } from '../../../src/renderer/src/utils/detectLanguage.js'
-import * as mermaid from '../../../src/renderer/src/utils/mermaid.js'
-import { openedFileDraft as legacyDraft } from '../../../src/renderer/src/utils/openedFileDraft.js'
-import { THEMES as LEGACY_THEMES } from '../../../src/renderer/src/utils/themes.js'
+import { adapterFor as appAdapterFor } from '../../../src/App/Renderer/adapterFor'
+import { detectSnippetLanguage as appDetect } from '../../../src/App/Renderer/detectSnippetLanguage'
+import { openedFileDraft as appDraft } from '../../../src/App/Renderer/openedFileDraft'
+import type { ComparisonAdapter } from '../../../src/Modules/Comparison/Domain/ComparisonAdapter'
+import { diagramPaperFor as modulePaperFor } from '../../../src/Modules/Comparison/Domain/diagramPaperFor'
+import { DIAGRAM_THEME_OPTIONS } from '../../../src/Modules/Comparison/Domain/diagramThemeOptions'
+import { effectiveDiagramMode as moduleMode } from '../../../src/Modules/Comparison/Domain/effectiveDiagramMode'
+import { isMermaid as moduleIsMermaid } from '../../../src/Modules/Comparison/Domain/isMermaid'
+import { languageForName as moduleLanguageForName } from '../../../src/Modules/Comparison/Domain/languageForName'
+import { MERMAID_KEYWORDS as MODULE_KEYWORDS } from '../../../src/Modules/Comparison/Domain/mermaidKeywords'
+import { mermaidThemeFor as moduleThemeFor } from '../../../src/Modules/Comparison/Domain/mermaidThemeFor'
+import type { OpenedDraft } from '../../../src/Modules/Comparison/Domain/openedFileDraft'
+import { repairMermaid as moduleRepair } from '../../../src/Modules/Comparison/Domain/repairMermaid'
+import { stripMermaidFence as moduleStrip } from '../../../src/Modules/Comparison/Domain/stripMermaidFence'
+import { nextDiagramId as moduleNextId } from '../../../src/Modules/Comparison/Renderer/nextDiagramId'
+import { isDarkTheme, THEMES as LEGACY_THEMES } from '../../../src/renderer/src/utils/themes.js'
 
-type Fields = Readonly<Record<string, unknown>>
-type Loose = (...given: readonly unknown[]) => unknown
-
-const run = (legacy: unknown, ...given: readonly unknown[]): never =>
-  (legacy as Loose)(...given) as never
+export type { OpenedDraft }
 
 // ── the language of a text ───────────────────────────────────────────────────
 
-export const detectSnippetLanguage = (content: unknown): string => run(legacyDetect, content)
+export const detectSnippetLanguage = (content: unknown): string => appDetect(content)
 
 // The language a file name's extension names, if it names one.
-export const languageForName = (name: string): string | undefined =>
-  run(legacyLanguageForName, name)
+export const languageForName = (name: string): string | undefined => moduleLanguageForName(name)
 
 // ── Mermaid source ───────────────────────────────────────────────────────────
 
-export const MERMAID_KEYWORDS: readonly string[] = mermaid.MERMAID_KEYWORDS
-export const isMermaid = (text: unknown): boolean => run(mermaid.looksLikeMermaid, text)
-export const stripMermaidFence = (text: unknown): string => run(mermaid.stripMermaidFence, text)
-export const repairMermaid = (text: unknown): string => run(mermaid.repairMermaid, text)
+export const MERMAID_KEYWORDS: readonly string[] = MODULE_KEYWORDS
+export const isMermaid = (text: unknown): boolean => moduleIsMermaid(text)
+export const stripMermaidFence = (text: unknown): string => moduleStrip(text)
+export const repairMermaid = (text: unknown): string => moduleRepair(text)
 
 // ── the mode a diagram is drawn in ───────────────────────────────────────────
 
 export const THEME_IDS: string[] = (LEGACY_THEMES as { id: string }[]).map((theme) => theme.id)
 
-export const DIAGRAM_THEME_IDS: string[] = (mermaid.DIAGRAM_THEME_OPTIONS as { id: string }[]).map(
-  (option) => option.id
-)
-export const mermaidThemeFor = (mode: unknown): string => run(mermaid.mermaidThemeFor, mode)
+// Whether an app theme's ground is dark, which the settings still own.
+const isDarkApp = (appTheme: string): boolean => (isDarkTheme as (id: string) => boolean)(appTheme)
+
+export const DIAGRAM_THEME_IDS: string[] = DIAGRAM_THEME_OPTIONS.map((option) => option.id)
+export const mermaidThemeFor = (mode: unknown): string => moduleThemeFor(mode)
 export const effectiveDiagramMode = (appTheme: string, pref?: unknown): string =>
-  run(mermaid.effectiveDiagramMode, appTheme, pref)
+  moduleMode(isDarkApp(appTheme), pref)
 export const diagramPaperFor = (appTheme: string, pref?: unknown): string =>
-  run(mermaid.diagramPaperFor, appTheme, pref)
-export const nextDiagramId = (): string => run(mermaid.nextDiagramId)
+  modulePaperFor(isDarkApp(appTheme), pref)
+export const nextDiagramId = (): string => moduleNextId()
 
 // ── the adapter a loaded file is read by ─────────────────────────────────────
+
+type Fields = Readonly<Record<string, unknown>>
 
 export interface Adapter {
   readonly id: string
@@ -58,49 +62,18 @@ export interface Adapter {
   isSameContent(first: unknown, second: unknown): boolean
 }
 
-interface LegacyAdapter {
-  readonly id: string
-  readonly matches: Loose
-  readonly toComparable: Loose
-  readonly sameContent?: Loose
-}
+// The registry's own adapters, loosely typed for cases that hand in what
+// no adapter should be given.
+const looseAdapter = (adapter: ComparisonAdapter<never>): Adapter => adapter
 
-const adapters = new Map<unknown, Adapter>()
-
-// One adapter object for each legacy one, so that two files read by the
-// same adapter get the same object.
-function adapterOf(legacy: LegacyAdapter): Adapter {
-  const known = adapters.get(legacy) ?? {
-    id: legacy.id,
-    isMatch: (file): boolean => run(legacy.matches, file),
-    comparableOf: (file): Fields => run(legacy.toComparable, file),
-    // A streamed file holds nothing to compare, so it never reads as changed.
-    isSameContent: (first, second): boolean =>
-      legacy.sameContent ? run(legacy.sameContent, first, second) : true
-  }
-  adapters.set(legacy, known)
-  return known
-}
-
-export const textAdapter: Adapter = adapterOf(legacyText)
-export const streamedAdapter: Adapter = adapterOf(legacyStreamed)
-export const adapterFor = (file: unknown): Adapter => adapterOf(run(resolveAdapter, file))
+export const adapterFor = (file: unknown): Adapter => looseAdapter(appAdapterFor(file as never))
+export const textAdapter: Adapter = adapterFor({ name: 'plain' })
+export const streamedAdapter: Adapter = adapterFor({ kind: 'streamed' })
 
 // ── the draft an opened file becomes ─────────────────────────────────────────
-
-export interface OpenedDraft {
-  readonly id: null
-  readonly initialName: string
-  readonly initialContent: string
-  readonly initialLanguage: string
-  readonly initialTags: string[]
-  readonly openedPath: string
-  // The folder it was opened from.
-  readonly openedFrom: string
-}
 
 export const openedFileDraft = (file: {
   path: string
   name: string
   content: string
-}): OpenedDraft => run(legacyDraft, file)
+}): OpenedDraft => appDraft(file)

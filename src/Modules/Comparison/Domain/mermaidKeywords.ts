@@ -1,0 +1,27 @@
+// The keyword a diagram of each kind opens with.
+export const MERMAID_KEYWORDS: readonly string[] = [
+  'flowchart',
+  'graph',
+  'sequenceDiagram',
+  'classDiagram',
+  'stateDiagram',
+  'stateDiagram-v2',
+  'erDiagram',
+  'journey',
+  'gantt',
+  'pie',
+  'quadrantChart',
+  'requirementDiagram',
+  'gitGraph',
+  'mindmap',
+  'timeline',
+  'zenuml',
+  'sankey-beta',
+  'xychart-beta',
+  'block-beta',
+  'packet-beta',
+  'architecture-beta',
+  'kanban',
+  'radar-beta',
+  'C4Context'
+]

@@ -3,7 +3,7 @@ import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useDiffStore } from '../stores/diffStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useImageExportStore } from '../features/imageExport'
-import { detectSnippetLanguage } from '../utils/detectLanguage'
+import { detectSnippetLanguage } from '../../../App/Renderer/detectSnippetLanguage'
 import {
   expandTemplates,
   fillVars,
@@ -11,7 +11,7 @@ import {
   isSecret,
   ownTags
 } from '../../../Modules/Snippets/renderer'
-import { repairMermaid } from '../utils/mermaid'
+import { repairMermaid } from '../../../Modules/Comparison/renderer'
 import { useUiStore } from '../stores/uiStore'
 
 // A blank draft or the existing snippet's metadata; its content arrives later

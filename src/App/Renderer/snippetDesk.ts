@@ -1,7 +1,7 @@
 import type { SnippetDesk } from '../../Modules/Snippets/renderer'
 import { snippetBinding } from '../../Modules/Vault/renderer'
 import { useUiStore } from '../../renderer/src/stores/uiStore.js'
-import { detectSnippetLanguage } from '../../renderer/src/utils/detectLanguage.js'
+import { detectSnippetLanguage } from './detectSnippetLanguage'
 import { refusalText } from './refusalText'
 import { vaultStore } from './vaultStoreRef'
 

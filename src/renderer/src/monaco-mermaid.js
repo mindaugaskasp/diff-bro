@@ -4,7 +4,7 @@
 // carry meaning at a glance (diagram type, structural keywords, links, node
 // text, strings, comments) and lets the active vs / vs-dark theme map those
 // token types to colours, so it tracks the app's light/dark switch for free.
-import { MERMAID_KEYWORDS } from './utils/mermaid'
+import { MERMAID_KEYWORDS } from '../../Modules/Comparison/renderer'
 
 // Structural words shared across diagram types. Not exhaustive — the ones a
 // reader scans for when reading a diagram.

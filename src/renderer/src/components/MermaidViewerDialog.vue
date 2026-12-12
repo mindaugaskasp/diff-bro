@@ -9,7 +9,7 @@ import { useZoomPan } from '../composables/useZoomPan'
 import MermaidDiagram from './MermaidDiagram.vue'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { DIAGRAM_THEME_OPTIONS } from '../utils/mermaid'
+import { DIAGRAM_THEME_OPTIONS } from '../../../Modules/Comparison/renderer'
 import { useUiStore } from '../stores/uiStore'
 
 const ui = useUiStore()

@@ -1,5 +1,6 @@
 export type { ClaudeClient } from './Contract/ClaudeClient'
 export { firstClaudeUrl } from './Domain/firstClaudeUrl'
+export { isClaudeLink } from './Domain/isClaudeLink'
 export { default as ClaudeSettings } from './Renderer/ClaudeSettings.vue'
 export type { ClaudeStorePorts, Desk } from './Renderer/ClaudeStore'
 export { createClaudeStore } from './Renderer/createClaudeStore'

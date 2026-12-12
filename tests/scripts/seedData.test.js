@@ -4,7 +4,7 @@
 // is only good if resolveAdapter() picks the format it claims to be.
 import { describe, expect, it } from 'vitest'
 import { savedDiffs, externalDiffs } from '../../scripts/lib/seedData.mjs'
-import { resolveAdapter } from '../../src/renderer/src/adapters/index.js'
+import { adapterFor as resolveAdapter } from '../../src/App/Renderer/adapterFor'
 
 const NOW = Date.UTC(2026, 6, 1)
 const allEntries = () => [...savedDiffs(NOW), ...externalDiffs(NOW)]
@@ -23,14 +23,16 @@ describe('seeded diffs render as the format their filename claims', () => {
     for (const side of sidesOf(byName('Q3 budget workbook'))) {
       expect(side.name).toMatch(/\.xlsx$/)
       expect(resolveAdapter(side).id).toBe('xlsx')
-      expect(resolveAdapter(side).toComparable(side).sheets.length).toBeGreaterThan(0)
+      expect(resolveAdapter(side).comparableOf(side).sheets.length).toBeGreaterThan(0)
     }
   })
 
   it('gives the workbook two sides that actually differ', () => {
     const [left, right] = sidesOf(byName('Q3 budget workbook'))
     const adapter = resolveAdapter(left)
-    expect(adapter.sameContent(adapter.toComparable(left), adapter.toComparable(right))).toBe(false)
+    expect(adapter.isSameContent(adapter.comparableOf(left), adapter.comparableOf(right))).toBe(
+      false
+    )
   })
 
   // The general rule the bug broke: a seeded side is real content, never a
