@@ -147,5 +147,29 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/LAN/rendererSubject.ts',
     reason:
       'The frozen suite reads the store of two eras by the members it uses and installs a scripted main, notices and tabs; they are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/cryptSubject.ts',
+    reason:
+      'The frozen suite calls the cipher, the key derivation and the store readers of two eras; their answers are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/filesSubject.ts',
+    reason:
+      'The frozen suite reads the file list and the move plan of two eras; they are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/inboxSubject.ts',
+    reason: 'The frozen suite reads proposals kept by two eras; their answers are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/keySubject.ts',
+    reason:
+      'The frozen suite installs a fake Electron and keychain and reads channel answers of two eras; they are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/storageSubject.ts',
+    reason:
+      'The frozen suite installs a fake Electron, dialogs and shell and reads channel answers of two eras; they are cast in here.'
   }
 ]

@@ -1,0 +1,22 @@
+[
+  {
+    "passphrase": "correct horse battery staple",
+    "salt": "00112233445566778899aabbccddeeff",
+    "cost": {
+      "N": 131072,
+      "r": 8,
+      "p": 1
+    },
+    "key": "383c0968df8f334694cccb4bbe115d0f1d4df21157c63ab9d7a040ffcaaab7c6"
+  },
+  {
+    "passphrase": "correct horse battery staple",
+    "salt": "00112233445566778899aabbccddeeff",
+    "cost": {
+      "N": 16384,
+      "r": 8,
+      "p": 1
+    },
+    "key": "fcd5a58d5301bbc44e90fc9a53f156134baee795eb7735ed6473da86e34ba930"
+  }
+]

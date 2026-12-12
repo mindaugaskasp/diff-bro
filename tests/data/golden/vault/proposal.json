@@ -1,0 +1,14 @@
+{
+  "id": "60972430-6651-451c-b344-243454e966ec",
+  "kind": "snippet",
+  "createdAt": 1765400000002,
+  "body": {
+    "name": "Drain a node",
+    "note": "before the upgrade",
+    "content": "kubectl drain node-1",
+    "language": "shell",
+    "tags": [
+      "k8s"
+    ]
+  }
+}

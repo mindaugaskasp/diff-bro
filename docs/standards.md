@@ -791,8 +791,12 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
 ## Workflow
 
 - Temp/test artifacts (generated key files, `.diffbro` files) must be
-  cleaned up from `tests/data/` after verification; only `config-v1.json`
-  and `config-v2.json` belong there.
+  cleaned up from `tests/data/` after verification; only `config-v1.json`,
+  `config-v2.json` and `golden/` belong there. `golden/` holds files a
+  released version wrote (a vault key, sealed entries, an inbox proposal,
+  derived keys) that must keep opening, byte for byte as they are. A test
+  copies one before anything that could write to it, and a golden file is
+  never regenerated to make a test pass.
 - **Node 22.18+** (`.nvmrc`, `engines`, `node:22-bookworm-slim`, CI's
   `node-version: 22` — keep all four in step). On an older major `npm install`
   warns `EBADENGINE` for the app and for `@electron/rebuild` / `node-abi`,
