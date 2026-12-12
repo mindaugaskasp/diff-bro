@@ -44,4 +44,10 @@ describe('errorMessage', () => {
     expect(errorMessage('who-knows', t, 'shareErrors.importFailed')).toBe('Import failed.')
     expect(errorMessage('expired', t, 'shareErrors.sharingFailed')).toBe(t('shareErrors.expired'))
   })
+
+  it('says the fallback for a code that is only an inherited key', () => {
+    const translate = (key) => `t:${String(key)}`
+    expect(errorMessage('toString', translate)).toBe('t:shareErrors.fallback')
+    expect(errorMessage('constructor', translate, 'x.failed')).toBe('t:x.failed')
+  })
 })

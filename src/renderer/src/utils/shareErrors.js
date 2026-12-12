@@ -39,4 +39,4 @@ const ERROR_KEYS = {
  * @returns {string} never an empty string, whatever arrives
  */
 export const errorMessage = (code, translate, fallbackKey = 'shareErrors.fallback') =>
-  translate(ERROR_KEYS[code] ?? fallbackKey)
+  translate(Object.hasOwn(ERROR_KEYS, code ?? '') ? ERROR_KEYS[code] : fallbackKey)
