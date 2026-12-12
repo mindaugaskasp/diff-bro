@@ -2,83 +2,46 @@
 // toolbar's document actions, what a saved row shows, what a pasted side
 // is called, and which view options a comparison has. The suite beside it
 // is frozen through the conversion; only these bindings move.
-import * as rowTagging from '../../../src/renderer/src/utils/diffRowTags.js'
-import * as naming from '../../../src/renderer/src/utils/pasteNames.js'
-import * as toolbar from '../../../src/renderer/src/utils/toolbarActions.js'
-import * as chrome from '../../../src/renderer/src/utils/viewChrome.js'
+import { canIgnoreWhitespace as moduleCanIgnore } from '../../../src/Modules/Comparison/Domain/canIgnoreWhitespace'
+import { canSplitView as moduleCanSplit } from '../../../src/Modules/Comparison/Domain/canSplitView'
+import type { ComparisonView } from '../../../src/Modules/Comparison/Domain/ComparisonView'
+import { DEFAULT_SIDE_NAME as MODULE_DEFAULT_NAME } from '../../../src/Modules/Comparison/Domain/defaultSideName'
+import { FOLD_ORDER as MODULE_FOLD_ORDER } from '../../../src/Modules/Comparison/Domain/foldOrder'
+import { hasSplitPanes as moduleHasPanes } from '../../../src/Modules/Comparison/Domain/hasSplitPanes'
+import { isDefaultSideName as moduleIsDefault } from '../../../src/Modules/Comparison/Domain/isDefaultSideName'
+import { MAX_SIDE_NAME as MODULE_MAX_NAME } from '../../../src/Modules/Comparison/Domain/maxSideName'
+import { rowFormatKey as moduleFormatKey } from '../../../src/Modules/Comparison/Domain/rowFormatKey'
+import { rowTags as moduleRowTags } from '../../../src/Modules/Comparison/Domain/rowTags'
+import { shouldOpenSemantic as moduleShouldOpen } from '../../../src/Modules/Comparison/Domain/shouldOpenSemantic'
+import { shouldRestoreSemantic as moduleShouldRestore } from '../../../src/Modules/Comparison/Domain/shouldRestoreSemantic'
+import { sideName as moduleSideName } from '../../../src/Modules/Comparison/Domain/sideName'
+import {
+  type ToolbarAction,
+  type ToolbarState,
+  toolbarActions as moduleActions
+} from '../../../src/Modules/Comparison/Domain/toolbarActions'
 
-type Fields = Readonly<Record<string, unknown>>
-type Loose = (...given: readonly unknown[]) => unknown
-
-const run = (legacy: unknown, ...given: readonly unknown[]): never =>
-  (legacy as Loose)(...given) as never
+export type { ToolbarAction, ToolbarState }
 
 // ── the toolbar ──────────────────────────────────────────────────────────────
 
-export interface ToolbarState {
-  readonly isStreamed: boolean
-  readonly hasUnsavedWork: boolean
-  readonly canSave: boolean
-  readonly isReady: boolean
-  readonly comparableKind: string
-  readonly isSavedDiff: boolean
-  readonly isPaste: boolean
-  readonly canExportImage: boolean
-  readonly isSpreadsheet: boolean
-  // The tab is reviewing a proposal.
-  readonly isProposal?: boolean
-}
-
-export interface ToolbarAction {
-  // Also the id of the command it runs.
-  readonly id: string
-  readonly labelKey: string
-  readonly tipKey: string
-  readonly icon: string
-  readonly isDisabled: boolean
-  // It draws its word beside the icon.
-  readonly isLabelled?: boolean
-  // The control is in the state it switches to.
-  readonly isActive?: boolean
-  // It never folds into the overflow menu.
-  readonly isPinned: boolean
-}
-
 // The order the bar sheds controls under pressure, least important first.
-export const FOLD_ORDER: readonly string[] = toolbar.FOLD_ORDER
+export const FOLD_ORDER: readonly string[] = MODULE_FOLD_ORDER
 
-const optional = (row: Fields, legacyKey: string, key: string): Fields =>
-  legacyKey in row ? { [key]: row[legacyKey] } : {}
-
-const actionOf = (row: Fields): ToolbarAction => ({
-  id: String(row['id']),
-  labelKey: String(row['labelKey']),
-  tipKey: String(row['tipKey']),
-  icon: String(row['icon']),
-  isDisabled: row['disabled'] === true,
-  ...optional(row, 'labelled', 'isLabelled'),
-  ...optional(row, 'active', 'isActive'),
-  isPinned: row['pinned'] === true
-})
-
-export function toolbarActions(state: ToolbarState): ToolbarAction[] {
-  const { isReady, ...rest } = state
-  const rows: Fields[] = run(toolbar.toolbarActions, { ...rest, ready: isReady })
-  return rows.map(actionOf)
-}
+export const toolbarActions = (state: ToolbarState): ToolbarAction[] => moduleActions(state)
 
 // ── a saved row ──────────────────────────────────────────────────────────────
 
-export const rowFormatKey = (entry: unknown): string | null => run(rowTagging.rowFormatKey, entry)
-export const rowTags = (entry: unknown): string[] => run(rowTagging.rowTags, entry)
+export const rowFormatKey = (entry: unknown): string | null => moduleFormatKey(entry)
+export const rowTags = (entry: unknown): string[] => moduleRowTags(entry)
 
 // ── a pasted side ────────────────────────────────────────────────────────────
 
-export const MAX_SIDE_NAME: number = naming.MAX_SIDE_NAME
-export const DEFAULT_SIDE_NAME: Readonly<Record<string, string>> = naming.DEFAULT_SIDE_NAME
+export const MAX_SIDE_NAME: number = MODULE_MAX_NAME
+export const DEFAULT_SIDE_NAME: Readonly<Record<string, string>> = MODULE_DEFAULT_NAME
 export const sideName = (side: unknown, name?: unknown): string =>
-  name === undefined ? run(naming.sideName, side) : run(naming.sideName, side, name)
-export const isDefaultSideName = (name?: unknown): boolean => run(naming.isDefaultSideName, name)
+  name === undefined ? moduleSideName(side) : moduleSideName(side, name)
+export const isDefaultSideName = (name?: unknown): boolean => moduleIsDefault(name)
 
 // ── the view options ─────────────────────────────────────────────────────────
 
@@ -92,19 +55,17 @@ export interface View {
   readonly delimitedFormat?: string | null
 }
 
-const legacyView = (view: View | null): object | null => {
+// The comparison store still keeps these two under its own names.
+function storeView(view: View | null): ComparisonView | null {
   if (!view) return null
   const { isReady, isSideBySide, ...rest } = view
-  return { ...rest, ready: isReady, renderSideBySide: isSideBySide }
+  return { ...rest, ['ready']: isReady, ['renderSideBySide']: isSideBySide }
 }
 
-export const canSplitView = (view: View | null): boolean =>
-  run(chrome.showsSplitView, legacyView(view))
-export const hasSplitPanes = (view: View): boolean => run(chrome.hasSplitPanes, legacyView(view))
-export const canIgnoreWhitespace = (view: View | null): boolean =>
-  run(chrome.showsWhitespaceToggle, legacyView(view))
-export const shouldOpenSemantic = (view: View | null): boolean =>
-  run(chrome.shouldOpenSemantic, legacyView(view))
+export const canSplitView = (view: View | null): boolean => moduleCanSplit(storeView(view))
+export const hasSplitPanes = (view: View): boolean => moduleHasPanes(storeView(view) ?? {})
+export const canIgnoreWhitespace = (view: View | null): boolean => moduleCanIgnore(storeView(view))
+export const shouldOpenSemantic = (view: View | null): boolean => moduleShouldOpen(storeView(view))
 // Whether a restored snapshot opens in its semantic view.
 export const shouldRestoreSemantic = (payload: unknown, view: View | null): boolean =>
-  run(chrome.restoredSemanticView, payload, legacyView(view))
+  moduleShouldRestore(payload, storeView(view))

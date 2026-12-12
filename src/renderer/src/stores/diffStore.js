@@ -1,41 +1,32 @@
 import { defineStore } from 'pinia'
 import { resolveAdapter } from '../adapters'
 import { delimitedComparable, delimitedKind } from '../../../Modules/Spreadsheet/renderer'
-import { restoredSemanticView, shouldOpenSemantic } from '../utils/viewChrome'
-import { lockPair } from '../../../App/Renderer/lockPair'
-import { structuredFormatOf, structurePair } from '../../../App/Renderer/structureComparison'
-import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
-import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { isSecret, snippetSource } from '../../../Modules/Snippets/renderer'
-import { detectTextFormat, formatJson, formatXml } from '../../../Modules/TextTools/renderer'
-import { copyActions } from './diffCopy'
-import { changeRegister, toCsv } from '../utils/changeRegister'
-import { clipboardSnippetName } from '../../../Modules/Cli/renderer'
-import { detectSnippetLanguage } from '../utils/detectLanguage'
-import { looksLikeMermaid } from '../utils/mermaid'
-import { sideName } from '../utils/pasteNames'
 import {
   STREAMED_LIMITS,
   applyUnifiedDiff,
   comparedSides,
   diffToHtml,
-  mergeFormatBanner
+  mergeFormatBanner,
+  shouldOpenSemantic,
+  shouldRestoreSemantic,
+  sideName
 } from '../../../Modules/Comparison/renderer'
+import { formatHintOf } from '../../../App/Renderer/formatHintOf'
+import { lockPair } from '../../../App/Renderer/lockPair'
+import { structuredFormatOf, structurePair } from '../../../App/Renderer/structureComparison'
+import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { isSecret, snippetSource } from '../../../Modules/Snippets/renderer'
+import { formatJson, formatXml } from '../../../Modules/TextTools/renderer'
+import { copyActions } from './diffCopy'
+import { changeRegister, toCsv } from '../utils/changeRegister'
+import { clipboardSnippetName } from '../../../Modules/Cli/renderer'
+import { detectSnippetLanguage } from '../utils/detectLanguage'
+import { looksLikeMermaid } from '../utils/mermaid'
 import { t } from '../i18n'
 
 let noticeTimer = null
 let diskNoticeTimer = null
-
-// null once dismissed for the current content, or once it's already pretty.
-function formatHintFor(file, dismissedContent) {
-  if (!file?.content || file.content === dismissedContent) return null
-  const { isValid, ...hint } = detectTextFormat(file.content) ?? {}
-  if (!hint.kind) return null
-  if (!isValid) return { ...hint, isValid: false } // carries kind, error, and line/column when known
-  const pretty = hint.kind === 'json' ? formatJson(file.content) : formatXml(file.content)
-  if (pretty.trim() === file.content.trim()) return null // already pretty
-  return { kind: hint.kind, isValid: true }
-}
 
 const reloadedNote = (names) => {
   if (!names.length) return ''
@@ -215,8 +206,8 @@ export const useDiffStore = defineStore('diff', {
     // A streamed side is read back off disk by path, so it can only be compared
     // with another file on disk — never with pasted text.
     streamedPairReady: (s) => !!(s.left?.path && s.right?.path),
-    leftFormatHint: (s) => formatHintFor(s.left, s.dismissedFormatHint.left),
-    rightFormatHint: (s) => formatHintFor(s.right, s.dismissedFormatHint.right),
+    leftFormatHint: (s) => formatHintOf(s.left, s.dismissedFormatHint.left),
+    rightFormatHint: (s) => formatHintOf(s.right, s.dismissedFormatHint.right),
     // One merged banner for both sides (see mergeFormatBanner) — null when neither
     // side has a pending hint.
     formatBanner() {
@@ -618,7 +609,7 @@ export const useDiffStore = defineStore('diff', {
       this.pasteRightName = payload.pasteRightName ?? ''
       this.renderSideBySide = payload.renderSideBySide ?? true
       this.ignoreTrimWhitespace = payload.ignoreTrimWhitespace ?? false
-      this.semanticView = restoredSemanticView(payload, this)
+      this.semanticView = shouldRestoreSemantic(payload, this)
       this.mode = payload.mode ?? 'files'
       // Opened from a saved diff: it already exists in the vault, so replacing
       // it later needs no "you'll lose it" prompt.

@@ -5,7 +5,7 @@ import { onMounted, ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { useFileTextDrop } from '../composables/useFileDrop'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { MAX_SIDE_NAME } from '../utils/pasteNames'
+import { MAX_SIDE_NAME } from '../../../Modules/Comparison/renderer'
 
 const store = useDiffStore()
 const root = ref(null)

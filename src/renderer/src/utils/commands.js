@@ -5,7 +5,7 @@
 
 import { saveTabAsFile } from './snippetFileSave'
 import { TOOLS } from '../../../Modules/TextTools/renderer'
-import { showsSplitView, showsWhitespaceToggle } from './viewChrome'
+import { canIgnoreWhitespace, canSplitView } from '../../../Modules/Comparison/renderer'
 import { MAX_TABS, blankSnapshot, isSnippetTab } from './tabs'
 import { tabsFullMessage } from '../../../Modules/Cli/renderer'
 import { openFileAsSnippet, openWithFromCli } from './openWithFlow'
@@ -79,7 +79,7 @@ export const COMMANDS = {
   },
   'toggle-split': ({ diff }) => {
     // Silently flipping a flag nothing reads leaves invisible state behind.
-    if (showsSplitView(diff)) diff.renderSideBySide = !diff.renderSideBySide
+    if (canSplitView(diff)) diff.renderSideBySide = !diff.renderSideBySide
   },
   'toggle-structure': ({ diff }) => {
     if (diff.canCompareStructure) diff.semanticView = !diff.semanticView
@@ -89,7 +89,7 @@ export const COMMANDS = {
   // checkboxes, which made AppToolbar's "every action has a menu twin" false.
   // Guarded here, where every surface meets, exactly like toggle-split.
   'toggle-whitespace': ({ diff }) => {
-    if (showsWhitespaceToggle(diff)) diff.ignoreTrimWhitespace = !diff.ignoreTrimWhitespace
+    if (canIgnoreWhitespace(diff)) diff.ignoreTrimWhitespace = !diff.ignoreTrimWhitespace
   },
   'toggle-focus': ({ diff }) => {
     if (diff.comparableKind === 'diagram') diff.diagramFocus = !diff.diagramFocus

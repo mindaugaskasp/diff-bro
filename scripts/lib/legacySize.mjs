@@ -14,7 +14,7 @@ export const LEGACY_SIZE = {
   'src/renderer/src/composables/useStreamedDiff.js': { fn: 99 },
   'src/renderer/src/composables/useTabContextMenu.js': { fn: 70 },
   'src/renderer/src/monaco-mermaid.js': { fn: 94 },
-  'src/renderer/src/stores/diffStore.js': { file: 693 }
+  'src/renderer/src/stores/diffStore.js': { file: 684 }
 }
 
 /** Files whose length is a declaration list, where a cap fires on adding a row. */

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { t } from '../i18n'
-import { hasSplitPanes } from '../utils/viewChrome'
+import { hasSplitPanes } from '../../../Modules/Comparison/renderer'
 
 const store = useDiffStore()
 const isSplit = computed(() => hasSplitPanes(store))

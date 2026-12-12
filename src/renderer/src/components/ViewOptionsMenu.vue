@@ -8,7 +8,7 @@
 import { computed, ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { usePopover } from '../../../Shared/Ui/usePopover'
-import { showsSplitView, showsWhitespaceToggle } from '../utils/viewChrome'
+import { canIgnoreWhitespace, canSplitView } from '../../../Modules/Comparison/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const store = useDiffStore()
@@ -22,7 +22,7 @@ const rows = computed(() => [
     key: 'split',
     labelKey: 'appToolbar.splitView',
     model: 'renderSideBySide',
-    available: showsSplitView(store),
+    available: canSplitView(store),
     whyKey: 'appToolbar.why.split',
     isDefault: store.renderSideBySide === true
   },
@@ -38,7 +38,7 @@ const rows = computed(() => [
     key: 'whitespace',
     labelKey: 'appToolbar.ignoreWhitespace',
     model: 'ignoreTrimWhitespace',
-    available: showsWhitespaceToggle(store),
+    available: canIgnoreWhitespace(store),
     whyKey: 'appToolbar.why.whitespace',
     isDefault: store.ignoreTrimWhitespace === false
   },

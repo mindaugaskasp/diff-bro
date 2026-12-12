@@ -83,12 +83,12 @@ const applyFold = (refs, folded) => {
 }
 
 const ROWS = [
-  { id: 'toggle-paste', pinned: false },
-  { id: 'save', pinned: true, labelled: true },
-  { id: 'share-current', pinned: true },
-  { id: 'copy-diff', pinned: false },
-  { id: 'export-image', pinned: false },
-  { id: 'clear', pinned: false }
+  { id: 'toggle-paste', isPinned: false },
+  { id: 'save', isPinned: true, isLabelled: true },
+  { id: 'share-current', isPinned: true },
+  { id: 'copy-diff', isPinned: false },
+  { id: 'export-image', isPinned: false },
+  { id: 'clear', isPinned: false }
 ]
 const ORDER = ['clear', 'export-image', 'copy-diff', 'toggle-paste']
 // Drawn widths. Only Save's is read (60 + the 6px gap); every other action costs

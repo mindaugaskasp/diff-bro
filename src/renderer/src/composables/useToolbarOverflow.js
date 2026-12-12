@@ -73,7 +73,7 @@ function otherWidth(options, el) {
  * @param {import('vue').Ref<HTMLElement|null>} refs.group the action group
  *   inside it, whose children carry `data-action`
  * @param {object} opts
- * @param {() => {id: string, pinned: boolean, labelled?: boolean}[]} opts.rows current actions
+ * @param {() => {id: string, isPinned: boolean, isLabelled?: boolean}[]} opts.rows current actions
  * @param {() => string[]} opts.order fold order, least important first
  * @param {() => string} opts.signature changes when a re-measure is required
  */
@@ -88,13 +88,13 @@ export function useToolbarOverflow({ host, group }, { rows, order, signature }) 
     const unit = iconUnit(el)
     const labelled = measureLabelled(
       el,
-      current.filter((r) => r.labelled).map((r) => r.id)
+      current.filter((r) => r.isLabelled).map((r) => r.id)
     )
     folded.value = foldedIds({
       widths: iconBarWidths({ ids: current.map((r) => r.id), unit, labelled }),
       available: options.clientWidth - otherWidth(options, el) + reclaimable(options),
       order: order(),
-      pinned: current.filter((r) => r.pinned).map((r) => r.id),
+      pinned: current.filter((r) => r.isPinned).map((r) => r.id),
       trigger: unit
     })
   }

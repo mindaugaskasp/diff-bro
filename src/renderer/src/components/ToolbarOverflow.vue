@@ -12,7 +12,7 @@ import { useSettingsStore } from '../stores/settingsStore'
 import { useCommands } from '../composables/useCommands'
 import { usePopover } from '../../../Shared/Ui/usePopover'
 import { useToolbarOverflow } from '../composables/useToolbarOverflow'
-import { FOLD_ORDER, toolbarActions } from '../utils/toolbarActions'
+import { FOLD_ORDER, toolbarActions } from '../../../Modules/Comparison/renderer'
 import { shaped } from '../utils/props'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
@@ -76,16 +76,20 @@ function activate(id) {
       v-for="row in shown"
       :key="row.id"
       class="btn btn-sm"
-      :class="{ 'btn-primary': row.id === 'save', 'btn-square': !row.labelled, active: row.active }"
+      :class="{
+        'btn-primary': row.id === 'save',
+        'btn-square': !row.isLabelled,
+        active: row.isActive
+      }"
       :data-action="row.id"
       :data-tour="TOUR_ANCHOR[row.id]"
       :data-tip="$t(row.tipKey, { mod: MOD })"
       :aria-label="$t(row.labelKey)"
-      :disabled="row.disabled"
+      :disabled="row.isDisabled"
       @click="run(row.id)"
     >
       <AppIcon :name="row.icon" />
-      <template v-if="row.labelled">{{ $t(row.labelKey) }}</template>
+      <template v-if="row.isLabelled">{{ $t(row.labelKey) }}</template>
     </button>
 
     <span v-if="hidden.length" class="anchor" @keydown="onKeydown">
@@ -106,7 +110,7 @@ function activate(id) {
           :key="row.id"
           class="popover-row"
           role="menuitem"
-          :disabled="row.disabled"
+          :disabled="row.isDisabled"
           @click="activate(row.id)"
         >
           <AppIcon :name="row.icon" />

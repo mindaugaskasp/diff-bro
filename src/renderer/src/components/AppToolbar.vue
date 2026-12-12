@@ -42,7 +42,7 @@ const actionState = computed(() => ({
   isStreamed: store.isStreamed,
   hasUnsavedWork: store.hasUnsavedWork,
   canSave: store.canSave,
-  ready: store.ready,
+  isReady: store.ready,
   comparableKind: store.comparableKind,
   isSavedDiff: store.isSavedDiff,
   isPaste: store.mode === 'paste',
