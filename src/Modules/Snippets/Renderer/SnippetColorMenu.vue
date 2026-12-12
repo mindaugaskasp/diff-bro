@@ -1,33 +1,32 @@
-<script setup>
-// The snippet row's colour picker, opened by right-clicking the row. Drawn here
-// rather than through Electron's Menu.popup() for the reason TabContextMenu
-// gives: a native menu is OS chrome, and would be the one surface the themes
-// cannot reach.
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { useUiStore } from '../stores/uiStore'
-import { useRowColorMenu } from '../../../Modules/Snippets/renderer'
-import { clampMenu } from '../utils/tabMenu'
-import { isSecret } from '../../../Modules/Snippets/renderer'
-import { t } from '../i18n'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import { clampMenu } from '../../../Shared/Ui/clampMenu'
+import { isSecret } from '../Domain/isSecret'
+import type { SnippetStore } from './SnippetStore'
+import { useRowColorMenu } from './useRowColorMenu'
 
-const store = useSnippetStore()
-const ui = useUiStore()
-const panel = ref(null)
+// A row's colour and its Secret mark, opened at the pointer.
+const props = defineProps<{
+  store: SnippetStore
+  // The row it was opened on, and where.
+  anchor: { readonly id: string; readonly x: number; readonly y: number }
+}>()
+const emit = defineEmits<{ close: [] }>()
 
-const at = computed(() => ui.rowColorMenu)
-const entry = computed(() => store.entries.find((e) => e.id === at.value?.id) ?? null)
-const close = () => (ui.rowColorMenu = null)
+const panel = ref<HTMLElement | null>(null)
+const entry = computed(() => props.store.entries.find((kept) => kept.id === props.anchor.id))
+const isSecretEntry = computed(() => isSecret(entry.value))
 
-function pick(color) {
-  store.setSnippetColor(at.value.id, color)
+function close(): void {
+  emit('close')
+}
+function pick(color: string | null): void {
+  props.store.setSnippetColor(props.anchor.id, color)
   close()
 }
-
-const isSecretEntry = computed(() => isSecret(entry.value))
-function toggleSecret() {
-  store.setSnippetSecret(at.value.id, !isSecretEntry.value)
+function toggleSecret(): void {
+  props.store.setSnippetSecret(props.anchor.id, !isSecretEntry.value)
   close()
 }
 
@@ -38,23 +37,19 @@ const menu = useRowColorMenu({
   onClose: close
 })
 
-// Opens at the pointer, pulled back inside the window when the last row would
-// hang it off an edge — the tab strip's own rule. Focused so the arrow keys have
-// somewhere to land.
-const where = ref({ left: `${at.value?.x ?? 0}px`, top: `${at.value?.y ?? 0}px` })
+const where = ref({ left: `${props.anchor.x.toString()}px`, top: `${props.anchor.y.toString()}px` })
 onMounted(() => {
-  panel.value?.focus()
+  if (!panel.value) return
+  panel.value.focus()
   const box = panel.value.getBoundingClientRect()
   const spot = clampMenu({
-    x: at.value?.x ?? 0,
-    y: at.value?.y ?? 0,
+    x: props.anchor.x,
+    y: props.anchor.y,
     menu: { w: box.width, h: box.height },
     view: { w: window.innerWidth, h: window.innerHeight }
   })
-  where.value = { left: `${spot.x}px`, top: `${spot.y}px` }
+  where.value = { left: `${spot.x.toString()}px`, top: `${spot.y.toString()}px` }
 })
-
-const label = (c) => t(c.labelKey)
 </script>
 
 <template>
@@ -73,22 +68,22 @@ const label = (c) => t(c.labelKey)
       <div class="rcm-hd">{{ $t('rowColor.menuLabel') }}</div>
       <div class="rcm-row">
         <button
-          v-for="(c, i) in menu.colors"
-          :key="c.id"
+          v-for="(color, index) in menu.colors"
+          :key="color.id"
           type="button"
           class="rcm-sw"
           role="menuitemradio"
-          :class="{ hot: i === menu.cursor.value }"
-          :style="{ '--snip-color': c.hex }"
-          :aria-checked="entry?.color === c.id"
-          :aria-label="label(c)"
-          :data-tip="label(c)"
-          :data-color="c.id"
-          @click="menu.choose(c.id)"
-          @mousemove="menu.point(i)"
+          :class="{ hot: index === menu.cursor.value }"
+          :style="{ '--snip-color': color.hex }"
+          :aria-checked="entry?.color === color.id"
+          :aria-label="$t(color.labelKey)"
+          :data-tip="$t(color.labelKey)"
+          :data-color="color.id"
+          @click="menu.choose(color.id)"
+          @mousemove="menu.point(index)"
         >
           <span class="rcm-dot"></span>
-          <AppIcon v-if="entry?.color === c.id" class="rcm-tick" name="check" />
+          <AppIcon v-if="entry?.color === color.id" class="rcm-tick" name="check" />
         </button>
         <button
           type="button"
@@ -125,4 +120,4 @@ const label = (c) => t(c.labelKey)
   </div>
 </template>
 
-<style scoped src="./styles/SnippetColorMenu.css"></style>
+<style scoped src="./Styles/SnippetColorMenu.css"></style>

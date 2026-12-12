@@ -1,32 +1,34 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
+import type { SnippetStore } from './SnippetStore'
 
-const store = useSnippetStore()
-const pending = computed(() => store.pendingDelete)
+// Confirms deleting a snippet, or a tag and, when asked, all it holds.
+const props = defineProps<{ store: SnippetStore }>()
+
+const pending = computed(() => props.store.pendingDelete)
 const isTag = computed(() => pending.value?.type === 'tag')
 const label = computed(() => (isTag.value ? 'tag' : 'snippet'))
-
-// Counted before anything goes, so the sentence is about what WILL happen.
-const held = computed(() => (isTag.value ? store.taggedCount(pending.value.id) : null))
+const held = computed(() =>
+  isTag.value && pending.value ? props.store.taggedCount(pending.value.id) : null
+)
 const total = computed(() => (held.value?.snippets ?? 0) + (held.value?.diffs ?? 0))
-const carrying = computed(() => {
-  const parts = []
-  const { snippets, diffs } = held.value ?? {}
-  if (snippets)
-    parts.push(t('snippetDeleteDialog.snippetCount', snippets, { named: { n: snippets } }))
-  if (diffs) parts.push(t('snippetDeleteDialog.diffCount', diffs, { named: { n: diffs } }))
-  return parts.join(' and ')
+// What the tag holds, in words: only the counts that are not zero.
+const carrying = computed(() =>
+  [
+    { key: 'snippetDeleteDialog.snippetCount', count: held.value?.snippets ?? 0 },
+    { key: 'snippetDeleteDialog.diffCount', count: held.value?.diffs ?? 0 }
+  ]
+    .filter((part) => part.count > 0)
+    .map((part) => t(part.key, { n: part.count }, part.count))
+    .join(' and ')
+)
+const shouldDeleteEntries = ref(false)
+watch(pending, () => {
+  shouldDeleteEntries.value = false
 })
-
-// Off every time the dialog opens: deleting the records is the bigger action,
-// and it must never be inherited from the last tag someone removed.
-const withEntries = ref(false)
-watch(pending, () => (withEntries.value = false))
-
-const destructive = computed(() => !isTag.value || (withEntries.value && total.value > 0))
+const isDestructive = computed(() => !isTag.value || (shouldDeleteEntries.value && total.value > 0))
 </script>
 
 <template>
@@ -47,24 +49,26 @@ const destructive = computed(() => !isTag.value || (withEntries.value && total.v
       {{ ' ' }}
       <template v-if="isTag && total">
         {{ $t('snippetDeleteDialog.itsOn', { carrying }) }}
-        <template v-if="!withEntries">{{ $t('snippetDeleteDialog.theyKeepTheRestOf') }}</template>
+        <template v-if="!shouldDeleteEntries">{{
+          $t('snippetDeleteDialog.theyKeepTheRestOf')
+        }}</template>
       </template>
       <template v-else-if="isTag">{{ $t('snippetDeleteDialog.nothingIsUsingIt') }}</template>
       <template v-else> {{ $t('snippetDeleteDialog.thisCanTBeUndone') }} </template>
     </p>
 
     <label v-if="isTag && total" class="also">
-      <input v-model="withEntries" type="checkbox" />
+      <input v-model="shouldDeleteEntries" type="checkbox" />
       <span>{{ $t('snippetDeleteDialog.deleteCarryingToo', { carrying }) }}</span>
     </label>
-    <p v-if="withEntries && total" class="dialog-note warn">
+    <p v-if="shouldDeleteEntries && total" class="dialog-note warn">
       {{ $t('snippetDeleteDialog.thatCanTBeUndone') }}
     </p>
 
     <template #actions>
-      <button class="btn btn-destructive" @click="store.confirmDelete(withEntries)">
+      <button class="btn btn-destructive" @click="store.confirmDelete(shouldDeleteEntries)">
         {{
-          destructive && isTag && withEntries
+          isDestructive && isTag && shouldDeleteEntries
             ? $t('snippetDeleteDialog.deleteTagAnd', { total })
             : $t('snippetDeleteDialog.delete')
         }}
@@ -75,4 +79,4 @@ const destructive = computed(() => !isTag.value || (withEntries.value && total.v
     </template>
   </DialogShell>
 </template>
-<style scoped src="./styles/SnippetDeleteDialog.css"></style>
+<style scoped src="./Styles/SnippetDeleteDialog.css"></style>

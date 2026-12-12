@@ -1,14 +1,15 @@
-<script setup>
-// The `color` prop feeds --tc, not `color`: ui.css inks it against the theme's
-// ground, which a raw dark-ground palette value cannot survive on a light one.
-defineProps({ color: { type: String, default: 'var(--text-dim)' } })
+<script setup lang="ts">
+// The colour feeds --tc and not `color`: the stylesheet inks it against the
+// theme's ground, which a raw dark-ground palette colour cannot survive on a
+// light one.
+withDefaults(defineProps<{ color?: string | null }>(), { color: 'var(--text-dim)' })
 </script>
 
 <template>
   <svg
     class="tglyph"
     viewBox="0 0 24 24"
-    :style="{ '--tc': color }"
+    :style="{ '--tc': color ?? undefined }"
     fill="none"
     stroke="currentColor"
     stroke-width="2.2"
@@ -21,4 +22,4 @@ defineProps({ color: { type: String, default: 'var(--text-dim)' } })
   </svg>
 </template>
 
-<style scoped src="./styles/TagGlyph.css"></style>
+<style scoped src="./Styles/TagGlyph.css"></style>

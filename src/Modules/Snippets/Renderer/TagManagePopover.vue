@@ -1,41 +1,38 @@
-<script setup>
-// Rename, recolour, export or delete a tag. Anchored to the sidebar's tag bar,
-// which is the one place tags are listed — and which counts snippets AND saved
-// diffs, because they share a single registry.
+<script setup lang="ts">
 import { ref, watch } from 'vue'
-import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { TAG_PALETTE } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import { TAG_PALETTE } from '../Domain/tagPalette'
+import type { SnippetStore } from './SnippetStore'
 
-const props = defineProps({ name: { type: String, required: true } })
-const emit = defineEmits(['close'])
+// Rename, recolour, export or delete one tag.
+const props = defineProps<{ store: SnippetStore; name: string }>()
+const emit = defineEmits<{ close: [] }>()
 
-const store = useSnippetStore()
 const renameValue = ref(props.name)
-const color = ref(store.colorOf(props.name))
+const color = ref(props.store.colorOf(props.name))
 watch(
   () => props.name,
-  (n) => {
-    renameValue.value = n
-    color.value = store.colorOf(n)
+  (name) => {
+    renameValue.value = name
+    color.value = props.store.colorOf(name)
   }
 )
 
-function applyRename() {
-  const to = renameValue.value.trim().toLowerCase()
-  if (to && to !== props.name) store.renameTag(props.name, to)
+function applyRename(): void {
+  const renamed = renameValue.value.trim().toLowerCase()
+  if (renamed !== '' && renamed !== props.name) props.store.renameTag(props.name, renamed)
   emit('close')
 }
-function applyColor(c) {
-  store.recolorTag(props.name, c)
-  color.value = c
+function applyColor(picked: string): void {
+  props.store.recolorTag(props.name, picked)
+  color.value = picked
 }
-function remove() {
-  store.requestDelete('tag', props.name, props.name)
+function remove(): void {
+  props.store.requestDelete('tag', props.name, props.name)
   emit('close')
 }
-function exportTag() {
-  store.pendingExport = { tag: props.name }
+function exportTag(): void {
+  props.store.askExport({ tag: props.name })
   emit('close')
 }
 </script>
@@ -65,14 +62,14 @@ function exportTag() {
       />
       <div class="swatches">
         <button
-          v-for="c in TAG_PALETTE"
-          :key="c"
+          v-for="swatch in TAG_PALETTE"
+          :key="swatch"
           class="swatch"
-          :style="{ background: c }"
-          :aria-pressed="color === c"
-          :data-tip="c"
-          :aria-label="$t('tagManagePopover.useColour', { colour: c })"
-          @click="applyColor(c)"
+          :style="{ background: swatch }"
+          :aria-pressed="color === swatch"
+          :data-tip="swatch"
+          :aria-label="$t('tagManagePopover.useColour', { colour: swatch })"
+          @click="applyColor(swatch)"
         ></button>
       </div>
       <div class="manage-actions">
@@ -89,4 +86,4 @@ function exportTag() {
   </div>
 </template>
 
-<style scoped src="./styles/TagManagePopover.css"></style>
+<style scoped src="./Styles/TagManagePopover.css"></style>

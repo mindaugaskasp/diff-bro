@@ -1,33 +1,50 @@
-<script setup>
-// The sidebar's search row. `#` scopes it to a tag path (#121): the chip keeps
-// everything nested under that tag, and the search runs inside it.
+<script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useTagScopeSearch } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import { useTagScopeSearch } from './useTagScopeSearch'
 
-const props = defineProps({
-  modelValue: { type: String, default: '' },
-  placeholder: { type: String, required: true },
-  /** Every tag in the open list; empty turns the # scope off. */
-  tags: { type: Array, default: () => [] },
-  scope: { type: String, default: '' }
+// The sidebar's one search box, with the tag scopes its # lists.
+const props = withDefaults(
+  defineProps<{
+    placeholder: string
+    modelValue?: string
+    // The tags the list carries, for the # scope.
+    tags?: readonly string[]
+    scope?: string
+  }>(),
+  { modelValue: '', tags: () => [], scope: '' }
+)
+const emit = defineEmits<{
+  'update:modelValue': [query: string]
+  'update:scope': [scope: string]
+}>()
+
+const box = ref<HTMLInputElement | null>(null)
+defineExpose({
+  focus: (): void => {
+    box.value?.focus()
+  }
 })
-const emit = defineEmits(['update:modelValue', 'update:scope'])
-
-const box = ref(null)
-defineExpose({ focus: () => box.value?.focus() })
 
 const query = computed({
   get: () => props.modelValue,
-  set: (v) => emit('update:modelValue', v)
+  set: (typed: string) => {
+    emit('update:modelValue', typed)
+  }
 })
-const scope = computed({ get: () => props.scope, set: (v) => emit('update:scope', v) })
+const scope = computed({
+  get: () => props.scope,
+  set: (path: string) => {
+    emit('update:scope', path)
+  }
+})
 const { options, cursor, pick, startHash, openList, closeList, onKeydown } = useTagScopeSearch({
   query,
   scope,
   tags: () => props.tags
 })
-function hash() {
+
+function hash(): void {
   startHash()
   box.value?.focus()
 }
@@ -81,11 +98,11 @@ function hash() {
     </div>
     <ul v-if="options.length" class="scope-list" role="listbox">
       <li
-        v-for="(path, i) in options"
+        v-for="(path, index) in options"
         :key="path"
         role="option"
-        :aria-selected="i === cursor"
-        :class="{ on: i === cursor }"
+        :aria-selected="index === cursor"
+        :class="{ on: index === cursor }"
         @mousedown.prevent="pick(path)"
       >
         {{ path }}
@@ -94,4 +111,4 @@ function hash() {
   </div>
 </template>
 
-<style scoped src="./styles/SidebarSearch.css"></style>
+<style scoped src="./Styles/SidebarSearch.css"></style>

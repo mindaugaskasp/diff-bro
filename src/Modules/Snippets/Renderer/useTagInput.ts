@@ -15,7 +15,8 @@ export interface TagField {
   readonly input: Ref<string>
   // The deepest a refused path could go, while a fourth level is refused.
   readonly tooDeep: Ref<string>
-  readonly inputEl: Ref<HTMLElement | null>
+  // Set by the view that draws the box.
+  inputEl: Ref<HTMLElement | null>
   readonly canAddMore: ComputedRef<boolean>
   // Tags in use that are not applied and hold what is typed, recent first.
   readonly suggestions: ComputedRef<string[]>

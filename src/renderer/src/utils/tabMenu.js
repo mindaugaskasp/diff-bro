@@ -69,20 +69,7 @@ export function tabMenuItems(tabs, anchorId) {
   return items
 }
 
-// Kept off the window edge by this much, so the menu never sits flush against it.
-const MENU_MARGIN = 4
-
-/**
- * Where the menu opens: at the pointer, pulled back inside the window when it
- * would be cut off — on the last tab it otherwise hangs off the right edge.
- * @param {{ x: number, y: number, menu: {w:number,h:number}, view: {w:number,h:number} }} at
- * @returns {{ x: number, y: number }}
- */
-export function clampMenu({ x, y, menu, view }) {
-  const fit = (pos, size, extent) =>
-    Math.max(MENU_MARGIN, Math.min(pos, extent - size - MENU_MARGIN))
-  return { x: fit(x, menu.w, view.w), y: fit(y, menu.h, view.h) }
-}
+export { clampMenu } from '../../../Shared/Ui/clampMenu'
 
 /**
  * The next item the arrow keys may land on, wrapping at both ends. Separators

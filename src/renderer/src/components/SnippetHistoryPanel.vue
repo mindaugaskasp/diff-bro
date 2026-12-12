@@ -9,7 +9,7 @@ import { useMonacoDiffPane } from '../composables/useMonacoDiffPane'
 import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 import { ago } from '../utils/relativeTime'
 import { useHistoryResize } from '../composables/useHistoryResize'
-import SnippetSecretMask from './SnippetSecretMask.vue'
+import { SnippetSecretMask } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({ snippetId: { type: String, required: true } })
@@ -139,7 +139,7 @@ const { width, start, reset } = useHistoryResize(
       </button>
     </div>
     <div v-if="!masked" ref="container" class="hist-diff"></div>
-    <div v-else class="hist-diff hist-masked"><SnippetSecretMask compact /></div>
+    <div v-else class="hist-diff hist-masked"><SnippetSecretMask is-compact /></div>
   </aside>
 </template>
 

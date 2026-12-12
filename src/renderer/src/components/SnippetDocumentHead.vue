@@ -2,7 +2,8 @@
 import { ref } from 'vue'
 import SnippetNameField from './SnippetNameField.vue'
 import SnippetNameHint from './SnippetNameHint.vue'
-import TagChipRow from './TagChipRow.vue'
+import { TagChipRow } from '../../../Modules/Snippets/renderer'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 
 defineProps({
   initialTags: { type: Array, default: () => [] },
@@ -28,6 +29,7 @@ defineExpose({
   focusTags: () => tagField.value?.focus(),
   focusName: () => nameLabel.value?.querySelector('input')?.focus()
 })
+const snippetStore = useSnippetStore()
 </script>
 
 <template>
@@ -46,7 +48,8 @@ defineExpose({
             ? $t('snippetEditorDialog.aSnippetNeedsAName')
             : $t('snippetEditorDialog.snippetName')
         "
-        :readonly="readOnly"
+        :store="snippetStore"
+        :is-read-only="readOnly"
         :invalid="needsName"
       >
         <SnippetNameHint v-if="editMode" :name="name" />
@@ -56,7 +59,8 @@ defineExpose({
       ref="tagField"
       class="doc-tags"
       :initial="initialTags"
-      :readonly="readOnly"
+      :store="snippetStore"
+      :is-read-only="readOnly"
       @request-edit="emit('editTags')"
       @change="emit('tagsChange', $event)"
     />

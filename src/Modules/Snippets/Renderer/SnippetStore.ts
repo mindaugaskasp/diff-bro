@@ -135,6 +135,8 @@ export interface DeskActions {
   reload: () => void
   openFromLauncher: (id: string) => void
   startNewSnippetFrom: (content: string, language: string) => void
+  // Opens the export passphrase dialog on everything, or on one tag.
+  askExport: (pending: NonNullable<SnippetState['pendingExport']>) => void
   askFill: (pending: PendingFill) => void
   closeFill: () => void
   requestDelete: (...asked: [type: PendingDelete['type'], id: string, name: string]) => void

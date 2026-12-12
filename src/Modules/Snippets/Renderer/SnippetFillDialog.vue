@@ -1,9 +1,12 @@
-<script setup>
-import { useSnippetFill } from '../../../App/Renderer/snippetComposables'
+<script setup lang="ts">
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import type { SnippetStore } from './SnippetStore'
+import { type FillDesk, useSnippetFill } from './useSnippetFill'
 
-const { name, vars, values, copyFilled, close } = useSnippetFill()
-// Held in script so the literal braces don't prematurely close the mustache.
+const props = defineProps<{ store: SnippetStore; desk: FillDesk }>()
+
+const { name, vars, values, copyFilled, close } = useSnippetFill(props.store, props.desk)
+// Held in script so the literal braces do not close the mustache early.
 const marker = '{{…}}'
 </script>
 
@@ -19,14 +22,14 @@ const marker = '{{…}}'
         {{ $t('snippetFillDialog.thisPromptHasPlaceholdersFill') }}
         <code>{{ marker }}</code> {{ $t('snippetFillDialog.marker') }}
       </p>
-      <label v-for="(v, i) in vars" :key="v" class="fill-row">
-        <span class="fill-name">{{ v }}</span>
+      <label v-for="(blank, index) in vars" :key="blank" class="fill-row">
+        <span class="fill-name">{{ blank }}</span>
         <input
-          v-model="values[v]"
+          v-model="values[blank]"
           type="text"
           spellcheck="false"
-          :autofocus="i === 0"
-          :placeholder="`value for ${v}`"
+          :autofocus="index === 0"
+          :placeholder="`value for ${blank}`"
         />
       </label>
       <div class="dialog-actions">
@@ -41,4 +44,4 @@ const marker = '{{…}}'
   </DialogShell>
 </template>
 
-<style scoped src="./styles/SnippetFillDialog.css"></style>
+<style scoped src="./Styles/SnippetFillDialog.css"></style>

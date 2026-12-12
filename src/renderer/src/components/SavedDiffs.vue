@@ -10,14 +10,14 @@ import { ToolsSection } from '../../../Modules/TextTools/renderer'
 import { useToolsStore } from '../../../App/Renderer/useToolsStore'
 import { useCommands } from '../composables/useCommands'
 import { KeysPanel } from '../../../App/Renderer/sharingViews'
-import TagManagePopover from './TagManagePopover.vue'
+import { SidebarSearch, TagManagePopover } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import SidebarNav from './SidebarNav.vue'
 import SidebarNotice from './SidebarNotice.vue'
 import SidebarEdge from './SidebarEdge.vue'
-import SidebarSearch from './SidebarSearch.vue'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useUiStore } from '../stores/uiStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 
 const vault = useVaultStore()
 const settings = useSettingsStore()
@@ -75,6 +75,7 @@ const scope = computed({
   get: () => tags.active.value[0] ?? '',
   set: (path) => (ui.sidebarTags = path ? [path] : [])
 })
+const snippetStore = useSnippetStore()
 </script>
 
 <template>
@@ -107,7 +108,12 @@ const scope = computed({
           </button>
         </div>
       </div>
-      <TagManagePopover v-if="managing" :name="managing" @close="managing = ''" />
+      <TagManagePopover
+        v-if="managing"
+        :store="snippetStore"
+        :name="managing"
+        @close="managing = ''"
+      />
       <div class="usb-scroll">
         <component :is="PANEL_VIEW[panel]" v-bind="panelProps" @manage-tag="managing = $event" />
       </div>

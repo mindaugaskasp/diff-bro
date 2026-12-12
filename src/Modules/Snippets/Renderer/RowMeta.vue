@@ -1,17 +1,17 @@
-<script setup>
-import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { TAGS_BEFORE_MORE } from '../../../Modules/Snippets/renderer'
+<script setup lang="ts">
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import { TAGS_BEFORE_MORE } from '../Domain/tagsBeforeMore'
+import type { SnippetStore } from './SnippetStore'
 
-defineProps({
-  kindKey: { type: String, required: true },
-  /** @type {import('vue').PropType<string[]>} */
-  vars: { type: Array, default: () => [] },
-  /** @type {import('vue').PropType<string[]>} */
-  tags: { type: Array, default: () => [] }
-})
-
-const store = useSnippetStore()
+withDefaults(
+  defineProps<{
+    store: SnippetStore
+    kindKey: string
+    vars?: readonly string[]
+    tags?: readonly string[]
+  }>(),
+  { vars: () => [], tags: () => [] }
+)
 </script>
 
 <template>
@@ -33,7 +33,7 @@ const store = useSnippetStore()
       v-for="tag in tags.slice(0, TAGS_BEFORE_MORE)"
       :key="tag"
       class="tag-word"
-      :style="{ '--tc': store.colorOf(tag) }"
+      :style="{ '--tc': store.colorOf(tag) ?? undefined }"
     >
       <span class="tw-dot"></span>
       <span class="tw-label">{{ tag }}</span>
@@ -44,4 +44,4 @@ const store = useSnippetStore()
   </span>
 </template>
 
-<style scoped src="./styles/RowMeta.css"></style>
+<style scoped src="./Styles/RowMeta.css"></style>

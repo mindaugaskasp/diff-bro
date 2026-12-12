@@ -7,7 +7,7 @@ import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useTabsStore } from '../stores/tabsStore'
 import { useSaveDiffTarget } from '../composables/useSaveDiffTarget'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import TagChipsField from './TagChipsField.vue'
+import { TagChipsField } from '../../../Modules/Snippets/renderer'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
 
 const diff = useDiffStore()
@@ -104,7 +104,7 @@ function cancel() {
         {{ $t('saveDiffDialog.name') }}
         <input ref="nameInput" v-model="name" type="text" spellcheck="false" />
       </label>
-      <TagChipsField ref="tagField" :initial="startTags" />
+      <TagChipsField ref="tagField" :store="snippets" :initial="startTags" />
       <label class="toggle">
         <input v-model="secure" type="checkbox" />
         <i18n-t keypath="saveDiffDialog.secureHint" tag="span">

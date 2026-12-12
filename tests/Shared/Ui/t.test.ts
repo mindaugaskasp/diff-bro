@@ -21,6 +21,14 @@ describe('the renderer’s translator', () => {
     expect(t('toolRegex.flagTip', { flag: 'g' })).not.toContain('{flag}')
   })
 
+  it('picks the plural form by a count given beside the named values', () => {
+    const one = t('snippetDeleteDialog.snippetCount', { n: 1 }, 1)
+    const many = t('snippetDeleteDialog.snippetCount', { n: 3 }, 3)
+    expect(one).toContain('1')
+    expect(many).toContain('3')
+    expect(many).not.toBe(one.replace('1', '3'))
+  })
+
   it('follows a change of locale, and names the document after it', () => {
     setLocale('en-XA')
     expect(activeLocale()).toBe('en-XA')

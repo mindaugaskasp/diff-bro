@@ -14,10 +14,11 @@ import { rowFormatKey, rowTags } from '../utils/diffRowTags'
 import { shaped } from '../utils/props'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ActionMenu from './ActionMenu.vue'
-import RowMeta from './RowMeta.vue'
+import { RowMeta } from '../../../Modules/Snippets/renderer'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useUiStore } from '../stores/uiStore'
 import { useRowTags } from '../composables/useRowTags'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../types').VaultEntry>} */
@@ -83,6 +84,7 @@ function onMore(action) {
   if (action === 'export') imageExport.exportImage(props.entry.id)
   else window.api.storeReveal('vault')
 }
+const snippetStore = useSnippetStore()
 </script>
 
 <template>
@@ -136,7 +138,7 @@ function onMore(action) {
                is information a ten-second-old snippet's age is not. -->
           <span v-if="isNew" class="new-badge">{{ $t('newRow.badge') }}</span>
         </span>
-        <RowMeta :kind-key="kind.labelKey" :tags="shownTags">
+        <RowMeta :store="snippetStore" :kind-key="kind.labelKey" :tags="shownTags">
           <template v-if="entry.from">
             <span class="from">{{ $t('savedDiffRow.from', { who: entry.from }) }}</span>
             <span class="trust-mark" :data-tip="$t('savedDiffRow.verifiedTheSignatureMatchedA')">

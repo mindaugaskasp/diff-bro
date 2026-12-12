@@ -4,6 +4,7 @@ import PresentationExit from './PresentationExit.vue'
 import { useDiffStore } from '../stores/diffStore'
 import { DiffImageDialog, useImageExportStore } from '../features/imageExport'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { fillDesk } from '../../../App/Renderer/snippetDesks'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useTabsStore } from '../stores/tabsStore'
 import { useErrorStore } from '../stores/errorStore'
@@ -14,10 +15,12 @@ import SaveDiffDialog from './SaveDiffDialog.vue'
 import ReplaceDiffDialog from './ReplaceDiffDialog.vue'
 import TextToolDialog from './TextToolDialog.vue'
 import EncryptDecryptDialog from './EncryptDecryptDialog.vue'
-import SnippetColorMenu from './SnippetColorMenu.vue'
+import {
+  SnippetColorMenu,
+  SnippetDeleteDialog,
+  SnippetFillDialog
+} from '../../../Modules/Snippets/renderer'
 import SnippetPassphraseDialog from './SnippetPassphraseDialog.vue'
-import SnippetDeleteDialog from './SnippetDeleteDialog.vue'
-import SnippetFillDialog from './SnippetFillDialog.vue'
 import { DeleteDiffDialog } from '../../../App/Renderer/vaultViews'
 import RetagDiffDialog from './RetagDiffDialog.vue'
 import TabCloseDialog from './TabCloseDialog.vue'
@@ -82,10 +85,15 @@ const openWith = useOpenWithStore()
   <AddTrustedKeyDialog v-if="share.pendingKey" />
   <TextToolDialog v-if="ui.textTool" :key="ui.textTool" :tool="ui.textTool" />
   <EncryptDecryptDialog v-if="ui.showCryptDialog" />
-  <SnippetColorMenu v-if="ui.rowColorMenu" />
+  <SnippetColorMenu
+    v-if="ui.rowColorMenu"
+    :store="snippets"
+    :anchor="ui.rowColorMenu"
+    @close="ui.rowColorMenu = null"
+  />
   <SnippetPassphraseDialog v-if="snippets.pendingExport || snippets.isImportPending" />
-  <SnippetDeleteDialog v-if="snippets.pendingDelete" />
-  <SnippetFillDialog v-if="snippets.pendingFill" />
+  <SnippetDeleteDialog v-if="snippets.pendingDelete" :store="snippets" />
+  <SnippetFillDialog v-if="snippets.pendingFill" :store="snippets" :desk="fillDesk" />
   <DeleteDiffDialog v-if="vault.pendingDelete" />
   <RetagDiffDialog v-if="vault.pendingRetag" />
   <TabCloseDialog v-if="tabs.pendingClose" />

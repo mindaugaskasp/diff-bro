@@ -7,7 +7,7 @@ import { isSecret, ownTags } from '../../../Modules/Snippets/renderer'
 import { shaped } from '../utils/props'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ShowInFolderButton from './ShowInFolderButton.vue'
-import RowMeta from './RowMeta.vue'
+import { RowMeta } from '../../../Modules/Snippets/renderer'
 import { useSnippetDrag } from '../../../Modules/Snippets/renderer'
 import { injectRowReorder } from '../composables/useRowReorder'
 import { useUiStore } from '../stores/uiStore'
@@ -89,7 +89,12 @@ function onDragStart(e) {
           />
           <span class="nm">{{ entry.name }}</span>
         </span>
-        <RowMeta :kind-key="kind.labelKey" :vars="entry.vars ?? []" :tags="shownTags" />
+        <RowMeta
+          :store="store"
+          :kind-key="kind.labelKey"
+          :vars="entry.vars ?? []"
+          :tags="shownTags"
+        />
       </span>
     </button>
     <span v-if="isNew" class="new-badge">{{ $t('newRow.badge') }}</span>

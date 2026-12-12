@@ -1,15 +1,17 @@
-<script setup>
-import { usePopover } from '../../../Shared/Ui/usePopover'
+<script setup lang="ts">
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import { usePopover } from '../../../Shared/Ui/usePopover'
 
-defineProps({
-  /** @type {import('vue').PropType<string[]>} */
-  tags: { type: Array, required: true },
-  hidden: { type: Number, required: true },
-  colorFor: { type: Function, required: true },
-  readonly: { type: Boolean, default: false }
-})
-const emit = defineEmits(['remove'])
+withDefaults(
+  defineProps<{
+    tags: readonly string[]
+    hidden: number
+    colorFor: (tag: string) => string
+    isReadOnly?: boolean
+  }>(),
+  { isReadOnly: false }
+)
+const emit = defineEmits<{ remove: [tag: string] }>()
 const { open, toggle, onKeydown, backdrop } = usePopover()
 </script>
 
@@ -31,14 +33,14 @@ const { open, toggle, onKeydown, backdrop } = usePopover()
       role="group"
       :aria-label="$t('tagChipsField.allTags')"
     >
-      <span v-for="t in tags" :key="t" class="tag-word etag" :style="{ '--tc': colorFor(t) }">
-        <span class="tw-dot"></span>{{ t }}
+      <span v-for="tag in tags" :key="tag" class="tag-word etag" :style="{ '--tc': colorFor(tag) }">
+        <span class="tw-dot"></span>{{ tag }}
         <button
-          v-if="!readonly"
+          v-if="!isReadOnly"
           type="button"
           class="x"
-          :aria-label="$t('tagChipsField.removeTagLabel', { tag: t })"
-          @click.stop="emit('remove', t)"
+          :aria-label="$t('tagChipsField.removeTagLabel', { tag })"
+          @click.stop="emit('remove', tag)"
         >
           <AppIcon name="x" />
         </button>
@@ -54,4 +56,4 @@ const { open, toggle, onKeydown, backdrop } = usePopover()
   />
 </template>
 
-<style scoped src="./styles/TagOverflowPopover.css"></style>
+<style scoped src="./Styles/TagOverflowPopover.css"></style>
