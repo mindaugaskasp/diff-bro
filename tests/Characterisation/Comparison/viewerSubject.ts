@@ -8,6 +8,7 @@ import { useDiffStore as appUseDiffStore } from '../../../src/App/Renderer/useDi
 import { useCaptureRegion as legacyCaptureRegion } from '../../../src/renderer/src/composables/useCaptureRegion.js'
 import { useKeyColumns as legacyKeyColumns } from '../../../src/renderer/src/composables/useKeyColumns.js'
 import { usePreviewResize as legacyPreviewResize } from '../../../src/renderer/src/composables/usePreviewResize.js'
+import { useResizable as legacyResizable } from '../../../src/renderer/src/composables/useResizable.js'
 import { useSpreadsheetDiff as legacySpreadsheetDiff } from '../../../src/renderer/src/composables/useSpreadsheetDiff.js'
 import {
   TOLERANCES as legacyTolerances,
@@ -181,3 +182,15 @@ export function mountWith(setup: () => void): () => void {
 // and the units a typed tolerance is in.
 export const TOLERANCE_OPTIONS: readonly object[] = legacyTolerances
 export const TOLERANCE_UNIT_OPTIONS: readonly object[] = legacyUnits
+
+// ── the panel a diagram opens in ─────────────────────────────────────────────
+
+export interface Panel {
+  readonly rect: { left: number; top: number; width: number; height: number }
+  setCentered(width: number, height: number): void
+  // A drag of one corner begins: the pointer is followed until it is let go.
+  beginResize(corner: string, pointer: unknown): void
+}
+
+export const useResizable = (limits: { min: { width: number; height: number } }): Panel =>
+  run(legacyResizable, limits)
