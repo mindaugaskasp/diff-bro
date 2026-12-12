@@ -25,8 +25,8 @@ function safeId(raw: string): string {
 // classDef to an inline fill no theme can re-tint. The classes are styled
 // from tokens in the app's own stylesheet.
 function nodeLine(node: NodeRow): string {
-  const hasFormer = node.status === 'changed' && node.was !== undefined && node.was !== ''
-  const label = safeLabel(hasFormer ? `${node.label} (was: ${node.was ?? ''})` : node.label)
+  const former = node.status === 'changed' ? (node.was ?? '') : ''
+  const label = safeLabel(former === '' ? node.label : `${node.label} (was: ${former})`)
   return `  ${safeId(node.id)}["${label}"]:::${node.status}`
 }
 

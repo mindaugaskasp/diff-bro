@@ -1,11 +1,12 @@
+import { numberAt } from '../Domain/numberAt'
 import { type FileHandle, open } from 'node:fs/promises'
 import type { LineIndex } from '../Domain/LineIndex'
 
 async function lineAt(...[file, index, line]: [FileHandle, LineIndex, number]): Promise<string> {
-  const length = index.lengths[line] ?? 0
+  const length = numberAt(index.lengths, line)
   if (length === 0) return ''
   const buffer = Buffer.allocUnsafe(length)
-  const { bytesRead } = await file.read(buffer, 0, length, index.offsets[line] ?? 0)
+  const { bytesRead } = await file.read(buffer, 0, length, numberAt(index.offsets, line))
   return buffer.toString('utf8', 0, bytesRead)
 }
 

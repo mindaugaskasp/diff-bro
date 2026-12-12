@@ -25,3 +25,10 @@ describe('why a diagram could not be read', () => {
     expect(diagramFault(new Error('Error:   '))).toBe('Could not read this diagram.')
   })
 })
+
+describe('a fault with no message of its own', () => {
+  it('is told as the thing thrown', () => {
+    expect(diagramFault({ code: 4 })).toBe('[object Object]')
+    expect(diagramFault({ message: null, toString: () => 'named itself' })).toBe('named itself')
+  })
+})

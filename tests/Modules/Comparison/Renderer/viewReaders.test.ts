@@ -33,3 +33,35 @@ describe('the viewer a comparison is read by, asked in any order', () => {
     ]).toEqual([null, true, 'streamed', false])
   })
 })
+
+describe('what a comparison says of itself with a side missing', () => {
+  it('has no tree to compare', () => {
+    const { store } = openComparison()
+    expect(store.structureDiff()).toBeNull()
+    store.receive('left', fileAt('a.json', '{"a":1}'))
+    expect(store.structureDiff()).toBeNull()
+  })
+
+  it('has no grids where the grid view is asked of text that is not delimited', () => {
+    const { store } = openComparison()
+    store.receive('left', fileAt('a.txt', 'one line'))
+    store.receive('right', fileAt('b.txt', 'another'))
+    store.semanticView = true
+    expect(store.gridSheets()).toEqual({ left: [], right: [] })
+  })
+})
+
+describe('the view of a comparison, as the chrome reads it', () => {
+  it('is whether it is ready, its mode, the viewer it is read by and how it is laid out', () => {
+    const { typed: store } = openComparison()
+    expect(store.view()).toEqual({
+      isReady: false,
+      mode: store.mode,
+      comparableKind: 'text',
+      isSideBySide: store.renderSideBySide
+    })
+    store.receive('left', fileAt('a.txt'))
+    store.receive('right', fileAt('b.txt'))
+    expect(store.view().isReady).toBe(true)
+  })
+})

@@ -1,19 +1,19 @@
 const FENCE_OPEN = /^```[ \t]*([\w-]*)[ \t]*$/u
 const FENCE_CLOSE = /^```[ \t]*$/u
 
-const isBlank = (line: string | undefined): boolean => (line ?? '').trim() === ''
+const lineAt = (lines: readonly string[], index: number): string => (lines[index] ?? '').trim()
 
 // The run of lines between the first and the last that is not blank, so
 // that blank lines around a text never decide whether it is fenced.
 function trimmedRange(lines: readonly string[]): [number, number] {
   let [start, end] = [0, lines.length]
-  while (start < end && isBlank(lines[start])) start += 1
-  while (end > start && isBlank(lines[end - 1])) end -= 1
+  while (start < end && lineAt(lines, start) === '') start += 1
+  while (end > start && lineAt(lines, end - 1) === '') end -= 1
   return [start, end]
 }
 
-function isMermaidFence(line: string | undefined): boolean {
-  const tag = FENCE_OPEN.exec((line ?? '').trim())?.[1]
+function isMermaidFence(line: string): boolean {
+  const tag = FENCE_OPEN.exec(line)?.[1]
   return tag !== undefined && (tag === '' || tag.toLowerCase() === 'mermaid')
 }
 
@@ -23,8 +23,8 @@ export function stripMermaidFence(text: unknown): string {
   const source = typeof text === 'string' ? text : ''
   const lines = source.split('\n')
   const [start, end] = trimmedRange(lines)
-  const isClosed = end - 1 > start && FENCE_CLOSE.test((lines[end - 1] ?? '').trim())
-  return isMermaidFence(lines[start]) && isClosed
+  const isClosed = end - 1 > start && FENCE_CLOSE.test(lineAt(lines, end - 1))
+  return isMermaidFence(lineAt(lines, start)) && isClosed
     ? lines.slice(start + 1, end - 1).join('\n')
     : source
 }

@@ -15,7 +15,6 @@ export interface PatchFile {
 
 // Why there is no patch to copy, as a key, or null where there may be.
 function refusalKey(self: ComparisonSelf): string | null {
-  if (!self.isReady()) return 'diffNotices.loadBeforeCopying'
   if (self.isStreamed()) return STREAMED_LIMITS.copy
   return self.comparableKind() === 'text' ? null : 'diffNotices.copyTextOnly'
 }
@@ -38,8 +37,9 @@ export function patchFileOf(
   ports: ComparisonStorePorts
 ): Result<PatchFile, string> {
   const { left, right } = self
+  if (!left || !right) return err(t('diffNotices.loadBeforeCopying'))
   const refusal = refusalKey(self)
-  if (refusal !== null || !left || !right) return err(t(refusal ?? 'diffNotices.loadBeforeCopying'))
+  if (refusal !== null) return err(t(refusal))
   const patch = patchBetween(left, right)
   if (!patch.ok) return err(t(patch.error))
   return ok({ name: ports.outlet.patchFileName(left.name), content: patch.value })

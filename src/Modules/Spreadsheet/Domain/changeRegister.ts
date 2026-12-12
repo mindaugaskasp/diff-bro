@@ -52,7 +52,7 @@ function cellLine(
 
 function cellLines(sheet: SheetDiff, entry: RowEntry): string[][] {
   const columnsAt = (indexes: readonly number[]): AlignedColumn[] =>
-    indexes.flatMap((index) => sheet.columns[index] ?? [])
+    indexes.flatMap((index) => sheet.columns.slice(index, index + 1))
   const changes: (readonly [AlignedColumn, string])[] = [
     ...columnsAt(entry.changed).map((column) => [column, 'Value'] as const),
     ...columnsAt(entry.formulaChanged).map((column) => [column, 'Formula'] as const)
@@ -69,7 +69,7 @@ function rowLine(sheet: SheetDiff, entry: RowEntry): string[] {
     .map((column) => textAt(side, isAdded ? column.right : column.left))
     .filter((text) => text !== '')
     .join(' | ')
-  const row = ((side.index ?? 0) + 1).toString()
+  const row = (Number(side.index) + 1).toString()
   return isAdded
     ? [sheet.name, row, '', 'Row added', '', joined]
     : [sheet.name, row, '', 'Row removed', joined, '']

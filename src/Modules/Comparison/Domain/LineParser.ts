@@ -36,7 +36,7 @@ export class LineParser {
   public push(chunk: Uint8Array): void {
     const { length } = chunk
     for (let index = 0; index < length && !this.hasOverflowed; index += 1) {
-      this.take(chunk[index] ?? 0)
+      this.take(Number(chunk[index]))
       this.offset += 1
     }
   }

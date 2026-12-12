@@ -12,8 +12,9 @@ interface Columns {
 
 function grown(columns: Columns, capacity: number): Columns {
   const offsets = new Float64Array(capacity)
-  const [lengths, high, low] = [0, 1, 2].map(() => new Uint32Array(capacity))
-  if (!lengths || !high || !low) return columns
+  const lengths = new Uint32Array(capacity)
+  const high = new Uint32Array(capacity)
+  const low = new Uint32Array(capacity)
   offsets.set(columns.offsets)
   lengths.set(columns.lengths)
   high.set(columns.high)

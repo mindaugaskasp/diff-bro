@@ -9,7 +9,7 @@ interface Aligned {
   readonly table: Uint32Array
 }
 
-const cellAt = (table: Uint32Array, index: number): number => table[index] ?? 0
+const cellAt = (table: Uint32Array, index: number): number => Number(table[index])
 
 // The longest common run of members, counted from each pair of positions
 // to the end.

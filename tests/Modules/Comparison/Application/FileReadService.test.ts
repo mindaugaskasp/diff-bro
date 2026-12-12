@@ -157,3 +157,53 @@ describe('FileReadService.clipboardFiles', () => {
     ])
   })
 })
+
+const failRead = async (): Promise<never> =>
+  // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- a port may reject with anything
+  Promise.reject('gone as text')
+
+const workbookSheets = (): never => {
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- a parser may throw anything
+  throw 'a bomb'
+}
+
+describe('a read that fails with something that is no error', () => {
+  it('is answered in the words of what was thrown', async () => {
+    const world = newWorld()
+    const gate = new ReadGateService(paths)
+    const files = { ...filesOver(world), sizeOf: failRead }
+    const reads = new FileReadService({
+      gate,
+      paths,
+      files,
+      desk: deskOver(world),
+      readers: readersOver(world)
+    })
+    gate.allow('/a.txt')
+    expect(await reads.read('/a.txt', LOUD)).toEqual(
+      err({ code: 'unreadable', name: 'a.txt', path: '/a.txt', message: 'gone as text' })
+    )
+  })
+
+  it('calls a workbook unreadable where its reader says nothing of why', async () => {
+    const world = newWorld()
+    world.disk.set('/book.xlsx', XLSX)
+    const gate = new ReadGateService(paths)
+    const reads = new FileReadService({
+      gate,
+      paths,
+      files: filesOver(world),
+      desk: deskOver(world),
+      readers: { ...readersOver(world), workbookSheets }
+    })
+    gate.allow('/book.xlsx')
+    expect(await reads.read('/book.xlsx', LOUD)).toEqual(
+      err({
+        code: 'xlsx',
+        name: 'book.xlsx',
+        path: '/book.xlsx',
+        message: 'unreadable spreadsheet'
+      })
+    )
+  })
+})

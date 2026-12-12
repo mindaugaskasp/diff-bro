@@ -6,5 +6,7 @@ export function resolveAdapter<TFile extends LoadedFile>(
   adapters: readonly [ComparisonAdapter<TFile>, ...ComparisonAdapter<TFile>[]],
   file: TFile | null | undefined
 ): ComparisonAdapter<TFile> {
-  return adapters.find((adapter) => adapter.isMatch(file)) ?? adapters.at(-1) ?? adapters[0]
+  const [first] = adapters
+  const last = adapters.reduce((_before, adapter) => adapter, first)
+  return adapters.find((adapter) => adapter.isMatch(file)) ?? last
 }

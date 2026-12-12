@@ -11,7 +11,12 @@ function nameFromSpec(spec: string): string {
 const isHeader = (line: string): boolean =>
   !line.startsWith(' ') && !line.startsWith('#') && line.endsWith(':')
 
-const headerName = (line: string): string => nameFromSpec(line.slice(0, -1).split(',')[0] ?? '')
+// Every spec of a header resolves to one package, so the first names it.
+function headerName(line: string): string {
+  const specs = line.slice(0, -1)
+  const comma = specs.indexOf(',')
+  return nameFromSpec(comma === -1 ? specs : specs.slice(0, comma))
+}
 
 const VERSION_LINE = /^\s+version\s+"?([^"\s]+)"?/u
 

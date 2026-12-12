@@ -23,3 +23,13 @@ describe('a quote in a label', () => {
     )
   })
 })
+
+describe('a node whose label changed', () => {
+  it('says what it was, and only where that is known', () => {
+    const known = { id: 'A', label: 'now', status: 'changed' as const, was: 'then' }
+    const unknown = { id: 'B', label: 'now', status: 'changed' as const }
+    const drawn = unionSource({ nodes: [known, unknown], edges: [] })
+    expect(drawn).toContain('A["now  was: then"]')
+    expect(drawn).toContain('B["now"]')
+  })
+})

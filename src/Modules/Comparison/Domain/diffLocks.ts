@@ -22,10 +22,10 @@ function versionsByName(lock: ParsedLock | null): Map<string, Map<string, LockPa
 // The versions only this side holds, oldest first. What both sides hold did
 // not move, whatever else did.
 const soleVersions = (own: Versions, other: Versions): LockPackage[] =>
-  [...own.keys()]
-    .filter((version) => !other.has(version))
-    .toSorted(versionOrder)
-    .flatMap((version) => own.get(version) ?? [])
+  [...own]
+    .filter(([version]) => !other.has(version))
+    .toSorted(([first], [second]) => versionOrder(first, second))
+    .map(([, pinned]) => pinned)
 
 // The gone and the come are paired in version order; what is left over on
 // either side was removed or added.
@@ -33,7 +33,7 @@ function rowsOfName(left: Versions, right: Versions): LockRow[] {
   const [gone, come] = [soleVersions(left, right), soleVersions(right, left)]
   const paired = Math.min(gone.length, come.length)
   return [
-    ...gone.slice(0, paired).map((from, pair) => lockRow(from, come[pair] ?? null)),
+    ...gone.slice(0, paired).map((from, pair) => lockRow(from, come[pair])),
     ...gone.slice(paired).map((from) => lockRow(from, null)),
     ...come.slice(paired).map((until) => lockRow(null, until))
   ]

@@ -1,3 +1,4 @@
+import { fileNameOf } from '../Domain/fileNameOf'
 import { t } from '../../../Shared/Ui/t'
 import { openedFileDraft } from '../Domain/openedFileDraft'
 import { openWithTarget } from '../Domain/openWithTarget'
@@ -15,8 +16,7 @@ export interface OpenRoute {
 type TextFile = LoadedSide & { readonly path: string; readonly content: string }
 
 const sayCouldNotOpen = (ports: OpenRoutePorts, path: string): void => {
-  const name = path.split(/[\\/]/u).at(-1) ?? ''
-  ports.comparison().showNotice(t('diffNotices.couldNotOpen', { name }))
+  ports.comparison().showNotice(t('diffNotices.couldNotOpen', { name: fileNameOf(path) }))
 }
 
 async function readOrSay(ports: OpenRoutePorts, path: string): Promise<LoadedSide | null> {

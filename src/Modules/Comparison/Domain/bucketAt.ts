@@ -6,5 +6,5 @@ const LANE = 4_294_967_296
 // Every candidate it gives is confirmed by the full width of both lanes: a
 // bucket collision costs an anchor, never a wrong match.
 export function bucketAt(side: DigestSide, line: number): number {
-  return (side.high[line] ?? 0) * LANE + (side.low[line] ?? 0)
+  return Number(side.high[line]) * LANE + Number(side.low[line])
 }

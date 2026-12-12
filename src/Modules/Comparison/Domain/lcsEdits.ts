@@ -7,7 +7,7 @@ interface Aligned {
   readonly table: Uint16Array
 }
 
-const cellAt = (table: Uint16Array, index: number): number => table[index] ?? 0
+const cellAt = (table: Uint16Array, index: number): number => Number(table[index])
 
 // The longest common run of lines, counted from each pair of positions to
 // the end.
@@ -43,7 +43,7 @@ export function lcsEdits(left: readonly string[], right: readonly string[]): Dif
   let [row, column] = [0, 0]
   while (row < left.length && column < right.length) {
     const sign = signAt(aligned, row, column)
-    edits.push({ sign, text: (sign === '+' ? right[column] : left[row]) ?? '' })
+    edits.push({ sign, text: String(sign === '+' ? right[column] : left[row]) })
     row += Number(sign !== '+')
     column += Number(sign !== '-')
   }

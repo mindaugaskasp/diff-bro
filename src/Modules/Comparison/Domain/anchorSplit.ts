@@ -1,3 +1,4 @@
+import { numberAt } from './numberAt'
 import type { AlignmentPart, Region } from './AlignmentPart'
 
 interface Anchors {
@@ -6,9 +7,9 @@ interface Anchors {
 }
 
 const leftOf = ({ pairs, chosen }: Anchors, place: number): number =>
-  pairs[(chosen[place] ?? 0) * 2] ?? 0
+  numberAt(pairs, numberAt(chosen, place) * 2)
 const rightOf = ({ pairs, chosen }: Anchors, place: number): number =>
-  pairs[(chosen[place] ?? 0) * 2 + 1] ?? 0
+  numberAt(pairs, numberAt(chosen, place) * 2 + 1)
 
 // How many chosen anchors from one on are consecutive lines on both sides.
 function stretchFrom(anchors: Anchors, first: number): number {

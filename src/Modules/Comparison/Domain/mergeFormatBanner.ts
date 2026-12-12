@@ -67,8 +67,10 @@ function shownSides(left: FormatHint | null, right: FormatHint | null): Shown[] 
   return sides.flatMap((side) => side ?? [])
 }
 
-const soleSide = (valid: readonly Shown[]): 'left' | 'right' | null =>
-  valid.length === 1 ? (valid[0]?.side ?? null) : null
+function soleSide(valid: readonly Shown[]): 'left' | 'right' | null {
+  const [only, other] = valid
+  return only && !other ? only.side : null
+}
 
 // The hints of the two sides as one banner, or null where neither side
 // has one. The translator is handed in: a text resolved here would keep

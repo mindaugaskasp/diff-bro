@@ -253,11 +253,15 @@ function withRegister(store: object): ComparisonStore {
   }) as ComparisonStore
 }
 
+type TypedStore = ReturnType<ReturnType<typeof createComparisonStore>>
+
 // A comparison store over a scripted world. The world may be changed
 // before anything is asked of the store.
 export function openComparison(given: Partial<World> = {}): {
   store: ComparisonStore
   world: World
+  // The store as the module types it, for what the frozen suite never asked.
+  typed: TypedStore
 } {
   setActivePinia(createPinia())
   localStorage.clear()
@@ -289,7 +293,7 @@ export function openComparison(given: Partial<World> = {}): {
     formatter: comparisonFormatter,
     library
   })
-  return { store: withRegister(useStore()), world }
+  return { store: withRegister(useStore()), world, typed: useStore() }
 }
 
 // A text file as main serves it.

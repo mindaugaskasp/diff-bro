@@ -46,24 +46,29 @@ function compareMaps(...[slot, left, right]: [Slot, Fields, Fields]): void {
   for (const key of keys) comparePair(slotAt(slot, key), fieldAt(left, key), fieldAt(right, key))
 }
 
-// Whether both are lists, or both are maps, with room left to go deeper.
-function isSameShape(...[left, right, depth]: [unknown, unknown, number]): boolean {
-  const isPair = isTreeBranch(left) && isTreeBranch(right)
-  return isPair && Array.isArray(left) === Array.isArray(right) && depth < MAX_TREE_DEPTH
-}
-
-function compareBranches(...[slot, left, right]: [Slot, unknown, unknown]): void {
-  if (Array.isArray(left) && Array.isArray(right)) compareLists(slot, left, right)
-  else if (isTreeMap(left) && isTreeMap(right)) compareMaps(slot, left, right)
+// Two lists, or two maps, to go into; null for anything else, and past
+// the depth where a branch is read as a leaf.
+function branchWalk(...[slot, left, right]: [Slot, unknown, unknown]): (() => void) | null {
+  if (slot.depth >= MAX_TREE_DEPTH) return null
+  if (Array.isArray(left) && Array.isArray(right))
+    return () => {
+      compareLists(slot, left, right)
+    }
+  if (isTreeMap(left) && isTreeMap(right))
+    return () => {
+      compareMaps(slot, left, right)
+    }
+  return null
 }
 
 // Both sides present. A branch facing a leaf, or a list facing a map, is
 // one change and not a merge: going in would pair unrelated things.
 export function compareTrees(...[slot, left, right]: [Slot, unknown, unknown]): void {
   const { rows, ...place } = slot
-  if (isSameShape(left, right, slot.depth)) {
+  const walk = branchWalk(slot, left, right)
+  if (walk) {
     rows.push({ ...place, status: 'same', isContainer: true })
-    compareBranches(slot, left, right)
+    walk()
     return
   }
   const status = canonicalForm(left) === canonicalForm(right) ? 'same' : 'changed'

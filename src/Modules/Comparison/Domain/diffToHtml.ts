@@ -3,10 +3,8 @@ import type { Result } from '../../../Shared/Kernel/Result'
 import type { DiffLine } from './DiffLine'
 import { diffLines } from './diffLines'
 
-const ENTITIES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;' }
-
 const escapeHtml = (text: string): string =>
-  text.replaceAll(/[&<>]/gu, (found) => ENTITIES[found] ?? found)
+  text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
 const STYLE = `
   body{margin:0;background:#f6f8fa;color:#1f2328;font:13px/1.6 -apple-system,Segoe UI,Roboto,sans-serif}

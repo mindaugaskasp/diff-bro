@@ -47,9 +47,10 @@ function receiving(): Receiving & ThisType<ComparisonSelf> {
 }
 
 // Two or more files fill both sides; one fills the first empty side.
-async function fillEmpty(self: ComparisonSelf, sources: readonly SideSource[]): Promise<void> {
-  const [first, second] = sources
-  if (first === undefined) return
+async function fillEmpty(
+  ...[self, first, sources]: [ComparisonSelf, SideSource, readonly SideSource[]]
+): Promise<void> {
+  const [second] = sources.slice(1)
   if (second === undefined) {
     await self.place(self.left ? 'right' : 'left', first)
     return
@@ -72,8 +73,9 @@ function several(): Several & ThisType<ComparisonSelf> {
   return {
     async dropFiles(sources, targetSide = null): Promise<void> {
       const kept = sources.slice(0, 2)
-      if (kept.length === 0 || (await isPlacedOnSide(this, sources, targetSide))) return
-      if (!this.isReady()) return fillEmpty(this, sources)
+      const [first] = kept
+      if (first === undefined || (await isPlacedOnSide(this, sources, targetSide))) return
+      if (!this.isReady()) return fillEmpty(this, first, sources)
       // A complete comparison that is not saved would be thrown away.
       if (this.diffSaved) return this.loadReplacement(kept)
       this.pendingReplace = kept

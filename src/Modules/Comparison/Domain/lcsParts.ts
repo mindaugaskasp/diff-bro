@@ -14,7 +14,7 @@ interface Cursor {
 function stepper(isSame: LineMatcher, region: Region): (cursor: Cursor) => Step {
   const width = region.rightEnd - region.rightStart + 1
   const table = lcsTable(isSame, region)
-  const cell = (row: number, column: number): number => table[row * width + column] ?? 0
+  const cell = (row: number, column: number): number => Number(table[row * width + column])
   return ({ row, column }) => {
     if (isSame(region.leftStart + row, region.rightStart + column)) return 'keep'
     return cell(row + 1, column) >= cell(row, column + 1) ? 'remove' : 'insert'
