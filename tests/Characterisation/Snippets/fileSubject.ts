@@ -7,8 +7,6 @@
 // its trust store, which are the Sharing module's.
 import { generateKeyPairSync } from 'node:crypto'
 import { vi } from 'vitest'
-import { composePreload } from '../../../src/App/Preload/composePreload'
-import { legacySnippetsApi } from '../../../src/App/Preload/legacySnippetsApi'
 import type { Route } from '../../../src/Shared/Ipc/route'
 
 type Fields = Readonly<Record<string, unknown>>
@@ -86,13 +84,12 @@ vi.mock('../../../src/main/share.js', () => ({
   ['readTrusted']: (): Promise<Fields[]> => Promise.resolve(world.script.trusted)
 }))
 
-// A legacy answer, read by meaning: what it told, why it refused, or that the
+// A channel's answer, read by meaning: what it told, why it refused, or that the
 // person closed the dialog.
 function toldBy(answer: unknown): Fields {
-  const { error, canceled: isClosed, ...rest } = answer as Fields
-  if (isClosed === true) return { isCancelled: true }
-  if (error !== undefined) return { refusal: error }
-  return Object.fromEntries(Object.entries(rest).filter(([name]) => name !== 'ok'))
+  const { ok: isTold, ['value']: told, error } = answer as Fields
+  if (isTold === true) return { ...(told as Fields) }
+  return error === 'cancelled' ? { isCancelled: true } : { refusal: error }
 }
 
 export interface SnippetFiles {
@@ -117,14 +114,14 @@ export async function openSnippetFiles(): Promise<SnippetFiles> {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)
   }
   registerChannels(host, glue.snippets.routes, (): void => undefined)
-  const api = legacySnippetsApi(
-    composePreload((name, request) => Promise.resolve(world.handlers.get(name)?.({}, request)))
-  )
+  const ask = async (channel: string, request: Fields): Promise<Fields> =>
+    toldBy(await world.handlers.get(channel)?.({}, request))
   return {
     script: world.script,
     ownKey: () => ({ ...world.signer.pub, label: 'Me' }),
-    exportSnippets: async (...given) => toldBy(await api.exportSnippets(...given)),
-    importSnippets: async (passphrase) => toldBy(await api.importSnippets(passphrase))
+    exportSnippets: (bundle, passphrase, defaultName) =>
+      ask('snippets:export', { bundle, passphrase, defaultName }),
+    importSnippets: (passphrase) => ask('snippets:import', { passphrase })
   }
 }
 

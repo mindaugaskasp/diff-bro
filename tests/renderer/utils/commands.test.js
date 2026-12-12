@@ -270,7 +270,7 @@ describe('guards that a hidden control would otherwise not enforce', () => {
 describe('the CLI new-snippet command', () => {
   it('saves the draft it was handed, tag and all', async () => {
     const s = stores()
-    s.snippets.add = spy()
+    s.snippets.create = spy()
     await runCliCommand(
       {
         name: 'new-snippet',
@@ -278,7 +278,7 @@ describe('the CLI new-snippet command', () => {
       },
       s
     )
-    expect(s.snippets.add).toHaveBeenCalledWith({
+    expect(s.snippets.create).toHaveBeenCalledWith({
       name: 'From the shell',
       language: 'sql',
       content: 'select 1;',

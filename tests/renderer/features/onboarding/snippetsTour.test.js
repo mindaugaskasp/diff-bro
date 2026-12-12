@@ -5,7 +5,7 @@ import { useOnboardingStore } from '../../../../src/renderer/src/features/onboar
 import { useTourStep } from '../../../../src/renderer/src/features/onboarding/useTourStep'
 import { SAMPLE_LINE } from '../../../../src/renderer/src/features/onboarding/tourRegistry'
 import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
-import { useSnippetStore } from '../../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../../src/renderer/src/stores/tabsStore'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'
 import {

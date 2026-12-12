@@ -7,7 +7,7 @@ import { useDiffStore } from '../../../../src/renderer/src/stores/diffStore'
 import { useImageExportStore } from '../../../../src/renderer/src/features/imageExport'
 import { useVaultStore } from '../../../../src/App/Renderer/useVaultStore'
 import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
-import { useSnippetStore } from '../../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../../src/App/Renderer/useSnippetStore'
 import {
   elementScroller,
   getDiffScroller,
@@ -567,7 +567,7 @@ describe('exportSnippetImage', () => {
     const snippets = useSnippetStore()
     window.api.vaultEncrypt = async (plaintext) => ({ iv: 'iv', data: plaintext })
     window.api.vaultDecrypt = async (box) => box.data
-    return snippets.add({
+    return snippets.create({
       name: 'Deploy steps',
       content: '{ "a": 1 }',
       language: 'json',
@@ -654,7 +654,7 @@ describe('exportSnippetImage', () => {
   it('refuses a secret snippet without decrypting it', async () => {
     const cleanup = stageColumn()
     const store = useDiffStore()
-    const id = await addSnippet({ name: 'API key', content: 'sk-live-xyz', secret: true })
+    const id = await addSnippet({ name: 'API key', content: 'sk-live-xyz', isSecret: true })
     let decrypts = 0
     const decrypt = window.api.vaultDecrypt
     window.api.vaultDecrypt = async (box) => (decrypts++, decrypt(box))

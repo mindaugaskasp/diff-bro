@@ -1,4 +1,5 @@
 export type { VaultClient } from './Contract/VaultClient'
+export { snippetBinding } from './Domain/snippetBinding'
 export { TTL_OPTIONS } from './Domain/ttlOptions'
 export { createVaultStore } from './Renderer/createVaultStore'
 export { default as DeleteDiffDialog } from './Renderer/DeleteDiffDialog.vue'

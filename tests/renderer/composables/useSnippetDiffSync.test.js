@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import { useSnippetDiffSync } from '../../../src/renderer/src/composables/useSnippetDiffSync'
 import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 
 let bodies
 
@@ -23,7 +23,7 @@ beforeEach(() => {
   }
 })
 
-const seed = (name, content) => useSnippetStore().add({ name, content, language: 'plaintext' })
+const seed = (name, content) => useSnippetStore().create({ name, content, language: 'plaintext' })
 
 // A pasted copy is dead the moment the snippet moves on. The link is the point:
 // edit the snippet and the comparison on screen follows.

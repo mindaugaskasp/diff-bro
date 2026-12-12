@@ -6,7 +6,7 @@ import {
   useAppUpdated
 } from '../../../src/renderer/src/composables/useAppUpdated'
 import { useSnippetTabs } from '../../../src/renderer/src/composables/useSnippetTabs'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 
 let announce

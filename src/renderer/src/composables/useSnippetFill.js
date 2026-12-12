@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { useSettingsStore } from '../stores/settingsStore'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useUiStore } from '../stores/uiStore'
 import { fillTemplate, parseTemplateVars, presetFills } from '../../../Modules/Snippets/renderer'
 import { t } from '../i18n'

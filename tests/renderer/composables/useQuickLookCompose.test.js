@@ -6,7 +6,12 @@ const harness = (addResult = 'new-id') => {
   const add = vi.fn(async () => addResult)
   const update = vi.fn(async () => true)
   const onSaved = vi.fn()
-  return { add, update, onSaved, c: useQuickLookCompose({ snippets: { add, update }, onSaved }) }
+  return {
+    add,
+    update,
+    onSaved,
+    c: useQuickLookCompose({ snippets: { create: add, update }, onSaved })
+  }
 }
 
 describe('useQuickLookCompose', () => {
@@ -102,7 +107,7 @@ describe('useQuickLookCompose', () => {
         name: 'Auth token',
         content: 'token=1',
         language: 'auto',
-        contentChanged: false,
+        isContentChanged: false,
         tags: []
       })
       expect(c.composing.value).toBe(false)
@@ -114,7 +119,10 @@ describe('useQuickLookCompose', () => {
       c.open({ id: 'abc', name: 'N', content: 'token=1' })
       c.body.value = 'token=2'
       await c.save()
-      expect(update).toHaveBeenCalledWith('abc', expect.objectContaining({ contentChanged: true }))
+      expect(update).toHaveBeenCalledWith(
+        'abc',
+        expect.objectContaining({ isContentChanged: true })
+      )
     })
 
     it('preserves the tags an existing snippet already carries', async () => {
@@ -297,7 +305,7 @@ describe('useQuickLookCompose — editing the selected row', () => {
   const rowHarness = (row) => {
     const current = ref(row)
     const load = vi.fn(async () => 'the whole stored body')
-    const c = useQuickLookCompose({ snippets: { add: vi.fn(), update: vi.fn(), load }, current })
+    const c = useQuickLookCompose({ snippets: { create: vi.fn(), update: vi.fn(), load }, current })
     return { c, load, current }
   }
 

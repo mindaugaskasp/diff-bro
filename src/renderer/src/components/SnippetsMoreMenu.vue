@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MOD } from '../keys'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useCommands } from '../composables/useCommands'
 import ActionMenu from './ActionMenu.vue'
 
@@ -25,7 +25,7 @@ const items = computed(() => [
 const ACTIONS = {
   open: () => run('open-file-as-snippet'),
   export: () => (store.pendingExport = { all: true }),
-  import: () => (store.pendingImport = true)
+  import: () => (store.isImportPending = true)
 }
 </script>
 

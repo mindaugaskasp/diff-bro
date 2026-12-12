@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSidebarTags } from '../../../src/renderer/src/composables/useSidebarTags'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 
 beforeEach(() => {

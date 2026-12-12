@@ -93,8 +93,8 @@ function useInlineEdit({ snippets, current, open }) {
 async function persist(snippets, editingId, draft) {
   // A creation has no past to record, so the change flag stays off its draft.
   const { contentChanged, ...fields } = draft
-  if (!editingId) return snippets.add({ ...fields, tags: [] })
-  await snippets.update(editingId, { ...fields, contentChanged })
+  if (!editingId) return snippets.create({ ...fields, tags: [] })
+  await snippets.update(editingId, { ...fields, isContentChanged: contentChanged })
   return editingId
 }
 

@@ -168,6 +168,16 @@ describe('SnippetFileService.importBundle', () => {
     expect(world.opens).toEqual([[null, 'pw']])
   })
 
+  it('answers only the bundle and its signer, whatever else the sealing told', async () => {
+    const world = newWorld()
+    world.disk.set('/in/file.diffbrosnip', '{}')
+    const told = { ok: true, bundle: BUNDLE, signer: null }
+    world.opened = told
+    expect(await serviceOver(world).importBundle('pw')).toEqual(
+      ok({ bundle: BUNDLE, signer: null })
+    )
+  })
+
   it("answers the sealing's refusal as it is", async () => {
     const world = newWorld()
     world.disk.set('/in/file.diffbrosnip', '{}')

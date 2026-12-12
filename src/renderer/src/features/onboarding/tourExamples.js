@@ -1,5 +1,5 @@
 import { t } from '../../i18n'
-import { useSnippetStore } from '../../stores/snippetStore'
+import { useSnippetStore } from '../../../../App/Renderer/useSnippetStore'
 import {
   EXAMPLE_TAG,
   MERMAID_EXAMPLE,
@@ -9,7 +9,7 @@ import {
 async function exampleId(snippets, { nameKey, ...example }) {
   const name = t(nameKey)
   const found = snippets.entries.find((e) => e.name === name && e.tags.includes(EXAMPLE_TAG))
-  return found?.id ?? (await snippets.add({ ...example, name, marks: false }))
+  return found?.id ?? (await snippets.create({ ...example, name, shouldMark: false }))
 }
 
 /**

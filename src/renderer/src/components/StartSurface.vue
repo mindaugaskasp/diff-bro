@@ -1,7 +1,7 @@
 <script setup>
 // A blank comparison, drawn as a place to start rather than a tab of work.
 import { useDiffStore } from '../stores/diffStore'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { SampleFileChips } from '../features/onboarding'
 
 const store = useDiffStore()

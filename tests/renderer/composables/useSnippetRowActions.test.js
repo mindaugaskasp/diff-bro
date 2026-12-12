@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSnippetRowActions } from '../../../src/renderer/src/composables/useSnippetRowActions'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
 
 // Every one of these loads the content on demand — a row holds metadata, never

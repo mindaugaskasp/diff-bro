@@ -1,7 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
-import { useSnippetStore, languageOf } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { languageOf } from '../../../Modules/Snippets/renderer'
 import { useToolsStore } from '../../../App/Renderer/useToolsStore'
 import { useHomeActions } from '../composables/useHomeActions'
 import { sidebarRecent } from '../utils/sidebarRecent'

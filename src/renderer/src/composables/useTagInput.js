@@ -1,5 +1,6 @@
 import { computed, ref, watch } from 'vue'
-import { useSnippetStore, MAX_TAGS, TAG_PALETTE, cleanTag } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { MAX_TAGS, TAG_PALETTE, cleanTag } from '../../../Modules/Snippets/renderer'
 import { MAX_TAG_DEPTH, isTagTooDeep, tagPath } from '../../../Modules/Snippets/renderer'
 
 // The snippet editor's tag chips field. Colors for new tags are held locally and
@@ -43,7 +44,7 @@ export function useTagInput(initial = [], { visibleTags = Infinity } = {}) {
 
   const canAddMore = computed(() => tags.value.length < MAX_TAGS)
 
-  const suggestions = computed(() => tagSuggestions(store.tagList, tags.value, input.value))
+  const suggestions = computed(() => tagSuggestions(store.tagList(), tags.value, input.value))
 
   const tagsWithTyped = computed(() => withTypedTag(tags.value, input.value))
 

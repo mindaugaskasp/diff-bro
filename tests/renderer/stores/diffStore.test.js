@@ -4,7 +4,7 @@ import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore
 import { runCommand } from '../../../src/renderer/src/utils/commands'
 import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
 import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
 import { useShareStore } from '../../../src/App/Renderer/useShareStore'

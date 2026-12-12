@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useOnboardingStore } from '../../../../src/renderer/src/features/onboarding'
 import { useTourStep } from '../../../../src/renderer/src/features/onboarding/useTourStep'
 import { useDiffStore } from '../../../../src/renderer/src/stores/diffStore'
-import { useSnippetStore } from '../../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../../src/renderer/src/stores/tabsStore'
 
 const BOX = { x: 10, y: 20, w: 60, h: 26 }

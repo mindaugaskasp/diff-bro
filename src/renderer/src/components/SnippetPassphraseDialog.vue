@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useDiffStore } from '../stores/diffStore'
 import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
 import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
@@ -12,7 +12,7 @@ const diff = useDiffStore()
 const passphrase = ref('')
 const busy = ref(false)
 
-const mode = computed(() => (store.pendingImport ? 'import' : 'export'))
+const mode = computed(() => (store.isImportPending ? 'import' : 'export'))
 const exportAll = computed(() => store.pendingExport?.all === true)
 const exportTagName = computed(() => store.pendingExport?.tag || 'Default')
 const title = computed(() => {
@@ -24,11 +24,11 @@ const title = computed(() => {
 
 async function runImport() {
   const res = await store.importSnippets(passphrase.value)
-  if (res.canceled) return
+  if (!res.ok && res.error.code === 'cancelled') return
   diff.showNotice(
     res.ok
-      ? t('snippetPassphraseDialog.imported', { note: res.signerNote ?? '' }).trim()
-      : res.message
+      ? t('snippetPassphraseDialog.imported', { note: res.value.signerNote }).trim()
+      : res.error.message
   )
 }
 
@@ -36,10 +36,10 @@ async function runExport() {
   const res = exportAll.value
     ? await store.exportAll(passphrase.value)
     : await store.exportTag(store.pendingExport.tag, passphrase.value)
-  if (res.canceled) return
+  if (!res.ok && res.error === 'cancelled') return
   diff.showNotice(
     res.ok
-      ? t('snippetPassphraseDialog.exportedTo', { path: res.path })
+      ? t('snippetPassphraseDialog.exportedTo', { path: res.value.path })
       : t('snippetPassphraseDialog.exportFailed')
   )
 }
@@ -63,7 +63,7 @@ async function submit() {
 
 function close() {
   store.pendingExport = null
-  store.pendingImport = false
+  store.isImportPending = false
   passphrase.value = ''
 }
 </script>

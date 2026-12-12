@@ -3,7 +3,8 @@
 // which is the one place tags are listed — and which counts snippets AND saved
 // diffs, because they share a single registry.
 import { ref, watch } from 'vue'
-import { useSnippetStore, TAG_PALETTE } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { TAG_PALETTE } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({ name: { type: String, required: true } })

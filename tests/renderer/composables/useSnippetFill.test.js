@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSnippetFill } from '../../../src/renderer/src/composables/useSnippetFill'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
 
 const LINE = 'Deploying {{service}} to staging on {{today}}'

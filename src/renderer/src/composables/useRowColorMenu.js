@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { ROW_COLORS, rowColorId } from '../utils/rowColor'
+import { ROW_COLORS, rowColorId } from '../../../Modules/Snippets/renderer'
 
 // The colour popover's keyboard: which target the cursor is on, and what each
 // key does to it. Out of the .vue file because that is where interaction bugs

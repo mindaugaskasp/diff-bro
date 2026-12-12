@@ -10,7 +10,8 @@ import { createPinia, setActivePinia } from 'pinia'
 import { randomBytes } from 'crypto'
 import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { MAX_TAGS, useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
+import { MAX_TAGS } from '../../../src/Modules/Snippets/renderer'
 import { useTagInput } from '../../../src/renderer/src/composables/useTagInput'
 
 const KEY = randomBytes(32)
@@ -124,7 +125,7 @@ describe('useTagInput — committing tags', () => {
 describe('useTagInput — suggestions', () => {
   it('suggests matching registry tags, excluding ones already applied', async () => {
     const store = useSnippetStore()
-    await store.add({
+    await store.create({
       name: 's1',
       content: 'x',
       language: 'plaintext',

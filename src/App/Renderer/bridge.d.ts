@@ -5,6 +5,7 @@ import type { RunnerClient, RunnerStorePorts } from '../../Modules/Runner/render
 import type { MailClient } from '../../Modules/Mail/renderer'
 import type { MergeClient } from '../../Modules/Merge/renderer'
 import type { ArchiveClient, SharingClient, SharingNetwork } from '../../Modules/Sharing/renderer'
+import type { SnippetsClient } from '../../Modules/Snippets/renderer'
 import type { HashClient } from '../../Modules/TextTools/renderer'
 import type { VaultClient } from '../../Modules/Vault/renderer'
 import type { CopyText } from '../../Shared/Ports/CopyText'
@@ -23,6 +24,7 @@ interface Bridge
     VaultClient,
     SharingClient,
     MergeClient,
+    SnippetsClient,
     ArchiveClient,
     Pick<MailClient, 'mailHandoff'> {
   readonly onInboxChanged: ClaudeStorePorts['onInboxChanged']
@@ -36,6 +38,9 @@ interface Bridge
   readonly onRunOutput: RunnerStorePorts['reports']['onOutput']
   readonly onRunExit: RunnerStorePorts['reports']['onExit']
   readonly copyText: CopyText
+  // A file the person picks, read by legacy main: its name and text, or null
+  // when the picker was closed.
+  readonly openFile: (kind: string) => Promise<LegacyAnswer | null>
   // Sending to people on the local network: the LAN module's channel, which
   // Sharing calls.
   readonly sendToPeers: SharingNetwork['send']

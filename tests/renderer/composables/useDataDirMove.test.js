@@ -3,7 +3,7 @@ import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDataDirMove } from '../../../src/renderer/src/composables/useDataDirMove'
 import { useSnippetTabs } from '../../../src/renderer/src/composables/useSnippetTabs'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
 

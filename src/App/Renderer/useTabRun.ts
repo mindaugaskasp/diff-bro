@@ -1,6 +1,6 @@
 import * as monaco from 'monaco-editor'
 import { useSnippetRun } from '../../Modules/Runner/renderer'
-import { useSnippetStore } from '../../renderer/src/stores/snippetStore.js'
+import { useSnippetStore } from './useSnippetStore'
 import { copyText } from './copyText'
 import { useRunnerStore } from './useRunnerStore'
 

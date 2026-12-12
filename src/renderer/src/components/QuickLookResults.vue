@@ -2,9 +2,9 @@
 // The launcher's result rows. Owns its own scroll-into-view, so the selection
 // cannot walk off the bottom of the list.
 import { ref, watch } from 'vue'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { dotTags, enterHintKey, rowMark } from '../utils/quickLookRow'
-import { rowColorHex, rowColorId } from '../utils/rowColor'
+import { rowColorHex, rowColorId } from '../../../Modules/Snippets/renderer'
 import { isMac } from '../keys'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 

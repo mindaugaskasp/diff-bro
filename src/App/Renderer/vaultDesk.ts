@@ -1,5 +1,5 @@
 import type { VaultDesk } from '../../Modules/Vault/renderer'
-import { useSnippetStore } from '../../renderer/src/stores/snippetStore.js'
+import { useSnippetStore } from './useSnippetStore'
 import { useTabsStore } from '../../renderer/src/stores/tabsStore.js'
 import { useUiStore } from '../../renderer/src/stores/uiStore.js'
 

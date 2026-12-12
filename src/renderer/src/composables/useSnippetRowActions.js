@@ -1,4 +1,5 @@
-import { languageOf, useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { languageOf } from '../../../Modules/Snippets/renderer'
 import { useDiffStore } from '../stores/diffStore'
 import { useUiStore } from '../stores/uiStore'
 import { firstClaudeUrl } from '../../../Modules/Claude/renderer'

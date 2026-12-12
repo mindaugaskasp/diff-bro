@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue'
-import { languageOf } from '../stores/snippetStore'
+import { languageOf } from '../../../Modules/Snippets/renderer'
 import { rank, resultRows, selectableIndex, snippetRows } from '../utils/quickLook'
 import { convertItems } from '../utils/quickLookCommands'
 import { loadPersistedJson } from '../persist'

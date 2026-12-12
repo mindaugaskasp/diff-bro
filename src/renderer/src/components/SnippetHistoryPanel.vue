@@ -1,7 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useSnippetStore, languageOf } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { languageOf } from '../../../Modules/Snippets/renderer'
 import { isSecret, versionRows } from '../../../Modules/Snippets/renderer'
 import { useVersionPair } from '../composables/useVersionPair'
 import { useMonacoDiffPane } from '../composables/useMonacoDiffPane'

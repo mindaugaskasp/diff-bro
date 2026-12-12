@@ -4,7 +4,7 @@
 // gives: a native menu is OS chrome, and would be the one surface the themes
 // cannot reach.
 import { computed, onMounted, ref } from 'vue'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useUiStore } from '../stores/uiStore'
 import { useRowColorMenu } from '../composables/useRowColorMenu'
 import { clampMenu } from '../utils/tabMenu'

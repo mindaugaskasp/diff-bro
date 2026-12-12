@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { useRowColorMenu } from '../../../src/renderer/src/composables/useRowColorMenu'
-import { ROW_COLORS } from '../../../src/renderer/src/utils/rowColor'
+import { ROW_COLORS } from '../../../src/Modules/Snippets/renderer'
 
 const CLEAR = ROW_COLORS.length
 const SECRET = CLEAR + 1

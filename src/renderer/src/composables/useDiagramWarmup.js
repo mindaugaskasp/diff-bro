@@ -1,5 +1,5 @@
 import { watch } from 'vue'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { warmMermaid } from './useMermaid'
 
 /**
@@ -14,7 +14,7 @@ export function useDiagramWarmup() {
   const snippets = useSnippetStore()
   let warmed = false
   watch(
-    () => snippets.hasDiagrams,
+    () => snippets.hasDiagrams(),
     (has) => {
       if (!has || warmed) return
       warmed = true

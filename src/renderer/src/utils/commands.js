@@ -152,7 +152,7 @@ const CLI_COMMANDS = {
   'clipboard-save': ({ diff }, command) => diff.saveClipboardSnippet(command.text),
   // Typed in the terminal, so it is saved outright rather than opened in the
   // editor — the reader has already answered every question the editor asks.
-  'new-snippet': ({ snippets }, command) => snippets.add(command.draft),
+  'new-snippet': ({ snippets }, command) => snippets.create(command.draft),
   merge: ({ merge, conflicts }, command) => {
     conflicts.begin(command)
     merge.begin(command)

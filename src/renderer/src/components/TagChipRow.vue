@@ -1,7 +1,8 @@
 <script setup>
 // Suggestions float, so nothing below moves while typing a tag.
 import { computed, reactive, ref, watch } from 'vue'
-import { useSnippetStore, MAX_TAGS } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { MAX_TAGS } from '../../../Modules/Snippets/renderer'
 import { TAGS_BEFORE_MORE } from '../../../Modules/Snippets/renderer'
 import { useTagInput } from '../composables/useTagInput'
 import TagGlyph from './TagGlyph.vue'

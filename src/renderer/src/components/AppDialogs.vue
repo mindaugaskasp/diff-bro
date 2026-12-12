@@ -3,7 +3,7 @@
 import PresentationExit from './PresentationExit.vue'
 import { useDiffStore } from '../stores/diffStore'
 import { DiffImageDialog, useImageExportStore } from '../features/imageExport'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useTabsStore } from '../stores/tabsStore'
 import { useErrorStore } from '../stores/errorStore'
@@ -83,7 +83,7 @@ const openWith = useOpenWithStore()
   <TextToolDialog v-if="ui.textTool" :key="ui.textTool" :tool="ui.textTool" />
   <EncryptDecryptDialog v-if="ui.showCryptDialog" />
   <SnippetColorMenu v-if="ui.rowColorMenu" />
-  <SnippetPassphraseDialog v-if="snippets.pendingExport || snippets.pendingImport" />
+  <SnippetPassphraseDialog v-if="snippets.pendingExport || snippets.isImportPending" />
   <SnippetDeleteDialog v-if="snippets.pendingDelete" />
   <SnippetFillDialog v-if="snippets.pendingFill" />
   <DeleteDiffDialog v-if="vault.pendingDelete" />

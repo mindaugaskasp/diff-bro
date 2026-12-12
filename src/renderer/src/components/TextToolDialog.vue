@@ -4,7 +4,7 @@
 // text-buffer branch — a new tool is a registry entry (utils/tools.js) plus a
 // case below, never another dialog component.
 import { computed, nextTick, onMounted, ref } from 'vue'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { toolOutput } from '../../../Modules/TextTools/renderer'
 import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, toolById } from '../../../Modules/TextTools/renderer'
 import { useSettingsStore } from '../stores/settingsStore'

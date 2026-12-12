@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { indexableNames, useNameComplete } from '../../../Modules/Cli/renderer'
 
 // The store binding, kept apart so useNameComplete stays Pinia-free and

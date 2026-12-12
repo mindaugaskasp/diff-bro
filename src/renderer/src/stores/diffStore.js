@@ -6,7 +6,7 @@ import { restoredSemanticView, shouldOpenSemantic } from '../utils/viewChrome'
 import { lockPairOf } from '../utils/lockfile/lockPair'
 import { structurePairDiff } from '../utils/structurePair'
 import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
-import { useSnippetStore } from './snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { isSecret, snippetSource } from '../../../Modules/Snippets/renderer'
 import { detectTextFormat, formatJson, formatXml } from '../../../Modules/TextTools/renderer'
 import { applyUnifiedDiff } from '../../../shared-legacy/unifiedDiff'
@@ -333,8 +333,8 @@ export const useDiffStore = defineStore('diff', {
     // store / parser) and reports the outcome through the shared notice.
     async importSnippets() {
       const res = await useSnippetStore().importFromFile()
-      if (res?.cancelled) return
-      if (res?.error) {
+      if (!res.ok && res.error === 'cancelled') return
+      if (!res.ok) {
         this.showNotice(
           res.error === 'too-large'
             ? t('diffNotices.thatFileIsTooLarge')
@@ -343,8 +343,8 @@ export const useDiffStore = defineStore('diff', {
         return
       }
       this.showNotice(
-        res.count
-          ? t('diffNotices.importedSnippets', res.count)
+        res.value
+          ? t('diffNotices.importedSnippets', res.value)
           : t('diffNotices.noSnippetsFoundToImport')
       )
     },
@@ -654,7 +654,7 @@ export const useDiffStore = defineStore('diff', {
         return
       }
       const snippets = useSnippetStore()
-      const id = await snippets.add({
+      const id = await snippets.create({
         name: clipboardSnippetName(),
         content: text,
         language: detectSnippetLanguage(text)

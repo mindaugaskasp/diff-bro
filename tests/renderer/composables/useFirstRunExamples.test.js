@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { seedFirstRunExamples } from '../../../src/renderer/src/composables/useFirstRunExamples'
 import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 
 const V2 = 'Example — Mermaid diagram, v2'
 
@@ -32,7 +32,7 @@ describe('seeding the first-run examples', () => {
 
   it('adds nothing to a library that already holds snippets', async () => {
     const snippets = useSnippetStore()
-    await snippets.add({ name: 'Mine', content: 'x', marks: false })
+    await snippets.create({ name: 'Mine', content: 'x', marks: false })
     await seedFirstRunExamples()
     expect(snippets.entries.map((e) => e.name)).toEqual(['Mine'])
     expect(useSettingsStore().examplesSeeded).toBe(true)

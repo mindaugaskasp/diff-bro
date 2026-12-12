@@ -1,5 +1,5 @@
 import { computed, reactive, ref, watch } from 'vue'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useDiffStore } from '../stores/diffStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useImageExportStore } from '../features/imageExport'
@@ -144,7 +144,7 @@ export function useSnippetDraft({ editing, onClose, onSaved }) {
   // False when the vault key was unavailable, so the draft stays open to retry.
   async function writeDraft(fields) {
     if (!isNew.value) return store.update(editing.id, fields).then(() => true)
-    const id = await store.add(fields)
+    const id = await store.create(fields)
     if (id == null) return false
     editing.id = id
     isNew.value = false
@@ -164,7 +164,7 @@ export function useSnippetDraft({ editing, onClose, onSaved }) {
       name: name.value,
       content: content.value,
       language: chosenLanguage.value,
-      contentChanged: changed && !(auto && versionedThisSession),
+      isContentChanged: changed && !(auto && versionedThisSession),
       tags: tagValues.tags,
       tagColors: tagValues.tagColors
     })

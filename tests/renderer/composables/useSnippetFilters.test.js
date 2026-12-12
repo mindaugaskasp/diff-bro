@@ -7,7 +7,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { randomBytes } from 'crypto'
 import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import {
   DEFAULT_TAG,
   useSnippetFilters
@@ -28,19 +28,19 @@ beforeEach(() => {
 // Three snippets: two tagged 'backend' (one also 'auth'), one untagged (Default).
 async function seed() {
   const store = useSnippetStore()
-  const auth = await store.add({
+  const auth = await store.create({
     name: 'Auth flow',
     content: 'x',
     language: 'plaintext',
     tags: ['backend', 'auth']
   })
-  await store.add({
+  await store.create({
     name: 'Billing report',
     content: 'x',
     language: 'plaintext',
     tags: ['backend']
   })
-  await store.add({ name: 'Scratch notes', content: 'x', language: 'plaintext', tags: [] })
+  await store.create({ name: 'Scratch notes', content: 'x', language: 'plaintext', tags: [] })
   return { store, auth }
 }
 

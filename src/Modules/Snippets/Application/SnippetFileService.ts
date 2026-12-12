@@ -56,7 +56,8 @@ export class SnippetFileService {
     const parsed = await this.parsedAt(path)
     if (parsed === null) return err('not-a-snippet-file')
     const opened = await this.ports.sealing.open(parsed.file, passphrase)
-    return 'error' in opened ? err(opened.error) : ok(opened)
+    if ('error' in opened) return err(opened.error)
+    return ok({ bundle: opened.bundle, signer: opened.signer })
   }
 
   private kind(titleKey: string): FileKind {

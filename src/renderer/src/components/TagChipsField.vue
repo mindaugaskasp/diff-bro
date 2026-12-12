@@ -1,7 +1,8 @@
 <script setup>
 // Tag chips + typeahead, driven by a useTagInput() field the parent owns.
 import { reactive } from 'vue'
-import { useSnippetStore, MAX_TAGS } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { MAX_TAGS } from '../../../Modules/Snippets/renderer'
 import { useTagInput } from '../composables/useTagInput'
 import TagGlyph from './TagGlyph.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'

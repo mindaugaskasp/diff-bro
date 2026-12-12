@@ -1,5 +1,5 @@
 import { computed, watch } from 'vue'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useTabsStore } from '../stores/tabsStore'
 import { isSnippetTab } from '../utils/tabs'
 

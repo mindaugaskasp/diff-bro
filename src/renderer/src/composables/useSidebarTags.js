@@ -1,6 +1,6 @@
 import { computed } from 'vue'
 import { toggledTags } from '../../../Modules/Snippets/renderer'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useUiStore } from '../stores/uiStore'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 

@@ -7,7 +7,7 @@ import {
 import type { ArchiveClient } from '../../Modules/Sharing/renderer'
 import { loadPersisted, savePersisted } from '../../renderer/src/persist.js'
 import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
-import { useSnippetStore } from '../../renderer/src/stores/snippetStore.js'
+import { useSnippetStore } from './useSnippetStore'
 import { showNotice } from './showNotice'
 import { useVaultStore } from './useVaultStore'
 

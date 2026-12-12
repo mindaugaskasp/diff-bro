@@ -17,8 +17,6 @@ export const KNIP_BASELINE = [
   'exports src/renderer/src/composables/useSettingsDraft.js DRAFTED_SETTINGS',
   'exports src/renderer/src/features/onboarding/tourPlan.js SCHEMA',
   'exports src/renderer/src/features/onboarding/useTourStep.js resolveSelector',
-  'exports src/renderer/src/stores/snippetStore.js URL_LANGUAGE',
-  'exports src/renderer/src/stores/snippetStore.js formatTagFor',
   'exports src/renderer/src/utils/captureTarget.js STAGE_SELECTOR',
   'exports src/renderer/src/utils/changeRegister.js REGISTER_HEADER',
   'exports src/renderer/src/utils/lockfile/parse.js lockfileKind',

@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import { useSnippetStore, languageOf } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { languageOf } from '../../../Modules/Snippets/renderer'
 import { rowKind } from '../utils/rowKind'
 import { isSecret, ownTags } from '../../../Modules/Snippets/renderer'
 import { shaped } from '../utils/props'
@@ -12,7 +13,7 @@ import { injectRowReorder } from '../composables/useRowReorder'
 import { useUiStore } from '../stores/uiStore'
 import { useRowTags } from '../composables/useRowTags'
 import { useSnippetRowActions } from '../composables/useSnippetRowActions'
-import { rowColorHex, rowColorId } from '../utils/rowColor'
+import { rowColorHex, rowColorId } from '../../../Modules/Snippets/renderer'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../types').SnippetEntry>} */

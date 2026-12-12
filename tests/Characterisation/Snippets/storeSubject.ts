@@ -7,20 +7,28 @@
 // Main seals with a real key; its dialogs and the snippet file are a script.
 import { randomBytes } from 'node:crypto'
 import { createPinia, setActivePinia } from 'pinia'
-import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
+import { refusalText } from '../../../src/App/Renderer/refusalText'
+import { formatTagFor as moduleFormatTag } from '../../../src/Modules/Snippets/Domain/formatTagFor'
+import { languageOf as moduleLanguageOf } from '../../../src/Modules/Snippets/Domain/languageOf'
+import { URL_LANGUAGE as MODULE_URL_LANGUAGE } from '../../../src/Modules/Snippets/Domain/urlLanguage'
+import { createSnippetStore } from '../../../src/Modules/Snippets/Renderer/createSnippetStore'
+import type {
+  SnippetStore,
+  SnippetStorePorts
+} from '../../../src/Modules/Snippets/Renderer/SnippetStore'
+import { snippetBinding } from '../../../src/Modules/Vault/Domain/snippetBinding'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import * as legacy from '../../../src/renderer/src/stores/snippetStore.js'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import { detectSnippetLanguage } from '../../../src/renderer/src/utils/detectLanguage.js'
 import { err } from '../../../src/Shared/Kernel/err'
 import { ok } from '../../../src/Shared/Kernel/ok'
 
 type Fields = Readonly<Record<string, unknown>>
-type Loose = (...given: readonly unknown[]) => unknown
+const detect = (content: string): string => detectSnippetLanguage(content)
 
-export const URL_LANGUAGE: string = legacy.URL_LANGUAGE
+export const URL_LANGUAGE: string = MODULE_URL_LANGUAGE
 
-export interface Entry {
+interface Entry {
   readonly id: string
   readonly aadSalt: string
   readonly name: string
@@ -40,13 +48,13 @@ export interface Entry {
 }
 
 // The language an entry resolves to, and the format tag a save adds.
-export const languageOf = (entry: object): string => (legacy.languageOf as Loose)(entry) as string
+export const languageOf = (entry: object): string => moduleLanguageOf(entry)
 export const formatTagFor = (language: unknown, content: string): string | null =>
-  (legacy.formatTagFor as Loose)(language, content) as string | null
+  moduleFormatTag(language as string | undefined, content, detect)
 
 // ── main, by meaning ─────────────────────────────────────────────────────────
 
-export interface Main {
+interface Main {
   // The keychain refuses, so nothing seals or opens.
   isKeyAvailable: boolean
   // What the file picker answers: a file, null when closed, or a refusal.
@@ -57,63 +65,103 @@ export interface Main {
   readonly exported: { bundle: Fields; passphrase: unknown; defaultName: unknown }[]
 }
 
+interface Desk {
+  newRow: string | null
+  sidebarTags: string[]
+  diffs: { name: string; tags: string[] }[]
+}
+
 interface World {
   key: Uint8Array
   main: Main
+  desk: Desk
 }
 
-const world: World = { key: randomBytes(32), main: newMain() }
+const newDesk = (): Desk => ({ newRow: null, sidebarTags: [], diffs: [] })
+
+const world: World = { key: randomBytes(32), main: newMain(), desk: newDesk() }
 
 function newMain(): Main {
   return { isKeyAvailable: true, picked: null, opened: null, trusted: [], exported: [] }
 }
 
-const LOCKED = { error: 'vault-key-unavailable' }
+const KEPT_AS = 'diffbro.snippets'
+const LOCKED = 'vault-key-unavailable'
 
-function openedAnswer(): Fields {
-  const { opened } = world.main
-  if (opened === null) return { canceled: true }
-  return 'refusal' in opened ? { error: opened.refusal } : { ok: true, ...opened }
+function parsedOrEmpty(text: string | null): unknown {
+  try {
+    return text === null ? {} : (JSON.parse(text) as unknown)
+  } catch {
+    return {}
+  }
 }
 
-function pickedAnswer(): unknown {
+function openedAnswer(): unknown {
+  const { opened } = world.main
+  if (opened === null) return err('cancelled')
+  return 'refusal' in opened ? err(opened.refusal) : ok(opened)
+}
+
+function pickedFile(): Fields | null {
   const { picked } = world.main
   return picked !== null && 'refusal' in picked ? { error: picked.refusal } : picked
 }
 
-function installBridge(): void {
-  const { main } = world
-  const sealBox = (plaintext: string, bound: string): unknown =>
-    main.isKeyAvailable ? sealText(world.key, plaintext, bound) : LOCKED
-  const openBox = (box: Fields, bound: string): unknown =>
-    main.isKeyAvailable ? openText(world.key, box, bound) : LOCKED
-  const bridge = {
-    ['vaultEncrypt']: (plaintext: string, bound: string): Promise<unknown> =>
-      Promise.resolve(sealBox(plaintext, bound)),
-    ['vaultDecrypt']: (box: Fields, bound: string): Promise<unknown> =>
-      Promise.resolve(openBox(box, bound)),
-    sealText: (asked: { plaintext: string; aad: string }): Promise<unknown> =>
-      Promise.resolve(
-        main.isKeyAvailable ? ok(sealBox(asked.plaintext, asked.aad)) : err('locked')
-      ),
-    openText: (asked: { box: Fields; aad: string }): Promise<unknown> =>
-      Promise.resolve(main.isKeyAvailable ? ok(openBox(asked.box, asked.aad)) : err('locked')),
-    openFile: (): Promise<unknown> => Promise.resolve(pickedAnswer()),
-    exportSnippets: (
-      ...[bundle, passphrase, defaultName]: [Fields, unknown, unknown]
-    ): Promise<Fields> => {
-      main.exported.push({ bundle, passphrase, defaultName })
-      return Promise.resolve({ ok: true, path: '/out/file.diffbrosnip' })
-    },
-    importSnippets: (): Promise<Fields> => Promise.resolve(openedAnswer()),
-    trustedKeys: (): Promise<Fields> => Promise.resolve(ok(main.trusted))
+const savedDiffs: SnippetStorePorts['desk']['savedDiffs'] = {
+  countTagged: (tag) => world.desk.diffs.filter((diff) => diff.tags.includes(tag)).length,
+  removeTagged: (tag): void => {
+    world.desk.diffs = world.desk.diffs.filter((diff) => !diff.tags.includes(tag))
+  },
+  dropTag: (tag): void => {
+    world.desk.diffs = world.desk.diffs.map((diff) => ({
+      ...diff,
+      tags: diff.tags.filter((kept) => kept !== tag)
+    }))
   }
-  Object.assign(window, { api: bridge })
 }
+
+// Main's channels and the rest of the window, answering from the script.
+const ports = {
+  client: {
+    exportSnippets: (asked: { bundle: Fields; passphrase: unknown; defaultName: unknown }) => {
+      world.main.exported.push(asked)
+      return Promise.resolve(ok({ path: '/out/file.diffbrosnip' }))
+    },
+    importSnippets: () => Promise.resolve(openedAnswer())
+  },
+  cipher: {
+    seal: (text: string, bound: string) =>
+      Promise.resolve(
+        world.main.isKeyAvailable ? ok(sealText(world.key, text, bound)) : err(LOCKED)
+      ),
+    open: (box: Fields, bound: string) =>
+      Promise.resolve(world.main.isKeyAvailable ? ok(openText(world.key, box, bound)) : err(LOCKED))
+  },
+  persistence: {
+    restore: (): unknown => parsedOrEmpty(localStorage.getItem(KEPT_AS)),
+    persist: (_name: string, library: unknown): void => {
+      localStorage.setItem(KEPT_AS, JSON.stringify(library))
+    }
+  },
+  desk: {
+    detect,
+    bindingOf: snippetBinding,
+    pickTextFile: () => Promise.resolve(pickedFile()),
+    trustedKeys: () => Promise.resolve(world.main.trusted),
+    refusalText: (code: string) => refusalText(code, 'shareErrors.importFailed'),
+    markNewRow: (id: string): void => {
+      world.desk.newRow = id
+    },
+    forgetSidebarTag: (tag: string): void => {
+      world.desk.sidebarTags = world.desk.sidebarTags.filter((kept) => kept !== tag)
+    },
+    savedDiffs
+  }
+} as unknown as SnippetStorePorts
 
 // ── the library ──────────────────────────────────────────────────────────────
 
-export interface Draft {
+interface Draft {
   readonly name?: unknown
   readonly content: string
   readonly language?: string
@@ -124,12 +172,12 @@ export interface Draft {
   readonly shouldMark?: boolean
 }
 
-export interface Change extends Omit<Draft, 'shouldMark' | 'tags'> {
+interface Change extends Omit<Draft, 'shouldMark' | 'tags'> {
   readonly tags?: readonly string[]
   readonly isContentChanged?: boolean
 }
 
-export interface LibraryState {
+interface LibraryState {
   readonly tags: Record<string, { color: string; rank: number }>
   readonly entries: Entry[]
   readonly pendingExport: unknown
@@ -140,7 +188,7 @@ export interface LibraryState {
   readonly keyError: string | null
 }
 
-export interface TagRow {
+interface TagRow {
   readonly name: string
   readonly color: string
   readonly rank: number
@@ -211,45 +259,26 @@ export interface Library {
   openEmpty(): Library
 }
 
-type LegacyStore = ReturnType<typeof legacy.useSnippetStore> & Record<string, unknown>
+type Answer = { ok: true; ['value']: unknown } | { ok: false; error: unknown }
 
-const KEPT_AS = 'diffbro.snippets'
-const DIFF = {
-  mode: 'files',
-  left: { name: 'a', content: '1' },
-  right: { name: 'b', content: '2' }
-}
-
-function draftOf(draft: Draft | Change): Fields {
-  const { isSecret, ...rest } = draft
-  const { shouldMark, isContentChanged, ...kept } = rest as Draft & Change
-  return {
-    ...kept,
-    ...(isSecret === undefined ? {} : { secret: isSecret }),
-    ...(shouldMark === undefined ? {} : { marks: shouldMark }),
-    ...(isContentChanged === undefined ? {} : { contentChanged: isContentChanged })
-  }
-}
-
-function fileAnswer(answer: Fields): Fields {
-  const { canceled: isClosed, error, message, ...rest } = answer
-  if (isClosed === true) return { isCancelled: true }
-  if (error !== undefined) return { refusal: error, ...(message === undefined ? {} : { message }) }
-  return Object.fromEntries(Object.entries(rest).filter(([name]) => name !== 'ok'))
+// A file channel's answer, read by meaning.
+function fileAnswer(answer: Answer): Fields {
+  if (answer.ok) return { ...(answer.value as Fields) }
+  const refusal = answer.error as string | { code: string; message: string }
+  const code = typeof refusal === 'string' ? refusal : refusal.code
+  if (code === 'cancelled') return { isCancelled: true }
+  return typeof refusal === 'string' ? { refusal } : { refusal: code, message: refusal.message }
 }
 
 function importAnswer(
-  answer: Fields
+  answer: Answer
 ): { count: number } | { isCancelled: true } | { refusal: string } {
-  if (answer['cancelled'] === true) return { isCancelled: true }
-  const refusal = answer['error']
-  return typeof refusal === 'string' ? { refusal } : { count: Number(answer['count']) }
+  if (answer.ok) return { count: answer.value as number }
+  return answer.error === 'cancelled' ? { isCancelled: true } : { refusal: String(answer.error) }
 }
 
-function alter(store: LegacyStore, id: string | null, fields: Fields): void {
-  const entry = (store.entries as unknown as Record<string, unknown>[]).find(
-    (kept) => kept['id'] === id
-  )
+function alter(store: SnippetStore, id: string | null, fields: Fields): void {
+  const entry = store.entries.find((kept) => kept.id === id) as Record<string, unknown> | undefined
   if (!entry) throw new Error('no such entry')
   for (const [name, next] of Object.entries(fields)) {
     if (next === undefined) Reflect.deleteProperty(entry, name)
@@ -257,43 +286,139 @@ function alter(store: LegacyStore, id: string | null, fields: Fields): void {
   }
 }
 
+function entriesOf(kept: readonly object[]): Entry[] {
+  return [...kept] as unknown as Entry[]
+}
+
 function readersOf(
-  store: LegacyStore
+  store: SnippetStore
 ): Pick<Library, 'hasDiagrams' | 'favorites' | 'others'> &
   Pick<Library, 'tagList' | 'defaultCount' | 'colorOf' | 'taggedCount'> {
   return {
-    hasDiagrams: () => store.hasDiagrams,
-    favorites: () => [...(store.favorites as Entry[])],
-    others: () => [...(store.listed as Entry[])],
-    tagList: () => [...(store.tagList as TagRow[])],
-    defaultCount: () => store.defaultCount,
-    colorOf: (name) => (store.colorOf as Loose)(name) as string | null,
-    taggedCount: (name) => (store.taggedCount as Loose)(name) as { snippets: number; diffs: number }
+    hasDiagrams: () => store.hasDiagrams(),
+    favorites: () => entriesOf(store.favorites()),
+    others: () => entriesOf(store.others()),
+    tagList: () => store.tagList(),
+    defaultCount: () => store.defaultCount(),
+    colorOf: (name) => store.colorOf(name),
+    taggedCount: (name) => store.taggedCount(name)
   }
 }
 
-function libraryOver(store: LegacyStore): Library {
-  const run = (name: string, ...given: unknown[]): never =>
-    (store[name] as Loose)(...given) as never
-  const ask = (name: string, ...given: unknown[]): Promise<never> =>
-    Promise.resolve(run(name, ...given))
-  const vault = useVaultStore()
-  const rows = useUiStore() as unknown as { lastCreatedRowId: string | null; sidebarTags: string[] }
+function deskOf(): Pick<Library, 'newRow' | 'sidebarTags' | 'saveDiff' | 'diffs'> {
+  return {
+    newRow: () => world.desk.newRow,
+    sidebarTags: (tags): string[] => {
+      if (tags) world.desk.sidebarTags = tags
+      return [...world.desk.sidebarTags]
+    },
+    saveDiff: (name, tags): Promise<void> => {
+      world.desk.diffs.push({ name, tags })
+      return Promise.resolve()
+    },
+    diffs: () => world.desk.diffs.map((diff) => ({ ...diff, tags: [...diff.tags] }))
+  }
+}
+
+function filesOf(
+  store: SnippetStore
+): Pick<Library, 'isSeeded' | 'importFromFile' | 'fullBundle'> &
+  Pick<Library, 'restoreBundle' | 'exportAll' | 'exportTag' | 'importSnippets'> {
+  return {
+    isSeeded: async () => (await store.seedExamples()).ok,
+    importFromFile: async () => importAnswer(await store.importFromFile()),
+    fullBundle: () => store.fullBundle() as never,
+    restoreBundle: (bundle) => store.restoreBundle(bundle),
+    exportAll: async (passphrase) => fileAnswer(await store.exportAll(passphrase)),
+    exportTag: async (name, passphrase) => fileAnswer(await store.exportTag(name, passphrase)),
+    importSnippets: async (passphrase) => fileAnswer(await store.importSnippets(passphrase))
+  }
+}
+
+function tagsOf(
+  store: SnippetStore
+): Pick<Library, 'registerTags' | 'touchTag' | 'recolorTag'> &
+  Pick<Library, 'renameTag' | 'deleteTag' | 'requestDelete' | 'confirmDelete' | 'cancelDelete'> {
+  return {
+    registerTags: (names, colors) => store.registerTags(names, colors),
+    touchTag: (name): void => {
+      store.touchTag(name)
+    },
+    recolorTag: (name, color): void => {
+      store.recolorTag(name, color)
+    },
+    renameTag: (from, into): void => {
+      store.renameTag(from, into)
+    },
+    deleteTag: (name, shouldDeleteEntries): void => {
+      store.deleteTag(name, shouldDeleteEntries)
+    },
+    requestDelete: (kind, id, name): void => {
+      store.requestDelete(kind, id ?? '', name)
+    },
+    confirmDelete: (shouldDeleteEntries): void => {
+      store.confirmDelete(shouldDeleteEntries)
+    },
+    cancelDelete: (): void => {
+      store.cancelDelete()
+    }
+  }
+}
+
+function entriesActionsOf(
+  store: SnippetStore
+): Pick<Library, 'create' | 'update' | 'load'> &
+  Pick<
+    Library,
+    'loadVersion' | 'remove' | 'toggleFavorite' | 'reorder' | 'setColor' | 'setSecret'
+  > {
+  return {
+    create: (draft) => store.create(draft as never),
+    update: (id, change) => store.update(id, change as never),
+    load: (id) => store.load(id),
+    loadVersion: (id, index) => store.loadVersion(id, index),
+    remove: (id): void => {
+      store.remove(id)
+    },
+    toggleFavorite: (id): void => {
+      store.toggleFavorite(id)
+    },
+    reorder: (group, from, until): void => {
+      store.reorder(group, from, until)
+    },
+    setColor: (id, color): void => {
+      store.setSnippetColor(id, color)
+    },
+    setSecret: (id, isSecret): void => {
+      store.setSnippetSecret(id, isSecret)
+    }
+  }
+}
+
+function stateOf(store: SnippetStore): LibraryState {
+  return {
+    tags: { ...store.tags },
+    entries: entriesOf(store.entries),
+    pendingExport: store.pendingExport,
+    isImportPending: store.isImportPending,
+    editing: store.editingSnippet,
+    pendingFill: store.pendingFill,
+    pendingDelete: store.pendingDelete,
+    keyError: store.keyError
+  }
+}
+
+function libraryOver(store: SnippetStore): Library {
   return {
     main: world.main,
     ...readersOf(store),
-    state: () => ({
-      tags: { ...(store.tags as LibraryState['tags']) },
-      entries: [...(store.entries as unknown as Entry[])],
-      pendingExport: store.pendingExport,
-      isImportPending: store.pendingImport,
-      editing: store.editingSnippet,
-      pendingFill: store.pendingFill,
-      pendingDelete: store.pendingDelete,
-      keyError: store.keyError
-    }),
+    ...entriesActionsOf(store),
+    ...tagsOf(store),
+    ...filesOf(store),
+    ...deskOf(),
+    state: () => stateOf(store),
     entry: (id): Entry => {
-      const found = (store.entries as unknown as Entry[]).find((kept) => kept.id === id)
+      const found = entriesOf(store.entries).find((kept) => kept.id === id)
       if (!found) throw new Error('no such entry')
       return found
     },
@@ -303,49 +428,15 @@ function libraryOver(store: LegacyStore): Library {
     put: (entries): void => {
       Object.assign(store, { entries })
     },
-    create: (draft) => ask('add', draftOf(draft)),
-    update: (id, change) => ask('update', id, draftOf(change)),
-    load: (id) => ask('load', id),
-    loadVersion: (id, index) => ask('loadVersion', id, index),
-    remove: (id): void => run('remove', id),
-    toggleFavorite: (id): void => run('toggleFavorite', id),
-    reorder: (group, from, until): void => run('reorder', group, from, until),
-    setColor: (id, color): void => run('setSnippetColor', id, color),
-    setSecret: (id, isSecret): void => run('setSnippetSecret', id, isSecret),
-    registerTags: (names, colors) =>
-      colors === undefined ? run('registerTags', names) : run('registerTags', names, colors),
-    touchTag: (name): void => run('touchTag', name),
-    recolorTag: (name, color): void => run('recolorTag', name, color),
-    renameTag: (from, into): void => run('renameTag', from, into),
-    deleteTag: (name, shouldDeleteEntries): void =>
-      shouldDeleteEntries === undefined
-        ? run('deleteTag', name)
-        : run('deleteTag', name, { withEntries: shouldDeleteEntries }),
-    requestDelete: (kind, id, name): void => run('requestDelete', kind, id, name),
-    confirmDelete: (shouldDeleteEntries): void =>
-      shouldDeleteEntries === undefined
-        ? run('confirmDelete')
-        : run('confirmDelete', { withEntries: shouldDeleteEntries }),
-    cancelDelete: (): void => run('cancelDelete'),
-    startNewSnippetFrom: (content, language): void => run('startNewSnippetFrom', content, language),
-    openFromLauncher: (id): void => run('openFromLauncher', id),
-    reload: (): void => run('reload'),
-    isSeeded: () => ask('seedExamples'),
-    importFromFile: async () => importAnswer(await ask('importFromFile')),
-    fullBundle: () => ask('fullBundle'),
-    restoreBundle: (bundle) => ask('restoreBundle', bundle),
-    exportAll: async (passphrase) => fileAnswer(await ask('exportAll', passphrase)),
-    exportTag: async (name, passphrase) => fileAnswer(await ask('exportTag', name, passphrase)),
-    importSnippets: async (passphrase) => fileAnswer(await ask('importSnippets', passphrase)),
-    newRow: () => rows.lastCreatedRowId,
-    sidebarTags: (tags): string[] => {
-      if (tags) rows.sidebarTags = tags
-      return [...rows.sidebarTags]
+    startNewSnippetFrom: (content, language): void => {
+      store.startNewSnippetFrom(content, language)
     },
-    saveDiff: async (name, tags): Promise<void> => {
-      await vault.save(name, null, DIFF, tags)
+    openFromLauncher: (id): void => {
+      store.openFromLauncher(id)
     },
-    diffs: () => vault.entries.map((kept) => ({ name: kept.name, tags: [...kept.tags] })),
+    reload: (): void => {
+      store.reload()
+    },
     keptText: () => localStorage.getItem(KEPT_AS),
     keep: (library): void => {
       localStorage.setItem(KEPT_AS, JSON.stringify(library))
@@ -360,15 +451,14 @@ function libraryOver(store: LegacyStore): Library {
 
 function openWindow(): Library {
   setActivePinia(createPinia())
-  installBridge()
-  return libraryOver(legacy.useSnippetStore() as LegacyStore)
+  return libraryOver(createSnippetStore(ports)())
 }
 
 // A fresh window over an empty profile: main sealing with a key of its own,
 // its dialogs closed.
 export function openLibrary(kept?: unknown): Library {
   localStorage.clear()
-  Object.assign(world, { key: randomBytes(32), main: newMain() })
+  Object.assign(world, { key: randomBytes(32), main: newMain(), desk: newDesk() })
   if (kept !== undefined) localStorage.setItem(KEPT_AS, JSON.stringify(kept))
   return openWindow()
 }

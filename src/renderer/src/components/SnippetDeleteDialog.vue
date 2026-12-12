@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { t } from '../i18n'
 
@@ -62,7 +62,7 @@ const destructive = computed(() => !isTag.value || (withEntries.value && total.v
     </p>
 
     <template #actions>
-      <button class="btn btn-destructive" @click="store.confirmDelete({ withEntries })">
+      <button class="btn btn-destructive" @click="store.confirmDelete(withEntries)">
         {{
           destructive && isTag && withEntries
             ? $t('snippetDeleteDialog.deleteTagAnd', { total })

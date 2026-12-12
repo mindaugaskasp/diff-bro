@@ -69,7 +69,7 @@ function cleanTags(tags: unknown): string[] {
   return Array.from(new Set(texts.map((tag) => tag.trim().toLowerCase()))).filter(Boolean)
 }
 
-vi.mock('../../../src/renderer/src/stores/snippetStore.js', () => ({
+vi.mock('../../../src/App/Renderer/useSnippetStore', () => ({
   useSnippetStore: (): Fields => ({
     registerTags: (tags: unknown, colors?: unknown): string[] => {
       world.desk.registered.push({ tags, colors: colors ?? null })

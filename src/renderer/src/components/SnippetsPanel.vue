@@ -2,7 +2,7 @@
 // Snippets sidebar layout; filtering is useSnippetFilters, rows SnippetRow.
 import { computed, watch } from 'vue'
 import { hasMatchingTag, ownTags } from '../../../Modules/Snippets/renderer'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useSnippetFilters } from '../composables/useSnippetFilters'
 import { useNewRowMarker } from '../composables/useNewRowMarker'
 import { provideRowReorder } from '../composables/useRowReorder'

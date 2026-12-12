@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSnippetDraft } from '../../../src/renderer/src/composables/useSnippetDraft'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
 
 // The snippet editor's only exits (Cancel, ×) run through requestClose. This
@@ -126,7 +126,7 @@ describe('useSnippetDraft — saving reports to its host', () => {
   it('reports the same id after saving an EDIT of an existing snippet', async () => {
     const snippets = useSnippetStore()
     window.api.vaultEncrypt = async () => ({ iv: 'iv', data: 'data' })
-    const id = await snippets.add({ name: 'Original', content: 'body' })
+    const id = await snippets.create({ name: 'Original', content: 'body' })
     // The composable decrypts on mount; without this it rejects unhandled.
     window.api.vaultDecrypt = async () => 'body'
     const host = hostFor({ id })
@@ -160,7 +160,7 @@ describe('useSnippetDraft — autosave keeps one version per editing session', (
   async function savedDraft() {
     const snippets = useSnippetStore()
     window.api.vaultEncrypt = async () => ({ iv: 'iv', data: 'data' })
-    const id = await snippets.add({ name: 'Notes', content: 'v1' })
+    const id = await snippets.create({ name: 'Notes', content: 'v1' })
     window.api.vaultDecrypt = async () => 'v1'
     const host = hostFor({ id })
     const draft = useSnippetDraft(host)
@@ -216,7 +216,7 @@ describe('useSnippetDraft — secret follows the library', () => {
     const snippets = useSnippetStore()
     window.api.vaultEncrypt = async () => ({ iv: 'iv', data: 'data' })
     window.api.vaultDecrypt = async () => 'body'
-    const id = await snippets.add({ name: 'Key', content: 'body' })
+    const id = await snippets.create({ name: 'Key', content: 'body' })
     const draft = useSnippetDraft(hostFor({ id }))
     expect(draft.masked.value).toBe(false)
 
@@ -282,7 +282,7 @@ describe('useSnippetDraft — tags are part of the draft', () => {
     const snippets = useSnippetStore()
     window.api.vaultEncrypt = async () => ({ iv: 'iv', data: 'data' })
     window.api.vaultDecrypt = async () => 'body'
-    const id = await snippets.add({ name: 'Original', content: 'body', tags })
+    const id = await snippets.create({ name: 'Original', content: 'body', tags })
     const draft = useSnippetDraft(hostFor({ id }))
     await new Promise((settled) => setTimeout(settled))
     return { snippets, id, draft }

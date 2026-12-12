@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
-import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
+import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -26,7 +26,7 @@ describe('dropSnippets', () => {
 
   const seed = async (over = {}) => {
     const snippets = useSnippetStore()
-    return snippets.add({ name: 'Deploy config', content: '{"a":1}', language: 'json', ...over })
+    return snippets.create({ name: 'Deploy config', content: '{"a":1}', language: 'json', ...over })
   }
 
   it('fills the left side from one snippet and waits for the right', async () => {
@@ -56,7 +56,7 @@ describe('dropSnippets', () => {
 
   it('refuses a secret snippet and says so', async () => {
     const diff = useDiffStore()
-    const id = await seed({ name: 'Prod API key', secret: true })
+    const id = await seed({ name: 'Prod API key', isSecret: true })
     await diff.dropSnippets([id])
     expect(diff.left).toBeNull()
     expect(diff.notice).toMatch(/hidden/i)

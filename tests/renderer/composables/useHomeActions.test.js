@@ -9,7 +9,7 @@ vi.mock('../../../src/renderer/src/composables/useCommands', () => ({
 }))
 
 const { useHomeActions } = await import('../../../src/renderer/src/composables/useHomeActions')
-const { useSnippetStore } = await import('../../../src/renderer/src/stores/snippetStore')
+const { useSnippetStore } = await import('../../../src/App/Renderer/useSnippetStore')
 const { useDiffStore } = await import('../../../src/renderer/src/stores/diffStore')
 const { useVaultStore } = await import('../../../src/App/Renderer/useVaultStore')
 

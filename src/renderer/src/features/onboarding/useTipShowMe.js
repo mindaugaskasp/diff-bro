@@ -1,5 +1,5 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
-import { useSnippetStore } from '../../stores/snippetStore'
+import { useSnippetStore } from '../../../../App/Renderer/useSnippetStore'
 import { useOnboardingStore } from './onboardingStore'
 import { measureTarget } from './useTourStep'
 

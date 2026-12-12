@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { useSnippetStore } from '../stores/snippetStore'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 
 // Sentinel for the untagged filter — never a real tag (those are lowercased).
 export const DEFAULT_TAG = '__DEFAULT__'
@@ -39,14 +39,14 @@ export function useSnippetFilters() {
     return byText && byTags
   }
 
-  const visibleFavorites = computed(() => store.favorites.filter(matches))
-  const visibleListed = computed(() => store.listed.filter(matches))
+  const visibleFavorites = computed(() => store.favorites().filter(matches))
+  const visibleListed = computed(() => store.others().filter(matches))
   const anyVisible = computed(() => visibleFavorites.value.length || visibleListed.value.length)
 
   // Filter bar chips: the Default catch-all first, then tags newest/just-used first.
   const tagChips = computed(() => [
-    { name: DEFAULT_TAG, label: 'Default', color: null, count: store.defaultCount },
-    ...store.tagList.map((t) => ({ name: t.name, label: t.name, color: t.color, count: t.count }))
+    { name: DEFAULT_TAG, label: 'Default', color: null, count: store.defaultCount() },
+    ...store.tagList().map((t) => ({ name: t.name, label: t.name, color: t.color, count: t.count }))
   ])
 
   return {

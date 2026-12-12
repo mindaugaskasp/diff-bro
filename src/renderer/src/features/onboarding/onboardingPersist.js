@@ -1,5 +1,5 @@
 import { loadPersistedJson, savePersisted } from '../../persist'
-import { useSnippetStore } from '../../stores/snippetStore'
+import { useSnippetStore } from '../../../../App/Renderer/useSnippetStore'
 import { useVaultStore } from '../../../../App/Renderer/useVaultStore'
 import { localDay, readTips } from './tipSchedule'
 import { readOnboarding, storedOnboarding } from './tourPlan'
