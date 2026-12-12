@@ -33,4 +33,10 @@ describe('pairingResult', () => {
   it('stages that are not results have no dialog', () => {
     expect(pairingResult({ role: 'adder', stage: 'enter-code' })).toBeNull()
   })
+
+  it('has nothing to say of a stage named after an inherited key', () => {
+    for (const stage of ['toString', 'constructor', 'hasOwnProperty']) {
+      expect(pairingResult({ role: 'adder', stage })).toBeNull()
+    }
+  })
 })
