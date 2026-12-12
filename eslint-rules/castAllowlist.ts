@@ -184,5 +184,9 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/Snippets/*Subject.ts',
     reason: 'The frozen suites cast the answers of Snippets of two eras, and a fake Electron.'
+  },
+  {
+    file: 'tests/Characterisation/Comparison/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Comparison of two eras, and a fake Electron.'
   }
 ]
