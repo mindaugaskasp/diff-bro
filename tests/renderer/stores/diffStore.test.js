@@ -7,7 +7,7 @@ import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 import { useSnippetStore } from '../../../src/renderer/src/stores/snippetStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
-import { useShareStore } from '../../../src/renderer/src/features/share'
+import { useShareStore } from '../../../src/App/Renderer/useShareStore'
 import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
 import { useImageExportStore } from '../../../src/renderer/src/features/imageExport'
 
@@ -900,10 +900,11 @@ describe('closing the active comparison from the menu', () => {
     expect(() => menu('no-such-action')).not.toThrow()
     menu('settings')
     expect(ui.showSettingsDialog).toBe(true)
+    window.api.trustedKeys = async () => ({ ok: true, value: [] })
     menu('manage-keys')
     expect(useSettingsStore().sidebarPanel).toBe('keys')
     menu('export-pubkey')
-    expect(useShareStore().showShareKeyDialog).toBe(true)
+    expect(useShareStore().isKeyDialogOpen).toBe(true)
     menu('config-backup')
     expect(useConfigBackupStore().mode).toBe('backup')
     menu('config-restore')

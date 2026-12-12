@@ -63,7 +63,9 @@ test('a key reset while sharing is announced under the new key, without a restar
         .toContain(fp)
     const before = (await ana.page.evaluate(() => window.api.sharingState({}))).value.peers
     expect(before).toBeDefined()
-    const { fingerprint } = await ana.page.evaluate(() => window.api.rotateKey())
+    const { fingerprint } = await ana.page.evaluate(
+      async () => (await window.api.rotateKey({})).value
+    )
     await seesAna(fingerprint)
   } finally {
     await stop(ana, ben)

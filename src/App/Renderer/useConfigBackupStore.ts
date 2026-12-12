@@ -4,37 +4,28 @@ import {
   type Written,
   createConfigBackupStore
 } from '../../Modules/Backup/renderer'
+import type { ArchiveClient } from '../../Modules/Sharing/renderer'
 import { loadPersisted, savePersisted } from '../../renderer/src/persist.js'
 import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
 import { useSnippetStore } from '../../renderer/src/stores/snippetStore.js'
 import { showNotice } from './showNotice'
 import { useVaultStore } from './useVaultStore'
 
-const fieldOf = (answer: unknown, name: string): unknown =>
-  typeof answer === 'object' && answer !== null ? Reflect.get(answer, name) : undefined
+type WrittenAnswer = Awaited<ReturnType<ArchiveClient['backupConfig']>>
+type RestoredAnswer = Awaited<ReturnType<ArchiveClient['restoreConfig']>>
 
-function writtenOf(answer: unknown): Written {
-  const path = fieldOf(answer, 'path')
-  const reason = fieldOf(answer, 'error')
-  if (fieldOf(answer, 'ok') === true && typeof path === 'string') return { kind: 'written', path }
-  if (fieldOf(answer, 'canceled') === true) return { kind: 'cancelled' }
-  return { kind: 'failed', reason: typeof reason === 'string' ? reason : undefined }
+function writtenOf(answer: WrittenAnswer): Written {
+  if (answer.ok) return { kind: 'written', path: answer.value.path }
+  return answer.error === 'cancelled'
+    ? { kind: 'cancelled' }
+    : { kind: 'failed', reason: answer.error }
 }
 
-function restoredOf(answer: unknown): Restored {
-  const code = fieldOf(answer, 'error')
-  if (fieldOf(answer, 'ok') === true) {
-    return {
-      kind: 'restored',
-      parts: {
-        snippets: fieldOf(answer, 'snippets'),
-        vault: fieldOf(answer, 'vault'),
-        settings: fieldOf(answer, 'settings'),
-        session: fieldOf(answer, 'session')
-      }
-    }
-  }
-  return typeof code === 'string' ? { kind: 'refused', code } : { kind: 'cancelled' }
+function restoredOf(answer: RestoredAnswer): Restored {
+  if (answer.ok) return { kind: 'restored', parts: answer.value }
+  return answer.error === 'cancelled'
+    ? { kind: 'cancelled' }
+    : { kind: 'refused', code: answer.error }
 }
 
 // The whole settings blob, not the theme alone, and the open comparisons.
@@ -62,9 +53,9 @@ export const useConfigBackupStore = createConfigBackupStore({
   apply,
   archive: {
     backup: async (parts, passphrase) =>
-      writtenOf(await window.api.backupConfig(parts, passphrase)),
+      writtenOf(await window.api.backupConfig({ bundle: parts, passphrase })),
     backupTo: async (parts, passphrase, target) =>
-      writtenOf(await window.api.backupConfigTo(parts, passphrase, target)),
-    restore: async (passphrase) => restoredOf(await window.api.restoreConfig(passphrase))
+      writtenOf(await window.api.backupConfigTo({ bundle: parts, passphrase, target })),
+    restore: async (passphrase) => restoredOf(await window.api.restoreConfig({ passphrase }))
   }
 })

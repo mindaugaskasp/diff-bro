@@ -27,7 +27,8 @@ function legacyHandoff(answer: Answer): LegacyHandoff {
 }
 
 // The key hand-off still takes and answers in the shapes the legacy renderer
-// uses; it goes when Sharing, its last legacy caller, converts.
+// used: Sharing's binding in App/Renderer reads them, and Mail's frozen suite
+// is bound through here.
 export function legacyMailApi(modules: ModuleApi): LegacyMailApi {
   return {
     // A label that is not text is no label, as it always was.

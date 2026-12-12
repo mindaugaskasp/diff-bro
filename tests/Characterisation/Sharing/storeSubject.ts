@@ -7,19 +7,21 @@
 // the mail composer and the sidebar are stand-ins that record.
 import { createPinia, setActivePinia } from 'pinia'
 import { vi } from 'vitest'
-import { useShareStore } from '../../../src/renderer/src/features/share/index.js'
+import { useShareStore } from '../../../src/App/Renderer/useShareStore'
+import type { Result } from '../../../src/Shared/Kernel/Result'
+import { keyNameNotice } from '../../../src/Modules/Sharing/Domain/keyNameNotice'
 
 type Fields = Readonly<Record<string, unknown>>
 
 // What main answers: what it told, why it refused, that the dialog was
 // closed, or that the call itself failed.
-export type Answer =
+type Answer =
   | { readonly told: Fields }
   | { readonly refusal: string }
   | { readonly isClosed: true }
   | { readonly isFaulty: true }
 
-export interface Main {
+interface Main {
   exportKey: Answer
   copyKey: Answer
   emailKey: Answer
@@ -36,7 +38,7 @@ export interface Main {
   readonly asked: [string, ...unknown[]][]
 }
 
-export interface Desk {
+interface Desk {
   readonly notices: string[]
   canSave: boolean
   hasActive: boolean
@@ -51,7 +53,7 @@ export interface Desk {
   shouldReveal: boolean
 }
 
-export interface Vault {
+interface Vault {
   readonly asked: [string, ...unknown[]][]
   // What each ask answers, by its name.
   readonly answers: Record<string, unknown>
@@ -150,8 +152,18 @@ vi.mock('../../../src/App/Renderer/useVaultStore', () => ({
   useVaultStore: (): unknown => vaultStandIn()
 }))
 
-// ── main, as the legacy bridge answers ───────────────────────────────────────
+// ── main, as the bridge answers ──────────────────────────────────────────────
 
+type Told = Result<Fields, string>
+
+// A channel's answer: a closed dialog is its own refusal.
+function channelAnswer(answer: Answer): Promise<Told> {
+  if ('isFaulty' in answer) return Promise.reject(new Error('ipc'))
+  if ('told' in answer) return Promise.resolve({ ok: true, value: answer.told })
+  return Promise.resolve({ ok: false, error: 'refusal' in answer ? answer.refusal : 'cancelled' })
+}
+
+// The key hand-off still answers in the legacy shape.
 function legacyAnswer(answer: Answer): Promise<Fields> {
   if ('isFaulty' in answer) return Promise.reject(new Error('ipc'))
   if ('told' in answer) return Promise.resolve({ ok: true, ...answer.told })
@@ -160,31 +172,44 @@ function legacyAnswer(answer: Answer): Promise<Fields> {
 
 type Asking = Exclude<keyof Main, 'trustedKeys' | 'whileSending' | 'asked'>
 
-function askMain(name: Asking, ...given: unknown[]): Promise<Fields> {
+function askMain(name: Asking, ...given: unknown[]): Promise<Told> {
   world.main.asked.push([name, ...given])
-  return legacyAnswer(world.main[name])
+  return channelAnswer(world.main[name])
+}
+
+// An offer always says who vouches for the key: no one is null.
+function askForOffer(name: Asking, ...given: unknown[]): Promise<Told> {
+  const answer = world.main[name]
+  world.main.asked.push([name, ...given])
+  return channelAnswer('told' in answer ? { told: { vouchedBy: null, ...answer.told } } : answer)
 }
 
 function installBridge(): void {
   const bridge: Record<string, (...given: never[]) => Promise<unknown>> = {
-    exportPublicKey: (label: unknown) => askMain('exportKey', label),
-    copyPublicKey: (label: unknown) => askMain('copyKey', label),
-    emailKey: ({ label, reveal }: Fields) => askMain('emailKey', { label, shouldReveal: reveal }),
-    readKeyFile: (path: unknown) => askMain('readKeyFile', path),
-    peekClipboardKey: () => askMain('clipboardKey'),
-    addTrustedKey: () => askMain('pickKey'),
-    addTrustedKeyNamed: (key: unknown, label: unknown) => {
+    exportKey: ({ label }: Fields) => askMain('exportKey', label),
+    copyKey: ({ label }: Fields) => askMain('copyKey', label),
+    emailKey: ({ label, reveal }: Fields) => {
+      world.main.asked.push(['emailKey', { label, shouldReveal: reveal }])
+      return legacyAnswer(world.main.emailKey)
+    },
+    readKeyFile: ({ path }: Fields) => askForOffer('readKeyFile', path),
+    peekClipboardKey: () => askForOffer('clipboardKey'),
+    pickKeyFile: () => askForOffer('pickKey'),
+    trustKey: ({ key, label }: Fields) => {
       structuredClone(key)
       return askMain('trustKey', key, label)
     },
-    lanSend: ({ fps, ...sent }: Fields) => {
+    sendToPeers: ({ fps, ...sent }: Fields) => {
       structuredClone(sent)
       world.main.whileSending?.()
       return askMain('lanSend', { ...sent, fingerprints: fps })
     },
-    ['listTrustedKeys']: () => {
+    trustedKeys: () => {
       world.main.asked.push(['trustedKeys'])
-      return Promise.resolve(world.main.trustedKeys)
+      const rows = world.main.trustedKeys
+      return Promise.resolve(
+        rows === null ? { ok: false, error: 'none' } : { ok: true, value: rows }
+      )
     }
   }
   Object.assign(window, { api: bridge })
@@ -192,7 +217,7 @@ function installBridge(): void {
 
 // ── the store, by meaning ────────────────────────────────────────────────────
 
-export interface SendFailure {
+interface SendFailure {
   readonly names: string[]
   readonly fingerprints: string[]
   readonly isSnippet: boolean
@@ -200,7 +225,7 @@ export interface SendFailure {
   readonly entryId: unknown
 }
 
-export interface State {
+interface State {
   // The save dialog is open on the way to the recipient picker.
   isSavingToShare: boolean
   entryId: string | null
@@ -218,40 +243,27 @@ export interface State {
   sendFailure: SendFailure | null
 }
 
-const LEGACY_FIELDS: Record<keyof State, string> = {
-  isSavingToShare: 'saveThenShare',
-  entryId: 'shareEntryId',
-  draft: 'shareDraft',
-  snippet: 'shareSnippet',
-  pendingKey: 'pendingTrustedKey',
-  pendingRemoval: 'pendingUntrust',
-  lastAdded: 'lastAddedTrustedFp',
-  trusted: 'trusted',
-  isTrustedOpen: 'showTrustedKeysDialog',
-  isKeyDialogOpen: 'showShareKeyDialog',
-  isRotateOpen: 'showRotateKeyDialog',
-  isSending: 'sending',
-  sendFailure: 'sendFailure'
-}
+type Bound = ReturnType<typeof useShareStore>
 
-function failureOf(kept: Fields | null): SendFailure | null {
-  if (kept === null) return null
-  const { names, fps, snippet, draft, entryId } = kept
-  return {
-    names: names as string[],
-    fingerprints: fps as string[],
-    isSnippet: snippet as boolean,
-    draft,
-    entryId
-  }
-}
+const STATE_FIELDS = [
+  'isSavingToShare',
+  'entryId',
+  'draft',
+  'snippet',
+  'pendingKey',
+  'pendingRemoval',
+  'lastAdded',
+  'trusted',
+  'isTrustedOpen',
+  'isKeyDialogOpen',
+  'isRotateOpen',
+  'isSending',
+  'sendFailure'
+] as const
 
-type Legacy = ReturnType<typeof useShareStore> & Record<string, unknown>
-
-function stateOf(store: Legacy): State {
-  const read = Object.entries(LEGACY_FIELDS).map(([name, field]) => [name, store[field]])
-  const state = Object.fromEntries(read) as unknown as State
-  return { ...state, sendFailure: failureOf(store.sendFailure) }
+function stateOf(store: Bound): State {
+  const read = STATE_FIELDS.map((name) => [name, store[name]])
+  return JSON.parse(JSON.stringify(Object.fromEntries(read))) as State
 }
 
 export interface Store {
@@ -285,58 +297,70 @@ export interface Store {
   openKeysPanel(): void
 }
 
-type Call = (...given: unknown[]) => unknown
-
-function actionOf(store: Legacy, name: string): Call {
-  const action = store[name] as Call
-  return (...given) => action.apply(store, given)
-}
+type Picked = Parameters<Bound['emailTo']>[1]
 
 function keyActions(
-  store: Legacy
+  store: Bound
 ): Pick<Store, 'exportKey' | 'copyKey' | 'emailKey'> &
   Pick<Store, 'receiveDroppedKey' | 'pasteKey' | 'addKey' | 'confirmKey' | 'cancelKey'> &
   Pick<Store, 'isKeyNameNoticed' | 'noticeBadEmail' | 'refreshTrusted' | 'openKeysPanel'> {
-  const run = (name: string): Call => actionOf(store, name)
   return {
-    exportKey: (label) => run('runExportKey')(label) as Promise<void>,
-    copyKey: (label) => run('runCopyKey')(label) as Promise<void>,
-    emailKey: (label) => run('runEmailKey')(label) as Promise<void>,
-    receiveDroppedKey: (path) => run('receiveDroppedKey')(path) as Promise<void>,
-    pasteKey: () => run('pasteTrustedKey')() as Promise<void>,
+    exportKey: (label) => store.exportKey(label),
+    copyKey: (label) => store.copyKey(label),
+    emailKey: (label) => store.emailKey(label),
+    receiveDroppedKey: (path) => store.receiveDroppedKey(path),
+    pasteKey: () => store.pasteKey(),
     addKey: (isPeekSkipped) =>
-      (isPeekSkipped === undefined
-        ? run('addTrustedKey')()
-        : run('addTrustedKey')({ skipPeek: isPeekSkipped })) as Promise<void>,
-    confirmKey: (label) => run('confirmTrustedKey')(label) as Promise<void>,
-    cancelKey: (): void => void run('cancelTrustedKey')(),
-    isKeyNameNoticed: (refusal) => run('noticeKeyName')(refusal) as boolean,
-    noticeBadEmail: (): void => void run('noticeBadEmail')(),
-    refreshTrusted: () => run('refreshTrusted')() as Promise<void>,
-    openKeysPanel: (): void => void run('openKeysPanel')()
+      isPeekSkipped === undefined ? store.addKey() : store.addKey(isPeekSkipped),
+    confirmKey: (label) => store.confirmKey(label),
+    cancelKey: (): void => {
+      store.cancelKey()
+    },
+    isKeyNameNoticed: (refusal): boolean => {
+      store.noticeKeyName(refusal)
+      return keyNameNotice(refusal) !== null
+    },
+    noticeBadEmail: (): void => {
+      store.noticeBadEmail()
+    },
+    refreshTrusted: () => store.refreshTrusted(),
+    openKeysPanel: (): void => {
+      store.openKeysPanel()
+    }
   }
 }
 
 function shareActions(
-  store: Legacy
+  store: Bound
 ): Omit<Store, keyof ReturnType<typeof keyActions> | 'state' | 'put'> {
-  const run = (name: string): Call => actionOf(store, name)
   return {
-    shareCurrent: (): void => void run('shareCurrent')(),
-    shareEntry: (id): void => void run('shareEntry')(id),
-    beginDraft: (draft): void => void run('beginShareDraft')(draft),
-    shareSnippet: (snippet): void => void run('openSnippetShare')(snippet),
-    dismiss: (): void => void run('dismissShare')(),
-    shareTo: (fingerprints) => run('shareTo')(fingerprints) as Promise<void>,
+    shareCurrent: (): void => {
+      store.shareCurrent()
+    },
+    shareEntry: (id): void => {
+      store.shareEntry(id)
+    },
+    beginDraft: (draft): void => {
+      store.beginDraft(draft)
+    },
+    shareSnippet: (snippet): void => {
+      store.shareSnippet(snippet)
+    },
+    dismiss: (): void => {
+      store.dismiss()
+    },
+    shareTo: (fingerprints) => store.shareTo(fingerprints),
     emailTo: (fingerprints, picked) =>
-      (picked === undefined
-        ? run('emailTo')(fingerprints)
-        : run('emailTo')(fingerprints, picked)) as Promise<void>,
-    sendTo: (fingerprints) => run('sendTo')(fingerprints) as Promise<void>,
-    createFileAfterFailure: () => run('createFileAfterFailure')() as Promise<void>,
-    closeSendFailure: (): void => void run('closeSendFailure')(),
-    importShared: () => run('importShared')() as Promise<void>,
-    receiveDroppedDiff: (path) => run('receiveDroppedSharedDiff')(path) as Promise<void>
+      picked === undefined
+        ? store.emailTo(fingerprints)
+        : store.emailTo(fingerprints, picked as unknown as Picked),
+    sendTo: (fingerprints) => store.sendTo(fingerprints),
+    createFileAfterFailure: () => store.createFileAfterFailure(),
+    closeSendFailure: (): void => {
+      store.closeSendFailure()
+    },
+    importShared: () => store.importShared(),
+    receiveDroppedDiff: (path) => store.receiveDroppedDiff(path)
   }
 }
 
@@ -352,14 +376,12 @@ export function openWorld(): World {
   Object.assign(world, { main: newMain(), desk: newDesk(), vault: newVault() })
   installBridge()
   setActivePinia(createPinia())
-  const store = useShareStore() as Legacy
+  const store = useShareStore()
   return {
     store: {
       state: () => stateOf(store),
       put: (change): void => {
-        for (const [name, kept] of Object.entries(change)) {
-          store[LEGACY_FIELDS[name as keyof State]] = kept
-        }
+        store.$patch(change as Parameters<Bound['$patch']>[0])
       },
       ...shareActions(store),
       ...keyActions(store)

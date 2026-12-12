@@ -3,47 +3,31 @@
 // the picture of a fingerprint, and the three composables its dialogs stand
 // on. The suites beside it are frozen through the conversion; only these
 // bindings move.
-import { vi } from 'vitest'
-import { type Ref, nextTick, reactive, ref } from 'vue'
-import { useRecipientPicker } from '../../../src/renderer/src/composables/useRecipientPicker.js'
-import { useKeyName } from '../../../src/renderer/src/features/share/useKeyName.js'
-import { useShareNetwork } from '../../../src/renderer/src/features/share/useShareNetwork.js'
-import { identiconCells as legacyCells } from '../../../src/renderer/src/utils/identicon.js'
-import {
-  filterRecipients,
-  sortRecipients
-} from '../../../src/renderer/src/utils/recipientSearch.js'
-import {
-  DEFAULT_TTL_HOURS as LEGACY_DEFAULT_HOURS,
-  MAX_KEEP_HOURS as LEGACY_MAX_HOURS,
-  sealableFromDraft as legacyFromDraft,
-  sealableFromEntry as legacyFromEntry,
-  ttlSpan as legacySpan
-} from '../../../src/renderer/src/utils/shareEntry.js'
-import { errorMessage } from '../../../src/renderer/src/utils/shareErrors.js'
+import { nextTick, reactive, ref } from 'vue'
+import { DEFAULT_TTL_HOURS as MODULE_DEFAULT_HOURS } from '../../../src/Modules/Sharing/Domain/defaultTtlHours'
+import { identiconCells as moduleCells } from '../../../src/Modules/Sharing/Domain/identiconCells'
+import { keepSpan as moduleSpan } from '../../../src/Modules/Sharing/Domain/keepSpan'
+import { MAX_KEEP_HOURS as MODULE_MAX_HOURS } from '../../../src/Modules/Sharing/Domain/maxKeepHours'
+import { refusalKey } from '../../../src/Modules/Sharing/Domain/refusalKey'
+import { sealableFromDraft as moduleFromDraft } from '../../../src/Modules/Sharing/Domain/sealableFromDraft'
+import { sealableFromEntry as moduleFromEntry } from '../../../src/Modules/Sharing/Domain/sealableFromEntry'
+import { foundRecipients as moduleFound } from '../../../src/Modules/Sharing/Renderer/foundRecipients'
+import type { Nearby } from '../../../src/Modules/Sharing/Renderer/Nearby'
+import type { PickerModel } from '../../../src/Modules/Sharing/Renderer/PickerModel'
+import { sortedRecipients as moduleSorted } from '../../../src/Modules/Sharing/Renderer/sortedRecipients'
+import { useKeyName } from '../../../src/Modules/Sharing/Renderer/useKeyName'
+import { useRecipientPicker } from '../../../src/Modules/Sharing/Renderer/useRecipientPicker'
+import { useShareNetwork } from '../../../src/Modules/Sharing/Renderer/useShareNetwork'
 import { t } from '../../../src/Shared/Ui/t'
 
 type Fields = Readonly<Record<string, unknown>>
-// The legacy helpers are JavaScript: their inferred types are not their contract.
-type Loose = (...given: readonly unknown[]) => unknown
-
-const legacy = {
-  span: legacySpan as Loose,
-  fromEntry: legacyFromEntry as Loose,
-  fromDraft: legacyFromDraft as Loose,
-  message: errorMessage as Loose,
-  inOrder: sortRecipients as Loose,
-  filter: filterRecipients as Loose,
-  cells: legacyCells as Loose,
-  keyName: useKeyName as Loose,
-  picker: useRecipientPicker as Loose,
-  network: useShareNetwork as Loose
-}
+type Entry = Parameters<typeof moduleFromEntry>[0]
+type Draft = Parameters<typeof moduleFromDraft>[0]
 
 // ── the sealable shape of a diff ─────────────────────────────────────────────
 
-export const DEFAULT_TTL_HOURS: number = LEGACY_DEFAULT_HOURS
-export const MAX_KEEP_HOURS: number = LEGACY_MAX_HOURS
+export const DEFAULT_TTL_HOURS: number = MODULE_DEFAULT_HOURS
+export const MAX_KEEP_HOURS: number = MODULE_MAX_HOURS
 
 export interface Sealable {
   readonly name: string
@@ -55,17 +39,17 @@ export interface Sealable {
 
 // How long a diff is kept, in milliseconds, for hours asked.
 export function keepSpan(hours: unknown): number {
-  return legacy.span(hours) as number
+  return moduleSpan(hours as number | null | undefined)
 }
 
 export function sealableFromEntry(entry: Fields, payload: unknown, now?: number): Sealable {
-  const sealable =
-    now === undefined ? legacy.fromEntry(entry, payload) : legacy.fromEntry(entry, payload, now)
-  return sealable as Sealable
+  const saved = entry as unknown as Entry
+  return now === undefined ? moduleFromEntry(saved, payload) : moduleFromEntry(saved, payload, now)
 }
 
 export function sealableFromDraft(draft: Fields, now?: number): Sealable {
-  return (now === undefined ? legacy.fromDraft(draft) : legacy.fromDraft(draft, now)) as Sealable
+  const typed = draft as unknown as Draft
+  return now === undefined ? moduleFromDraft(typed) : moduleFromDraft(typed, now)
 }
 
 // ── what a refusal says ──────────────────────────────────────────────────────
@@ -74,9 +58,7 @@ export const textOf = (key: string, named?: Fields): string => t(key, named)
 
 // The wording for a refusal's code; an unknown code says the fallback.
 export function refusalText(code: unknown, fallbackKey?: string): string {
-  const said =
-    fallbackKey === undefined ? legacy.message(code, t) : legacy.message(code, t, fallbackKey)
-  return said as string
+  return t(fallbackKey === undefined ? refusalKey(code) : refusalKey(code, fallbackKey))
 }
 
 // ── finding a recipient ──────────────────────────────────────────────────────
@@ -88,26 +70,22 @@ export interface Recipient {
 }
 
 export function sortedRecipients(keys: unknown): Recipient[] {
-  return legacy.inOrder(keys) as Recipient[]
+  return moduleSorted(keys as Recipient[] | null | undefined)
 }
 
 export function foundRecipients(
   keys: unknown,
   search?: { query?: string; isEmailOnly?: boolean }
 ): Recipient[] {
-  if (search === undefined) return legacy.filter(keys) as Recipient[]
-  const { query, isEmailOnly } = search
-  return legacy.filter(keys, {
-    ...(query === undefined ? {} : { query }),
-    ...(isEmailOnly === undefined ? {} : { withEmailOnly: isEmailOnly })
-  }) as Recipient[]
+  const given = keys as Recipient[] | null | undefined
+  return search === undefined ? moduleFound(given) : moduleFound(given, search)
 }
 
 // ── the picture of a fingerprint ─────────────────────────────────────────────
 
 // Twenty-five cells, row by row: which are filled.
 export function identiconCells(fingerprint: unknown): boolean[] {
-  return legacy.cells(fingerprint) as boolean[]
+  return moduleCells(fingerprint as string | null | undefined)
 }
 
 // ── a key's name, as it is typed ─────────────────────────────────────────────
@@ -123,41 +101,25 @@ interface Clash {
   readonly fingerprint?: string | null
 }
 
-function clashReaders(clash: Clash): Fields {
-  const keys = (): readonly Fields[] => clash.trusted
-  const own = (): string | null | undefined => clash.fingerprint
-  return { ['trusted']: keys, ...(clash.fingerprint === undefined ? {} : { fingerprint: own }) }
-}
+type Trusted = ReturnType<NonNullable<Parameters<typeof useKeyName>[1]>['trustedKeys']>
 
 export function nameHint(name: string, clash?: Clash): NameHint {
   const typed = ref(name)
-  const hint = (
-    clash === undefined ? legacy.keyName(typed) : legacy.keyName(typed, clashReaders(clash))
-  ) as { problem: Ref<string | null>; count: Ref<string>; message: Ref<string> }
+  const hint =
+    clash === undefined
+      ? useKeyName(typed)
+      : useKeyName(typed, {
+          trustedKeys: () => clash.trusted as unknown as Trusted,
+          ...(clash.fingerprint === undefined
+            ? {}
+            : { fingerprint: (): string | null | undefined => clash.fingerprint })
+        })
   return { problem: hint.problem.value, count: hint.count.value, message: hint.message.value }
 }
 
 // ── the recipient picker ─────────────────────────────────────────────────────
 
-interface LegacyPicker {
-  query: Ref<string>
-  emailOnly: Ref<boolean>
-  selected: Ref<string[]>
-  activeIndex: Ref<number>
-  visible: Ref<Recipient[]>
-  picked: Ref<Recipient[]>
-  total: Ref<number>
-  isFiltered: Ref<boolean>
-  canSubmit: Ref<boolean>
-  everyPickedHasEmail: Ref<boolean>
-  toggle(fingerprint: unknown): void
-  setQuery(next: unknown): void
-  setEmailOnly(next: unknown): void
-  move(delta: number): void
-  reconcile(prefer?: unknown): void
-}
-
-export interface PickerView {
+interface PickerView {
   readonly query: string
   readonly isEmailOnly: boolean
   readonly selected: string[]
@@ -185,10 +147,10 @@ export interface Picker {
 
 const printsOf = (rows: readonly Recipient[]): string[] => rows.map((row) => row.fingerprint)
 
-function pickerView(picker: LegacyPicker): PickerView {
+function pickerView(picker: PickerModel): PickerView {
   return {
     query: picker.query.value,
-    isEmailOnly: picker.emailOnly.value,
+    isEmailOnly: picker.isEmailOnly.value,
     selected: [...picker.selected.value],
     activeIndex: picker.activeIndex.value,
     visible: printsOf(picker.visible.value),
@@ -196,25 +158,23 @@ function pickerView(picker: LegacyPicker): PickerView {
     total: picker.total.value,
     isFiltered: picker.isFiltered.value,
     canSubmit: picker.canSubmit.value,
-    hasEveryEmail: picker.everyPickedHasEmail.value
+    hasEveryEmail: picker.hasEveryEmail.value
   }
 }
 
+type Shown = Parameters<typeof useRecipientPicker>[0]
+
 export function openPicker(recipients: readonly Recipient[] | null, isEmailOnly?: boolean): Picker {
-  const shown = ref(recipients)
-  const picker = (
-    isEmailOnly === undefined
-      ? legacy.picker(shown)
-      : legacy.picker(shown, { withEmailOnly: isEmailOnly })
-  ) as LegacyPicker
-  const pressKey = Reflect.get(picker, 'handleKey') as Loose
+  const shown = ref(recipients) as unknown as Shown
+  const picker =
+    isEmailOnly === undefined ? useRecipientPicker(shown) : useRecipientPicker(shown, isEmailOnly)
   return {
     view: () => pickerView(picker),
     show: (next): void => {
-      shown.value = next
+      shown.value = next as Shown['value']
     },
     toggle: (fingerprint): void => {
-      picker.toggle(fingerprint)
+      picker.toggle(fingerprint as string)
     },
     search: (query): void => {
       picker.setQuery(query)
@@ -227,10 +187,12 @@ export function openPicker(recipients: readonly Recipient[] | null, isEmailOnly?
     },
     reconcile: (prefer): void => {
       if (prefer === undefined) picker.reconcile()
-      else picker.reconcile(prefer)
+      else picker.reconcile(prefer as string)
     },
     isKeyConsumed: (key, handlers) =>
-      (handlers === undefined ? pressKey({ key }) : pressKey({ key }, handlers)) as boolean
+      handlers === undefined
+        ? picker.isKeyConsumed({ key })
+        : picker.isKeyConsumed({ key }, handlers)
   }
 }
 
@@ -252,9 +214,7 @@ const lan = reactive({
   }
 })
 
-vi.mock('../../../src/App/Renderer/useLanStore', () => ({ useLanStore: (): unknown => lan }))
-
-export interface NetworkView {
+interface NetworkView {
   // Whether sending over the network is offered at all.
   readonly isOffered: boolean
   // Who can be reached, or null when the network is not offered.
@@ -290,16 +250,12 @@ export function openNetwork(
         : [...selected.value, fingerprint]
     }
   }
-  const shown = legacy.network(picker, () => dialog.isSnippet === true) as {
-    network: Ref<boolean>
-    reachable: Ref<Set<string> | null>
-    networkNote: Ref<string | null>
-  }
+  const shown = useShareNetwork(picker, () => dialog.isSnippet === true, lan as unknown as Nearby)
   return {
     view: () => ({
-      isOffered: shown.network.value,
+      isOffered: shown.isOffered.value,
       reachable: shown.reachable.value === null ? null : [...shown.reachable.value],
-      noteKey: shown.networkNote.value,
+      noteKey: shown.noteKey.value,
       selected: [...selected.value]
     }),
     change: async (next): Promise<void> => {

@@ -5,7 +5,7 @@ import { useCopyAsFile } from './useCopyAsFile'
 import { SNIPPET_FILE_ERROR_KEYS, snippetFile } from '../../../Modules/Clipboard/renderer'
 import { useDiffStore } from '../stores/diffStore'
 import { useLanStore } from '../../../App/Renderer/useLanStore'
-import { useShareStore } from '../features/share'
+import { useShareStore } from '../../../App/Renderer/useShareStore'
 
 const repairItem = () => ({
   action: 'repair',
@@ -29,7 +29,7 @@ export function useSnippetDocMenu(props, emit) {
     }
   }
   const shareSnippet = () =>
-    useShareStore().openSnippetShare({
+    useShareStore().shareSnippet({
       id: props.snippetId,
       name: props.name,
       content: props.content,

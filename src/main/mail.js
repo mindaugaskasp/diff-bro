@@ -1,6 +1,6 @@
-// What the Mail module (src/Modules/Mail) is lent by the parts of main that are
-// still legacy. The trust store, the sealer and the identity key are Sharing's;
-// the link policy is the App shell's. Nothing here opens a socket.
+// What the Mail module (src/Modules/Mail) is lent by legacy main. The trust
+// store, the sealer and the identity key are Sharing's, reached through its
+// lender; the link policy is the App shell's. Nothing here opens a socket.
 import { BrowserWindow, dialog, shell } from 'electron'
 import { isSafeMailtoUrl } from './linkPolicy'
 import { encodePublicKey, guardedByIdentity as guardIdentity } from '../Modules/Sharing/index'

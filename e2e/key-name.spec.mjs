@@ -65,7 +65,7 @@ test('a key name stored before the 40-character cap reopens the naming dialog', 
   app,
   page
 }) => {
-  await page.evaluate(() => window.api.myFingerprint())
+  await page.evaluate(() => window.api.ownFingerprint({}))
   const userData = await app.evaluate(({ app: electron }) => electron.getPath('userData'))
   const pubPath = join(userData, 'identity.pub')
   const pub = JSON.parse(readFileSync(pubPath, 'utf-8'))

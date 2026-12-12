@@ -99,6 +99,28 @@ const main = (): Main => world.main
 const told = (answer: unknown): Promise<unknown> =>
   Promise.resolve(main().isKeyAvailable ? { ok: true, value: answer } : KEY_UNAVAILABLE)
 
+// A refusal Sharing gave no reason for.
+const UNSAID = 'unsaid'
+
+// What the suite scripts for Sharing, as its channels answer: what was told
+// under ok, a closed dialog as a refusal of its own, and a reason as the code.
+function channelAnswer(
+  scripted: Fields,
+  refusalOf: (code: string, who: Fields) => unknown
+): Fields {
+  const { ok: isTold, error, canceled: isClosed, ...rest } = scripted
+  if (isTold === true) return { ok: true, value: rest }
+  const code = isClosed === true ? 'cancelled' : typeof error === 'string' ? error : UNSAID
+  return { ok: false, error: refusalOf(code, rest) }
+}
+
+const openedAnswer = (scripted: Fields): Fields =>
+  channelAnswer(scripted, (code, who) => ({ code, ...who }))
+
+// The store's answer, back in the words the suite scripts Sharing with.
+const scriptedWords = (answer: Fields): Fields =>
+  answer['error'] === UNSAID ? { ok: false } : answer
+
 function installMain(): void {
   Object.assign(window, {
     api: {
@@ -108,14 +130,14 @@ function installMain(): void {
         told(openText(main().key, box, aad)),
       storeLoad: (name: string): string | null => main().stored.get(name) ?? null,
       storeSave: (name: string, contents: string): void => void main().stored.set(name, contents),
-      shareExport: (sealable: Fields, fps: unknown): Promise<Fields> => {
-        main().exported.push({ sealable, fps })
-        return Promise.resolve(main().exportAnswer)
+      exportDiff: ({ entry, fingerprints }: Fields): Promise<unknown> => {
+        main().exported.push({ sealable: entry as Fields, fps: fingerprints })
+        return Promise.resolve(channelAnswer(main().exportAnswer, (code) => code))
       },
-      shareImport: (): Promise<Fields> => Promise.resolve(main().importAnswer),
-      shareImportPath: (path: string): Promise<Fields> => {
+      importDiff: (): Promise<unknown> => Promise.resolve(openedAnswer(main().importAnswer)),
+      importDiffAt: ({ path }: { path: string }): Promise<unknown> => {
         main().importedPaths.push(path)
-        return Promise.resolve(main().importAnswer)
+        return Promise.resolve(openedAnswer(main().importAnswer))
       }
     }
   })
@@ -311,8 +333,8 @@ function viewOf(store: ReturnType<typeof useVaultStore>): VaultStore {
     share: (id, fps) => store.share(id, fps),
     shareDraft: (draft, fps) => store.shareDraft(draft, fps),
     isShareTwinSaved: async (draft, fps) => (await store.saveShareTwin(draft, fps)) !== null,
-    importShared: () => store.importShared(),
-    importSharedFromPath: (path) => store.importSharedFromPath(path),
+    importShared: async () => scriptedWords(await store.importShared()),
+    importSharedFromPath: async (path) => scriptedWords(await store.importSharedFromPath(path)),
     load: (id) => store.load(id),
     fullBundle: () => store.fullBundle(),
     restoreBundle: (bundle) => store.restoreBundle(bundle),

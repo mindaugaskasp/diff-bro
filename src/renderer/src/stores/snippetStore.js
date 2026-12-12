@@ -18,7 +18,7 @@ import { recordVersion } from '../utils/snippetHistory'
 import { detectSnippetLanguage } from '../utils/detectLanguage'
 import { parseSnippetImport } from '../utils/snippetImport'
 import { sentenceCaseName, untitledName } from '../utils/snippetName'
-import { errorMessage } from '../utils/shareErrors'
+import { refusalText } from '../../../App/Renderer/refusalText'
 import { t } from '../i18n'
 import { forgetTag, tagActions } from './snippetTags'
 import { markActions } from './snippetMarks'
@@ -413,13 +413,13 @@ export const useSnippetStore = defineStore('snippets', {
     async importSnippets(passphrase) {
       const res = await window.api.importSnippets(passphrase)
       if (!res.ok) {
-        if (!res.canceled) res.message = errorMessage(res.error, t, 'shareErrors.importFailed')
+        if (!res.canceled) res.message = refusalText(res.error, 'shareErrors.importFailed')
         return res
       }
       // `res.signer` is resolved in MAIN from the trust store by matching the key
       // that actually signed — never the fingerprint the file claims, which the
       // sender writes. Null means signed by a key you do not trust.
-      const trusted = (await window.api.listTrustedKeys?.()) ?? []
+      const trusted = (await window.api.trustedKeys?.({}))?.value ?? []
       const match = trusted.find((t) => t.fingerprint === res.signer)
       res.signerNote = match
         ? t('snippetNotices.signedByTrustedKey', { label: match.label })

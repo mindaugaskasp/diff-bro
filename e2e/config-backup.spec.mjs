@@ -71,8 +71,8 @@ test('restoring an identity retires the outgoing key instead of destroying it', 
   page
 }) => {
   const backupPath = join(tmpdir(), `diffbro-e2e-cfg-identity-${Date.now()}.diffbroconf`)
-  const fingerprintOf = () => page.evaluate(() => window.api.myFingerprint())
-  const retiredCount = () => page.evaluate(() => window.api.retiredKeyCount())
+  const fingerprintOf = () => page.evaluate(async () => (await window.api.ownFingerprint({})).value)
+  const retiredCount = () => page.evaluate(async () => (await window.api.retiredKeyCount({})).value)
 
   // Back up identity A, then rotate so the install is on a different identity.
   await stubSaveDialog(app, backupPath)

@@ -35,14 +35,14 @@ import {
   ShareDiffDialog,
   SendFailedDialog,
   ShareKeyDialog,
-  TrustedKeysDialog,
-  useShareStore
-} from '../features/share'
+  TrustedKeysDialog
+} from '../../../App/Renderer/sharingViews'
 import { EmailHandoffDialog } from '../../../Modules/Mail/renderer'
 import { useEmailStore } from '../../../App/Renderer/useEmailStore'
 import { ConflictsDialog, useConflictsStore } from '../features/merge'
 import { ComparePromptDialog, useOpenWithStore } from '../features/openWith'
 import { PairingDialogs } from '../../../App/Renderer/lanViews'
+import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useUiStore } from '../stores/uiStore'
 
 const store = useDiffStore()
@@ -65,20 +65,20 @@ const openWith = useOpenWithStore()
   <PresentationExit v-if="ui.presenting" />
   <SaveDiffDialog v-if="store.showSaveDialog" />
   <ReplaceDiffDialog v-if="store.pendingReplace || store.pendingPick" />
-  <ShareDiffDialog v-if="share.shareEntryId || share.shareDraft || share.shareSnippet" />
+  <ShareDiffDialog v-if="share.entryId || share.draft || share.snippet" />
   <SendFailedDialog v-if="share.sendFailure" />
   <EmailHandoffDialog v-if="email.draft" :store="email" />
   <DiffImageDialog v-if="imageExport.imageEntry" />
-  <TrustedKeysDialog v-if="share.showTrustedKeysDialog" />
-  <RemoveTrustedKeyDialog v-if="share.pendingUntrust" />
-  <ShareKeyDialog v-if="share.showShareKeyDialog" />
-  <RotateKeyDialog v-if="share.showRotateKeyDialog" />
+  <TrustedKeysDialog v-if="share.isTrustedOpen" />
+  <RemoveTrustedKeyDialog v-if="share.pendingRemoval" />
+  <ShareKeyDialog v-if="share.isKeyDialogOpen" />
+  <RotateKeyDialog v-if="share.isRotateOpen" />
   <ConfigBackupDialog v-if="configBackup.mode" :store="configBackup" />
   <SettingsDialog v-if="ui.showSettingsDialog" />
   <KeyboardShortcutsDialog v-if="ui.showShortcutsDialog" />
   <CommandPalette v-if="ui.showCommandPalette" />
   <MermaidViewerDialog v-if="ui.mermaidView" />
-  <AddTrustedKeyDialog v-if="share.pendingTrustedKey" />
+  <AddTrustedKeyDialog v-if="share.pendingKey" />
   <TextToolDialog v-if="ui.textTool" :key="ui.textTool" :tool="ui.textTool" />
   <EncryptDecryptDialog v-if="ui.showCryptDialog" />
   <SnippetColorMenu v-if="ui.rowColorMenu" />

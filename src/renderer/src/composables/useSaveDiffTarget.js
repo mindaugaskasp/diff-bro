@@ -1,7 +1,7 @@
 import { computed } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
-import { DEFAULT_TTL_HOURS } from '../utils/shareEntry'
+import { DEFAULT_TTL_HOURS } from '../../../App/Renderer/sharingViews'
 import { useTabsStore } from '../stores/tabsStore'
 import { EXAMPLE_TAG } from '../utils/snippetExamples'
 

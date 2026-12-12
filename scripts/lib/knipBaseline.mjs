@@ -31,7 +31,6 @@ export const KNIP_BASELINE = [
   'exports src/renderer/src/utils/settingsDefaults.js defaultFileLimits',
   'exports src/renderer/src/utils/settingsDefaults.js readDialogSizes',
   'exports src/renderer/src/utils/settingsDefaults.js readFileLimits',
-  'exports src/renderer/src/utils/shareEntry.js MAX_KEEP_MS',
   'exports src/renderer/src/utils/snippetExamples.js CLAUDE_EXAMPLE_SNIPPET',
   'exports src/renderer/src/utils/tabMenu.js TAB_MENU_LABELS',
   'exports src/renderer/src/utils/tabs.js UNTITLED',

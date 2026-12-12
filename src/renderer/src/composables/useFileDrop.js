@@ -3,7 +3,7 @@ import { DIFF_DRAG_TYPE, TAB_DRAG_TYPE, dragIdsFrom, isSampleDrag } from '../uti
 import { tabSnippetSource } from './useTabContent'
 import { openSavedDiff } from './useSavedDiffOpen'
 import { isSnippetDragType } from './useSnippetDrag'
-import { useShareStore } from '../features/share'
+import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useOnboardingStore } from '../features/onboarding'
 import { t } from '../i18n'
 import { useCommands } from './useCommands'
@@ -60,7 +60,7 @@ async function dropPaths(store, paths, targetSide) {
   const keyPath = paths.find((p) => p.toLowerCase().endsWith('.diffbrokey'))
   if (keyPath) return useShareStore().receiveDroppedKey(keyPath)
   const sharedPath = paths.find((p) => p.toLowerCase().endsWith('.diffbro'))
-  if (sharedPath) return useShareStore().receiveDroppedSharedDiff(sharedPath)
+  if (sharedPath) return useShareStore().receiveDroppedDiff(sharedPath)
   const asSnippet = opensDropAsSnippet({
     count: paths.length,
     targetSide,

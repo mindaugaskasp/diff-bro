@@ -24,7 +24,7 @@ interface Draft {
   readonly tags?: readonly string[] | undefined
 }
 
-// Sharing, still legacy: the sealable shape, the keep ceiling and its files.
+// Sharing's: the sealable shape, the keep ceiling and its file dialogs.
 export interface VaultSharing {
   ttlSpan(hours: number): number
   sealableFromEntry(entry: SavedDiff, payload: unknown): Fields

@@ -4,15 +4,14 @@ import { legacyTextToolsApi } from '../App/Preload/legacyTextToolsApi'
 import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
-import { legacyLanApi } from '../App/Preload/legacyLanApi'
 import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
-import { legacySharingApi } from '../App/Preload/legacySharingApi'
 import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
 
 contextBridge.exposeInMainWorld('api', {
-  ...legacyLanApi(modules),
+  // Sending to people on the local network, which Sharing's dialog calls.
+  sendToPeers: modules.sendToPeers,
   ...lanApi(modules, (channel, listener) => {
     ipcRenderer.on(channel, (...[, told]) => listener(told))
   }),
@@ -75,7 +74,27 @@ contextBridge.exposeInMainWorld('api', {
   hashFile: modules.hashFile,
   // Sealed diff sharing, keys and the configuration archive. No key material
   // crosses here in either direction.
-  ...legacySharingApi(modules),
+  backupConfig: modules.backupConfig,
+  backupConfigTo: modules.backupConfigTo,
+  copyKey: modules.copyKey,
+  destroyRetiredKeys: modules.destroyRetiredKeys,
+  exportDiff: modules.exportDiff,
+  exportKey: modules.exportKey,
+  importDiffAt: modules.importDiffAt,
+  importDiff: modules.importDiff,
+  ownFingerprint: modules.ownFingerprint,
+  ownKeyLabel: modules.ownKeyLabel,
+  peekClipboardKey: modules.peekClipboardKey,
+  pickKeyFile: modules.pickKeyFile,
+  readKeyFile: modules.readKeyFile,
+  removeTrusted: modules.removeTrusted,
+  renameTrusted: modules.renameTrusted,
+  restoreConfig: modules.restoreConfig,
+  retiredKeyCount: modules.retiredKeyCount,
+  rotateKey: modules.rotateKey,
+  trustKey: modules.trustKey,
+  keepTrustedEmail: modules.keepTrustedEmail,
+  trustedKeys: modules.trustedKeys,
   // Snippets export/import: passphrase-protected + signed, no recipient
   // setup needed (see snippetSealing.js).
   exportSnippets: (bundle, passphrase, defaultName) =>

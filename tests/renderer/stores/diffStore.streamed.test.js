@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useImageExportStore } from '../../../src/renderer/src/features/imageExport'
-import { useShareStore } from '../../../src/renderer/src/features/share'
+import { useShareStore } from '../../../src/App/Renderer/useShareStore'
 import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
 
 beforeEach(() => {

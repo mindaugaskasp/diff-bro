@@ -36,7 +36,7 @@ function peerKey() {
 
 const trustAPeer = (page, label) =>
   page.evaluate(
-    async ({ key, label }) => (await window.api.addTrustedKeyNamed(key, label))?.fingerprint,
+    async ({ key, label }) => (await window.api.trustKey({ key, label })).value?.fingerprint,
     { key: peerKey(), label }
   )
 

@@ -1575,7 +1575,15 @@
     "keyEmailOpened": "Your mail app is opening — the key file is on the clipboard, paste it into the message.",
     "keyEmailNoMailApp": "No mail app answered. The key file is on the clipboard and revealed — attach it to a message yourself.",
     "keyEmailFailed": "Couldn't prepare the key email.",
-    "thatsYourOwnKey": "That's your own public key — you don't need to trust yourself."
+    "thatsYourOwnKey": "That's your own public key — you don't need to trust yourself.",
+    "sealedWritten": "Sealed shared diff for \"{to}\" written to {path}",
+    "sealedWrittenNoCopy": "Sealed shared diff for \"{to}\" written to {path} — but your own copy could not be saved, so this diff is not in your saved list.",
+    "importedKept": "Imported \"{name}\" from {from} into External diffs — kept your current diff open; select it there to view.",
+    "importedOpened": "Opened \"{name}\" from {from} — same expiry as on the sender.",
+    "importedDropped": "Imported \"{name}\" from {from} — same expiry as on the sender.",
+    "keySaved": "Your public key was saved. Send this file to the other person — they import it. To receive their diffs, import THEIR key (Security → Add Trusted Key).",
+    "keyCopied": "Your public key was copied. Send it to the other person — they import it. To receive their diffs, import THEIR key.",
+    "nowTrusting": "Now trusting \"{label}\" ({fingerprint})."
   },
   "formatBanner": {
     "looksLike": "{side} looks like {kind} — pretty-print?",

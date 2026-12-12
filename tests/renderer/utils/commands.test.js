@@ -70,7 +70,14 @@ const stores = () => ({
     requestSnippetSave: spy()
   },
   snippets: { startNewSnippetFrom: spy() },
-  share: { shareCurrent: spy(), importShared: spy(), addTrustedKey: spy(), openKeysPanel: spy() },
+  share: {
+    shareCurrent: spy(),
+    importShared: spy(),
+    addKey: spy(),
+    openKeysPanel: spy(),
+    openKeyDialog: spy(),
+    openRotate: spy()
+  },
   imageExport: { exportCurrentImage: spy() },
   configBackup: { open: spy(), pendingPath: null }
 })

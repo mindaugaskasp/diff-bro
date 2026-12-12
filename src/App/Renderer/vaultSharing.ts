@@ -1,18 +1,36 @@
-import type { VaultSharing } from '../../Modules/Vault/renderer'
 import {
+  type SharingClient,
+  keepSpan,
   sealableFromDraft,
-  sealableFromEntry,
-  ttlSpan
-} from '../../renderer/src/utils/shareEntry.js'
+  sealableFromEntry
+} from '../../Modules/Sharing/renderer'
+import type { VaultSharing } from '../../Modules/Vault/renderer'
 
-// Sharing is still legacy: the sealable shape and the keep ceiling are its
-// pure helpers, and its file dialogs are three channels of its own.
+type Fields = Readonly<Record<string, unknown>>
+type Opened = Awaited<ReturnType<SharingClient['importDiff']>>
+
+const CLOSED: Fields = { canceled: true }
+
+// The vault reads a refusal as an error code beside whoever it names, and a
+// closed dialog under its own name.
+function openedFields(answer: Opened): Fields {
+  if (answer.ok) return { ok: true, ...answer.value }
+  const refusal = typeof answer.error === 'string' ? { code: answer.error } : answer.error
+  const { code, ...who } = refusal
+  return code === 'cancelled' ? CLOSED : { error: code, ...who }
+}
+
+// The sealable shape and the keep ceiling are Sharing's, and so are the file
+// dialogs a sealed diff leaves and arrives through.
 export const vaultSharing: VaultSharing = {
-  ttlSpan: (hours) => ttlSpan(hours),
-  sealableFromEntry: (entry, payload) => sealableFromEntry(entry, payload),
-  sealableFromDraft: ({ name, ttlHours, snapshot, tags }) =>
-    sealableFromDraft({ name, ttlHours, snapshot, tags }),
-  exportSealed: (sealable, fingerprints) => window.api.shareExport(sealable, fingerprints),
-  importSealed: () => window.api.shareImport(),
-  importSealedFrom: (path) => window.api.shareImportPath(path)
+  ttlSpan: (hours) => keepSpan(hours),
+  sealableFromEntry: (entry, payload) => ({ ...sealableFromEntry(entry, payload) }),
+  sealableFromDraft: (draft) => ({ ...sealableFromDraft(draft) }),
+  exportSealed: async (entry, fingerprints) => {
+    const answer = await window.api.exportDiff({ entry, fingerprints })
+    if (answer.ok) return { ok: true, ...answer.value }
+    return answer.error === 'cancelled' ? CLOSED : { error: answer.error }
+  },
+  importSealed: async () => openedFields(await window.api.importDiff({})),
+  importSealedFrom: async (path) => openedFields(await window.api.importDiffAt({ path }))
 }

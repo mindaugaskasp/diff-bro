@@ -8,7 +8,7 @@ import { useTabsStore } from '../stores/tabsStore'
 import { useSaveDiffTarget } from '../composables/useSaveDiffTarget'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import TagChipsField from './TagChipsField.vue'
-import { useShareStore } from '../features/share'
+import { useShareStore } from '../../../App/Renderer/useShareStore'
 
 const diff = useDiffStore()
 const share = useShareStore()
@@ -43,10 +43,10 @@ async function save() {
   // "Share" flow: don't persist yet — capture the draft and go to the recipient
   // picker. The local copy + sealed file are written together only when the share
   // completes (diffStore.shareTo), so cancelling anywhere leaves nothing behind.
-  if (share.saveThenShare) {
-    share.saveThenShare = false
+  if (share.isSavingToShare) {
+    share.isSavingToShare = false
     diff.showSaveDialog = false
-    share.beginShareDraft({
+    share.beginDraft({
       name: name.value.trim(),
       ttlHours: secure.value ? ttl.value : null,
       snapshot: diff.snapshot(),
@@ -80,17 +80,17 @@ async function save() {
 
 // An update rewrites the diff this tab already is; a save makes a new one.
 const dialogTitle = computed(() => {
-  if (share.saveThenShare) return t('saveDiffDialog.shareStepOne')
+  if (share.isSavingToShare) return t('saveDiffDialog.shareStepOne')
   return isUpdate.value ? t('saveDiffDialog.updateDiff') : t('saveDiffDialog.saveDiff')
 })
 const submitLabel = computed(() => {
-  if (share.saveThenShare) return t('saveDiffDialog.nextChooseRecipient')
+  if (share.isSavingToShare) return t('saveDiffDialog.nextChooseRecipient')
   return isUpdate.value ? 'Update' : 'Save'
 })
 
 function cancel() {
   diff.showSaveDialog = false
-  share.saveThenShare = false
+  share.isSavingToShare = false
   // Cancelling the save abandons a pending "save-then-replace/pick" too.
   diff.replaceAfterSave = null
   diff.pickAfterSave = null

@@ -90,13 +90,13 @@ describe('the import bans actually match', () => {
   // sibling is `../imageExport/…`, which does not — and `../*/*` cannot stand in
   // because `*` matches `..` and would ban the core. These pin both directions.
   it.each([
-    ['src/renderer/src/features/share/probe.js', "'../imageExport/imageExportStore'"],
+    ['src/renderer/src/features/merge/probe.js', "'../imageExport/imageExportStore'"],
     [
-      'src/renderer/src/features/share/components/Probe.vue',
+      'src/renderer/src/features/merge/components/Probe.vue',
       "'../../imageExport/imageExportStore'"
     ],
     [
-      'src/renderer/src/features/share/components/Probe.vue',
+      'src/renderer/src/features/merge/components/Probe.vue',
       "'../../imageExport/components/SnippetShot.vue'"
     ]
   ])('bans a sibling slice reached from %s', async (file, spec) => {
@@ -108,12 +108,12 @@ describe('the import bans actually match', () => {
   })
 
   it.each([
-    ['src/renderer/src/features/share/probe.js', "'../imageExport'"],
-    ['src/renderer/src/features/share/probe.js', "'./shareStore'"],
-    ['src/renderer/src/features/share/probe.js', "'../../stores/diffStore'"],
-    ['src/renderer/src/features/share/components/Probe.vue', "'../../../stores/diffStore'"],
-    ['src/renderer/src/features/share/components/Probe.vue', "'../shareStore'"],
-    ['src/renderer/src/features/share/components/Probe.vue', "'../../../components/SidebarNav.vue'"]
+    ['src/renderer/src/features/merge/probe.js', "'../imageExport'"],
+    ['src/renderer/src/features/merge/probe.js', "'./mergeStore'"],
+    ['src/renderer/src/features/merge/probe.js', "'../../stores/diffStore'"],
+    ['src/renderer/src/features/merge/components/Probe.vue', "'../../../stores/diffStore'"],
+    ['src/renderer/src/features/merge/components/Probe.vue', "'../mergeStore'"],
+    ['src/renderer/src/features/merge/components/Probe.vue', "'../../../components/SidebarNav.vue'"]
   ])('allows %s to import %s', async (file, spec) => {
     const body = `import x from ${spec}`
     const src = file.endsWith('.vue')

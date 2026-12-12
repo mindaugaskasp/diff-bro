@@ -15,7 +15,7 @@ import { shaped } from '../utils/props'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ActionMenu from './ActionMenu.vue'
 import RowMeta from './RowMeta.vue'
-import { useShareStore } from '../features/share'
+import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useUiStore } from '../stores/uiStore'
 import { useRowTags } from '../composables/useRowTags'
 

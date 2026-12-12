@@ -37,22 +37,32 @@ export type Bundle = Record<string, unknown> & { readonly settings: Record<strin
 type Answering = (...given: unknown[]) => unknown
 type BackupAnswering = (bundle: Bundle, passphrase: unknown, target?: unknown) => unknown
 
-// Sharing's channels for the configuration archive, which stay legacy: the
-// suite answers them in the shapes main answers in.
+// Sharing's channels for the configuration archive: the suite answers them
+// in the words main used to answer in.
 const channels: Record<'backupConfig' | 'backupConfigTo' | 'restoreConfig', Answering> = {
   backupConfig: () => ({ canceled: true }),
   backupConfigTo: () => ({ error: 'unanswered' }),
   restoreConfig: () => ({ canceled: true })
 }
 
+type Fields = Readonly<Record<string, unknown>>
+
+// What the suite answers in main's old words, as the channel answers now:
+// what was told under ok, a closed dialog as a refusal of its own.
+function channelAnswer(scripted: unknown): Fields {
+  const { ok: isTold, error, canceled: isClosed, ...rest } = scripted as Fields
+  if (isTold === true) return { ok: true, value: rest }
+  return { ok: false, error: isClosed === true ? 'cancelled' : error }
+}
+
 function installChannels(): void {
   ;(window as unknown as { api: unknown }).api = {
-    backupConfig: (...given: unknown[]): Promise<unknown> =>
-      Promise.resolve(channels.backupConfig(...given)),
-    backupConfigTo: (...given: unknown[]): Promise<unknown> =>
-      Promise.resolve(channels.backupConfigTo(...given)),
-    restoreConfig: (...given: unknown[]): Promise<unknown> =>
-      Promise.resolve(channels.restoreConfig(...given))
+    backupConfig: ({ bundle, passphrase }: Fields): Promise<unknown> =>
+      Promise.resolve(channelAnswer(channels.backupConfig(bundle, passphrase))),
+    backupConfigTo: ({ bundle, passphrase, target }: Fields): Promise<unknown> =>
+      Promise.resolve(channelAnswer(channels.backupConfigTo(bundle, passphrase, target))),
+    restoreConfig: ({ passphrase }: Fields): Promise<unknown> =>
+      Promise.resolve(channelAnswer(channels.restoreConfig(passphrase)))
   }
 }
 
