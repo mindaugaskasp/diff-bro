@@ -1,4 +1,4 @@
-import { openWithTarget } from './openWithRouting'
+import { openWithTarget } from '../../../Modules/Comparison/renderer'
 import { tabsFullMessage } from '../../../Modules/Cli/renderer'
 import { MAX_TABS } from './tabCost'
 import { isSnippetTab } from './tabs'
@@ -30,11 +30,11 @@ async function readOrNotify(diff, path) {
 
 async function place({ diff, tabs }, path, read = readOrNotify(diff, path)) {
   const target = openWithTarget({
-    active: tabs.active,
+    isOpenWithTab: tabs.active?.openWith === true,
     hasLeft: !!diff.left,
     hasRight: !!diff.right
   })
-  if (target.newTab) {
+  if (target.isNewTab) {
     // An empty comparison is already the tab this file wants.
     if (diff.left || diff.right) {
       if (blockedBy({ diff, tabs }, path)) return

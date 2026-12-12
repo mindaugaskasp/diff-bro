@@ -7,7 +7,6 @@ import { execFile } from 'child_process'
 import { claudeServerOf } from '../App/Main/claudeServerOf'
 import { forwardLaunches } from '../Modules/Claude/index'
 import { EXPLICIT_LANGUAGES, MAX_TAG_DEPTH, isTagTooDeep } from '../Modules/Snippets/index'
-import { diffLines, toUnifiedDiff } from '../shared-legacy/unifiedDiff'
 import { installNetworkKillSwitch } from './security'
 import { readSnippetStore, readVaultStore } from './appData'
 import { readExistingVaultKey } from './vault'
@@ -19,8 +18,6 @@ const sessionFor = (keyOf) =>
     key: keyOf,
     snippetsText: readSnippetStore,
     vaultText: readVaultStore,
-    diffLines,
-    toUnifiedDiff,
     languages: EXPLICIT_LANGUAGES,
     maxTagDepth: MAX_TAG_DEPTH,
     isTagTooDeep,

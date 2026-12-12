@@ -26,8 +26,6 @@ export interface LegacyClaudeServer {
   readonly key: () => Uint8Array | null
   readonly snippetsText: () => string | null
   readonly vaultText: () => string | null
-  readonly diffLines: (left: string, right: string) => LegacyAnswer
-  readonly toUnifiedDiff: (left: string, right: string, labels?: object) => LegacyAnswer
   readonly languages: readonly string[]
   readonly maxTagDepth: number
   readonly isTagTooDeep: (tag: string) => boolean

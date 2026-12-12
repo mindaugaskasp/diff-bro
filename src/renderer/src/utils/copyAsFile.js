@@ -1,6 +1,6 @@
 // The patch of the current comparison as a file to copy. The snippet half of
 // Copy as file, and every file name, belong to the Clipboard module.
-import { toUnifiedDiff } from '../../../shared-legacy/unifiedDiff'
+import { toUnifiedDiff } from '../../../Modules/Comparison/renderer'
 import { patchFileName } from '../../../Modules/Clipboard/renderer'
 
 /**
@@ -19,7 +19,7 @@ export function diffPatchFile(diff) {
     leftLabel: diff.left.name,
     rightLabel: diff.right.name
   })
-  if (res.error === 'too-large') return { error: 'This diff is too large to copy.' }
-  if (!res.patch) return { error: 'The two sides are identical — nothing to copy.' }
-  return { name: patchFileName(diff.left.name), content: res.patch }
+  if (!res.ok) return { error: 'This diff is too large to copy.' }
+  if (!res.value) return { error: 'The two sides are identical — nothing to copy.' }
+  return { name: patchFileName(diff.left.name), content: res.value }
 }

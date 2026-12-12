@@ -1,26 +1,19 @@
 import { type ServerPorts, inboxDirectoryOf, mcpSession } from '../../Modules/Claude/index'
+import { diffLines, toUnifiedDiff } from '../../Modules/Comparison/index'
 import { diffBinding, openText, snippetBinding } from '../../Modules/Vault/index'
-import { fieldOf } from './fieldOf'
 import { inboxOf } from './inboxOf'
 import type { LegacyClaudeServer } from './LegacyClaude'
 
 type Differ = ServerPorts['differ']
 type Library = ServerPorts['library']
 
-function countOf(lines: unknown, sign: string): number {
-  if (!Array.isArray(lines)) return 0
-  return lines.filter((line: unknown) => fieldOf(line, 'sign') === sign).length
-}
-
 // Null when a side is too long to compare.
-function differOf(legacy: LegacyClaudeServer): Differ {
-  return (left, right, labels) => {
-    const lines = legacy.diffLines(left, right)
-    if (fieldOf(lines, 'error') !== undefined) return null
-    const patch = fieldOf(legacy.toUnifiedDiff(left, right, labels), 'patch')
-    const found = fieldOf(lines, 'lines')
-    return { patch: String(patch), added: countOf(found, '+'), removed: countOf(found, '-') }
-  }
+const differ: Differ = (left, right, labels) => {
+  const lines = diffLines(left, right)
+  const patch = toUnifiedDiff(left, right, labels)
+  if (!lines.ok || !patch.ok) return null
+  const countOf = (sign: string): number => lines.value.filter((line) => line.sign === sign).length
+  return { patch: patch.value, added: countOf('+'), removed: countOf('-') }
 }
 
 function libraryOf(legacy: LegacyClaudeServer): Library {
@@ -41,7 +34,7 @@ export function claudeServerOf(legacy: LegacyClaudeServer): ReturnType<typeof mc
     key: () => legacy.key(),
     inbox: inboxOf(() => inboxDirectoryOf(legacy.profile())),
     library: libraryOf(legacy),
-    differ: differOf(legacy),
+    differ,
     vocabulary: {
       languages: legacy.languages,
       maxTagDepth: legacy.maxTagDepth,

@@ -8,17 +8,19 @@ import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { isSecret, snippetSource } from '../../../Modules/Snippets/renderer'
 import { detectTextFormat, formatJson, formatXml } from '../../../Modules/TextTools/renderer'
-import { applyUnifiedDiff } from '../../../shared-legacy/unifiedDiff'
-import { comparedSides } from '../utils/sideText'
 import { copyActions } from './diffCopy'
-import { diffToHtml } from '../utils/diffHtml'
 import { changeRegister, toCsv } from '../utils/changeRegister'
 import { clipboardSnippetName } from '../../../Modules/Cli/renderer'
 import { detectSnippetLanguage } from '../utils/detectLanguage'
 import { looksLikeMermaid } from '../utils/mermaid'
 import { sideName } from '../utils/pasteNames'
-import { STREAMED_LIMITS } from '../../../Modules/Comparison/renderer'
-import { mergeFormatBanner } from '../utils/formatBanner'
+import {
+  STREAMED_LIMITS,
+  applyUnifiedDiff,
+  comparedSides,
+  diffToHtml,
+  mergeFormatBanner
+} from '../../../Modules/Comparison/renderer'
 import { t } from '../i18n'
 
 let noticeTimer = null
@@ -29,10 +31,10 @@ function formatHintFor(file, dismissedContent) {
   if (!file?.content || file.content === dismissedContent) return null
   const { isValid, ...hint } = detectTextFormat(file.content) ?? {}
   if (!hint.kind) return null
-  if (!isValid) return { ...hint, valid: false } // carries kind, error, and line/column when known
+  if (!isValid) return { ...hint, isValid: false } // carries kind, error, and line/column when known
   const pretty = hint.kind === 'json' ? formatJson(file.content) : formatXml(file.content)
   if (pretty.trim() === file.content.trim()) return null // already pretty
-  return { kind: hint.kind, valid: true }
+  return { kind: hint.kind, isValid: true }
 }
 
 const reloadedNote = (names) => {
@@ -250,11 +252,12 @@ export const useDiffStore = defineStore('diff', {
       if (!base || base.error || typeof base.content !== 'string') return null
       const patchFile = await window.api.openFile('patch')
       if (!patchFile || patchFile.error || typeof patchFile.content !== 'string') return null
-      const { output, rejected, error } = applyUnifiedDiff(base.content, patchFile.content)
-      if (error) {
+      const applied = applyUnifiedDiff(base.content, patchFile.content)
+      if (!applied.ok) {
         this.showNotice(`"${patchFile.name}" is not a unified diff.`)
         return null
       }
+      const { output, rejected } = applied.value
       if (rejected.length) {
         this.showNotice(
           `Applied — ${rejected.length} hunk(s) didn't match the base and were skipped.`
@@ -279,16 +282,13 @@ export const useDiffStore = defineStore('diff', {
         this.showNotice(t('diffNotices.nothingToExportYet'))
         return
       }
-      const { html, error } = diffToHtml(leftText, rightText, {
-        leftName: l.name,
-        rightName: r.name
-      })
-      if (error) {
+      const page = diffToHtml(leftText, rightText, { leftName: l.name, rightName: r.name })
+      if (!page.ok) {
         this.showNotice(t('diffNotices.thisComparisonIsTooLarge'))
         return
       }
       const res = await window.api.exportDiffFile({
-        text: html,
+        text: page.value,
         format: 'html',
         name: `${l.name}-vs-${r.name}`
       })
@@ -569,7 +569,7 @@ export const useDiffStore = defineStore('diff', {
     formatSide(side) {
       const file = this[side]
       const hint = side === 'left' ? this.leftFormatHint : this.rightFormatHint
-      if (!file || !hint?.valid) return
+      if (!file || !hint?.isValid) return
       const pretty = hint.kind === 'json' ? formatJson(file.content) : formatXml(file.content)
       // diskContent is the baseline _reloadSlot measures against.
       this[side] = { ...file, content: pretty, edited: true, diskContent: file.content }

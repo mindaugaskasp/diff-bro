@@ -14,7 +14,7 @@ import { t } from '../i18n'
 import { useCommands } from './useCommands'
 import { useTabsStore } from '../stores/tabsStore'
 import { isSnippetTab } from '../utils/tabs'
-import { opensDropAsSnippet } from '../utils/openWithRouting'
+import { shouldOpenDropAsSnippet } from '../../../Modules/Comparison/renderer'
 
 // Load a dropped file's text into a tool input. getPathForFile registers the
 // path with main's read allowlist (src/main/files.js).
@@ -66,12 +66,12 @@ async function dropPaths(store, paths, targetSide) {
   if (keyPath) return useShareStore().receiveDroppedKey(keyPath)
   const sharedPath = paths.find((p) => p.toLowerCase().endsWith('.diffbro'))
   if (sharedPath) return useShareStore().receiveDroppedDiff(sharedPath)
-  const asSnippet = opensDropAsSnippet({
+  const asSnippet = shouldOpenDropAsSnippet({
     count: paths.length,
     targetSide,
     hasLeft: !!store.left,
     hasRight: !!store.right,
-    onSnippet: isSnippetTab(useTabsStore().active)
+    isOnSnippet: isSnippetTab(useTabsStore().active)
   })
   if (asSnippet) return useCommands().runCli({ name: 'open-with', files: paths })
   return store.dropFiles(paths, targetSide)

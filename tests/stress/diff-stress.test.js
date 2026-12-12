@@ -17,7 +17,8 @@ import { describe, it, expect } from 'vitest'
 import { zipSync, strToU8 } from 'fflate'
 import { parseXlsx as readXlsx } from '../../src/Modules/Spreadsheet/index'
 import { alignRows } from '../../src/Modules/Spreadsheet/renderer'
-import { toUnifiedDiff, MAX_DIFF_LINES } from '../../src/shared-legacy/unifiedDiff'
+import { toUnifiedDiff } from '../../src/Modules/Comparison/Domain/toUnifiedDiff'
+import { MAX_DIFF_LINES } from '../../src/Modules/Comparison/Domain/maxDiffLines'
 
 const RUN = !!process.env.STRESS
 const COLS = 12
@@ -109,12 +110,12 @@ describe.skipIf(!RUN)('text stress — unified patch generator', () => {
       const b = a.replace(/line 5\d\b/g, 'CHANGED')
       const r = time(() => toUnifiedDiff(a, b))
       console.log(String(lines).padEnd(9) + padL(r.ms.toFixed(1), 8) + `  ${verdict(r.ms)}`)
-      expect(r.out.patch).toBeDefined()
+      expect(r.out.ok).toBe(true)
     }
     // Past the cap the generator refuses rather than grinding — the app's text
     // hang guard, alongside the 10 MB file-size prompt on load.
     const huge = Array.from({ length: MAX_DIFF_LINES + 1 }, (_, i) => `l${i}`).join('\n')
-    expect(toUnifiedDiff(huge, huge + '\nx').error).toBe('too-large')
+    expect(toUnifiedDiff(huge, huge + '\nx')).toEqual({ ok: false, error: 'too-large' })
     console.log('')
   })
 })

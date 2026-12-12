@@ -18,7 +18,6 @@ import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastruct
 import { EXPLICIT_LANGUAGES } from '../../../src/Modules/Snippets/Domain/explicitLanguages'
 import { isTagTooDeep } from '../../../src/Modules/Snippets/Domain/isTagTooDeep'
 import { MAX_TAG_DEPTH } from '../../../src/Modules/Snippets/Domain/maxTagDepth'
-import { diffLines, toUnifiedDiff } from '../../../src/shared-legacy/unifiedDiff.js'
 
 type Fields = Readonly<Record<string, unknown>>
 
@@ -160,8 +159,6 @@ export function sessionOver(profile: Profile): Session {
     key: () => profile.key,
     snippetsText: () => profile.snippetsText,
     vaultText: () => profile.vaultText,
-    diffLines: diffLines as never,
-    toUnifiedDiff: toUnifiedDiff as never,
     languages: SNIPPET_LANGUAGES,
     maxTagDepth: MAX_TAG_DEPTH,
     isTagTooDeep: isTagTooDeep,

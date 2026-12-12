@@ -362,7 +362,7 @@ describe('diffStore', () => {
     const store = useDiffStore()
     store.left = { path: '/tmp/a.json', name: 'a.json', content: '{"a":1}' }
     store.right = { path: '/tmp/b.txt', name: 'b.txt', content: 'just some text' }
-    expect(store.leftFormatHint).toEqual({ kind: 'json', valid: true })
+    expect(store.leftFormatHint).toEqual({ kind: 'json', isValid: true })
     expect(store.rightFormatHint).toBeNull()
   })
 
@@ -376,7 +376,7 @@ describe('diffStore', () => {
     const store = useDiffStore()
     store.left = { path: '/tmp/a.json', name: 'a.json', content: '{"a": 1,}' }
     expect(store.leftFormatHint.kind).toBe('json')
-    expect(store.leftFormatHint.valid).toBe(false)
+    expect(store.leftFormatHint.isValid).toBe(false)
   })
 
   it('formatSide pretty-prints the content in place', () => {
@@ -412,8 +412,8 @@ describe('diffStore', () => {
     store.right = { path: '/tmp/b.json', name: 'b.json', content: '{"b":2}' }
     const banner = store.formatBanner
     expect(banner.message).toBe('Both sides look like JSON — pretty-print?')
-    expect(banner.formatBoth).toBe(true)
-    expect(banner.invalid).toBe(false)
+    expect(banner.canFormatBoth).toBe(true)
+    expect(banner.isInvalid).toBe(false)
     expect(banner.dismissSides).toEqual(['left', 'right'])
 
     store.formatBoth()
@@ -427,10 +427,10 @@ describe('diffStore', () => {
     store.left = { path: '/tmp/a.json', name: 'a.json', content: '{"a":1}' }
     store.right = { path: '/tmp/b.json', name: 'b.json', content: '{"b": 2,}' }
     const banner = store.formatBanner
-    expect(banner.formatBoth).toBe(false)
+    expect(banner.canFormatBoth).toBe(false)
     expect(banner.formatSide).toBe('left')
     expect(banner.formatLabel).toBe('Format Left')
-    expect(banner.invalid).toBe(false) // still actionable — the left side can format
+    expect(banner.isInvalid).toBe(false) // still actionable — the left side can format
     expect(banner.message).toContain("doesn't parse")
   })
 
@@ -439,8 +439,8 @@ describe('diffStore', () => {
     store.left = { path: '/tmp/a.json', name: 'a.json', content: '{"a": 1,}' }
     store.right = { path: '/tmp/b.json', name: 'b.json', content: '{"b": 2,}' }
     const banner = store.formatBanner
-    expect(banner.invalid).toBe(true)
-    expect(banner.formatBoth).toBe(false)
+    expect(banner.isInvalid).toBe(true)
+    expect(banner.canFormatBoth).toBe(false)
     expect(banner.formatSide).toBeNull()
 
     store.dismissFormatHints(banner.dismissSides)

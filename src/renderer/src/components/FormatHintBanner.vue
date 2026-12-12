@@ -8,10 +8,10 @@ const banner = computed(() => store.formatBanner)
 </script>
 
 <template>
-  <div v-if="banner" class="hint" :class="{ invalid: banner.invalid }">
+  <div v-if="banner" class="hint" :class="{ invalid: banner.isInvalid }">
     <span class="msg">{{ banner.message }}</span>
     <div class="actions">
-      <button v-if="banner.formatBoth" class="format" @click="store.formatBoth()">
+      <button v-if="banner.canFormatBoth" class="format" @click="store.formatBoth()">
         {{ $t('formatHintBanner.formatBoth') }}
       </button>
       <button
