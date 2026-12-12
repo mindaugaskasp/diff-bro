@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSnippetDraft } from '../../../src/renderer/src/composables/useSnippetDraft'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
-import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
+import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 
 // The snippet editor's only exits (Cancel, ×) run through requestClose. This
 // covers the unsaved-changes guard that keeps a stray click from discarding

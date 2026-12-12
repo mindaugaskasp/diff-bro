@@ -1520,7 +1520,23 @@
     "savedExpiresIn": "Saved — expires in {hours} h.",
     "importedSnippets": "Imported one snippet. | Imported {n} snippets.",
     "sideCopied": "Copied {name}",
-    "couldNotCopyTheSide": "Could not copy that side."
+    "couldNotCopyTheSide": "Could not copy that side.",
+    "binaryFile": "\"{name}\" looks like a binary file — only text files can be compared.",
+    "badSpreadsheet": "\"{name}\" could not be read as a spreadsheet — {why}.",
+    "unreadableFile": "\"{name}\" could not be read — is it a folder?",
+    "spreadsheetInPaste": "\"{name}\" is a spreadsheet — open it as a file comparison, not in paste mode.",
+    "tooLargeToPaste": "\"{name}\" is too large to paste against — compare it with another file instead.",
+    "notAUnifiedDiff": "\"{name}\" is not a unified diff.",
+    "hunksSkipped": "Applied — {n} hunk(s) didn't match the base and were skipped.",
+    "exportedChanges": "Exported {n} changes.",
+    "reloadedOne": "\"{name}\" changed on disk — diff reloaded.",
+    "reloadedMany": "{n} files changed on disk — diff reloaded.",
+    "heldOne": "\"{name}\" changed on disk — your formatted copy was kept. Open it again to take the new one.",
+    "heldMany": "{n} files changed on disk — your formatted copy was kept. Open it again to take the new one.",
+    "loadBeforeCopying": "Load two files (or compare pasted text) before copying.",
+    "copyTextOnly": "Copy as file is only available for text comparisons.",
+    "tooLargeToCopy": "This diff is too large to copy.",
+    "identicalNothingToCopy": "The two sides are identical — nothing to copy."
   },
   "errorNotices": {
     "unknownError": "Unknown error"

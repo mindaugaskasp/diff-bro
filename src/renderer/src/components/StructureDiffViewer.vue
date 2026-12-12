@@ -3,7 +3,7 @@
 // marked with what happened to it. Rows carry their own depth, so this renders
 // a flat list rather than nesting components (see diffStructures).
 import { computed, ref } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
 import { useVirtualRows } from '../composables/useVirtualRows'
 import {
@@ -17,7 +17,7 @@ import PaneLabels from './PaneLabels.vue'
 
 const store = useDiffStore()
 
-const result = computed(() => store.structureDiff)
+const result = computed(() => store.structureDiff())
 const identical = computed(() => {
   const s = result.value?.stats
   return !!s && s.added === 0 && s.removed === 0 && s.changed === 0
@@ -51,7 +51,7 @@ const retyped = (row) => row.status === 'changed' && row.leftType !== row.rightT
     <div v-else-if="!result" class="sd-empty">
       {{
         $t('structureDiffViewer.noLongerReadable', {
-          format: store.structuredFormat ?? $t('structureDiffViewer.structuredData')
+          format: store.structuredFormat() ?? $t('structureDiffViewer.structuredData')
         })
       }}
     </div>

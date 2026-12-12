@@ -1,7 +1,7 @@
 <script setup>
 // Every modal, mounted in one place; each is driven by its own store state.
 import PresentationExit from './PresentationExit.vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { DiffImageDialog, useImageExportStore } from '../features/imageExport'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { fillDesk } from '../../../App/Renderer/snippetDesks'

@@ -6,7 +6,7 @@ import {
 } from '../../../Modules/TextTools/renderer'
 import { useToolDraft } from '../../../Modules/TextTools/renderer'
 import { ref } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
 import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'

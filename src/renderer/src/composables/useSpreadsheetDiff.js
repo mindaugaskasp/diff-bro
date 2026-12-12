@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { diffWorkbooks } from '../../../Modules/Spreadsheet/renderer'
 import { useKeyColumns } from './useKeyColumns'
 import { useToleranceChoice } from './useToleranceChoice'
@@ -13,11 +13,11 @@ export function useSpreadsheetDiff() {
   const { toleranceId, customValue, customUnit, tolerance } = useToleranceChoice()
   const { bySheet, activeKeyColumns, toggleKeyColumn, clearKeyColumns } = useKeyColumns(
     () => activeSheet.value?.name,
-    [() => store.gridSheets.left, () => store.gridSheets.right]
+    [() => store.gridSheets().left, () => store.gridSheets().right]
   )
 
   const sheets = computed(() =>
-    diffWorkbooks(store.gridSheets.left, store.gridSheets.right, {
+    diffWorkbooks(store.gridSheets().left, store.gridSheets().right, {
       tolerance: tolerance.value,
       keyColumns: bySheet.value
     })

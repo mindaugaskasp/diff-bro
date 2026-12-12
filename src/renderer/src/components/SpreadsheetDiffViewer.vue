@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useSpreadsheetDiff } from '../composables/useSpreadsheetDiff'
 import { TOLERANCES, TOLERANCE_UNITS } from '../composables/useToleranceChoice'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
@@ -9,7 +9,12 @@ import { GRID_ROW_HEIGHT, zoomedPx } from '../../../Modules/Comparison/renderer'
 import { useUiStore } from '../stores/uiStore'
 import SheetTabBar from './SheetTabBar.vue'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
-import { RowMatchMenu, SpreadsheetGrid } from '../../../Modules/Spreadsheet/renderer'
+import {
+  RowMatchMenu,
+  SpreadsheetGrid,
+  changeRegister,
+  toCsv
+} from '../../../Modules/Spreadsheet/renderer'
 import SpreadsheetStatusBand from './SpreadsheetStatusBand.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
@@ -51,6 +56,12 @@ const hoveredRow = ref(-1)
 onMounted(() => {
   store.stats = null
 })
+
+// The register is built here; the store takes only its finished text.
+function exportRegister() {
+  const rows = changeRegister(sheets.value)
+  store.exportChangeRegister({ count: rows.length - 1, text: toCsv(rows) })
+}
 </script>
 
 <template>
@@ -113,7 +124,7 @@ onMounted(() => {
           class="btn btn-sm"
           :data-tip="$t('spreadsheetDiffViewer.saveEveryChangeAsA')"
           :disabled="identical"
-          @click="store.exportChangeRegister(sheets)"
+          @click="exportRegister"
         >
           <AppIcon name="table" />
           {{ $t('spreadsheetDiffViewer.register') }}

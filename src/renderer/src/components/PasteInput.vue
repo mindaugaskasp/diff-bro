@@ -2,7 +2,7 @@
 // Paste-compare with partial paste: each side is a textarea or a loaded file,
 // independently. Each pane captures its own drop.
 import { onMounted, ref } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useFileTextDrop } from '../composables/useFileDrop'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { MAX_SIDE_NAME } from '../../../Modules/Comparison/renderer'
@@ -105,7 +105,7 @@ const rightDrop = useFileTextDrop((content, name, path) =>
       </div>
     </div>
     <div class="actions">
-      <button class="btn btn-primary" :disabled="!store.canSave" @click="store.comparePasted">
+      <button class="btn btn-primary" :disabled="!store.canSave()" @click="store.comparePasted">
         {{ $t('pasteInput.compare') }}
       </button>
       <button class="btn btn-ghost" @click="store.togglePasteMode">

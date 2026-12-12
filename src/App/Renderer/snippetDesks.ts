@@ -1,11 +1,12 @@
 import { firstClaudeUrl } from '../../Modules/Claude/renderer'
+import type { ComparisonStore } from '../../Modules/Comparison/renderer'
 import type {
   ComparisonDesk,
   FillDesk,
   RowDesk,
   SidebarDesk
 } from '../../Modules/Snippets/renderer'
-import { useDiffStore } from '../../renderer/src/stores/diffStore.js'
+import { useDiffStore } from './useDiffStore'
 import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
 import { useUiStore } from '../../renderer/src/stores/uiStore.js'
 import { vaultStore } from './vaultStoreRef'
@@ -20,15 +21,8 @@ interface Rows {
   openMermaid(name: string, code: string): void
 }
 
-interface Comparison {
-  left: { snippetId?: string | null } | null
-  right: { snippetId?: string | null } | null
-  showNotice(text: string): void
-  receive(side: string, source: object): void
-}
-
 const rows = (): Rows => useUiStore()
-const comparison = (): Comparison => useDiffStore()
+const comparison = (): ComparisonStore => useDiffStore()
 const locale = (): string => String(Reflect.get(useSettingsStore(), 'activeLocale'))
 
 const showNotice = (text: string): void => {

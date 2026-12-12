@@ -1,7 +1,7 @@
 <script setup>
 // A file moved under the comparison. Its own label rather than the 5 s toast:
 // it holds long enough to read, and can be dismissed by hand.
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const store = useDiffStore()

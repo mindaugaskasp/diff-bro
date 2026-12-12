@@ -15,7 +15,7 @@ import {
   stripTabs,
   tabLabel
 } from '../utils/tabs'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import TabContextMenu from './TabContextMenu.vue'
 import { useTabContextMenu } from '../composables/useTabContextMenu'

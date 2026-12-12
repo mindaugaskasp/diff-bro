@@ -4,7 +4,7 @@
 // that stand in for the unrendered millions are computed from it, so a row of
 // any other height makes them lie and the list jumps.
 import { computed, ref } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useStreamedDiff } from '../composables/useStreamedDiff'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -25,7 +25,7 @@ const identical = computed(
 const message = computed(() => {
   if (error.value === 'not-permitted') return t('streamedDiffViewer.notPermitted')
   if (error.value) return t('streamedDiffViewer.unreadable')
-  if (!store.streamedPairReady) {
+  if (!store.isStreamedPairReady()) {
     return 'A file this large can only be compared with another file — not with pasted text.'
   }
   return null

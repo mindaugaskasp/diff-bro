@@ -1,5 +1,5 @@
 import type { LanDesk } from '../../Modules/LAN/renderer'
-import { useDiffStore } from '../../renderer/src/stores/diffStore.js'
+import { useDiffStore } from './useDiffStore'
 import { useTabsStore } from '../../renderer/src/stores/tabsStore.js'
 import { blankSnapshot } from '../../renderer/src/utils/tabs.js'
 

@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { randomBytes } from 'crypto'
 import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
+import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import { MAX_TABS } from '../../../src/renderer/src/utils/tabs'
@@ -59,7 +59,7 @@ describe('runCliCommand — compare', () => {
     withTabs()
     await cli({ name: 'compare', files: ['/work/a.json', '/work/b.json'] })
     expect([store.left?.name, store.right?.name]).toEqual(['a.json', 'b.json'])
-    expect(store.ready).toBe(true)
+    expect(store.isReady()).toBe(true)
   })
 
   // A comparison already on screen is not something the CLI may overwrite.
@@ -200,7 +200,7 @@ describe('runCliCommand — hostile paths', () => {
     await cli({ name: 'compare', files: ['/work/a.json', '/work/b.json'] })
     expect(store.left?.name).toBe('a.json')
     expect(store.right).toBeNull()
-    expect(store.ready).toBe(false)
+    expect(store.isReady()).toBe(false)
   })
 })
 

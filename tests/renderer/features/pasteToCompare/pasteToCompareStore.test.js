@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { usePasteToCompareStore } from '../../../../src/renderer/src/features/pasteToCompare'
-import { useDiffStore } from '../../../../src/renderer/src/stores/diffStore'
+import { useDiffStore } from '../../../../src/App/Renderer/useDiffStore'
 
 const paste = () => usePasteToCompareStore()
 
@@ -152,7 +152,7 @@ describe('paste-to-compare — the gesture end to end', () => {
     expect(store.mode).toBe('files') // stays in files mode, no paste-mode detour
     expect(store.left.name).toBe('a.txt') // loaded file untouched
     expect(store.right).toEqual({ path: null, name: 'Right (pasted)', content: 'pasted body' })
-    expect(store.ready).toBe(true) // immediate comparison
+    expect(store.isReady()).toBe(true) // immediate comparison
     expect(paste().prompt).toBeNull()
   })
   it('paste-to-compare: mirrors for a right-only file (pastes into left)', async () => {

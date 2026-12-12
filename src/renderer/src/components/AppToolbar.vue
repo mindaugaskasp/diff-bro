@@ -8,7 +8,7 @@
 // this file inside its size caps and the width inside the window's minimum.
 import { computed } from 'vue'
 import { MOD, isMac } from '../keys'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useUiStore } from '../stores/uiStore'
 import { useTabsStore } from '../stores/tabsStore'
 import { isSnippetTab } from '../utils/tabs'
@@ -39,15 +39,15 @@ const zoomed = computed(() => (ui.diffZoom === ZOOM_DEFAULT ? null : zoomLabel(u
 // A plain snapshot, not the store: toolbarActions is pure, and passing it the
 // store would let a row reach for anything.
 const actionState = computed(() => ({
-  isStreamed: store.isStreamed,
-  hasUnsavedWork: store.hasUnsavedWork,
-  canSave: store.canSave,
-  isReady: store.ready,
-  comparableKind: store.comparableKind,
-  isSavedDiff: store.isSavedDiff,
+  isStreamed: store.isStreamed(),
+  hasUnsavedWork: store.hasUnsavedWork(),
+  canSave: store.canSave(),
+  isReady: store.isReady(),
+  comparableKind: store.comparableKind(),
+  isSavedDiff: store.isSavedDiff(),
   isPaste: store.mode === 'paste',
   canExportImage: imageExport.canExportImage,
-  isSpreadsheet: store.isSpreadsheet,
+  isSpreadsheet: store.isSpreadsheet(),
   isProposal: !!claude.reviewing[tabs.activeId]
 }))
 </script>
@@ -82,7 +82,7 @@ const actionState = computed(() => ({
         <!-- Only with something to present: entering on an empty pane hides
              every control and leaves a blank screen with no visible way back. -->
         <button
-          v-if="store.ready || onSnippet"
+          v-if="store.isReady() || onSnippet"
           class="btn btn-sm btn-square"
           data-testid="toolbar-present"
           :aria-label="$t('appToolbar.presentation')"

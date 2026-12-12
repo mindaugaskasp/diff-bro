@@ -3,7 +3,7 @@ import { effectScope, nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useOnboardingStore } from '../../../../src/renderer/src/features/onboarding'
 import { useTourStep } from '../../../../src/renderer/src/features/onboarding/useTourStep'
-import { useDiffStore } from '../../../../src/renderer/src/stores/diffStore'
+import { useDiffStore } from '../../../../src/App/Renderer/useDiffStore'
 import { useSnippetStore } from '../../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../../src/renderer/src/stores/tabsStore'
 
@@ -105,7 +105,7 @@ describe('advancing the Diagrams tour', () => {
     expect(tour.isRunning).toBe(false)
     expect(tour.tours.diagrams).toBe('done')
     expect(tour.doneCard).toBe('diagrams')
-    expect(useDiffStore().comparableKind).toBe('diagram')
+    expect(useDiffStore().comparableKind()).toBe('diagram')
   })
 
   it('does not finish when another snippet is dropped on the right', async () => {

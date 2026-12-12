@@ -6,7 +6,7 @@
 // The panel is also where a toggle can say WHY it is unavailable in a sentence.
 // Inline, that reason had nowhere to go but a tooltip.
 import { computed, ref } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { usePopover } from '../../../Shared/Ui/usePopover'
 import { canIgnoreWhitespace, canSplitView } from '../../../Modules/Comparison/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -22,15 +22,15 @@ const rows = computed(() => [
     key: 'split',
     labelKey: 'appToolbar.splitView',
     model: 'renderSideBySide',
-    available: canSplitView(store),
+    available: canSplitView(store.view()),
     whyKey: 'appToolbar.why.split',
     isDefault: store.renderSideBySide === true
   },
   {
     key: 'structure',
-    labelKey: store.structureLabelKey,
+    labelKey: store.structureLabelKey(),
     model: 'semanticView',
-    available: store.canCompareStructure || store.canCompareDiagram,
+    available: store.canCompareStructure() || store.canCompareDiagram(),
     whyKey: 'appToolbar.why.structure',
     isDefault: store.semanticView === false
   },
@@ -38,7 +38,7 @@ const rows = computed(() => [
     key: 'whitespace',
     labelKey: 'appToolbar.ignoreWhitespace',
     model: 'ignoreTrimWhitespace',
-    available: canIgnoreWhitespace(store),
+    available: canIgnoreWhitespace(store.view()),
     whyKey: 'appToolbar.why.whitespace',
     isDefault: store.ignoreTrimWhitespace === false
   },
@@ -46,7 +46,7 @@ const rows = computed(() => [
     key: 'focus',
     labelKey: 'appToolbar.focusOnChanges',
     model: 'diagramFocus',
-    available: store.comparableKind === 'diagram',
+    available: store.comparableKind() === 'diagram',
     whyKey: 'appToolbar.why.focus',
     isDefault: store.diagramFocus === true
   }

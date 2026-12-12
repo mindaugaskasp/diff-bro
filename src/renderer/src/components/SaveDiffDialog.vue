@@ -1,7 +1,7 @@
 <script setup>
 import { t } from '../i18n'
 import { computed, nextTick, ref, onMounted } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { TTL_OPTIONS } from '../../../App/Renderer/vaultViews'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useTabsStore } from '../stores/tabsStore'

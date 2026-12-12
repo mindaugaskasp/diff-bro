@@ -6,7 +6,7 @@ import {
   measureTarget,
   useTourStep
 } from '../../../../src/renderer/src/features/onboarding/useTourStep'
-import { useDiffStore } from '../../../../src/renderer/src/stores/diffStore'
+import { useDiffStore } from '../../../../src/App/Renderer/useDiffStore'
 import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
 import { useTabsStore } from '../../../../src/renderer/src/stores/tabsStore'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'

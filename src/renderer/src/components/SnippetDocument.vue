@@ -1,7 +1,7 @@
 <script setup>
 import { reactive, ref, computed, watch } from 'vue'
 import { useTabsStore } from '../stores/tabsStore'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useSnippetDraft } from '../composables/useSnippetDraft'
 import { useFormatToolbar } from '../../../Modules/TextTools/renderer'
 import { useSnippetEditorView } from '../composables/useSnippetEditorView'

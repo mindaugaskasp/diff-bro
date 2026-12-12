@@ -5,7 +5,7 @@
 // the asking.
 
 import { defineStore } from 'pinia'
-import { useDiffStore } from '../../stores/diffStore'
+import { useDiffStore } from '../../../../App/Renderer/useDiffStore'
 
 // A pasted side has no path, so it's never re-read from disk on focus.
 const pastedSide = (side, text) => ({

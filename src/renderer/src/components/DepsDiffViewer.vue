@@ -3,7 +3,7 @@
 // asked for first. The lockfile text stays one toggle away — this answers "what
 // changed", not "which bytes changed".
 import { computed, ref } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
 import { diffLocks } from '../../../Modules/Comparison/renderer'
 import DepsStatusBand from './DepsStatusBand.vue'
@@ -21,7 +21,7 @@ const STEP_KEYS = {
 }
 
 const result = computed(() => {
-  const pair = store.lockPair
+  const pair = store.lockPair()
   return pair ? diffLocks(pair.left, pair.right) : null
 })
 

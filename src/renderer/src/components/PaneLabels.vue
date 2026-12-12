@@ -1,11 +1,11 @@
 <script setup>
 import { computed } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { t } from '../i18n'
 import { hasSplitPanes } from '../../../Modules/Comparison/renderer'
 
 const store = useDiffStore()
-const isSplit = computed(() => hasSplitPanes(store))
+const isSplit = computed(() => hasSplitPanes(store.view()))
 const sides = computed(() => ['left', 'right'].filter((side) => store[side]))
 const replaceLabel = (side) =>
   t('paneLabels.replace', { side: t(`common.${side}`), name: store[side].name })

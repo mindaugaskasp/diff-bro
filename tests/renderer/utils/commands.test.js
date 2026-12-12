@@ -23,8 +23,27 @@ const spy = () => vi.fn()
 const stores = () => ({
   lan: { toggleBell: vi.fn() },
   diff: {
-    hasUnsavedWork: true,
-    canCompareStructure: true,
+    unsaved: true,
+    structure: true,
+    hasUnsavedWork() {
+      return this.unsaved
+    },
+    canCompareStructure() {
+      return this.structure
+    },
+    isReady() {
+      return this.ready
+    },
+    comparableKind() {
+      return this.kind
+    },
+    isSavedDiff() {
+      return this.savedDiff
+    },
+    view() {
+      const [isReady, isSideBySide] = [this.ready, this.renderSideBySide]
+      return { isReady, mode: this.mode, comparableKind: this.kind, isSideBySide }
+    },
     renderSideBySide: true,
     semanticView: false,
     showSaveDialog: false,
@@ -33,8 +52,8 @@ const stores = () => ({
     clear: spy(),
     ready: true,
     mode: 'files',
-    comparableKind: 'text',
-    isSavedDiff: false,
+    kind: 'text',
+    savedDiff: false,
     copyDiff: spy(),
     copyDiffAsFile: spy(),
     copySide: spy(),
@@ -183,7 +202,7 @@ describe('runCommand', () => {
     expect(s.diff.togglePasteMode).toHaveBeenCalled()
 
     const guarded = stores()
-    guarded.diff.isSavedDiff = true
+    guarded.diff.savedDiff = true
     runCommand('toggle-paste', guarded)
     expect(guarded.diff.togglePasteMode).not.toHaveBeenCalled()
   })
@@ -221,7 +240,7 @@ describe('runCommand', () => {
 describe('guards that a hidden control would otherwise not enforce', () => {
   it('refuses to switch input mode on a saved diff', () => {
     const s = stores()
-    s.diff.isSavedDiff = true
+    s.diff.savedDiff = true
     runCommand('toggle-paste', s)
     expect(s.diff.togglePasteMode).not.toHaveBeenCalled()
 
@@ -233,7 +252,7 @@ describe('guards that a hidden control would otherwise not enforce', () => {
   it('refuses to flip split view where nothing reads it', () => {
     for (const kind of ['spreadsheet', 'tree', 'streamed']) {
       const s = stores()
-      s.diff.comparableKind = kind
+      s.diff.kind = kind
       s.diff.renderSideBySide = true
       runCommand('toggle-split', s)
       expect(s.diff.renderSideBySide, kind).toBe(true)
@@ -243,7 +262,7 @@ describe('guards that a hidden control would otherwise not enforce', () => {
   it('still flips it for a text diff and a diagram', () => {
     for (const kind of ['text', 'diagram']) {
       const s = stores()
-      s.diff.comparableKind = kind
+      s.diff.kind = kind
       s.diff.renderSideBySide = true
       runCommand('toggle-split', s)
       expect(s.diff.renderSideBySide, kind).toBe(false)

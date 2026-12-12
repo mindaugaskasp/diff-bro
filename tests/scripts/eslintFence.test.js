@@ -8,7 +8,7 @@ import { loadESLint } from 'eslint'
 
 const FENCED = [
   'src/renderer/src/utils/commands.js',
-  'src/renderer/src/stores/diffStore.js',
+  'src/renderer/src/stores/uiStore.js',
   'src/renderer/src/composables/useCommands.js',
   'src/renderer/src/components/AppDialogs.vue',
   'src/renderer/src/App.vue'
@@ -45,7 +45,7 @@ describe('the renderer/main fence survives every narrower config block', () => {
   })
 
   it('keeps the core unable to import a feature slice', async () => {
-    const rule = (await configFor('src/renderer/src/stores/diffStore.js')).rules[
+    const rule = (await configFor('src/renderer/src/stores/uiStore.js')).rules[
       'no-restricted-imports'
     ]
     expect(rule[1].patterns.flatMap((p) => p.group)).toContain('**/features/**')
@@ -81,7 +81,7 @@ describe('the import bans actually match', () => {
   it('lets a slice import the core it is allowed to read', async () => {
     const hits = await lintAs(
       'src/renderer/src/features/configBackup/probe.js',
-      "import x from '../../stores/diffStore'\nexport default x\n"
+      "import x from '../../stores/uiStore'\nexport default x\n"
     )
     expect(hits).toEqual([])
   })
@@ -110,8 +110,8 @@ describe('the import bans actually match', () => {
   it.each([
     ['src/renderer/src/features/openWith/probe.js', "'../imageExport'"],
     ['src/renderer/src/features/openWith/probe.js', "'./openWithStore'"],
-    ['src/renderer/src/features/openWith/probe.js', "'../../stores/diffStore'"],
-    ['src/renderer/src/features/openWith/components/Probe.vue', "'../../../stores/diffStore'"],
+    ['src/renderer/src/features/openWith/probe.js', "'../../stores/uiStore'"],
+    ['src/renderer/src/features/openWith/components/Probe.vue', "'../../../stores/uiStore'"],
     ['src/renderer/src/features/openWith/components/Probe.vue', "'../openWithStore'"],
     [
       'src/renderer/src/features/openWith/components/Probe.vue',

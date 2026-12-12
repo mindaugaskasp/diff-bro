@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ReceivedBar } from '../../Modules/LAN/renderer'
-import { useDiffStore } from '../../renderer/src/stores/diffStore.js'
+import { useDiffStore } from './useDiffStore'
 import { useTabsStore } from '../../renderer/src/stores/tabsStore.js'
 import { useUiStore } from '../../renderer/src/stores/uiStore.js'
 import { reviewOf } from './reviewOf'

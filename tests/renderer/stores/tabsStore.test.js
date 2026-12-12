@@ -6,7 +6,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { randomBytes } from 'crypto'
 import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
+import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore'
@@ -856,7 +856,7 @@ describe('the structure toggle belongs to its comparison', () => {
 
     tabs.open(mmd('  A --> B'))
     expect(diff.semanticView).toBe(true)
-    expect(diff.comparableKind).toBe('diagram')
+    expect(diff.comparableKind()).toBe('diagram')
   })
 
   it('comes back with a restored session, like the other view toggles', async () => {

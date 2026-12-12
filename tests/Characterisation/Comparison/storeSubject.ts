@@ -4,22 +4,32 @@
 // the export. The suites beside it are frozen through the conversion; only
 // these bindings move.
 import { createPinia, setActivePinia } from 'pinia'
-import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
-import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
+import {
+  comparisonAdapters,
+  comparisonFormatter,
+  comparisonSemantics
+} from '../../../src/App/Renderer/comparisonSemantics'
+import { clipboardSnippetName } from '../../../src/Modules/Cli/renderer'
+import { patchFileName } from '../../../src/Modules/Clipboard/renderer'
 import type {
   FormatBanner,
   FormatHint
 } from '../../../src/Modules/Comparison/Domain/mergeFormatBanner'
 import type { StructureDiff } from '../../../src/Modules/Comparison/Domain/TreeRow'
-import {
-  DISK_NOTICE_MS as LEGACY_DISK_MS,
-  useDiffStore
-} from '../../../src/renderer/src/stores/diffStore.js'
+import type {
+  FilePort,
+  LibraryPort,
+  OutletPort
+} from '../../../src/Modules/Comparison/Renderer/ComparisonPorts'
+import { createComparisonStore } from '../../../src/Modules/Comparison/Renderer/createComparisonStore'
+import { DISK_NOTICE_MS as MODULE_DISK_MS } from '../../../src/Modules/Comparison/Renderer/diskNoticeMs'
+import { snippetSource } from '../../../src/Modules/Snippets/renderer'
+import { changeRegister, toCsv } from '../../../src/Modules/Spreadsheet/renderer'
 
 type Fields = Readonly<Record<string, unknown>>
 
 // How long the label of a file changed on disk stays up.
-export const DISK_NOTICE_MS: number = LEGACY_DISK_MS
+export const DISK_NOTICE_MS: number = MODULE_DISK_MS
 // How long an ordinary notice stays up.
 export const NOTICE_MS = 5000
 
@@ -38,10 +48,10 @@ export interface Side {
   readonly diskContent?: unknown
 }
 
-export type Source = string | Side
+type Source = string | Side
 
 // What a saved diff holds, under the names a saved file keeps them by.
-export interface Snapshot {
+interface Snapshot {
   mode?: string
   left?: Side | null
   right?: Side | null
@@ -173,118 +183,74 @@ export interface World {
   saved: Record<string, Snapshot>
 }
 
-const READERS: Readonly<Record<string, string>> = {
-  isReady: 'ready',
-  isIdentical: 'identical',
-  isStreamedPairReady: 'streamedPairReady'
-}
-const ACTIONS: Readonly<Record<string, string>> = {
-  replaceAfterSaving: 'saveThenReplace',
-  pickAfterSaving: 'saveThenPick'
-}
-const GETTERS = new Set([
-  'ready',
-  'hasActive',
-  'identical',
-  'isSpreadsheet',
-  'hasUnsavedWork',
-  'isSavedDiff',
-  'canSave',
-  'leftComparable',
-  'rightComparable',
-  'structuredFormat',
-  'delimitedFormat',
-  'canCompareStructure',
-  'canCompareDiagram',
-  'canCompareDeps',
-  'structureLabelKey',
-  'structureDiff',
-  'lockPair',
-  'semanticKind',
-  'comparableKind',
-  'gridSheets',
-  'isStreamed',
-  'streamedPairReady',
-  'leftFormatHint',
-  'rightFormatHint',
-  'formatBanner'
-])
-
-// The legacy store behind the store as it will be: its getters are asked
-// as functions, and two actions go by the names they will have.
-function facadeOf(legacy: object): ComparisonStore {
-  return new Proxy(legacy, {
-    get(target, key): unknown {
-      const name = String(key)
-      const getter = READERS[name] ?? name
-      if (GETTERS.has(getter)) return (): unknown => Reflect.get(target, getter)
-      const held: unknown = Reflect.get(target, ACTIONS[name] ?? name)
-      // An action runs against the store itself, whose getters are values.
-      return typeof held === 'function' ? (held.bind(target) as unknown) : held
-    },
-    ['set']: (target, key, held): boolean => Reflect.set(target, key, held)
-  }) as ComparisonStore
-}
-
-function scriptWindow(world: World): void {
-  const answer = (): Fields => ({ ok: world.isClipboardWorking })
-  Reflect.set(window, 'api', {
-    openFile: async (): Promise<Side | null> => Promise.resolve(world.picks.shift() ?? null),
-    readFile: async (path: string, options?: { ['quiet']?: boolean }): Promise<Side | null> => {
-      world.reads.push({ path, isQuiet: options?.quiet === true })
+function filesOf(world: World): FilePort {
+  return {
+    pick: async () => Promise.resolve(world.picks.shift() ?? null),
+    read: async (path, isQuiet): Promise<Side | null> => {
+      world.reads.push({ path, isQuiet })
       if (!(path in world.disk)) throw new Error(`cannot read ${path}`)
       return Promise.resolve(world.disk[path] ?? null)
-    },
-    exportDiffFile: async (asked: World['exports'][number]): Promise<Fields | null> => {
-      world.exports.push(asked)
-      return Promise.resolve(world.exportAnswer)
-    },
-    copyText: async (text: string): Promise<Fields> => {
-      if (world.isClipboardWorking) world.copied.push(text)
-      return Promise.resolve(answer())
-    },
-    copyAsFile: async (name: string, content: string): Promise<Fields> => {
-      if (world.isClipboardWorking) world.copiedFiles.push({ name, content })
-      return Promise.resolve({ ...answer(), name })
     }
-  })
+  }
 }
 
-interface LegacySnippets {
-  entries: Fields[]
-  editingSnippet: { id: string } | null
-  load: (id: string) => Promise<string | null>
-  importFromFile: () => Promise<World['importAnswer']>
-  create: (draft: Fields) => Promise<string | null>
-  reload: () => void
+function outletOf(world: World): OutletPort {
+  return {
+    copyText: async (text): Promise<{ ok: boolean }> => {
+      if (world.isClipboardWorking) world.copied.push(text)
+      return Promise.resolve({ ok: world.isClipboardWorking })
+    },
+    copyFile: async (name, content): Promise<string | null> => {
+      if (world.isClipboardWorking) world.copiedFiles.push({ name, content })
+      return Promise.resolve(world.isClipboardWorking ? name : null)
+    },
+    exportText: async (asked): Promise<{ ok: boolean }> => {
+      world.exports.push(asked)
+      return Promise.resolve({ ok: world.exportAnswer?.['ok'] === true })
+    },
+    patchFileName
+  }
 }
 
-function scriptStores(world: World): { editing: () => string | null; reloads: () => number } {
-  const snippets = useSnippetStore() as unknown as LegacySnippets
+// The library as the store reaches it, and what it did there.
+function libraryOf(
+  world: World
+): LibraryPort & { editing: () => string | null; reloads: () => number } {
+  const known = new Set(world.snippets.map((kept) => kept.id))
+  let editing: string | null = null
   let reloads = 0
-  const entriesOf = (): Fields[] =>
-    world.snippets.map(({ id, name, isSecret }) => ({
-      id,
-      name,
-      tags: [],
-      secret: isSecret === true
-    }))
-  snippets.entries = entriesOf()
-  snippets.load = async (id): Promise<string | null> =>
-    Promise.resolve(world.snippets.find((kept) => kept.id === id)?.content ?? null)
-  snippets.importFromFile = async (): Promise<World['importAnswer']> =>
-    Promise.resolve(world.importAnswer)
-  snippets.create = async (draft): Promise<string | null> => {
-    world.created.push(draft)
-    return Promise.resolve(`created-${world.created.length.toString()}`)
+  const library: LibraryPort = {
+    importFromFile: async () => Promise.resolve(world.importAnswer),
+    sourceOf: async (id) => {
+      const kept = world.snippets.find((snippet) => snippet.id === id)
+      if (!kept) return Promise.resolve(null)
+      return Promise.resolve(kept.isSecret === true ? 'secret' : snippetSource(kept, kept.content))
+    },
+    keepClipboard: async (text, language) => {
+      world.created.push({ name: clipboardSnippetName(), content: text, language })
+      editing = `created-${world.created.length.toString()}`
+      return Promise.resolve()
+    },
+    openSnippet: (id): void => {
+      if (!known.has(id)) reloads += 1
+      editing = id
+    },
+    savedDiff: async (id) => Promise.resolve(world.saved[id] ?? null)
   }
-  snippets.reload = (): void => {
-    reloads += 1
-    snippets.entries = entriesOf()
+  return { ...library, editing: () => editing, reloads: () => reloads }
+}
+
+// The store is asked for a register of sheets; it takes the finished one.
+function withRegister(store: object): ComparisonStore {
+  const exportSheets = async (sheets: unknown[]): Promise<void> => {
+    const rows = changeRegister(sheets as never)
+    const keep = Reflect.get(store, 'exportChangeRegister') as (register: object) => Promise<void>
+    await keep.call(store, { count: rows.length - 1, text: toCsv(rows) })
   }
-  const vault = useVaultStore() as unknown as { load: (id: string) => Promise<Snapshot | null> }
-  vault.load = async (id): Promise<Snapshot | null> => Promise.resolve(world.saved[id] ?? null)
-  return { editing: () => snippets.editingSnippet?.id ?? null, reloads: () => reloads }
+  return new Proxy(store, {
+    get: (target, key): unknown =>
+      key === 'exportChangeRegister' ? exportSheets : Reflect.get(target, key)
+  }) as ComparisonStore
 }
 
 // A comparison store over a scripted world. The world may be changed
@@ -312,12 +278,18 @@ export function openComparison(given: Partial<World> = {}): {
     saved: {},
     ...given
   }
-  scriptWindow(world)
-  const store = facadeOf(useDiffStore())
-  const stores = scriptStores(world)
-  world.editing = stores.editing
-  world.reloads = stores.reloads
-  return { store, world }
+  const library = libraryOf(world)
+  world.editing = library.editing
+  world.reloads = library.reloads
+  const useStore = createComparisonStore({
+    files: filesOf(world),
+    outlet: outletOf(world),
+    adapters: comparisonAdapters,
+    semantics: comparisonSemantics,
+    formatter: comparisonFormatter,
+    library
+  })
+  return { store: withRegister(useStore()), world }
 }
 
 // A text file as main serves it.

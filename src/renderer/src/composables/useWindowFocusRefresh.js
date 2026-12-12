@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useSettingsStore } from '../stores/settingsStore'
 
 // Refocus re-reads the compared files and rolls the daily theme over.

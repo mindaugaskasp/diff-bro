@@ -3,7 +3,7 @@
 // on the core store, which is the one thing this slice reaches for.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { useDiffStore } from '../../../../src/renderer/src/stores/diffStore'
+import { useDiffStore } from '../../../../src/App/Renderer/useDiffStore'
 import { useImageExportStore } from '../../../../src/renderer/src/features/imageExport'
 import { useVaultStore } from '../../../../src/App/Renderer/useVaultStore'
 import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
@@ -712,7 +712,7 @@ describe('image export and the spreadsheet grid', () => {
     const store = useDiffStore()
     store.left = grid('a.xlsx')
     store.right = grid('b.xlsx')
-    expect(store.isSpreadsheet).toBe(true)
+    expect(store.isSpreadsheet()).toBe(true)
     expect(imageExport().canExportImage).toBe(true)
   })
 
@@ -720,7 +720,7 @@ describe('image export and the spreadsheet grid', () => {
     const store = useDiffStore()
     store.left = FILE('a.txt')
     store.right = FILE('b.txt')
-    expect(store.isSpreadsheet).toBe(false)
+    expect(store.isSpreadsheet()).toBe(false)
     expect(imageExport().canExportImage).toBe(true)
   })
 

@@ -170,7 +170,7 @@ function newDesk(): Desk {
   return { notices: [], openedSnippets: [], openedComparisons: [], tabId: 'tab-1' }
 }
 
-vi.mock('../../../src/renderer/src/stores/diffStore.js', () => ({
+vi.mock('../../../src/App/Renderer/useDiffStore', () => ({
   useDiffStore: (): Fields => ({
     showNotice: (text: string): void => {
       world.desk.notices.push(text)

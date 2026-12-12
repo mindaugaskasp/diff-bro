@@ -6,31 +6,33 @@ import {
   TextAdapter,
   resolveAdapter
 } from '../../Modules/Comparison/renderer'
-import {
-  isSameWorkbook,
-  isWorkbookFile,
-  workbookComparable
-} from '../../Modules/Spreadsheet/renderer'
+import { isSameWorkbook, workbookComparable } from '../../Modules/Spreadsheet/renderer'
 import { detectSnippetLanguage } from './detectSnippetLanguage'
 
-// A loaded file as every adapter here reads it: a spreadsheet side carries
-// the grid main parsed.
-type AppFile = LoadedFile & Parameters<typeof workbookComparable>[0]
+type Workbook = Parameters<typeof workbookComparable>[0]
 
-const workbookAdapter: ComparisonAdapter<AppFile> = {
+// A side as the grid it carries: main parsed the workbook.
+function workbookOf(file: LoadedFile | null | undefined): Workbook {
+  const sheets: unknown = file?.sheets
+  return Array.isArray(sheets) ? { kind: 'spreadsheet', sheets } : { kind: 'spreadsheet' }
+}
+
+const workbookAdapter: ComparisonAdapter = {
   id: 'xlsx',
-  isMatch: (file) => isWorkbookFile(file),
-  comparableOf: (file): Comparable => ({ ...workbookComparable(file) }),
-  isSameContent: (first, second) => isSameWorkbook(first, second)
+  kind: 'spreadsheet',
+  // Only main marks a file as a spreadsheet, after it has parsed one.
+  isMatch: (file) => file?.kind === 'spreadsheet',
+  comparableOf: (file): Comparable => ({ ...workbookComparable(workbookOf(file)) }),
+  isSameContent: (first, second) => isSameWorkbook(workbookOf(first), workbookOf(second))
 }
 
 // The first to claim a file reads it, and the text adapter claims any, so
 // it stays last. An adapter for a new format goes ahead of it.
-const adapters: readonly [ComparisonAdapter<AppFile>, ...ComparisonAdapter<AppFile>[]] = [
+const adapters: readonly [ComparisonAdapter, ...ComparisonAdapter[]] = [
   workbookAdapter,
   new StreamedAdapter(),
   new TextAdapter(detectSnippetLanguage)
 ]
 
-export const adapterFor = (file: AppFile | null | undefined): ComparisonAdapter<AppFile> =>
+export const adapterFor = (file: LoadedFile | null | undefined): ComparisonAdapter =>
   resolveAdapter(adapters, file)

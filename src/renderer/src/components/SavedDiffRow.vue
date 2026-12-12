@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useImageExportStore } from '../features/imageExport'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { openSavedDiff } from '../composables/useSavedDiffOpen'
 import { useDataDir } from '../composables/useDataDir'
 import { rowKind } from '../utils/rowKind'

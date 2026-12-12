@@ -8,6 +8,7 @@ const DETECT_LIMIT = 50_000
 // Reads any file as text. It is what every file falls back to.
 export class TextAdapter implements ComparisonAdapter {
   public readonly id = 'text'
+  public readonly kind = 'text'
 
   public constructor(private readonly detectLanguage: (text: string) => string) {}
 

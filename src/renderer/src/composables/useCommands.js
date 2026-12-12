@@ -3,7 +3,7 @@
 // unaware of each other.
 
 import { runCliCommand, runCommand } from '../utils/commands'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useTabsStore } from '../stores/tabsStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useUiStore } from '../stores/uiStore'

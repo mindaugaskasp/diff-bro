@@ -32,7 +32,7 @@ export const COMMANDS = {
   'open-right': ({ diff }) => diff.pick('right'),
   save: ({ diff, tabs, ui }) => {
     if (isSnippetTab(tabs?.active)) return ui.requestSnippetSave()
-    if (diff.hasUnsavedWork) diff.showSaveDialog = true
+    if (diff.hasUnsavedWork()) diff.showSaveDialog = true
   },
   'share-current': ({ share }) => share.shareCurrent(),
   swap: ({ diff }) => diff.swap(),
@@ -69,30 +69,30 @@ export const COMMANDS = {
   // the palette all reach the same action, and on a saved diff it would replace
   // what the reader opened. The guard belongs HERE, where every surface meets.
   'toggle-paste': ({ diff }) => {
-    if (!diff.isSavedDiff) diff.togglePasteMode()
+    if (!diff.isSavedDiff()) diff.togglePasteMode()
   },
   'toggle-sidebar': ({ settings }) => settings.setSidebarCollapsed(!settings.sidebarCollapsed),
   // There has to be something to present: entering on an empty pane hides every
   // control and leaves the reader with a blank screen and no visible way back.
   'toggle-presentation': ({ ui, diff, tabs }) => {
-    if (ui.presenting || diff.ready || isSnippetTab(tabs?.active)) ui.togglePresenting()
+    if (ui.presenting || diff.isReady() || isSnippetTab(tabs?.active)) ui.togglePresenting()
   },
   'toggle-split': ({ diff }) => {
     // Silently flipping a flag nothing reads leaves invisible state behind.
-    if (canSplitView(diff)) diff.renderSideBySide = !diff.renderSideBySide
+    if (canSplitView(diff.view())) diff.renderSideBySide = !diff.renderSideBySide
   },
   'toggle-structure': ({ diff }) => {
-    if (diff.canCompareStructure) diff.semanticView = !diff.semanticView
+    if (diff.canCompareStructure()) diff.semanticView = !diff.semanticView
   },
   // Behind the View menu these two are equal citizens of the other pair, so
   // they get the menu and the palette too. They had neither while they were
   // checkboxes, which made AppToolbar's "every action has a menu twin" false.
   // Guarded here, where every surface meets, exactly like toggle-split.
   'toggle-whitespace': ({ diff }) => {
-    if (canIgnoreWhitespace(diff)) diff.ignoreTrimWhitespace = !diff.ignoreTrimWhitespace
+    if (canIgnoreWhitespace(diff.view())) diff.ignoreTrimWhitespace = !diff.ignoreTrimWhitespace
   },
   'toggle-focus': ({ diff }) => {
-    if (diff.comparableKind === 'diagram') diff.diagramFocus = !diff.diagramFocus
+    if (diff.comparableKind() === 'diagram') diff.diagramFocus = !diff.diagramFocus
   },
   'toggle-theme': ({ settings }) => settings.toggleTheme(),
   // Zoom belongs to the comparison, not to the window: Chromium's own scaled the

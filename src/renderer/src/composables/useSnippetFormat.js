@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { FORMAT_TYPES, formatAs, suggestedFormatType } from '../../../Modules/TextTools/renderer'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { t } from '../i18n'
 
 function noticeInvalid(type) {

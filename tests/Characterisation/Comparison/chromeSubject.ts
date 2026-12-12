@@ -55,12 +55,7 @@ export interface View {
   readonly delimitedFormat?: string | null
 }
 
-// The comparison store still keeps these two under its own names.
-function storeView(view: View | null): ComparisonView | null {
-  if (!view) return null
-  const { isReady, isSideBySide, ...rest } = view
-  return { ...rest, ['ready']: isReady, ['renderSideBySide']: isSideBySide }
-}
+const storeView = (view: View | null): ComparisonView | null => view
 
 export const canSplitView = (view: View | null): boolean => moduleCanSplit(storeView(view))
 export const hasSplitPanes = (view: View): boolean => moduleHasPanes(storeView(view) ?? {})

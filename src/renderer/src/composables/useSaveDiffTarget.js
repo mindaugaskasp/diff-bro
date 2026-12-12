@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { DEFAULT_TTL_HOURS } from '../../../App/Renderer/sharingViews'
 import { useTabsStore } from '../stores/tabsStore'

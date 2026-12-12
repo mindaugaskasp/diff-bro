@@ -4,6 +4,6 @@ import type { ComparisonView } from './ComparisonView'
 // side or one stitched layout. It means nothing to a grid, a tree or a
 // streamed comparison, and a control that cannot act reads as broken.
 export function canSplitView(view: ComparisonView | null | undefined): boolean {
-  const isSettled = view?.ready === true && view.mode !== 'paste'
+  const isSettled = view?.isReady === true && view.mode !== 'paste'
   return isSettled && (view.comparableKind === 'text' || view.comparableKind === 'diagram')
 }

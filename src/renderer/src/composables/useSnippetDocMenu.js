@@ -3,7 +3,7 @@ import { t } from '../i18n'
 import { MOD } from '../keys'
 import { useCopyAsFile } from './useCopyAsFile'
 import { SNIPPET_FILE_ERROR_KEYS, snippetFile } from '../../../Modules/Clipboard/renderer'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useLanStore } from '../../../App/Renderer/useLanStore'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
 

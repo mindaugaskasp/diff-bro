@@ -5,7 +5,7 @@ import { useDataDirMove } from '../../../src/renderer/src/composables/useDataDir
 import { useSnippetTabs } from '../../../src/renderer/src/composables/useSnippetTabs'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
-import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
+import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 
 const calls = []
 beforeEach(() => {

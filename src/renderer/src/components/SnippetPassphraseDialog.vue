@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
 import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'

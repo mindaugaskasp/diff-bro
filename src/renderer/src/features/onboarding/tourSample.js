@@ -1,4 +1,4 @@
-import { useDiffStore } from '../../stores/diffStore'
+import { useDiffStore } from '../../../../App/Renderer/useDiffStore'
 import { useTabsStore } from '../../stores/tabsStore'
 
 const holdsWork = (diff) => !!(diff.left || diff.right || diff.mode === 'paste')

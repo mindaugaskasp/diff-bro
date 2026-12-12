@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { useDiffStore } from './diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
 import {
   blankSnapshot,

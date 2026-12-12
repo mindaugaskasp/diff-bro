@@ -4,6 +4,7 @@ import type { Comparable, ComparisonAdapter, LoadedFile } from './ComparisonAdap
 // text, so what is compared carries the path a viewer reads windows from.
 export class StreamedAdapter implements ComparisonAdapter {
   public readonly id = 'streamed'
+  public readonly kind = 'streamed'
 
   public isMatch(file: LoadedFile | null | undefined): boolean {
     return file?.kind === 'streamed'

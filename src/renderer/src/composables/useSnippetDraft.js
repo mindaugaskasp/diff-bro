@@ -1,6 +1,6 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useImageExportStore } from '../features/imageExport'
 import { detectSnippetLanguage } from '../../../App/Renderer/detectSnippetLanguage'

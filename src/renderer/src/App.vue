@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted } from 'vue'
-import { useDiffStore } from './stores/diffStore'
+import { useDiffStore } from '../../App/Renderer/useDiffStore'
 import { SnippetShot, useImageExportStore } from './features/imageExport'
 import { TourLayer } from './features/onboarding'
 import { usePasteToCompareStore } from './features/pasteToCompare'
@@ -125,13 +125,13 @@ useWindowFocusRefresh()
             capturing: imageExport.imageCapturing,
             'capturing-tail': imageExport.captureTail
           }"
-          :data-drop-halves="store.ready || undefined"
+          :data-drop-halves="store.isReady() || undefined"
           :style="{ '--diff-zoom': ui.diffZoom }"
         >
           <!-- Matrix theme: code rain behind the empty state / diff area, only
              while no diff is loaded (it never sits behind a comparison). -->
           <MatrixRain
-            v-if="settings.theme === 'matrix' && !store.ready && store.mode !== 'paste'"
+            v-if="settings.theme === 'matrix' && !store.isReady() && store.mode !== 'paste'"
             fill
           />
           <SnippetDocument
@@ -147,22 +147,22 @@ useWindowFocusRefresh()
           <MergeView v-else-if="merge.isOpen" :key="merge.fileName" />
           <PasteInput v-else-if="store.mode === 'paste'" />
           <!-- Content router: pick the viewer by comparable kind. -->
-          <template v-else-if="store.ready">
-            <template v-if="store.comparableKind === 'text'">
+          <template v-else-if="store.isReady()">
+            <template v-if="store.comparableKind() === 'text'">
               <FormatHintBanner />
               <DiffViewer />
             </template>
-            <DiagramDiffViewer v-else-if="store.comparableKind === 'diagram'" />
-            <DepsDiffViewer v-else-if="store.comparableKind === 'deps'" />
-            <StructureDiffViewer v-else-if="store.comparableKind === 'tree'" />
-            <StreamedDiffViewer v-else-if="store.comparableKind === 'streamed'" />
+            <DiagramDiffViewer v-else-if="store.comparableKind() === 'diagram'" />
+            <DepsDiffViewer v-else-if="store.comparableKind() === 'deps'" />
+            <StructureDiffViewer v-else-if="store.comparableKind() === 'tree'" />
+            <StreamedDiffViewer v-else-if="store.comparableKind() === 'streamed'" />
             <SpreadsheetDiffViewer v-else />
           </template>
           <WaitingForSecond
             v-else-if="store.left || store.right"
             :name="(store.left || store.right).name"
             :missing="missingSide"
-            :comparable="store.leftComparable || store.rightComparable"
+            :comparable="store.leftComparable() || store.rightComparable()"
             @pick="store.pick(missingSide)"
           />
           <StartSurface v-else />

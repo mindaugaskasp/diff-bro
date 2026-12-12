@@ -3,7 +3,7 @@
 // the theme and Monaco's highlighting come free and cannot drift.
 
 import { defineStore } from 'pinia'
-import { useDiffStore } from '../../stores/diffStore'
+import { useDiffStore } from '../../../../App/Renderer/useDiffStore'
 import { useVaultStore } from '../../../../App/Renderer/useVaultStore'
 import { useSettingsStore } from '../../stores/settingsStore'
 import { useSnippetStore } from '../../../../App/Renderer/useSnippetStore'
@@ -199,7 +199,7 @@ export const useImageExportStore = defineStore('imageExport', {
       try {
         for (const [i, s] of plan.slices.entries()) {
           scroller.scrollTo(s.scrollTop)
-          if (i > 0 && diff.isStreamed) {
+          if (i > 0 && diff.isStreamed()) {
             await untilChanged(() => diff.diffRevision, { frames: STREAM_SETTLE_FRAMES })
           }
           await afterFrames(SCROLL_FRAMES)

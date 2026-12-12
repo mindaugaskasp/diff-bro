@@ -5,7 +5,7 @@
 // hand-rolled row duplicated above the diff.
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import * as monaco from 'monaco-editor'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { diffEditorOptions } from '../utils/diffEditorOptions'
 import { diffLineStats } from '../../../Modules/Comparison/renderer'
 import { monacoDiffScroller, setDiffScroller } from '../utils/diffScroller'
@@ -28,8 +28,8 @@ let leftModel = null
 let rightModel = null
 
 function setModels() {
-  const left = store.leftComparable
-  const right = store.rightComparable
+  const left = store.leftComparable()
+  const right = store.rightComparable()
   if (!left || !right || !editor) return
 
   const prevLeft = leftModel
@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="diff-viewer">
     <!-- Identical sides: a label over the panes says so. -->
-    <div v-if="store.identical" class="identical-row">
+    <div v-if="store.isIdentical()" class="identical-row">
       <AppIcon name="check" class="ok" />
       <span>{{ $t('diffViewer.noDifferencesBothSidesAre') }}</span>
     </div>
@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
     <div ref="container" class="diff-container"></div>
     <!-- The same band the diagram diff carries, in the same words: what changed
          reads alike whichever kind of comparison you are looking at. -->
-    <div v-if="store.stats && !store.identical" class="status-band">
+    <div v-if="store.stats && !store.isIdentical()" class="status-band">
       <span>
         {{ $t('diffViewer.lines') }}
         <span class="add">{{ $t('count.added', store.stats.additions) }}</span> ·

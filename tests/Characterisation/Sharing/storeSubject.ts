@@ -94,13 +94,13 @@ const world = { main: newMain(), desk: newDesk(), vault: newVault() }
 
 // ── the stand-ins ────────────────────────────────────────────────────────────
 
-vi.mock('../../../src/renderer/src/stores/diffStore.js', () => ({
+vi.mock('../../../src/App/Renderer/useDiffStore', () => ({
   useDiffStore: (): unknown => ({
     showNotice: (text: string): void => void world.desk.notices.push(text),
-    get canSave(): boolean {
+    canSave(): boolean {
       return world.desk.canSave
     },
-    get hasActive(): boolean {
+    hasActive(): boolean {
       return world.desk.hasActive
     },
     set showSaveDialog(isOpen: boolean) {

@@ -1,5 +1,5 @@
 import { watch } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useTabsStore } from '../stores/tabsStore'
 
 // Long enough that typing in the paste panes doesn't seal a session per

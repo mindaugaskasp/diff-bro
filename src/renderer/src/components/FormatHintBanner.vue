@@ -1,10 +1,10 @@
 <script setup>
 // Thin renderer of diffStore.formatBanner (one banner covering both sides).
 import { computed } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 
 const store = useDiffStore()
-const banner = computed(() => store.formatBanner)
+const banner = computed(() => store.formatBanner())
 </script>
 
 <template>

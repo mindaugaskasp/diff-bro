@@ -10,7 +10,7 @@ import { MOD } from '../keys'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useNewRowMarker } from '../composables/useNewRowMarker'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useUiStore } from '../stores/uiStore'
 import { t } from '../i18n'
 

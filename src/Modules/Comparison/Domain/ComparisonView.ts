@@ -1,10 +1,10 @@
-// What the view options read of a comparison, under the names the
-// comparison store still keeps them by.
+// What the view options read of a comparison.
 export interface ComparisonView {
-  readonly ['ready']?: boolean | undefined
+  readonly isReady?: boolean | undefined
   readonly mode?: unknown
+  // The viewer the comparison is read by.
   readonly comparableKind?: unknown
-  readonly ['renderSideBySide']?: boolean | undefined
+  readonly isSideBySide?: boolean | undefined
   readonly canCompareDiagram?: boolean | undefined
   readonly canCompareDeps?: boolean | undefined
   readonly delimitedFormat?: unknown

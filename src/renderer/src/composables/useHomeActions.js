@@ -1,7 +1,7 @@
 import { openSavedDiff } from './useSavedDiffOpen'
 import { useCommands } from './useCommands'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { t } from '../i18n'
 

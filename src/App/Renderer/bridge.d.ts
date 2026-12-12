@@ -41,6 +41,17 @@ interface Bridge
   // A file the person picks, read by legacy main: its name and text, or null
   // when the picker was closed.
   readonly openFile: (kind: string) => Promise<LegacyAnswer | null>
+  // A path main has vouched for, read: quietly, it asks nothing of the person.
+  readonly readFile: (
+    path: string,
+    reading?: { readonly ['quiet']?: boolean }
+  ) => Promise<LegacyAnswer | null>
+  readonly exportDiffFile: (asked: {
+    readonly text: string
+    readonly format: string
+    readonly name: string
+  }) => Promise<LegacyAnswer | null>
+  readonly copyAsFile: (name: string, content: string) => Promise<LegacyAnswer>
   // Links leave through legacy main, which fences the scheme and confirms.
   readonly openLink: (url: string) => Promise<LegacyAnswer>
   readonly openClaudeLink: (url: string) => Promise<LegacyAnswer>

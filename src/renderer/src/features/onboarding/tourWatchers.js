@@ -1,5 +1,5 @@
 import { watch } from 'vue'
-import { useDiffStore } from '../../stores/diffStore'
+import { useDiffStore } from '../../../../App/Renderer/useDiffStore'
 import { useTabsStore } from '../../stores/tabsStore'
 import { useUiStore } from '../../stores/uiStore'
 import { isSnippetTab } from '../../utils/tabs'

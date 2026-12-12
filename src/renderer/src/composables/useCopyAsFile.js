@@ -4,7 +4,7 @@
 // does nothing is worse than one that is not offered, so every caller hides its
 // control when this is false rather than failing at the click.
 import { ref } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 
 const supported = ref(true)
 let asked = false

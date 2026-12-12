@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
-import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
+import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import { useSessionPersistence } from '../../../src/renderer/src/composables/useSessionPersistence'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'

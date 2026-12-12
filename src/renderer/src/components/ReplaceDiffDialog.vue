@@ -1,7 +1,7 @@
 <script setup>
 // Confirm before overwriting an active UNSAVED comparison (a saved one skips this).
 import { computed } from 'vue'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const diff = useDiffStore()
@@ -14,7 +14,7 @@ const incoming = computed(() => {
 })
 
 const onCancel = () => (isPick.value ? diff.cancelPick() : diff.cancelReplace())
-const onSaveFirst = () => (isPick.value ? diff.saveThenPick() : diff.saveThenReplace())
+const onSaveFirst = () => (isPick.value ? diff.pickAfterSaving() : diff.replaceAfterSaving())
 const onConfirm = () => (isPick.value ? diff.confirmPick() : diff.confirmReplace())
 </script>
 

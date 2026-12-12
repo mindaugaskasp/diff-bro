@@ -1,6 +1,6 @@
 <script setup>
 // A blank comparison, drawn as a place to start rather than a tab of work.
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { SampleFileChips } from '../features/onboarding'
 

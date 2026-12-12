@@ -12,7 +12,7 @@ import { useTabsStore } from '../stores/tabsStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { tabsFullNotice } from '../utils/tabNotices'
 import { useNewRowMarker } from '../composables/useNewRowMarker'
-import { useDiffStore } from '../stores/diffStore'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useUiStore } from '../stores/uiStore'
 import { t } from '../i18n'
 
