@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { composePreload } from '../App/Preload/composePreload'
 import { legacyTextToolsApi } from '../App/Preload/legacyTextToolsApi'
 import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
+import { legacySnippetsApi } from '../App/Preload/legacySnippetsApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
@@ -98,9 +99,7 @@ contextBridge.exposeInMainWorld('api', {
   trustedKeys: modules.trustedKeys,
   // Snippets export/import: passphrase-protected + signed, no recipient
   // setup needed (see snippetSealing.js).
-  exportSnippets: (bundle, passphrase, defaultName) =>
-    ipcRenderer.invoke('snippets:export', bundle, passphrase, defaultName),
-  importSnippets: (passphrase) => ipcRenderer.invoke('snippets:import', passphrase),
+  ...legacySnippetsApi(modules),
   toggleDevTools: () => ipcRenderer.invoke('app:toggleDevTools'),
   isPackaged: () => ipcRenderer.invoke('app:isPackaged'),
   quit: () => ipcRenderer.invoke('app:quit'),

@@ -29,7 +29,6 @@ export const NAMING_DEBT = {
   'src/main/quickLookCore.js': 14,
   'src/main/quickLookFocus.js': 2,
   'src/main/share.js': 4,
-  'src/main/snippets.js': 2,
   'src/main/startSteps.js': 1,
   'src/main/stitchBitmap.js': 5,
   'src/main/streamWindow.js': 2,

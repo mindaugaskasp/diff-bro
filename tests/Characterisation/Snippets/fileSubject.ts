@@ -7,6 +7,9 @@
 // its trust store, which are the Sharing module's.
 import { generateKeyPairSync } from 'node:crypto'
 import { vi } from 'vitest'
+import { composePreload } from '../../../src/App/Preload/composePreload'
+import { legacySnippetsApi } from '../../../src/App/Preload/legacySnippetsApi'
+import type { Route } from '../../../src/Shared/Ipc/route'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, ...given: readonly unknown[]) => unknown
@@ -16,7 +19,7 @@ export interface Signer {
   readonly pub: { readonly sign: string; readonly fingerprint: string }
 }
 
-export interface Script {
+interface Script {
   // The keychain refuses, so this machine cannot sign.
   isIdentityLocked: boolean
   // What the open and save dialogs answer: a path, or null when closed.
@@ -106,15 +109,22 @@ export interface SnippetFiles {
 export async function openSnippetFiles(): Promise<SnippetFiles> {
   vi.resetModules()
   Object.assign(world, { script: newScript(), handlers: new Map() })
-  const glue = await import('../../../src/main/snippets.js')
-  glue.registerSnippetIpc()
-  const ask = async (channel: string, ...given: unknown[]): Promise<Fields> =>
-    toldBy(await world.handlers.get(channel)?.({}, ...given))
+  const glue = (await import('../../../src/main/snippets.js')) as unknown as {
+    snippets: { routes: Route[] }
+  }
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const host = {
+    listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)
+  }
+  registerChannels(host, glue.snippets.routes, (): void => undefined)
+  const api = legacySnippetsApi(
+    composePreload((name, request) => Promise.resolve(world.handlers.get(name)?.({}, request)))
+  )
   return {
     script: world.script,
     ownKey: () => ({ ...world.signer.pub, label: 'Me' }),
-    exportSnippets: (...given) => ask('snippets:export', ...given),
-    importSnippets: (passphrase) => ask('snippets:import', passphrase)
+    exportSnippets: async (...given) => toldBy(await api.exportSnippets(...given)),
+    importSnippets: async (passphrase) => toldBy(await api.importSnippets(passphrase))
   }
 }
 

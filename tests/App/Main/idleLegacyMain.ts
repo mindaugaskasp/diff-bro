@@ -35,6 +35,7 @@ export function idleLegacyMain(): LegacyMain {
     },
     sharing: { routes: [] },
     merge: { routes: [] },
+    snippets: { routes: [] },
     vault: {
       routes: [],
       syncRoutes: [],

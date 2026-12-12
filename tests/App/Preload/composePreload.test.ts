@@ -92,7 +92,9 @@ describe('composePreload', () => {
       'registerGitTool',
       'saveMerge',
       'takeConflictSide',
-      'unregisterGitTool'
+      'unregisterGitTool',
+      'exportSnippets',
+      'importSnippets'
     ])
   })
 

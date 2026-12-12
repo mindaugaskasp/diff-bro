@@ -77,6 +77,8 @@ import { rotateKeyChannel } from '../../Modules/Sharing/Contract/RotateKeyChanne
 import { trustKeyChannel } from '../../Modules/Sharing/Contract/TrustKeyChannel'
 import { trustedEmailChannel } from '../../Modules/Sharing/Contract/TrustedEmailChannel'
 import { trustedKeysChannel } from '../../Modules/Sharing/Contract/TrustedKeysChannel'
+import { exportSnippetsChannel } from '../../Modules/Snippets/Contract/ExportSnippetsChannel'
+import { importSnippetsChannel } from '../../Modules/Snippets/Contract/ImportSnippetsChannel'
 import { cancelMergeChannel } from '../../Modules/Merge/Contract/CancelMergeChannel'
 import { conflictRowsChannel } from '../../Modules/Merge/Contract/ConflictRowsChannel'
 import { endMergeWalkChannel } from '../../Modules/Merge/Contract/EndMergeWalkChannel'
@@ -175,5 +177,7 @@ export const CHANNELS = [
   registerGitToolChannel,
   saveMergeChannel,
   takeConflictSideChannel,
-  unregisterGitToolChannel
+  unregisterGitToolChannel,
+  exportSnippetsChannel,
+  importSnippetsChannel
 ] as const

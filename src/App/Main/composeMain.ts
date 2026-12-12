@@ -31,6 +31,7 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   readonly vault: Pick<VaultModule, 'routes' | 'syncRoutes'>
   readonly sharing: { readonly routes: Route[] }
   readonly merge: { readonly routes: Route[] }
+  readonly snippets: { readonly routes: Route[] }
   readonly host: ChannelHost & SyncChannelHost
   readonly reportFault: ReportFault
 }
@@ -44,8 +45,8 @@ export interface MainModules {
 }
 
 // The routes of modules a lender in legacy main started before this ran.
-function lentRoutes({ vault, sharing, merge }: MainPorts): Route[] {
-  return [...vault.routes, ...sharing.routes, ...merge.routes]
+function lentRoutes({ vault, sharing, merge, snippets }: MainPorts): Route[] {
+  return [...vault.routes, ...sharing.routes, ...merge.routes, ...snippets.routes]
 }
 
 // The main process's composition root: the one place that knows every module.

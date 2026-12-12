@@ -15,7 +15,7 @@ import { startModules } from '../App/Main/startModules'
 import { readSettings, readSnippetStore, setBackupHook } from './appData'
 import { lendBackup, sharing } from './share'
 import { mailLent } from './mail'
-import { registerSnippetIpc } from './snippets'
+import { snippets } from './snippets'
 import { ensureMainWindow, registerQuickLook, destroyQuickLook, toggleQuickLook } from './quickLook'
 import { attachCloseToTray, installTray, markQuitting, registerTrayIpc } from './tray'
 import { startsHidden } from './trayCore'
@@ -134,6 +134,7 @@ const LENT = {
   vault,
   sharing,
   merge,
+  snippets,
   dialog,
   clipboard,
   app
@@ -161,7 +162,6 @@ const IPC_STEPS = named([
   registerFileIpc,
   registerStreamedDiffIpc,
   registerDiffImageIpc,
-  registerSnippetIpc,
   registerLoggerIpc,
   registerLinkIpc,
   registerCliIpc,
