@@ -29,6 +29,7 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   // The vault was started before the app was ready too: its key and folder
   // are read by both processes.
   readonly vault: Pick<VaultModule, 'routes' | 'syncRoutes'>
+  readonly sharing: { readonly routes: Route[] }
   readonly host: ChannelHost & SyncChannelHost
   readonly reportFault: ReportFault
 }
@@ -64,7 +65,8 @@ export function composeMain(ports: MainPorts): MainModules {
       ...runner.routes,
       ...startClaude(ports.claude).routes,
       ...lan.routes,
-      ...ports.vault.routes
+      ...ports.vault.routes,
+      ...ports.sharing.routes
     ],
     ports.reportFault
   )

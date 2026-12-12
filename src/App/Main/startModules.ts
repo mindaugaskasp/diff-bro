@@ -91,6 +91,7 @@ export function startModules(legacy: LegacyMain): MainModules {
     storeFilePath: (fileName) => legacy.vault.fileAt(fileName),
     backupSettings: () => legacy.vault.settings(),
     vault: legacy.vault,
+    sharing: legacy.sharing,
     cliRoutes: legacy.cli.routes,
     host: hostOf(legacy),
     reportFault: (channelName, fault): void => {

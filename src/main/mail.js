@@ -3,10 +3,8 @@
 // the link policy is the App shell's. Nothing here opens a socket.
 import { BrowserWindow, dialog, shell } from 'electron'
 import { isSafeMailtoUrl } from './linkPolicy'
-import { addressesFor } from './trustedKeys'
-import { sealAndWrite } from './shareExport'
 import { encodePublicKey, guardedByIdentity as guardIdentity } from '../Modules/Sharing/index'
-import { getIdentity, keyFileBasename, pubWithLabel } from './share'
+import { addressesFor, getIdentity, keyFileBasename, pubWithLabel, sealAndWrite } from './share'
 
 export const mailLent = {
   addressesFor,

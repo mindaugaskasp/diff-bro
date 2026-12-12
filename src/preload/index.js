@@ -6,6 +6,7 @@ import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyLanApi } from '../App/Preload/legacyLanApi'
 import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
+import { legacySharingApi } from '../App/Preload/legacySharingApi'
 import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
@@ -72,36 +73,9 @@ contextBridge.exposeInMainWorld('api', {
   ...legacyMailApi(modules),
   hashText: modules.hashText,
   hashFile: modules.hashFile,
-  // Sealed diff sharing (sign-then-encrypt, keys managed in main).
-  listTrustedKeys: () => ipcRenderer.invoke('share:listTrusted'),
-  myFingerprint: () => ipcRenderer.invoke('share:myFingerprint'),
-  shareExport: (entry, recipientFps) => ipcRenderer.invoke('share:export', entry, recipientFps),
-  shareImport: () => ipcRenderer.invoke('share:import'),
-  // Drag-drop variant: import a sealed .diffbro dropped on the window, by path.
-  shareImportPath: (path) => ipcRenderer.invoke('share:importPath', path),
-  myKeyLabel: () => ipcRenderer.invoke('share:myLabel'),
-  exportPublicKey: (label) => ipcRenderer.invoke('share:exportPublicKey', label),
-  copyPublicKey: (label) => ipcRenderer.invoke('share:copyPublicKey', label),
-  addTrustedKey: () => ipcRenderer.invoke('share:addTrustedKey'),
-  // Drag-drop key import: validate a .diffbrokey by path, then commit it
-  // with a user-chosen name.
-  readKeyFile: (path) => ipcRenderer.invoke('share:readKeyFile', path),
-  addTrustedKeyNamed: (key, label) => ipcRenderer.invoke('share:addTrustedKeyNamed', key, label),
-  renameTrusted: (fp, label) => ipcRenderer.invoke('share:renameTrusted', fp, label),
-  removeTrusted: (fp) => ipcRenderer.invoke('share:removeTrusted', fp),
-  // A local delivery hint on a trusted key; '' clears it. Validated in main.
-  setTrustedEmail: (fp, email) => ipcRenderer.invoke('share:setTrustedEmail', fp, email),
-  // Key rotation. Retired keys stay on this machine as decrypt-only; no key
-  // material crosses this boundary in either direction (rule 4).
-  rotateKey: () => ipcRenderer.invoke('share:rotate'),
-  retiredKeyCount: () => ipcRenderer.invoke('share:retiredCount'),
-  destroyRetiredKeys: () => ipcRenderer.invoke('share:destroyRetired'),
-  // Configuration backup/restore (passphrase-encrypted; identity keys stay
-  // in the main process, only travelling inside the encrypted blob).
-  backupConfig: (bundle, passphrase) => ipcRenderer.invoke('config:backup', bundle, passphrase),
-  backupConfigTo: (bundle, passphrase, target) =>
-    ipcRenderer.invoke('config:backupTo', bundle, passphrase, target),
-  restoreConfig: (passphrase) => ipcRenderer.invoke('config:restore', passphrase),
+  // Sealed diff sharing, keys and the configuration archive. No key material
+  // crosses here in either direction.
+  ...legacySharingApi(modules),
   // Snippets export/import: passphrase-protected + signed, no recipient
   // setup needed (see snippetSealing.js).
   exportSnippets: (bundle, passphrase, defaultName) =>
@@ -129,7 +103,6 @@ contextBridge.exposeInMainWorld('api', {
   // Language change: main re-reads the catalogue and rebuilds the application
   // menu, which is built once from a template at startup.
   setLocale: (id) => ipcRenderer.invoke('app:setLocale', id),
-  peekClipboardKey: () => ipcRenderer.invoke('share:peekClipboardKey'),
   // Opens a stored link ONLY if main validates it as a claude.ai URL, after a
   // confirm dialog; any other URL is refused (see src/main/links.js).
   openLink: (url) => ipcRenderer.invoke('link:open', url),

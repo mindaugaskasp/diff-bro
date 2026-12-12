@@ -124,10 +124,10 @@ vi.mock('node:child_process', () => ({ execFile: ranProgram, default: { execFile
 
 vi.mock('../../../src/main/share.js', () => ({
   ['getIdentity']: (): Promise<Identity> => Promise.resolve(world.identity),
-  decryptionIdentities: (): Promise<Identity[]> => Promise.resolve([world.identity])
-}))
-
-vi.mock('../../../src/main/trustedKeys.js', () => ({
+  decryptionIdentities: (): Promise<Identity[]> => Promise.resolve([world.identity]),
+  onIdentityPersisted: (listener: () => void): void => {
+    world.identityChanged = listener
+  },
   ['readTrusted']: (): Promise<TrustedKey[]> => Promise.resolve([...world.trusted]),
   storeTrusted: (key: Fields, fingerprint: string, label: string): Promise<void> => {
     const others = world.trusted.filter((known) => known.fingerprint !== fingerprint)
@@ -158,12 +158,6 @@ vi.mock('../../../src/main/appData.js', () => ({
 vi.mock('../../../src/main/logger.js', () => ({
   appendLog: (entry: Fields): void => {
     world.logged.push(String(entry['message']))
-  }
-}))
-
-vi.mock('../../../src/main/identityEvents.js', () => ({
-  onIdentityPersisted: (listener: () => void): void => {
-    world.identityChanged = listener
   }
 }))
 

@@ -1,8 +1,7 @@
 import { importedKeyName } from '../Domain/importedKeyName'
-import { isAcceptedKeyFormat } from '../Domain/isAcceptedKeyFormat'
 import { rebuiltPublicKey } from '../Domain/rebuiltPublicKey'
-import { decodePublicKey } from './decodePublicKey'
 import { fingerprintOf } from './fingerprintOf'
+import { keyMaterialOf } from './keyMaterialOf'
 import { MAX_KEY_TEXT_BYTES } from './maxKeyTextBytes'
 import type { ParsedKey } from './ParsedKey'
 
@@ -12,18 +11,6 @@ function unwrappedText(raw: string): string {
   const fenced = raw.replaceAll(/[“”]/g, '"').trim()
   const bare = fenced.replace(/^```[a-z]*\s*/i, '').replace(/```$/, '')
   return bare.replaceAll(/^`+|`+$/g, '').trim()
-}
-
-function keyMaterialOf(text: string): {
-  sign: string
-  box: string
-  label: unknown
-  rotation: unknown
-} {
-  const { format, sign, box, label, rotation } = decodePublicKey(text)
-  const hasKeys = typeof sign === 'string' && typeof box === 'string' && sign !== '' && box !== ''
-  if (!isAcceptedKeyFormat(format) || !hasKeys) throw new Error('bad format')
-  return { sign, box, label, rotation }
 }
 
 // A public key as clipboard text: what Copy produces and a chat message

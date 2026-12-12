@@ -2,14 +2,13 @@
 // this install's identity; import is gated only by the passphrase (no peer setup).
 import { dialog, ipcMain } from 'electron'
 import { readFile, stat, writeFile } from 'fs/promises'
-import { getIdentity } from './share'
+import { getIdentity, readTrusted } from './share'
 import {
   guardedByIdentity as guardIdentity,
   openSnippets,
   sealSnippets
 } from '../Modules/Sharing/index'
 import { scryptDeriver } from '../Modules/Vault/index'
-import { readTrusted } from './trustedKeys'
 import { t } from './i18n'
 
 // Reject absurdly large attacker-supplied files before JSON.parse.

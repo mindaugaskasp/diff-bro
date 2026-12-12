@@ -13,9 +13,8 @@ import { registerDiffImageIpc } from './diffImage'
 import { hashBuffer, hashFile } from './hashing'
 import { startModules } from '../App/Main/startModules'
 import { readSettings, readSnippetStore, setBackupHook } from './appData'
-import { lendBackup, registerShareIpc } from './share'
+import { lendBackup, sharing } from './share'
 import { mailLent } from './mail'
-import { registerKeyExchangeIpc } from './keyExchange'
 import { registerSnippetIpc } from './snippets'
 import { ensureMainWindow, registerQuickLook, destroyQuickLook, toggleQuickLook } from './quickLook'
 import { attachCloseToTray, installTray, markQuitting, registerTrayIpc } from './tray'
@@ -126,7 +125,18 @@ async function boot() {
 
 const named = (steps) => steps.map((step) => [step.name, step])
 
-const LENT = { ipcMain, appendLog, hashBuffer, hashFile, stat, vault, dialog, clipboard, app }
+const LENT = {
+  ipcMain,
+  appendLog,
+  hashBuffer,
+  hashFile,
+  stat,
+  vault,
+  sharing,
+  dialog,
+  clipboard,
+  app
+}
 // Sharing on the local network opens its sockets later, in its own step.
 let startLanSharing = () => {}
 const registerModules = () => {
@@ -150,8 +160,6 @@ const IPC_STEPS = named([
   registerFileIpc,
   registerStreamedDiffIpc,
   registerDiffImageIpc,
-  registerShareIpc,
-  registerKeyExchangeIpc,
   registerSnippetIpc,
   registerLoggerIpc,
   registerLinkIpc,

@@ -62,7 +62,28 @@ describe('composePreload', () => {
       'resetStorageFolder',
       'revealStorageFolder',
       'revealStore',
-      'relaunchApp'
+      'relaunchApp',
+      'backupConfig',
+      'backupConfigTo',
+      'copyKey',
+      'destroyRetiredKeys',
+      'exportDiff',
+      'exportKey',
+      'importDiffAt',
+      'importDiff',
+      'ownFingerprint',
+      'ownKeyLabel',
+      'peekClipboardKey',
+      'pickKeyFile',
+      'readKeyFile',
+      'removeTrusted',
+      'renameTrusted',
+      'restoreConfig',
+      'retiredKeyCount',
+      'rotateKey',
+      'trustKey',
+      'keepTrustedEmail',
+      'trustedKeys'
     ])
   })
 

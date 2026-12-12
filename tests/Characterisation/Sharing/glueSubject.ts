@@ -10,6 +10,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { vi } from 'vitest'
+import type { Route } from '../../../src/Shared/Ipc/route'
 import type { Identity } from './sealingSubject'
 
 type Fields = Readonly<Record<string, unknown>>
@@ -112,15 +113,28 @@ vi.mock('../../../src/main/files.js', () => ({
     typeof path === 'string' && world.script.readable.has(path)
 }))
 
-// An answer, read by meaning: what it told, why it refused, or that the
-// person closed the dialog.
+// A legacy answer, read by meaning: what it told or why it refused.
 function outcomeOf(answer: unknown): unknown {
   if (typeof answer !== 'object' || answer === null || Array.isArray(answer)) return answer
   const told = answer as Fields
-  if (told['canceled'] === true) return { isCancelled: true }
   const kept = Object.entries(told).filter(([name]) => name !== 'ok' && name !== 'error')
   const refusal = told['error']
   return { ...Object.fromEntries(kept), ...(refusal === undefined ? {} : { refusal }) }
+}
+
+// Why a channel refused: the code, beside whoever it names; or that the
+// person closed the dialog.
+function refusalOf(refusal: unknown): Fields {
+  const { code, ...who } = typeof refusal === 'object' ? (refusal as Fields) : { code: refusal }
+  return code === 'cancelled' ? { isCancelled: true } : { ...who, refusal: code }
+}
+
+// A channel's answer, read by meaning.
+function toldBy(answer: unknown): unknown {
+  const { ok: isTold, ['value']: told, error } = answer as Fields
+  if (isTold !== true) return refusalOf(error)
+  const isFields = typeof told === 'object' && told !== null && !Array.isArray(told)
+  return isFields ? { ...told } : told
 }
 
 interface TrustedRow {
@@ -213,21 +227,25 @@ async function refusalOr<TTold>(asked: Promise<TTold>): Promise<TTold | { refusa
 export async function openSharing(profile: string, kept?: Script): Promise<Sharing> {
   vi.resetModules()
   Object.assign(world, { profile, script: kept ?? newScript(), handlers: new Map() })
-  const share = (await import('../../../src/main/share.js')) as Legacy
-  const trust = (await import('../../../src/main/trustedKeys.js')) as Legacy
-  const exchange = (await import('../../../src/main/keyExchange.js')) as Legacy
-  const events = (await import('../../../src/main/identityEvents.js')) as Legacy
+  const share = (await import('../../../src/main/share.js')) as unknown as Legacy
   const storage = (await import('../../../src/main/appData.js')) as Legacy
-  share['registerShareIpc']?.()
-  exchange['registerKeyExchangeIpc']?.()
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const sharing = share['sharing'] as unknown as {
+    routes: Route[]
+    voucherOf: (key: unknown) => Promise<unknown>
+  }
+  const host = {
+    listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)
+  }
+  registerChannels(host, sharing.routes, (): void => undefined)
   lendBackup(share)
-  events['onIdentityPersisted']?.(() => {
+  share['onIdentityPersisted']?.(() => {
     world.script.identityChanges += 1
   })
-  const call = async (channel: string, ...given: readonly unknown[]): Promise<Fields> =>
-    outcomeOf(await world.handlers.get(channel)?.({}, ...given)) as Fields
-  const raw = (channel: string, ...given: readonly unknown[]): Promise<unknown> =>
-    Promise.resolve(world.handlers.get(channel)?.({}, ...given))
+  const raw = async (channel: string, request: Fields = {}): Promise<unknown> =>
+    toldBy(await world.handlers.get(channel)?.({}, request))
+  const call = (channel: string, request: Fields = {}): Promise<Fields> =>
+    raw(channel, request) as Promise<Fields>
   return {
     profile,
     script: world.script,
@@ -239,26 +257,28 @@ export async function openSharing(profile: string, kept?: Script): Promise<Shari
     rotate: () => call('share:rotate'),
     retiredCount: () => raw('share:retiredCount'),
     destroyRetired: () => call('share:destroyRetired'),
-    exportKey: (label) => call('share:exportPublicKey', label),
-    copyKey: (label) => call('share:copyPublicKey', label),
+    exportKey: (label) => call('share:exportPublicKey', { label }),
+    copyKey: (label) => call('share:copyPublicKey', { label }),
     keyFileName: (label, fingerprint) => share['keyFileBasename']?.(label, fingerprint) as string,
     pickKeyFile: () => call('share:addTrustedKey'),
-    readKeyFile: (path) => call('share:readKeyFile', path),
+    readKeyFile: (path) => call('share:readKeyFile', { path }),
     peekClipboardKey: () => call('share:peekClipboardKey'),
-    trustKey: (key, label) => call('share:addTrustedKeyNamed', key, label),
+    trustKey: (key, label) => call('share:addTrustedKeyNamed', { key, label }),
     trustedRows: () => raw('share:listTrusted') as Promise<TrustedRow[]>,
-    trustStore: () => trust['readTrusted']?.() as Promise<Fields[]>,
-    renameTrusted: (fingerprint, label) => call('share:renameTrusted', fingerprint, label),
-    setTrustedEmail: (fingerprint, email) => call('share:setTrustedEmail', fingerprint, email),
-    removeTrusted: (fingerprint) => call('share:removeTrusted', fingerprint),
+    trustStore: () => share['readTrusted']?.() as Promise<Fields[]>,
+    renameTrusted: (fingerprint, label) => call('share:renameTrusted', { fingerprint, label }),
+    setTrustedEmail: (fingerprint, email) => call('share:setTrustedEmail', { fingerprint, email }),
+    removeTrusted: async (fingerprint) =>
+      ((await raw('share:removeTrusted', { fingerprint })) ?? {}) as Fields,
     addressesFor: async (fingerprints) =>
-      outcomeOf(await trust['addressesFor']?.(fingerprints)) as Fields,
-    vouchedBy: (key) => Promise.resolve(share['vouchedBy']?.(key)),
-    exportDiff: (entry, fingerprints) => call('share:export', entry, fingerprints),
+      outcomeOf(await share['addressesFor']?.(fingerprints)) as Fields,
+    vouchedBy: (key) => sharing.voucherOf(key),
+    exportDiff: (entry, fingerprints) => call('share:export', { entry, fingerprints }),
     importDiff: () => call('share:import'),
-    importDiffAt: (path) => call('share:importPath', path),
-    backupConfig: (bundle, passphrase) => call('config:backup', bundle, passphrase),
-    backupConfigTo: (...given) => call('config:backupTo', ...given),
-    restoreConfig: (passphrase) => call('config:restore', passphrase)
+    importDiffAt: (path) => call('share:importPath', { path }),
+    backupConfig: (bundle, passphrase) => call('config:backup', { bundle, passphrase }),
+    backupConfigTo: (bundle, passphrase, target) =>
+      call('config:backupTo', { bundle, passphrase, target }),
+    restoreConfig: (passphrase) => call('config:restore', { passphrase })
   }
 }

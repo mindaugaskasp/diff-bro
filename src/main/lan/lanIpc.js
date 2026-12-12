@@ -5,8 +5,15 @@ import { execFile } from 'child_process'
 import { hostname } from 'os'
 import { join } from 'path'
 import { promisify } from 'util'
-import { decryptionIdentities, getIdentity } from '../share'
-import { checkedTrustedName, readTrusted, removeTrusted, storeTrusted } from '../trustedKeys'
+import {
+  checkedTrustedName,
+  decryptionIdentities,
+  getIdentity,
+  onIdentityPersisted,
+  readTrusted,
+  removeTrusted,
+  storeTrusted
+} from '../share'
 import {
   openSealedWith,
   pairingKeyText,
@@ -17,7 +24,6 @@ import {
 import { readSnippetStore } from '../appData'
 import { entriesOf, isSecretEntry, parsedStore as parseStore } from '../../Modules/Vault/index'
 import { appendLog } from '../logger'
-import { onIdentityPersisted } from '../identityEvents'
 
 export const lanLent = {
   getIdentity,

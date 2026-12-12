@@ -1,504 +1,70 @@
-// Secure diff sharing — Electron glue (crypto is in src/Modules/Sharing). Each install
-// has two keypairs (private halves wrapped by the OS keychain); peers exchange
-// public .diffbrokey files both ways before a (single-recipient) share works.
-import { clipboard, dialog, ipcMain, safeStorage } from 'electron'
-import { readFile, rm, stat, writeFile } from 'fs/promises'
-import { basename } from 'path'
+// What the Sharing module is lent: Electron's keychain, dialogs and clipboard,
+// the storage folder, the read gate, the Mail module's rules for an address and
+// the Backup module's archive. The rest of legacy main reaches Sharing here.
+import { clipboard, dialog, safeStorage } from 'electron'
 import { dataFile } from './appData'
-import {
-  KEY_FORMAT,
-  IdentityUnavailableError as IdentityUnavailable,
-  bundleRefusal as validateSnippetBundle,
-  decodePublicKey,
-  encodePublicKey,
-  fingerprintOf as fingerprint,
-  guardedByIdentity as guardIdentity,
-  importedKeyName,
-  isAcceptedKeyFormat,
-  isRotationValid as verifyRotation,
-  keyNameProblem,
-  keyReadRefusal as keyReadError,
-  newIdentityKeys as createIdentityKeys,
-  normalizeKeyName,
-  openSealedWith,
-  rebuiltPublicKey,
-  shareFilename,
-  signRotation,
-  vettedConfig
-} from '../Modules/Sharing/index'
-import { isValidEmail } from '../Modules/Mail/index'
+import { isValidEmail, normalizeEmail } from '../Modules/Mail/index'
+import { keyFileName, startSharing } from '../Modules/Sharing/index'
 import { mayReadPath } from './files'
-import { identityPersisted } from './identityEvents'
-import {
-  checkedTrustedName,
-  readTrusted,
-  registerTrustedKeyIpc,
-  replaceTrusted,
-  storeTrusted
-} from './trustedKeys'
-import { sealAndWrite } from './shareExport'
 import { t } from './i18n'
 
-const PLAIN_PREFIX = 'plain:'
-
-// Reject absurdly large attacker-supplied files before JSON.parse.
-const MAX_SHARE_FILE_BYTES = 64 * 1024 * 1024
-const MAX_KEY_FILE_BYTES = 64 * 1024
-
-const privPath = () => dataFile('identity.key')
-const pubPath = () => dataFile('identity.pub')
-// Keys this machine has rotated away from. They DECRYPT and nothing else — a
-// diff sealed to the old key before it was replaced is still addressed to a key
-// we hold, and rotating must not destroy mail already in flight.
-const retiredPath = () => dataFile('retired-keys.key')
-
-// Identity present but unloadable (locked keychain, corruption). Surface it,
-// never regenerate — that silently rotates the public key and breaks every peer.
-export async function getIdentity() {
-  const [privRes, pubRes] = await Promise.allSettled([
-    readFile(privPath()),
-    readFile(pubPath(), 'utf-8')
-  ])
-  const missing = (r) => r.status === 'rejected' && r.reason?.code === 'ENOENT'
-
-  // Only BOTH halves missing is "first run": never regenerate over a recoverable key.
-  if (missing(privRes) && missing(pubRes)) {
-    const { priv, pub } = createIdentityKeys()
-    await persistIdentity(priv, pub)
-    return { priv, pub }
-  }
-  if (privRes.status === 'rejected' || pubRes.status === 'rejected') {
-    throw new IdentityUnavailable()
-  }
-
-  const identity = decodeIdentity(privRes.value, pubRes.value)
-  return upgradeIdentityFormat(identity)
-}
-
-function decodeIdentity(rawPriv, rawPub) {
-  try {
-    const isPlain = rawPriv.subarray(0, PLAIN_PREFIX.length).toString() === PLAIN_PREFIX
-    // A plaintext key while the keychain works is anomalous — refuse it as
-    // planted rather than adopt an attacker-supplied private key as our identity.
-    if (isPlain && safeStorage.isEncryptionAvailable()) throw new IdentityUnavailable()
-    const privJson = isPlain
-      ? rawPriv.subarray(PLAIN_PREFIX.length).toString()
-      : safeStorage.decryptString(rawPriv)
-    return { priv: JSON.parse(privJson), pub: JSON.parse(rawPub) }
-  } catch {
-    throw new IdentityUnavailable()
-  }
-}
-
-// Upgrade an older-format identity to the current format + 128-bit fingerprint,
-// keeping the SAME key material, so exports aren't rejected by current peers.
-async function upgradeIdentityFormat(identity) {
-  const currentFp = fingerprint(identity.pub.sign, identity.pub.box)
-  if (identity.pub.format === KEY_FORMAT && identity.pub.fingerprint === currentFp) return identity
-  // Spread first: rebuilding field-by-field erased the rotation record and the
-  // user's own display name every time a format upgrade ran.
-  const pub = { ...identity.pub, format: KEY_FORMAT, fingerprint: currentFp }
-  await persistIdentity(identity.priv, pub)
-  return { priv: identity.priv, pub }
-}
-
-/**
- * Every identity this machine can DECRYPT with: the current one first, then the
- * retired ones. Nothing here is ever used to sign or seal.
- * @returns {Promise<object[]>}
- */
-export async function decryptionIdentities() {
-  return [await getIdentity(), ...(await readRetired())]
-}
-
-async function readRetired() {
-  let raw
-  try {
-    raw = await readFile(retiredPath())
-  } catch {
-    return []
-  }
-  try {
-    const isPlain = raw.subarray(0, PLAIN_PREFIX.length).toString() === PLAIN_PREFIX
-    if (isPlain && safeStorage.isEncryptionAvailable()) return []
-    const json = isPlain
-      ? raw.subarray(PLAIN_PREFIX.length).toString()
-      : safeStorage.decryptString(raw)
-    const list = JSON.parse(json)
-    return Array.isArray(list) ? list.filter((k) => k?.priv?.box && k?.pub?.fingerprint) : []
-  } catch {
-    return []
-  }
-}
-
-const wrapSecret = (json) =>
-  safeStorage.isEncryptionAvailable()
-    ? safeStorage.encryptString(json)
-    : Buffer.from(PLAIN_PREFIX + json)
-
-/**
- * Replace this machine's identity, keeping the old one as decrypt-only.
- *
- * What this DOES buy: a leaked private key stops being able to sign new files
- * in your name, once your peers hold the new key. What it does NOT: it cannot
- * make already-sent diffs unreadable — those are encrypted to the RECIPIENT's
- * key, and yours only signed them.
- * @returns {Promise<{ ok: true, fingerprint: string, retired: number }>}
- */
-export async function rotateIdentity() {
-  const previous = await getIdentity()
-  const next = createIdentityKeys()
-  const rotation = signRotation({
-    oldPriv: previous.priv,
-    oldFp: previous.pub.fingerprint,
-    newPriv: next.priv,
-    newFp: next.pub.fingerprint
-  })
-  const retired = [{ priv: previous.priv, pub: previous.pub }, ...(await readRetired())]
-  await writeFile(retiredPath(), wrapSecret(JSON.stringify(retired)), { mode: 0o600 })
-  await persistIdentity(next.priv, { ...next.pub, rotation })
-  return { ok: true, fingerprint: next.pub.fingerprint, retired: retired.length }
-}
-
-/**
- * Destroy the retired private keys. Separate and deliberate: it is the right
- * move when a key LEAKED, and it permanently gives up every unopened diff
- * addressed to those keys.
- */
-export async function destroyRetiredKeys() {
-  const count = (await readRetired()).length
-  await rm(retiredPath(), { force: true })
-  return { ok: true, destroyed: count }
-}
-
-async function persistIdentity(priv, pub) {
-  const privJson = JSON.stringify(priv)
-  const out = safeStorage.isEncryptionAvailable()
-    ? safeStorage.encryptString(privJson)
-    : Buffer.from(PLAIN_PREFIX + privJson)
-  await writeFile(privPath(), out, { mode: 0o600 })
-  await writeFile(pubPath(), JSON.stringify(pub, null, 2))
-  identityPersisted()
-}
-
-// Every export of this key carries a valid name: the given one, or the one
-// already stored. A nameless or over-long name refuses the export.
-export async function pubWithLabel(rawLabel) {
-  const { priv, pub } = await getIdentity()
-  const wanted = rawLabel ?? pub.label
-  const problem = keyNameProblem(wanted)
-  if (problem) throw new Error(`name-${problem}`)
-  const label = normalizeKeyName(wanted)
-  if (pub.label !== label) {
-    pub.label = label
-    await persistIdentity(priv, pub)
-  }
-  return pub
-}
-
-export function keyFileBasename(label, fp) {
-  const slug = label.replace(/[^\w.-]+/g, '-').replace(/^-+|-+$/g, '')
-  return (slug ? `${slug}-diffbro-key` : `diffbro-public-key-${fp}`) + '.diffbrokey'
-}
-
-// Public key material + a RECOMPUTED fingerprint (the stated one is never
-// trusted) + a default label. Throws on malformed/oversized.
-async function parseKeyFileAt(path) {
-  const { size } = await stat(path)
-  if (size > MAX_KEY_FILE_BYTES) throw new Error('too large')
-  const key = decodePublicKey(await readFile(path, 'utf-8'))
-  if (!isAcceptedKeyFormat(key.format) || !key.sign || !key.box) throw new Error('bad format')
-  const embedded = importedKeyName(key.label)
-  return {
-    key: rebuiltPublicKey(key),
-    fp: fingerprint(key.sign, key.box),
-    defaultLabel: embedded || basename(path).replace(/\.diffbrokey$/i, '')
-  }
-}
-
-// What a read key becomes for the renderer to name: never your own key.
-async function keyOffer(read) {
-  let parsed
-  try {
-    parsed = await read()
-  } catch (err) {
-    return { error: keyReadError(err) }
-  }
-  if (parsed.fp === (await getIdentity()).pub.fingerprint) return { error: 'own-key' }
-  const { key, fp, defaultLabel } = parsed
-  return { ok: true, key, fingerprint: fp, defaultLabel, vouchedBy: await vouchedBy(key) }
-}
-
-// Size + filename-integrity guards on the untrusted file before openSealed does
-// the crypto vetting. Shared by the dialog and drag-drop importers.
-async function openSharedFileAt(path) {
-  let file
-  try {
-    const { size } = await stat(path)
-    if (size > MAX_SHARE_FILE_BYTES) return { error: 'not-a-share-file' }
-    file = JSON.parse(await readFile(path, 'utf-8'))
-  } catch {
-    return { error: 'not-a-share-file' }
-  }
-  // A shared diff must keep its hashed filename; a renamed file is refused.
-  if (file?.ciphertext && basename(path) !== shareFilename(file)) {
-    return { error: 'renamed' }
-  }
-  return openSealedWith(file, await decryptionIdentities(), await readTrusted())
-}
-
-/**
- * The label of an ALREADY-TRUSTED key that signed this one's rotation record —
- * or null. The predecessor's signing key is read from the trust store, never
- * from the file, or the record would be vouching for itself.
- *
- * Advisory by construction: whoever holds a leaked private key can sign a
- * rotation to a key of their own, so this downgrades the out-of-band check and
- * never replaces it. The UI must say WHICH key vouched.
- * @param {object} key
- * @returns {Promise<string|null>}
- */
-export async function vouchedBy(key) {
-  const record = key?.rotation
-  if (!record?.from) return null
-  const previous = (await readTrusted()).find((t) => t.fingerprint === record.from)
-  if (!previous?.sign) return null
-  return verifyRotation(record, previous.sign, key) ? previous.label || record.from : null
-}
-
-// Lent at launch by the Backup module: the configuration archive is its to seal and open.
 const backup = {}
+/** @param {object} lent  the Backup module, which is started after this */
 export const lendBackup = (lent) => Object.assign(backup, lent)
 
-export function registerShareIpc() {
-  registerTrustedKeyIpc()
+const filtersOf = (kind) => [{ name: kind.filterName, extensions: [kind.extension] }]
 
-  // Creates the keypairs on first use, no "generate keys" step; null if unloadable.
-  // Rotation is deliberate and irreversible in one direction: the old key is
-  // retired (decrypt-only), never deleted, so unopened diffs addressed to it
-  // still open.
-  ipcMain.handle(
-    'share:rotate',
-    guardIdentity(async () => rotateIdentity())
-  )
-  ipcMain.handle('share:retiredCount', async () => (await readRetired()).length)
-  ipcMain.handle('share:destroyRetired', async () => destroyRetiredKeys())
-
-  ipcMain.handle('share:myFingerprint', async () => {
-    try {
-      return (await getIdentity()).pub.fingerprint
-    } catch (err) {
-      if (err instanceof IdentityUnavailable) return null
-      throw err
-    }
-  })
-
-  // Export one saved diff as a sealed file addressed to one recipient or several.
-  // entry: { name, createdAt, expiresAt, snapshot }
-  ipcMain.handle(
-    'share:export',
-    guardIdentity(async (e, entry, recipientFps) => {
-      const identity = await getIdentity()
-      const res = await sealAndWrite({ entry, recipientFps, identity })
-      if (!res.ok) return res
-      return { ok: true, path: res.path, to: res.recipients.map((r) => r.label).join(', ') }
-    })
-  )
-
-  ipcMain.handle(
-    'share:import',
-    guardIdentity(async () => {
+export const sharing = startSharing({
+  fileAt: dataFile,
+  keychain: {
+    isAvailable: () => safeStorage.isEncryptionAvailable(),
+    wrap: (text) => safeStorage.encryptString(text),
+    unwrap: (wrapped) => safeStorage.decryptString(Buffer.from(wrapped))
+  },
+  desktop: {
+    pickFile: async (kind) => {
       const { canceled, filePaths } = await dialog.showOpenDialog({
-        title: t('dialog.importSharedDiff'),
+        title: kind.title,
         properties: ['openFile'],
-        filters: [{ name: t('fileFilter.sharedDiff'), extensions: ['diffbro'] }]
+        filters: filtersOf(kind)
       })
-      if (canceled || !filePaths.length) return { canceled: true }
-      return openSharedFileAt(filePaths[0])
-    })
-  )
-
-  // Drop variant, plus the read gate: an invented path is refused as elsewhere.
-  const importAt = (e, p) => (mayReadPath(p) ? openSharedFileAt(p) : { error: 'not-permitted' })
-  ipcMain.handle('share:importPath', guardIdentity(importAt))
-
-  ipcMain.handle('share:myLabel', async () => {
-    try {
-      return normalizeKeyName((await getIdentity()).pub.label)
-    } catch (err) {
-      if (err instanceof IdentityUnavailable) return ''
-      throw err
-    }
-  })
-
-  // Save this install's public key for handoff; `label` is its cosmetic display name.
-  ipcMain.handle(
-    'share:exportPublicKey',
-    guardIdentity(async (e, label) => {
-      const pub = await pubWithLabel(label)
+      return canceled || !filePaths.length ? null : filePaths[0]
+    },
+    saveFile: async (kind) => {
       const { canceled, filePath } = await dialog.showSaveDialog({
-        title: t('dialog.exportPublicKey'),
-        defaultPath: keyFileBasename(normalizeKeyName(pub.label), pub.fingerprint),
-        filters: [{ name: t('fileFilter.publicKey'), extensions: ['diffbrokey'] }]
+        title: kind.title,
+        defaultPath: kind.defaultName,
+        filters: filtersOf(kind)
       })
-      if (canceled || !filePath) return { canceled: true }
-      await writeFile(filePath, encodePublicKey(pub))
-      return { ok: true, path: filePath, fingerprint: pub.fingerprint }
-    })
-  )
+      return canceled || !filePath ? null : filePath
+    },
+    clipboardText: () => clipboard.readText(),
+    copyText: (text) => clipboard.writeText(text),
+    canRead: (path) => mayReadPath(path)
+  },
+  addresses: { isValid: isValidEmail, normalizedEmail: normalizeEmail },
+  archive: {
+    sealConfig: (bundle, passphrase) => backup.sealConfig(bundle, passphrase),
+    openConfig: (blob, passphrase) => backup.openConfig(blob, passphrase),
+    zipArchive: (target, blob) => backup.zipArchive(target, blob)
+  },
+  translate: t
+})
 
-  // Same public-key payload as the export file, to the clipboard. Private key
-  // never leaves this process (rule 4).
-  ipcMain.handle(
-    'share:copyPublicKey',
-    guardIdentity(async (e, label) => {
-      const pub = await pubWithLabel(label)
-      clipboard.writeText(encodePublicKey(pub))
-      return { ok: true, fingerprint: pub.fingerprint }
-    })
-  )
+export const getIdentity = () => sharing.identity()
+export const decryptionIdentities = () => sharing.openingIdentities()
+export const pubWithLabel = (label) => sharing.namedPublicKey(label)
+export const keyFileBasename = keyFileName
+export const readTrusted = () => sharing.trustedKeys()
+export const storeTrusted = (key, fp, label) => sharing.storeTrusted(key, fp, label || fp)
+export const checkedTrustedName = (fp, label) => sharing.checkedTrustedName(fp, label)
+export const addressesFor = (fingerprints) => sharing.addressesFor(fingerprints)
+export const onIdentityPersisted = (listener) => sharing.onIdentityChanged(listener)
 
-  // Validate a peer's key but DON'T store it — the renderer names it first, then
-  // commits via share:addTrustedKeyNamed.
-  ipcMain.handle(
-    'share:addTrustedKey',
-    guardIdentity(async () => {
-      const { canceled, filePaths } = await dialog.showOpenDialog({
-        title: t('dialog.addTrustedKey'),
-        properties: ['openFile'],
-        filters: [{ name: t('fileFilter.publicKey'), extensions: ['diffbrokey'] }]
-      })
-      if (canceled || !filePaths.length) return { canceled: true }
-
-      return keyOffer(() => parseKeyFileAt(filePaths[0]))
-    })
-  )
-
-  // Read + validate a dragged-in .diffbrokey by path WITHOUT storing it, so
-  // the renderer can prompt for a name first. Public key material only.
-  ipcMain.handle(
-    'share:readKeyFile',
-    guardIdentity(async (e, path) => {
-      if (!mayReadPath(path)) return { error: 'not-permitted' }
-      return keyOffer(() => parseKeyFileAt(path))
-    })
-  )
-
-  // Fingerprint recomputed from the key material — the renderer's is never trusted.
-  ipcMain.handle(
-    'share:addTrustedKeyNamed',
-    guardIdentity(async (e, key, label) => {
-      if (!isAcceptedKeyFormat(key?.format) || !key.sign || !key.box) return { error: 'not-a-key' }
-      const fp = fingerprint(key.sign, key.box)
-      if (fp === (await getIdentity()).pub.fingerprint) return { error: 'own-key' }
-      const named = await checkedTrustedName(fp, label)
-      if (named.error) return named
-      await storeTrusted(key, fp, named.label)
-      return { ok: true, label: named.label, fingerprint: fp, vouchedBy: await vouchedBy(key) }
-    })
-  )
-
-  // The private key only leaves this process inside the passphrase-encrypted
-  // blob (rule 4) — which is why identity and trusted are read HERE, in main,
-  // rather than passed in by the renderer.
-  ipcMain.handle(
-    'config:backup',
-    guardIdentity(async (e, bundle, passphrase) => {
-      if (typeof passphrase !== 'string' || !passphrase) return { error: 'bad-request' }
-      const { canceled, filePath } = await dialog.showSaveDialog({
-        title: t('dialog.backupConfig'),
-        defaultPath: 'diffbro-config-backup.diffbroconf',
-        filters: [{ name: t('fileFilter.configuration'), extensions: ['diffbroconf'] }]
-      })
-      if (canceled || !filePath) return { canceled: true }
-
-      await writeFile(filePath, await sealBundle(bundle, passphrase))
-      return { ok: true, path: filePath }
-    })
-  )
-
-  // The same seal as a zip at a path the CLI named; the module refuses a path it may not write.
-  ipcMain.handle(
-    'config:backupTo',
-    guardIdentity(async (e, bundle, passphrase, target) => {
-      if (typeof passphrase !== 'string' || !passphrase) return { error: 'bad-request' }
-      if (typeof target !== 'string' || !target) return { error: 'bad-request' }
-      const zipped = backup.zipArchive(target, await sealBundle(bundle, passphrase))
-      return zipped.ok ? { ok: true, path: zipped.value } : { ok: false, error: zipped.error }
-    })
-  )
-
-  ipcMain.handle('config:restore', async (e, passphrase) => {
-    const { canceled, filePaths } = await dialog.showOpenDialog({
-      title: t('dialog.restoreConfig'),
-      properties: ['openFile'],
-      filters: [{ name: t('fileFilter.configuration'), extensions: ['diffbroconf'] }]
-    })
-    if (canceled || !filePaths.length) return { canceled: true }
-
-    const blob = await readConfigFile(filePaths[0])
-    if (blob == null) return { error: 'not-a-config-file' }
-
-    const res = await backup.openConfig(blob, passphrase)
-    if (!res.ok) return { error: res.error }
-    return applyRestoredConfig(res.value)
-  })
+export async function removeTrusted(fp) {
+  const isRemoved = await sharing.isTrustRemoved(fp)
+  return isRemoved ? { ok: true } : { ok: false, error: 'unknown-recipient' }
 }
 
-// One sealing path for both destinations. identity/trusted are read in main and
-// go straight into the envelope — they are never handed to the renderer.
-async function sealBundle(bundle, passphrase) {
-  const identity = await getIdentity()
-  const trusted = await readTrusted()
-  const { snippets = null, settings = null, vault = null, session = null } = bundle ?? {}
-  return backup.sealConfig({ identity, trusted, snippets, settings, vault, session }, passphrase)
-}
-
-async function readConfigFile(path) {
-  try {
-    const { size } = await stat(path)
-    if (size > MAX_SHARE_FILE_BYTES) return null
-    return await readFile(path, 'utf-8')
-  } catch {
-    return null
-  }
-}
-
-// Keep the outgoing key as decrypt-only, exactly as rotateIdentity does:
-// replacing an identity outright orphans every diff sealed to it that has not
-// been imported yet.
-async function retireCurrentIdentity(incomingFp) {
-  let previous
-  try {
-    previous = await getIdentity()
-  } catch {
-    return
-  }
-  if (previous.pub.fingerprint === incomingFp) return
-  const retired = [{ priv: previous.priv, pub: previous.pub }, ...(await readRetired())]
-  await writeFile(retiredPath(), wrapSecret(JSON.stringify(retired)), { mode: 0o600 })
-}
-
-// A decryptable backup is still validated (same checks as a snippet import)
-// before anything is applied.
-async function applyRestoredConfig({ identity, trusted, snippets, settings, vault, session }) {
-  const vetted = vettedConfig(
-    { identity, trusted, snippets, vault },
-    { isValidEmail, snippetRefusal: validateSnippetBundle }
-  )
-  if (vetted.error) return { error: vetted.error }
-  if (vetted.identity) {
-    await retireCurrentIdentity(vetted.identity.pub.fingerprint)
-    await persistIdentity(vetted.identity.priv, vetted.identity.pub)
-  }
-  if (vetted.trusted) await replaceTrusted(vetted.trusted)
-  // Vetted here, re-encrypted there: main caps the shape and the count before
-  // the renderer is handed anything to loop over.
-  return {
-    ok: true,
-    snippets: snippets ?? null,
-    settings: settings ?? null,
-    vault: vetted.vault,
-    session: typeof session === 'string' ? session : null
-  }
-}
+export const sealAndWrite = ({ entry, recipientFps, identity }) =>
+  sharing.sealAndWrite({ entry, fingerprints: recipientFps, identity })

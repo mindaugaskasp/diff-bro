@@ -56,6 +56,27 @@ import { resetStorageFolderChannel } from '../../Modules/Vault/Contract/ResetSto
 import { revealStorageFolderChannel } from '../../Modules/Vault/Contract/RevealStorageFolderChannel'
 import { revealStoreChannel } from '../../Modules/Vault/Contract/RevealStoreChannel'
 import { relaunchAppChannel } from '../../Modules/Vault/Contract/RelaunchAppChannel'
+import { backupConfigChannel } from '../../Modules/Sharing/Contract/BackupConfigChannel'
+import { backupConfigToChannel } from '../../Modules/Sharing/Contract/BackupConfigToChannel'
+import { copyKeyChannel } from '../../Modules/Sharing/Contract/CopyKeyChannel'
+import { destroyRetiredKeysChannel } from '../../Modules/Sharing/Contract/DestroyRetiredKeysChannel'
+import { exportDiffChannel } from '../../Modules/Sharing/Contract/ExportDiffChannel'
+import { exportKeyChannel } from '../../Modules/Sharing/Contract/ExportKeyChannel'
+import { importDiffAtChannel } from '../../Modules/Sharing/Contract/ImportDiffAtChannel'
+import { importDiffChannel } from '../../Modules/Sharing/Contract/ImportDiffChannel'
+import { ownFingerprintChannel } from '../../Modules/Sharing/Contract/OwnFingerprintChannel'
+import { ownKeyLabelChannel } from '../../Modules/Sharing/Contract/OwnKeyLabelChannel'
+import { peekClipboardKeyChannel } from '../../Modules/Sharing/Contract/PeekClipboardKeyChannel'
+import { pickKeyFileChannel } from '../../Modules/Sharing/Contract/PickKeyFileChannel'
+import { readKeyFileChannel } from '../../Modules/Sharing/Contract/ReadKeyFileChannel'
+import { removeTrustedChannel } from '../../Modules/Sharing/Contract/RemoveTrustedChannel'
+import { renameTrustedChannel } from '../../Modules/Sharing/Contract/RenameTrustedChannel'
+import { restoreConfigChannel } from '../../Modules/Sharing/Contract/RestoreConfigChannel'
+import { retiredKeyCountChannel } from '../../Modules/Sharing/Contract/RetiredKeyCountChannel'
+import { rotateKeyChannel } from '../../Modules/Sharing/Contract/RotateKeyChannel'
+import { trustKeyChannel } from '../../Modules/Sharing/Contract/TrustKeyChannel'
+import { trustedEmailChannel } from '../../Modules/Sharing/Contract/TrustedEmailChannel'
+import { trustedKeysChannel } from '../../Modules/Sharing/Contract/TrustedKeysChannel'
 
 export const CHANNELS = [
   hashTextChannel,
@@ -115,5 +136,26 @@ export const CHANNELS = [
   resetStorageFolderChannel,
   revealStorageFolderChannel,
   revealStoreChannel,
-  relaunchAppChannel
+  relaunchAppChannel,
+  backupConfigChannel,
+  backupConfigToChannel,
+  copyKeyChannel,
+  destroyRetiredKeysChannel,
+  exportDiffChannel,
+  exportKeyChannel,
+  importDiffAtChannel,
+  importDiffChannel,
+  ownFingerprintChannel,
+  ownKeyLabelChannel,
+  peekClipboardKeyChannel,
+  pickKeyFileChannel,
+  readKeyFileChannel,
+  removeTrustedChannel,
+  renameTrustedChannel,
+  restoreConfigChannel,
+  retiredKeyCountChannel,
+  rotateKeyChannel,
+  trustKeyChannel,
+  trustedEmailChannel,
+  trustedKeysChannel
 ] as const

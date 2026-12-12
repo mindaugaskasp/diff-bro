@@ -33,6 +33,7 @@ export function idleLegacyMain(): LegacyMain {
       openExternal: () => Promise.resolve(),
       showItemInFolder: (): void => undefined
     },
+    sharing: { routes: [] },
     vault: {
       routes: [],
       syncRoutes: [],
