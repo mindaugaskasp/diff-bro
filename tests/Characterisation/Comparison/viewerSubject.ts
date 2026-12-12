@@ -6,16 +6,14 @@
 import { type ComputedRef, type Ref, createApp, h } from 'vue'
 import { useDiffStore as appUseDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useCaptureRegion as legacyCaptureRegion } from '../../../src/renderer/src/composables/useCaptureRegion.js'
-import { useKeyColumns as legacyKeyColumns } from '../../../src/renderer/src/composables/useKeyColumns.js'
-import { usePreviewResize as legacyPreviewResize } from '../../../src/renderer/src/composables/usePreviewResize.js'
-import { useResizable as legacyResizable } from '../../../src/renderer/src/composables/useResizable.js'
-import { useSpreadsheetDiff as legacySpreadsheetDiff } from '../../../src/renderer/src/composables/useSpreadsheetDiff.js'
-import {
-  TOLERANCES as legacyTolerances,
-  TOLERANCE_UNITS as legacyUnits
-} from '../../../src/renderer/src/composables/useToleranceChoice.js'
-import { useVirtualRows as legacyVirtualRows } from '../../../src/renderer/src/composables/useVirtualRows.js'
-import { useZoomPan as legacyZoomPan } from '../../../src/renderer/src/composables/useZoomPan.js'
+import { useKeyColumns as legacyKeyColumns } from '../../../src/Modules/Spreadsheet/Renderer/useKeyColumns'
+import { usePreviewResize as legacyPreviewResize } from '../../../src/App/Renderer/usePreviewResize'
+import { useResizable as legacyResizable } from '../../../src/Modules/Comparison/Renderer/useResizable'
+import { TOLERANCES as legacyTolerances } from '../../../src/Modules/Spreadsheet/Renderer/tolerances'
+import { TOLERANCE_UNITS as legacyUnits } from '../../../src/Modules/Spreadsheet/Renderer/toleranceUnits'
+import { useSpreadsheetDiff as moduleSpreadsheetDiff } from '../../../src/Modules/Spreadsheet/Renderer/useSpreadsheetDiff'
+import { useVirtualRows as legacyVirtualRows } from '../../../src/Modules/Comparison/Renderer/useVirtualRows'
+import { useZoomPan as moduleZoomPan } from '../../../src/Modules/Comparison/Renderer/useZoomPan'
 import * as scrolling from '../../../src/renderer/src/utils/diffScroller.js'
 
 type Loose = (...given: readonly unknown[]) => unknown
@@ -36,6 +34,7 @@ export interface RowWindow {
   readonly padBottom: number
 }
 
+// The cases hand in a stand-in for the box: nothing is laid out here.
 export const useVirtualRows = (...given: readonly unknown[]): ComputedRef<RowWindow> =>
   run(legacyVirtualRows, ...given)
 
@@ -54,11 +53,7 @@ export interface ZoomPan {
   onUp(): void
 }
 
-export function useZoomPan(): ZoomPan {
-  const legacy = run(legacyZoomPan) as Record<string, never>
-  const moved = { offsetX: legacy['tx'], offsetY: legacy['ty'], percent: legacy['pct'] }
-  return { ...legacy, ...moved } as unknown as ZoomPan
-}
+export const useZoomPan = (): ZoomPan => moduleZoomPan()
 
 // ── the preview's height ─────────────────────────────────────────────────────
 
@@ -70,10 +65,7 @@ export interface PreviewResize {
   reset(): void
 }
 
-export function usePreviewResize(space: () => number): PreviewResize {
-  const { resizing, ...rest } = run(legacyPreviewResize, space) as Record<string, never>
-  return { ...rest, isResizing: resizing } as unknown as PreviewResize
-}
+export const usePreviewResize = (space: () => number): PreviewResize => legacyPreviewResize(space)
 
 // ── the columns that name a row ──────────────────────────────────────────────
 
@@ -112,18 +104,12 @@ export interface SpreadsheetDiff {
   clearKeyColumns(): void
 }
 
-export function useSpreadsheetDiff(): SpreadsheetDiff {
-  const { identical, showFormulas, ...rest } = run(legacySpreadsheetDiff) as Record<string, never>
-  return {
-    ...rest,
-    isIdentical: identical,
-    isShowingFormulas: showFormulas
-  } as unknown as SpreadsheetDiff
-}
+export const useSpreadsheetDiff = (): SpreadsheetDiff =>
+  moduleSpreadsheetDiff(() => appUseDiffStore().gridSheets() as never) as unknown as SpreadsheetDiff
 
 // ── the scrolling box a picture is taken of ──────────────────────────────────
 
-export interface Band {
+interface Band {
   readonly top: number
   readonly bottom: number
 }
@@ -145,13 +131,6 @@ export const diffScroller = (): Scroller | null => run(scrolling.getDiffScroller
 export const registerDiffScroller = (scroller: Scroller | null): void => {
   run(scrolling.setDiffScroller, scroller)
 }
-export const selectedBand = (pane: unknown): Band | null => run(scrolling.selectedBand, pane)
-export const monacoScroller = (...given: readonly unknown[]): Scroller =>
-  run(scrolling.monacoScroller, ...given)
-export const monacoDiffScroller = (editorOf: () => unknown): Scroller =>
-  run(scrolling.monacoDiffScroller, editorOf)
-export const elementScroller = (elementOf: () => unknown): Scroller =>
-  run(scrolling.elementScroller, elementOf)
 
 // ── what the cases stand on ──────────────────────────────────────────────────
 

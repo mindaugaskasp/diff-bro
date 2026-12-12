@@ -6,9 +6,9 @@ import {
   diffDiagrams,
   focusDiff,
   naturalWidthOf,
-  unionSource
+  unionSource,
+  useZoomPan
 } from '../../../Modules/Comparison/renderer'
-import { useZoomPan } from '../composables/useZoomPan'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
 import MermaidDiagram from './MermaidDiagram.vue'
@@ -29,7 +29,7 @@ const type = ref('')
 let buildSeq = 0
 // The same pan/zoom the Mermaid viewer dialog uses — a 35-node service map is
 // unreadable at fit-width, and a second gesture implementation would drift.
-const { scale, tx, ty, pct, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
+const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
 const stage = ref(null)
 
 const changed = (list) => (list ?? []).filter((x) => x.status !== 'same')
@@ -48,7 +48,7 @@ function sizeToNatural() {
 }
 
 const zoomStyle = computed(() => ({
-  transform: `translate(${tx.value}px, ${ty.value}px) scale(${scale.value})`,
+  transform: `translate(${offsetX.value}px, ${offsetY.value}px) scale(${scale.value})`,
   transformOrigin: 'top center'
 }))
 
@@ -118,7 +118,7 @@ watch(
           <AppIcon name="minus" />
         </button>
         <button class="dg-pct" :data-tip="$t('diagramDiffViewer.resetToFit')" @click="fit">
-          {{ pct }}%
+          {{ percent }}%
         </button>
         <button
           class="dg-zbtn"

@@ -1,19 +1,19 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useSpreadsheetDiff } from '../composables/useSpreadsheetDiff'
-import { TOLERANCES, TOLERANCE_UNITS } from '../composables/useToleranceChoice'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
-import { useVirtualRows } from '../composables/useVirtualRows'
-import { GRID_ROW_HEIGHT, zoomedPx } from '../../../Modules/Comparison/renderer'
+import { GRID_ROW_HEIGHT, useVirtualRows, zoomedPx } from '../../../Modules/Comparison/renderer'
 import { useUiStore } from '../stores/uiStore'
 import SheetTabBar from './SheetTabBar.vue'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import {
   RowMatchMenu,
   SpreadsheetGrid,
+  TOLERANCES,
+  TOLERANCE_UNITS,
   changeRegister,
-  toCsv
+  toCsv,
+  useSpreadsheetDiff
 } from '../../../Modules/Spreadsheet/renderer'
 import SpreadsheetStatusBand from './SpreadsheetStatusBand.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -25,9 +25,9 @@ const {
   active,
   activeSheet,
   totals,
-  identical,
+  isIdentical: identical,
   select,
-  showFormulas,
+  isShowingFormulas: showFormulas,
   hasFormulas,
   toleranceId,
   customValue,
@@ -35,7 +35,7 @@ const {
   activeKeyColumns,
   toggleKeyColumn,
   clearKeyColumns
-} = useSpreadsheetDiff()
+} = useSpreadsheetDiff(() => store.gridSheets())
 
 const allRows = computed(() => activeSheet.value?.rows ?? [])
 

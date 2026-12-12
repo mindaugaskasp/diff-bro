@@ -5,9 +5,9 @@
 import { computed, ref } from 'vue'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
-import { useVirtualRows } from '../composables/useVirtualRows'
 import {
   STRUCTURE_ROW_HEIGHT,
+  useVirtualRows,
   visibleStructureRows,
   zoomedPx
 } from '../../../Modules/Comparison/renderer'

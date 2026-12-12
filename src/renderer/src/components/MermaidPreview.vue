@@ -1,9 +1,8 @@
 <script setup>
 // The snippet editor's live Mermaid preview + an "expand to full viewer" button.
 import { ref } from 'vue'
-import { usePreviewResize } from '../composables/usePreviewResize'
-import { useZoomPan } from '../composables/useZoomPan'
-import { DIAGRAM_THEME_OPTIONS } from '../../../Modules/Comparison/renderer'
+import { usePreviewResize } from '../../../App/Renderer/usePreviewResize'
+import { DIAGRAM_THEME_OPTIONS, useZoomPan } from '../../../Modules/Comparison/renderer'
 import MermaidDiagram from './MermaidDiagram.vue'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -18,11 +17,11 @@ const diagramTheme = ref('auto')
 const paper = ref('')
 const root = ref(null)
 const size = usePreviewResize(() => root.value?.parentElement?.clientHeight ?? Infinity)
-const { scale, tx, ty, pct, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
+const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
 </script>
 
 <template>
-  <div ref="root" class="mmd-preview" :class="{ resizing: size.resizing.value }">
+  <div ref="root" class="mmd-preview" :class="{ resizing: size.isResizing.value }">
     <div
       class="mmd-grip"
       role="separator"
@@ -57,7 +56,7 @@ const { scale, tx, ty, pct, zoom, fit, onWheel, onDown, onMove, onUp } = useZoom
             :data-tip="$t('mermaidPreview.resetZoom')"
             @click="fit"
           >
-            {{ pct }}%
+            {{ percent }}%
           </button>
           <button
             type="button"
@@ -91,7 +90,7 @@ const { scale, tx, ty, pct, zoom, fit, onWheel, onDown, onMove, onUp } = useZoom
       >
         <div
           class="transform"
-          :style="{ transform: `translate(${tx}px, ${ty}px) scale(${scale})` }"
+          :style="{ transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})` }"
         >
           <MermaidDiagram :code="code" :theme="diagramTheme" @paper="paper = $event" />
         </div>

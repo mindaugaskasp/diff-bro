@@ -5,9 +5,9 @@ import {
   buildRowPlan,
   lineSpanOf,
   rowsIn,
+  useVirtualRows,
   zoomedPx
 } from '../../../Modules/Comparison/renderer'
-import { useVirtualRows } from './useVirtualRows'
 import { useUiStore } from '../stores/uiStore'
 
 // The row height and the window that measures it, together — they are one fact.

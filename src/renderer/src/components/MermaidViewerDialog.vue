@@ -3,13 +3,15 @@
 // maximize; follows OS fullscreen.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useBackdropClose } from '../../../Shared/Ui/useBackdropClose'
-import { useResizable } from '../composables/useResizable'
 import { useFullScreen } from '../composables/useFullScreen'
-import { useZoomPan } from '../composables/useZoomPan'
 import MermaidDiagram from './MermaidDiagram.vue'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { DIAGRAM_THEME_OPTIONS } from '../../../Modules/Comparison/renderer'
+import {
+  DIAGRAM_THEME_OPTIONS,
+  useResizable,
+  useZoomPan
+} from '../../../Modules/Comparison/renderer'
 import { useUiStore } from '../stores/uiStore'
 
 const ui = useUiStore()
@@ -32,7 +34,7 @@ const MIN = { width: 360, height: 260 }
 const CORNERS = ['nw', 'ne', 'sw', 'se']
 
 const { rect, setCentered, beginResize } = useResizable({ min: MIN })
-const { scale, tx, ty, pct, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
+const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
 const maxed = ref(false)
 
 const panelStyle = computed(() => ({
@@ -107,7 +109,7 @@ onBeforeUnmount(() => {
           >
             <AppIcon name="minus" />
           </button>
-          <span class="pct" @click="fit">{{ pct }}%</span>
+          <span class="pct" @click="fit">{{ percent }}%</span>
           <button
             class="tbtn"
             :data-tip="$t('mermaidViewerDialog.zoomIn')"
@@ -165,7 +167,7 @@ onBeforeUnmount(() => {
       >
         <div
           class="transform"
-          :style="{ transform: `translate(${tx}px, ${ty}px) scale(${scale})` }"
+          :style="{ transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})` }"
         >
           <MermaidDiagram
             :code="view.code"
