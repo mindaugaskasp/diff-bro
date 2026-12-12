@@ -1,2 +1,6 @@
 export { diffLocks } from './Domain/diffLocks'
 export { lockPairOf } from './Domain/lockPairOf'
+export { structuredKind } from './Domain/structuredKind'
+export { structurePairDiff } from './Domain/structurePairDiff'
+export type { StructureReaders } from './Domain/StructureReaders'
+export { visibleStructureRows } from './Domain/visibleStructureRows'

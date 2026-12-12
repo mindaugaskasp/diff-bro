@@ -1,10 +1,9 @@
 import { defineStore } from 'pinia'
 import { resolveAdapter } from '../adapters'
-import { structuredKind } from '../utils/structuralDiff'
 import { delimitedComparable, delimitedKind } from '../../../Modules/Spreadsheet/renderer'
 import { restoredSemanticView, shouldOpenSemantic } from '../utils/viewChrome'
 import { lockPair } from '../../../App/Renderer/lockPair'
-import { structurePairDiff } from '../utils/structurePair'
+import { structuredFormatOf, structurePair } from '../../../App/Renderer/structureComparison'
 import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { isSecret, snippetSource } from '../../../Modules/Snippets/renderer'
@@ -137,7 +136,7 @@ export const useDiffStore = defineStore('diff', {
     // offer (different formats, unparseable, or not structured at all).
     structuredFormat: (s) =>
       s.ready && s.left?.content !== undefined && s.right?.content !== undefined
-        ? structuredKind(s.left, s.right)
+        ? structuredFormatOf(s.left, s.right)
         : null,
     // The delimiter both sides parse as, when they are delimited text — the same
     // toggle, showing a grid instead of a tree.
@@ -167,7 +166,7 @@ export const useDiffStore = defineStore('diff', {
       return this.delimitedFormat ? 'appToolbar.structureGrid' : 'appToolbar.structure'
     },
     structureDiff() {
-      return structurePairDiff(this.left, this.right, this.structuredFormat)
+      return structurePair(this.left, this.right, this.structuredFormat)
     },
     lockPair() {
       return lockPair(this.left, this.right)

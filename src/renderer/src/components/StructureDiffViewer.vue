@@ -1,7 +1,7 @@
 <script setup>
 // The structure-aware view: one tree of the two documents merged, each row
 // marked with what happened to it. Rows carry their own depth, so this renders
-// a flat list rather than nesting components (see utils/structuralDiff).
+// a flat list rather than nesting components (see diffStructures).
 import { computed, ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
@@ -9,7 +9,7 @@ import { useVirtualRows } from '../composables/useVirtualRows'
 import { SD_ROW_H } from '../utils/virtualRows'
 import { zoomedPx } from '../utils/diffZoom'
 import { useUiStore } from '../stores/uiStore'
-import { visibleStructureRows } from '../utils/structureRows'
+import { visibleStructureRows } from '../../../Modules/Comparison/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
 
@@ -73,7 +73,7 @@ const retyped = (row) => row.status === 'changed' && row.leftType !== row.rightT
       >
         <span class="sd-mark" aria-hidden="true">{{ MARK[row.status] }}</span>
         <span class="sd-key">{{ row.label }}</span>
-        <template v-if="!row.container">
+        <template v-if="!row.isContainer">
           <span v-if="row.left !== undefined" class="sd-val old">{{ row.left }}</span>
           <span v-if="row.status === 'changed'" class="sd-arrow" aria-hidden="true">→</span>
           <span v-if="row.right !== undefined && row.status !== 'same'" class="sd-val new">{{
@@ -92,7 +92,7 @@ const retyped = (row) => row.status === 'changed' && row.leftType !== row.rightT
         <span class="chg">{{ $t('count.changed', result?.stats.changed ?? 0) }}</span> ·
         <span class="del">{{ $t('count.removed', result?.stats.removed ?? 0) }}</span>
       </span>
-      <span v-if="result?.hidden" class="capped">{{
+      <span v-if="result?.hiddenCount" class="capped">{{
         $t('structureDiffViewer.firstRowsShown', { n: result.rows.length })
       }}</span>
       <span>{{ $t('count.rows', shown.length) }}</span>
