@@ -174,27 +174,11 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     reason: 'Legacy tests script the bridge as plain objects; two old names are cast.'
   },
   {
-    file: 'tests/Characterisation/Sharing/sealingSubject.ts',
-    reason: 'The frozen suite casts the answers of the sealing core of two eras.'
+    file: 'tests/Characterisation/Sharing/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Sharing of two eras, and a fake Electron.'
   },
   {
-    file: 'tests/Characterisation/Sharing/keysSubject.ts',
-    reason: 'The frozen suite casts the answers of the key rules of two eras.'
-  },
-  {
-    file: 'tests/Characterisation/Sharing/bundleSubject.ts',
-    reason: 'The frozen suite casts the snippet file and vetting of two eras.'
-  },
-  {
-    file: 'tests/Characterisation/Sharing/glueSubject.ts',
-    reason: 'The frozen suite casts a fake Electron and channel answers of two eras.'
-  },
-  {
-    file: 'tests/Characterisation/Sharing/windowSubject.ts',
-    reason: 'The frozen suite casts the answers of untyped helpers and composables.'
-  },
-  {
-    file: 'tests/Characterisation/Sharing/storeSubject.ts',
-    reason: 'The frozen suite reads the share store of two eras by field name; cast here.'
+    file: 'tests/Characterisation/Merge/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Merge of two eras, and a fake Electron.'
   }
 ]
