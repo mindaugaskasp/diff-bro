@@ -3,19 +3,23 @@
 // index of a file on disk, the policy for a window of lines, decoding a
 // file's bytes, batching files opened together, and checksums. The suites
 // beside it are frozen through the conversion; only these bindings move.
-import * as decoding from '../../../src/main/decodeText.js'
-import * as aligning from '../../../src/main/hashDiff.js'
-import * as hashing from '../../../src/main/hashing.js'
-import * as indexing from '../../../src/main/lineIndex.js'
-import * as scanning from '../../../src/main/lineIndexCore.js'
-import * as batching from '../../../src/main/openFileBatch.js'
-import * as windows from '../../../src/main/streamWindow.js'
 
-type Loose = (...given: readonly unknown[]) => unknown
-
-// Told as whatever the binding beside it says: the legacy code is untyped.
-const run = (legacy: unknown, ...given: readonly unknown[]): never =>
-  (legacy as Loose)(...given) as never
+import { batchOpenFiles } from '../../../src/Modules/Comparison/Application/batchOpenFiles'
+import { diffDigests } from '../../../src/Modules/Comparison/Domain/diffDigests'
+import { digestBytes } from '../../../src/Modules/Comparison/Domain/digestBytes'
+import type { DigestSide } from '../../../src/Modules/Comparison/Domain/DigestSide'
+import { LineParser } from '../../../src/Modules/Comparison/Domain/LineParser'
+import { lineWindow } from '../../../src/Modules/Comparison/Domain/lineWindow'
+import { HASH_ALGORITHMS } from '../../../src/Modules/Comparison/Domain/hashAlgorithms'
+import { MAX_INDEXED_LINES as MODULE_INDEXED_LINES } from '../../../src/Modules/Comparison/Domain/maxIndexedLines'
+import { MAX_LINE_BYTES as MODULE_LINE_BYTES } from '../../../src/Modules/Comparison/Domain/maxLineBytes'
+import { MAX_WINDOW_ROWS as MODULE_WINDOW_ROWS } from '../../../src/Modules/Comparison/Domain/maxWindowRows'
+import { decodeBuffer } from '../../../src/Modules/Comparison/Infrastructure/decodeBuffer'
+import { decodeText } from '../../../src/Modules/Comparison/Infrastructure/decodeText'
+import { hashBuffer } from '../../../src/Modules/Comparison/Infrastructure/hashBuffer'
+import { hashFile } from '../../../src/Modules/Comparison/Infrastructure/hashFile'
+import { indexedLines } from '../../../src/Modules/Comparison/Infrastructure/indexedLines'
+import { indexFile } from '../../../src/Modules/Comparison/Infrastructure/indexFile'
 
 // ── a line's digest, and the scanner that finds lines ────────────────────────
 
@@ -31,10 +35,7 @@ export interface LineRecord extends Digest {
   readonly length: number
 }
 
-export function digestOf(text: string): Digest {
-  const lanes: { hi: number; lo: number } = run(scanning.digestBytes, Buffer.from(text))
-  return { high: lanes.hi, low: lanes.lo }
-}
+export const digestOf = (text: string): Digest => digestBytes(Buffer.from(text))
 
 export interface Scan {
   readonly lines: LineRecord[]
@@ -45,35 +46,26 @@ export interface Scan {
   readonly bytesSeen: number
 }
 
-interface LegacyScanner {
-  push(chunk: Uint8Array): void
-  end(): void
-  ['full'](): boolean
-  count(): number
-  bytesSeen(): number
-}
-
 // Scans text fed in chunks of some size, so a line, a CRLF or a lone CR can
 // straddle two reads.
 export function scanOf(text: string, feeding: { chunk?: number; maxLines?: number } = {}): Scan {
   const bytes = Buffer.from(text, 'utf8')
   const lines: LineRecord[] = []
-  const onLine = (...[offset = 0, length = 0, high = 0, low = 0]: number[]): void =>
-    void lines.push({ offset, length, high, low })
-  const options =
-    feeding.maxLines === undefined ? { onLine } : { onLine, maxLines: feeding.maxLines }
-  const scanner: LegacyScanner = run(scanning.createLineScanner, options)
+  const parser = new LineParser(
+    (offset, length, digest) => void lines.push({ offset, length, ...digest }),
+    feeding.maxLines
+  )
   const step = feeding.chunk ?? Math.max(1, bytes.length)
-  for (let fed = 0; fed < bytes.length && !scanner.full(); fed += step) {
-    scanner.push(bytes.subarray(fed, Math.min(bytes.length, fed + step)))
+  for (let fed = 0; fed < bytes.length && !parser.isFull(); fed += step) {
+    parser.push(bytes.subarray(fed, Math.min(bytes.length, fed + step)))
   }
-  scanner.end()
+  parser.end()
   return {
     lines,
     texts: lines.map((line) => bytes.toString('utf8', line.offset, line.offset + line.length)),
-    isFull: scanner.full(),
-    count: scanner.count(),
-    bytesSeen: scanner.bytesSeen()
+    isFull: parser.isFull(),
+    count: parser.count(),
+    bytesSeen: parser.bytesSeen()
   }
 }
 
@@ -103,9 +95,9 @@ interface Budget {
   readonly maxRuns?: number
 }
 
-const sideOf = (lines: readonly string[]): object => ({
-  ['hi']: Uint32Array.from(lines, (line) => digestOf(line).high),
-  ['lo']: Uint32Array.from(lines, (line) => digestOf(line).low),
+const sideOf = (lines: readonly string[]): DigestSide => ({
+  high: Uint32Array.from(lines, (line) => digestOf(line).high),
+  low: Uint32Array.from(lines, (line) => digestOf(line).low),
   count: lines.length
 })
 
@@ -131,24 +123,20 @@ function boundsOf(
 export function alignmentOf(
   ...[left, right, budget]: [readonly string[], readonly string[], Budget?]
 ): Alignment {
-  const sides = [sideOf(left), sideOf(right)]
-  const told: { runs: Int32Array; additions: number; deletions: number; ['approximate']: boolean } =
-    budget === undefined
-      ? run(aligning.diffDigests, ...sides)
-      : run(aligning.diffDigests, ...sides, budget)
+  const told = diffDigests(sideOf(left), sideOf(right), budget)
   return {
     runs: runsOf(told.runs),
     packedLength: told.runs.length,
     additions: told.additions,
     deletions: told.deletions,
-    isApproximate: told.approximate
+    isApproximate: told.isApproximate
   }
 }
 
 // ── a file's line index ──────────────────────────────────────────────────────
 
-export const MAX_INDEXED_LINES: number = indexing.MAX_INDEXED_LINES
-export const MAX_LINE_BYTES: number = indexing.MAX_LINE_BYTES
+export const MAX_INDEXED_LINES: number = MODULE_INDEXED_LINES
+export const MAX_LINE_BYTES: number = MODULE_LINE_BYTES
 
 export interface FileIndex {
   readonly count: number
@@ -161,51 +149,33 @@ export interface FileIndex {
   lines(from: number, until: number): Promise<string[]>
 }
 
-interface LegacyIndex {
-  count: number
-  offsets: Float64Array
-  lengths: Uint32Array
-  ['hi']: Uint32Array
-  ['lo']: Uint32Array
-  bytesScanned: number
-  ['truncated']: boolean
-}
-
 export async function indexOf(
   path: string,
   reading?: { maxLines?: number; chunkSize?: number }
 ): Promise<FileIndex> {
-  const walked: Promise<LegacyIndex> =
-    reading === undefined ? run(indexing.indexFile, path) : run(indexing.indexFile, path, reading)
-  const index = await walked
+  const index = await indexFile(path, reading)
   return {
     count: index.count,
     offsets: [...index.offsets],
     lengths: [...index.lengths],
-    digests: [...index.hi].map((high, line) => ({ high, low: index.lo[line] ?? 0 })),
+    digests: [...index.high].map((high, line) => ({ high, low: index.low[line] ?? 0 })),
     bytesScanned: index.bytesScanned,
-    isTruncated: index.truncated,
-    lines: (from, until) => run(indexing.readLines, index, from, until)
+    isTruncated: index.isTruncated,
+    lines: (from, until) => indexedLines(index, from, until)
   }
 }
 
 // ── a window of lines, as a request states it ────────────────────────────────
 
-export const MAX_WINDOW_ROWS: number = windows.MAX_WINDOW_ROWS
+export const MAX_WINDOW_ROWS: number = MODULE_WINDOW_ROWS
 
 export type Window =
   | { readonly side: 'left' | 'right'; readonly from: number; readonly to: number }
   | { readonly refusal: string }
 
 export function windowOf(asked: unknown, counts: { left: number; right: number }): Window {
-  const told: { error?: string; side: 'left' | 'right'; from: number; to: number } = run(
-    windows.validateWindow,
-    asked,
-    counts
-  )
-  return told.error === undefined
-    ? { side: told.side, from: told.from, to: told.to }
-    : { refusal: told.error }
+  const told = lineWindow(asked, counts)
+  return told.ok ? told.value : { refusal: told.error }
 }
 
 // ── decoding a file's bytes ──────────────────────────────────────────────────
@@ -217,8 +187,8 @@ export interface Decoded {
 
 // With the encoding a detector guessed, which the platform may not know.
 export const decodedAs = (bytes: Uint8Array, label: string | null): Decoded =>
-  run(decoding.decodeBuffer, bytes, label)
-export const decodedText = (bytes: Uint8Array): Decoded => run(decoding.decodeText, bytes)
+  decodeBuffer(bytes, label)
+export const decodedText = (bytes: Uint8Array): Decoded => decodeText(bytes)
 
 // ── files opened together ────────────────────────────────────────────────────
 
@@ -227,13 +197,11 @@ export function batchOpener(
   deliver: (paths: string[]) => void,
   spanMs: number
 ): (path: string) => void {
-  return run(batching.batchOpenFiles, deliver, spanMs)
+  return batchOpenFiles(deliver, spanMs)
 }
 
 // ── checksums ────────────────────────────────────────────────────────────────
 
-export const ALGORITHMS: readonly string[] = hashing.ALGORITHMS
-export const hashesOf = (bytes: Uint8Array): Record<string, string> =>
-  run(hashing.hashBuffer, bytes)
-export const fileHashes = (path: string): Promise<Record<string, string>> =>
-  run(hashing.hashFile, path)
+export const ALGORITHMS: readonly string[] = HASH_ALGORITHMS
+export const hashesOf = (bytes: Uint8Array): Record<string, string> => hashBuffer(bytes)
+export const fileHashes = (path: string): Promise<Record<string, string>> => hashFile(path)
