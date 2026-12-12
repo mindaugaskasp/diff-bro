@@ -18,14 +18,14 @@ const SAID = {
 }
 const saidFor = (code) => (SAID[code] ? t(SAID[code]) : code || t('gitToolSettings.configFailed'))
 
-const refresh = async () => (status.value = await window.api.gitToolStatus())
+const refresh = async () => (status.value = (await window.api.gitToolStatus({})).value ?? null)
 onMounted(refresh)
 
 async function toggle(on) {
   busy.value = true
   error.value = ''
-  const res = on ? await window.api.gitToolRegister() : await window.api.gitToolUnregister()
-  if (res && res.ok === false) error.value = saidFor(res.error)
+  const res = on ? await window.api.registerGitTool({}) : await window.api.unregisterGitTool({})
+  if (!res.ok && res.error !== 'cancelled') error.value = saidFor(res.error)
   await refresh()
   busy.value = false
 }
@@ -40,8 +40,8 @@ async function toggle(on) {
     </i18n-t>
 
     <SettingToggle
-      v-if="status?.available"
-      :is-checked="!!status?.registered"
+      v-if="status?.isAvailable"
+      :is-checked="!!status?.isRegistered"
       :is-disabled="busy"
       @change="toggle"
     >
@@ -49,7 +49,7 @@ async function toggle(on) {
     </SettingToggle>
     <p v-else-if="status" class="hint">{{ $t('gitToolSettings.notOnPath') }}</p>
 
-    <p v-if="status?.registered" class="hint">
+    <p v-if="status?.isRegistered" class="hint">
       {{ $t('gitToolSettings.aMergeOpensItsTwo') }}
     </p>
     <p v-if="error" class="hint">{{ error }}</p>

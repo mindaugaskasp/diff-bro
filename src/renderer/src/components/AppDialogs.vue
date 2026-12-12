@@ -39,7 +39,8 @@ import {
 } from '../../../App/Renderer/sharingViews'
 import { EmailHandoffDialog } from '../../../Modules/Mail/renderer'
 import { useEmailStore } from '../../../App/Renderer/useEmailStore'
-import { ConflictsDialog, useConflictsStore } from '../features/merge'
+import { ConflictsDialog } from '../../../App/Renderer/mergeViews'
+import { useConflictsStore } from '../../../App/Renderer/useConflictsStore'
 import { ComparePromptDialog, useOpenWithStore } from '../features/openWith'
 import { PairingDialogs } from '../../../App/Renderer/lanViews'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
@@ -92,7 +93,7 @@ const openWith = useOpenWithStore()
   <ErrorReportDialog v-if="errors.visible" />
   <PasteConfirmDialog v-if="paste.prompt" />
   <CliBlockedDialog v-if="store.cliBlocked" />
-  <ConflictsDialog v-if="conflicts.open" />
+  <ConflictsDialog v-if="conflicts.isOpen" />
   <ComparePromptDialog v-if="openWith.prompt" />
   <PairingDialogs />
 </template>

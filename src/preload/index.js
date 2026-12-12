@@ -5,7 +5,6 @@ import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
-import { legacyMergeApi } from '../App/Preload/legacyMergeApi'
 import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
@@ -21,7 +20,15 @@ contextBridge.exposeInMainWorld('api', {
   readFile: (path, opts) => ipcRenderer.invoke('file:read', path, opts),
   // A merge git is waiting on, and registering as git's tool. A file is
   // never named from here: text, and a row's index.
-  ...legacyMergeApi(modules),
+  cancelMerge: modules.cancelMerge,
+  conflictRows: modules.conflictRows,
+  endMergeWalk: modules.endMergeWalk,
+  gitToolStatus: modules.gitToolStatus,
+  openConflict: modules.openConflict,
+  registerGitTool: modules.registerGitTool,
+  saveMerge: modules.saveMerge,
+  takeConflictSide: modules.takeConflictSide,
+  unregisterGitTool: modules.unregisterGitTool,
   // `format` names a row of main's own export table; never an extension.
   exportDiffFile: (payload) => ipcRenderer.invoke('diff:exportFile', payload),
   // Streamed comparison: files too large to hold are indexed by line in main

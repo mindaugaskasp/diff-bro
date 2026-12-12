@@ -14,7 +14,7 @@ import { useTabsStore } from '../stores/tabsStore'
 import { isSnippetTab } from '../utils/tabs'
 import { useImageExportStore } from '../features/imageExport'
 import { ZOOM_DEFAULT, zoomLabel } from '../utils/diffZoom'
-import { useConflictsStore } from '../features/merge'
+import { useConflictsStore } from '../../../App/Renderer/useConflictsStore'
 import { useClaudeStore } from '../../../App/Renderer/useClaudeStore'
 import { useCommands } from '../composables/useCommands'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -61,14 +61,14 @@ const actionState = computed(() => ({
         <!-- The way back to the conflicts list while git is still walking, for
              when there is no merge view on screen carrying its own chip. -->
         <button
-          v-if="conflicts.live && conflicts.isWalk"
+          v-if="conflicts.isLive && conflicts.isWalk()"
           class="btn btn-sm"
           :data-tip="$t('merge.reopenTip')"
           data-testid="toolbar-conflicts"
           @click="conflicts.show()"
         >
           <AppIcon name="git-merge" />
-          {{ $t('merge.conflictsLeft', conflicts.remaining) }}
+          {{ $t('merge.conflictsLeft', conflicts.remaining()) }}
         </button>
         <button
           v-if="zoomed && !onSnippet"

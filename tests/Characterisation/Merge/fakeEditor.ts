@@ -2,7 +2,7 @@
 // matters: text held as text, edits that land between two positions, and
 // decorations that move with the text around them as the real editor's do.
 
-export interface Range {
+interface Range {
   readonly startLineNumber: number
   readonly startColumn: number
   readonly endLineNumber: number

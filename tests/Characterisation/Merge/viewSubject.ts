@@ -4,30 +4,34 @@
 // conversion; only these bindings move.
 //
 // Main is a script that answers by meaning, and the editors are fakes.
-import * as monaco from 'monaco-editor'
 import { createPinia, setActivePinia } from 'pinia'
-import { vi } from 'vitest'
-import { type Ref, nextTick, ref } from 'vue'
-import { useConflictsStore } from '../../../src/renderer/src/features/merge/conflictsStore.js'
-import { useMergeStore } from '../../../src/renderer/src/features/merge/mergeStore.js'
-import { bindMergeKeys } from '../../../src/renderer/src/features/merge/useMergeKeys.js'
-import { useMergePanes } from '../../../src/renderer/src/features/merge/useMergePanes.js'
-import { useMergePaneSizes } from '../../../src/renderer/src/features/merge/useMergePaneSizes.js'
-import { type Decoration, type FakeEditor, type Range, fakeEditor } from './fakeEditor'
+import { nextTick, ref } from 'vue'
+import { MERGE_EDITOR_OPTIONS } from '../../../src/App/Renderer/mergeEditorOptions'
+import type { MergeClient } from '../../../src/Modules/Merge/Contract/MergeClient'
+import { bindMergeKeys } from '../../../src/Modules/Merge/Renderer/bindMergeKeys'
+import type { ConflictsStore } from '../../../src/Modules/Merge/Renderer/ConflictsStore'
+import { createConflictsStore } from '../../../src/Modules/Merge/Renderer/createConflictsStore'
+import { createMergeStore } from '../../../src/Modules/Merge/Renderer/createMergeStore'
+import type { MergeShown, MergeStore } from '../../../src/Modules/Merge/Renderer/MergeStore'
+import { type MergePanes, useMergePanes } from '../../../src/Modules/Merge/Renderer/useMergePanes'
+import { useMergePaneSizes } from '../../../src/Modules/Merge/Renderer/useMergePaneSizes'
+import type { Workbench } from '../../../src/Modules/Merge/Renderer/Workbench'
+import { err } from '../../../src/Shared/Kernel/err'
+import { ok } from '../../../src/Shared/Kernel/ok'
+import { type Decoration, type FakeEditor, fakeEditor } from './fakeEditor'
 
 type Fields = Readonly<Record<string, unknown>>
-type Loose = (...given: readonly unknown[]) => unknown
 
 // ── main, by meaning ─────────────────────────────────────────────────────────
 
-export interface Row {
+interface Row {
   readonly name: string
   readonly dir: string
   readonly tally: number
   readonly state: string
 }
 
-export interface Main {
+interface Main {
   // Whether main writes the merged file.
   isSaved: boolean
   rows: Row[] | null
@@ -38,7 +42,7 @@ export interface Main {
   readonly asked: [string, ...unknown[]][]
 }
 
-const world: { main: Main; kept: Map<string, string> } = {
+const world: { main: Main; kept: Map<string, unknown> } = {
   main: { isSaved: true, rows: [], taken: { isDone: true }, opened: null, asked: [] },
   kept: new Map()
 }
@@ -48,51 +52,41 @@ const note = (name: string, ...given: unknown[]): void =>
 
 function takenAnswer(): unknown {
   const taken = world.main.taken
-  if (taken === null) return undefined
-  return { ok: taken.isDone, ['wasCurrent']: taken.isCurrent === true, error: taken.refusal }
+  if (taken === null) return err('failed')
+  return taken.isDone ? ok({ isCurrent: taken.isCurrent === true }) : err(taken.refusal ?? 'failed')
 }
 
-function installBridge(): void {
-  const bridge = {
-    ['writeMerged']: (text: unknown): Promise<Fields> => {
-      note('save', text)
-      return Promise.resolve({ ok: world.main.isSaved })
-    },
-    cancelMerge: (): Promise<Fields> => {
-      note('cancel')
-      return Promise.resolve({ ok: true })
-    },
-    ['conflictList']: (): Promise<unknown> => {
-      note('rows')
-      return Promise.resolve(world.main.rows)
-    },
-    takeConflictSide: (index: unknown, side: unknown): Promise<unknown> => {
-      note('take', index, side)
-      return Promise.resolve(takenAnswer())
-    },
-    openConflict: (index: unknown): Promise<Fields> => {
-      note('open', index)
-      const opened = world.main.opened
-      return Promise.resolve(opened ? { ok: true, ...opened } : { ok: false, error: 'blocked' })
-    },
-    endMergeWalk: (): Promise<void> => {
-      note('endWalk')
-      return Promise.resolve()
-    }
+// Main's channels, answering from the script.
+const client = {
+  saveMerge: (request: Fields): Promise<unknown> => {
+    note('save', request['text'])
+    return Promise.resolve(world.main.isSaved ? ok({ path: null }) : err('write-failed'))
+  },
+  cancelMerge: (): Promise<unknown> => {
+    note('cancel')
+    return Promise.resolve(ok({}))
+  },
+  conflictRows: (): Promise<unknown> => {
+    note('rows')
+    return Promise.resolve(world.main.rows ? ok(world.main.rows) : err('failed'))
+  },
+  takeConflictSide: (request: Fields): Promise<unknown> => {
+    note('take', request['index'], request['side'])
+    return Promise.resolve(takenAnswer())
+  },
+  openConflict: (request: Fields): Promise<unknown> => {
+    note('open', request['index'])
+    return Promise.resolve(world.main.opened ? ok(world.main.opened) : err('blocked'))
+  },
+  endMergeWalk: (): Promise<unknown> => {
+    note('endWalk')
+    return Promise.resolve(ok({}))
   }
-  Object.assign(window, { api: bridge })
-}
-
-// What the window keeps between launches, as text under a name.
-vi.mock('../../../src/renderer/src/persist.js', async (original) => ({
-  ...(await original<object>()),
-  ['loadPersisted']: (name: string): string | null => world.kept.get(name) ?? null,
-  ['savePersisted']: (name: string, contents: string): void => void world.kept.set(name, contents)
-}))
+} as unknown as MergeClient
 
 // ── the merge on screen ──────────────────────────────────────────────────────
 
-export interface MergeState {
+interface MergeState {
   readonly isOpen: boolean
   readonly fileName: string
   readonly position: number
@@ -115,49 +109,36 @@ export interface MergeState {
   readonly isWalkShown: boolean
 }
 
-type LegacyMerge = ReturnType<typeof useMergeStore> & Record<string, unknown>
-
-const regionOf = (region: Fields): MergeState['regions'][number] => ({
-  ours: region['ours'] as string[],
-  theirs: region['theirs'] as string[],
-  isResolved: region['resolved'] === true
-})
-
-function walkOf(
-  store: LegacyMerge
-): Pick<MergeState, 'fileName' | 'position' | 'total'> &
-  Pick<MergeState, 'oursName' | 'theirsName' | 'at'> {
-  const {
+function mergeState(store: MergeStore): MergeState {
+  const { fileName, position, total, oursName, theirsName, at: index } = store
+  return {
     fileName,
     position,
     total,
     oursName,
     theirsName,
-    at: index
-  } = store as unknown as MergeState
-  return { fileName, position, total, oursName, theirsName, at: index }
-}
-
-function mergeState(store: LegacyMerge): MergeState {
-  return {
-    ...walkOf(store),
-    isOpen: store.open,
-    merged: store.result,
+    at: index,
+    isOpen: store.isOpen,
+    merged: store.merged,
     ours: store.ours,
     theirs: store.theirs,
-    ancestor: store.base,
-    regionSpans: [...(store.regionLines as { line: number; count: number }[])],
-    regions: (store.regions as Fields[]).map(regionOf),
+    ancestor: store.ancestor,
+    regionSpans: store.regionSpans.map((span) => ({ ...span })),
+    regions: store.regions.map((region) => ({
+      ours: [...region.ours],
+      theirs: [...region.theirs],
+      isResolved: region.isResolved
+    })),
     error: store.error,
-    hasMixedEndings: store.mixedEndings,
-    isSaved: store.saved,
-    remaining: store.remaining,
-    canSave: store.canSave,
-    isWalkShown: store.showsWalk
+    hasMixedEndings: store.hasMixedEndings,
+    isSaved: store.isSaved,
+    remaining: store.remaining(),
+    canSave: store.canSave(),
+    isWalkShown: store.isWalkShown()
   }
 }
 
-export interface Merge {
+interface Merge {
   state(): MergeState
   // Main delivered a merge: the conflicted text, and the sides when git has them.
   begin(shown: Fields): void
@@ -171,7 +152,7 @@ export interface Merge {
 
 // ── the list of conflicted files ─────────────────────────────────────────────
 
-export interface ConflictsState {
+interface ConflictsState {
   readonly rows: Row[]
   readonly at: number
   readonly isOpen: boolean
@@ -185,25 +166,23 @@ export interface ConflictsState {
   readonly current: Row | null
 }
 
-type LegacyConflicts = ReturnType<typeof useConflictsStore> & Record<string, unknown>
-
-function conflictsState(store: LegacyConflicts): ConflictsState {
+function conflictsState(store: ConflictsStore): ConflictsState {
   return {
-    rows: (store.rows as Row[]).map((row) => ({ ...row })),
+    rows: store.rows.map((row) => ({ ...row })),
     at: store.at,
-    isOpen: store.open,
-    isLive: store.live,
-    isDismissed: store.dismissed,
-    isBusy: store.busy,
+    isOpen: store.isOpen,
+    isLive: store.isLive,
+    isDismissed: store.isDismissed,
+    isBusy: store.isBusy,
     error: store.error,
-    remaining: store.remaining,
-    doneCount: store.done,
-    isWalk: store.isWalk,
-    current: store.current
+    remaining: store.remaining(),
+    doneCount: store.doneCount(),
+    isWalk: store.isWalk(),
+    current: store.current()
   }
 }
 
-export interface Conflicts {
+interface Conflicts {
   state(): ConflictsState
   begin(shown: unknown): void
   select(index: number): void
@@ -224,7 +203,7 @@ export interface Conflicts {
 
 // ── the three panes ──────────────────────────────────────────────────────────
 
-export interface PaneRegion {
+interface PaneRegion {
   readonly line: number
   readonly count: number
   readonly mark: 'open' | 'current' | 'done'
@@ -232,14 +211,14 @@ export interface PaneRegion {
 
 // How a pane draws what it marks: the class of each band or tint, the class
 // of the strip beside it, and whether it is marked in the scrollbar.
-export interface Drawn {
+interface Drawn {
   readonly className: unknown
   readonly edge: unknown
   readonly isWholeLine: boolean
   readonly hasRulerMark: boolean
 }
 
-export interface PanesView {
+interface PanesView {
   readonly texts: { ours: string; merged: string; theirs: string }
   readonly regions: PaneRegion[]
   readonly bands: {
@@ -308,72 +287,16 @@ function sideView(editor: FakeEditor): {
   }
 }
 
-const takesOf = (side: readonly Fields[]): PanesView['takes']['ours'] =>
-  side.map((button) => ({
-    index: button['index'] as number,
-    top: button['top'] as number,
-    isDim: button['dim'] === true
-  }))
-
-// The fake under the names the legacy code calls an editor by. A line is
-// revealed once it was centred, given the caret and focused.
-function legacyEditor(fake: FakeEditor): object {
-  const caret = { line: 0 }
-  const model = {
-    ['getEOL']: fake.eol,
-    ['getLineCount']: fake.lineCount,
-    ['getLineMaxColumn']: fake.lineEnd,
-    ['getDecorationRange']: fake.rangeOf,
-    ['getValueInRange']: fake.textIn
-  }
-  return {
-    ['getModel']: (): object => model,
-    ['getValue']: fake.text,
-    ['setValue']: fake.setText,
-    deltaDecorations: fake.decorate,
-    ['executeEdits']: (...[, edits]: [string, { range: Range; text: string }[]]): void => {
-      for (const edit of edits) fake.replace(edit.range, edit.text)
-    },
-    onDidScrollChange: fake.onScroll,
-    onDidChangeModelContent: fake.onChange,
-    ['getTopForLineNumber']: fake.topOf,
-    ['getLayoutInfo']: (): object => ({ height: fake.height() }),
-    ['getScrollTop']: fake.scrollTop,
-    setScrollTop: fake.scrollTo,
-    revealLineInCenter: (line: number): void => void Object.assign(caret, { line }),
-    setPosition: (): void => undefined,
-    focus: (): void => {
-      fake.reveal(caret.line)
-    },
-    dispose: fake.dispose
-  }
-}
-
-interface LegacyPanes {
-  create(): void
-  reveal(index: number): void
-  take(index: number, choice: string): void
-  takeAll(choice: string): void
-  takes: Ref<Record<'ours' | 'theirs', Fields[]>>
-}
-
-const FULL_RULER_LANE = 7
-
 function drawnBy(editor: FakeEditor): Drawn[] {
-  return editor.decorations().map(({ options }) => {
-    const ruler = options['overviewRuler'] as Fields | undefined
-    const hasRulerMark = Boolean(ruler?.['color']) && ruler?.['position'] === FULL_RULER_LANE
-    const edge = options['linesDecorationsClassName']
-    return {
-      className: options['className'],
-      edge,
-      isWholeLine: options['isWholeLine'] === true,
-      hasRulerMark
-    }
-  })
+  return editor.decorations().map(({ options }) => ({
+    className: options['className'],
+    edge: options['edgeClassName'],
+    isWholeLine: options['isWholeLine'] === true,
+    hasRulerMark: Boolean(options['rulerColor'])
+  }))
 }
 
-function panesView(panes: LegacyPanes, editors: Panes['editors']): PanesView {
+function panesView(panes: MergePanes, editors: Panes['editors']): PanesView {
   const { ours, merged, theirs } = editors
   const regions = merged.decorations()
   return {
@@ -385,45 +308,35 @@ function panesView(panes: LegacyPanes, editors: Panes['editors']): PanesView {
     bands: { ours: sideView(ours).bands, theirs: sideView(theirs).bands },
     tints: { ours: sideView(ours).tints, theirs: sideView(theirs).tints },
     drawn: { ours: drawnBy(ours), merged: drawnBy(merged), theirs: drawnBy(theirs) },
-    takes: { ours: takesOf(panes.takes.value.ours), theirs: takesOf(panes.takes.value.theirs) }
+    takes: { ours: [...panes.takes.value.ours], theirs: [...panes.takes.value.theirs] }
   }
 }
 
-// The options the three editors share: everything but their text, whether
-// they can be typed in, and the theme's own name.
-const OWN_OPTIONS = ['value', 'readOnly', 'theme']
-
-function sharedOptions(asked: readonly Fields[]): Fields {
-  const [first = {}] = asked
-  return Object.fromEntries(Object.entries(first).filter(([name]) => !OWN_OPTIONS.includes(name)))
-}
-
-function openPanes(merge: LegacyMerge): Panes {
+function openPanes(merge: MergeStore): Panes {
   const made: FakeEditor[] = []
-  const asked: Fields[] = []
-  const create = (...[, options]: [unknown, Fields]): object => {
-    asked.push(options)
-    const fake = fakeEditor(String(options['value']), options['readOnly'] === true)
-    made.push(fake)
-    return legacyEditor(fake)
-  }
-  vi.spyOn(monaco.editor, 'create').mockImplementation(
-    create as unknown as typeof monaco.editor.create
-  )
+  const workbench = {
+    createEditor: (...[, text, isReadOnly]: [HTMLElement, string, boolean]): FakeEditor => {
+      const fake = fakeEditor(text, isReadOnly)
+      made.push(fake)
+      return fake
+    },
+    theme: (): unknown => 'light',
+    applyTheme: (): void => undefined
+  } as unknown as Workbench
   const element = document.createElement('div')
   const containers = {
-    ours: ref<unknown>(element),
-    ['result']: ref<unknown>(element),
-    theirs: ref<unknown>(element)
+    ours: ref<HTMLElement | null>(element),
+    merged: ref<HTMLElement | null>(element),
+    theirs: ref<HTMLElement | null>(element)
   }
-  const panes = (useMergePanes as Loose)(containers, merge) as LegacyPanes
+  const panes = useMergePanes(containers, merge, workbench)
   panes.create()
   const [ours, merged, theirs] = made
   if (!ours || !merged || !theirs) throw new Error('three editors were not made')
   const editors = { ours, merged, theirs }
   return {
     editors,
-    editorOptions: sharedOptions(asked),
+    editorOptions: MERGE_EDITOR_OPTIONS,
     view: () => panesView(panes, editors),
     take: (index, choice): void => {
       panes.take(index, choice)
@@ -436,7 +349,7 @@ function openPanes(merge: LegacyMerge): Panes {
     },
     untilSettled: () => nextTick(),
     detach: async (): Promise<void> => {
-      containers.result.value = null
+      containers.merged.value = null
       await nextTick()
     }
   }
@@ -452,36 +365,61 @@ export interface Window {
   openPanes(): Panes
 }
 
-// A fresh window: no merge on screen, no walk, main answering as it does when
-// all is well.
-function mergeOver(merge: LegacyMerge): Merge {
-  const run = (name: string, ...given: unknown[]): unknown => (merge[name] as Loose)(...given)
+function mergeOver(merge: MergeStore): Merge {
   return {
     state: () => mergeState(merge),
-    begin: (shown): void => void run('begin', shown),
-    markResolved: (index): void => void run('markResolved', index),
-    step: (delta): void => void run('step', delta),
-    isSaveDone: () => run('save') as Promise<boolean>,
-    close: () => run('close') as Promise<void>,
-    dismiss: (): void => void run('dismiss')
+    begin: (shown): void => {
+      merge.begin(shown as unknown as MergeShown)
+    },
+    markResolved: (index): void => {
+      merge.markResolved(index)
+    },
+    step: (delta): void => {
+      merge.step(delta)
+    },
+    isSaveDone: async (): Promise<boolean> => {
+      if (!merge.canSave()) return false
+      await merge.save()
+      return merge.error === ''
+    },
+    close: () => merge.close(),
+    dismiss: (): void => {
+      merge.dismiss()
+    }
   }
 }
 
-function conflictsOver(conflicts: LegacyConflicts): Conflicts {
-  const run = (name: string, ...given: unknown[]): unknown => (conflicts[name] as Loose)(...given)
+function conflictsOver(conflicts: ConflictsStore): Conflicts {
   return {
     state: () => conflictsState(conflicts),
-    begin: (shown): void => void run('begin', shown),
-    select: (index): void => void run('select', index),
-    reveal: (): void => void run('reveal'),
-    show: (): void => void run('show'),
-    hide: (): void => void run('hide'),
-    dismiss: (): void => void run('dismiss'),
-    end: () => run('end') as Promise<void>,
-    refresh: () => run('refresh') as Promise<void>,
-    isViewFileTaken: (index, side) => run('take', index, side) as Promise<boolean>,
-    openedRow: (index) => run('payloadAt', index) as Promise<Fields | null>,
-    markDone: (index): void => void run('markDone', index)
+    begin: (shown): void => {
+      conflicts.begin(shown)
+    },
+    select: (index): void => {
+      conflicts.select(index)
+    },
+    reveal: (): void => {
+      conflicts.reveal()
+    },
+    show: (): void => {
+      conflicts.show()
+    },
+    hide: (): void => {
+      conflicts.hide()
+    },
+    dismiss: (): void => {
+      conflicts.dismiss()
+    },
+    end: () => conflicts.end(),
+    refresh: () => conflicts.refresh(),
+    isViewFileTaken: async (index, side): Promise<boolean> => {
+      await conflicts.take(index, side)
+      return conflicts.isViewFileAnswered
+    },
+    openedRow: (index) => conflicts.openRow(index),
+    markDone: (index): void => {
+      conflicts.markDone(index)
+    }
   }
 }
 
@@ -489,13 +427,12 @@ function conflictsOver(conflicts: LegacyConflicts): Conflicts {
 // all is well.
 export function openWindow(): Window {
   world.main = { isSaved: true, rows: [], taken: { isDone: true }, opened: null, asked: [] }
-  installBridge()
   setActivePinia(createPinia())
-  const merge = useMergeStore() as LegacyMerge
+  const merge = createMergeStore({ client })()
   return {
     main: world.main,
     merge: mergeOver(merge),
-    conflicts: conflictsOver(useConflictsStore() as LegacyConflicts),
+    conflicts: conflictsOver(createConflictsStore({ client })()),
     openPanes: () => openPanes(merge)
   }
 }
@@ -519,29 +456,37 @@ export interface Sizes {
 }
 
 function keptSplit(): { ours: number; merged: number } | null {
-  const text = world.kept.get('mergePanes')
-  if (text === undefined) return null
-  const kept = JSON.parse(text) as Fields
+  const kept = world.kept.get('mergePanes') as Fields | undefined
+  if (kept === undefined) return null
   return { ours: kept['ours'] as number, merged: kept['result'] as number }
 }
 
-// What was kept, in the words the legacy code keeps it in.
-export function openSizes(kept?: string): Sizes {
-  world.kept = new Map(
-    kept === undefined ? [] : [['mergePanes', kept.replace('"merged"', '"result"')]]
-  )
-  const sizes = useMergePaneSizes() as {
-    columns: Ref<string>
-    resizing: Ref<boolean>
-    start(edge: string, event: object): void
+// Text that does not parse is nothing kept.
+function parsedOrNull(text: string): unknown {
+  try {
+    return JSON.parse(text) as unknown
+  } catch {
+    return null
   }
+}
+
+const persistence = {
+  restore: (name: string): unknown => world.kept.get(name) ?? null,
+  persist: (name: string, state: unknown): void => void world.kept.set(name, state)
+}
+
+// What was kept is given in the suite's words and held in the words it is
+// kept in.
+export function openSizes(kept?: string): Sizes {
+  const held = kept === undefined ? null : parsedOrNull(kept.replace('"merged"', '"result"'))
+  world.kept = new Map(held === null ? [] : [['mergePanes', held]])
+  const sizes = useMergePaneSizes(persistence)
   return {
     columns: () => sizes.columns.value,
-    isResizing: () => sizes.resizing.value,
+    isResizing: () => sizes.isResizing.value,
     press: (edge, clientX, rowWidth): void => {
       const grip = { parentElement: { clientWidth: rowWidth } }
-      const pressed = { clientX, currentTarget: grip, preventDefault: (): void => undefined }
-      sizes.start(edge === 'merged' ? 'result' : edge, pressed)
+      sizes.start(edge, { clientX, currentTarget: grip, preventDefault: (): void => undefined })
     },
     kept: keptSplit
   }

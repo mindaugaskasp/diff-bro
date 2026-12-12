@@ -3,6 +3,7 @@ import type { ShimClient } from '../../Modules/Cli/renderer'
 import type { LanClient, LanEvents } from '../../Modules/LAN/renderer'
 import type { RunnerClient, RunnerStorePorts } from '../../Modules/Runner/renderer'
 import type { MailClient } from '../../Modules/Mail/renderer'
+import type { MergeClient } from '../../Modules/Merge/renderer'
 import type { ArchiveClient, SharingClient, SharingNetwork } from '../../Modules/Sharing/renderer'
 import type { HashClient } from '../../Modules/TextTools/renderer'
 import type { VaultClient } from '../../Modules/Vault/renderer'
@@ -21,6 +22,7 @@ interface Bridge
     LanClient,
     VaultClient,
     SharingClient,
+    MergeClient,
     ArchiveClient,
     Pick<MailClient, 'mailHandoff'> {
   readonly onInboxChanged: ClaudeStorePorts['onInboxChanged']

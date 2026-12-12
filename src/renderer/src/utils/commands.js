@@ -63,7 +63,7 @@ export const COMMANDS = {
   // mean reconstructing a merge git has finished with.
   notifications: ({ lan }) => lan.toggleBell(),
   'merge-conflicts': ({ conflicts }) => {
-    if (conflicts?.live) conflicts.show()
+    if (conflicts?.isLive) conflicts.show()
   },
   // Hiding the toolbar button was not enough: the shortcut, the menu item and
   // the palette all reach the same action, and on a saved diff it would replace

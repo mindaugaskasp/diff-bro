@@ -15,7 +15,8 @@ import DiffViewer from './components/DiffViewer.vue'
 import SpreadsheetDiffViewer from './components/SpreadsheetDiffViewer.vue'
 import DiagramDiffViewer from './components/DiagramDiffViewer.vue'
 import DepsDiffViewer from './components/DepsDiffViewer.vue'
-import { MergeView, useMergeStore } from './features/merge'
+import { MergeView } from '../../App/Renderer/mergeViews'
+import { useMergeStore } from '../../App/Renderer/useMergeStore'
 import StructureDiffViewer from './components/StructureDiffViewer.vue'
 import StreamedDiffViewer from './components/StreamedDiffViewer.vue'
 import StartSurface from './components/StartSurface.vue'
@@ -143,7 +144,7 @@ useWindowFocusRefresh()
           <!-- Keyed by file: a second launch arriving while this is open must
                re-seed, not set new text under decorations anchored to the old. -->
           <template v-if="activeSnippetTab"></template>
-          <MergeView v-else-if="merge.open" :key="merge.fileName" />
+          <MergeView v-else-if="merge.isOpen" :key="merge.fileName" />
           <PasteInput v-else-if="store.mode === 'paste'" />
           <!-- Content router: pick the viewer by comparable kind. -->
           <template v-else-if="store.ready">

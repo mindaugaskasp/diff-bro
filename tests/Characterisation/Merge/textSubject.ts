@@ -1,34 +1,29 @@
 // The one file that knows where the window's pure side of a merge lives: a
-// conflicted file read into regions and composed back, the two sides rebuilt
-// from its markers, where a region sits in each pane, and the arithmetic of
-// the view. The suites beside it are frozen through the conversion; only
-// these bindings move.
-import { findLines, gutterAnchors } from '../../../src/renderer/src/features/merge/mergeGutter.js'
-import { takeButtons as legacyTakeButtons } from '../../../src/renderer/src/features/merge/mergeTakeOverlay.js'
-import { lineSpans, wordSpans } from '../../../src/renderer/src/features/merge/mergeWords.js'
-import { touchedIndexes } from '../../../src/renderer/src/features/merge/mergeEdits.js'
-import {
-  initialRanges,
-  linesFor,
-  sidesFromConflicts
-} from '../../../src/renderer/src/features/merge/threeWay.js'
-import { stepFromKey } from '../../../src/renderer/src/features/merge/useMergeKeys.js'
-import {
-  normalise,
-  paneColumns,
-  splitAt
-} from '../../../src/renderer/src/features/merge/useMergePaneSizes.js'
-import {
-  parseConflicts,
-  withoutProseConflicts
-} from '../../../src/renderer/src/utils/mergeConflicts.js'
-
-type Loose = (...given: readonly unknown[]) => unknown
+// conflicted file read into regions, the two sides rebuilt from its markers,
+// where a region sits in each pane, and the arithmetic of the view. The
+// suites beside it are frozen through the conversion; only these bindings
+// move.
+import type { ParsedConflicts } from '../../../src/Modules/Merge/Domain/ConflictSegment'
+import { dividerAt as moduleDividerAt } from '../../../src/Modules/Merge/Domain/dividerAt'
+import { gridColumns as moduleGridColumns } from '../../../src/Modules/Merge/Domain/gridColumns'
+import { lineColumns } from '../../../src/Modules/Merge/Domain/lineColumns'
+import { lineOf as moduleLineOf } from '../../../src/Modules/Merge/Domain/lineOf'
+import { linesFor } from '../../../src/Modules/Merge/Domain/linesFor'
+import { openingSpans as moduleOpeningSpans } from '../../../src/Modules/Merge/Domain/openingSpans'
+import { parsedConflicts } from '../../../src/Modules/Merge/Domain/parsedConflicts'
+import { readableSplit as moduleReadableSplit } from '../../../src/Modules/Merge/Domain/readableSplit'
+import { sidesFromConflicts } from '../../../src/Modules/Merge/Domain/sidesFromConflicts'
+import { sideSpans as moduleSideSpans } from '../../../src/Modules/Merge/Domain/sideSpans'
+import { stepOfKey } from '../../../src/Modules/Merge/Domain/stepOfKey'
+import { takeButtons as moduleTakeButtons } from '../../../src/Modules/Merge/Domain/takeButtons'
+import { touchedRegions as moduleTouchedRegions } from '../../../src/Modules/Merge/Domain/touchedRegions'
+import { withoutProseConflicts } from '../../../src/Modules/Merge/Domain/withoutProseConflicts'
+import { wordTints as moduleWordTints } from '../../../src/Modules/Merge/Domain/wordTints'
 
 // ── a conflicted file, read ──────────────────────────────────────────────────
 
 // A run of text both sides agree on, or a place where they do not.
-export type Segment =
+type Segment =
   | { readonly kind: 'stable'; readonly lines: string[] }
   | {
       readonly kind: 'conflict'
@@ -47,34 +42,26 @@ export interface Parsed {
   readonly read: unknown
 }
 
-interface LegacySegment {
-  type: string
-  lines: string[]
-  startLine: number
-  endLine: number
-  oursLabel: string
-  theirsLabel: string
-  ours: string[]
-  theirs: string[]
-  ['base']: string[] | null
-}
+type ModuleSegment = ParsedConflicts['segments'][number]
 
-function segmentOf(segment: LegacySegment): Segment {
-  if (segment.type === 'stable') return { kind: 'stable', lines: segment.lines }
-  const { startLine, endLine, oursLabel, theirsLabel, ours, theirs } = segment
+function segmentOf(segment: ModuleSegment): Segment {
+  if (segment.kind === 'stable') return { kind: 'stable', lines: [...segment.lines] }
+  const { startLine, endLine, oursLabel, theirsLabel, ours, theirs, ancestor } = segment
   const place = { startLine, endLine, oursLabel, theirsLabel }
-  return { kind: 'conflict', ...place, ours, theirs, ancestor: segment.base }
+  const sides = { ours: [...ours], theirs: [...theirs], ancestor: ancestor ? [...ancestor] : null }
+  return { kind: 'conflict', ...place, ...sides }
 }
 
-function parsedOf(read: unknown): Parsed | null {
-  if (read === null) return null
-  const { segments } = read as { segments: LegacySegment[] }
-  return { segments: segments.map(segmentOf), read }
+function parsedOf(read: ParsedConflicts | null): Parsed | null {
+  return read === null ? null : { segments: read.segments.map(segmentOf), read }
 }
+
+const moduleParse = (parsed: Parsed | null): ParsedConflicts | null =>
+  (parsed?.read ?? null) as ParsedConflicts | null
 
 // Null when the file's markers do not close.
 export function parsedFile(text: unknown): Parsed | null {
-  return parsedOf((parseConflicts as Loose)(text))
+  return parsedOf(parsedConflicts(text as string | null | undefined))
 }
 
 // The same with marker-shaped prose put back as text: a block one of the
@@ -84,7 +71,8 @@ export function withoutProse(
   text: unknown,
   sides?: { ours?: string; theirs?: string } | null
 ): Parsed | null {
-  return parsedOf((withoutProseConflicts as Loose)(parsed?.read ?? null, text, sides))
+  const written = text as string | null | undefined
+  return parsedOf(withoutProseConflicts(moduleParse(parsed), written, sides ?? undefined))
 }
 
 export function regionCount(parsed: Parsed | null): number {
@@ -94,7 +82,7 @@ export function regionCount(parsed: Parsed | null): number {
 // ── the sides, rebuilt from the markers ──────────────────────────────────────
 
 export function sidesOf(parsed: Parsed | null): { ours: string; theirs: string } {
-  return (sidesFromConflicts as Loose)(parsed?.read ?? null) as { ours: string; theirs: string }
+  return sidesFromConflicts(moduleParse(parsed))
 }
 
 // Where each region sits in the result the view opens with: its first line,
@@ -105,7 +93,7 @@ export interface Span {
 }
 
 export function openingSpans(parsed: Parsed | null): Span[] {
-  return (initialRanges as Loose)(parsed?.read ?? null) as Span[]
+  return moduleOpeningSpans(moduleParse(parsed))
 }
 
 // A region as the view holds it: what each side has in its place.
@@ -116,7 +104,7 @@ export interface Region {
 
 // What an answer puts in a region's place, or null for no answer at all.
 export function linesOf(region: Region, choice: unknown): string[] | null {
-  return (linesFor as Loose)(region, choice) as string[] | null
+  return linesFor(region, choice)
 }
 
 // ── what differs inside a line ───────────────────────────────────────────────
@@ -126,7 +114,7 @@ export function columnsOf(
   ours: string,
   theirs: string
 ): { ours: number[]; theirs: number[] } | null {
-  return lineSpans(ours, theirs)
+  return lineColumns(ours, theirs)
 }
 
 export interface WordTint {
@@ -135,16 +123,14 @@ export interface WordTint {
 }
 
 export function wordTints(region: Region | null): { ours: WordTint[]; theirs: WordTint[] } {
-  return (wordSpans as Loose)(region) as { ours: WordTint[]; theirs: WordTint[] }
+  return moduleWordTints(region)
 }
 
 // ── where a region sits in a side pane ───────────────────────────────────────
 
 // The line where some lines next occur in a text, at or after a line; or null.
 export function lineOf(text: string, lines: readonly string[], from?: number): number | null {
-  const found =
-    from === undefined ? findLines(text, lines) : (findLines as Loose)(text, lines, from)
-  return found as number | null
+  return from === undefined ? moduleLineOf(text, lines) : moduleLineOf(text, lines, from)
 }
 
 export function sideSpans(
@@ -152,7 +138,7 @@ export function sideSpans(
   regions: readonly Region[],
   side: 'ours' | 'theirs'
 ): (Span | null)[] {
-  return gutterAnchors(text, regions, side)
+  return moduleSideSpans(text, regions, side)
 }
 
 // ── the take buttons over a pane ─────────────────────────────────────────────
@@ -171,16 +157,8 @@ export interface Viewport {
   readonly current: number
 }
 
-export function takeButtons({ spans, ...view }: Viewport): TakeButton[] {
-  const buttons = (legacyTakeButtons as Loose)({ ...view, anchors: spans }) as Record<
-    string,
-    unknown
-  >[]
-  return buttons.map((button) => ({
-    index: button['index'] as number,
-    top: button['top'] as number,
-    isDim: button['dim'] === true
-  }))
+export function takeButtons(viewport: Viewport): TakeButton[] {
+  return moduleTakeButtons(viewport)
 }
 
 // ── which regions were typed in ──────────────────────────────────────────────
@@ -190,8 +168,8 @@ export function touchedRegions(
   current: readonly string[],
   settled: readonly string[]
 ): number[] {
-  const regions = resolved.map((isResolved) => ({ resolved: isResolved }))
-  return touchedIndexes(regions, current, settled)
+  const regions = resolved.map((isResolved) => ({ isResolved }))
+  return moduleTouchedRegions(regions, current, settled)
 }
 
 // ── the keyboard and the panes' widths ───────────────────────────────────────
@@ -202,20 +180,19 @@ export type Key = { readonly key: string } & Partial<
 
 // Which way a key steps through the regions: 1, -1, or 0 for any other key.
 export function stepOf(key: Key): number {
-  return stepFromKey(key)
+  return stepOfKey(key)
 }
 
 // A divider's place inside the pair of panes it separates.
 export function dividerAt(pair: number, place: number): number {
-  return splitAt(pair, place)
+  return moduleDividerAt(pair, place)
 }
 
 // Three readable panes out of any two fractions.
 export function readableSplit(ours: number, merged: number): { ours: number; merged: number } {
-  const split = normalise(ours, merged) as Record<string, number>
-  return { ours: split['ours'] ?? 0, merged: split['result'] ?? 0 }
+  return moduleReadableSplit(ours, merged)
 }
 
 export function gridColumns(ours: number, merged: number): string {
-  return paneColumns(ours, merged)
+  return moduleGridColumns(ours, merged)
 }

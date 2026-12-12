@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                             |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 12 done; checkpoint held 2026-12-11; Iteration 12 (`Sharing`) is on `refactor/ts-sharing`, stacked on `refactor/ts-vault`, local only |
-| **Progress** | 13 / 20 iterations — next is Iteration 13, `Merge`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                            |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                               |
-| **Started**  | 2026-12-10                                                                                                                                                                  |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                    |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                |
+|              |                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 13 done; checkpoint held 2026-12-11; Iteration 13 (`Merge`) is on `refactor/ts-merge`, stacked on `refactor/ts-sharing`, local only |
+| **Progress** | 14 / 20 iterations — next is Iteration 14, `Snippets`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                       |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                             |
+| **Started**  | 2026-12-10                                                                                                                                                                |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                  |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                              |
 
 ## How an agent uses this file
 
@@ -769,7 +769,7 @@ Each follows the module loop. Notes are what is specific to the module.
       `.diffbro` and `.diffbrokey` files from the current release must open.
       A file sealed by the new code must open in the _current release build_
       and the reverse — run both directions in Docker. 90% mutation score.
-- [ ] **13 — `Merge`.**
+- [x] **13 — `Merge`.**
 - [ ] **14 — `Snippets`.** `snippetStore` is 431 lines of legacy size debt; it
       ends as a thin store over Domain classes and its `legacySize` entry is
       deleted.
@@ -2377,3 +2377,40 @@ What a reviewer should know:
     `utf8Length` moved to `Shared/Kernel` for the same files.
 13. **`vitest.config.mjs` lost eighteen coverage entries** that named files
     earlier iterations had already deleted. They matched nothing.
+
+### Iteration 13 — 2026-12-12 (`Merge`)
+
+385 frozen cases (231 main, 154 window). Mutation: 85.08% and 82.66% on the
+legacy code, 92.49% and 82.26% on the new. `npm run check`: 7,867 tests, 493
+JavaScript files left. `make e2e`: 831 passed, 4 skipped. Theme sweep clean.
+
+1. **Monaco stays out of the module.** The panes work through a `MergeEditor`
+   port and a `Workbench` that makes one; `App/Renderer/mergeWorkbench.ts` is
+   the only file that names the editor. A drawing is said in the module's
+   words (`edgeClassName`, `rulerColor`, `isFixedAtEdges`) and the adapter
+   turns it into the editor's, so the scrollbar lane and the stickiness enum
+   are no longer under the frozen suite: `make e2e` covers them.
+2. **The frozen suite runs on a fake editor** that holds text and moves
+   decorations through edits. It implements the port, so the rebind dropped
+   the Monaco-named shim.
+3. **Actions that change state answer nothing.** `save` and `take` returned
+   a boolean. The outcome is state now (`isSaved`, `error`,
+   `isViewFileAnswered`) and the views read it.
+4. **Getters became reader actions** (`remaining()`, `canSave()`,
+   `isWalkShown()`, `isWalk()`, `current()`, `doneCount()`), as in the other
+   converted stores. Legacy callers were renamed with them: `isOpen`,
+   `isLive`, `merged`, `ancestor`, `hasMixedEndings`.
+5. **Registration refusals are codes.** `git-missing`, `occupied` and
+   `git-refused` map to catalogue keys in `GitToolSettings.vue`; main sent
+   sentences before.
+6. **Dropped, not converted.** `composeMerge`, `conflictCount` and
+   `unresolvedCount` in `utils/mergeConflicts.js` had no caller. So had the
+   launch counter beside the walk position.
+7. **The kept pane widths keep their legacy shape**, `{ ours, result }` under
+   `mergePanes`, so a split saved by the current release still applies.
+8. **`shQuote` moved to `Shared/Kernel`.** The launcher scripts and the Cli
+   module both quote for a shell.
+9. **The cast allow-list takes globs.** One entry covers each module's
+   `*Subject.ts` files.
+10. **`eslintFence.test.js` uses `openWith` as its example slice**; `merge`
+    is gone from `features/`.
