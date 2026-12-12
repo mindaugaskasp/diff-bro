@@ -7,6 +7,8 @@
     "note": "before the upgrade",
     "content": "kubectl drain node-1",
     "language": "shell",
-    "tags": ["k8s"]
+    "tags": [
+      "k8s"
+    ]
   }
 }
