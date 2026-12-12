@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                                |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 11 done; checkpoint held 2026-12-11; Iteration 11 (`Vault`) is on `refactor/ts-vault`, stacked on `refactor/ts-lan-renderer`, local only |
-| **Progress** | 12 / 20 iterations — next is Iteration 12, `Sharing`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                             |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                  |
-| **Started**  | 2026-12-10                                                                                                                                                                     |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                       |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                   |
+|              |                                                                                                                                                                             |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 12 done; checkpoint held 2026-12-11; Iteration 12 (`Sharing`) is on `refactor/ts-sharing`, stacked on `refactor/ts-vault`, local only |
+| **Progress** | 13 / 20 iterations — next is Iteration 13, `Merge`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                            |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                               |
+| **Started**  | 2026-12-10                                                                                                                                                                  |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                    |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                |
 
 ## How an agent uses this file
 
@@ -762,7 +762,7 @@ Each follows the module loop. Notes are what is specific to the module.
       the refactor, byte-for-byte fixtures committed under `tests/data/` for
       this purpose in `tests/data/golden/` (D32 — amend the rule in
       `standards.md`). 90% mutation score. Docker roundtrip.
-- [ ] **12 — `Sharing`.** Crypto. Negative tests first, one per invariant in
+- [x] **12 — `Sharing`.** Crypto. Negative tests first, one per invariant in
       hard rule 5: audience binding in signature and in GCM AAD, per-recipient
       wrap binding, list never unbound, retired key decrypts only, rotation
       record signed by both keys and advisory, TTL cap on both sides. Golden
@@ -2279,3 +2279,101 @@ What a reviewer should know:
     goes when the last legacy store that seals is converted.
 15. **`useDiffRows.js` stays legacy.** It joins the vault's groups to the tag
     filter, which is the snippets'.
+
+### Iteration 12 — 2026-12-12 (`Sharing`)
+
+Three slices on `refactor/ts-sharing`, each a frozen suite and then a
+conversion: the sealing core (`948ce229`, `adf28871`), identity, the trust
+store and the share channels (`2d5a4165`, `5a9740a0`), and the window's side
+(`f765d0fe`, `d0d80911`). Two legacy fixes sit before the last conversion, each
+red first: `2811a18a` and `52f94b0c`.
+
+- **Frozen suites:** 626 cases through six subject files. Negative cases come
+  first, one per invariant of hard rule 5. Alone against the legacy code they
+  kill 94.07% of mutants in the sealing core, 85.33% in the glue and 95.18% in
+  the window's side. All 626 pass on the new code with only the subject files
+  changed.
+- **Golden files** (D32) sit in `tests/data/golden/sharing`: two identities, a
+  key file, a key file with a rotation record, a sealed diff and a sealed
+  snippet file, written by the legacy code. They open on the new.
+- **Both directions against the current release.** Files sealed by v0.22.0's
+  code open on the new code and files sealed by the new code open on
+  v0.22.0's: ten cases, on the host and in Docker. The check was run on the
+  sealing core, which is the only slice that writes or reads a wire format.
+- **The module:** `Domain` holds the formats, the lifetime ceiling, key names,
+  the sealable shape of a diff, refusal wording and the fingerprint picture;
+  `Application` holds `IdentityStoreService`, `RotationService`,
+  `TrustStoreService`, `AddressService`, `KeyOfferService`,
+  `KeyHandoutService`, `DiffShareService` and `ArchiveService` over eleven
+  ports;
+  `Infrastructure` holds the sealing crypto, the key envelope, three file
+  gateways and the routes; `Contract` holds 21 channels under their old wire
+  names; `Renderer` holds the store, three composables and fifteen views.
+  Mutation score on the new code: 93.48% for the sealing core, 92.04% for the
+  glue, 93.15% for the window's side.
+- **`npm run check`** green: 7,652 tests, 540 JavaScript files left.
+  `make e2e` (831 passed, 4 skipped) and the theme sweep (6,040 measurements,
+  clean) ran once, at the end.
+
+What a reviewer should know:
+
+1. **`src/main/share.js` is a lender now.** It was 504 lines at its size
+   ratchet; it is 70, and its entry in `legacySize.mjs` is gone. It starts the
+   module with Electron's keychain, dialogs and clipboard, the read gate,
+   Mail's address rules and Backup's archive, and re-exports the module under
+   the names `lanIpc.js`, `mail.js` and `snippets.js` still call.
+   `shareExport.js`, `trustedKeys.js`, `keyExchange.js` and
+   `identityEvents.js` are deleted.
+2. **Every channel answers a `Result`, and a closed dialog is a refusal.** The
+   legacy handlers answered `{ canceled: true }`; a channel answers
+   `err('cancelled')`. An unloadable identity and a refused key name are
+   domain errors, so the kernel turns them into refusals where the legacy
+   code needed `guardIdentity` around each handler. The guard stays exported
+   for `mail.js` and `snippets.js`.
+3. **The preload has no Sharing adapter.** `legacySharingApi` existed for one
+   commit and went with the renderer; `legacyLanApi` went with it. The Backup
+   binding, the vault's sharing port, the snippet store's trusted-key lookup
+   and five e2e specs read `Result`s now. `legacyMailApi` stays: Sharing's
+   binding reads the key hand-off in its old shape, and Mail's frozen suite
+   is bound through it. It goes with the App shell.
+4. **The Vault and Backup subjects moved.** Both scripted Sharing's answers in
+   the legacy shapes. They still do; the subject translates them to channel
+   answers. The Vault suite pins a refusal with no reason (`{ ok: false }`),
+   which a channel cannot say, so its subject carries it as a code of its own
+   and translates it back.
+5. **Two legacy defects were fixed first, in the legacy code.**
+   `errorMessage` looked a refusal code up by plain indexing, so `toString`
+   found `Object.prototype`'s and handed a function to the translator
+   (`2811a18a`). The Create file button took its CSS classes from the
+   catalogue, so any locale but English gave it a translated class name and
+   it lost its button styling (`52f94b0c`, e2e red on the pseudolocale). The
+   two `shareDiffDialog.*` entries are gone.
+6. **Legacy behaviour that is pinned, not endorsed.** A restored identity
+   whose private half does not match its public half is adopted: vetting
+   recomputes the fingerprint from the public half only. `config:backup`
+   shows its dialog before it reads the identity, so a closed dialog makes
+   none. A refusal from the sealing core keeps the shape `{ error }` with no
+   `ok`, because legacy main still reads it.
+7. **No view writes the store.** The legacy views assigned its state. The
+   store has eight small dialog actions for that, and the views' own bridge
+   calls (rename, address, remove, rotate, destroy, own key) are store actions
+   with tests of their own.
+8. **Ranking moved to `Shared/Ui`.** `matchScore` and `rankedMatches` are what
+   `utils/quickLook.js` called `scoreItem` and `rank`; it re-exports them.
+   Recipient search uses them directly, so the picker and the quick look-up
+   still agree on what a query finds.
+9. **`MAX_KEEP_HOURS` is derived.** It was a second constant to keep in step
+   with `MAX_TTL_MS`; it is `MAX_TTL_MS / 3 600 000` now.
+10. **Eight notices moved into the catalogue.** They were template strings in
+    the store. The wording is unchanged and the frozen suite pins it.
+11. **Renames a reader will meet.** `ShareActions.vue` is `ShareButtons.vue`
+    (it differed from `shareActions.ts` only by case); the picker's type is
+    `PickerModel`; the store's state is `isSavingToShare`, `entryId`, `draft`,
+    `snippet`, `pendingKey`, `pendingRemoval`, `lastAdded`, `isTrustedOpen`,
+    `isKeyDialogOpen`, `isRotateOpen`, `isSending`.
+12. **Files main loads standalone import with `.ts`.** The seed worker, two
+    e2e specs and the theme sweep import module files directly, so their
+    runtime imports carry the extension and `tsconfig.main.json` allows it.
+    `utf8Length` moved to `Shared/Kernel` for the same files.
+13. **`vitest.config.mjs` lost eighteen coverage entries** that named files
+    earlier iterations had already deleted. They matched nothing.
