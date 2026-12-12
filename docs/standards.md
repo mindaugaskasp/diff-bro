@@ -374,7 +374,7 @@ review:
 - `scripts/lib/knownCycles.mjs` holds the known import cycles, found by
   dependency-cruiser (`npm run check:architecture`). A new cycle fails; a known
   cycle that **disappears** also fails, so removing one is proven rather than
-  claimed.
+  claimed. The list has been empty since the vault store converted: keep it so.
 - Three more arrived with the TypeScript migration (#291), on the same contract:
   `scripts/lib/jsRemaining.mjs` lists every `.js` file left under `src/` and
   `tests/`, so **a new `.js` file fails**; `scripts/lib/namingDebt.mjs` holds

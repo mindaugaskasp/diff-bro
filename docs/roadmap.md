@@ -115,7 +115,7 @@ Off the board, unsequenced:
   whether the track goes there before building toward it
 - **compare against the saved copy** — the vault already holds an encrypted
   earlier version of a file; one click to diff what is on disk against it is a
-  shorter path than finding the old file (`vaultStore`)
+  shorter path than finding the old file (the Vault module's store)
 - **order-insensitive text** — the same "identical, differently ordered" problem
   outside structured formats. Specced, semantics undecided:
   `specs/2026-08-02-unordered-text-compare/`

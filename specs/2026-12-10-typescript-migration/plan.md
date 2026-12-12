@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                                                                                       |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 10 done; checkpoint held 2026-12-11; Iteration 10 (`LAN`) is on `refactor/ts-lan-renderer`, stacked on `refactor/ts-lan-main`, `refactor/ts-lan-transport` and `refactor/ts-claude`, local only |
-| **Progress** | 11 / 20 iterations — next is Iteration 11, `Vault`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                                                                      |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                                         |
-| **Started**  | 2026-12-10                                                                                                                                                                                                                            |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                              |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                                          |
+|              |                                                                                                                                                                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 11 done; checkpoint held 2026-12-11; Iteration 11 (`Vault`) is on `refactor/ts-vault`, stacked on `refactor/ts-lan-renderer`, local only |
+| **Progress** | 12 / 20 iterations — next is Iteration 12, `Sharing`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                             |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                  |
+| **Started**  | 2026-12-10                                                                                                                                                                     |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                       |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                   |
 
 ## How an agent uses this file
 
@@ -756,7 +756,7 @@ Each follows the module loop. Notes are what is specific to the module.
       move, and prove it by adding a `net` import elsewhere and seeing lint
       fail. Characterise private-address binding, pre-read drop, frame size
       checks, off closes both. A stack of at least three PRs.
-- [ ] **11 — `Vault`.** Crypto. Negative tests first: tampered ciphertext,
+- [x] **11 — `Vault`.** Crypto. Negative tests first: tampered ciphertext,
       tampered AAD metadata, wrong key, truncated file, wrong KDF parameters.
       Golden files: vault files written by the current release must open after
       the refactor, byte-for-byte fixtures committed under `tests/data/` for
@@ -2193,3 +2193,89 @@ What a reviewer should know:
 11. **`useCountdown`, `useCopiedFlag` and `utils/countdown` were LAN-only and
     are gone**; the copied flash is `Shared/Ui/useCopyFeedback`.
     `shared-legacy/{lanProtocol,pairingCodeText}.js` are gone too.
+
+### Iteration 11 — 2026-12-12 (`Vault`)
+
+Two slices on `refactor/ts-vault`, each a frozen suite and then a conversion,
+with two fixes between: the golden files restored (`8f8739b2`) and a legacy
+fix before the renderer suite (`72b45c20`).
+
+- **Frozen suites:** 254 cases for main through five subject files, negative
+  cases first (91.14% of mutants killed alone), and 118 for the window's
+  store through one (90.74%). All 372 pass on the new code with only the
+  subject files changed.
+- **Golden files** (D32) sit in `tests/data/golden/vault`: a plain key file,
+  a saved diff and a snippet sealed under it, an inbox proposal, and two
+  derived keys. They were written by the legacy code and open on the new.
+  `standards.md` is amended for the folder.
+- **The module:** `Domain` holds the box, the store names and the files that
+  travel, the move plan, the bindings an entry's box is sealed to, the scrypt
+  cost rules, proposals, and what a saved diff is read as; `Application`
+  holds `VaultKeyService`, `CipherService`, `StoreService` and
+  `StorageFolderService`; `Infrastructure` holds the AES-GCM cipher, the
+  scrypt deriver, the key file, the storage folder, the store files and the
+  proposal inbox; `Contract` holds ten channels; `Renderer` holds the store
+  and the delete dialog. Mutation score on the new code: 90.81% for main,
+  90.92% for the renderer.
+- **`npm run check`** green: 7,105 tests, 578 JavaScript files left.
+  `make e2e` (830 passed, 4 skipped) and the theme sweep ran once, at the end.
+
+What a reviewer should know:
+
+1. **Two golden files were reformatted by mistake, and restored.** A blanket
+   `prettier --write tests` rewrote the whitespace of two of them and the
+   change went into the conversion commit. They are back byte for byte as the
+   frozen commit has them, and `tests/data/golden` is in `.prettierignore`.
+2. **The channel kernel has a sync route.** `store:load` is the one channel a
+   window waits on, so its stores can read during setup. `syncRoute` and
+   `registerSyncChannels` answer `null` for a request the schema refuses and
+   for a fault, which is reported: a window is never left waiting.
+3. **Both processes start the module in `src/main/vault.js`.** The app and
+   `diffbro mcp` read the same key and folder, so the module arrives in the
+   composition root already running, as the terminal command does.
+   `vault.js` and `appData.js` are lenders: Electron's profile folder,
+   keychain, dialogs and shell, and the five names the legacy main calls.
+4. **The key is `KeyMaterial` and leaves through no channel.** A key that
+   cannot be had is a `VaultKeyUnavailableError`, which the kernel answers as
+   the channel's error, apart from `null` for an entry that does not open.
+5. **The wire names are unchanged; each bridge method takes one object and
+   answers a `Result`.** `legacyVaultApi.ts` keeps the old names and shapes
+   (`vaultEncrypt`, `vaultDecrypt`, `storeLoad`, `storeSave`, `dataDir*`,
+   `storeReveal`, `relaunch`) for the legacy stores and settings: a request
+   main refuses for its shape is still an answer there, never a rejection.
+6. **The seed worker loads three of the module's files with no bundler**
+   (`recordedFolder.ts`, `sealText.ts`, `openText.ts`). They hold no runtime
+   import of another file; checked under Electron's own Node, and guarded by
+   `seedWorker.test.js`, which now passes over type-only imports.
+7. **Two legacy bugs were found and fixed in the legacy code first.** A
+   compared file called `a.constructor` got the Object function as its
+   format. And one entry that was not an object made the whole vault file
+   read as empty, which the next save would have written back.
+8. **A saved diff without an id, both times and a box is passed over.** The
+   legacy store kept such an entry though it could never open. Fields a newer
+   version might add beside an entry are no longer carried through a rewrite.
+9. **The four known import cycles are gone, and the list is empty.** The
+   three core stores reach the vault store through `vaultStoreRef.ts`, which
+   the store's binding fills in as it loads; the binding imports them for its
+   desk. dependency-cruiser confirmed each cycle's disappearance.
+10. **The store's readers are actions, and three names changed:** `active`
+    is `activeDiffs()`, `importedActive` is `receivedDiffs()`, `addShared` is
+    `receive()`. The four group readers keep their names and are called.
+    `saveShareTwin` answers the twin's id or null.
+11. **The first e2e run failed 69 of 830 on one missed call site.**
+    `SavedDiffsSection.vue` read a group as a property through a computed
+    name, which no search for the group names found. It now looks a row up by
+    id, since a group is a fresh list on each call.
+12. **Sharing's helpers are a port.** The sealable shape, the keep ceiling
+    and the three file channels stay legacy (`App/Renderer/vaultSharing.ts`)
+    and go with `Sharing`. Row ordering is shared TypeScript in `Shared/Ui`;
+    `rowOrder.js` keeps the names the snippet store calls.
+13. **`passphrase.js` is gone.** Its two dialogs use the kernel's
+    `isPassphraseTooShort` and the catalogue's `passphrase.tooShort`, which
+    reads the same as the hardcoded sentence did.
+14. **Legacy tests script the bridge under its old names.** A test-only
+    setup file (`tests/legacyVaultBridge.ts`) answers `sealText` and
+    `openText` through a test's `vaultEncrypt` and `vaultDecrypt` mocks. It
+    goes when the last legacy store that seals is converted.
+15. **`useDiffRows.js` stays legacy.** It joins the vault's groups to the tag
+    filter, which is the snippets'.

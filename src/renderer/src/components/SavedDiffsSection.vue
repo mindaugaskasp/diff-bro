@@ -32,7 +32,7 @@ const ui = useUiStore()
 // The section in the group key confines a drag to it; the store group is the order.
 const storeGroup = (entry) => OWN_GROUPS[entry.favorite ? 0 : 1]
 const groupOf = (entry, section) => `${storeGroup(entry)}|${section}`
-const indexOf = (entry) => vault[storeGroup(entry)].indexOf(entry)
+const indexOf = (entry) => vault[storeGroup(entry)]().findIndex((row) => row.id === entry.id)
 const reorder = provideRowReorder((group, from, to) =>
   ui.markMovedRow(vault.reorder(group.split('|')[0], from, to))
 )
