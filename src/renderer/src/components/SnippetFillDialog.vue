@@ -1,5 +1,5 @@
 <script setup>
-import { useSnippetFill } from '../composables/useSnippetFill'
+import { useSnippetFill } from '../../../App/Renderer/snippetComposables'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const { name, vars, values, copyFilled, close } = useSnippetFill()

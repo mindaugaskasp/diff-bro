@@ -7,7 +7,7 @@ import {
 } from '../../../Modules/Snippets/renderer'
 import { tabSnippetSource } from './useTabContent'
 import { openSavedDiff } from './useSavedDiffOpen'
-import { isSnippetDragType } from './useSnippetDrag'
+import { isSnippetDragType } from '../../../Modules/Snippets/renderer'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useOnboardingStore } from '../features/onboarding'
 import { t } from '../i18n'

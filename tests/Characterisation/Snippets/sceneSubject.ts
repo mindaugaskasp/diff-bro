@@ -6,39 +6,31 @@
 //
 // The library is the one the store suites open; the rest of the window is a
 // script that records what it was asked.
-import { vi } from 'vitest'
 import { type Ref, nextTick, ref } from 'vue'
-import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
-import { useDiagramWarmup } from '../../../src/renderer/src/composables/useDiagramWarmup.js'
-import { useRowColorMenu } from '../../../src/renderer/src/composables/useRowColorMenu.js'
-import { useSidebarTags } from '../../../src/renderer/src/composables/useSidebarTags.js'
-import { useSnippetDiffSync } from '../../../src/renderer/src/composables/useSnippetDiffSync.js'
-import {
-  isSnippetDragType as legacyIsDragType,
-  useSnippetDrag
-} from '../../../src/renderer/src/composables/useSnippetDrag.js'
-import { useSnippetFill } from '../../../src/renderer/src/composables/useSnippetFill.js'
-import {
-  DEFAULT_TAG as LEGACY_DEFAULT_TAG,
-  useSnippetFilters
-} from '../../../src/renderer/src/composables/useSnippetFilters.js'
-import { useSnippetRowActions } from '../../../src/renderer/src/composables/useSnippetRowActions.js'
-import { useTagInput } from '../../../src/renderer/src/composables/useTagInput.js'
-import { useTagScopeSearch } from '../../../src/renderer/src/composables/useTagScopeSearch.js'
-import { useDiffStore } from '../../../src/renderer/src/stores/diffStore.js'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import { firstClaudeUrl } from '../../../src/Modules/Claude/Domain/firstClaudeUrl'
+import { DEFAULT_TAG as MODULE_DEFAULT_TAG } from '../../../src/Modules/Snippets/Renderer/defaultTag'
+import { isSnippetDragType as moduleIsDragType } from '../../../src/Modules/Snippets/Renderer/isSnippetDragType'
+import { useDiagramWarmup } from '../../../src/Modules/Snippets/Renderer/useDiagramWarmup'
+import { useRowColorMenu } from '../../../src/Modules/Snippets/Renderer/useRowColorMenu'
+import { useSidebarTags } from '../../../src/Modules/Snippets/Renderer/useSidebarTags'
+import { useSnippetDiffSync } from '../../../src/Modules/Snippets/Renderer/useSnippetDiffSync'
+import { useSnippetDrag } from '../../../src/Modules/Snippets/Renderer/useSnippetDrag'
+import { useSnippetFill } from '../../../src/Modules/Snippets/Renderer/useSnippetFill'
+import { useSnippetFilters } from '../../../src/Modules/Snippets/Renderer/useSnippetFilters'
+import { useSnippetRowActions } from '../../../src/Modules/Snippets/Renderer/useSnippetRowActions'
+import { useTagInput } from '../../../src/Modules/Snippets/Renderer/useTagInput'
+import { useTagScopeSearch } from '../../../src/Modules/Snippets/Renderer/useTagScopeSearch'
 import { t } from '../../../src/Shared/Ui/t'
-import { type Library, openLibrary } from './storeSubject'
+import { type Library, openLibrary, openStore } from './storeSubject'
 
 type Fields = Readonly<Record<string, unknown>>
-type Loose = (...given: readonly unknown[]) => unknown
 
-export const DEFAULT_TAG: string = LEGACY_DEFAULT_TAG
+export const DEFAULT_TAG: string = MODULE_DEFAULT_TAG
 export const textOf = (key: string, named?: Fields): string => t(key, named)
 
 // ── the rest of the window, as a script ──────────────────────────────────────
 
-export interface Desk {
+interface Desk {
   // Whether the clipboard takes what it is handed.
   isCopyDone: boolean
   // Why a link was not opened, or null when it was.
@@ -81,73 +73,58 @@ const newDesk = (): Desk => ({
 
 const world: { desk: Desk } = { desk: newDesk() }
 
-vi.mock('../../../src/renderer/src/composables/useMermaid.js', () => ({
-  warmMermaid: (): void => {
-    world.desk.warmUps += 1
+// The rest of the window, as the composables reach it.
+const sidebarDesk = {
+  diffTags: (): string[][] => world.desk.diffTags,
+  sidebarTags: (): string[] => world.desk.sidebarTags,
+  setSidebarTags: (tags: string[]): void => {
+    world.desk.sidebarTags = tags
   }
-}))
+}
 
-function installBridge(): void {
-  const { desk } = world
-  const bridge = {
-    copyText: (text: string): Promise<Fields> => {
-      if (desk.isCopyDone) desk.copied.push(text)
-      return Promise.resolve({ ok: desk.isCopyDone })
-    },
-    openLink: (url: string): Promise<Fields> => {
-      desk.links.push(url)
-      return Promise.resolve(desk.linkRefusal === null ? { ok: true } : { error: desk.linkRefusal })
-    },
-    openClaudeLink: (url: string): Promise<Fields> => {
-      desk.claudeLinks.push(url)
-      return Promise.resolve({ ok: true })
-    }
+const showNotice = (text: string): void => void world.desk.notices.push(text)
+
+const fillDesk = {
+  shouldPrefillDates: (): boolean => world.desk.shouldPrefillDates,
+  locale: (): string => 'en',
+  copyText: (text: string): Promise<unknown> => {
+    world.desk.copied.push(text)
+    return Promise.resolve({ ok: true })
+  },
+  showNotice,
+  noteFill: (snippetId: string | null): void => {
+    world.desk.lastFill = { snippetId }
   }
-  Object.assign(window, { api: bridge })
 }
 
-// The legacy stores, reading from and recording into the script.
-function installDesk(): void {
-  const { desk } = world
-  const diff = useDiffStore() as unknown as Record<string, unknown>
-  const rows = useUiStore() as unknown as Record<string, unknown>
-  diff['showNotice'] = (text: string): void => void desk.notices.push(text)
-  diff['receive'] = (side: string, source: Fields): void =>
-    void desk.received.push({ side, source })
-  rows['showSidebarNotice'] = (text: string): void => void desk.sidebarNotices.push(text)
-  rows['openMermaid'] = (name: string, code: string): void =>
-    void desk.diagrams.push({ name, code })
+const rowDesk = {
+  isCopied: (text: string): Promise<boolean> => {
+    if (world.desk.isCopyDone) world.desk.copied.push(text)
+    return Promise.resolve(world.desk.isCopyDone)
+  },
+  showNotice,
+  showSidebarNotice: (text: string): void => void world.desk.sidebarNotices.push(text),
+  openMermaid: (name: string, code: string): void => void world.desk.diagrams.push({ name, code }),
+  isLinkOpened: (url: string): Promise<boolean> => {
+    world.desk.links.push(url)
+    return Promise.resolve(world.desk.linkRefusal === null)
+  },
+  claudeLinkIn: firstClaudeUrl,
+  openClaudeLink: (url: string): Promise<unknown> => {
+    world.desk.claudeLinks.push(url)
+    return Promise.resolve({ ok: true })
+  }
 }
 
-// What the script says now, put where the legacy stores keep it.
-function syncDesk(): void {
-  const { desk } = world
-  const diff = useDiffStore() as unknown as Record<string, unknown>
-  const rows = useUiStore() as unknown as Record<string, unknown>
-  const vault = useVaultStore()
-  diff['left'] = desk.sides.left === null ? null : { snippetId: desk.sides.left }
-  diff['right'] = desk.sides.right === null ? null : { snippetId: desk.sides.right }
-  rows['prefillFillDates'] = desk.shouldPrefillDates
-  rows['sidebarTags'] = desk.sidebarTags
-  Object.assign(vault, {
-    entries: desk.diffTags.map((tags, index) => ({ id: `d${index.toString()}`, tags }))
-  })
-}
-
-function noteDesk(): void {
-  const rows = useUiStore() as unknown as Record<string, unknown>
-  world.desk.sidebarTags = [...(rows['sidebarTags'] as string[])]
-  world.desk.lastFill = rows['lastSnippetFill']
+const comparisonDesk = {
+  snippetIdOf: (side: 'left' | 'right'): string | null => world.desk.sides[side],
+  receive: (side: string, source: object): void =>
+    void world.desk.received.push({ side, source: { ...source } })
 }
 
 // ── the composables ──────────────────────────────────────────────────────────
 
-interface Named {
-  readonly id?: string
-  readonly name: string
-}
-
-export interface Filters {
+interface Filters {
   query(text?: string): string
   activeTags(): string[]
   isFiltering(): boolean
@@ -159,7 +136,7 @@ export interface Filters {
   chips(): { name: string; label: string; color: string | null; count: number }[]
 }
 
-export interface TagField {
+interface TagField {
   tags(): string[]
   input(text?: string): string
   // The deepest path a refused tag could go, or '' when none was refused.
@@ -203,7 +180,7 @@ export interface ColorMenu {
   readonly asked: string[]
 }
 
-export interface SidebarTags {
+interface SidebarTags {
   activeTags(): string[]
   all(): { name: string; color: string; count: number }[]
   namesIn(panel: string): string[]
@@ -211,7 +188,7 @@ export interface SidebarTags {
   clear(): void
 }
 
-export interface Fill {
+interface Fill {
   readonly name: string
   readonly vars: string[]
   values(filled?: Record<string, string>): Record<string, string>
@@ -219,7 +196,7 @@ export interface Fill {
   close(): void
 }
 
-export interface RowActions {
+interface RowActions {
   copySnippet(): Promise<void>
   viewDiagram(): Promise<void>
   openUrl(): Promise<void>
@@ -241,12 +218,6 @@ export interface Scene {
   untilSettled(): Promise<void>
 }
 
-// What a ref holds, as whatever the binding beside it says.
-const heldIn = (kept: unknown): never => (kept as { ['value']: never }).value
-
-const namesOf = (entries: unknown): string[] =>
-  (heldIn(entries) as Named[]).map((entry) => entry.name)
-
 interface Pressed {
   readonly key: string
   preventDefault(): void
@@ -265,48 +236,55 @@ function keyPress(key: string): { event: Pressed; isTaken: () => boolean } {
 }
 
 function filtersOver(): Filters {
-  const kept = (useSnippetFilters as Loose)() as Record<string, unknown>
-  const query = kept['query'] as Ref<string>
+  const kept = useSnippetFilters(openStore())
   return {
     query: (text): string => {
-      if (text !== undefined) query.value = text
-      return query.value
+      if (text !== undefined) kept.query.value = text
+      return kept.query.value
     },
-    activeTags: () => [...(heldIn(kept['activeTags']) as Set<string>)],
-    isFiltering: () => heldIn(kept['filtering']),
-    toggleTag: (name): void => void (kept['toggleTag'] as Loose)(name),
-    clear: (): void => void (kept['clearFilters'] as Loose)(),
-    favorites: () => namesOf(kept['visibleFavorites']),
-    others: () => namesOf(kept['visibleListed']),
-    hasVisible: () => Boolean(heldIn(kept['anyVisible'])),
-    chips: () => [...(heldIn(kept['tagChips']) as ReturnType<Filters['chips']>)]
+    activeTags: () => [...kept.activeTags.value],
+    isFiltering: () => kept.isFiltering.value,
+    toggleTag: (name): void => {
+      kept.toggleTag(name)
+    },
+    clear: (): void => {
+      kept.clearFilters()
+    },
+    favorites: () => kept.visibleFavorites.value.map((entry) => entry.name),
+    others: () => kept.visibleOthers.value.map((entry) => entry.name),
+    hasVisible: () => kept.hasVisible.value,
+    chips: () => [...kept.tagChips.value]
   }
 }
 
 function tagFieldOver(initial?: string[], visibleTags?: number): TagField {
-  const options = visibleTags === undefined ? [] : [{ visibleTags }]
-  const kept = (useTagInput as Loose)(initial, ...options) as Record<string, unknown>
-  const input = kept['input'] as Ref<string>
+  const kept = useTagInput(openStore(), initial, visibleTags)
   return {
-    tags: () => [...(heldIn(kept['tags']) as string[])],
+    tags: () => [...kept.tags.value],
     input: (text): string => {
-      if (text !== undefined) input.value = text
-      return input.value
+      if (text !== undefined) kept.input.value = text
+      return kept.input.value
     },
-    tooDeep: () => heldIn(kept['tooDeep']),
-    canAddMore: () => heldIn(kept['canAddMore']),
-    suggestions: () => [...(heldIn(kept['suggestions']) as string[])],
-    tagsWithTyped: () => [...(heldIn(kept['tagsWithTyped']) as string[])],
-    colorFor: (tag) => (kept['colorFor'] as Loose)(tag) as string,
-    add: (raw): void => void (kept['add'] as Loose)(raw),
-    remove: (tag): void => void (kept['remove'] as Loose)(tag),
+    tooDeep: () => kept.tooDeep.value,
+    canAddMore: () => kept.canAddMore.value,
+    suggestions: () => [...kept.suggestions.value],
+    tagsWithTyped: () => [...kept.tagsWithTyped.value],
+    colorFor: (tag) => kept.colorFor(tag),
+    add: (raw): void => {
+      kept.add(raw)
+    },
+    remove: (tag): void => {
+      kept.remove(tag)
+    },
     isKeyTaken: (key): boolean => {
       const press = keyPress(key)
-      ;(kept['onKey'] as Loose)(press.event)
+      kept.onKey(press.event)
       return press.isTaken()
     },
-    blur: (): void => void (kept['onBlur'] as Loose)(),
-    newColors: () => (kept['newColors'] as Loose)() as Record<string, string>,
+    blur: (): void => {
+      kept.onBlur()
+    },
+    newColors: () => kept.newColors(),
     untilSettled: () => nextTick()
   }
 }
@@ -321,22 +299,19 @@ function setOrRead(held: Ref<string>, text?: string): string {
 export function openScopeSearch(tags: readonly string[]): ScopeSearch {
   const query = ref('')
   const scope = ref('')
-  const kept = (useTagScopeSearch as Loose)({ query, scope, tags: () => [...tags] }) as Record<
-    string,
-    unknown
-  >
+  const kept = useTagScopeSearch({ query, scope, tags: () => [...tags] })
   return {
     query: (text) => setOrRead(query, text),
     scope: (path) => setOrRead(scope, path),
-    options: () => [...(heldIn(kept['options']) as string[])],
-    cursor: () => heldIn(kept['cursor']),
-    pick: (path): void => void (kept['pick'] as Loose)(path),
-    startHash: (): void => void (kept['startHash'] as Loose)(),
-    openList: (): void => void (kept['openList'] as Loose)(),
-    closeList: (): void => void (kept['closeList'] as Loose)(),
+    options: () => [...kept.options.value],
+    cursor: () => kept.cursor.value,
+    pick: kept.pick,
+    startHash: kept.startHash,
+    openList: kept.openList,
+    closeList: kept.closeList,
     isKeyTaken: (key): boolean => {
       const press = keyPress(key)
-      ;(kept['onKeydown'] as Loose)(press.event)
+      kept.onKeydown(press.event)
       return press.isTaken()
     },
     untilSettled: () => nextTick()
@@ -355,7 +330,7 @@ export interface Drag {
 }
 
 export function openDrag(): Drag {
-  const kept = (useSnippetDrag as Loose)() as Record<string, Loose>
+  const kept = useSnippetDrag()
   return {
     dragOf: (entry): ReturnType<Drag['dragOf']> => {
       const put: { flavour: string; text: string }[] = []
@@ -364,23 +339,20 @@ export function openDrag(): Drag {
         ['setData']: (flavour: string, text: string): void => void put.push({ flavour, text })
       }
       const press = keyPress('')
-      kept['startDrag']?.(
-        {
-          dataTransfer: transfer,
-          preventDefault: (): void => {
-            press.event.preventDefault()
-          }
-        },
-        entry
-      )
+      const dragging = {
+        ['dataTransfer']: transfer,
+        preventDefault: (): void => {
+          press.event.preventDefault()
+        }
+      }
+      kept.startDrag(dragging, entry)
       const [first] = put
       return press.isTaken() || !first ? null : { ...first, effectAllowed: transfer.effectAllowed }
     },
-    idsIn: (transfer) => kept['snippetIdsIn']?.(transfer) as string[],
+    idsIn: (transfer) => kept.snippetIdsIn(transfer as never),
     isSnippetDragType: (transfer) =>
-      (legacyIsDragType as Loose)(transfer) === true &&
-      kept['isSnippetDragType']?.(transfer) === true,
-    isSnippetDrag: (transfer) => kept['isSnippetDrag']?.(transfer) as boolean
+      moduleIsDragType(transfer as never) && kept.isSnippetDragType(transfer as never),
+    isSnippetDrag: (transfer) => kept.isSnippetDrag(transfer as never)
   }
 }
 
@@ -389,78 +361,53 @@ export function openDrag(): Drag {
 export function openColorMenu(current: string | null): ColorMenu {
   const picked: (string | null)[] = []
   const asked: string[] = []
-  const kept = (useRowColorMenu as Loose)({
+  const kept = useRowColorMenu({
     current: () => current,
-    onPick: (color: string | null): void => void picked.push(color),
+    onPick: (color): void => void picked.push(color),
     onSecret: (): void => void asked.push('secret'),
     onClose: (): void => void asked.push('close')
-  }) as Record<string, unknown>
+  })
   return {
     picked,
     asked,
-    clearIndex: kept['clearIndex'] as number,
-    secretIndex: kept['secretIndex'] as number,
-    colors: (kept['colors'] as { id: string }[]).map((color) => color.id),
-    cursor: () => heldIn(kept['cursor']),
+    clearIndex: kept.clearIndex,
+    secretIndex: kept.secretIndex,
+    colors: kept.colors.map((color) => color.id),
+    cursor: () => kept.cursor.value,
     isKeyTaken: (key): boolean => {
       const press = keyPress(key)
-      ;(kept['onKeydown'] as Loose)(press.event)
+      kept.onKeydown(press.event)
       return press.isTaken()
     },
-    choose: (color): void => void (kept['choose'] as Loose)(color),
-    point: (index): void => void (kept['point'] as Loose)(index)
+    choose: kept.choose,
+    point: kept.point
   }
 }
 
 // ── the window ───────────────────────────────────────────────────────────────
 
 function sidebarTagsOver(): SidebarTags {
-  syncDesk()
-  const kept = (useSidebarTags as Loose)() as Record<string, unknown>
+  const kept = useSidebarTags(openStore(), sidebarDesk)
   return {
-    activeTags: () => [...(heldIn(kept['active']) as string[])],
-    all: () => [...(heldIn(kept['all']) as ReturnType<SidebarTags['all']>)],
-    namesIn: (panel) => (kept['namesIn'] as Loose)(panel) as string[],
-    pick: (name): void => {
-      ;(kept['pick'] as Loose)(name)
-      noteDesk()
-    },
-    clear: (): void => {
-      ;(kept['clear'] as Loose)()
-      noteDesk()
-    }
+    activeTags: () => [...kept.active.value],
+    all: () => [...kept.all.value],
+    namesIn: kept.namesIn,
+    pick: kept.pick,
+    clear: kept.clear
   }
 }
 
 function fillOver(): Fill {
-  syncDesk()
-  const kept = (useSnippetFill as Loose)() as Record<string, unknown>
-  const filledIn = kept['values'] as Ref<Record<string, string>>
+  const kept = useSnippetFill(openStore(), fillDesk)
   return {
-    name: kept['name'] as string,
-    vars: kept['vars'] as string[],
+    name: kept.name,
+    vars: kept.vars,
     values: (filled): Record<string, string> => {
-      if (filled) filledIn.value = filled
-      return { ...filledIn.value }
+      if (filled) kept.values.value = filled
+      return { ...kept.values.value }
     },
-    copyFilled: async (): Promise<void> => {
-      await (kept['copyFilled'] as Loose)()
-      noteDesk()
-    },
-    close: (): void => void (kept['close'] as Loose)()
-  }
-}
-
-function rowActionsOver(library: Library, id: string | null): RowActions {
-  const kept = (useSnippetRowActions as Loose)(() => library.entry(id)) as Record<string, Loose>
-  const run = (name: string) => async (): Promise<void> => {
-    await kept[name]?.()
-  }
-  return {
-    copySnippet: run('copySnippet'),
-    viewDiagram: run('viewDiagram'),
-    openUrl: run('openUrl'),
-    openLink: run('openLink')
+    copyFilled: kept.copyFilled,
+    close: kept.close
   }
 }
 
@@ -468,8 +415,7 @@ function rowActionsOver(library: Library, id: string | null): RowActions {
 export function openScene(): Scene {
   world.desk = newDesk()
   const library = openLibrary()
-  installBridge()
-  installDesk()
+  const store = openStore()
   return {
     library,
     desk: world.desk,
@@ -477,13 +423,14 @@ export function openScene(): Scene {
     tagField: tagFieldOver,
     sidebarTags: sidebarTagsOver,
     fill: fillOver,
-    rowActions: (id) => rowActionsOver(library, id),
+    rowActions: (id) => useSnippetRowActions(() => library.entry(id) as never, store, rowDesk),
     followSnippets: (): void => {
-      syncDesk()
-      useSnippetDiffSync()
+      useSnippetDiffSync(store, comparisonDesk)
     },
     watchForDiagrams: (): void => {
-      useDiagramWarmup()
+      useDiagramWarmup(store, () => {
+        world.desk.warmUps += 1
+      })
     },
     untilSettled: async (): Promise<void> => {
       await nextTick()

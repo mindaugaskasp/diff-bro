@@ -6,7 +6,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useUiStore } from '../stores/uiStore'
-import { useRowColorMenu } from '../composables/useRowColorMenu'
+import { useRowColorMenu } from '../../../Modules/Snippets/renderer'
 import { clampMenu } from '../utils/tabMenu'
 import { isSecret } from '../../../Modules/Snippets/renderer'
 import { t } from '../i18n'

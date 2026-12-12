@@ -35,6 +35,13 @@ interface Editing {
   readonly initialTags?: string[]
 }
 
+// A copy waiting on its blanks.
+interface PendingFill {
+  readonly name: string
+  readonly content: string
+  readonly snippetId?: string | null
+}
+
 interface PendingDelete {
   readonly type: 'snippet' | 'tag'
   readonly id: string
@@ -71,7 +78,7 @@ export interface SnippetState {
   isImportPending: boolean
   editingSnippet: Editing | null
   // While the fill-in dialog is open on a copy.
-  pendingFill: { readonly name: string; readonly content: string } | null
+  pendingFill: PendingFill | null
   pendingDelete: PendingDelete | null
   // Said, and never a reason to drop snippets: they cannot be fetched again.
   keyError: string | null
@@ -128,6 +135,8 @@ export interface DeskActions {
   reload: () => void
   openFromLauncher: (id: string) => void
   startNewSnippetFrom: (content: string, language: string) => void
+  askFill: (pending: PendingFill) => void
+  closeFill: () => void
   requestDelete: (...asked: [type: PendingDelete['type'], id: string, name: string]) => void
   confirmDelete: (shouldDeleteEntries?: boolean) => void
   cancelDelete: () => void

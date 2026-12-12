@@ -3,7 +3,7 @@
 import { reactive } from 'vue'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { MAX_TAGS } from '../../../Modules/Snippets/renderer'
-import { useTagInput } from '../composables/useTagInput'
+import { useTagInput } from '../../../App/Renderer/snippetComposables'
 import TagGlyph from './TagGlyph.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 

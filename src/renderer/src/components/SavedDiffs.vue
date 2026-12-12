@@ -2,7 +2,7 @@
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useSidebarResize } from '../composables/useSidebarResize'
-import { useSidebarTags } from '../composables/useSidebarTags'
+import { useSidebarTags } from '../../../App/Renderer/snippetComposables'
 import HomePanel from './HomePanel.vue'
 import DiffsPanel from './DiffsPanel.vue'
 import SnippetsPanel from './SnippetsPanel.vue'

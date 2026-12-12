@@ -2,7 +2,7 @@
 // The sidebar's search row. `#` scopes it to a tag path (#121): the chip keeps
 // everything nested under that tag, and the search runs inside it.
 import { computed, ref } from 'vue'
-import { useTagScopeSearch } from '../composables/useTagScopeSearch'
+import { useTagScopeSearch } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({

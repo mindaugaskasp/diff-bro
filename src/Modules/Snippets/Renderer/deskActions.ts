@@ -3,7 +3,8 @@ import { keptLibrary } from './keptLibrary'
 import type { DeskActions, SnippetSelf, SnippetStorePorts } from './SnippetStore'
 
 type Keeping = Pick<DeskActions, 'persist' | 'reload' | 'openFromLauncher' | 'startNewSnippetFrom'>
-type Confirming = Pick<DeskActions, 'requestDelete' | 'confirmDelete' | 'cancelDelete'>
+type Confirming = Pick<DeskActions, 'requestDelete' | 'confirmDelete' | 'cancelDelete'> &
+  Pick<DeskActions, 'askFill' | 'closeFill'>
 
 function keeping(ports: SnippetStorePorts): Keeping & ThisType<SnippetSelf> {
   return {
@@ -43,6 +44,12 @@ function confirming(): Confirming & ThisType<SnippetSelf> {
     },
     cancelDelete(): void {
       this.pendingDelete = null
+    },
+    askFill(pending): void {
+      this.pendingFill = pending
+    },
+    closeFill(): void {
+      this.pendingFill = null
     }
   }
 }

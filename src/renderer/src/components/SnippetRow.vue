@@ -8,11 +8,11 @@ import { shaped } from '../utils/props'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ShowInFolderButton from './ShowInFolderButton.vue'
 import RowMeta from './RowMeta.vue'
-import { useSnippetDrag } from '../composables/useSnippetDrag'
+import { useSnippetDrag } from '../../../Modules/Snippets/renderer'
 import { injectRowReorder } from '../composables/useRowReorder'
 import { useUiStore } from '../stores/uiStore'
 import { useRowTags } from '../composables/useRowTags'
-import { useSnippetRowActions } from '../composables/useSnippetRowActions'
+import { useSnippetRowActions } from '../../../App/Renderer/snippetComposables'
 import { rowColorHex, rowColorId } from '../../../Modules/Snippets/renderer'
 
 const props = defineProps({

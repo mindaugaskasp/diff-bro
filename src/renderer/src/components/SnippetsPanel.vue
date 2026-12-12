@@ -3,7 +3,7 @@
 import { computed, watch } from 'vue'
 import { hasMatchingTag, ownTags } from '../../../Modules/Snippets/renderer'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { useSnippetFilters } from '../composables/useSnippetFilters'
+import { useSnippetFilters } from '../../../App/Renderer/snippetComposables'
 import { useNewRowMarker } from '../composables/useNewRowMarker'
 import { provideRowReorder } from '../composables/useRowReorder'
 import { useDiffStore } from '../stores/diffStore'
@@ -27,7 +27,7 @@ const store = useSnippetStore()
 const ui = useUiStore()
 
 // Tag filtering + search live in the shell (props); this just mirrors the query.
-const { query, visibleFavorites, visibleListed } = useSnippetFilters()
+const { query, visibleFavorites, visibleOthers } = useSnippetFilters()
 
 watch(
   () => props.search,
@@ -36,7 +36,7 @@ watch(
 )
 const byTag = (list) => list.filter((e) => hasMatchingTag(e.tags, props.tags))
 // Favorites first; TagTree sorts them into sections.
-const items = computed(() => [...byTag(visibleFavorites.value), ...byTag(visibleListed.value)])
+const items = computed(() => [...byTag(visibleFavorites.value), ...byTag(visibleOthers.value)])
 // A row's place is in the FULL store group, so a drop means the same thing
 // whatever a filter hides; the section in the group key confines the drag to it.
 const storeGroup = (entry) => (entry.favorite ? 'favorites' : 'listed')

@@ -41,6 +41,9 @@ interface Bridge
   // A file the person picks, read by legacy main: its name and text, or null
   // when the picker was closed.
   readonly openFile: (kind: string) => Promise<LegacyAnswer | null>
+  // Links leave through legacy main, which fences the scheme and confirms.
+  readonly openLink: (url: string) => Promise<LegacyAnswer>
+  readonly openClaudeLink: (url: string) => Promise<LegacyAnswer>
   // Sending to people on the local network: the LAN module's channel, which
   // Sharing calls.
   readonly sendToPeers: SharingNetwork['send']

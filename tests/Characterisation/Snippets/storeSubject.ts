@@ -454,6 +454,11 @@ function openWindow(): Library {
   return libraryOver(createSnippetStore(ports)())
 }
 
+// The store of the window that is open, for the composables' suites.
+export function openStore(): SnippetStore {
+  return createSnippetStore(ports)()
+}
+
 // A fresh window over an empty profile: main sealing with a key of its own,
 // its dialogs closed.
 export function openLibrary(kept?: unknown): Library {
