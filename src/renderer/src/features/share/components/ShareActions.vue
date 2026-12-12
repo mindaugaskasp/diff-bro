@@ -61,11 +61,8 @@ const share = useShareStore()
       </button>
       <button
         type="button"
-        :class="
-          picker.everyPickedHasEmail.value
-            ? $t('shareDiffDialog.btnBtnSm')
-            : $t('shareDiffDialog.btnBtnPrimary')
-        "
+        class="btn"
+        :class="picker.everyPickedHasEmail.value ? 'btn-sm' : 'btn-primary'"
         :disabled="!picker.canSubmit.value"
         @click="$emit('file')"
       >
