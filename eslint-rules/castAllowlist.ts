@@ -127,5 +127,20 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/LAN/sessionSubject.ts',
     reason:
       'The frozen suite installs stand-in sockets and reads the session of two eras by the members it uses; both are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/LAN/rulesSubject.ts',
+    reason:
+      'The frozen suite reads the codes, notices, settings and inbox of two eras by the members it uses; they are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/LAN/pairingSubject.ts',
+    reason:
+      'The frozen suite joins two parties by a connection of two halves and reads pairing of two eras; both are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/LAN/lanChannelSubject.ts',
+    reason:
+      'The frozen suite installs a fake Electron, Sharing and sockets and reads channel answers of two eras; they are cast in here.'
   }
 ]

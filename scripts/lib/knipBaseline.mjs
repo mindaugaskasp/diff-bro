@@ -15,7 +15,6 @@ export const KNIP_BASELINE = [
   'exports src/main/lan/lanIpc.js silenceLan',
   'exports src/main/lan/lanIpc.js startLanSharing',
   'exports src/main/lan/lanIpc.js updateLanSettings',
-  'exports src/main/lan/lanSettings.js NAME_MAX',
   'exports src/main/lan/pairingCode.js NONCE_BYTES',
   'exports src/main/lan/revoke.js REVOKE_FORMAT',
   'exports src/main/logger.js readCurrentLog',
