@@ -13,7 +13,7 @@ import { useImageExportStore } from '../features/imageExport'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useConflictsStore } from '../../../App/Renderer/useConflictsStore'
 import { useMergeStore } from '../../../App/Renderer/useMergeStore'
-import { useOpenWithStore } from '../features/openWith'
+import { useOpenWithStore } from '../../../App/Renderer/useOpenWithStore'
 import { useLanStore } from '../../../App/Renderer/useLanStore'
 
 const bundle = () => ({

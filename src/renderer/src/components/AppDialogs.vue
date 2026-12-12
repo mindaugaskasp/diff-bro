@@ -9,10 +9,15 @@ import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useTabsStore } from '../stores/tabsStore'
 import { useErrorStore } from '../stores/errorStore'
 import ErrorReportDialog from './ErrorReportDialog.vue'
-import { PasteConfirmDialog, usePasteToCompareStore } from '../features/pasteToCompare'
-import CliBlockedDialog from './CliBlockedDialog.vue'
+import { usePasteToCompareStore } from '../../../App/Renderer/usePasteToCompareStore'
+import { useOpenWithStore } from '../../../App/Renderer/useOpenWithStore'
+import {
+  CliBlockedDialog,
+  ComparePromptDialog,
+  PasteConfirmDialog,
+  ReplaceDiffDialog
+} from '../../../Modules/Comparison/renderer'
 import SaveDiffDialog from './SaveDiffDialog.vue'
-import ReplaceDiffDialog from './ReplaceDiffDialog.vue'
 import TextToolDialog from './TextToolDialog.vue'
 import EncryptDecryptDialog from './EncryptDecryptDialog.vue'
 import {
@@ -44,7 +49,6 @@ import { EmailHandoffDialog } from '../../../Modules/Mail/renderer'
 import { useEmailStore } from '../../../App/Renderer/useEmailStore'
 import { ConflictsDialog } from '../../../App/Renderer/mergeViews'
 import { useConflictsStore } from '../../../App/Renderer/useConflictsStore'
-import { ComparePromptDialog, useOpenWithStore } from '../features/openWith'
 import { PairingDialogs } from '../../../App/Renderer/lanViews'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useUiStore } from '../stores/uiStore'
@@ -68,7 +72,7 @@ const openWith = useOpenWithStore()
 <template>
   <PresentationExit v-if="ui.presenting" />
   <SaveDiffDialog v-if="store.showSaveDialog" />
-  <ReplaceDiffDialog v-if="store.pendingReplace || store.pendingPick" />
+  <ReplaceDiffDialog v-if="store.pendingReplace || store.pendingPick" :store="store" />
   <ShareDiffDialog v-if="share.entryId || share.draft || share.snippet" />
   <SendFailedDialog v-if="share.sendFailure" />
   <EmailHandoffDialog v-if="email.draft" :store="email" />
@@ -99,9 +103,18 @@ const openWith = useOpenWithStore()
   <TabCloseDialog v-if="tabs.pendingClose" />
   <TabEvictDialog v-if="tabs.pendingEvict" />
   <ErrorReportDialog v-if="errors.visible" />
-  <PasteConfirmDialog v-if="paste.prompt" />
-  <CliBlockedDialog v-if="store.cliBlocked" />
+  <PasteConfirmDialog
+    v-if="paste.prompt"
+    :is-overwrite="paste.prompt === 'overwrite'"
+    @confirm="paste.prompt === 'overwrite' ? paste.confirmOverwrite() : paste.confirmEnter()"
+    @cancel="paste.cancel()"
+  />
+  <CliBlockedDialog v-if="store.cliBlocked" :store="store" />
   <ConflictsDialog v-if="conflicts.isOpen" />
-  <ComparePromptDialog v-if="openWith.prompt" />
+  <ComparePromptDialog
+    v-if="openWith.prompt"
+    :prompt="openWith.prompt"
+    @choose="openWith.choose($event)"
+  />
   <PairingDialogs />
 </template>

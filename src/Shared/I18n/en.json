@@ -539,7 +539,9 @@
   },
   "diagramChangeRegister": {
     "nodes": "Nodes",
-    "edges": "Edges"
+    "edges": "Edges",
+    "wasId": "was {id}",
+    "wasLabel": "was “{label}”"
   },
   "diagramDiffViewer": {
     "zoomOut": "Zoom out",
@@ -758,7 +760,11 @@
     "replaceCurrentComparison": "Replace current comparison?",
     "saveFirst": "Save first",
     "replaceAnyway": "Replace anyway",
-    "willDiscard": "Loading {incoming} will discard the comparison you have open ({current}). Save it first if you want to keep it."
+    "willDiscard": "Loading {incoming} will discard the comparison you have open ({current}). Save it first if you want to keep it.",
+    "incomingLeft": "a new left file",
+    "incomingRight": "a new right file",
+    "incomingTwo": "two new files",
+    "incomingOne": "a new file"
   },
   "retagDiffDialog": {
     "editTags": "Edit tags",

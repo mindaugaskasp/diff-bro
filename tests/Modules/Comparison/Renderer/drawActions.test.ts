@@ -25,4 +25,18 @@ describe('what a viewer tells the comparison of what it drew', () => {
     store.showAllStructure(false)
     expect(store.structureShowAll).toBe(false)
   })
+
+  it('is a way of showing the comparison turned on or off', () => {
+    const { typed: store } = openComparison()
+    store.setViewOption('renderSideBySide', false)
+    store.setViewOption('diagramFocus', false)
+    store.setViewOption('ignoreTrimWhitespace', true)
+    store.setViewOption('semanticView', true)
+    expect([
+      store.renderSideBySide,
+      store.diagramFocus,
+      store.ignoreTrimWhitespace,
+      store.semanticView
+    ]).toEqual([false, false, true, true])
+  })
 })

@@ -12,7 +12,7 @@ import {
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { PaneLabels } from '../../../Modules/Comparison/renderer'
 import MermaidDiagram from './MermaidDiagram.vue'
-import DiagramChangeRegister from './DiagramChangeRegister.vue'
+import { DiagramChangeRegister } from '../../../Modules/Comparison/renderer'
 import { t } from '../i18n'
 
 const store = useDiffStore()

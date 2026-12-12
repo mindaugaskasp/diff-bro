@@ -11,7 +11,7 @@ import {
 } from '../../Modules/Comparison/renderer'
 import { SnippetShot, useImageExportStore } from './features/imageExport'
 import { TourLayer } from './features/onboarding'
-import { usePasteToCompareStore } from './features/pasteToCompare'
+import { usePasteToCompareStore } from '../../App/Renderer/usePasteToCompareStore'
 import { useCommands } from './composables/useCommands'
 import { useTabCycleKeys } from './composables/useTabCycleKeys'
 import { useSettingsStore } from './stores/settingsStore'

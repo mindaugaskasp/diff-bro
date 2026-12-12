@@ -11,6 +11,9 @@ export function drawActions(): DrawActions & ThisType<ComparisonSelf> {
     },
     showAllStructure(isWhole): void {
       this.structureShowAll = isWhole
+    },
+    setViewOption(option, isOn): void {
+      this[option] = isOn
     }
   }
 }

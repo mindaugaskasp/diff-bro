@@ -123,6 +123,10 @@ export interface OutletActions {
   }) => Promise<void>
 }
 
+// A way of showing a comparison that the reader turns on or off.
+export type ViewOption =
+  'renderSideBySide' | 'semanticView' | 'ignoreTrimWhitespace' | 'diagramFocus'
+
 // What a viewer tells the comparison of what it drew.
 export interface DrawActions {
   // The lines added and removed, or null before there is a diff to count.
@@ -131,6 +135,7 @@ export interface DrawActions {
   markDrawn: () => void
   // Whether a tree shows its unchanged rows too.
   showAllStructure: (isWhole: boolean) => void
+  setViewOption: (option: ViewOption, isOn: boolean) => void
 }
 
 export interface LibraryActions {

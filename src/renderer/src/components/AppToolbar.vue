@@ -19,7 +19,7 @@ import { useClaudeStore } from '../../../App/Renderer/useClaudeStore'
 import { useCommands } from '../composables/useCommands'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ToolbarOverflow from './ToolbarOverflow.vue'
-import ViewOptionsMenu from './ViewOptionsMenu.vue'
+import { ViewOptionsMenu } from '../../../Modules/Comparison/renderer'
 import { NotificationBell } from '../../../App/Renderer/lanViews'
 
 const store = useDiffStore()
@@ -91,7 +91,7 @@ const actionState = computed(() => ({
         >
           <AppIcon name="maximize" />
         </button>
-        <ViewOptionsMenu v-if="!onSnippet" />
+        <ViewOptionsMenu v-if="!onSnippet" :store="store" />
       </div>
       <span class="divider" />
       <div id="toolbar-doc-actions" class="group doc-actions" />
