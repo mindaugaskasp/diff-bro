@@ -7,12 +7,15 @@
 // Electron's dialogs and the clipboard are a script; the profile is a folder
 // made for each case.
 import { vi } from 'vitest'
+import { composePreload } from '../../../src/App/Preload/composePreload'
+import { legacyComparisonApi } from '../../../src/App/Preload/legacyComparisonApi'
+import type { Route } from '../../../src/Shared/Ipc/route'
 import { type Run, runsOf } from './coreSubject'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, ...given: readonly unknown[]) => unknown
 
-export interface Script {
+interface Script {
   // What the open and save dialogs answer: a path, or null when closed.
   openPath: string | null
   savePath: string | null
@@ -88,7 +91,7 @@ vi.mock('../../../src/Modules/Clipboard/index', async (original) => ({
 
 // What reading a file comes to: the file, a refusal with what is known of
 // it, or null when the person declined a large one.
-export type Served = Fields | null
+type Served = Fields | null
 
 function servedOf(answer: unknown): Served {
   if (typeof answer !== 'object' || answer === null) return null
@@ -153,36 +156,36 @@ function linesAnswer(answer: unknown): { lines: string[] } | { refusal: string }
 export async function openGate(profile: string): Promise<Gate> {
   vi.resetModules()
   Object.assign(world, { profile, script: newScript(), handlers: new Map() })
-  const files = (await import('../../../src/main/files.js')) as unknown as Legacy
-  const streams = (await import('../../../src/main/streamedDiff.js')) as unknown as Legacy
-  files['registerFileIpc']?.()
-  streams['registerStreamedDiffIpc']?.()
-  const ask = (channel: string, ...given: unknown[]): Promise<unknown> =>
-    Promise.resolve(world.handlers.get(channel)?.({ sender: {} }, ...given))
+  const lender = (await import('../../../src/main/files.js')) as unknown as Legacy & {
+    comparison: { routes: Route[] }
+  }
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const host = {
+    listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)
+  }
+  registerChannels(host, lender.comparison.routes, (): void => undefined)
+  const ask = (channel: string, request: unknown): Promise<unknown> =>
+    Promise.resolve(world.handlers.get(channel)?.({ sender: {} }, request))
+  const api = legacyComparisonApi(composePreload(ask))
   return {
     profile,
     script: world.script,
-    pick: async (side) => servedOf(await ask('file:open', side)),
+    pick: async (side) => servedOf(await api.openFile(side)),
     allowDrop: async (path): Promise<void> => {
-      await ask('file:allowDropPath', path)
+      await ask('file:allowDropPath', { path })
     },
     allowCli: (path): void => {
-      files['allowCliPath']?.(path)
+      lender['allowCliPath']?.(path)
     },
-    mayRead: (path) => files['mayReadPath']?.(path) === true,
-    clipboardFiles: async () => ((await ask('clipboard:readFiles')) as unknown[]).map(servedOf),
+    mayRead: (path) => lender['mayReadPath']?.(path) === true,
+    clipboardFiles: async () => (await api.readClipboardFiles()).map(servedOf),
     read: async (path, isQuiet) =>
-      servedOf(
-        await (isQuiet === undefined
-          ? ask('file:read', path)
-          : ask('file:read', path, { quiet: isQuiet }))
-      ),
-    exportFile: async (asked) => exportAnswer(await ask('diff:exportFile', asked)),
-    openStream: async (leftPath, rightPath) =>
-      streamOf(await ask('stream:open', { leftPath, rightPath })),
-    streamLines: async (asked) => linesAnswer(await ask('stream:lines', asked)),
+      servedOf(await api.readFile(path, isQuiet === undefined ? undefined : { quiet: isQuiet })),
+    exportFile: async (asked) => exportAnswer(await api.exportDiffFile(asked)),
+    openStream: async (leftPath, rightPath) => streamOf(await api.streamOpen(leftPath, rightPath)),
+    streamLines: async (asked) => linesAnswer(await api.streamLines(asked)),
     closeStream: async (token): Promise<void> => {
-      await ask('stream:close', token)
+      await api.streamClose(token)
     }
   }
 }

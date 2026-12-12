@@ -77,6 +77,14 @@ import { rotateKeyChannel } from '../../Modules/Sharing/Contract/RotateKeyChanne
 import { trustKeyChannel } from '../../Modules/Sharing/Contract/TrustKeyChannel'
 import { trustedEmailChannel } from '../../Modules/Sharing/Contract/TrustedEmailChannel'
 import { trustedKeysChannel } from '../../Modules/Sharing/Contract/TrustedKeysChannel'
+import { allowDroppedPathChannel } from '../../Modules/Comparison/Contract/AllowDroppedPathChannel'
+import { clipboardFilesChannel } from '../../Modules/Comparison/Contract/ClipboardFilesChannel'
+import { closeStreamChannel } from '../../Modules/Comparison/Contract/CloseStreamChannel'
+import { exportTextChannel } from '../../Modules/Comparison/Contract/ExportTextChannel'
+import { openStreamChannel } from '../../Modules/Comparison/Contract/OpenStreamChannel'
+import { pickFileChannel } from '../../Modules/Comparison/Contract/PickFileChannel'
+import { readFileChannel } from '../../Modules/Comparison/Contract/ReadFileChannel'
+import { streamLinesChannel } from '../../Modules/Comparison/Contract/StreamLinesChannel'
 import { exportSnippetsChannel } from '../../Modules/Snippets/Contract/ExportSnippetsChannel'
 import { importSnippetsChannel } from '../../Modules/Snippets/Contract/ImportSnippetsChannel'
 import { cancelMergeChannel } from '../../Modules/Merge/Contract/CancelMergeChannel'
@@ -179,5 +187,13 @@ export const CHANNELS = [
   takeConflictSideChannel,
   unregisterGitToolChannel,
   exportSnippetsChannel,
-  importSnippetsChannel
+  importSnippetsChannel,
+  allowDroppedPathChannel,
+  clipboardFilesChannel,
+  closeStreamChannel,
+  exportTextChannel,
+  openStreamChannel,
+  pickFileChannel,
+  readFileChannel,
+  streamLinesChannel
 ] as const

@@ -1,5 +1,5 @@
 // A file as a window is handed it.
-export interface TextFile {
+interface TextFile {
   readonly path: string
   readonly name: string
   readonly content: string
@@ -9,14 +9,14 @@ export interface TextFile {
 
 // Too large to hold: only what names it. The window asks for the lines it
 // shows.
-export interface StreamedFile {
+interface StreamedFile {
   readonly path: string
   readonly name: string
   readonly size: number
   readonly kind: 'streamed'
 }
 
-export interface SpreadsheetFile {
+interface SpreadsheetFile {
   readonly path: string
   readonly name: string
   readonly size: number

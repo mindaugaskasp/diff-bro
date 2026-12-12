@@ -94,7 +94,15 @@ describe('composePreload', () => {
       'takeConflictSide',
       'unregisterGitTool',
       'exportSnippets',
-      'importSnippets'
+      'importSnippets',
+      'allowDroppedPath',
+      'clipboardFiles',
+      'closeStream',
+      'exportText',
+      'openStream',
+      'pickComparedFile',
+      'readComparedFile',
+      'streamedLines'
     ])
   })
 

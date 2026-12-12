@@ -4,7 +4,6 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 // the contents of, so what it will and will not write is worth pinning down.
 // files.js imports Electron, so the handler is exercised through a stub of it.
 
-const handlers = new Map()
 const saveDialog = vi.fn()
 const written = []
 
@@ -17,9 +16,9 @@ vi.mock('electron', () => ({
     showOpenDialog: async () => ({ canceled: true, filePaths: [] }),
     showMessageBox: async () => ({ response: 0 })
   },
-  ipcMain: { handle: (channel, fn) => handlers.set(channel, fn) }
+  ipcMain: { handle: () => {} }
 }))
-vi.mock('fs/promises', () => {
+vi.mock('node:fs/promises', () => {
   const fns = {
     readFile: async () => Buffer.alloc(0),
     stat: async () => ({ size: 0 }),
@@ -31,9 +30,14 @@ vi.mock('fs/promises', () => {
 })
 vi.mock('../../src/main/appData', () => ({ readSettings: () => ({}) }))
 
-const { registerFileIpc } = await import('../../src/main/files')
-registerFileIpc()
-const exportFile = (payload) => handlers.get('diff:exportFile')({ sender: {} }, payload)
+const { comparison } = await import('../../src/main/files')
+const route = comparison.routes.find((entry) => entry.channel.name === 'diff:exportFile')
+// The channel answers a Result; these cases read it in the shape the legacy renderer does.
+async function exportFile(payload) {
+  const answer = await route.answer(payload ?? {}, { sender: {} })
+  if (answer.ok) return { ok: true, path: answer.value.path }
+  return answer.error === 'cancelled' ? { canceled: true } : { error: answer.error }
+}
 
 beforeEach(() => {
   written.length = 0

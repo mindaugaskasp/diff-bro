@@ -11,7 +11,7 @@ import { diffLines, toUnifiedDiff } from '../shared-legacy/unifiedDiff'
 import { installNetworkKillSwitch } from './security'
 import { readSnippetStore, readVaultStore } from './appData'
 import { readExistingVaultKey } from './vault'
-import { batchOpenFiles } from './openFileBatch'
+import { batchOpenFiles } from '../Modules/Comparison/index'
 
 const sessionFor = (keyOf) =>
   claudeServerOf({

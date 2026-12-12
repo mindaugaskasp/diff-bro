@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import { composePreload } from '../App/Preload/composePreload'
 import { legacyTextToolsApi } from '../App/Preload/legacyTextToolsApi'
 import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
+import { legacyComparisonApi } from '../App/Preload/legacyComparisonApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
@@ -15,9 +16,6 @@ contextBridge.exposeInMainWorld('api', {
   ...lanApi(modules, (channel, listener) => {
     ipcRenderer.on(channel, (...[, told]) => listener(told))
   }),
-  openFile: (side) => ipcRenderer.invoke('file:open', side),
-  readClipboardFiles: () => ipcRenderer.invoke('clipboard:readFiles'),
-  readFile: (path, opts) => ipcRenderer.invoke('file:read', path, opts),
   // A merge git is waiting on, and registering as git's tool. A file is
   // never named from here: text, and a row's index.
   cancelMerge: modules.cancelMerge,
@@ -30,13 +28,9 @@ contextBridge.exposeInMainWorld('api', {
   takeConflictSide: modules.takeConflictSide,
   unregisterGitTool: modules.unregisterGitTool,
   // `format` names a row of main's own export table; never an extension.
-  exportDiffFile: (payload) => ipcRenderer.invoke('diff:exportFile', payload),
   // Streamed comparison: files too large to hold are indexed by line in main
   // and aligned over those digests. The renderer gets the alignment, then asks
   // for the line windows it is showing — the text never crosses whole.
-  streamOpen: (leftPath, rightPath) => ipcRenderer.invoke('stream:open', { leftPath, rightPath }),
-  streamLines: (payload) => ipcRenderer.invoke('stream:lines', payload),
-  streamClose: (token) => ipcRenderer.invoke('stream:close', token),
   // Diff image export (saved diffs only): main screenshots the diff view itself,
   // so the picture carries the live theme and Monaco's highlighting. The bitmap
   // stays in main — the renderer only sends a rect and receives a preview URL.
@@ -56,7 +50,7 @@ contextBridge.exposeInMainWorld('api', {
   // this registration lands before the renderer's subsequent read request.
   getPathForFile: (file) => {
     const path = webUtils.getPathForFile(file)
-    if (path) ipcRenderer.invoke('file:allowDropPath', path)
+    if (path) modules.allowDroppedPath({ path })
     return path
   },
   // The vault's cipher, the named stores and the storage folder. All AES-GCM
@@ -71,6 +65,7 @@ contextBridge.exposeInMainWorld('api', {
   // Seal, then hand off to the OS mail client. No path and no URL crosses here.
   mailHandoff: modules.mailHandoff,
   ...legacyMailApi(modules),
+  ...legacyComparisonApi(modules),
   hashText: modules.hashText,
   hashFile: modules.hashFile,
   // Sealed diff sharing, keys and the configuration archive. No key material

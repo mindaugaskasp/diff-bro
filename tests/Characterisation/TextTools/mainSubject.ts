@@ -2,7 +2,8 @@
 // suites beside it were frozen through the conversion; only these bindings moved.
 import { stat } from 'node:fs/promises'
 import { startModules } from '../../../src/App/Main/startModules'
-import { hashBuffer, hashFile as legacyHashFile } from '../../../src/main/hashing.js'
+import { hashBuffer } from '../../../src/Modules/Comparison/Infrastructure/hashBuffer'
+import { hashFile as legacyHashFile } from '../../../src/Modules/Comparison/Infrastructure/hashFile'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
 

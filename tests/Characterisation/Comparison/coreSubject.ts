@@ -28,7 +28,7 @@ export interface Digest {
   readonly low: number
 }
 
-export interface LineRecord extends Digest {
+interface LineRecord extends Digest {
   // Where the line's content starts, and how many bytes it has, without its
   // terminator.
   readonly offset: number

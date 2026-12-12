@@ -94,6 +94,7 @@ export function startModules(legacy: LegacyMain): MainModules {
     sharing: legacy.sharing,
     merge: legacy.merge,
     snippets: legacy.snippets,
+    comparison: legacy.comparison,
     cliRoutes: legacy.cli.routes,
     host: hostOf(legacy),
     reportFault: (channelName, fault): void => {

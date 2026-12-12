@@ -14,7 +14,7 @@ const DEFAULT_LCS_CELLS = 4_000_000
 const DEFAULT_MAX_RUNS = 200_000
 
 export interface Alignment {
-  readonly runs: Int32Array
+  readonly runs: Int32Array<ArrayBuffer>
   readonly additions: number
   readonly deletions: number
   readonly isApproximate: boolean

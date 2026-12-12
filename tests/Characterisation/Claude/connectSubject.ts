@@ -1,7 +1,7 @@
 // The one file that knows where the pieces that connect a Claude app live. The
 // suite beside it was frozen through the conversion; only these bindings moved.
 import { dirname } from 'node:path'
-import { batchOpenFiles } from '../../../src/main/openFileBatch.js'
+import { batchOpenFiles } from '../../../src/Modules/Comparison/Application/batchOpenFiles'
 import { bundlePathOf as moduleBundlePathOf } from '../../../src/Modules/Claude/Domain/bundlePathOf'
 import { claudeSetup } from '../../../src/Modules/Claude/Domain/claudeSetup'
 import { codeAddArgs as moduleCodeAddArgs } from '../../../src/Modules/Claude/Domain/codeAddArgs'

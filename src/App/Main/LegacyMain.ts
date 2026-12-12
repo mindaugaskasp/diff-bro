@@ -108,6 +108,8 @@ export interface LegacyMain {
   readonly merge: { readonly routes: Route[] }
   // Started by src/main/snippets.js, which lends it the Sharing module's sealing.
   readonly snippets: { readonly routes: Route[] }
+  // Started by src/main/files.js, which lends it the dialogs and the clipboard.
+  readonly comparison: { readonly routes: Route[] }
   readonly runner: LegacyRunner
   readonly claude: LegacyClaude
   readonly lan: LegacyLan

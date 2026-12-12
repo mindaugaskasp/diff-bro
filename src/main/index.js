@@ -7,10 +7,9 @@ import { registerQuickLookFocusIpc } from './quickLookFocus'
 import { registerPresentationIpc } from './presentation'
 import { installMenu, registerMenuIpc } from './menu'
 import { vault } from './vault'
-import { registerFileIpc } from './files'
-import { registerStreamedDiffIpc } from './streamedDiff'
+import { comparison } from './files'
 import { registerDiffImageIpc } from './diffImage'
-import { hashBuffer, hashFile } from './hashing'
+import { batchOpenFiles, hashBuffer, hashFile } from '../Modules/Comparison/index'
 import { startModules } from '../App/Main/startModules'
 import { readSettings, readSnippetStore, setBackupHook } from './appData'
 import { lendBackup, sharing } from './share'
@@ -31,7 +30,6 @@ import { isDebugLaunch } from './launchGuard'
 import { reportWhenSmokeTested } from './smoke'
 import { runnerLent } from './runner'
 import { watchForBundleUpdate } from './bundleUpdate'
-import { batchOpenFiles } from './openFileBatch'
 
 const OPEN_FILE_BATCH_MS = 150
 
@@ -135,6 +133,7 @@ const LENT = {
   sharing,
   merge,
   snippets,
+  comparison,
   dialog,
   clipboard,
   app
@@ -159,8 +158,6 @@ const EARLY_IPC_STEPS = named([registerDemoIpc, registerQuickLookFocusIpc, regis
 
 const IPC_STEPS = named([
   registerMenuIpc,
-  registerFileIpc,
-  registerStreamedDiffIpc,
   registerDiffImageIpc,
   registerLoggerIpc,
   registerLinkIpc,

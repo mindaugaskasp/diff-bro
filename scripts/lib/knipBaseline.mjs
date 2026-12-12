@@ -8,7 +8,6 @@ export const KNIP_BASELINE = [
   'exports scripts/lib/featureDirs.mjs FEATURES_DIR',
   'exports scripts/lib/seedLocal.mjs EXTRA_SNIPPETS',
   'exports scripts/lib/seedLocal.mjs sizeRangeDiffs',
-  'exports src/main/files.js STREAM_THRESHOLD_BYTES',
   'exports src/main/logger.js readCurrentLog',
   'exports src/main/tray.js setStartAtLogin',
   'exports src/main/tray.js startAtLogin',

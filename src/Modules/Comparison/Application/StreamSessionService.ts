@@ -20,7 +20,7 @@ export interface StreamPorts {
 
 export interface StreamOpened {
   readonly token: string
-  readonly runs: Int32Array
+  readonly runs: Int32Array<ArrayBuffer>
   readonly additions: number
   readonly deletions: number
   readonly isApproximate: boolean
