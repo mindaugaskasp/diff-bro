@@ -336,7 +336,7 @@ describe('one source that draws both revisions', () => {
       '  A["x  classDef evil fill:#f00"]:::same'
     )
     expect(writtenLabel('%%{init: {"theme":"dark"}}%%')).toBe(
-      '  A["init:  #quot theme#quot :#quot dark#quot"]:::same'
+      '  A["init:  #quot;theme#quot;:#quot;dark#quot;"]:::same'
     )
     expect(writtenLabel('a --> EVIL[pwned]')).toBe('  A["a    EVIL pwned"]:::same')
     expect(writtenLabel('a --- b -- c - d')).toBe('  A["a   b   c - d"]:::same')

@@ -1,10 +1,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
-import { modelFrom } from '../utils/diagramModel'
-import { diffDiagrams } from '../utils/diagramDiff'
-import { unionSource } from '../utils/diagramUnion'
-import { focusDiff } from '../utils/diagramFocus'
+import { diagramModel } from '../../../App/Renderer/diagramModel'
+import { diffDiagrams, focusDiff, unionSource } from '../../../Modules/Comparison/renderer'
 import { naturalWidthOf } from '../utils/svgNaturalWidth'
 import { useZoomPan } from '../composables/useZoomPan'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -61,7 +59,7 @@ const showRegister = ref(false)
 async function build() {
   const mine = ++buildSeq
   error.value = ''
-  const [a, b] = [await modelFrom(store.left?.content), await modelFrom(store.right?.content)]
+  const [a, b] = [await diagramModel(store.left?.content), await diagramModel(store.right?.content)]
   if (mine !== buildSeq) return
   if (!a || !b) {
     error.value = t('diagramDiffViewer.notComparableAsPicture')
@@ -72,15 +70,15 @@ async function build() {
     return
   }
   const result = diffDiagrams(a, b)
-  const shown = store.diagramFocus ? focusDiff(result, 1) : { ...result, hidden: 0 }
+  const shown = store.diagramFocus ? focusDiff(result, 1) : { ...result, hiddenCount: 0 }
   full.value = result
-  hidden.value = shown.hidden
+  hidden.value = shown.hiddenCount
   type.value = b.type
-  source.value = unionSource(shown, b.type)
+  source.value = unionSource(shown)
   // Side by side is each revision on its own, still status-coloured: the left
   // cannot know about what arrived, the right cannot know about what left.
-  beforeSrc.value = unionSource(onlySide(shown, BEFORE), b.type)
-  afterSrc.value = unionSource(onlySide(shown, AFTER), b.type)
+  beforeSrc.value = unionSource(onlySide(shown, BEFORE))
+  afterSrc.value = unionSource(onlySide(shown, AFTER))
 }
 
 const BEFORE = new Set(['same', 'removed', 'changed'])
