@@ -171,5 +171,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/Vault/storageSubject.ts',
     reason:
       'The frozen suite installs a fake Electron, dialogs and shell and reads channel answers of two eras; they are cast in here.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/rendererSubject.ts',
+    reason:
+      'The frozen suite reads the vault store of two eras by the members it uses and installs a scripted main, tag registry and tabs; they are cast in here.'
   }
 ]
