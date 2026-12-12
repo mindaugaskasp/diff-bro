@@ -1,0 +1,188 @@
+// The one file that knows where files are served to a window: the read gate
+// and what vouches for a path, reading a file as text, a workbook or a
+// streamed descriptor, the one write the app makes of a window's text, and
+// the streamed comparison's sessions. The suites beside it are frozen
+// through the conversion; only these bindings move.
+//
+// Electron's dialogs and the clipboard are a script; the profile is a folder
+// made for each case.
+import { vi } from 'vitest'
+import { type Run, runsOf } from './coreSubject'
+
+type Fields = Readonly<Record<string, unknown>>
+type Listener = (event: unknown, ...given: readonly unknown[]) => unknown
+
+export interface Script {
+  // What the open and save dialogs answer: a path, or null when closed.
+  openPath: string | null
+  savePath: string | null
+  // What the person answers when asked about a large file.
+  shouldLoadLarge: boolean
+  // The size limits the person set, in megabytes a file type.
+  sizeLimitsMb: Fields | undefined
+  // The files a file manager put on the clipboard.
+  clipboardPaths: string[]
+  readonly dialogs: Fields[]
+  // Each time the person was asked about a large file.
+  readonly prompts: Fields[]
+}
+
+interface World {
+  profile: string
+  script: Script
+  handlers: Map<string, Listener>
+}
+
+const newScript = (): Script => ({
+  openPath: null,
+  savePath: null,
+  shouldLoadLarge: true,
+  sizeLimitsMb: undefined,
+  clipboardPaths: [],
+  dialogs: [],
+  prompts: []
+})
+
+const world: World = { profile: '', script: newScript(), handlers: new Map() }
+
+function pickedAnswer(path: string | null, field: 'filePaths' | 'filePath'): Fields {
+  if (path === null) return { canceled: true, filePaths: [] }
+  return { canceled: false, [field]: field === 'filePaths' ? [path] : path }
+}
+
+vi.mock('electron', () => ({
+  app: {
+    ['getPath']: (name: string): string => (name === 'userData' ? world.profile : '/nowhere')
+  },
+  ['BrowserWindow']: { fromWebContents: (): object => ({ id: 1 }) },
+  clipboard: {},
+  ipcMain: {
+    handle: (channel: string, listener: Listener): void => {
+      world.handlers.set(channel, listener)
+    }
+  },
+  dialog: {
+    showOpenDialog: (_window: unknown, options: Fields): Promise<Fields> => {
+      world.script.dialogs.push(options)
+      return Promise.resolve(pickedAnswer(world.script.openPath, 'filePaths'))
+    },
+    showSaveDialog: (_window: unknown, options: Fields): Promise<Fields> => {
+      world.script.dialogs.push(options)
+      return Promise.resolve(pickedAnswer(world.script.savePath, 'filePath'))
+    },
+    showMessageBox: (_window: unknown, options: Fields): Promise<Fields> => {
+      world.script.prompts.push(options)
+      return Promise.resolve({ response: world.script.shouldLoadLarge ? 0 : 1 })
+    }
+  }
+}))
+
+vi.mock('../../../src/main/appData.js', () => ({
+  ['readSettings']: (): Fields => ({ fileSizeLimitsMb: world.script.sizeLimitsMb })
+}))
+
+vi.mock('../../../src/Modules/Clipboard/index', async (original) => ({
+  ...(await original<object>()),
+  clipboardFilePaths: (): string[] => world.script.clipboardPaths
+}))
+
+// What reading a file comes to: the file, a refusal with what is known of
+// it, or null when the person declined a large one.
+export type Served = Fields | null
+
+function servedOf(answer: unknown): Served {
+  if (typeof answer !== 'object' || answer === null) return null
+  const { error, ...rest } = answer as Fields
+  return error === undefined ? rest : { refusal: error, ...rest }
+}
+
+export interface Stream {
+  readonly token: string
+  readonly runs: Run[]
+  readonly additions: number
+  readonly deletions: number
+  readonly leftLines: number
+  readonly rightLines: number
+  readonly isApproximate: boolean
+  readonly isTruncated: boolean
+  readonly maxLines: number
+}
+
+function streamOf(answer: unknown): Stream | { refusal: string } {
+  const told = answer as Fields
+  if (typeof told['error'] === 'string') return { refusal: told['error'] }
+  const { runs, approximate: isApproximate, truncated: isTruncated, ...rest } = told
+  return { ...rest, runs: runsOf(runs as Int32Array), isApproximate, isTruncated } as Stream
+}
+
+export interface Gate {
+  readonly profile: string
+  readonly script: Script
+  // ── what vouches for a path ──
+  pick(side: string): Promise<Served>
+  allowDrop(path: unknown): Promise<void>
+  // A path named on the app's own command line.
+  allowCli(path: unknown): void
+  mayRead(path: unknown): boolean
+  clipboardFiles(): Promise<Served[]>
+  // ── reading and writing ──
+  // Quietly means without asking anything of the person: a refresh on focus.
+  read(path: unknown, isQuiet?: boolean): Promise<Served>
+  exportFile(asked: unknown): Promise<Fields>
+  // ── the streamed comparison ──
+  openStream(leftPath: unknown, rightPath: unknown): Promise<Stream | { refusal: string }>
+  streamLines(asked: unknown): Promise<{ lines: string[] } | { refusal: string }>
+  closeStream(token: unknown): Promise<void>
+}
+
+type Legacy = Record<string, (...given: readonly unknown[]) => unknown>
+
+function exportAnswer(answer: unknown): Fields {
+  const { error, canceled: isClosed, ...rest } = answer as Fields
+  if (isClosed === true) return { isCancelled: true }
+  if (error !== undefined) return { refusal: error }
+  return Object.fromEntries(Object.entries(rest).filter(([name]) => name !== 'ok'))
+}
+
+function linesAnswer(answer: unknown): { lines: string[] } | { refusal: string } {
+  const told = answer as { lines?: string[]; error?: string }
+  return told.lines ? { lines: told.lines } : { refusal: String(told.error) }
+}
+
+// A fresh process over a profile folder: nothing vouched for, no session.
+export async function openGate(profile: string): Promise<Gate> {
+  vi.resetModules()
+  Object.assign(world, { profile, script: newScript(), handlers: new Map() })
+  const files = (await import('../../../src/main/files.js')) as unknown as Legacy
+  const streams = (await import('../../../src/main/streamedDiff.js')) as unknown as Legacy
+  files['registerFileIpc']?.()
+  streams['registerStreamedDiffIpc']?.()
+  const ask = (channel: string, ...given: unknown[]): Promise<unknown> =>
+    Promise.resolve(world.handlers.get(channel)?.({ sender: {} }, ...given))
+  return {
+    profile,
+    script: world.script,
+    pick: async (side) => servedOf(await ask('file:open', side)),
+    allowDrop: async (path): Promise<void> => {
+      await ask('file:allowDropPath', path)
+    },
+    allowCli: (path): void => {
+      files['allowCliPath']?.(path)
+    },
+    mayRead: (path) => files['mayReadPath']?.(path) === true,
+    clipboardFiles: async () => ((await ask('clipboard:readFiles')) as unknown[]).map(servedOf),
+    read: async (path, isQuiet) =>
+      servedOf(
+        await (isQuiet === undefined
+          ? ask('file:read', path)
+          : ask('file:read', path, { quiet: isQuiet }))
+      ),
+    exportFile: async (asked) => exportAnswer(await ask('diff:exportFile', asked)),
+    openStream: async (leftPath, rightPath) =>
+      streamOf(await ask('stream:open', { leftPath, rightPath })),
+    streamLines: async (asked) => linesAnswer(await ask('stream:lines', asked)),
+    closeStream: async (token): Promise<void> => {
+      await ask('stream:close', token)
+    }
+  }
+}

@@ -111,7 +111,7 @@ const sideOf = (lines: readonly string[]): object => ({
 
 // Five numbers a run: whether it is the same, then where it starts and how
 // many lines it takes on each side.
-function runsOf(packed: Int32Array): Run[] {
+export function runsOf(packed: Int32Array): Run[] {
   const runs: Run[] = []
   for (let first = 0; first < packed.length; first += 5) {
     const [kind, leftStart, leftCount, rightStart, rightCount] = [
