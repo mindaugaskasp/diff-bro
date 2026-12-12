@@ -5,8 +5,7 @@ import { useSpreadsheetDiff } from '../composables/useSpreadsheetDiff'
 import { TOLERANCES, TOLERANCE_UNITS } from '../composables/useToleranceChoice'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
 import { useVirtualRows } from '../composables/useVirtualRows'
-import { GRID_ROW_H } from '../utils/virtualRows'
-import { zoomedPx } from '../utils/diffZoom'
+import { GRID_ROW_HEIGHT, zoomedPx } from '../../../Modules/Comparison/renderer'
 import { useUiStore } from '../stores/uiStore'
 import SheetTabBar from './SheetTabBar.vue'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
@@ -41,7 +40,7 @@ const allRows = computed(() => activeSheet.value?.rows ?? [])
 const grids = ref(null)
 useCaptureRegion(grids)
 const ui = useUiStore()
-const rowH = computed(() => zoomedPx(GRID_ROW_H, ui.diffZoom))
+const rowH = computed(() => zoomedPx(GRID_ROW_HEIGHT, ui.diffZoom))
 const win = useVirtualRows(grids, () => allRows.value.length, rowH)
 const windowed = computed(() => allRows.value.slice(win.value.start, win.value.end))
 

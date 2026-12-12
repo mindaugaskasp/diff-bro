@@ -1,9 +1,13 @@
 import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
-import { buildRowPlan, lineSpanOf, rowsIn } from '../utils/streamRows'
+import {
+  STREAM_ROW_HEIGHT,
+  buildRowPlan,
+  lineSpanOf,
+  rowsIn,
+  zoomedPx
+} from '../../../Modules/Comparison/renderer'
 import { useVirtualRows } from './useVirtualRows'
-import { STREAM_ROW_H } from '../utils/virtualRows'
-import { zoomedPx } from '../utils/diffZoom'
 import { useUiStore } from '../stores/uiStore'
 
 // The row height and the window that measures it, together — they are one fact.
@@ -11,7 +15,7 @@ import { useUiStore } from '../stores/uiStore'
 // spacers from this number, so a row drawn at any other height makes them lie.
 function streamRows(elementRef, total) {
   const ui = useUiStore()
-  const rowHeight = computed(() => zoomedPx(STREAM_ROW_H, ui.diffZoom))
+  const rowHeight = computed(() => zoomedPx(STREAM_ROW_HEIGHT, ui.diffZoom))
   return { rowHeight, rowView: useVirtualRows(elementRef, total, rowHeight) }
 }
 

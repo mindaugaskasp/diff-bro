@@ -2,8 +2,12 @@
 import { computed, ref, watch } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { diagramModel } from '../../../App/Renderer/diagramModel'
-import { diffDiagrams, focusDiff, unionSource } from '../../../Modules/Comparison/renderer'
-import { naturalWidthOf } from '../utils/svgNaturalWidth'
+import {
+  diffDiagrams,
+  focusDiff,
+  naturalWidthOf,
+  unionSource
+} from '../../../Modules/Comparison/renderer'
 import { useZoomPan } from '../composables/useZoomPan'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'

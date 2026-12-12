@@ -1,6 +1,10 @@
 import { onBeforeUnmount, ref } from 'vue'
 import { loadPersisted, savePersisted } from '../persist'
-import { PREVIEW_H, clampPreviewHeight, readPreviewHeight } from '../utils/previewHeight'
+import {
+  PREVIEW_HEIGHT,
+  clampPreviewHeight,
+  storedPreviewHeight
+} from '../../../Modules/Comparison/renderer'
 
 const KEY = 'mermaidPreview'
 
@@ -9,7 +13,7 @@ const KEY = 'mermaidPreview'
  * @param {() => number} space  current height of the column the preview shares
  */
 export function usePreviewResize(space) {
-  const height = ref(readPreviewHeight(loadPersisted(KEY)))
+  const height = ref(storedPreviewHeight(loadPersisted(KEY)))
   const resizing = ref(false)
   let from = 0
   let startY = 0
@@ -35,7 +39,7 @@ export function usePreviewResize(space) {
   }
 
   function reset() {
-    height.value = clampPreviewHeight(PREVIEW_H, space())
+    height.value = clampPreviewHeight(PREVIEW_HEIGHT, space())
     save()
   }
 

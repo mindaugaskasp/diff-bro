@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { resizeRect, centeredRect } from '../utils/resizeRect'
+import { centeredRect, resizeRect } from '../../../Modules/Comparison/renderer'
 
 // A panel dragged from any corner, clamped inside the viewport (geometry is the
 // pure resizeRect). MARGIN keeps it from going fully off-screen.
@@ -19,7 +19,13 @@ export function useResizable({ min }) {
   function setCentered(width, height) {
     const w = Math.min(width, window.innerWidth - 2 * MARGIN)
     const h = Math.min(height, window.innerHeight - 2 * MARGIN)
-    Object.assign(rect, centeredRect(w, h, window.innerWidth, window.innerHeight))
+    Object.assign(
+      rect,
+      centeredRect(
+        { width: w, height: h },
+        { width: window.innerWidth, height: window.innerHeight }
+      )
+    )
   }
 
   // The opposite corner is pinned, so start rect + bounds are captured once.
@@ -33,7 +39,10 @@ export function useResizable({ min }) {
     const onMove = (ev) => {
       const dx = ev.clientX - startX
       const dy = ev.clientY - startY
-      Object.assign(rect, resizeRect({ rect: start, corner, dx, dy, min, bounds: b }))
+      Object.assign(
+        rect,
+        resizeRect({ rect: start, corner, deltaX: dx, deltaY: dy, min, bounds: b })
+      )
     }
     const onUp = () => {
       window.removeEventListener('pointermove', onMove)

@@ -6,10 +6,12 @@ import { computed, ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
 import { useVirtualRows } from '../composables/useVirtualRows'
-import { SD_ROW_H } from '../utils/virtualRows'
-import { zoomedPx } from '../utils/diffZoom'
+import {
+  STRUCTURE_ROW_HEIGHT,
+  visibleStructureRows,
+  zoomedPx
+} from '../../../Modules/Comparison/renderer'
 import { useUiStore } from '../stores/uiStore'
-import { visibleStructureRows } from '../../../Modules/Comparison/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
 
@@ -30,7 +32,7 @@ useCaptureRegion(rows)
 const ui = useUiStore()
 // The row height moves with the zoom, or the virtualization's spacers describe a
 // list of a different size than the one being drawn.
-const rowH = computed(() => zoomedPx(SD_ROW_H, ui.diffZoom))
+const rowH = computed(() => zoomedPx(STRUCTURE_ROW_HEIGHT, ui.diffZoom))
 const win = useVirtualRows(rows, () => shown.value.length, rowH)
 const windowed = computed(() => shown.value.slice(win.value.start, win.value.end))
 

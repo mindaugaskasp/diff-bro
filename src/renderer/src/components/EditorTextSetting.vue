@@ -4,7 +4,7 @@ import { MOD } from '../keys'
 import { useEditorFontStore } from '../stores/editorFontStore'
 import { useUiStore } from '../stores/uiStore'
 import { fontStack, installedFonts } from '../utils/editorFonts'
-import { zoomLabel } from '../utils/diffZoom'
+import { zoomLabel } from '../../../Modules/Comparison/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const fonts = useEditorFontStore()

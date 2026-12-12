@@ -2,7 +2,7 @@
 // features raise and none owns, so it is core rather than a slice.
 
 import { defineStore } from 'pinia'
-import { ZOOM_DEFAULT, steppedZoom } from '../utils/diffZoom'
+import { ZOOM_DEFAULT, steppedZoom } from '../../../Modules/Comparison/renderer'
 import { useSettingsStore } from './settingsStore'
 import { OPEN_DIALOG_COUNT } from '../../../Shared/Ui/openDialogCount'
 

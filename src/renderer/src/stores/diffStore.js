@@ -17,7 +17,7 @@ import { clipboardSnippetName } from '../../../Modules/Cli/renderer'
 import { detectSnippetLanguage } from '../utils/detectLanguage'
 import { looksLikeMermaid } from '../utils/mermaid'
 import { sideName } from '../utils/pasteNames'
-import { STREAMED_LIMITS } from '../utils/streamedLimits'
+import { STREAMED_LIMITS } from '../../../Modules/Comparison/renderer'
 import { mergeFormatBanner } from '../utils/formatBanner'
 import { t } from '../i18n'
 

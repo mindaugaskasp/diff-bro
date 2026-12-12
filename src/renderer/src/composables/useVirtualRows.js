@@ -1,5 +1,5 @@
 import { computed, getCurrentInstance, onBeforeUnmount, ref, watch } from 'vue'
-import { rowWindow } from '../utils/virtualRows'
+import { rowWindow } from '../../../Modules/Comparison/renderer'
 
 /**
  * Keep only the visible slice of a long list in the DOM, with spacers standing

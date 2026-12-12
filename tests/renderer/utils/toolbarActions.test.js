@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FOLD_ORDER, toolbarActions } from '../../../src/renderer/src/utils/toolbarActions'
 import { COMMANDS } from '../../../src/renderer/src/utils/commands'
-import { STREAMED_LIMITS } from '../../../src/renderer/src/utils/streamedLimits'
+import { STREAMED_LIMITS } from '../../../src/Modules/Comparison/renderer'
 
 // A loaded, unsaved text comparison in file mode — the state the bar spends most
 // of its life in. Each test names only what it changes.

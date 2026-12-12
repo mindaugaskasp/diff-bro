@@ -4,7 +4,7 @@ import { useSettingsStore } from '../stores/settingsStore'
 import { useEditorText } from './useEditorText'
 import { applyMonacoTheme } from './useMonacoTheme'
 import { diffEditorOptions } from '../utils/diffEditorOptions'
-import { diffLineStats } from '../utils/diffStats'
+import { diffLineStats } from '../../../Modules/Comparison/renderer'
 
 // A read-only inline Monaco diff bound to two text refs — the history dialog's
 // pane. DiffViewer keeps its own heavier wiring (views, zoom, navigation);

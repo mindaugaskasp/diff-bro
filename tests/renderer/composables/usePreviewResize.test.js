@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { usePreviewResize } from '../../../src/renderer/src/composables/usePreviewResize'
-import { PREVIEW_H } from '../../../src/renderer/src/utils/previewHeight'
+import { PREVIEW_HEIGHT } from '../../../src/Modules/Comparison/renderer'
 
 const stored = () => JSON.parse(localStorage.getItem('diffbro.mermaidPreview') ?? '{}')
 const move = (y) => window.dispatchEvent(new window.PointerEvent('pointermove', { clientY: y }))
@@ -13,7 +13,7 @@ beforeEach(() => {
 
 describe('usePreviewResize', () => {
   it('starts at the designed height', () => {
-    expect(usePreviewResize(space).height.value).toBe(PREVIEW_H)
+    expect(usePreviewResize(space).height.value).toBe(PREVIEW_HEIGHT)
   })
 
   // The grip is on the TOP edge, so dragging up grows the preview.
@@ -21,9 +21,9 @@ describe('usePreviewResize', () => {
     const r = usePreviewResize(space)
     r.start({ clientY: 600 })
     move(500)
-    expect(r.height.value).toBe(PREVIEW_H + 100)
+    expect(r.height.value).toBe(PREVIEW_HEIGHT + 100)
     move(640)
-    expect(r.height.value).toBe(PREVIEW_H - 40)
+    expect(r.height.value).toBe(PREVIEW_HEIGHT - 40)
     r.end()
   })
 
@@ -41,7 +41,7 @@ describe('usePreviewResize', () => {
     move(500)
     expect(stored().height).toBeUndefined()
     window.dispatchEvent(new window.PointerEvent('pointerup'))
-    expect(stored().height).toBe(PREVIEW_H + 100)
+    expect(stored().height).toBe(PREVIEW_HEIGHT + 100)
   })
 
   it('a reset puts the designed height back', () => {
@@ -50,7 +50,7 @@ describe('usePreviewResize', () => {
     move(400)
     r.end()
     r.reset()
-    expect(r.height.value).toBe(PREVIEW_H)
-    expect(stored().height).toBe(PREVIEW_H)
+    expect(r.height.value).toBe(PREVIEW_HEIGHT)
+    expect(stored().height).toBe(PREVIEW_HEIGHT)
   })
 })

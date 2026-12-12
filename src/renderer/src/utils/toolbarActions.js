@@ -5,7 +5,7 @@
 // Pure, and exports KEY IDs: a t() here would run at module load and freeze
 // whatever locale the app started in. The component translates.
 
-import { STREAMED_LIMITS } from './streamedLimits'
+import { STREAMED_LIMITS } from '../../../Modules/Comparison/renderer'
 
 /**
  * @typedef {object} ToolbarState

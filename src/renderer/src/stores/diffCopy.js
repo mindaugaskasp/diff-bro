@@ -1,6 +1,6 @@
 import { diffPatchFile } from '../utils/copyAsFile'
 import { copyableSide } from '../utils/sideText'
-import { STREAMED_LIMITS } from '../utils/streamedLimits'
+import { STREAMED_LIMITS } from '../../../Modules/Comparison/renderer'
 import { t } from '../i18n'
 
 // Everything that puts the comparison on the clipboard. Its own module because
