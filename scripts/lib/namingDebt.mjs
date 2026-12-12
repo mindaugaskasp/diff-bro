@@ -72,8 +72,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/SnippetRow.vue': 3,
   'src/renderer/src/components/SnippetStatusBar.vue': 1,
   'src/renderer/src/components/SnippetsPanel.vue': 8,
-  'src/renderer/src/components/SpreadsheetDiffViewer.vue': 1,
-  'src/renderer/src/components/SpreadsheetStatusBand.vue': 2,
   'src/renderer/src/components/StorageSettings.vue': 1,
   'src/renderer/src/components/TagTree.vue': 3,
   'src/renderer/src/components/TextToolDialog.vue': 2,

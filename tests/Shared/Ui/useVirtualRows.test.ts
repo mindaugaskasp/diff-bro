@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
-import { useVirtualRows } from '../../../Characterisation/Comparison/viewerSubject'
+import { useVirtualRows } from '../../Characterisation/Comparison/viewerSubject'
 
 interface Box {
   scrollTop: number

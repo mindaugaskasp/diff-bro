@@ -13,7 +13,7 @@ import {
   type LineChange,
   diffLineStats as moduleLineStats
 } from '../../../src/Modules/Comparison/Domain/diffLineStats'
-import { GRID_ROW_HEIGHT } from '../../../src/Modules/Comparison/Domain/gridRowHeight'
+import { GRID_ROW_HEIGHT } from '../../../src/Modules/Spreadsheet/Domain/gridRowHeight'
 import { lineSpanOf as moduleSpan } from '../../../src/Modules/Comparison/Domain/lineSpanOf'
 import { naturalWidthOf as moduleWidth } from '../../../src/Modules/Comparison/Domain/naturalWidthOf'
 import { PREVIEW_HEIGHT } from '../../../src/Modules/Comparison/Domain/previewHeight'
@@ -23,14 +23,14 @@ import {
   type CornerDrag,
   resizeRect as moduleResize
 } from '../../../src/Modules/Comparison/Domain/resizeRect'
-import { ROW_OVERSCAN } from '../../../src/Modules/Comparison/Domain/rowOverscan'
+import { ROW_OVERSCAN } from '../../../src/Shared/Kernel/rowOverscan'
 import type { RowPlan, StreamRow } from '../../../src/Modules/Comparison/Domain/RowPlan'
 import { rowsIn as moduleRowsIn } from '../../../src/Modules/Comparison/Domain/rowsIn'
 import {
   type Measured,
   type RowWindow,
   rowWindow as moduleWindow
-} from '../../../src/Modules/Comparison/Domain/rowWindow'
+} from '../../../src/Shared/Kernel/rowWindow'
 import { runIndexAt as moduleRunIndex } from '../../../src/Modules/Comparison/Domain/runIndexAt'
 import { runStartRow as moduleRunStart } from '../../../src/Modules/Comparison/Domain/runStartRow'
 import { steppedZoom as moduleStepped } from '../../../src/Modules/Comparison/Domain/steppedZoom'
@@ -39,7 +39,7 @@ import { STREAMED_LIMITS as MODULE_LIMITS } from '../../../src/Modules/Compariso
 import { STREAM_ROW_HEIGHT } from '../../../src/Modules/Comparison/Domain/streamRowHeight'
 import { STRUCTURE_ROW_HEIGHT } from '../../../src/Modules/Comparison/Domain/structureRowHeight'
 import { ZOOM_DEFAULT as MODULE_ZOOM_DEFAULT } from '../../../src/Modules/Comparison/Domain/zoomDefault'
-import { zoomedPx as moduleZoomedPx } from '../../../src/Modules/Comparison/Domain/zoomedPx'
+import { zoomedPx as moduleZoomedPx } from '../../../src/Shared/Kernel/zoomedPx'
 import { zoomLabel as moduleZoomLabel } from '../../../src/Modules/Comparison/Domain/zoomLabel'
 import { ZOOM_STEPS as MODULE_ZOOM_STEPS } from '../../../src/Modules/Comparison/Domain/zoomSteps'
 

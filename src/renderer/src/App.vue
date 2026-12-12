@@ -8,6 +8,7 @@ import {
   DiffViewer,
   DiskChangeNotice,
   FormatHintBanner,
+  PaneLabels,
   StreamedDiffViewer,
   StructureDiffViewer
 } from '../../Modules/Comparison/renderer'
@@ -21,7 +22,8 @@ import { useWindowFileDrop } from './composables/useFileDrop'
 import { useSnippetDiffSync } from '../../App/Renderer/snippetComposables'
 import { usePasteShortcut } from './composables/usePasteShortcut'
 import { useSessionPersistence } from './composables/useSessionPersistence'
-import SpreadsheetDiffViewer from './components/SpreadsheetDiffViewer.vue'
+import { SpreadsheetDiffViewer } from '../../Modules/Spreadsheet/renderer'
+import { gridViewerDesk } from '../../App/Renderer/gridViewerDesk'
 import { MergeView } from '../../App/Renderer/mergeViews'
 import { useMergeStore } from '../../App/Renderer/useMergeStore'
 import StartSurface from './components/StartSurface.vue'
@@ -165,7 +167,11 @@ useWindowFocusRefresh()
               v-else-if="store.comparableKind() === 'streamed'"
               :desk="viewerDesk"
             />
-            <SpreadsheetDiffViewer v-else />
+            <SpreadsheetDiffViewer v-else :desk="gridViewerDesk">
+              <template #labels>
+                <PaneLabels class="grid-labels" :store="store" />
+              </template>
+            </SpreadsheetDiffViewer>
           </template>
           <WaitingForSecond
             v-else-if="store.left || store.right"

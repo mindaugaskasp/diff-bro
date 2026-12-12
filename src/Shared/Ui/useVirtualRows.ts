@@ -9,7 +9,7 @@ import {
   toValue,
   watch
 } from 'vue'
-import { type RowWindow, rowWindow } from '../Domain/rowWindow'
+import { type RowWindow, rowWindow } from '../Kernel/rowWindow'
 
 // The box a list scrolls in.
 type ScrollBox = Element

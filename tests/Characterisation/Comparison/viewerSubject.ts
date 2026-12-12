@@ -12,7 +12,7 @@ import { useResizable as legacyResizable } from '../../../src/Modules/Comparison
 import { TOLERANCES as legacyTolerances } from '../../../src/Modules/Spreadsheet/Renderer/tolerances'
 import { TOLERANCE_UNITS as legacyUnits } from '../../../src/Modules/Spreadsheet/Renderer/toleranceUnits'
 import { useSpreadsheetDiff as moduleSpreadsheetDiff } from '../../../src/Modules/Spreadsheet/Renderer/useSpreadsheetDiff'
-import { useVirtualRows as legacyVirtualRows } from '../../../src/Modules/Comparison/Renderer/useVirtualRows'
+import { useVirtualRows as legacyVirtualRows } from '../../../src/Shared/Ui/useVirtualRows'
 import { useZoomPan as moduleZoomPan } from '../../../src/Modules/Comparison/Renderer/useZoomPan'
 import * as scrolling from '../../../src/renderer/src/utils/diffScroller.js'
 

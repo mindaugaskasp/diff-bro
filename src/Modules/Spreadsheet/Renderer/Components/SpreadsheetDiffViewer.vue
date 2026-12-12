@@ -1,33 +1,34 @@
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useCaptureRegion } from '../composables/useCaptureRegion'
-import { GRID_ROW_HEIGHT, useVirtualRows, zoomedPx } from '../../../Modules/Comparison/renderer'
-import { useUiStore } from '../stores/uiStore'
+import { zoomedPx } from '../../../../Shared/Kernel/zoomedPx'
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import SegmentedControl from '../../../../Shared/Ui/SegmentedControl.vue'
+import { useVirtualRows } from '../../../../Shared/Ui/useVirtualRows'
+import { changeRegister } from '../../Domain/changeRegister'
+import { GRID_ROW_HEIGHT } from '../../Domain/gridRowHeight'
+import { toCsv } from '../../Domain/toCsv'
+import type { GridViewerDesk } from '../GridViewerDesk'
+import { TOLERANCES } from '../tolerances'
+import { TOLERANCE_UNITS } from '../toleranceUnits'
+import { useSpreadsheetDiff } from '../useSpreadsheetDiff'
+import { wireSheets } from '../wireSheets'
+import RowMatchMenu from './RowMatchMenu.vue'
 import SheetTabBar from './SheetTabBar.vue'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
-import {
-  RowMatchMenu,
-  SpreadsheetGrid,
-  TOLERANCES,
-  TOLERANCE_UNITS,
-  changeRegister,
-  toCsv,
-  useSpreadsheetDiff
-} from '../../../Modules/Spreadsheet/renderer'
+import SpreadsheetGrid from './SpreadsheetGrid.vue'
 import SpreadsheetStatusBand from './SpreadsheetStatusBand.vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { PaneLabels } from '../../../Modules/Comparison/renderer'
 
-const store = useDiffStore()
+// Two workbooks, or two delimited texts, compared as grids side by side.
+// The names of the two sides are the comparison's to draw, in the slot.
+const props = defineProps<{ desk: GridViewerDesk }>()
+
 const {
   sheets,
   active,
   activeSheet,
   totals,
-  isIdentical: identical,
+  isIdentical,
   select,
-  isShowingFormulas: showFormulas,
+  isShowingFormulas,
   hasFormulas,
   toleranceId,
   customValue,
@@ -35,32 +36,35 @@ const {
   activeKeyColumns,
   toggleKeyColumn,
   clearKeyColumns
-} = useSpreadsheetDiff(() => store.gridSheets())
-
-const allRows = computed(() => activeSheet.value?.rows ?? [])
-
-// The grids scroll as one box — which is both what an image export
-// photographs and what the row window is measured from. One window drives
-// BOTH grids, or the two sides would scroll out of alignment.
-const grids = ref(null)
-useCaptureRegion(grids)
-const ui = useUiStore()
-const rowH = computed(() => zoomedPx(GRID_ROW_HEIGHT, ui.diffZoom))
-const win = useVirtualRows(grids, () => allRows.value.length, rowH)
-const windowed = computed(() => allRows.value.slice(win.value.start, win.value.end))
-
-// Two tables, so :hover in one cannot reach the row aligned with it in the other.
+} = useSpreadsheetDiff(() => {
+  const { left, right } = props.desk.grids()
+  return { left: wireSheets(left), right: wireSheets(right) }
+})
+const everyRow = computed(() => activeSheet.value?.rows ?? [])
+// The grids scroll as one box, which is what a picture is taken of and
+// what the row window is measured from. One window drives both grids, or
+// the sides would scroll out of line.
+const box = ref<HTMLElement | null>(null)
+props.desk.captureRegion(box)
+const rowHeight = computed(() => zoomedPx(GRID_ROW_HEIGHT, props.desk.zoom()))
+const view = useVirtualRows(box, () => everyRow.value.length, rowHeight)
+const windowed = computed(() => everyRow.value.slice(view.value.start, view.value.end))
+// Two tables, so hovering a row in one cannot reach the row beside it.
 const hoveredRow = ref(-1)
+const SIDES = ['left', 'right'] as const
+const formulasTipKey = computed(() =>
+  isShowingFormulas.value
+    ? 'spreadsheetDiffViewer.backToTheValues'
+    : 'spreadsheetDiffViewer.showFormulasNotResults'
+)
 
-// Clear the Monaco +/− stat; the grid shows its own changed/added/removed strip.
 onMounted(() => {
-  store.showStats(null)
+  props.desk.clearLineStats()
 })
 
-// The register is built here; the store takes only its finished text.
-function exportRegister() {
+async function exportRegister(): Promise<void> {
   const rows = changeRegister(sheets.value)
-  store.exportChangeRegister({ count: rows.length - 1, text: toCsv(rows) })
+  await props.desk.exportRegister({ count: rows.length - 1, text: toCsv(rows) })
 }
 </script>
 
@@ -71,12 +75,13 @@ function exportRegister() {
     <div class="sheet-bar band">
       <SheetTabBar :sheets="sheets" :active="active" @select="select" />
       <div class="grid-tools">
-        <SegmentedControl
-          v-model:picked="toleranceId"
-          :label="$t('spreadsheetDiffViewer.tolerance')"
-          :options="TOLERANCES"
-          :data-tip="$t('spreadsheetDiffViewer.numbersCloserThanThisCount')"
-        />
+        <span class="tip-host" :data-tip="$t('spreadsheetDiffViewer.numbersCloserThanThisCount')">
+          <SegmentedControl
+            v-model:picked="toleranceId"
+            :label="$t('spreadsheetDiffViewer.tolerance')"
+            :options="TOLERANCES"
+          />
+        </span>
         <!-- Only when asked for, so the band does not grow for the four presets
              that cover the common thresholds. -->
         <template v-if="toleranceId === 'custom'">
@@ -109,13 +114,9 @@ function exportRegister() {
         <button
           v-if="hasFormulas"
           class="btn btn-sm"
-          :class="{ active: showFormulas }"
-          :data-tip="
-            showFormulas
-              ? $t('spreadsheetDiffViewer.backToTheValues')
-              : $t('spreadsheetDiffViewer.showFormulasNotResults')
-          "
-          @click="showFormulas = !showFormulas"
+          :class="{ active: isShowingFormulas }"
+          :data-tip="$t(formulasTipKey)"
+          @click="isShowingFormulas = !isShowingFormulas"
         >
           <AppIcon name="braces" />
           {{ $t('spreadsheetDiffViewer.formulas') }}
@@ -123,7 +124,7 @@ function exportRegister() {
         <button
           class="btn btn-sm"
           :data-tip="$t('spreadsheetDiffViewer.saveEveryChangeAsA')"
-          :disabled="identical"
+          :disabled="isIdentical"
           @click="exportRegister"
         >
           <AppIcon name="table" />
@@ -132,31 +133,31 @@ function exportRegister() {
       </div>
     </div>
 
-    <div v-if="identical" class="identical-row">
+    <div v-if="isIdentical" class="identical-row">
       <AppIcon name="check" class="ok" />
       <span>{{ $t('spreadsheetDiffViewer.noDifferencesEverySheetMatches') }}</span>
     </div>
 
-    <PaneLabels class="grid-labels" :store="store" />
+    <slot name="labels" />
     <div
       v-if="activeSheet"
-      ref="grids"
+      ref="box"
       class="grids"
-      :style="{ '--grid-row-h': `${rowH}px` }"
+      :style="{ '--grid-row-h': `${rowHeight}px` }"
       @mouseleave="hoveredRow = -1"
     >
       <SpreadsheetGrid
-        v-for="side in ['left', 'right']"
+        v-for="side in SIDES"
         :key="side"
         :rows="windowed"
         :side="side"
         :columns="activeSheet.columns"
         :meta="side === 'left' ? activeSheet.leftMeta : activeSheet.rightMeta"
         :hidden-rows="side === 'left' ? activeSheet.leftHidden : activeSheet.rightHidden"
-        :is-showing-formulas="showFormulas"
+        :is-showing-formulas="isShowingFormulas"
         :hovered-row="hoveredRow"
-        :pad-top="win.padTop"
-        :pad-bottom="win.padBottom"
+        :pad-top="view.padTop"
+        :pad-bottom="view.padBottom"
         @hover="hoveredRow = $event"
       />
     </div>
@@ -164,10 +165,10 @@ function exportRegister() {
     <SpreadsheetStatusBand
       :sheet="activeSheet"
       :totals="totals"
-      :row-count="allRows.length"
+      :row-count="everyRow.length"
       :sheet-count="sheets.length"
     />
   </div>
 </template>
 
-<style scoped src="./styles/SpreadsheetDiffViewer.css"></style>
+<style scoped src="../Styles/SpreadsheetDiffViewer.css"></style>

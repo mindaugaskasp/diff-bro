@@ -1696,7 +1696,9 @@
     "onlyIn": "only {side}",
     "hiddenSheetPrefix": "Hidden sheet — ",
     "onlyInLeft": "{prefix}only in the left file",
-    "onlyInRight": "{prefix}only in the right file"
+    "onlyInRight": "{prefix}only in the right file",
+    "unnamed": "(unnamed)",
+    "changes": "{n} change | {n} changes"
   },
   "tray": {
     "open": "Open Diff Bro",

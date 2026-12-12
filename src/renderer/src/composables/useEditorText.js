@@ -2,7 +2,7 @@ import { watch } from 'vue'
 import * as monaco from 'monaco-editor'
 import { useUiStore } from '../stores/uiStore'
 import { useEditorFontStore } from '../stores/editorFontStore'
-import { zoomedPx } from '../../../Modules/Comparison/renderer'
+import { zoomedPx } from '../../../Shared/Kernel/zoomedPx'
 import { fontStack } from '../utils/editorFonts'
 
 /**

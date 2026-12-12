@@ -1,30 +1,26 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import { shaped } from '../utils/props'
+import type { SheetDiff } from '../../Domain/SheetDiff'
 
-const props = defineProps({
-  /** @type {import('vue').PropType<object|null>} the active sheet's diff */
-  sheet: {
-    type: Object,
-    default: null,
-    validator: (v) => v === null || shaped('name', 'present', 'headerRows')(v)
-  },
-  /** @type {import('vue').PropType<{changed:number,added:number,removed:number,columns:number}>} */
-  totals: {
-    type: Object,
-    required: true,
-    validator: shaped('changed', 'added', 'removed', 'columns')
-  },
-  rowCount: { type: Number, required: true },
-  sheetCount: { type: Number, required: true }
-})
+interface Totals {
+  readonly changed: number
+  readonly added: number
+  readonly removed: number
+  readonly columns: number
+}
 
-// Only worth saying when the headers were NOT row 1 — otherwise it is chrome
-// restating the obvious. One-based, because that is what the grid's gutter shows.
+// What changed on the sheet on show, in words, under the grids.
+const props = withDefaults(
+  defineProps<{ totals: Totals; rowCount: number; sheetCount: number; sheet?: SheetDiff | null }>(),
+  { sheet: null }
+)
+
+// Said only where the headers were not on the first row; counted from
+// one, as the grid's gutter counts.
 const headerNote = computed(() => {
-  const at = props.sheet?.headerRows
-  if (!at || (at.left === 0 && at.right === 0)) return null
-  return { left: at.left + 1, right: at.right + 1 }
+  const found = props.sheet?.headerRows
+  if (!found || (found.left === 0 && found.right === 0)) return null
+  return { left: found.left + 1, right: found.right + 1 }
 })
 </script>
 
@@ -43,7 +39,7 @@ const headerNote = computed(() => {
         <span class="add">{{ $t('count.added', totals.added) }}</span> ·
         <span class="del">{{ $t('count.removed', totals.removed) }}</span>
       </span>
-      <span v-if="totals.columns">
+      <span v-if="totals.columns > 0">
         {{ $t('spreadsheetDiffViewer.columns') }}
         <span class="chg cols">{{ $t('count.moved', totals.columns) }}</span>
       </span>

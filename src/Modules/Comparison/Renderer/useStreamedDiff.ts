@@ -12,14 +12,14 @@ import { buildRowPlan } from '../Domain/buildRowPlan'
 import { lineSpanOf } from '../Domain/lineSpanOf'
 import type { RowPlan, StreamRow } from '../Domain/RowPlan'
 import { rowsIn } from '../Domain/rowsIn'
-import type { RowWindow } from '../Domain/rowWindow'
+import type { RowWindow } from '../../../Shared/Kernel/rowWindow'
 import { STREAM_ROW_HEIGHT } from '../Domain/streamRowHeight'
-import { zoomedPx } from '../Domain/zoomedPx'
+import { zoomedPx } from '../../../Shared/Kernel/zoomedPx'
 import type { StreamClient } from '../Contract/StreamClient'
 import type { LoadedSide, SideName } from './ComparisonState'
 import { type LineCache, createLineCache } from './createLineCache'
 import type { StreamedDiffPorts } from './StreamedDiffPorts'
-import { useVirtualRows } from './useVirtualRows'
+import { useVirtualRows } from '../../../Shared/Ui/useVirtualRows'
 
 // Main refuses a wider request rather than clamping it: see maxWindowRows.
 const MAX_REQUEST_ROWS = 400
