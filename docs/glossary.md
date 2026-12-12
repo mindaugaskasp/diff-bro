@@ -250,14 +250,14 @@ literally).
   uses to say which services a device offers (`encodeAnnouncement.ts`,
   `decodePacket.ts`).
 - **Pairing code** — the one-time six-character code shown on the screen of the
-  person being added and typed by the person adding (`pairingCode.js`).
+  person being added and typed by the person adding (`pairingCodes.ts`).
 - **Confirm code** — the four characters both screens show after a correct
   pairing code; the person being added presses Add only when theirs matches,
-  and only then are both keys stored (`confirmCode` in `pairingCode.js`).
+  and only then are both keys stored (`confirmCode` in `pairingCodes.ts`).
 - **Nearby** — people on your network you haven't added yet, listed under your
   people in the Share dialog and in Settings ▸ Network, each with Add.
 - **Commit-then-reveal** — the adder sends a hash of a random value first and
   reveals the value only after seeing the other side's, so the pairing code
   cannot be steered: someone in the middle gets one guess per request.
 - **Stopped-sharing notice** — the message Stop sharing sends, signed with your
-  key so nobody else can forge it (`revoke.js`).
+  key so nobody else can forge it (`signRevoke.ts`, `revokerOf.ts`).

@@ -29,7 +29,7 @@ import { cli, registerCliIpc, routeCliArgv, routeOpenWith } from './cliRoute'
 import { loadLocale, t } from './i18n'
 import { startMcp } from './mcp'
 import { claudeLent } from './claude'
-import { registerLanIpc, stopLanSharing } from './lan/lanIpc'
+import { lanLent } from './lan/lanIpc'
 import { runSteps } from './startSteps'
 import { isDebugLaunch } from './launchGuard'
 import { reportWhenSmokeTested } from './smoke'
@@ -130,16 +130,20 @@ async function boot() {
 const named = (steps) => steps.map((step) => [step.name, step])
 
 const LENT = { ipcMain, appendLog, hashBuffer, hashFile, stat, kdf, dialog, clipboard, app }
+// Sharing on the local network opens its sockets later, in its own step.
+let startLanSharing = () => {}
 const registerModules = () => {
-  const { backup } = startModules({
+  const { backup, lan } = startModules({
     ...LENT,
     cli,
     runner: runnerLent,
     claude: claudeLent,
+    lan: lanLent,
     mail: mailLent,
     storage: appData,
     translate: t
   })
+  startLanSharing = lan.start
   lendBackup(backup)
   setBackupHook(() => backup.backupIfDue())
 }
@@ -186,7 +190,7 @@ function windowSteps(draftPath) {
     // moment between.
     ['quickLook', () => registerQuickLook(openMainWindow)],
     ['tray', () => installTray({ openMainWindow: () => ensureMainWindow(), toggleQuickLook })],
-    ['lan', () => registerLanIpc({ log: (message) => appendLog({ source: 'lan', message }) })],
+    ['lan', () => startLanSharing()],
     // We WON the lock, so the draft never left this process — the file written
     // for the losing case is ours to remove. The sweep is for crash leftovers,
     // and only takes what is old enough not to belong to a live CLI.
@@ -237,7 +241,6 @@ else boot()
 // Every route out of the app passes through here first, so the close handler
 // knows this one is a real quit and lets the window go (see trayCore).
 app.on('before-quit', markQuitting)
-app.on('will-quit', () => stopLanSharing())
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

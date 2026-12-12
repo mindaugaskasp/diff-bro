@@ -1,17 +1,19 @@
 // The one file that knows where pairing lives: how two computers add each
 // other over a connection, and what each screen is told. The suite beside it
-// is frozen through the conversion; only these bindings move. Nothing here
+// was frozen through the conversion; only these bindings moved. Nothing here
 // opens a socket: two parties are joined by a connection made of two halves.
-import * as legacyPairing from '../../../src/main/lan/pairing.js'
+import { randomUUID } from 'node:crypto'
+import type { Result } from '../../../src/Shared/Kernel/Result'
+import type { PairingPorts } from '../../../src/Modules/LAN/Application/Ports/PairingPorts'
+import { newPairing } from '../../../src/Modules/LAN/Infrastructure/newPairing'
+import { pairingCodes } from '../../../src/Modules/LAN/Infrastructure/pairingCodes'
 
 type Fields = Readonly<Record<string, unknown>>
 
-function ask(subject: unknown, ...given: readonly unknown[]): unknown {
-  return (subject as (...passed: readonly unknown[]) => unknown)(...given)
-}
-
-export const PAIRING_MS = legacyPairing.PAIRING_MS as number
-export const REVEAL_MS = legacyPairing.REVEAL_MS as number
+// How long a request may take, and how long it may go without a reveal: the
+// suite lets timers of exactly these lengths run out.
+export const PAIRING_MS = 120_000
+export const REVEAL_MS = 10_000
 
 // What a screen is told of a request, at each step.
 interface View {
@@ -139,15 +141,9 @@ function fakeTimers(): {
   }
 }
 
-// Legacy answers say ok, matched and error; the suite reads them by meaning.
-function outcomeOf(answer: unknown): Outcome {
-  const legacy = answer as Fields
-  const others = Object.entries(legacy).filter(([key]) => !['ok', 'matched', 'error'].includes(key))
-  return {
-    ...Object.fromEntries(others),
-    ...(legacy['matched'] === undefined ? {} : { isMatched: legacy['matched'] }),
-    ...(legacy['error'] === undefined ? {} : { refusal: legacy['error'] })
-  }
+// An answer, read by meaning: what it told, or why it refused.
+function outcomeOf(answer: Result<object | null, string>): Outcome {
+  return answer.ok ? { ...answer.value } : { refusal: answer.error }
 }
 
 function connectOf(
@@ -181,53 +177,59 @@ function connectOf(
   }
 }
 
-const ROUTES: Readonly<Record<string, string>> = {
-  'add-request': 'onRequest',
-  'add-reveal': 'onReveal',
-  'add-result': 'onResult'
-}
+const PAIRING_FRAMES = ['add-request', 'add-reveal', 'add-result']
 
 export function party(fingerprint: string, name: string, options: PartyOptions = {}): Party {
   const events: View[] = []
   const stored: Kept[] = []
   const logLines: string[] = []
   const timers = fakeTimers()
-  const pairing = ask(legacyPairing.createPairing, {
-    log: (message: string) => logLines.push(message),
+  const ports: PairingPorts = {
+    log: (message) => void logLines.push(message),
     identity: {
       fp: fingerprint,
       keyText: options.keyText ?? `key-${fingerprint}`,
       name: () => name
     },
-    parseKey: (text: string) => {
+    codes: pairingCodes,
+    parseKey: (text) => {
       if (!text.startsWith('key-')) throw new Error('bad key')
       return { fp: text.slice(4), key: { text } }
     },
-    storeKey: (key: { text: string }, keyFp: string, label: string) => {
-      stored.push({ keyFp, label, keyText: key.text })
+    storeKey: (key, keyFp, label) => {
+      stored.push({ keyFp, label, keyText: (key as { text: string }).text })
       return Promise.resolve()
     },
-    emit: (view: View) => events.push(view),
+    emit: (view) => void events.push(view),
     isVisible: () => options.isVisible ?? true,
-    ['allowRequest']: () => options.isRequestAllowed ?? true,
-    connect: connectOf(options),
-    timers,
+    isRequestAllowed: () => options.isRequestAllowed ?? true,
+    connect: connectOf(options) as never,
+    newId: randomUUID,
+    timers: timers as never,
     now: () => 1000
-  }) as Record<string, (...given: unknown[]) => unknown>
+  }
+  const pairing = newPairing(ports)
   return {
     fp: fingerprint,
     events,
     stored,
     logLines,
     last: () => events.at(-1),
-    add: async (peerFp, peerName) => outcomeOf(await pairing['add']?.(peerFp, peerName)),
-    submitCode: async (id, code) => outcomeOf(await pairing['submitCode']?.(id, code)),
-    cancel: (id) => outcomeOf(pairing['cancel']?.(id)),
-    confirm: async (id, isAccepted) => outcomeOf(await pairing['confirm']?.(id, isAccepted)),
-    dropAll: () => void pairing['cancelAll']?.(),
-    receive: (header, wire) =>
-      void pairing[ROUTES[String(header['type'])] ?? '']?.({ header }, wire),
-    hangUp: (wire) => void pairing['onClosed']?.(wire),
+    add: async (peerFp, peerName) => outcomeOf(await pairing.add(peerFp, peerName)),
+    submitCode: (id, code) => Promise.resolve(outcomeOf(pairing.submitCode(id, code))),
+    cancel: (id) => outcomeOf(pairing.cancel(id)),
+    confirm: async (id, isAccepted) => outcomeOf(await pairing.confirm(id, isAccepted)),
+    dropAll: (): void => {
+      pairing.cancelAll()
+    },
+    receive: (header, wire): void => {
+      if (PAIRING_FRAMES.includes(String(header['type']))) {
+        pairing.receive({ header, body: null } as never, wire as never)
+      }
+    },
+    hangUp: (wire): void => {
+      pairing.hangUp(wire as never)
+    },
     runOut: (delayMs): void => {
       timers.runOut(delayMs)
     }

@@ -52,14 +52,6 @@ export default defineConfig({
         lines: 96
       },
       include: [
-        'src/main/lan/pairingCode.js',
-        'src/main/lan/lanSettings.js',
-        'src/main/lan/lanStore.js',
-        'src/main/lan/pairing.js',
-        'src/main/lan/lanItems.js',
-        'src/main/lan/lanInbox.js',
-        'src/main/lan/revoke.js',
-        'src/main/lan/pendingNotices.js',
         'src/main/runnerCore.js',
         'src/main/runnerConfig.js',
         'src/main/runnerRuns.js',
@@ -71,8 +63,6 @@ export default defineConfig({
         'src/main/startSteps.js',
         'src/main/identityEvents.js',
         'src/main/windowStateSaver.js',
-        'src/main/lan/acks.js',
-        'src/main/lan/itemReceiver.js',
         'src/main/shareCore.js',
         'src/main/dataFiles.js',
         'src/main/snippetSealing.js',

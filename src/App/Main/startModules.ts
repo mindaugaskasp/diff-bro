@@ -1,6 +1,7 @@
 import type { ClipboardPorts } from '../../Modules/Clipboard/index'
 import type { KeyDeriver, TextToolsPorts } from '../../Modules/TextTools/index'
 import { claudePortsOf } from './claudePortsOf'
+import { lanPortsOf } from './lanPortsOf'
 import { type MainModules, composeMain } from './composeMain'
 import type { LegacyMain } from './LegacyMain'
 import { mailPortsOf } from './mailPortsOf'
@@ -78,6 +79,7 @@ export function startModules(legacy: LegacyMain): MainModules {
     mail: mailPortsOf(legacy),
     runner: runnerPortsOf(legacy),
     claude: claudePortsOf(legacy),
+    lan: lanPortsOf(legacy),
     appDirectory: () => legacy.storage.getDataDir(),
     storeFilePath: (fileName) => legacy.storage.dataFile(fileName),
     backupSettings: () => legacy.storage.readSettings(),

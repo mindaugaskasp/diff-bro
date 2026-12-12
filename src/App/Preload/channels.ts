@@ -23,6 +23,19 @@ import { inboxDiscardChannel } from '../../Modules/Claude/Contract/InboxDiscardC
 import { inboxListChannel } from '../../Modules/Claude/Contract/InboxListChannel'
 import { inboxReadChannel } from '../../Modules/Claude/Contract/InboxReadChannel'
 import { setClaudeConnectionChannel } from '../../Modules/Claude/Contract/SetClaudeConnectionChannel'
+import { addPeerChannel } from '../../Modules/LAN/Contract/AddPeerChannel'
+import { cancelPairingChannel } from '../../Modules/LAN/Contract/CancelPairingChannel'
+import { confirmPairingChannel } from '../../Modules/LAN/Contract/ConfirmPairingChannel'
+import { declineOfferChannel } from '../../Modules/LAN/Contract/DeclineOfferChannel'
+import { openOfferChannel } from '../../Modules/LAN/Contract/OpenOfferChannel'
+import { pastePairingCodeChannel } from '../../Modules/LAN/Contract/PastePairingCodeChannel'
+import { sendToPeersChannel } from '../../Modules/LAN/Contract/SendToPeersChannel'
+import { sharingStateChannel } from '../../Modules/LAN/Contract/SharingStateChannel'
+import { silenceSharingChannel } from '../../Modules/LAN/Contract/SilenceSharingChannel'
+import { stopSharingWithChannel } from '../../Modules/LAN/Contract/StopSharingWithChannel'
+import { submitPairingCodeChannel } from '../../Modules/LAN/Contract/SubmitPairingCodeChannel'
+import { updateSharingChannel } from '../../Modules/LAN/Contract/UpdateSharingChannel'
+import { waitingOffersChannel } from '../../Modules/LAN/Contract/WaitingOffersChannel'
 import { canCopyAsFileChannel } from '../../Modules/Clipboard/Contract/CanCopyAsFileChannel'
 import { copyAsFileChannel } from '../../Modules/Clipboard/Contract/CopyAsFileChannel'
 import { copyTextChannel } from '../../Modules/Clipboard/Contract/CopyTextChannel'
@@ -71,5 +84,18 @@ export const CHANNELS = [
   inboxReadChannel,
   inboxDiscardChannel,
   claudeAppsChannel,
-  connectClaudeAppChannel
+  connectClaudeAppChannel,
+  sharingStateChannel,
+  updateSharingChannel,
+  silenceSharingChannel,
+  addPeerChannel,
+  submitPairingCodeChannel,
+  cancelPairingChannel,
+  confirmPairingChannel,
+  pastePairingCodeChannel,
+  sendToPeersChannel,
+  waitingOffersChannel,
+  openOfferChannel,
+  declineOfferChannel,
+  stopSharingWithChannel
 ] as const

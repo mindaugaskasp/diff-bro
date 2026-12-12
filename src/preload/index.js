@@ -1,15 +1,17 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
-import { lanApi } from './lanApi'
 import { composePreload } from '../App/Preload/composePreload'
 import { legacyTextToolsApi } from '../App/Preload/legacyTextToolsApi'
 import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
+import { legacyLanApi } from '../App/Preload/legacyLanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
 
 contextBridge.exposeInMainWorld('api', {
-  ...lanApi(ipcRenderer),
+  ...legacyLanApi(modules, (channel, listener) => {
+    ipcRenderer.on(channel, (...[, told]) => listener(told))
+  }),
   openFile: (side) => ipcRenderer.invoke('file:open', side),
   readClipboardFiles: () => ipcRenderer.invoke('clipboard:readFiles'),
   readFile: (path, opts) => ipcRenderer.invoke('file:read', path, opts),

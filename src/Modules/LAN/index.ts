@@ -1,71 +1,58 @@
-import { FrameRouterService } from './Application/FrameRouterService'
-import { LanSessionService } from './Application/LanSessionService'
-import type { Sockets } from './Application/Ports/Sockets'
-import type { SessionSettings } from './Application/SessionSettings'
-import type { Endpoint, PeerRow } from './Domain/Peer'
-import { platformSockets } from './Infrastructure/platformSockets'
+import type { Route } from '../../Shared/Ipc/route'
+import { TrustedSendersService } from './Application/TrustedSendersService'
+import { burstRunner } from './Infrastructure/burstRunner'
+import type { LanPorts } from './Infrastructure/LanPorts'
+import { lanRoutes } from './Infrastructure/lanRoutes'
+import { newSharingService } from './Infrastructure/newSharingService'
 
-export { FRAME_LIMITS } from './Domain/frameLimits'
-export { RateLimit } from './Domain/RateLimit'
-export { cleanPeerName } from './Domain/cleanPeerName'
-export { shownPeers } from './Domain/shownPeers'
-export { burstRunner } from './Infrastructure/burstRunner'
-export { connectTo } from './Infrastructure/connectTo'
-export { readComputerName } from './Infrastructure/readComputerName'
+export type { Identity, Sharing } from './Application/Ports/Sharing'
+export type { TrustedKey } from './Domain/TrustedKey'
+export type { LanPorts } from './Infrastructure/LanPorts'
+export { lanSession } from './Infrastructure/lanSession'
 
-export interface SessionOpening<TSettings extends SessionSettings> {
-  readonly settings: TSettings
-  // This computer's own fingerprint: it announces under it, and never lists itself.
-  readonly selfFp: string
-  readonly onChange: () => void
-  readonly log?: ((message: string) => void) | undefined
-  readonly now?: (() => number) | undefined
-  // The platform's own, unless given.
-  readonly sockets?: Sockets | undefined
-}
+const CHANGE_SETTLE_MS = 100
+const TRUST_REFRESH_MS = 30_000
 
-export interface LanSession<TSettings extends SessionSettings> {
-  readonly start: () => Promise<unknown>
+const idle = (): void => undefined
+const messageOf = (fault: unknown): string =>
+  fault instanceof Error ? fault.message : String(fault)
+
+// Sharing on the local network. It is the one place the app opens sockets:
+// none until it is started, and turning it off in Settings closes both.
+export interface LanModule {
+  readonly routes: Route[]
+  // Reads the settings and opens the sockets, when sharing is on.
+  readonly start: () => void
   readonly stop: () => Promise<unknown>
-  readonly apply: (next: TSettings) => Promise<unknown>
-  readonly on: FrameRouterService['on']
-  readonly accept: FrameRouterService['accept']
-  readonly onClosed: FrameRouterService['onClosed']
-  readonly onPeerSeen: (handler: (fingerprint: string) => void) => void
-  readonly endpointOf: (fingerprint: string) => Endpoint | null
-  readonly peers: () => PeerRow[]
-  readonly isOnline: () => boolean
-  readonly settings: () => TSettings
 }
 
-// Sharing on the local network: the one place the app opens sockets. Nothing
-// is open until it is started, and turning sharing off closes both.
-export function lanSession<TSettings extends SessionSettings>(
-  opening: SessionOpening<TSettings>
-): LanSession<TSettings> {
-  const { settings, selfFp, onChange, log, now = Date.now } = opening
-  const frames = new FrameRouterService()
-  const sockets = opening.sockets ?? platformSockets(selfFp)
-  const session = new LanSessionService({ settings, selfFp, sockets, frames, onChange, log, now })
+export function startLan(ports: LanPorts): LanModule {
+  const { sharing, clipboardText, tellWindows, reportFault } = ports
+  const senders = new TrustedSendersService(sharing)
+  const announcer = { now: idle, settled: idle }
+  const service = newSharingService({
+    ports,
+    senders,
+    onChange: (): void => {
+      announcer.settled()
+    },
+    onTrustChanged: (): void => {
+      announcer.now()
+    }
+  })
+  const report = (fault: unknown): void => {
+    reportFault(messageOf(fault))
+  }
+  // One spoofed packet can carry many records; each would otherwise re-read the trust store.
+  announcer.now = (): void => void service.announceChange().catch(() => undefined)
+  announcer.settled = burstRunner(announcer.now, CHANGE_SETTLE_MS)
+  setInterval(() => void senders.refresh().catch(() => undefined), TRUST_REFRESH_MS).unref()
+  ports.onIdentityChanged(() => void service.restartOnNewKey().catch(report))
   return {
-    start: () => session.start(),
-    stop: () => session.stop(),
-    apply: (next) => session.apply(next),
-    on: (type, handler): void => {
-      frames.on(type, handler)
+    routes: lanRoutes({ sharing: service, clipboardText, tellWindows }),
+    start: (): void => {
+      service.start().catch(report)
     },
-    accept: (type, check): void => {
-      frames.accept(type, check)
-    },
-    onClosed: (handler): void => {
-      frames.onClosed(handler)
-    },
-    onPeerSeen: (handler): void => {
-      session.onPeerSeen(handler)
-    },
-    endpointOf: (fingerprint) => session.peers.endpointOf(fingerprint),
-    peers: () => session.peers.rows(),
-    isOnline: () => session.isOnline(),
-    settings: () => session.settings()
+    stop: () => service.current()?.session.stop() ?? Promise.resolve()
   }
 }

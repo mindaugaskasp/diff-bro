@@ -75,6 +75,35 @@ export function idleLegacyMain(): LegacyMain {
       platform: 'linux',
       environment: () => ({}),
       runProgram: () => Promise.resolve()
+    },
+    lan: {
+      ['getIdentity']: () => Promise.resolve({ priv: { sign: '' }, pub: { fingerprint: '' } }),
+      decryptionIdentities: () => Promise.resolve([]),
+      ['readTrusted']: () => Promise.resolve([]),
+      storeTrusted: () => Promise.resolve(),
+      removeTrusted: () => Promise.resolve(),
+      checkedTrustedName: () => Promise.resolve({ error: 'name-taken' }),
+      pairingKeyText: () => '',
+      parsePairingKey: () => ({}),
+      sealEntry: () => ({}),
+      openSealedWith: () => ({ error: 'not-for-you' }),
+      ttlError: () => 'invalid-ttl',
+      isSecretSnippet: () => true,
+      profileFile: (name) => name,
+      platform: 'linux',
+      env: {},
+      hostname: () => 'idle',
+      run: () => Promise.resolve(''),
+      clipboardText: () => '',
+      tellWindows: (): void => undefined,
+      appendLog: (): void => undefined,
+      onIdentityPersisted: (): void => undefined,
+      // A machine with no private address: nothing is ever opened.
+      sockets: {
+        interfaceAddresses: () => [],
+        listen: () => Promise.reject(new Error('idle')),
+        discover: () => Promise.reject(new Error('idle'))
+      }
     }
   }
 }

@@ -80,15 +80,16 @@ flowchart TB
   comparison follows the same split: `lineIndexCore.js` (chunked line scanning +
   digests), `lineIndex.js` (the index and its windowed reads), `hashDiff.js`
   (alignment over digests) and `streamWindow.js` (range policy) are pure and
-  unit-tested; `streamedDiff.js` is the IPC glue. `lan/` is sharing on the local
-  network:
-  - the pure, unit-tested cores: `pairingCode.js` (commit-then-reveal pairing
-    code), `frames.js` (size-capped frames), `dnsSd.js` (DNS-SD for one
-    service), `privateAddress.js`, `peers.js`, `pairing.js` (both sides of
-    adding someone), `lanInbox.js`, `lanItems.js`, `revoke.js` (the signed
-    stopped-sharing notice);
-  - the sockets: `discovery.js` and `server.js`;
-  - the IPC glue: `lanIpc.js`, `pairingIpc.js`, `itemsIpc.js`, `revokeIpc.js`.
+  unit-tested; `streamedDiff.js` is the IPC glue. Sharing on the local network
+  is `src/Modules/LAN`:
+  - `Domain`: frame headers and their caps, the peer table, rate limits,
+    settings and what may be sent;
+  - `Application`: the sharing session, pairing (both sides of adding someone),
+    sending and receiving, and the signed stopped-sharing notice;
+  - `Infrastructure`: the only sockets (`listenOnPrivate.ts`, `connectTo.ts`,
+    `openDiscovery.ts`), the DNS-SD codec, the pairing codes and the files;
+  - `src/main/lan/lanIpc.js` only lends Sharing's identity, trust store and
+    sealing until Sharing converts.
 - `src/preload` — the `contextBridge` `window.api`.
 - `src/renderer` — the Vue app. `stores/` is the CORE (the live comparison, the
   vault, snippets, settings, tabs, and `uiStore` for dialog chrome);

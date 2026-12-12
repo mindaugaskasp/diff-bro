@@ -40,7 +40,20 @@ describe('composePreload', () => {
       'inboxRead',
       'inboxDiscard',
       'claudeApps',
-      'connectClaudeApp'
+      'connectClaudeApp',
+      'sharingState',
+      'updateSharing',
+      'silenceSharing',
+      'addPeer',
+      'submitPairingCode',
+      'cancelPairing',
+      'confirmPairing',
+      'pastePairingCode',
+      'sendToPeers',
+      'waitingOffers',
+      'openOffer',
+      'declineOffer',
+      'stopSharingWith'
     ])
   })
 

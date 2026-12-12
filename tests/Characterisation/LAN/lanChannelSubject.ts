@@ -1,6 +1,6 @@
 // The one file that knows how sharing on the local network is served: its
 // channels, what it sends every window, and what reaches it from the network.
-// The suite beside it is frozen through the conversion; only these bindings move.
+// The suite beside it was frozen through the conversion; only these bindings moved.
 //
 // No socket is opened: the listener, the multicast socket and every outgoing
 // connection are stand-ins. Keys and sealed items are real, made by Sharing.
@@ -11,7 +11,7 @@ import { vi } from 'vitest'
 import { createIdentityKeys, encodePublicKey, sealEntry } from '../../../src/main/sealing.js'
 
 type Fields = Readonly<Record<string, unknown>>
-type Listener = (event: unknown, ...given: unknown[]) => unknown
+type Listener = (event: unknown, request: unknown) => Promise<unknown>
 
 function ask(subject: unknown, ...given: readonly unknown[]): unknown {
   return (subject as (...passed: readonly unknown[]) => unknown)(...given)
@@ -98,11 +98,6 @@ const listeners = new Map<string, Listener>()
 
 vi.mock('electron', () => ({
   app: { ['getPath']: (): string => root },
-  ipcMain: {
-    handle: (name: string, listener: Listener): void => {
-      listeners.set(name, listener)
-    }
-  },
   ['BrowserWindow']: {
     ['getAllWindows']: (): unknown[] => [
       {
@@ -173,27 +168,25 @@ vi.mock('../../../src/main/identityEvents.js', () => ({
 const done = (): Promise<void> => Promise.resolve()
 
 // The two sockets of the session, as stand-ins.
-vi.mock('../../../src/Modules/LAN/Infrastructure/platformSockets.js', () => ({
-  platformSockets: (): Fields => ({
-    interfaceAddresses: (): string[] => ['192.168.1.5'],
-    listen: (_addresses: string[], handlers: Handlers): Promise<Fields> => {
-      world.isListening = true
-      world.listens += 1
-      world.handlers = handlers
-      return Promise.resolve({
-        port: 4000,
-        close: (): Promise<void> => {
-          world.isListening = false
-          return Promise.resolve()
-        }
-      })
-    },
-    discover: (opening: { onPeer: (peer: Fields) => void }): Promise<Fields> => {
-      world.onPeer = opening.onPeer
-      return Promise.resolve({ announce: done, query: done, sayGoodbye: done, close: done })
-    }
-  })
-}))
+const standInSockets = {
+  interfaceAddresses: (): string[] => ['192.168.1.5'],
+  listen: (_addresses: string[], handlers: Handlers): Promise<Fields> => {
+    world.isListening = true
+    world.listens += 1
+    world.handlers = handlers
+    return Promise.resolve({
+      port: 4000,
+      close: (): Promise<void> => {
+        world.isListening = false
+        return Promise.resolve()
+      }
+    })
+  },
+  discover: (opening: { onPeer: (peer: Fields) => void }): Promise<Fields> => {
+    world.onPeer = opening.onPeer
+    return Promise.resolve({ announce: done, query: done, sayGoodbye: done, close: done })
+  }
+}
 
 // A connection this computer dials: reaches whatever the suite put at that address.
 function dialledWire(address: string, handlers: Handlers): Fields {
@@ -223,15 +216,32 @@ function dialledWire(address: string, handlers: Handlers): Fields {
   return wire
 }
 
-vi.mock('../../../src/main/lan/server.js', () => ({
-  connectTo: (endpoint: { address: string }, handlers: Handlers): Promise<Fields> =>
-    world.remotes.has(endpoint.address)
-      ? Promise.resolve(dialledWire(endpoint.address, handlers))
-      : Promise.reject(new Error('ECONNREFUSED'))
-}))
+const standInConnect = (endpoint: { address: string }, handlers: Handlers): Promise<Fields> =>
+  world.remotes.has(endpoint.address)
+    ? Promise.resolve(dialledWire(endpoint.address, handlers))
+    : Promise.reject(new Error('ECONNREFUSED'))
 
-const { registerLanIpc } = await import('../../../src/main/lan/lanIpc.js')
-ask(registerLanIpc, { log: (message: string) => world.logged.push(message) })
+// The module as the app starts it: the legacy main process lends Sharing,
+// Electron's windows and the clipboard through src/main/lan/lanIpc.js. The
+// sockets and the connector are named here outright.
+const { lanLent } = await import('../../../src/main/lan/lanIpc.js')
+const { startModules } = await import('../../../src/App/Main/startModules')
+const { idleLegacyMain } = await import('../../App/Main/idleLegacyMain')
+
+const modules = startModules({
+  ...idleLegacyMain(),
+  ipcMain: {
+    handle: (name, listener): void => {
+      listeners.set(name, listener)
+    }
+  },
+  lan: {
+    ...(lanLent as unknown as ReturnType<typeof idleLegacyMain>['lan']),
+    sockets: standInSockets as never,
+    connect: standInConnect as never
+  }
+})
+modules.lan.start()
 await vi.waitFor(() => {
   if (!world.isListening) throw new Error('sharing has not started')
 })
@@ -239,10 +249,17 @@ await vi.waitFor(() => {
 export const settingsFile = join(root, 'lan.json')
 const noticesFile = join(root, 'lan-notices.json')
 
-function invoke(name: string, ...given: unknown[]): Promise<unknown> {
+type Answer = { ok: true; ['value']: unknown } | { ok: false; error: unknown } | null
+
+// A request main refuses for its shape never reaches a handler: null here.
+async function invoke(name: string, request: unknown): Promise<Answer> {
   const listener = listeners.get(name)
   if (!listener) throw new Error(`no handler for ${name}`)
-  return Promise.resolve(listener({ sender: {} }, ...given))
+  try {
+    return (await listener({ sender: {} }, request)) as Answer
+  } catch {
+    return null
+  }
 }
 
 // ── what the window asks ─────────────────────────────────────────────────────
@@ -257,95 +274,72 @@ export interface State {
   readonly peers: { fp: string; name: string; version: number; isTrusted: boolean }[]
 }
 
-function stateOf(snapshot: unknown): State {
-  const { enabled, visible, popups, online, peers, silencedUntil, name } = snapshot as Fields
-  return {
-    isEnabled: enabled === true,
-    isVisible: visible === true,
-    hasPopups: popups === true,
-    silencedUntil: Number(silencedUntil),
-    name: String(name),
-    isOnline: online === true,
-    peers: (peers as Fields[]).map(({ trusted, ...peer }) => ({
-      ...(peer as { fp: string; name: string; version: number }),
-      isTrusted: trusted === true
-    }))
-  }
-}
-
-const legacyPatch = (patch: unknown): unknown => {
-  if (typeof patch !== 'object' || patch === null) return patch
-  const { isEnabled, isVisible, hasPopups, ...others } = patch as Fields
-  return {
-    ...others,
-    ...(isEnabled === undefined ? {} : { enabled: isEnabled }),
-    ...(isVisible === undefined ? {} : { visible: isVisible }),
-    ...(hasPopups === undefined ? {} : { popups: hasPopups })
-  }
+function stateOf(answer: Answer): State | null {
+  return answer?.ok === true ? (answer.value as State) : null
 }
 
 export async function state(): Promise<State> {
-  return stateOf(await invoke('lan:state'))
+  const told = stateOf(await invoke('lan:state', {}))
+  if (!told) throw new Error('the state could not be read')
+  return told
 }
 
-// Changes some settings. The patch is whatever the window sent.
+// Changes some settings. The patch is whatever the window sent; one main
+// refuses for its shape changes nothing.
 export async function update(patch: unknown): Promise<State> {
-  return stateOf(await invoke('lan:update', legacyPatch(patch)))
+  return stateOf(await invoke('lan:update', patch)) ?? state()
 }
 
 export async function silence(choice: unknown): Promise<State> {
-  return stateOf(await invoke('lan:silence', choice))
+  return stateOf(await invoke('lan:silence', { choice })) ?? state()
 }
 
-// Legacy answers say ok, matched and error; the suite reads them by meaning.
-function outcomeOf(answer: unknown): Fields {
-  const legacy = answer as Fields
-  const others = Object.entries(legacy).filter(([key]) => !['ok', 'matched', 'error'].includes(key))
-  return {
-    ...Object.fromEntries(others),
-    ...(legacy['matched'] === undefined ? {} : { isMatched: legacy['matched'] }),
-    ...(legacy['error'] === undefined ? {} : { refusal: legacy['error'] })
-  }
+// An answer, read by meaning: what it told, or why it refused. A request
+// main refuses for its shape is refused as its channel refuses anything else.
+function outcomeOf(answer: Answer, shapeRefusal: string): Fields {
+  if (answer === null) return { refusal: shapeRefusal }
+  return answer.ok ? { ...(answer.value as object | null) } : { refusal: answer.error }
 }
 
 export async function add(fingerprint: unknown): Promise<Fields> {
-  return outcomeOf(await invoke('lan:add', fingerprint))
+  return outcomeOf(await invoke('lan:add', { fingerprint }), 'not-reachable')
 }
 
 export async function submitCode(id: unknown, code: unknown): Promise<Fields> {
-  return outcomeOf(await invoke('lan:submitCode', id, code))
+  return outcomeOf(await invoke('lan:submitCode', { id, code }), 'no-request')
 }
 
 export async function cancel(id: unknown): Promise<Fields> {
-  return outcomeOf(await invoke('lan:cancel', id))
+  return outcomeOf(await invoke('lan:cancel', { id }), 'no-request')
 }
 
 export async function confirm(id: unknown, isAccepted: unknown): Promise<Fields> {
-  return outcomeOf(await invoke('lan:confirm', id, isAccepted))
+  return outcomeOf(await invoke('lan:confirm', { id, isAccepted }), 'no-request')
 }
 
 export async function pasteCode(): Promise<Fields> {
-  return outcomeOf(await invoke('lan:pasteCode'))
+  return outcomeOf(await invoke('lan:pasteCode', {}), 'no-code')
 }
 
 export async function send(asked: unknown): Promise<Fields> {
-  return outcomeOf(await invoke('lan:send', asked))
+  return outcomeOf(await invoke('lan:send', asked), 'bad-request')
 }
 
 export async function offers(): Promise<Fields[]> {
-  return (await invoke('lan:items')) as Fields[]
+  const answer = await invoke('lan:items', {})
+  return answer?.ok === true ? (answer.value as Fields[]) : []
 }
 
 export async function openOffer(id: unknown): Promise<Fields> {
-  return outcomeOf(await invoke('lan:openItem', id))
+  return outcomeOf(await invoke('lan:openItem', { id }), 'gone')
 }
 
 export async function declineOffer(id: unknown): Promise<void> {
-  await invoke('lan:declineItem', id)
+  await invoke('lan:declineItem', { id })
 }
 
 export async function stopSharing(fingerprint: unknown): Promise<Fields> {
-  return outcomeOf(await invoke('lan:stopSharing', fingerprint))
+  return outcomeOf(await invoke('lan:stopSharing', { fingerprint }), 'unknown-recipient')
 }
 
 // ── what reaches it from the network ─────────────────────────────────────────
@@ -414,7 +408,7 @@ export function sentOn(channel: string): Fields[] {
 
 // The states every open window was told of.
 export function toldStates(): State[] {
-  return sentOn('lan:changed').map(stateOf)
+  return sentOn('lan:changed') as unknown as State[]
 }
 
 // Every open window is told of a change a moment after it happens.

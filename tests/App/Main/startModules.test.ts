@@ -82,7 +82,20 @@ describe('startModules', () => {
       'inbox:read',
       'inbox:discard',
       'claude:apps',
-      'claude:connectApp'
+      'claude:connectApp',
+      'lan:state',
+      'lan:update',
+      'lan:silence',
+      'lan:add',
+      'lan:submitCode',
+      'lan:cancel',
+      'lan:confirm',
+      'lan:pasteCode',
+      'lan:send',
+      'lan:items',
+      'lan:openItem',
+      'lan:declineItem',
+      'lan:stopSharing'
     ])
   })
 
