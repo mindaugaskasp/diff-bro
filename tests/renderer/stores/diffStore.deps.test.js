@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDiffStore } from '../../../src/renderer/src/stores/diffStore'
-import { diffLocks } from '../../../src/renderer/src/utils/lockfile/lockDiff'
+import { diffLocks } from '../../../src/Modules/Comparison/renderer'
 
 beforeEach(() => {
   setActivePinia(createPinia())

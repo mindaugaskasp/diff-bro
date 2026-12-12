@@ -5,7 +5,7 @@
 import { computed, ref } from 'vue'
 import { useDiffStore } from '../stores/diffStore'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
-import { diffLocks } from '../utils/lockfile/lockDiff'
+import { diffLocks } from '../../../Modules/Comparison/renderer'
 import DepsStatusBand from './DepsStatusBand.vue'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
@@ -30,7 +30,7 @@ const result = computed(() => {
 const showTransitive = ref(false)
 const rows = computed(() => {
   const all = result.value?.rows ?? []
-  return showTransitive.value || !result.value?.knowsDirect ? all : all.filter((r) => r.direct)
+  return showTransitive.value || !result.value?.hasDirectSplit ? all : all.filter((r) => r.isDirect)
 })
 const hiddenCount = computed(() => (result.value?.rows.length ?? 0) - rows.value.length)
 
@@ -52,7 +52,7 @@ useCaptureRegion(list)
         {{ $t('depsDiffViewer.showCarried', hiddenCount) }}
       </button>
       <button
-        v-else-if="showTransitive && result.knowsDirect"
+        v-else-if="showTransitive && result.hasDirectSplit"
         class="btn btn-sm"
         data-testid="deps-transitive"
         @click="showTransitive = false"
@@ -63,7 +63,7 @@ useCaptureRegion(list)
     </div>
 
     <PaneLabels />
-    <div v-if="result.identical" class="identical-row">
+    <div v-if="result.isIdentical" class="identical-row">
       <AppIcon name="check" class="ok" />
       <span>{{ $t('depsDiffViewer.noDependencyChanged') }}</span>
     </div>
@@ -71,8 +71,8 @@ useCaptureRegion(list)
     <div v-else ref="list" class="deps-rows">
       <div v-for="(row, i) in rows" :key="`${row.name}-${i}`" class="deps-row" :class="row.status">
         <span class="deps-name">{{ row.name }}</span>
-        <span v-if="row.direct" class="deps-tag">{{ $t('depsDiffViewer.direct') }}</span>
-        <span v-if="row.dev" class="deps-tag">{{ $t('depsDiffViewer.dev') }}</span>
+        <span v-if="row.isDirect" class="deps-tag">{{ $t('depsDiffViewer.direct') }}</span>
+        <span v-if="row.isDev" class="deps-tag">{{ $t('depsDiffViewer.dev') }}</span>
         <span class="deps-move">
           <span v-if="row.from" class="del">{{ row.from }}</span>
           <template v-if="row.from && row.to">&nbsp;→&nbsp;</template>
@@ -81,7 +81,7 @@ useCaptureRegion(list)
         <span v-if="STEP_KEYS[row.step]" class="deps-step btn-count">
           {{ $t(STEP_KEYS[row.step]) }}
         </span>
-        <span v-if="row.licenseChanged" class="deps-license">{{ row.license }}</span>
+        <span v-if="row.isLicenseChanged" class="deps-license">{{ row.license }}</span>
       </div>
     </div>
 

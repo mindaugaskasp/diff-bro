@@ -6,7 +6,7 @@ defineProps({
   result: {
     type: Object,
     required: true,
-    validator: shaped('stats', 'rows', 'directCount', 'knowsDirect')
+    validator: shaped('stats', 'rows', 'directCount', 'hasDirectSplit')
   }
 })
 </script>
@@ -22,7 +22,7 @@ defineProps({
     <span v-if="result.stats.downgraded" class="del">
       {{ $t('depsDiffViewer.countDowngraded', result.stats.downgraded) }}
     </span>
-    <span v-if="result.knowsDirect">
+    <span v-if="result.hasDirectSplit">
       {{ $t('depsDiffViewer.askedFor') }}
       <span class="chg">{{ result.directCount }}</span>
     </span>

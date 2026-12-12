@@ -3,7 +3,7 @@ import { resolveAdapter } from '../adapters'
 import { structuredKind } from '../utils/structuralDiff'
 import { delimitedComparable, delimitedKind } from '../../../Modules/Spreadsheet/renderer'
 import { restoredSemanticView, shouldOpenSemantic } from '../utils/viewChrome'
-import { lockPairOf } from '../utils/lockfile/lockPair'
+import { lockPair } from '../../../App/Renderer/lockPair'
 import { structurePairDiff } from '../utils/structurePair'
 import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
@@ -170,7 +170,7 @@ export const useDiffStore = defineStore('diff', {
       return structurePairDiff(this.left, this.right, this.structuredFormat)
     },
     lockPair() {
-      return lockPairOf(this.left, this.right)
+      return lockPair(this.left, this.right)
     },
     canCompareDeps() {
       return this.lockPair !== null
