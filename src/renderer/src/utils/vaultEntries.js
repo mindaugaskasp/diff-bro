@@ -7,7 +7,7 @@ export function diffFormatTag(payload) {
   const extOf = (f) => /\.([a-z0-9]+)$/i.exec(f?.name ?? '')?.[1]?.toLowerCase() ?? null
   const raw = extOf(payload?.left) ?? extOf(payload?.right)
   if (!raw) return null
-  const tag = raw in EXT_TAG ? EXT_TAG[raw] : raw
+  const tag = Object.hasOwn(EXT_TAG, raw) ? EXT_TAG[raw] : raw
   return tag || null
 }
 
@@ -26,6 +26,8 @@ export function readSharedTo(raw) {
     .map((r) => ({ fp: r.fp, at: Number.isFinite(r.at) ? r.at : 0 }))
 }
 
+const isRecord = (entry) => typeof entry === 'object' && entry !== null
+
 /**
  * `untitled` is passed in rather than translated here: utils never calls t().
  * @param {string|null} raw   the persisted store file
@@ -38,7 +40,7 @@ export function readEntries(raw, untitled) {
     const list = Array.isArray(parsed?.entries) ? parsed.entries : []
     // Coerce name/tags so a hand-edited file can't throw downstream (not in the
     // AAD, so decryption is unaffected).
-    return list.map((e) => ({
+    return list.filter(isRecord).map((e) => ({
       ...e,
       name: typeof e?.name === 'string' ? e.name : String(e?.name ?? untitled),
       tags: Array.isArray(e.tags) ? e.tags.filter((t) => typeof t === 'string') : [],
