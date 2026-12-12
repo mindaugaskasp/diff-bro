@@ -1,5 +1,5 @@
 <script setup>
-import { useOpenWithStore } from '../openWithStore'
+import { useOpenWithStore } from '../../../../../App/Renderer/useOpenWithStore'
 import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 

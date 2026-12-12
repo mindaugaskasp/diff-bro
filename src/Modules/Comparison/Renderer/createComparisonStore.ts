@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { ComparisonState } from './ComparisonState'
 import type { ComparisonStoreDefinition } from './ComparisonStore'
+import { clipboardActions } from './clipboardActions'
 import { copyActions } from './copyActions'
 import { diskActions } from './diskActions'
 import { exportActions } from './exportActions'
@@ -57,6 +58,7 @@ export function createComparisonStore(ports: ComparisonStorePorts): ComparisonSt
       ...openActions(ports),
       ...promptActions(),
       ...pasteActions(ports),
+      ...clipboardActions(),
       ...diskActions(ports),
       ...keepActions(),
       ...formatActions(ports),

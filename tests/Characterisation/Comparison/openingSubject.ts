@@ -6,16 +6,14 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import type { ComparisonStore } from '../../../src/Modules/Comparison/Renderer/ComparisonStore'
-import { useOpenWithStore } from '../../../src/renderer/src/features/openWith/openWithStore.js'
-import { usePasteToCompareStore } from '../../../src/renderer/src/features/pasteToCompare/pasteToCompareStore.js'
-import * as flow from '../../../src/renderer/src/utils/openWithFlow.js'
+import { useOpenWithStore } from '../../../src/App/Renderer/useOpenWithStore'
+import { usePasteToCompareStore } from '../../../src/App/Renderer/usePasteToCompareStore'
+import { tabsFullMessage } from '../../../src/Modules/Cli/renderer'
+import { createOpenRoute } from '../../../src/Modules/Comparison/Renderer/createOpenRoute'
+import type { OpenRoutePorts } from '../../../src/Modules/Comparison/Renderer/OpenRoutePorts'
+import { EXPLICIT_LANGUAGES } from '../../../src/Modules/Snippets/renderer'
 
 type Fields = Readonly<Record<string, unknown>>
-type Loose = (...given: readonly unknown[]) => unknown
-
-const run = (legacy: unknown, ...given: readonly unknown[]): never =>
-  (legacy as Loose)(...given) as never
-
 export type { ComparisonStore }
 
 // A file as main serves it, or what it says in place of one.
@@ -110,45 +108,43 @@ export interface OpenRoute {
   openFromCli(files: string[] | null | undefined): Promise<void>
 }
 
-function legacyStores(desk: Desk, store: ComparisonStore): object {
-  const openedTabs = (): Fields[] =>
-    desk.openedTab
-      ? [
-          {
-            kind: 'snippet',
-            title: desk.openedTab.title ?? '',
-            snippet: {
-              initial: { openedPath: desk.openedTab.path, initialName: desk.openedTab.name }
-            }
-          }
-        ]
-      : []
-  const tabs = {
-    canHost: (): boolean => desk.canHost,
-    newTab: (): void => {
-      Object.assign(desk, { newTabs: desk.newTabs + 1, isOpenWithTab: false })
-      store.clear()
+function portsOf(desk: Desk, store: ComparisonStore): OpenRoutePorts {
+  return {
+    comparison: () => store,
+    files: {
+      pick: async () => Promise.resolve(desk.picked),
+      read: async (path): Promise<Served | null> => {
+        if (!(path in desk.disk)) throw new Error(`cannot read ${path}`)
+        return Promise.resolve(desk.disk[path] ?? null)
+      }
     },
-    markActiveOpenWith: (isMarked: boolean): void => {
-      Object.assign(desk, { isOpenWithTab: isMarked })
+    tabs: {
+      canHost: () => desk.canHost,
+      newTab: (): void => {
+        Object.assign(desk, { newTabs: desk.newTabs + 1, isOpenWithTab: false })
+        store.clear()
+      },
+      markOpenWith: (): void => {
+        Object.assign(desk, { isOpenWithTab: true })
+      },
+      isOpenWithTab: () => desk.isOpenWithTab,
+      openedFile: (): { name: string; path: string } | null => {
+        const tab = desk.openedTab
+        return (
+          tab && { name: (tab.title ?? '') === '' ? tab.name : (tab.title ?? ''), path: tab.path }
+        )
+      },
+      openSnippet: (draft, name): void => {
+        desk.snippets.push({ draft: { ...draft }, name })
+      }
     },
-    get ['active'](): Fields {
-      return { openWith: desk.isOpenWithTab }
-    },
-    get tabs(): Fields[] {
-      return openedTabs()
-    },
-    openSnippet: (draft: Fields, name: string): void => {
-      desk.snippets.push({ draft, name })
-    }
-  }
-  const openWith = {
-    ask: async (prompt: { previous: string; next: string }): Promise<string> => {
+    ask: async (prompt): Promise<'compare' | 'tab'> => {
       desk.asked.push(prompt)
       return Promise.resolve(desk.answer)
-    }
+    },
+    offeredLanguages: EXPLICIT_LANGUAGES,
+    tabsFullMessage: (files) => tabsFullMessage(files, 16)
   }
-  return { diff: store, tabs, openWith }
 }
 
 export function openRoute(given: Partial<Desk> = {}): OpenRoute {
@@ -166,19 +162,12 @@ export function openRoute(given: Partial<Desk> = {}): OpenRoute {
     snippets: [],
     ...given
   }
-  Reflect.set(window, 'api', {
-    readFile: async (path: string): Promise<Served | null> => {
-      if (!(path in desk.disk)) throw new Error(`cannot read ${path}`)
-      return Promise.resolve(desk.disk[path] ?? null)
-    },
-    openFile: async (): Promise<Served | null> => Promise.resolve(desk.picked)
-  })
   const store = useDiffStore()
-  const stores = legacyStores(desk, store)
+  const route = createOpenRoute(portsOf(desk, store))
   return {
     store,
     desk,
-    openFileAsSnippet: () => run(flow.openFileAsSnippet, stores),
-    openFromCli: (files) => run(flow.openWithFromCli, stores, files)
+    openFileAsSnippet: async () => route.openFileAsSnippet(),
+    openFromCli: async (files) => route.openFromCli(files)
   }
 }

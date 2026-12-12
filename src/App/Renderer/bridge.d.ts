@@ -52,6 +52,9 @@ interface Bridge
     readonly name: string
   }) => Promise<LegacyAnswer | null>
   readonly copyAsFile: (name: string, content: string) => Promise<LegacyAnswer>
+  readonly readText: () => Promise<string>
+  // The files on the clipboard, read as dropped files are.
+  readonly readClipboardFiles: () => Promise<(LegacyAnswer | null)[]>
   // Links leave through legacy main, which fences the scheme and confirms.
   readonly openLink: (url: string) => Promise<LegacyAnswer>
   readonly openClaudeLink: (url: string) => Promise<LegacyAnswer>

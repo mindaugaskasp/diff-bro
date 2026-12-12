@@ -1536,7 +1536,10 @@
     "loadBeforeCopying": "Load two files (or compare pasted text) before copying.",
     "copyTextOnly": "Copy as file is only available for text comparisons.",
     "tooLargeToCopy": "This diff is too large to copy.",
-    "identicalNothingToCopy": "The two sides are identical — nothing to copy."
+    "identicalNothingToCopy": "The two sides are identical — nothing to copy.",
+    "pasteNotSpreadsheet": "Paste-to-compare works with text, not a spreadsheet.",
+    "clipboardEmptyNothingToPaste": "The clipboard is empty — nothing to paste.",
+    "couldNotOpen": "Could not open \"{name}\"."
   },
   "errorNotices": {
     "unknownError": "Unknown error"

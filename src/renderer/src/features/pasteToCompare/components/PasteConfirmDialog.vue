@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { usePasteToCompareStore } from '../pasteToCompareStore'
+import { usePasteToCompareStore } from '../../../../../App/Renderer/usePasteToCompareStore'
 import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 
 const paste = usePasteToCompareStore()

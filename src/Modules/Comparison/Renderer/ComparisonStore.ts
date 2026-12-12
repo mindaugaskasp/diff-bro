@@ -79,6 +79,13 @@ export interface PasteActions {
   clearPasteFile: (side: SideName) => void
 }
 
+export interface ClipboardActions {
+  // Whether the text found an empty place.
+  pasteText: (text: string) => 'placed' | 'full'
+  overwriteLeft: (text: string) => void
+  blockFiles: (blockedFiles: readonly unknown[], message: string) => void
+}
+
 export interface DiskActions {
   refreshFromDisk: () => Promise<void>
   showDiskNotice: (text: string) => void
@@ -128,6 +135,7 @@ type ComparisonActions = SideReaders &
   LoadActions &
   PromptActions &
   PasteActions &
+  ClipboardActions &
   DiskActions &
   KeepActions &
   FormatActions &

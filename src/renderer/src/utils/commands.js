@@ -8,7 +8,7 @@ import { TOOLS } from '../../../Modules/TextTools/renderer'
 import { canIgnoreWhitespace, canSplitView } from '../../../Modules/Comparison/renderer'
 import { MAX_TABS, blankSnapshot, isSnippetTab } from './tabs'
 import { tabsFullMessage } from '../../../Modules/Cli/renderer'
-import { openFileAsSnippet, openWithFromCli } from './openWithFlow'
+import { openRouteFor } from '../../../App/Renderer/openRouteFor'
 
 /**
  * @typedef {object} CommandStores
@@ -48,7 +48,8 @@ export const COMMANDS = {
     if (sides) tabs.open({ ...blankSnapshot(), ...sides })
   },
   'save-snippet-as-file': ({ tabs }) => saveTabAsFile(tabs.activeId),
-  'open-file-as-snippet': ({ diff, tabs, openWith }) => openFileAsSnippet({ diff, tabs, openWith }),
+  'open-file-as-snippet': ({ diff, tabs, openWith }) =>
+    openRouteFor({ diff, tabs, openWith }).openFileAsSnippet(),
   'export-html': ({ diff }) => diff.exportDiff(),
   'export-image': ({ imageExport }) => imageExport.exportCurrentImage(),
   'tab-new': ({ tabs }) => tabs.newUntitledTab(),
@@ -159,9 +160,9 @@ const CLI_COMMANDS = {
   },
   compare: ({ diff, tabs }, command) =>
     compareFromCli({ diff, tabs }, command.files, command.transient === true),
-  // Opened from Finder or Explorer — see utils/openWithFlow.
+  // Opened from Finder or Explorer — see createOpenRoute.
   'open-with': ({ diff, tabs, openWith }, command) =>
-    openWithFromCli({ diff, tabs, openWith }, command.files),
+    openRouteFor({ diff, tabs, openWith }).openFromCli(command.files),
   // The passphrase is asked for here, not in the terminal: the bundle is
   // assembled in the renderer, so this is where the flow already lives.
   backup: ({ configBackup }, command) => {
