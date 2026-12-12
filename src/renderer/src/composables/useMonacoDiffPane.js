@@ -2,13 +2,20 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as monaco from 'monaco-editor'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useEditorText } from './useEditorText'
-import { applyMonacoTheme } from './useMonacoTheme'
-import { diffEditorOptions } from '../utils/diffEditorOptions'
-import { diffLineStats } from '../../../Modules/Comparison/renderer'
+import { MONACO_THEME, applyMonacoTheme } from './useMonacoTheme'
+import { diffEditorOptions, diffLineStats } from '../../../Modules/Comparison/renderer'
 
 // A read-only inline Monaco diff bound to two text refs — the history dialog's
 // pane. DiffViewer keeps its own heavier wiring (views, zoom, navigation);
 // this is deliberately just "show what changed between two strings".
+// Side by side only when the resizable panel is wide enough for two readable panes.
+const PANE_VIEW = {
+  isSideBySide: true,
+  shouldIgnoreTrimWhitespace: false,
+  shouldWrap: true,
+  inlineBelow: 640
+}
+
 /**
  * @param {object} args
  * @param {import('vue').Ref<HTMLElement|null>} args.container
@@ -47,13 +54,7 @@ export function useMonacoDiffPane({ container, original, modified, language }) {
     applyMonacoTheme(settings.theme)
     editor = monaco.editor.createDiffEditor(
       container.value,
-      // Side by side only when the resizable panel is wide enough for two readable panes.
-      diffEditorOptions({
-        renderSideBySide: true,
-        ignoreTrimWhitespace: false,
-        wrap: true,
-        inlineBelow: 640
-      })
+      diffEditorOptions({ theme: MONACO_THEME, ...PANE_VIEW })
     )
     text.attach(editor, editor.getModifiedEditor())
     editor.onDidUpdateDiff(() => (stats.value = diffLineStats(editor.getLineChanges())))

@@ -1,9 +1,10 @@
 // The one file that knows where a diagram is drawn and where the diff
 // editor's options are written. The suite beside it is frozen through the
 // conversion; only these bindings move.
+import { renderMermaid as appRender } from '../../../src/App/Renderer/renderMermaid'
+import { warmMermaid as appWarm } from '../../../src/App/Renderer/warmMermaid'
+import { diffEditorOptions } from '../../../src/Modules/Comparison/Domain/diffEditorOptions'
 import { MONACO_THEME } from '../../../src/renderer/src/composables/useMonacoTheme.js'
-import * as legacyMermaid from '../../../src/renderer/src/composables/useMermaid.js'
-import { diffEditorOptions as legacyOptions } from '../../../src/renderer/src/utils/diffEditorOptions.js'
 
 // The name the app's own editor theme goes by.
 export const EDITOR_THEME: string = MONACO_THEME
@@ -11,12 +12,10 @@ export const EDITOR_THEME: string = MONACO_THEME
 // A Mermaid source as an SVG; it rejects with Mermaid's own fault for a
 // source that does not parse. The mode is light or dark, never a theme.
 export const renderMermaid = async (code: string, mode: string): Promise<string> =>
-  (legacyMermaid.renderMermaid as (code: string, mode: string) => Promise<string>)(code, mode)
+  appRender(code, mode)
 
 // Loads Mermaid before anything needs it; never rejects.
-export const warmMermaid = async (): Promise<void> => {
-  await (legacyMermaid.warmMermaid as () => Promise<unknown>)()
-}
+export const warmMermaid = async (): Promise<void> => appWarm()
 
 export interface EditorView {
   readonly isSideBySide: boolean
@@ -27,12 +26,5 @@ export interface EditorView {
 }
 
 // The options a diff editor is created with.
-export function editorOptions(view: EditorView): Readonly<Record<string, unknown>> {
-  const { isSideBySide, shouldIgnoreTrimWhitespace, shouldWrap, inlineBelow } = view
-  return (legacyOptions as (view: object) => Record<string, unknown>)({
-    renderSideBySide: isSideBySide,
-    ignoreTrimWhitespace: shouldIgnoreTrimWhitespace,
-    wrap: shouldWrap,
-    inlineBelow
-  })
-}
+export const editorOptions = (view: EditorView): Readonly<Record<string, unknown>> =>
+  diffEditorOptions({ theme: EDITOR_THEME, ...view })

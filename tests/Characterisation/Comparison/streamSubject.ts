@@ -3,12 +3,14 @@
 // The suite beside it is frozen through the conversion; only these
 // bindings move.
 import { createPinia, setActivePinia } from 'pinia'
-import { type ComputedRef, type Ref, computed, createApp, h, nextTick, ref } from 'vue'
+import { type ComputedRef, type Ref, createApp, h, nextTick, ref } from 'vue'
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
-import { useStreamedDiff as legacyStreamedDiff } from '../../../src/renderer/src/composables/useStreamedDiff.js'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import type { StreamClient } from '../../../src/Modules/Comparison/Contract/StreamClient'
+import { useStreamedDiff } from '../../../src/Modules/Comparison/Renderer/useStreamedDiff'
+import { err } from '../../../src/Shared/Kernel/err'
+import { ok } from '../../../src/Shared/Kernel/ok'
 
-export interface Summary {
+interface Summary {
   readonly additions: number
   readonly deletions: number
   readonly isApproximate: boolean
@@ -31,9 +33,13 @@ export interface StreamDesk {
   isLineReadBroken: boolean
   // What every open waits for before it answers.
   hold: (() => Promise<void>) | null
+  // What every read of lines waits for, and whether a line's text names
+  // the session it was read by.
+  holdLines: (() => Promise<void>) | null
+  isTextTokened: boolean
 }
 
-export interface Box {
+interface Box {
   scrollTop: number
   clientHeight: number
   listeners: (() => void)[]
@@ -41,7 +47,7 @@ export interface Box {
   removeEventListener: (type: string, listener: () => void) => void
 }
 
-export interface Row {
+interface Row {
   readonly status: string
   readonly leftLine: number | null
   readonly rightLine: number | null
@@ -49,12 +55,12 @@ export interface Row {
   readonly rightText: string | null
 }
 
-export interface StreamView {
+interface StreamView {
   readonly window: ComputedRef<{ start: number; end: number; padTop: number; padBottom: number }>
   readonly rowHeight: ComputedRef<number>
   readonly rows: ComputedRef<Row[]>
   readonly total: ComputedRef<number>
-  readonly summary: ComputedRef<Summary | null>
+  readonly summary: Ref<Summary | null>
   readonly error: Ref<string | null>
   readonly isLoading: Ref<boolean>
 }
@@ -70,8 +76,6 @@ export interface Stream {
   scrollTo: (top: number) => Promise<void>
   unmount: () => void
 }
-
-type Fields = Readonly<Record<string, unknown>>
 
 // Everything asked of main and every watcher it wakes, run to the end.
 export async function settle(): Promise<void> {
@@ -93,57 +97,36 @@ function boxOf(clientHeight: number): Box {
   return box
 }
 
-function legacyOpened(answer: Opened | { error: string } | null): Fields | null {
-  if (answer === null || 'error' in answer) return answer
-  const { isApproximate, isTruncated, ...kept } = answer
-  return { ...kept, approximate: isApproximate, truncated: isTruncated }
-}
+type Asked = StreamDesk['lineReads'][number]
 
-function legacyApi(desk: StreamDesk): object {
+function streamsOver(desk: StreamDesk): StreamClient {
   return {
-    streamOpen: async (left: string, right: string): Promise<Fields | null> => {
-      desk.opens.push([left, right])
+    openStream: async ({ leftPath, rightPath }): ReturnType<StreamClient['openStream']> => {
+      desk.opens.push([String(leftPath), String(rightPath)])
       const answer = desk.answers.length > 1 ? desk.answers.shift() : desk.answers[0]
       await desk.hold?.()
-      return legacyOpened(answer ?? null)
+      if (!answer) return err('unreadable')
+      if ('error' in answer) return err(answer.error as 'unreadable')
+      return ok({ ...answer, runs: Int32Array.from(answer.runs) })
     },
-    streamLines: async (asked: StreamDesk['lineReads'][number]): Promise<Fields> => {
+    streamedLines: async (request): ReturnType<StreamClient['streamedLines']> => {
+      const asked = request as Asked
       desk.lineReads.push({ ...asked })
-      if (desk.isLineReadBroken) return Promise.resolve({ error: 'unreadable' })
-      const lines = Array.from(
-        { length: asked.to - asked.from },
-        (_unused, place) => `${asked.side}-${(asked.from + place).toString()}`
+      await desk.holdLines?.()
+      if (desk.isLineReadBroken) return err('unreadable')
+      const session = desk.isTextTokened ? `${asked.token}:` : ''
+      return ok(
+        Array.from(
+          { length: asked.to - asked.from },
+          (_unused, place) => `${session}${asked.side}-${(asked.from + place).toString()}`
+        )
       )
-      return Promise.resolve({ lines })
     },
-    streamClose: (token: string): void => {
-      desk.closed.push(token)
+    closeStream: async ({ token }): ReturnType<StreamClient['closeStream']> => {
+      desk.closed.push(String(token))
+      return Promise.resolve(ok(null))
     }
   }
-}
-
-function summaryOf(held: Fields | null): Summary | null {
-  if (!held) return null
-  const { additions, deletions, approximate, leftLines, rightLines, truncated, maxLines } = held
-  return {
-    additions,
-    deletions,
-    isApproximate: approximate,
-    leftLines,
-    rightLines,
-    isTruncated: truncated,
-    maxLines
-  } as Summary
-}
-
-function viewOf(box: Box): StreamView {
-  const legacy = (legacyStreamedDiff as unknown as (element: Ref<Box>) => Fields)(ref(box))
-  const { summary, loading, ...kept } = legacy
-  return {
-    ...kept,
-    summary: computed(() => summaryOf((summary as Ref<Fields | null>).value)),
-    isLoading: loading
-  } as StreamView
 }
 
 // A streamed view in a component of its own, over a scripted main. The
@@ -163,16 +146,22 @@ export function openStreamView(
     closed: [],
     isLineReadBroken: false,
     hold: null,
+    holdLines: null,
+    isTextTokened: false,
     ...given
   }
-  Reflect.set(window, 'api', legacyApi(desk))
   const store = useDiffStore()
   prepare(store)
   const box = boxOf(clientHeight)
+  const zoom = ref(1)
   const held: { view?: StreamView } = {}
   const app = createApp({
     setup() {
-      held.view = viewOf(box)
+      held.view = useStreamedDiff(ref(box as unknown as Element), {
+        comparison: () => store,
+        zoom: () => zoom.value,
+        streams: streamsOver(desk)
+      })
       return (): unknown => h('div')
     }
   })
@@ -185,7 +174,7 @@ export function openStreamView(
     desk,
     box,
     setZoom: (level): void => {
-      useUiStore().diffZoom = level
+      zoom.value = level
     },
     scrollTo: async (top): Promise<void> => {
       Object.assign(box, { scrollTop: top })

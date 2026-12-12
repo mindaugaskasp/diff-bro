@@ -29,7 +29,7 @@ describe('a run added to the runs so far', () => {
   })
 
   it('grows the last run on both sides where both are changes that touch', () => {
-    expect(runsOf(diffRun(4, 1, 2), diffRun(5, 3, 0))).toEqual([diffRun(4, 4, 2)])
+    expect(runsOf(diffRun(4, 1, 2), diffRun(5, 3, 1))).toEqual([diffRun(4, 4, 3)])
   })
 
   it('stays its own run after one of another kind, or one it does not touch', () => {

@@ -5,7 +5,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useSettingsStore } from '../stores/settingsStore'
 import { diagramPaperFor, effectiveDiagramMode } from '../../../Modules/Comparison/renderer'
 import { isDarkTheme } from '../utils/themes'
-import { renderMermaid } from '../composables/useMermaid'
+import { renderMermaid } from '../../../App/Renderer/renderMermaid'
 import { t } from '../i18n'
 
 const props = defineProps({

@@ -5,6 +5,7 @@ import type { ComparisonStoreDefinition } from './ComparisonStore'
 import { clipboardActions } from './clipboardActions'
 import { copyActions } from './copyActions'
 import { diskActions } from './diskActions'
+import { drawActions } from './drawActions'
 import { exportActions } from './exportActions'
 import { formatActions } from './formatActions'
 import { keepActions } from './keepActions'
@@ -65,6 +66,7 @@ export function createComparisonStore(ports: ComparisonStorePorts): ComparisonSt
       ...copyActions(ports),
       ...exportActions(ports),
       ...patchActions(ports),
+      ...drawActions(),
       ...libraryActions(ports)
     }
   })

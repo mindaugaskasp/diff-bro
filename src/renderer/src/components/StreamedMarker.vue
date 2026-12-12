@@ -7,7 +7,7 @@ import { shaped } from '../utils/props'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({
-  /** @type {import('vue').PropType<import('../types').StreamSummary|null>} */
+  /** @type {import('vue').PropType<import('../../../Modules/Comparison/renderer').StreamSummary|null>} */
   summary: {
     type: Object,
     default: null,
@@ -16,7 +16,7 @@ const props = defineProps({
   loading: { type: Boolean, default: false }
 })
 
-const capped = computed(() => !!props.summary?.truncated)
+const capped = computed(() => !!props.summary?.isTruncated)
 const cappedAt = computed(() => (props.summary?.maxLines ?? 0).toLocaleString())
 </script>
 

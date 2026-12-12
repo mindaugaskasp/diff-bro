@@ -10,7 +10,7 @@ import {
   useSnippetFilters as filtersOver,
   useSnippetRowActions as rowActionsOver
 } from '../../Modules/Snippets/renderer'
-import { warmMermaid } from '../../renderer/src/composables/useMermaid.js'
+import { warmMermaid } from './warmMermaid'
 import { comparisonDesk, rowDesk, sidebarDesk } from './snippetDesks'
 import { useSnippetStore } from './useSnippetStore'
 

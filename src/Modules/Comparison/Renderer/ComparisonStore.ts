@@ -123,6 +123,14 @@ export interface OutletActions {
   }) => Promise<void>
 }
 
+// What a viewer tells the comparison of what it drew.
+export interface DrawActions {
+  // The lines added and removed, or null before there is a diff to count.
+  showStats: (stats: ComparisonState['stats']) => void
+  // What is on screen is now what was asked for: a picture waits for this.
+  markDrawn: () => void
+}
+
 export interface LibraryActions {
   importSnippets: () => Promise<void>
   dropSnippets: (ids: readonly string[], targetSide?: SideName | null) => Promise<void>
@@ -140,6 +148,7 @@ type ComparisonActions = SideReaders &
   KeepActions &
   FormatActions &
   OutletActions &
+  DrawActions &
   LibraryActions
 
 type NoGetters = Record<string, never>

@@ -111,13 +111,6 @@ export interface Stream {
   readonly maxLines: number
 }
 
-function streamOf(answer: unknown): Stream | { refusal: string } {
-  const told = answer as Fields
-  if (typeof told['error'] === 'string') return { refusal: told['error'] }
-  const { runs, approximate: isApproximate, truncated: isTruncated, ...rest } = told
-  return { ...rest, runs: runsOf(runs as Int32Array), isApproximate, isTruncated } as Stream
-}
-
 export interface Gate {
   readonly profile: string
   readonly script: Script
@@ -147,10 +140,8 @@ function exportAnswer(answer: unknown): Fields {
   return Object.fromEntries(Object.entries(rest).filter(([name]) => name !== 'ok'))
 }
 
-function linesAnswer(answer: unknown): { lines: string[] } | { refusal: string } {
-  const told = answer as { lines?: string[]; error?: string }
-  return told.lines ? { lines: told.lines } : { refusal: String(told.error) }
-}
+const fieldsOf = (asked: unknown): Fields =>
+  typeof asked === 'object' && asked !== null ? { ...asked } : {}
 
 // A fresh process over a profile folder: nothing vouched for, no session.
 export async function openGate(profile: string): Promise<Gate> {
@@ -166,7 +157,8 @@ export async function openGate(profile: string): Promise<Gate> {
   registerChannels(host, lender.comparison.routes, (): void => undefined)
   const ask = (channel: string, request: unknown): Promise<unknown> =>
     Promise.resolve(world.handlers.get(channel)?.({ sender: {} }, request))
-  const api = legacyComparisonApi(composePreload(ask))
+  const modules = composePreload(ask)
+  const api = legacyComparisonApi(modules)
   return {
     profile,
     script: world.script,
@@ -182,10 +174,17 @@ export async function openGate(profile: string): Promise<Gate> {
     read: async (path, isQuiet) =>
       servedOf(await api.readFile(path, isQuiet === undefined ? undefined : { quiet: isQuiet })),
     exportFile: async (asked) => exportAnswer(await api.exportDiffFile(asked)),
-    openStream: async (leftPath, rightPath) => streamOf(await api.streamOpen(leftPath, rightPath)),
-    streamLines: async (asked) => linesAnswer(await api.streamLines(asked)),
+    openStream: async (leftPath, rightPath): Promise<Stream | { refusal: string }> => {
+      const opened = await modules.openStream({ leftPath, rightPath })
+      if (!opened.ok) return { refusal: opened.error }
+      return { ...opened.value, runs: runsOf(opened.value.runs) }
+    },
+    streamLines: async (asked): Promise<{ lines: string[] } | { refusal: string }> => {
+      const read = await modules.streamedLines(fieldsOf(asked))
+      return read.ok ? { lines: read.value } : { refusal: read.error }
+    },
     closeStream: async (token): Promise<void> => {
-      await api.streamClose(token)
+      await modules.closeStream({ token })
     }
   }
 }

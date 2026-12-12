@@ -66,6 +66,10 @@ contextBridge.exposeInMainWorld('api', {
   mailHandoff: modules.mailHandoff,
   ...legacyMailApi(modules),
   ...legacyComparisonApi(modules),
+  // The streamed comparison: a session by token, never a path back.
+  openStream: modules.openStream,
+  streamedLines: modules.streamedLines,
+  closeStream: modules.closeStream,
   hashText: modules.hashText,
   hashFile: modules.hashFile,
   // Sealed diff sharing, keys and the configuration archive. No key material

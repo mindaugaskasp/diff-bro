@@ -54,7 +54,7 @@ const hoveredRow = ref(-1)
 
 // Clear the Monaco +/− stat; the grid shows its own changed/added/removed strip.
 onMounted(() => {
-  store.stats = null
+  store.showStats(null)
 })
 
 // The register is built here; the store takes only its finished text.

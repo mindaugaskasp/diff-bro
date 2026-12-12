@@ -1,4 +1,5 @@
 import type { ClaudeClient, ClaudeStorePorts } from '../../Modules/Claude/renderer'
+import type { StreamedDiffPorts } from '../../Modules/Comparison/renderer'
 import type { ShimClient } from '../../Modules/Cli/renderer'
 import type { LanClient, LanEvents } from '../../Modules/LAN/renderer'
 import type { RunnerClient, RunnerStorePorts } from '../../Modules/Runner/renderer'
@@ -9,6 +10,9 @@ import type { SnippetsClient } from '../../Modules/Snippets/renderer'
 import type { HashClient } from '../../Modules/TextTools/renderer'
 import type { VaultClient } from '../../Modules/Vault/renderer'
 import type { CopyText } from '../../Shared/Ports/CopyText'
+
+// The stream channels, as the streamed view calls them.
+type StreamClient = StreamedDiffPorts['streams']
 
 // An answer of a legacy channel, whose shape is its own.
 type LegacyAnswer = Readonly<Record<string, unknown>>
@@ -26,6 +30,7 @@ interface Bridge
     MergeClient,
     SnippetsClient,
     ArchiveClient,
+    StreamClient,
     Pick<MailClient, 'mailHandoff'> {
   readonly onInboxChanged: ClaudeStorePorts['onInboxChanged']
   // What main says of sharing on the local network without being asked.

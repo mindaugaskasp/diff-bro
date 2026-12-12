@@ -5,7 +5,7 @@
 // any other height makes them lie and the list jumps.
 import { computed, ref } from 'vue'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useStreamedDiff } from '../composables/useStreamedDiff'
+import { useStreamedDiff } from '../../../App/Renderer/useStreamedDiff'
 import { useCaptureRegion } from '../composables/useCaptureRegion'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
@@ -14,7 +14,7 @@ import { t } from '../i18n'
 
 const store = useDiffStore()
 const box = ref(null)
-const { rows, window: view, rowHeight, total, summary, error, loading } = useStreamedDiff(box)
+const { rows, window: view, rowHeight, total, summary, error, isLoading } = useStreamedDiff(box)
 
 useCaptureRegion(box)
 
@@ -39,11 +39,11 @@ const rightClass = (row) => (row.rightLine === null ? 'ghost' : row.status === '
 
 <template>
   <div class="stream-viewer">
-    <StreamedMarker :summary="summary" :loading="loading" />
+    <StreamedMarker :summary="summary" :loading="isLoading" />
     <PaneLabels />
 
     <div v-if="message" class="stream-empty">{{ message }}</div>
-    <div v-else-if="loading" class="stream-empty">{{ $t('streamedDiffViewer.indexing') }}</div>
+    <div v-else-if="isLoading" class="stream-empty">{{ $t('streamedDiffViewer.indexing') }}</div>
     <template v-else>
       <div v-if="identical" class="identical-row">
         <AppIcon name="check" class="ok" />
@@ -68,7 +68,7 @@ const rightClass = (row) => (row.rightLine === null ? 'ghost' : row.status === '
           <span class="del">{{ $t('count.removed', summary?.deletions ?? 0) }}</span>
         </span>
         <span>{{ $t('count.rows', total.toLocaleString()) }}</span>
-        <span v-if="summary?.approximate" class="capped">
+        <span v-if="summary?.isApproximate" class="capped">
           {{ $t('streamedDiffViewer.bestFit') }}
         </span>
         <span class="band-end">

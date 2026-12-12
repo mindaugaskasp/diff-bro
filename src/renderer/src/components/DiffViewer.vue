@@ -6,10 +6,9 @@
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import * as monaco from 'monaco-editor'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { diffEditorOptions } from '../utils/diffEditorOptions'
-import { diffLineStats } from '../../../Modules/Comparison/renderer'
+import { diffEditorOptions, diffLineStats } from '../../../Modules/Comparison/renderer'
 import { monacoDiffScroller, setDiffScroller } from '../utils/diffScroller'
-import { applyMonacoTheme } from '../composables/useMonacoTheme'
+import { MONACO_THEME, applyMonacoTheme } from '../composables/useMonacoTheme'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import PaneLabels from './PaneLabels.vue'
 import { useSettingsStore } from '../stores/settingsStore'
@@ -49,17 +48,18 @@ onMounted(() => {
   editor = monaco.editor.createDiffEditor(
     container.value,
     diffEditorOptions({
-      renderSideBySide: store.renderSideBySide,
-      ignoreTrimWhitespace: store.ignoreTrimWhitespace
+      theme: MONACO_THEME,
+      isSideBySide: store.renderSideBySide,
+      shouldIgnoreTrimWhitespace: store.ignoreTrimWhitespace
     })
   )
   text.attach(editor, editor.getModifiedEditor())
   editor.onDidUpdateDiff(() => {
     const stats = diffLineStats(editor.getLineChanges())
-    store.stats = stats
+    store.showStats(stats)
     // Monaco fires this once before its worker has returned anything; that is
     // not a diff to report, to call identical, or to photograph.
-    if (stats) store.diffRevision++
+    if (stats) store.markDrawn()
     if (stats) restoreScroll(editor.getModifiedEditor())
   })
   setDiffScroller(monacoDiffScroller(() => editor))
