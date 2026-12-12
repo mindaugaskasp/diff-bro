@@ -15,18 +15,15 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Spreadsheet/subject.ts',
-    reason:
-      'The frozen suites feed the surface loosely typed and malformed input on purpose; it is cast in here.'
+    reason: 'The frozen suites feed loosely typed and malformed input on purpose; cast here.'
   },
   {
     file: 'tests/Characterisation/TextTools/subject.ts',
-    reason:
-      'The frozen suites hand the surface half-formed trees and loosely typed input on purpose; it is cast in here.'
+    reason: 'The frozen suites hand in half-formed trees and loose input on purpose; cast here.'
   },
   {
     file: 'tests/Characterisation/TextTools/mainSubject.ts',
-    reason:
-      'The frozen suites send requests of the wrong shape on purpose, and read answers of either the legacy shape or a Result; both are cast here.'
+    reason: 'The frozen suites send wrong-shaped requests and read answers of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/TextTools/rendererSubject.ts',
@@ -191,5 +188,13 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/Sharing/glueSubject.ts',
     reason: 'The frozen suite casts a fake Electron and channel answers of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Sharing/windowSubject.ts',
+    reason: 'The frozen suite casts the answers of untyped helpers and composables.'
+  },
+  {
+    file: 'tests/Characterisation/Sharing/storeSubject.ts',
+    reason: 'The frozen suite reads the share store of two eras by field name; cast here.'
   }
 ]
