@@ -5,7 +5,7 @@ import { useRecipientPicker } from '../../../composables/useRecipientPicker'
 import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import RecipientPicker from './RecipientPicker.vue'
 import NearbyPeople from './NearbyPeople.vue'
-import { useLanStore } from '../../lan'
+import { useLanStore } from '../../../../../App/Renderer/useLanStore'
 import ShareActions from './ShareActions.vue'
 import { useShareNetwork } from '../useShareNetwork'
 
@@ -20,9 +20,9 @@ const { network, reachable, networkNote } = useShareNetwork(picker, () => !!shar
 const lan = useLanStore()
 const nearby = computed(() => {
   const query = picker.query.value.trim().toLowerCase()
-  return lan.nearby.filter((p) => p.name.toLowerCase().includes(query))
+  return lan.nearby().filter((p) => p.name.toLowerCase().includes(query))
 })
-const isPicking = computed(() => recipients.value.length > 0 || lan.nearby.length > 0)
+const isPicking = computed(() => recipients.value.length > 0 || lan.nearby().length > 0)
 
 // DialogShell listens for Escape on WINDOW in the capture phase and stops the
 // event, so a handler on the search input never sees it — which is why this
@@ -51,7 +51,7 @@ async function refresh(preferFp) {
 // Refresh the recipient list once the "Add trusted key" dialog closes.
 watch(
   () => lan.lastAdded,
-  (added) => added && refresh(added.mine ? added.fp : undefined)
+  (added) => added && refresh(added.isMine ? added.fp : undefined)
 )
 watch(
   () => share.pendingTrustedKey,

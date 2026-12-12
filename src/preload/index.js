@@ -5,11 +5,13 @@ import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyLanApi } from '../App/Preload/legacyLanApi'
+import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
 
 contextBridge.exposeInMainWorld('api', {
-  ...legacyLanApi(modules, (channel, listener) => {
+  ...legacyLanApi(modules),
+  ...lanApi(modules, (channel, listener) => {
     ipcRenderer.on(channel, (...[, told]) => listener(told))
   }),
   openFile: (side) => ipcRenderer.invoke('file:open', side),

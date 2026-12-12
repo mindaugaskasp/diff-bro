@@ -90,7 +90,7 @@ async function withLegacyKeyName(peer) {
   writeFileSync(file, JSON.stringify({ ...pub, label: 'ASSSS'.repeat(16) }))
   peer.app = await launchApp(peer.dir)
   peer.page = await firstReadyPage(peer.app)
-  await peer.page.evaluate((n) => window.api.lanUpdate({ name: n }), peer.name)
+  await peer.page.evaluate((n) => window.api.updateSharing({ name: n }), peer.name)
 }
 
 test('a key named before names were capped still adds, in both directions', async () => {

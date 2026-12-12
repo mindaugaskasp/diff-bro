@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 9 done; checkpoint held 2026-12-11; Iteration 9 (`Claude`) is on `refactor/ts-claude`, stacked on `refactor/ts-runner`, local only |
-| **Progress** | 10 / 20 iterations — next is Iteration 10, `LAN`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                           |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                            |
-| **Started**  | 2026-12-10                                                                                                                                                               |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                 |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                             |
+|              |                                                                                                                                                                                                                                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 10 done; checkpoint held 2026-12-11; Iteration 10 (`LAN`) is on `refactor/ts-lan-renderer`, stacked on `refactor/ts-lan-main`, `refactor/ts-lan-transport` and `refactor/ts-claude`, local only. **Paused by the maintainer on 2026-12-12: Iteration 11 does not start until they say so** |
+| **Progress** | 11 / 20 iterations — next, once resumed, is Iteration 11, `Vault`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                                                                                                                                                  |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                                                                                                                                    |
+| **Started**  | 2026-12-10                                                                                                                                                                                                                                                                                                                       |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                                                                                                                         |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                                                                                                                                     |
 
 ## How an agent uses this file
 
@@ -751,7 +751,7 @@ Each follows the module loop. Notes are what is specific to the module.
       refuses shell syntax.
 - [x] **9 — `Claude`.** MCP over stdio. Characterise the grant check, that
       secret snippets and received diffs are never shared, propose-only.
-- [ ] **10 — `LAN`.** The only sockets in main. Re-point the `net`/`dgram`
+- [x] **10 — `LAN`.** The only sockets in main. Re-point the `net`/`dgram`
       lint allowance to `Modules/LAN/Infrastructure/` in the same commit as the
       move, and prove it by adding a `net` import elsewhere and seeing lint
       fail. Characterise private-address binding, pre-read drop, frame size
@@ -2106,3 +2106,90 @@ What a reviewer should know:
     `SettingsDialog.css`.
 12. **`isClaudeLink` and `firstClaudeUrl` are the module's**; `claudeLink.js`
     is gone.
+
+### Iteration 10 — 2026-12-12 (`LAN`)
+
+Three slices, each on its own stacked branch, each a frozen suite and then a
+conversion: the transport (`refactor/ts-lan-transport`), pairing, sending,
+revocation and the channels (`refactor/ts-lan-main`), and the renderer
+(`refactor/ts-lan-renderer`). One legacy fix sits before the renderer suite
+(`b6b9755a`).
+
+- **Frozen suites:** 281 cases for the transport through four subject files
+  (89.48% of mutants killed alone), 300 for main through three (84.90%), and
+  74 for the renderer through one (83.76%). All 655 pass on the new code with
+  only the subject files changed.
+- **The module:** `Domain` holds the frame limits, the peer table, the rate
+  limit and admission, the settings, the code alphabet, entries and offers;
+  `Application` holds `FrameRouterService`, `LanSessionService`, the three
+  pairing services, `OfferService`, `OfferReceiverService`, `RevokeService`,
+  `TrustedSendersService` and `SharingService`; `Infrastructure` holds every
+  socket, mDNS, the frame reader, the signed acknowledgement and notice, the
+  three files on disk and the routes; `Contract` holds thirteen channels and
+  `LanClient`; `Renderer` holds the store and fourteen components. Mutation
+  score on the new code: 91.43% for the transport, 89.61% for main, 87.19%
+  for the renderer.
+- **`npm run check`** green: 6,734 tests, coverage 96.40 / 91.39 / 96.29 /
+  96.99, 593 JavaScript files left. `make e2e` (830 passed, 4 skipped) and the
+  theme sweep ran once, at the end of the third slice.
+
+What a reviewer should know:
+
+1. **The socket fence moved with the code.** `net` and `dgram` are allowed
+   only under `src/Modules/LAN/Infrastructure/**` and banned in `src/main`,
+   `src/preload`, every other module, `src/App/Main`, `src/App/Preload` and
+   `src/Shared`. It was proven with planted imports. `http`, `https`, `http2`
+   and `tls` stay banned everywhere.
+2. **The first e2e run of the iteration failed 80 of 830, and the cause is
+   only half understood.** An `evaluate` Playwright sends to the main process
+   in a window of about 15 ms just before the first window opens lost its
+   answer ("Resulting promise was garbage collected"); a second one always
+   succeeded, and none sent after the window opened was lost in 6,000 calls
+   per launch. The Iteration 9 and transport builds lose nothing in 192
+   launches; the build with the main slice loses about one launch in twenty,
+   and still does with sharing never started. A build with no LAN code loaded
+   in main loses nothing. No statement was isolated: it follows the code being
+   in the bundle, not anything it runs. `launchApp` now hands a launch over
+   once its first window exists; 600 launches with continuous evaluates lost
+   nothing after that. Every `launchApp` launch has a main window;
+   `hidden-launch.spec.mjs` has its own launcher and is untouched. Because
+   e2e ran once per iteration, the first two slices were committed before
+   this was seen.
+3. **Three differences the frozen main suite caught.** A loose zod object
+   re-ordered the identity's fields and so changed the bytes of the pairing
+   key text: Sharing's object is now passed through untouched. A revocation
+   read the trust store after the identity, not as the notice arrived. Trust
+   changes were batched with network changes; they are announced at once
+   again (`onTrustChanged`), and only network changes settle for 100 ms.
+4. **`lanIpc.js` scored 70.59% alone** in the frozen main suite; the suite as
+   a whole is over the bar. It is now a forty-line lender (`lanLent`) and the
+   only legacy LAN file in main.
+5. **A pairing stage named after an inherited key returned a function.**
+   `pairingResult` looked `toString` up on a plain object. Fixed in the legacy
+   code first, with a test seen failing; the new table is a `Map`.
+6. **The wire names are unchanged; each bridge method takes one object and
+   answers a `Result`.** The window now calls `sharingState`, `updateSharing`,
+   `silenceSharing`, `addPeer`, `submitPairingCode`, `cancelPairing`,
+   `confirmPairing`, `pastePairingCode`, `waitingOffers`, `openOffer`,
+   `declineOffer` and `stopSharingWith`, and reads `isEnabled`, `isVisible`,
+   `hasPopups`, `isOnline` and `isTrusted`. `lan.json` keeps `enabled`,
+   `visible` and `popups`. `App/Preload/lanApi.ts` holds the bridge so the
+   legacy preload stays under its size cap.
+7. **`lanSend` is the one legacy bridge name left** (`legacyLanApi.ts`). The
+   legacy Sharing renderer calls it and reads its answer in the old shape; it
+   goes with `Sharing`.
+8. **A peer's version is optional in the state a window is told.** The legacy
+   store took any state; the frozen suite holds a peer with no version to
+   "speaks the first", so the schema allows it.
+9. **The store's readers are actions**, as in `Runner` and `Claude`:
+   `isActive`, `reachable`, `nearby`, `isSilenced`, `isBellShown`,
+   `currentOffer`, `liveRequests`, `silencedUntilText`. Notices and tabs are
+   a `LanDesk` port bound in `App/Renderer/lanDesk.ts`, so the store imports
+   no legacy store.
+10. **Four thin components in `App/Renderer` bind the module's views to the
+    legacy stores** (`lanViews.ts`). `ReceivedBar` is given the tab and emits
+    `save` and `close`. The legacy Sharing slice reaches `isUpdateNeeded` and
+    the store through `App/Renderer`, never the module itself.
+11. **`useCountdown`, `useCopiedFlag` and `utils/countdown` were LAN-only and
+    are gone**; the copied flash is `Shared/Ui/useCopyFeedback`.
+    `shared-legacy/{lanProtocol,pairingCodeText}.js` are gone too.

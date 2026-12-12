@@ -20,7 +20,7 @@ import { useCommands } from '../composables/useCommands'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ToolbarOverflow from './ToolbarOverflow.vue'
 import ViewOptionsMenu from './ViewOptionsMenu.vue'
-import { NotificationBell } from '../features/lan'
+import { NotificationBell } from '../../../App/Renderer/lanViews'
 
 const store = useDiffStore()
 const ui = useUiStore()

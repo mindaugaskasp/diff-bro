@@ -1,5 +1,6 @@
 <script setup>
-import { needsUpdate, useLanStore } from '../../lan'
+import { isUpdateNeeded } from '../../../../../App/Renderer/lanViews'
+import { useLanStore } from '../../../../../App/Renderer/useLanStore'
 
 defineProps({ peers: { type: Array, required: true } })
 const lan = useLanStore()
@@ -10,13 +11,13 @@ const lan = useLanStore()
     <div class="nearby-head">{{ $t('lan.share.nearby') }}</div>
     <ul class="recipients">
       <li v-for="peer in peers" :key="peer.fp">
-        <div class="recipient nearby-row" :class="{ off: needsUpdate(peer) }">
+        <div class="recipient nearby-row" :class="{ off: isUpdateNeeded(peer) }">
           <span class="rc-name">{{ peer.name }}</span>
-          <span v-if="needsUpdate(peer)" class="rc-net">{{ $t('lan.needsUpdate') }}</span>
+          <span v-if="isUpdateNeeded(peer)" class="rc-net">{{ $t('lan.needsUpdate') }}</span>
           <button
             type="button"
             class="btn btn-sm"
-            :disabled="needsUpdate(peer)"
+            :disabled="isUpdateNeeded(peer)"
             @click="lan.add(peer)"
           >
             {{ $t('lan.add.button') }}

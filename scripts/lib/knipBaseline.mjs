@@ -16,7 +16,6 @@ export const KNIP_BASELINE = [
   'exports src/main/share.js rotateIdentity',
   'exports src/main/tray.js setStartAtLogin',
   'exports src/main/tray.js startAtLogin',
-  'exports src/renderer/src/composables/useCopiedFlag.js COPIED_MS',
   'exports src/renderer/src/composables/useRowReorder.js REORDER_DRAG_TYPE',
   'exports src/renderer/src/composables/useSettingsDraft.js DRAFTED_KEYS',
   'exports src/renderer/src/composables/useSettingsDraft.js DRAFTED_SETTINGS',

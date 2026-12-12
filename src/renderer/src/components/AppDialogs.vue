@@ -42,7 +42,7 @@ import { EmailHandoffDialog } from '../../../Modules/Mail/renderer'
 import { useEmailStore } from '../../../App/Renderer/useEmailStore'
 import { ConflictsDialog, useConflictsStore } from '../features/merge'
 import { ComparePromptDialog, useOpenWithStore } from '../features/openWith'
-import { PairingDialogs } from '../features/lan'
+import { PairingDialogs } from '../../../App/Renderer/lanViews'
 import { useUiStore } from '../stores/uiStore'
 
 const store = useDiffStore()

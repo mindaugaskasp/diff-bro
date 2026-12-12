@@ -9,6 +9,11 @@ export const LanStateSchema = z.object({
   name: z.string(),
   isOnline: z.boolean(),
   peers: z.array(
-    z.object({ fp: z.string(), name: z.string(), version: z.number(), isTrusted: z.boolean() })
+    z.object({
+      fp: z.string(),
+      name: z.string(),
+      version: z.number().optional(),
+      isTrusted: z.boolean()
+    })
   )
 })

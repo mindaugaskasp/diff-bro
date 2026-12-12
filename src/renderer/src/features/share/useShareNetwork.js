@@ -1,11 +1,11 @@
 import { computed, ref, watch } from 'vue'
-import { useLanStore } from '../lan'
+import { useLanStore } from '../../../../App/Renderer/useLanStore'
 
 export function useShareNetwork(picker, isSnippet) {
   const lan = useLanStore()
   const dropped = ref(false)
-  const network = computed(() => lan.enabled || isSnippet())
-  const reachable = computed(() => (network.value ? lan.reachable : null))
+  const network = computed(() => lan.isEnabled || isSnippet())
+  const reachable = computed(() => (network.value ? lan.reachable() : null))
   let opened = false
   watch(
     reachable,
@@ -23,7 +23,7 @@ export function useShareNetwork(picker, isSnippet) {
   )
   const networkNote = computed(() => {
     if (!network.value) return null
-    if (!lan.online) return 'lan.share.noNetwork'
+    if (!lan.isOnline) return 'lan.share.noNetwork'
     return dropped.value && !picker.selected.value.length ? 'lan.share.dropped' : null
   })
   return { network, reachable, networkNote }

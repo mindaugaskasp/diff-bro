@@ -12,7 +12,7 @@ import { test, expect } from './fixtures.mjs'
 // safeStorage — a path jsdom can't reach.
 test('sharing with no trusted keys walks through first-time key setup', async ({ page }) => {
   // Parallel workers share the network; anyone on it would be listed as Nearby instead.
-  await page.evaluate(() => window.api.lanUpdate({ enabled: false }))
+  await page.evaluate(() => window.api.updateSharing({ isEnabled: false }))
   await page.getByRole('button', { name: 'Paste mode' }).click()
   await page.getByPlaceholder('Paste or type the original text').fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')

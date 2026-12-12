@@ -4,7 +4,7 @@ import { MOD } from '../keys'
 import { useCopyAsFile } from './useCopyAsFile'
 import { SNIPPET_FILE_ERROR_KEYS, snippetFile } from '../../../Modules/Clipboard/renderer'
 import { useDiffStore } from '../stores/diffStore'
-import { useLanStore } from '../features/lan'
+import { useLanStore } from '../../../App/Renderer/useLanStore'
 import { useShareStore } from '../features/share'
 
 const repairItem = () => ({
@@ -42,7 +42,7 @@ export function useSnippetDocMenu(props, emit) {
         ? [{ action: 'history', label: t('snippetEditorActions.history'), icon: 'clock' }]
         : []),
       ...(props.language === 'mermaid' ? [{ ...repairItem(), disabled: !props.canRepair }] : []),
-      ...(lan.isActive && props.snippetId
+      ...(lan.isActive() && props.snippetId
         ? [{ action: 'share', label: t('lan.share.snippetMenu'), icon: 'send', disabled: off }]
         : []),
       ...(canCopyFile.value

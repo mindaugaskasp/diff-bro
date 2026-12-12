@@ -656,8 +656,8 @@ async function patchLan(page, patch) {
 }
 
 const NEARBY_PEERS = [
-  { fp: 'b'.repeat(64), name: 'Ben Okafor', trusted: false, version: 2 },
-  { fp: 'c'.repeat(64), name: 'Chen Liu', trusted: false, version: 1 }
+  { fp: 'b'.repeat(64), name: 'Ben Okafor', isTrusted: false, version: 2 },
+  { fp: 'c'.repeat(64), name: 'Chen Liu', isTrusted: false, version: 1 }
 ]
 
 const SURFACES = [
@@ -687,7 +687,7 @@ const SURFACES = [
       await page.getByRole('button', { name: 'Share', exact: true }).click()
       const save = page.getByRole('dialog', { name: 'Share diff — step 1 of 2: save it' })
       await save.getByRole('button', { name: 'Next: choose recipient' }).click()
-      await patchLan(page, { enabled: true, online: true, peers: NEARBY_PEERS })
+      await patchLan(page, { isEnabled: true, isOnline: true, peers: NEARBY_PEERS })
       await page.getByTestId('share-nearby').waitFor()
     },
     close: async (page) => {
@@ -719,14 +719,14 @@ const SURFACES = [
   {
     name: 'lan-bell-empty',
     open: async (page) => {
-      await page.evaluate(() => window.api.lanUpdate({ popups: false }))
+      await page.evaluate(() => window.api.updateSharing({ hasPopups: false }))
       await page.getByTestId('lan-bell').click()
       await page.locator('.notifications').waitFor()
     },
     close: async (page) => {
       await page.mouse.click(5, 300)
       await page.locator('.notifications').waitFor({ state: 'detached' })
-      await page.evaluate(() => window.api.lanUpdate({ popups: true }))
+      await page.evaluate(() => window.api.updateSharing({ hasPopups: true }))
     },
     probes: {
       'list title': ['.notifications .title', TEXT],

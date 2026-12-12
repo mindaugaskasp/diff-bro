@@ -13,7 +13,7 @@ import { useImageExportStore } from '../features/imageExport'
 import { useShareStore } from '../features/share'
 import { useConflictsStore, useMergeStore } from '../features/merge'
 import { useOpenWithStore } from '../features/openWith'
-import { useLanStore } from '../features/lan'
+import { useLanStore } from '../../../App/Renderer/useLanStore'
 
 const bundle = () => ({
   diff: useDiffStore(),

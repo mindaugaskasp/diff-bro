@@ -29,7 +29,8 @@ export const withoutLan = (dir) => {
   writeFileSync(join(dir, 'lan.json'), JSON.stringify({ enabled: false }))
   return dir
 }
-export const turnLanOff = (page) => page.evaluate(() => window.api.lanUpdate({ enabled: false }))
+export const turnLanOff = (page) =>
+  page.evaluate(() => window.api.updateSharing({ isEnabled: false }))
 
 export const freshUserDataDir = ({ tips = false } = {}) => {
   const dir = mkdtempSync(join(tmpdir(), 'diffbro-e2e-'))
@@ -50,12 +51,18 @@ export const freshUserDataDir = ({ tips = false } = {}) => {
 // needs real ones. Linux runs under Xvfb and has nothing to hide from.
 const hidden = () =>
   process.platform === 'darwin' && process.env.E2E_HIDDEN !== '0' ? ['--hidden'] : []
-export const launchApp = (userDataDir, options = {}) =>
-  electron.launch({
+// An evaluate sent to main just before its first window opens can lose its
+// answer ("Resulting promise was garbage collected"); none sent after has. So a
+// launch is handed over once the window exists (#291).
+export async function launchApp(userDataDir, options = {}) {
+  const app = await electron.launch({
     args: [MAIN, `--user-data-dir=${userDataDir}`, ...hidden()],
     env: workerEnv(userDataDir),
     ...options
   })
+  await app.firstWindow()
+  return app
+}
 
 // The first window, loaded and ready to assert against.
 export async function firstReadyPage(app) {
