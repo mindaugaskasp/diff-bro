@@ -1,7 +1,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 import DiffsWhoseSwitch from '../../../Shared/Ui/DiffsWhoseSwitch.vue'
 import { useDiffRows } from '../../../App/Renderer/useDiffRows'
 import { DIFF_GROUPS } from '../../../App/Renderer/diffGroups'

@@ -5,7 +5,7 @@ import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useImageExportStore } from '../../../src/App/Renderer/useImageExportStore'
 import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import { useUiStore } from '../../../src/App/Renderer/useUiStore'
 
 // The snippet editor's only exits (Cancel, ×) run through requestClose. This
 // covers the unsaved-changes guard that keeps a stray click from discarding

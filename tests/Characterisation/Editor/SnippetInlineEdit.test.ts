@@ -12,7 +12,7 @@ import { freshDesk, removeMain, settle } from '../AppComposables/desk'
 import { mountFor } from '../SharedUi/harness'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import { useUiStore } from '../../../src/App/Renderer/useUiStore'
 
 interface EditOpening {
   editing?: Editing

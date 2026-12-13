@@ -3,7 +3,7 @@
 // runs. Each keeps Pinia's $patch, which writes the fields it is given.
 import { vi } from 'vitest'
 
-export type FakeStore = Record<string, unknown>
+type FakeStore = Record<string, unknown>
 export type FakeStores = Record<string, FakeStore>
 
 const patchable = {
@@ -12,7 +12,7 @@ const patchable = {
   }
 }
 
-export interface ComparisonView {
+interface ComparisonView {
   isReady: boolean
   mode: string
   comparableKind: string

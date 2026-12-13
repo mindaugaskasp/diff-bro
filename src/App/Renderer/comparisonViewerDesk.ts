@@ -1,6 +1,6 @@
 import type { ViewerDesk } from '../../Modules/Comparison/renderer'
 import { useCaptureRegion } from '../../Modules/ImageExport/renderer'
-import { useUiStore } from '../../renderer/src/stores/uiStore.js'
+import { useUiStore } from './useUiStore'
 import { diagramDesk } from './diagramDesk'
 import { diffWorkbench } from './diffWorkbench'
 import { useDiffStore } from './useDiffStore'

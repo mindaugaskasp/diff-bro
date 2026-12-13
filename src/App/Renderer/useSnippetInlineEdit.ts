@@ -1,6 +1,6 @@
 import { type ComputedRef, type Ref, computed, nextTick, onMounted, watch } from 'vue'
 import { useInlineEdit, useSnippetAutosave } from '../../Modules/Tabs/renderer'
-import { useUiStore } from '../../renderer/src/stores/uiStore.js'
+import { useUiStore } from './useUiStore'
 import type { useSnippetDraft } from './useSnippetDraft'
 import { useTabsStore } from './useTabsStore'
 

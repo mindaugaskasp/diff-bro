@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted } from 'vue'
-import { useUiStore } from '../../renderer/src/stores/uiStore.js'
+import { useUiStore } from './useUiStore'
 import { presentationKeydown } from './presentationKeydown'
 
 interface Presenting {

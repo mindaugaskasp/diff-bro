@@ -5,16 +5,16 @@
 // list-only defaults — so all the event logic stays in tested composables.
 import { computed, onMounted, ref, watch } from 'vue'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import { buildMenus } from '../menus'
-import { useCommands } from '../composables/useCommands'
-import { flattenCommands } from '../utils/commandPalette'
+import { buildMenus } from '../../../App/Renderer/buildMenus'
+import { useCommands } from '../../../App/Renderer/useCommands'
+import { flattenCommands } from '../../../App/Renderer/flattenCommands'
 import { TOOLS, namedTools, toolPaletteItems } from '../../../Modules/TextTools/renderer'
 import { t } from '../../../Shared/Ui/t'
 import { rankedMatches as rank } from '../../../Shared/Ui/rankedMatches'
 import { useRowKeys } from '../../../Shared/Ui/useRowKeys'
 import { useBackdropClose } from '../../../Shared/Ui/useBackdropClose'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 
 const ui = useUiStore()
 const settings = useSettingsStore()

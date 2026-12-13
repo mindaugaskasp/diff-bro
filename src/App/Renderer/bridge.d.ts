@@ -56,6 +56,11 @@ interface Bridge
     readonly { readonly name: string; readonly content: string }[] | null
   >
   readonly relaunch: () => Promise<unknown>
+  // What the in-app menu bar asks of main directly, past the registry.
+  readonly quickLookToggle: () => Promise<void>
+  readonly toggleDevTools: () => Promise<void>
+  readonly quit: () => Promise<void>
+  readonly reportIssue: (title?: unknown) => Promise<void>
   // The login item is the system's to hold: main asks it and sets it.
   readonly startAtLogin: () => Promise<unknown>
   readonly setStartAtLogin: (isOn: boolean) => Promise<LegacyAnswer>

@@ -1,6 +1,6 @@
 import { ref, watch } from 'vue'
 import { isWindows } from '../../../Shared/Ui/isWindows'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 import { navAfterGroupClick, navForPage, settingsGroups } from '../../../Modules/Settings/renderer'
 
 export function useSettingsNav() {

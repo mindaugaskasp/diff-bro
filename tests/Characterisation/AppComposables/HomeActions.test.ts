@@ -3,7 +3,7 @@ import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 import { t } from '../../../src/Shared/Ui/t'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import { useUiStore } from '../../../src/App/Renderer/useUiStore'
 import { activeTab, freshDesk, pairOf, removeMain } from './desk'
 import { useHomeActions } from './subject'
 

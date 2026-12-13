@@ -7,7 +7,7 @@ import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { tabContents } from '../../../src/Modules/Tabs/renderer'
 import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
 import { useOnboardingStore } from '../../../src/App/Renderer/useOnboardingStore'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import { useUiStore } from '../../../src/App/Renderer/useUiStore'
 
 type Fields = Readonly<Record<string, unknown>>
 

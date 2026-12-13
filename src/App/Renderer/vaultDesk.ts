@@ -1,7 +1,7 @@
 import type { VaultDesk } from '../../Modules/Vault/renderer'
 import { useSnippetStore } from './useSnippetStore'
 import { useTabsStore } from './useTabsStore'
-import { useUiStore } from '../../renderer/src/stores/uiStore.js'
+import { useUiStore } from './useUiStore'
 
 // The legacy stores, by what a saved diff reaches. Their own types are
 // inferred from JavaScript, so each is named here as it is called.

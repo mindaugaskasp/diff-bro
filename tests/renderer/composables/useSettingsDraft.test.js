@@ -3,7 +3,7 @@ import { createApp, h } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSettingsDraft } from '../../../src/renderer/src/composables/useSettingsDraft'
 import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
+import { useUiStore } from '../../../src/App/Renderer/useUiStore'
 import { useOnboardingStore } from '../../../src/App/Renderer/useOnboardingStore'
 
 let files

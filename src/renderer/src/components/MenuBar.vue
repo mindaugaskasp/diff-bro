@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { buildMenus } from '../menus'
-import { useCommands } from '../composables/useCommands'
+import { buildMenus } from '../../../App/Renderer/buildMenus'
+import { useCommands } from '../../../App/Renderer/useCommands'
 import MenuList from '../../../Shared/Ui/MenuList.vue'
 
 // The menu strip for Windows/Linux (macOS keeps the native bar); mirrors the hidden

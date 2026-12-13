@@ -1,6 +1,6 @@
 <script setup>
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { useCommands } from '../composables/useCommands'
+import { useCommands } from '../../../App/Renderer/useCommands'
 
 const { run } = useCommands()
 </script>

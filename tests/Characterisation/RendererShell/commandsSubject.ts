@@ -3,18 +3,20 @@
 // the in-app menus, the palette's flat list and the composable that hands the
 // registry its stores. The suites beside it are frozen through the
 // conversion; only these bindings move.
-import * as commands from '../../../src/renderer/src/utils/commands.js'
-import { buildMenus as legacyMenus } from '../../../src/renderer/src/menus.js'
-import { flattenCommands as legacyFlatten } from '../../../src/renderer/src/utils/commandPalette.js'
-import { useCommands as legacyUseCommands } from '../../../src/renderer/src/composables/useCommands.js'
-import * as ui from '../../../src/renderer/src/stores/uiStore.js'
+import type { AppMenuSection } from '../../../src/App/Renderer/AppMenuEntry'
+import { buildMenus as ownMenus } from '../../../src/App/Renderer/buildMenus'
+import { commandActions as ownActions } from '../../../src/App/Renderer/commandActions'
+import type { CommandStores } from '../../../src/App/Renderer/CommandStores'
+import { flattenCommands as ownFlatten } from '../../../src/App/Renderer/flattenCommands'
+import { MOVED_ROW_MS as OWN_MOVED_MS } from '../../../src/App/Renderer/movedRowMs'
+import { runCliCommand as ownRunCli } from '../../../src/App/Renderer/runCliCommand'
+import { runCommand as ownRun } from '../../../src/App/Renderer/runCommand'
+import { SIDEBAR_NOTICE_MS as OWN_NOTICE_MS } from '../../../src/App/Renderer/sidebarNoticeMs'
+import { useCommands as ownUseCommands } from '../../../src/App/Renderer/useCommands'
+import { useUiStore } from '../../../src/App/Renderer/useUiStore'
 
-type Loose = (...given: readonly unknown[]) => unknown
-const run = (rule: unknown, ...given: readonly unknown[]): never =>
-  (rule as Loose)(...given) as never
-
-export const MOVED_ROW_MS: number = ui.MOVED_ROW_MS
-export const SIDEBAR_NOTICE_MS: number = ui.SIDEBAR_NOTICE_MS
+export const MOVED_ROW_MS: number = OWN_MOVED_MS
+export const SIDEBAR_NOTICE_MS: number = OWN_NOTICE_MS
 
 export interface UiShelf {
   sidebarNotice: string
@@ -53,7 +55,7 @@ export interface UiShelf {
   openToolsPalette: () => void
 }
 
-export const uiShelf = (): UiShelf => ui.useUiStore() as unknown as UiShelf
+export const uiShelf = (): UiShelf => useUiStore()
 
 export interface MenuEntry {
   readonly id?: string
@@ -75,18 +77,21 @@ export interface PaletteCommand {
 }
 
 export const buildMenus = (dispatch: (action: string) => void): readonly MenuEntry[] =>
-  run(legacyMenus, dispatch)
+  ownMenus(dispatch)
 
+// The cases hand over loosely shaped trees, as the old palette took them.
 export const flattenCommands = (menus: unknown): readonly PaletteCommand[] =>
-  run(legacyFlatten, menus)
+  ownFlatten(menus as readonly AppMenuSection[] | null | undefined)
 
-export const commandActions = (): readonly string[] => run(commands.commandActions)
+export const commandActions = (): readonly string[] => ownActions()
 
 // A launch or a command, run against whatever stores the case hands over.
-export const runCommand = (action: string, stores: object): unknown =>
-  run(commands.runCommand, action, stores)
+export const runCommand = (action: string, stores: object): unknown => {
+  ownRun(action, stores as CommandStores)
+  return undefined
+}
 export const runCliCommand = (command: unknown, stores: object): unknown =>
-  run(commands.runCliCommand, command, stores)
+  ownRunCli(command, stores as CommandStores)
 
 export interface CommandRunner {
   readonly run: (action: string) => unknown
@@ -94,7 +99,7 @@ export interface CommandRunner {
   readonly runCli: (command: unknown) => unknown
 }
 
-export const useCommands = (): CommandRunner => run(legacyUseCommands)
+export const useCommands = (): CommandRunner => ownUseCommands()
 
 // A preload whose every member is a function that records its own name.
 export function silentBridge(appVersion: string, called: string[] = []): void {

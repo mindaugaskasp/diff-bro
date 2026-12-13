@@ -1,6 +1,7 @@
 import { tabsFullMessage } from '../../Modules/Cli/renderer'
 import {
   type ComparisonStore,
+  type OpenedDraft,
   type OpenRoute,
   type OpenRoutePorts,
   createOpenRoute
@@ -15,7 +16,10 @@ interface Tab {
   readonly title?: string
   readonly ['openWith']?: boolean
   readonly snippet?: {
-    readonly initial?: { readonly openedPath?: string; readonly initialName?: string }
+    readonly initial?: {
+      readonly openedPath?: string | undefined
+      readonly initialName?: string | undefined
+    } | null
   }
 }
 
@@ -25,7 +29,7 @@ interface Tabs {
   canHost: (isTransient: boolean) => boolean
   newTab: () => void
   markActiveOpenWith: (isMarked: boolean) => void
-  openSnippet: (draft: object, name: string) => void
+  openSnippet: (draft: OpenedDraft, name: string) => unknown
 }
 
 // The stores a command is run with.

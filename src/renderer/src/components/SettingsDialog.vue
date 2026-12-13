@@ -14,7 +14,7 @@ import { LanguagesSettings } from '../../../Modules/Runner/renderer'
 import { useRunnerStore } from '../../../App/Renderer/useRunnerStore'
 import ToursSettings from '../../../App/Renderer/OnboardingToursSettings.vue'
 import { useOnboardingStore } from '../../../App/Renderer/useOnboardingStore'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 import { useSettingsDraft } from '../composables/useSettingsDraft'
 import { useSettingsNav } from '../composables/useSettingsNav'
 import {

@@ -11,7 +11,7 @@ import * as releases from '../../../src/App/Renderer/useReleaseOffer'
 import * as showMe from '../../../src/App/Renderer/useTipShowMe'
 import * as tourStep from '../../../src/App/Renderer/useTourStep'
 import * as own from '../../../src/Modules/Onboarding/renderer'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import { useUiStore } from '../../../src/App/Renderer/useUiStore'
 
 export type { Tour }
 
@@ -76,7 +76,7 @@ export const useTipShowMe = (opts?: { measure?: Measure }): TipShowMeView =>
 // The window's shell, by the members the tours read and write.
 export interface WindowShell {
   sidebarQuery: string
-  lastSnippetFill: { snippetId: string } | null
+  lastSnippetFill: { readonly snippetId: string | null } | null
 }
 
 export const windowShell = (): WindowShell => useUiStore()

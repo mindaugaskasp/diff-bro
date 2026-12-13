@@ -1,5 +1,5 @@
 <script setup>
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 
 const ui = useUiStore()
 </script>

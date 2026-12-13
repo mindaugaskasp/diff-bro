@@ -5,7 +5,7 @@ import { activeLocale } from '../../../Shared/Ui/activeLocale'
 import { setLocale as applyLocale } from '../../../Shared/Ui/setLocale'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useEditorFontStore } from '../../../App/Renderer/useEditorFontStore'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 import { useOnboardingStore } from '../../../App/Renderer/useOnboardingStore'
 import { useEmailStore } from '../../../App/Renderer/useEmailStore'
 

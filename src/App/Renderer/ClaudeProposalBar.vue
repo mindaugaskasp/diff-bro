@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { ProposalBar } from '../../Modules/Claude/renderer'
 import { useDiffStore } from './useDiffStore'
 import { useTabsStore } from './useTabsStore'
-import { useUiStore } from '../../renderer/src/stores/uiStore.js'
+import { useUiStore } from './useUiStore'
 import { reviewOf } from './reviewOf'
 import { useClaudeStore } from './useClaudeStore'
 

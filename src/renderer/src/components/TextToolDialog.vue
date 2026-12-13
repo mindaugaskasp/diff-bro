@@ -25,7 +25,7 @@ import {
 import { copyText } from '../../../App/Renderer/copyText'
 import { hashFile } from '../../../App/Renderer/hashFile'
 import { hashText } from '../../../App/Renderer/hashText'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 
 const props = defineProps({
   // A tool id from the registry — which panel this dialog is showing.

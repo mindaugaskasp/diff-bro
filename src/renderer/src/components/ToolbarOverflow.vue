@@ -9,7 +9,7 @@
 import { computed, ref, watch } from 'vue'
 import { MOD } from '../../../Shared/Ui/mod'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import { useCommands } from '../composables/useCommands'
+import { useCommands } from '../../../App/Renderer/useCommands'
 import { usePopover } from '../../../Shared/Ui/usePopover'
 import { useToolbarOverflow } from '../../../Shared/Ui/useToolbarOverflow'
 import { FOLD_ORDER, toolbarActions } from '../../../Modules/Comparison/renderer'

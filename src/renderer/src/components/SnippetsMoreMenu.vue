@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { MOD } from '../../../Shared/Ui/mod'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { useCommands } from '../composables/useCommands'
+import { useCommands } from '../../../App/Renderer/useCommands'
 import ActionMenu from '../../../Shared/Ui/ActionMenu.vue'
 
 const { t } = useI18n()

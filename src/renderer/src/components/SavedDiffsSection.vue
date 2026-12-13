@@ -14,7 +14,7 @@ import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useNewRowMarker } from '../../../Shared/Ui/useNewRowMarker'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 import { t } from '../../../Shared/Ui/t'
 
 const props = defineProps({

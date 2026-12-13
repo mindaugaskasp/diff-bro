@@ -6,7 +6,7 @@ import {
   isSampleDrag
 } from '../../Modules/Snippets/renderer'
 import { isSnippetTab, tabContents } from '../../Modules/Tabs/renderer'
-import { useCommands } from '../../renderer/src/composables/useCommands.js'
+import { useCommands } from './useCommands'
 import { hasOpenedSavedDiff } from './hasOpenedSavedDiff'
 import { t } from '../../Shared/Ui/t'
 import { dropSide } from './dropSide'

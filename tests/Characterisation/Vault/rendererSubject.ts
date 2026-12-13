@@ -86,7 +86,7 @@ vi.mock('../../../src/App/Renderer/useTabsStore', () => ({
   })
 }))
 
-vi.mock('../../../src/renderer/src/stores/uiStore.js', () => ({
+vi.mock('../../../src/App/Renderer/useUiStore', () => ({
   useUiStore: (): Fields => ({
     markNewRow: (id: string, kind: string): void => {
       world.desk.marked.push([id, kind])

@@ -12,7 +12,7 @@ import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShor
 import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
 import { useFileTextDrop } from '../../../App/Renderer/useFileTextDrop'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 import { t } from '../../../Shared/Ui/t'
 
 const store = useDiffStore()

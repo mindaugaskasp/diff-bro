@@ -8,7 +8,7 @@ import type {
 } from '../../Modules/Snippets/renderer'
 import { useDiffStore } from './useDiffStore'
 import { useSettingsStore } from './useSettingsStore'
-import { useUiStore } from '../../renderer/src/stores/uiStore.js'
+import { useUiStore } from './useUiStore'
 import { vaultStore } from './vaultStoreRef'
 
 // The legacy stores, by what the library's composables reach. Their own

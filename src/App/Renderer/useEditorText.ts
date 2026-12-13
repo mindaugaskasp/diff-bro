@@ -2,7 +2,7 @@ import * as monaco from 'monaco-editor'
 import { watch } from 'vue'
 import { fontStack } from '../../Modules/Settings/renderer'
 import { zoomedPx } from '../../Shared/Kernel/zoomedPx'
-import { useUiStore } from '../../renderer/src/stores/uiStore.js'
+import { useUiStore } from './useUiStore'
 import { useEditorFontStore } from './useEditorFontStore'
 
 type Editor = Pick<monaco.editor.ICodeEditor, 'updateOptions'>

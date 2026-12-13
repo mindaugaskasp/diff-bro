@@ -1,4 +1,4 @@
-import { useCommands } from '../../renderer/src/composables/useCommands.js'
+import { useCommands } from './useCommands'
 import { hasOpenedSavedDiff } from './hasOpenedSavedDiff'
 import { t } from '../../Shared/Ui/t'
 import { useDiffStore } from './useDiffStore'
@@ -23,7 +23,7 @@ export function useHomeActions(): {
   const comparison = useDiffStore()
   const openItem = async (row: HomeRow): Promise<void> => {
     if (row.kind === 'tool') {
-      run(row.action)
+      run(row.action ?? '')
       return
     }
     if (row.kind === 'snippet') snippets.editingSnippet = { id: row.id }

@@ -5,7 +5,7 @@ import { type MonacoInput, type Selection, useMonacoInput } from './subject'
 import { FIND_KEYS, type FakeCodeEditor, monaco, resetMonaco } from './fakeMonaco'
 import { mountFor } from '../SharedUi/harness'
 import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import { useUiStore } from '../../../src/App/Renderer/useUiStore'
 
 interface InputCase {
   input: MonacoInput

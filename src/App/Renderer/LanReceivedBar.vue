@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { ReceivedBar } from '../../Modules/LAN/renderer'
 import { useDiffStore } from './useDiffStore'
 import { useTabsStore } from './useTabsStore'
-import { useUiStore } from '../../renderer/src/stores/uiStore.js'
+import { useUiStore } from './useUiStore'
 import { reviewOf } from './reviewOf'
 import { useLanStore } from './useLanStore'
 

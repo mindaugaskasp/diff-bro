@@ -16,7 +16,7 @@ import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ActionMenu from '../../../Shared/Ui/ActionMenu.vue'
 import { RowMeta } from '../../../Modules/Snippets/renderer'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 import { useRowTags } from '../../../App/Renderer/useRowTags'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 

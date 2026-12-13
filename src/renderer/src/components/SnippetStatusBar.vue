@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { MOD } from '../../../Shared/Ui/mod'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 import { contentStats, zoomLabel } from '../../../Modules/Comparison/renderer'
 import { fillVars } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'

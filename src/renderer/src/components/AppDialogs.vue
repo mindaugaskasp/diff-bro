@@ -54,7 +54,7 @@ import { ConflictsDialog } from '../../../App/Renderer/mergeViews'
 import { useConflictsStore } from '../../../App/Renderer/useConflictsStore'
 import { PairingDialogs } from '../../../App/Renderer/lanViews'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
-import { useUiStore } from '../stores/uiStore'
+import { useUiStore } from '../../../App/Renderer/useUiStore'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 
 const store = useDiffStore()

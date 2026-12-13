@@ -1,4 +1,4 @@
-import { useUiStore } from '../../renderer/src/stores/uiStore.js'
+import { useUiStore } from './useUiStore'
 
 // The legacy window store, by what the tours reach. Its own types are
 // inferred from JavaScript, so it is named here as it is called.

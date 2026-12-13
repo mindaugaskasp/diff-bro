@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { type EditorOptions, type FontSource, useEditorText } from './subject'
 import { monaco, resetMonaco } from './fakeMonaco'
 import { useEditorFontStore } from '../../../src/App/Renderer/useEditorFontStore'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import { useUiStore } from '../../../src/App/Renderer/useUiStore'
 
 interface RecordingEditor extends FontSource {
   readonly updateOptions: ReturnType<typeof vi.fn<(options: EditorOptions) => void>>

@@ -7,7 +7,7 @@ import { useEditorText } from '../../../src/App/Renderer/useEditorText'
 import { useMonacoInput } from '../../../src/App/Renderer/useMonacoInput'
 import { useSnippetDraft } from '../../../src/App/Renderer/useSnippetDraft'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
-import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
+import { useUiStore } from '../../../src/App/Renderer/useUiStore'
 import { mountedIn } from '../../Shared/Ui/mountedIn'
 
 const sealText = async ({ plaintext }: { plaintext: string }): Promise<object> =>
