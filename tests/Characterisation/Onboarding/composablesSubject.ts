@@ -4,8 +4,8 @@
 // The suites beside it are frozen through the conversion; only these
 // bindings move.
 import type { ComputedRef, Ref } from 'vue'
-import type { Tip } from '../../../src/Modules/Onboarding/Domain/Tip'
-import type { Tour, TourStep } from '../../../src/Modules/Onboarding/Domain/Tour'
+import type { Tip } from '../../../src/Modules/Onboarding/Domain/Tip/Tip'
+import type { Tour, TourStep } from '../../../src/Modules/Onboarding/Domain/Tour/Tour'
 import * as daily from '../../../src/App/RendererProcess/Onboarding/useDailyTip'
 import * as releases from '../../../src/App/RendererProcess/Onboarding/useReleaseOffer'
 import * as showMe from '../../../src/App/RendererProcess/Onboarding/useTipShowMe'
