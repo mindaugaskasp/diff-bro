@@ -8,6 +8,8 @@
     "tests/**/*.test.ts",
     // Read by path, as the file a typed RuleTester case stands in for.
     "tests/eslint-rules/fixtures/**/*.ts",
+    // Loaded with --import by the seed worker's test, so no import shows it.
+    "tests/scripts/fixtures/*.ts",
     "e2e/**/*.spec.mjs",
     "design/render/**/*.mjs",
     "eslint.i18n.mjs",
