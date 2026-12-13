@@ -35,11 +35,5 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/TagTree.vue': 3,
   'src/renderer/src/components/TextToolDialog.vue': 2,
   'src/renderer/src/components/ToolbarOverflow.vue': 4,
-  'tests/scripts/eslintFence.test.js': 6,
-  'tests/scripts/eslintRun.test.js': 1,
-  'tests/scripts/installWarnings.test.js': 2,
-  'tests/scripts/releaseVerified.test.js': 3,
-  'tests/scripts/seedData.test.js': 2,
-  'tests/setup.js': 5,
-  'tests/stress/diff-stress.test.js': 10
+  'tests/setup.js': 5
 }

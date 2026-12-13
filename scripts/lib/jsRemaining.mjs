@@ -3,18 +3,5 @@
 export const JS_REMAINING = [
   'src/renderer/src/main.js',
   'src/renderer/src/quicklook.js',
-  'tests/scripts/checkStructure.test.js',
-  'tests/scripts/eslintFence.test.js',
-  'tests/scripts/eslintRun.test.js',
-  'tests/scripts/homebrewCask.test.js',
-  'tests/scripts/i18nKeys.test.js',
-  'tests/scripts/installWarnings.test.js',
-  'tests/scripts/labelRules.test.js',
-  'tests/scripts/packagedSmoke.test.js',
-  'tests/scripts/pseudo.test.js',
-  'tests/scripts/releaseVerified.test.js',
-  'tests/scripts/seedData.test.js',
-  'tests/scripts/seedWorker.test.js',
-  'tests/setup.js',
-  'tests/stubs/monaco-editor.js'
+  'tests/setup.js'
 ]

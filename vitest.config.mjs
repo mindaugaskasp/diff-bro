@@ -19,7 +19,7 @@ export default defineConfig({
       },
       {
         find: 'monaco-editor',
-        replacement: new URL('tests/stubs/monaco-editor.js', import.meta.url).pathname
+        replacement: new URL('tests/stubs/monacoEditor.ts', import.meta.url).pathname
       }
     ]
   },
