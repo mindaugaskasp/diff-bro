@@ -1,7 +1,9 @@
-<script setup>
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+<script setup lang="ts">
+import DialogShell from '../../../../Shared/Ui/DialogShell.vue'
 
-const emit = defineEmits(['answer'])
+// Closing the settings with edits not yet saved: save them, drop them,
+// or go on editing.
+const emit = defineEmits<{ answer: [choice: 'save' | 'discard' | 'keep'] }>()
 </script>
 
 <template>

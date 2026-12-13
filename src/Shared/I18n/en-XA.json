@@ -664,7 +664,9 @@
     "nothingToPreviewYetSwitch": "[Ńōţĥĩńğ ţō ƥřéṽĩéŵ ŷéţ — şŵĩţçĥ ţō Ƥłàĩń ţō ŵřĩţé. ·øé·øé·øé·øé·øé·]"
   },
   "keyboardShortcutsDialog": {
-    "shortcutsFor": "[Šĥōřţçūţş ƒōř ·øé·ø]"
+    "shortcutsForPlatform": "[Šĥōřţçūţş ƒōř {platform}. ·øé·øé·ø]",
+    "platformMac": "[ɱàçŌŠ ·ø]",
+    "platformOther": "[ţĥĩş şŷşţéɱ ·øé·]"
   },
   "logSettings": {
     "logs": "[Łōğş ·ø]",

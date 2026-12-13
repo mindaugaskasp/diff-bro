@@ -35,7 +35,8 @@ import { TabCloseDialog, TabEvictDialog } from '../../../Modules/Tabs/renderer'
 import { ConfigBackupDialog } from '../../../Modules/Backup/renderer'
 import { useConfigBackupStore } from '../../../App/Renderer/useConfigBackupStore'
 import SettingsDialog from './SettingsDialog.vue'
-import KeyboardShortcutsDialog from './KeyboardShortcutsDialog.vue'
+import { KeyboardShortcutsDialog } from '../../../Modules/Settings/renderer'
+import { MOD, isMac } from '../keys'
 import CommandPalette from './CommandPalette.vue'
 import {
   AddTrustedKeyDialog,
@@ -53,10 +54,12 @@ import { useConflictsStore } from '../../../App/Renderer/useConflictsStore'
 import { PairingDialogs } from '../../../App/Renderer/lanViews'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useUiStore } from '../stores/uiStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 
 const store = useDiffStore()
 
 const ui = useUiStore()
+const settings = useSettingsStore()
 const share = useShareStore()
 const email = useEmailStore()
 const imageExport = useImageExportStore()
@@ -84,7 +87,13 @@ const openWith = useOpenWithStore()
   <RotateKeyDialog v-if="share.isRotateOpen" />
   <ConfigBackupDialog v-if="configBackup.mode" :store="configBackup" />
   <SettingsDialog v-if="ui.showSettingsDialog" />
-  <KeyboardShortcutsDialog v-if="ui.showShortcutsDialog" />
+  <KeyboardShortcutsDialog
+    v-if="ui.showShortcutsDialog"
+    :store="settings"
+    :mod="MOD"
+    :is-mac="isMac"
+    @close="ui.showShortcutsDialog = false"
+  />
   <CommandPalette v-if="ui.showCommandPalette" />
   <MermaidViewerDialog
     v-if="ui.mermaidView"

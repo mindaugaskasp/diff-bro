@@ -79,4 +79,4 @@ function reveal() {
   </section>
 </template>
 
-<style scoped src="./styles/SettingsDialog.css"></style>
+<style scoped src="../../../Modules/Settings/Renderer/Styles/SettingsDialog.css"></style>

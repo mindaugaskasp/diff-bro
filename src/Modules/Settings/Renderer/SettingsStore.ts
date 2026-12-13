@@ -88,3 +88,4 @@ export type SettingsStoreDefinition = StoreDefinition<
   SettingsGetters,
   SettingsActions
 >
+export type SettingsStore = ReturnType<SettingsStoreDefinition>

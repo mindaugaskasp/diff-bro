@@ -1,28 +1,20 @@
-<script setup>
-// One theme in the picker. A SPECIMEN, not three dots: a ground, an accent bar,
-// two text rules and the add/remove pair, so the cell shows what a surface
-// actually looks like on that theme.
-//
-// The specimen is also what BOUNDS the cell. `--border` scores 1.41–1.84
-// against `--bg-raised` on twelve of the fourteen themes, so the keyline the
-// old chip drew its box with was invisible on nearly all of them — an opaque
-// ground is the only edge that survives every palette.
-import { shaped } from '../utils/props'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+<script setup lang="ts">
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import type { Theme } from '../../Domain/Theme'
 
-defineProps({
-  theme: { type: Object, required: true, validator: shaped('id', 'label', 'dark', 'swatch') },
-  active: { type: Boolean, default: false }
-})
-defineEmits(['pick'])
+// One theme in the picker, as a specimen: a ground, an accent, two rules
+// of text and the pair of a diff. Its opaque ground is also what bounds
+// the tile: a keyline is invisible on most of the palettes.
+defineProps<{ theme: Theme; isActive: boolean }>()
+defineEmits<{ pick: [] }>()
 </script>
 
 <template>
   <button
     type="button"
     class="theme-tile"
-    :class="{ active }"
-    :aria-pressed="active"
+    :class="{ active: isActive }"
+    :aria-pressed="isActive"
     :aria-label="$t('settingsDialog.useTheme', { name: theme.label })"
     @click="$emit('pick')"
   >
@@ -42,9 +34,9 @@ defineEmits(['pick'])
     </span>
     <span class="tile-name">
       {{ theme.label }}
-      <AppIcon v-if="active" name="check" class="tile-check" />
+      <AppIcon v-if="isActive" name="check" class="tile-check" />
     </span>
   </button>
 </template>
 
-<style scoped src="./styles/ThemeTile.css"></style>
+<style scoped src="../Styles/ThemeTile.css"></style>

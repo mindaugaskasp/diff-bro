@@ -37,3 +37,5 @@ export function createEditorFontStore(persistence: Persistence): FontStoreDefini
     }
   })
 }
+
+export type EditorFontStore = ReturnType<FontStoreDefinition>

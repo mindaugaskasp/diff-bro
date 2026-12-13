@@ -51,6 +51,13 @@ interface Bridge
   // Main says when a newer build replaced the bundle under the running app.
   readonly onAppUpdated: (listener: (version: string) => void) => void
   readonly relaunch: () => Promise<unknown>
+  // The login item is the system's to hold: main asks it and sets it.
+  readonly startAtLogin: () => Promise<unknown>
+  readonly setStartAtLogin: (isOn: boolean) => Promise<LegacyAnswer>
+  // Main registers the quick look-up's binding with the system, and is
+  // told to be silent while a new one is captured.
+  readonly quickLookSetShortcut: (accelerator: string) => Promise<LegacyAnswer>
+  readonly quickLookCapturingShortcut: (isCapturing: boolean) => void
   // Main says each time the window enters or leaves full screen.
   readonly onFullScreenChange: (listener: (isFullScreen: boolean) => void) => void
   // A file the person picks, read by legacy main: its name and text, or null

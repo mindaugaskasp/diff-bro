@@ -1,13 +1,8 @@
 <script setup>
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import DesktopSettings from './DesktopSettings.vue'
 import LogSettings from './LogSettings.vue'
 import GitToolSettings from './GitToolSettings.vue'
-import SettingsAppearance from './SettingsAppearance.vue'
-import SettingsBehaviour from './SettingsBehaviour.vue'
 import SettingsNav from './SettingsNav.vue'
-import ShortcutCapture from './ShortcutCapture.vue'
-import SettingsLimits from './SettingsLimits.vue'
 import StorageSettings from './StorageSettings.vue'
 import { CliSettings } from '../../../Modules/Cli/renderer'
 import { shimClient } from '../../../App/Renderer/shimClient'
@@ -21,9 +16,24 @@ import { ToursSettings, useOnboardingStore } from '../features/onboarding'
 import { useUiStore } from '../stores/uiStore'
 import { useSettingsDraft } from '../composables/useSettingsDraft'
 import { useSettingsNav } from '../composables/useSettingsNav'
-import SettingsUnsavedDialog from './SettingsUnsavedDialog.vue'
+import {
+  DesktopSettings,
+  EditorTextSetting,
+  SettingsAppearance,
+  SettingsBehaviour,
+  SettingsLimits,
+  SettingsUnsavedDialog,
+  ShortcutCapture
+} from '../../../Modules/Settings/renderer'
+import { zoomLabel } from '../../../Modules/Comparison/renderer'
+import { loginItem, shortcutDesk } from '../../../App/Renderer/settingsDesks'
+import { useEditorFontStore } from '../../../App/Renderer/useEditorFontStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
+import { MOD } from '../keys'
 
 const ui = useUiStore()
+const settings = useSettingsStore()
+const fonts = useEditorFontStore()
 const tour = useOnboardingStore()
 const { groups, nav, showPage, toggleGroup } = useSettingsNav()
 const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
@@ -48,9 +58,17 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
       />
 
       <div class="settings-pane">
-        <SettingsAppearance v-if="nav.page === 'appearance'" />
+        <SettingsAppearance v-if="nav.page === 'appearance'" :store="settings">
+          <EditorTextSetting
+            :fonts="fonts"
+            :zoom="ui.diffZoom"
+            :zoom-label="zoomLabel(ui.diffZoom)"
+            :mod="MOD"
+            @zoom="ui.zoomDiff($event)"
+          />
+        </SettingsAppearance>
 
-        <SettingsBehaviour v-else-if="nav.page === 'behaviour'" />
+        <SettingsBehaviour v-else-if="nav.page === 'behaviour'" :store="settings" />
 
         <ToursSettings
           v-else-if="nav.page === 'tours'"
@@ -62,10 +80,10 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
           <p class="dialog-note">
             {{ $t('settingsDialog.aFloatingSearchThatFinds') }}
           </p>
-          <ShortcutCapture />
+          <ShortcutCapture :store="settings" :desk="shortcutDesk" />
         </section>
 
-        <DesktopSettings v-else-if="nav.page === 'desktop'" />
+        <DesktopSettings v-else-if="nav.page === 'desktop'" :store="settings" :login="loginItem" />
 
         <LanguagesSettings v-else-if="nav.page === 'languages'" :store="useRunnerStore()" />
 
@@ -84,7 +102,7 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
 
         <LogSettings v-else-if="nav.page === 'logs'" />
 
-        <SettingsLimits v-else />
+        <SettingsLimits v-else :store="settings" />
       </div>
     </div>
 
@@ -100,4 +118,4 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
   </DialogShell>
 </template>
 
-<style scoped src="./styles/SettingsDialog.css"></style>
+<style scoped src="../../../Modules/Settings/Renderer/Styles/SettingsDialog.css"></style>
