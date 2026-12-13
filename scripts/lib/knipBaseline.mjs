@@ -1,9 +1,3 @@
 // Recorded once on 2026-12-10, then only ever shortened: `<kind> <file> <name>`.
 // `node scripts/check-unused.mjs --prune` drops lines whose finding is fixed.
-export const KNIP_BASELINE = [
-  'exports e2e/fixtures.mjs SEEN_ONBOARDING',
-  'exports e2e/workerEnv.mjs BASE_DISPLAY',
-  'exports e2e/workerEnv.mjs workerIndex',
-  'exports scripts/lib/seedLocal.mjs EXTRA_SNIPPETS',
-  'exports scripts/lib/seedLocal.mjs sizeRangeDiffs'
-]
+export const KNIP_BASELINE = []

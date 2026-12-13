@@ -25,7 +25,7 @@ const pair = (a, b) => ({
 
 // ── snippets the screenshot set doesn't cover ────────────────────────────────
 
-export const EXTRA_SNIPPETS = [
+const EXTRA_SNIPPETS = [
   {
     name: 'Nginx reverse proxy',
     language: 'plaintext',
@@ -244,7 +244,7 @@ APAC,6800,7000,52000
 NA,3400,3600,29000
 `
 
-export function sizeRangeDiffs(now) {
+function sizeRangeDiffs(now) {
   return [
     {
       name: 'Two-line tweak',

@@ -16,7 +16,7 @@ const MAIN = join(ROOT, 'build', 'main', 'index.js')
 // Diff Bro that's already open.
 //
 // An existing user's profile by default: no sample offer, no daily tip. `{ tips: true }` is a fresh install.
-export const SEEN_ONBOARDING = {
+const SEEN_ONBOARDING = {
   schema: 2,
   offerTours: true,
   tours: {},

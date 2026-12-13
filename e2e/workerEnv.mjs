@@ -13,10 +13,10 @@ import { join } from 'node:path'
 export const DEFAULT_WORKERS = 4
 
 // Not TEST_WORKER_INDEX: that grows all run and would outrun a fixed display pool.
-export const workerIndex = () => Number(process.env.TEST_PARALLEL_INDEX ?? 0)
+const workerIndex = () => Number(process.env.TEST_PARALLEL_INDEX ?? 0)
 
 // Above :99, which the container's interactive dev app and noVNC own.
-export const BASE_DISPLAY = 100
+const BASE_DISPLAY = 100
 
 const socketFor = (display) => `/tmp/.X11-unix/X${display.slice(1)}`
 
