@@ -41,7 +41,7 @@ import PasteInput from '../../App/Renderer/PasteInput.vue'
 
 import AppDialogs from './components/AppDialogs.vue'
 import AppTooltip from '../../App/Renderer/WindowTooltip.vue'
-import SavedDiffs from './components/SavedDiffs.vue'
+import SavedDiffs from '../../App/Renderer/SavedDiffs.vue'
 import TopBar from './components/TopBar.vue'
 import MenuBar from './components/MenuBar.vue'
 import { isMac } from '../../Shared/Ui/isMac'
