@@ -1,4 +1,5 @@
 export type { MergeClient } from './Contract/MergeClient'
+export type { GitToolClient } from './Contract/GitToolClient'
 export { default as ConflictsDialog } from './Renderer/ConflictsDialog.vue'
 export { createConflictsStore } from './Renderer/createConflictsStore'
 export { createMergeStore } from './Renderer/createMergeStore'

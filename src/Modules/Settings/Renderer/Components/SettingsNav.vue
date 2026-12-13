@@ -1,13 +1,9 @@
-<script setup>
-import { arrayOfShape } from '../../../Shared/Ui/arrayOfShape'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+<script setup lang="ts">
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import type { SettingsGroup } from '../../Domain/SettingsGroup'
 
-defineProps({
-  groups: { type: Array, required: true, validator: arrayOfShape('id', 'labelKey', 'pages') },
-  page: { type: String, required: true },
-  open: { type: String, default: null }
-})
-defineEmits(['page', 'group'])
+defineProps<{ groups: readonly SettingsGroup[]; page: string; open: string | null }>()
+defineEmits<{ page: [id: string]; group: [id: string] }>()
 </script>
 
 <template>
@@ -24,19 +20,19 @@ defineEmits(['page', 'group'])
       </button>
       <template v-if="open === group.id">
         <button
-          v-for="item in group.pages"
-          :key="item.id"
+          v-for="child in group.pages"
+          :key="child.id"
           type="button"
           class="nav-item nav-child"
-          :class="{ active: page === item.id }"
-          :aria-current="page === item.id ? 'page' : undefined"
-          @click="$emit('page', item.id)"
+          :class="{ active: page === child.id }"
+          :aria-current="page === child.id ? 'page' : undefined"
+          @click="$emit('page', child.id)"
         >
-          <span class="nav-label">{{ $t(item.labelKey) }}</span>
+          <span class="nav-label">{{ $t(child.labelKey) }}</span>
         </button>
       </template>
     </div>
   </nav>
 </template>
 
-<style scoped src="./styles/SettingsNav.css"></style>
+<style scoped src="../Styles/SettingsNav.css"></style>

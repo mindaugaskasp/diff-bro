@@ -4,7 +4,7 @@ import type { ShimClient } from '../../Modules/Cli/renderer'
 import type { LanClient, LanEvents } from '../../Modules/LAN/renderer'
 import type { RunnerClient, RunnerStorePorts } from '../../Modules/Runner/renderer'
 import type { MailClient } from '../../Modules/Mail/renderer'
-import type { MergeClient } from '../../Modules/Merge/renderer'
+import type { GitToolClient, MergeClient } from '../../Modules/Merge/renderer'
 import type { ArchiveClient, SharingClient, SharingNetwork } from '../../Modules/Sharing/renderer'
 import type { SnippetsClient } from '../../Modules/Snippets/renderer'
 import type { HashClient } from '../../Modules/TextTools/renderer'
@@ -32,6 +32,7 @@ interface Bridge
     VaultClient,
     SharingClient,
     MergeClient,
+    GitToolClient,
     SnippetsClient,
     ArchiveClient,
     StreamClient,
@@ -61,6 +62,20 @@ interface Bridge
   // Settings ▸ Storage: main picks the folder and confirms, or says why not.
   readonly ['dataDirChoose']: () => Promise<LegacyAnswer>
   readonly ['dataDirReset']: () => Promise<LegacyAnswer>
+  readonly ['dataDirGet']: () => Promise<unknown>
+  readonly ['dataDirReveal']: () => Promise<LegacyAnswer>
+  // Settings ▸ Logs, the same way: main picks, names and reveals the folder.
+  readonly ['logDirGet']: () => Promise<LegacyAnswer>
+  readonly logDirChoose: () => Promise<LegacyAnswer>
+  readonly logDirReset: () => Promise<LegacyAnswer>
+  readonly revealLog: () => Promise<void>
+  readonly ['clearLog']: () => Promise<boolean>
+  // The rolling backups, each named by the name the shelf gave.
+  readonly ['listBackups']: () => Promise<
+    readonly { readonly name: string; readonly at: number; readonly bytes: number }[]
+  >
+  readonly restoreBackup: (name: string) => Promise<LegacyAnswer>
+  readonly pruneBackups: (days: number) => Promise<LegacyAnswer>
   // What the in-app menu bar asks of main directly, past the registry.
   readonly quickLookToggle: () => Promise<void>
   readonly toggleDevTools: () => Promise<void>

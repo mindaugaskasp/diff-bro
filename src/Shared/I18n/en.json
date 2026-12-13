@@ -504,7 +504,12 @@
     "deleteStale": "Delete {n} backup ({size}) | Delete {n} backups ({size})",
     "nothingThatOld": "Nothing that old",
     "restoreFrom": "Restore {when} ago",
-    "restored": "Restored {diffs} diffs and {snippets} snippets. Restart Diff Bro to see them."
+    "restored": "Restored {diffs} diffs and {snippets} snippets. Restart Diff Bro to see them.",
+    "oneWeek": "1 week",
+    "twoWeeks": "2 weeks",
+    "everyHour": "hour",
+    "everyDay": "day",
+    "everyHours": "{n} hours"
   },
   "cliBlockedDialog": {
     "noFreeTab": "No free tab",

@@ -1,43 +1,54 @@
-<script setup>
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import LogSettings from './LogSettings.vue'
-import GitToolSettings from './GitToolSettings.vue'
-import SettingsNav from './SettingsNav.vue'
-import StorageSettings from './StorageSettings.vue'
-import { CliSettings } from '../../../Modules/Cli/renderer'
-import { shimClient } from '../../../App/Renderer/shimClient'
-import { EmailSettings } from '../../../Modules/Mail/renderer'
-import { useEmailStore } from '../../../App/Renderer/useEmailStore'
-import { ClaudeSettings } from '../../../App/Renderer/claudeViews'
-import { NetworkSettings } from '../../../App/Renderer/lanViews'
-import { LanguagesSettings } from '../../../Modules/Runner/renderer'
-import { useRunnerStore } from '../../../App/Renderer/useRunnerStore'
-import ToursSettings from '../../../App/Renderer/OnboardingToursSettings.vue'
-import { useOnboardingStore } from '../../../App/Renderer/useOnboardingStore'
-import { useUiStore } from '../../../App/Renderer/useUiStore'
-import { useSettingsDraft } from '../../../App/Renderer/useSettingsDraft'
-import { useSettingsNav } from '../../../App/Renderer/useSettingsNav'
+<script setup lang="ts">
+import { CliSettings } from '../../Modules/Cli/renderer'
+import { zoomLabel } from '../../Modules/Comparison/renderer'
+import { EmailSettings } from '../../Modules/Mail/renderer'
+import { LanguagesSettings } from '../../Modules/Runner/renderer'
 import {
   DesktopSettings,
   EditorTextSetting,
+  GitToolSettings,
+  LogSettings,
   SettingsAppearance,
   SettingsBehaviour,
   SettingsLimits,
+  SettingsNav,
   SettingsUnsavedDialog,
-  ShortcutCapture
-} from '../../../Modules/Settings/renderer'
-import { zoomLabel } from '../../../Modules/Comparison/renderer'
-import { loginItem, shortcutDesk } from '../../../App/Renderer/settingsDesks'
-import { useEditorFontStore } from '../../../App/Renderer/useEditorFontStore'
-import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import { MOD } from '../../../Shared/Ui/mod'
+  ShortcutCapture,
+  StorageSettings
+} from '../../Modules/Settings/renderer'
+import DialogShell from '../../Shared/Ui/DialogShell.vue'
+import { MOD } from '../../Shared/Ui/mod'
+import { backupShelf } from './backupShelf'
+import { ClaudeSettings } from './claudeViews'
+import { gitTool } from './gitTool'
+import { NetworkSettings } from './lanViews'
+import { logFolder } from './logFolder'
+import ToursSettings from './OnboardingToursSettings.vue'
+import { loginItem, shortcutDesk } from './settingsDesks'
+import { shimClient } from './shimClient'
+import { storageFolder } from './storageFolder'
+import { useEditorFontStore } from './useEditorFontStore'
+import { useEmailStore } from './useEmailStore'
+import { useOnboardingStore } from './useOnboardingStore'
+import { useRunnerStore } from './useRunnerStore'
+import { useSettingsDraft } from './useSettingsDraft'
+import { useSettingsNav } from './useSettingsNav'
+import { useSettingsStore } from './useSettingsStore'
+import { useTabsStore } from './useTabsStore'
+import { useUiStore } from './useUiStore'
 
-const ui = useUiStore()
+const shell = useUiStore()
 const settings = useSettingsStore()
 const fonts = useEditorFontStore()
 const tour = useOnboardingStore()
+const tabs = useTabsStore()
 const { groups, nav, showPage, toggleGroup } = useSettingsNav()
-const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
+const draft = useSettingsDraft({
+  close: () => {
+    shell.showSettingsDialog = false
+  }
+})
+const { isDirty, asking } = draft
 </script>
 
 <template>
@@ -62,10 +73,10 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
         <SettingsAppearance v-if="nav.page === 'appearance'" :store="settings">
           <EditorTextSetting
             :fonts="fonts"
-            :zoom="ui.diffZoom"
-            :zoom-label="zoomLabel(ui.diffZoom)"
+            :zoom="shell.diffZoom"
+            :zoom-label="zoomLabel(shell.diffZoom)"
             :mod="MOD"
-            @zoom="ui.zoomDiff($event)"
+            @zoom="shell.zoomDiff($event)"
           />
         </SettingsAppearance>
 
@@ -94,14 +105,20 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
 
         <template v-else-if="nav.page === 'cli'">
           <CliSettings :client="shimClient" />
-          <GitToolSettings />
+          <GitToolSettings :tool="gitTool" />
         </template>
 
         <EmailSettings v-else-if="nav.page === 'email'" :store="useEmailStore()" />
 
-        <StorageSettings v-else-if="nav.page === 'storage'" />
+        <StorageSettings
+          v-else-if="nav.page === 'storage'"
+          :store="settings"
+          :folder="storageFolder"
+          :shelf="backupShelf"
+          @keep-session="tabs.setRestoreSession"
+        />
 
-        <LogSettings v-else-if="nav.page === 'logs'" />
+        <LogSettings v-else-if="nav.page === 'logs'" :folder="logFolder" />
 
         <SettingsLimits v-else :store="settings" />
       </div>
@@ -111,12 +128,12 @@ const draft = useSettingsDraft({ close: () => (ui.showSettingsDialog = false) })
       <button class="btn btn-ghost" @click="draft.requestClose()">
         {{ $t('common.close') }}
       </button>
-      <button class="btn btn-primary" :disabled="!draft.isDirty.value" @click="draft.save()">
+      <button class="btn btn-primary" :disabled="!isDirty" @click="draft.save()">
         {{ $t('settingsDialog.save') }}
       </button>
     </template>
-    <SettingsUnsavedDialog v-if="draft.asking.value" @answer="draft.answer" />
+    <SettingsUnsavedDialog v-if="asking" @answer="draft.answer" />
   </DialogShell>
 </template>
 
-<style scoped src="../../../Modules/Settings/Renderer/Styles/SettingsDialog.css"></style>
+<style scoped src="../../Modules/Settings/Renderer/Styles/SettingsDialog.css"></style>
