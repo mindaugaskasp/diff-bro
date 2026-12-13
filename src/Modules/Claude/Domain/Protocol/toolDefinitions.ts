@@ -1,4 +1,4 @@
-import type { Scope } from './Grant'
+import type { Scope } from '../Grant/Grant'
 
 type Schema = Readonly<Record<string, unknown>>
 

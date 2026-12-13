@@ -1,4 +1,4 @@
-import type { Entry } from '../../Domain/Entry'
+import type { Entry } from '../../Domain/Library/Entry'
 
 // The user's library as it sits on disk, and how its entries are opened.
 export interface Library {

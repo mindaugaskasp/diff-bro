@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sidesOf } from '../../../../src/Modules/Claude/Domain/sidesOf'
+import { sidesOf } from '../../../../../src/Modules/Claude/Domain/Library/sidesOf'
 
 const EMPTY = { name: '', text: '' }
 

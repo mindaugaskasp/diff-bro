@@ -1,4 +1,4 @@
-import type { Setup } from '../Domain/Setup'
+import type { Setup } from '../Domain/Setup/Setup'
 
 type Translate = (key: string, named?: Readonly<Record<string, string>>) => string
 

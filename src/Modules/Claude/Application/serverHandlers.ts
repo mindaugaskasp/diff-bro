@@ -1,4 +1,4 @@
-import { GRANT_OFF } from '../Domain/grantOff'
+import { GRANT_OFF } from '../Domain/Grant/grantOff'
 import type { Asking } from './Asking'
 import type { McpHandlers } from './McpHandlers'
 import type { ClaudeFiles } from './Ports/ClaudeFiles'

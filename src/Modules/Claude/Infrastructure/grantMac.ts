@@ -1,6 +1,6 @@
 import { createHmac, hkdfSync } from 'node:crypto'
-import type { Grant } from '../Domain/Grant'
-import { SCOPES } from '../Domain/scopes'
+import type { Grant } from '../Domain/Grant/Grant'
+import { SCOPES } from '../Domain/Grant/scopes'
 
 export interface Signed {
   readonly isEnabled: boolean

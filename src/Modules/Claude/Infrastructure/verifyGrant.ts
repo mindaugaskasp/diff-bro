@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
-import type { Grant } from '../Domain/Grant'
-import { GRANT_OFF } from '../Domain/grantOff'
-import { scopesFrom } from '../Domain/scopesFrom'
+import type { Grant } from '../Domain/Grant/Grant'
+import { GRANT_OFF } from '../Domain/Grant/grantOff'
+import { scopesFrom } from '../Domain/Grant/scopesFrom'
 import { grantMac } from './grantMac'
 
 interface Kept {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RpcError } from '../../../../src/Modules/Claude/Domain/RpcError'
+import { RpcError } from '../../../../../src/Modules/Claude/Domain/Protocol/RpcError'
 
 describe('RpcError', () => {
   it('carries its code beside its message', () => {

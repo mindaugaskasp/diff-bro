@@ -1,4 +1,4 @@
-import { bundlePathOf } from '../Domain/bundlePathOf'
+import { bundlePathOf } from '../Domain/Setup/bundlePathOf'
 
 const OPEN = '/usr/bin/open'
 const BATCH_MS = 150

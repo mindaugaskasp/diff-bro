@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { LibraryService } from '../../../../src/Modules/Claude/Application/LibraryService'
 import { toolRunners } from '../../../../src/Modules/Claude/Application/toolRunners'
 import { ToolService } from '../../../../src/Modules/Claude/Application/ToolService'
-import { toolDefinitions } from '../../../../src/Modules/Claude/Domain/toolDefinitions'
+import { toolDefinitions } from '../../../../src/Modules/Claude/Domain/Protocol/toolDefinitions'
 import { VOCABULARY, askingWith, differ, grantWith, libraryOf } from '../fakes'
 
 const library = new LibraryService(

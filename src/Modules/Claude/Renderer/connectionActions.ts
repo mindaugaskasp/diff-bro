@@ -1,7 +1,7 @@
 import type { ClaudeClient } from '../Contract/ClaudeClient'
-import type { Grant } from '../Domain/Grant'
-import { isScope } from '../Domain/isScope'
-import { scopesFrom } from '../Domain/scopesFrom'
+import type { Grant } from '../Domain/Grant/Grant'
+import { isScope } from '../Domain/Grant/isScope'
+import { scopesFrom } from '../Domain/Grant/scopesFrom'
 import { appActions } from './appActions'
 import type { ConnectionActions, Self } from './ClaudeStore'
 

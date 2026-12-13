@@ -5,7 +5,7 @@ import type {
   Logged
 } from '../../../../src/Modules/Claude/Application/Ports/ClaudeFiles'
 import type { Inbox, Proposal } from '../../../../src/Modules/Claude/Application/Ports/Inbox'
-import { claudeSetup } from '../../../../src/Modules/Claude/Domain/claudeSetup'
+import { claudeSetup } from '../../../../src/Modules/Claude/Domain/Setup/claudeSetup'
 import { signGrant } from '../../../../src/Modules/Claude/Infrastructure/signGrant'
 import { verifyGrant } from '../../../../src/Modules/Claude/Infrastructure/verifyGrant'
 import { KEY, grantWith } from '../fakes'

@@ -1,4 +1,4 @@
-import type { EntryFilter } from './EntryFilter'
+import type { EntryFilter } from '../Library/EntryFilter'
 import { INPUT_LIMITS } from './inputLimits'
 import { inputReader } from './inputReader'
 import type { Vocabulary } from './Vocabulary'

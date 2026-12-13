@@ -1,6 +1,6 @@
-import { INPUT_LIMITS } from './inputLimits'
-import { inputReader } from './inputReader'
-import type { Vocabulary } from './Vocabulary'
+import { INPUT_LIMITS } from '../Input/inputLimits'
+import { inputReader } from '../Input/inputReader'
+import type { Vocabulary } from '../Input/Vocabulary'
 
 export interface SnippetProposal {
   readonly name: string

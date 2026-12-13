@@ -4,7 +4,7 @@ import type {
   ClaudeApps,
   ConfigText
 } from '../../../../src/Modules/Claude/Application/Ports/ClaudeApps'
-import { claudeSetup } from '../../../../src/Modules/Claude/Domain/claudeSetup'
+import { claudeSetup } from '../../../../src/Modules/Claude/Domain/Setup/claudeSetup'
 
 const SETUP = claudeSetup({ exePath: '/app/Diff Bro', appPath: null })
 const STALE = '{"mcpServers":{"diffbro":{"command":"/old","args":["mcp"]}}}'

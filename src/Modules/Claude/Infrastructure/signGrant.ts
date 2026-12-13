@@ -1,6 +1,6 @@
 import type { GrantRecord } from '../Application/Ports/GrantSeal'
-import type { Grant } from '../Domain/Grant'
-import { scopesFrom } from '../Domain/scopesFrom'
+import type { Grant } from '../Domain/Grant/Grant'
+import { scopesFrom } from '../Domain/Grant/scopesFrom'
 import { grantMac } from './grantMac'
 
 // The grant as it is kept on disk, under the names the file has always had.

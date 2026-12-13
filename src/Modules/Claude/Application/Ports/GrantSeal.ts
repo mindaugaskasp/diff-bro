@@ -1,4 +1,4 @@
-import type { Grant } from '../../Domain/Grant'
+import type { Grant } from '../../Domain/Grant/Grant'
 
 // The grant as it is kept on disk, with the mark that proves the app wrote it.
 export type GrantRecord = Readonly<Record<string, unknown>>

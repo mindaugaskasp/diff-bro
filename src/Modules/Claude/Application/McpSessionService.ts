@@ -1,6 +1,6 @@
-import { PROTOCOL_VERSIONS } from '../Domain/protocolVersions'
-import { RPC_CODES } from '../Domain/rpcCodes'
-import { RpcError } from '../Domain/RpcError'
+import { PROTOCOL_VERSIONS } from '../Domain/Protocol/protocolVersions'
+import { RPC_CODES } from '../Domain/Protocol/rpcCodes'
+import { RpcError } from '../Domain/Protocol/RpcError'
 import { utf8Length } from '../../../Shared/Kernel/utf8Length'
 import type { McpHandlers } from './McpHandlers'
 

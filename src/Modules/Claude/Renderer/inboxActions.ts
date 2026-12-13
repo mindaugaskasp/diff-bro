@@ -1,5 +1,5 @@
-import { proposedSides } from '../Domain/proposedSides'
-import { proposedSnippet } from '../Domain/proposedSnippet'
+import { proposedSides } from '../Domain/Proposal/proposedSides'
+import { proposedSnippet } from '../Domain/Proposal/proposedSnippet'
 import type { ClaudeStorePorts, Desk, InboxActions, Opened, Self, Waiting } from './ClaudeStore'
 
 type Readers = Pick<

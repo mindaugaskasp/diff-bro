@@ -1,4 +1,4 @@
-import type { Grant } from '../Domain/Grant'
+import type { Grant } from '../Domain/Grant/Grant'
 
 // One request, as the server sees it: who is asking, under which grant, when.
 export interface Asking {

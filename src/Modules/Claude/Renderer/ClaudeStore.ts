@@ -1,8 +1,8 @@
 import type { StoreDefinition } from 'pinia'
 import type { ClaudeClient } from '../Contract/ClaudeClient'
-import type { Grant, Scope } from '../Domain/Grant'
-import type { ProposedSides } from '../Domain/proposedSides'
-import type { ProposedSnippet } from '../Domain/proposedSnippet'
+import type { Grant, Scope } from '../Domain/Grant/Grant'
+import type { ProposedSides } from '../Domain/Proposal/proposedSides'
+import type { ProposedSnippet } from '../Domain/Proposal/proposedSnippet'
 
 type Told<TMethod extends keyof ClaudeClient> = Extract<
   Awaited<ReturnType<ClaudeClient[TMethod]>>,

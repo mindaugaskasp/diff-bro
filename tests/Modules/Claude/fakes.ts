@@ -1,9 +1,9 @@
 import type { Asking } from '../../../src/Modules/Claude/Application/Asking'
 import type { Differ } from '../../../src/Modules/Claude/Application/Ports/Differ'
 import type { Library } from '../../../src/Modules/Claude/Application/Ports/Library'
-import type { Grant, Scope } from '../../../src/Modules/Claude/Domain/Grant'
-import { scopesFrom } from '../../../src/Modules/Claude/Domain/scopesFrom'
-import type { Vocabulary } from '../../../src/Modules/Claude/Domain/Vocabulary'
+import type { Grant, Scope } from '../../../src/Modules/Claude/Domain/Grant/Grant'
+import { scopesFrom } from '../../../src/Modules/Claude/Domain/Grant/scopesFrom'
+import type { Vocabulary } from '../../../src/Modules/Claude/Domain/Input/Vocabulary'
 
 export const KEY = new Uint8Array([1, 2, 3])
 

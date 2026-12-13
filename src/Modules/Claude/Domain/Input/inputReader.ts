@@ -1,6 +1,6 @@
 import { InputError } from './InputError'
 import { INPUT_LIMITS } from './inputLimits'
-import { utf8Length } from '../../../Shared/Kernel/utf8Length'
+import { utf8Length } from '../../../../Shared/Kernel/utf8Length'
 import type { Vocabulary } from './Vocabulary'
 
 type Args = Readonly<Record<string, unknown>>
