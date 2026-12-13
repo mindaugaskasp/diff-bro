@@ -4,11 +4,11 @@
 // the scrolling box a picture is taken of. The suites beside it are frozen
 // through the conversion; only these bindings move.
 import { type ComputedRef, type Ref, createApp, h } from 'vue'
-import { useDiffStore as appUseDiffStore } from '../../../src/App/Renderer/useDiffStore'
+import { useDiffStore as appUseDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
 import { cameraScroller } from '../../../src/Modules/ImageExport/Renderer/cameraScroller'
 import { useCaptureRegion as moduleCaptureRegion } from '../../../src/Modules/ImageExport/Renderer/useCaptureRegion'
 import { useKeyColumns as legacyKeyColumns } from '../../../src/Modules/Spreadsheet/Renderer/useKeyColumns'
-import { usePreviewResize as legacyPreviewResize } from '../../../src/App/Renderer/usePreviewResize'
+import { usePreviewResize as legacyPreviewResize } from '../../../src/App/RendererProcess/usePreviewResize'
 import { useResizable as legacyResizable } from '../../../src/Modules/Comparison/Renderer/useResizable'
 import { TOLERANCES as legacyTolerances } from '../../../src/Modules/Spreadsheet/Renderer/tolerances'
 import { TOLERANCE_UNITS as legacyUnits } from '../../../src/Modules/Spreadsheet/Renderer/toleranceUnits'

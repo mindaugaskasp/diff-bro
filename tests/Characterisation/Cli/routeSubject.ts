@@ -87,7 +87,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/Main/ensureMainWindow', () => ({
+vi.mock('../../../src/App/MainProcess/ensureMainWindow', () => ({
   ensureMainWindow: (): unknown =>
     world.hasWindow
       ? {
@@ -98,7 +98,7 @@ vi.mock('../../../src/App/Main/ensureMainWindow', () => ({
       : null
 }))
 
-vi.mock('../../../src/App/Main/comparison', () => ({
+vi.mock('../../../src/App/MainProcess/comparison', () => ({
   COMPARISON: {
     allowPath: (path: unknown): void => {
       world.events.push(`allow ${String(path)}`)
@@ -106,14 +106,14 @@ vi.mock('../../../src/App/Main/comparison', () => ({
   }
 }))
 
-vi.mock('../../../src/App/Main/appendLog', () => ({
+vi.mock('../../../src/App/MainProcess/appendLog', () => ({
   appendLog: (record: Fields): void => {
     world.events.push(`log ${JSON.stringify(record)}`)
   }
 }))
 
 // The catalogue is not this suite's: a key is answered with itself.
-vi.mock('../../../src/App/Main/t', () => ({ t: (key: string): string => key }))
+vi.mock('../../../src/App/MainProcess/t', () => ({ t: (key: string): string => key }))
 
 // The Merge module as started, with git's part answered by the suite.
 vi.mock('../../../src/Modules/Merge/index', async (importOriginal) => {
@@ -214,7 +214,7 @@ export async function startRouting(start: Start = {}): Promise<Routing> {
   stubArgv(start.argv ?? ['/opt/diffbro/diffbro'])
   captureStderr()
   fakeHome()
-  const { CLI_ROUTE: route } = await import('../../../src/App/Main/cliRoute')
+  const { CLI_ROUTE: route } = await import('../../../src/App/MainProcess/cliRoute')
   // Main's IPC adapter now hands the renderer's first word to the route.
   return {
     routeOpenWith: route.routeOpenWith,

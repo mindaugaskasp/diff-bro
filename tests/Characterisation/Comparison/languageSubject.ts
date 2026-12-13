@@ -3,9 +3,9 @@
 // mode a diagram is drawn in, the adapter a loaded file is read by, and
 // the draft an opened file becomes. The suites beside it are frozen through
 // the conversion; only these bindings move.
-import { adapterFor as appAdapterFor } from '../../../src/App/Renderer/adapterFor'
-import { detectSnippetLanguage as appDetect } from '../../../src/App/Renderer/detectSnippetLanguage'
-import { openedFileDraft as appDraft } from '../../../src/App/Renderer/openedFileDraft'
+import { adapterFor as appAdapterFor } from '../../../src/App/RendererProcess/adapterFor'
+import { detectSnippetLanguage as appDetect } from '../../../src/App/RendererProcess/detectSnippetLanguage'
+import { openedFileDraft as appDraft } from '../../../src/App/RendererProcess/openedFileDraft'
 import type { ComparisonAdapter } from '../../../src/Modules/Comparison/Domain/ComparisonAdapter'
 import { diagramPaperFor as modulePaperFor } from '../../../src/Modules/Comparison/Domain/diagramPaperFor'
 import { DIAGRAM_THEME_OPTIONS } from '../../../src/Modules/Comparison/Domain/diagramThemeOptions'

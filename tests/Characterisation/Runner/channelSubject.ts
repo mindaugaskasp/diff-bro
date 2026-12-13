@@ -4,9 +4,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { vi } from 'vitest'
-import { startModules } from '../../../src/App/Main/startModules'
+import { startModules } from '../../../src/App/MainProcess/startModules'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
-import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
+import { idleLegacyMain } from '../../App/MainProcess/idleLegacyMain'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
@@ -65,13 +65,13 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/Main/vault', () => ({
+vi.mock('../../../src/App/MainProcess/vault', () => ({
   VAULT: { storeText: (): string | null => storeText }
 }))
 
 // The module as the app starts it: the legacy main process lends Electron's
 // dialogs, the profile and the library through App/Main's runnerLent.
-const { runnerLent } = await import('../../../src/App/Main/runnerLent')
+const { runnerLent } = await import('../../../src/App/MainProcess/runnerLent')
 
 startModules({
   ...idleLegacyMain(),

@@ -3,12 +3,12 @@ import { type Pinia, createPinia, setActivePinia } from 'pinia'
 import { type VNode, createApp, h } from 'vue'
 import { activeLocale } from '../../../src/Shared/Ui/activeLocale'
 import { setLocale } from '../../../src/Shared/Ui/setLocale'
-import { useEditorFontStore } from '../../../src/App/Renderer/useEditorFontStore'
-import { useEmailStore } from '../../../src/App/Renderer/useEmailStore'
-import { useOnboardingStore } from '../../../src/App/Renderer/useOnboardingStore'
-import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
-import { useUiStore } from '../../../src/App/Renderer/useUiStore'
-import { storeText } from '../../../src/App/Renderer/storeText'
+import { useEditorFontStore } from '../../../src/App/RendererProcess/useEditorFontStore'
+import { useEmailStore } from '../../../src/App/RendererProcess/useEmailStore'
+import { useOnboardingStore } from '../../../src/App/RendererProcess/useOnboardingStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
+import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
+import { storeText } from '../../../src/App/RendererProcess/storeText'
 import {
   DRAFTED_KEYS,
   DRAFTED_SETTINGS,

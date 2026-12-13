@@ -189,11 +189,11 @@ function registerRoutes(registerChannels: Registrar, routes: readonly unknown[])
 
 async function loadLogger(): Promise<LoggerGlue> {
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
-  const { appendLog } = await import('../../../src/App/Main/appendLog')
-  const { currentLog } = await import('../../../src/App/Main/currentLog')
-  const crashHooks = await import('../../../src/App/Main/installCrashHooks')
-  const { logFolder } = await import('../../../src/App/Main/logFolder')
-  const { errorLogPortsOf } = await import('../../../src/App/Main/errorLogPortsOf')
+  const { appendLog } = await import('../../../src/App/MainProcess/appendLog')
+  const { currentLog } = await import('../../../src/App/MainProcess/currentLog')
+  const crashHooks = await import('../../../src/App/MainProcess/installCrashHooks')
+  const { logFolder } = await import('../../../src/App/MainProcess/logFolder')
+  const { errorLogPortsOf } = await import('../../../src/App/MainProcess/errorLogPortsOf')
   const { errorLogRoutes } = await import('../../../src/Modules/ErrorLog/index')
   return {
     ['getLogDir']: logFolder,
@@ -211,10 +211,10 @@ const closeToTrayOf = (): unknown =>
 
 async function loadTray(): Promise<TrayGlue> {
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
-  const appTray = (await import('../../../src/App/Main/appTray')).APP_TRAY
-  const { isStartingAtLogin } = await import('../../../src/App/Main/isStartingAtLogin')
-  const login = await import('../../../src/App/Main/setStartAtLogin')
-  const { trayPortsOf } = await import('../../../src/App/Main/trayPortsOf')
+  const appTray = (await import('../../../src/App/MainProcess/appTray')).APP_TRAY
+  const { isStartingAtLogin } = await import('../../../src/App/MainProcess/isStartingAtLogin')
+  const login = await import('../../../src/App/MainProcess/setStartAtLogin')
+  const { trayPortsOf } = await import('../../../src/App/MainProcess/trayPortsOf')
   const { trayRoutes } = await import('../../../src/Modules/Tray/index')
   return {
     markQuitting: appTray.markQuitting,
@@ -239,7 +239,7 @@ const withPlace = (made: WindowFake): WindowFake => {
 }
 
 async function loadWindow(): Promise<WindowGlue> {
-  const { createWindow } = await import('../../../src/App/Main/createWindow')
+  const { createWindow } = await import('../../../src/App/MainProcess/createWindow')
   return {
     createWindow: (options): WindowFake => withPlace(createWindow(options) as never)
   }
@@ -250,12 +250,12 @@ const storedShortcutOf = (): unknown =>
 
 async function loadQuickLook(): Promise<QuickLookGlue> {
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
-  const launcher = (await import('../../../src/App/Main/launcher')).LAUNCHER
-  const { ensureMainWindow } = await import('../../../src/App/Main/ensureMainWindow')
-  const { toggleQuickLook } = await import('../../../src/App/Main/toggleQuickLook')
-  const { startQuickLook } = await import('../../../src/App/Main/startQuickLook')
-  const { quickLookPortsOf } = await import('../../../src/App/Main/quickLookPortsOf')
-  const { armShortcutCapture } = await import('../../../src/App/Main/armShortcutCapture')
+  const launcher = (await import('../../../src/App/MainProcess/launcher')).LAUNCHER
+  const { ensureMainWindow } = await import('../../../src/App/MainProcess/ensureMainWindow')
+  const { toggleQuickLook } = await import('../../../src/App/MainProcess/toggleQuickLook')
+  const { startQuickLook } = await import('../../../src/App/MainProcess/startQuickLook')
+  const { quickLookPortsOf } = await import('../../../src/App/MainProcess/quickLookPortsOf')
+  const { armShortcutCapture } = await import('../../../src/App/MainProcess/armShortcutCapture')
   const { quickLookRoutes } = await import('../../../src/Modules/QuickLook/index')
   const ipc = held.electron.ipcMain
   return {
@@ -308,8 +308,8 @@ function withLegacyNotifications(rows: readonly Row[]): void {
 async function loadMenu(): Promise<MenuGlue> {
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const { registerSyncChannels } = await import('../../../src/Shared/Ipc/registerSyncChannels')
-  const { installMenu } = await import('../../../src/App/Main/installMenu')
-  const { appMenuPortsOf } = await import('../../../src/App/Main/appMenuPortsOf')
+  const { installMenu } = await import('../../../src/App/MainProcess/installMenu')
+  const { appMenuPortsOf } = await import('../../../src/App/MainProcess/appMenuPortsOf')
   const appMenu = await import('../../../src/Modules/AppMenu/index')
   return {
     installMenu: (): void => {

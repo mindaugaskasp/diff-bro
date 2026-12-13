@@ -49,7 +49,7 @@ vi.mock('electron', () => ({
   shell: electron.shell
 }))
 
-vi.mock('../../../src/App/Main/sharingLent', () => ({
+vi.mock('../../../src/App/MainProcess/sharingLent', () => ({
   SHARING_LENT: {
     addressesFor: recorder('addressesFor', Promise.resolve({ ok: true })),
     sealAndWrite: recorder('sealAndWrite', Promise.resolve({ ok: true, path: '/out/x.diffbro' })),
@@ -78,7 +78,7 @@ export async function loadLender(): Promise<MailLender> {
   vi.resetModules()
   world.asked.length = 0
   world.windows.length = 0
-  const { mailLent } = await import('../../../src/App/Main/mailLent')
+  const { mailLent } = await import('../../../src/App/MainProcess/mailLent')
   return mailLent as unknown as MailLender
 }
 

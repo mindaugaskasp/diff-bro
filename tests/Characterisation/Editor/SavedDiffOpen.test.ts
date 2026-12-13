@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { hasOpenedSavedDiff } from './subject'
 import { activeTab, freshDesk, lockKey, pairOf, removeMain } from '../AppComposables/desk'
-import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
-import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
-import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
+import { useVaultStore } from '../../../src/App/RendererProcess/useVaultStore'
 
 const HOUR = 3_600_000
 

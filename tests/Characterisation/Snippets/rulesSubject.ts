@@ -3,7 +3,7 @@
 // snippet's text, its history, what an imported file becomes, what a secret
 // shows, and what a drag may carry. The suites beside it are frozen through
 // the conversion; only these bindings move.
-import { detectSnippetLanguage } from '../../../src/App/Renderer/detectSnippetLanguage'
+import { detectSnippetLanguage } from '../../../src/App/RendererProcess/detectSnippetLanguage'
 import { buildTagTree as moduleTree } from '../../../src/Modules/Snippets/Domain/buildTagTree'
 import { canFill as moduleCanFill } from '../../../src/Modules/Snippets/Domain/canFill'
 import { cleanTag as moduleCleanTag } from '../../../src/Modules/Snippets/Domain/cleanTag'

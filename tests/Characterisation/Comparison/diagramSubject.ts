@@ -2,7 +2,7 @@
 // source as a graph, what differs between two graphs, the part of it kept
 // in focus, and the one source that draws both revisions. The suite beside
 // it is frozen through the conversion; only these bindings move.
-import { diagramModel as appModel } from '../../../src/App/Renderer/diagramModel'
+import { diagramModel as appModel } from '../../../src/App/RendererProcess/diagramModel'
 import { type DiagramDiff, diffDiagrams } from '../../../src/Modules/Comparison/Domain/diffDiagrams'
 import { type FocusedDiff, focusDiff } from '../../../src/Modules/Comparison/Domain/focusDiff'
 import type {

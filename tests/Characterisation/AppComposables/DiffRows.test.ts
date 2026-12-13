@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { type ComputedRef, reactive } from 'vue'
-import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
+import { useVaultStore } from '../../../src/App/RendererProcess/useVaultStore'
 import type { SavedDiff } from '../../../src/Modules/Vault/Domain/SavedDiff'
 import { type DiffRow, OWN_GROUPS, RECEIVED_GROUPS, type RowFilter, useDiffRows } from './subject'
 

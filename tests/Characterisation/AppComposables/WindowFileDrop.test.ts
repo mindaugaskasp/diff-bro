@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { useOnboardingStore } from '../../../src/App/Renderer/useOnboardingStore'
-import { useShareStore } from '../../../src/App/Renderer/useShareStore'
-import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
+import { useOnboardingStore } from '../../../src/App/RendererProcess/useOnboardingStore'
+import { useShareStore } from '../../../src/App/RendererProcess/useShareStore'
+import { useVaultStore } from '../../../src/App/RendererProcess/useVaultStore'
 import {
   DIFF_DRAG_TYPE,
   SAMPLE_DRAG_TYPE,

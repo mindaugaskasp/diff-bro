@@ -1,11 +1,11 @@
 // The one file that knows where the main-process half of TextTools lives. The
 // suites beside it were frozen through the conversion; only these bindings moved.
 import { stat } from 'node:fs/promises'
-import { startModules } from '../../../src/App/Main/startModules'
+import { startModules } from '../../../src/App/MainProcess/startModules'
 import { hashBuffer } from '../../../src/Modules/Comparison/Infrastructure/hashBuffer'
 import { hashFile as legacyHashFile } from '../../../src/Modules/Comparison/Infrastructure/hashFile'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
-import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
+import { idleLegacyMain } from '../../App/MainProcess/idleLegacyMain'
 
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
 

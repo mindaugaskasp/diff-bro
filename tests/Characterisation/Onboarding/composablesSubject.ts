@@ -6,12 +6,12 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { Tip } from '../../../src/Modules/Onboarding/Domain/Tip'
 import type { Tour, TourStep } from '../../../src/Modules/Onboarding/Domain/Tour'
-import * as daily from '../../../src/App/Renderer/useDailyTip'
-import * as releases from '../../../src/App/Renderer/useReleaseOffer'
-import * as showMe from '../../../src/App/Renderer/useTipShowMe'
-import * as tourStep from '../../../src/App/Renderer/useTourStep'
+import * as daily from '../../../src/App/RendererProcess/useDailyTip'
+import * as releases from '../../../src/App/RendererProcess/useReleaseOffer'
+import * as showMe from '../../../src/App/RendererProcess/useTipShowMe'
+import * as tourStep from '../../../src/App/RendererProcess/useTourStep'
 import * as own from '../../../src/Modules/Onboarding/renderer'
-import { useUiStore } from '../../../src/App/Renderer/useUiStore'
+import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
 
 export type { Tour }
 

@@ -4,10 +4,10 @@
 // it are frozen through the conversion; only these bindings move.
 import { vi } from 'vitest'
 import type { Pinia } from 'pinia'
-import { useErrorStore } from '../../../src/App/Renderer/useErrorStore'
-import { vueErrorHandler } from '../../../src/App/Renderer/vueErrorHandler'
-import { installWindowErrorHandlers } from '../../../src/App/Renderer/installWindowErrorHandlers'
-import { installUpdateRecovery as ownRecovery } from '../../../src/App/Renderer/installUpdateRecovery'
+import { useErrorStore } from '../../../src/App/RendererProcess/useErrorStore'
+import { vueErrorHandler } from '../../../src/App/RendererProcess/vueErrorHandler'
+import { installWindowErrorHandlers } from '../../../src/App/RendererProcess/installWindowErrorHandlers'
+import { installUpdateRecovery as ownRecovery } from '../../../src/App/RendererProcess/installUpdateRecovery'
 
 export interface ErrorShelf {
   readonly ['visible']: boolean
@@ -53,6 +53,6 @@ export const installUpdateRecovery = (): void => {
 // A fresh renderer that starts its catalogue: the locale it lands in.
 export async function startingLocale(): Promise<string> {
   vi.resetModules()
-  const started = await import('../../../src/App/Renderer/appI18n')
+  const started = await import('../../../src/App/RendererProcess/appI18n')
   return started.appI18n.global.locale.value
 }

@@ -5,11 +5,11 @@ import { MAX_TABS } from '../../../src/Modules/Tabs/renderer'
 import { tabsFullMessage } from '../../../src/Modules/Cli/renderer'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
-import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
-import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
-import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
-import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
+import { useSnippetStore } from '../../../src/App/RendererProcess/useSnippetStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
+import { useConfigBackupStore } from '../../../src/App/RendererProcess/useConfigBackupStore'
 import { runCliCommand } from './commandsSubject'
 import { type FakeStores, fakeStores } from './fakeStores'
 
@@ -17,7 +17,7 @@ const routes = vi.hoisted(() => {
   const given: unknown[] = []
   return { openFromCli: vi.fn(), given }
 })
-vi.mock('../../../src/App/Renderer/openRouteFor', () => ({
+vi.mock('../../../src/App/RendererProcess/openRouteFor', () => ({
   ['openRouteFor']: (stores: unknown): object => {
     routes.given.push(stores)
     return { openFromCli: routes.openFromCli }

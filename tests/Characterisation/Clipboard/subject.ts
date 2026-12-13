@@ -1,7 +1,7 @@
 // The one file that knows where the Clipboard module's code lives. The suites
 // beside it were frozen through the conversion; only these bindings moved.
 import { vi } from 'vitest'
-import { startModules } from '../../../src/App/Main/startModules'
+import { startModules } from '../../../src/App/MainProcess/startModules'
 import { clipboardFilePaths as moduleFilePaths } from '../../../src/Modules/Clipboard/Application/clipboardFilePaths'
 import { fileFlavours as moduleFileFlavours } from '../../../src/Modules/Clipboard/Application/fileFlavours'
 import { fileGroupDescriptor as moduleDescriptor } from '../../../src/Modules/Clipboard/Application/fileGroupDescriptor'
@@ -21,7 +21,7 @@ import {
   patchFileName as modulePatchFileName,
   snippetFile as moduleSnippetFile
 } from '../../../src/Modules/Clipboard/renderer'
-import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
+import { idleLegacyMain } from '../../App/MainProcess/idleLegacyMain'
 
 type Listener = (event: unknown, request: unknown) => unknown
 type LegacyMain = Parameters<typeof startModules>[0]

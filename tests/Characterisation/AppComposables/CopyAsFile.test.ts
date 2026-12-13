@@ -1,6 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
 import { installMain, removeMain, settle } from './desk'
 import { loadCopyAsFile, useCopyAsFile } from './subject'
 

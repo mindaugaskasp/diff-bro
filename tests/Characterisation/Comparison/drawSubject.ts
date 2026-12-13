@@ -1,10 +1,10 @@
 // The one file that knows where a diagram is drawn and where the diff
 // editor's options are written. The suite beside it is frozen through the
 // conversion; only these bindings move.
-import { renderMermaid as appRender } from '../../../src/App/Renderer/renderMermaid'
-import { warmMermaid as appWarm } from '../../../src/App/Renderer/warmMermaid'
+import { renderMermaid as appRender } from '../../../src/App/RendererProcess/renderMermaid'
+import { warmMermaid as appWarm } from '../../../src/App/RendererProcess/warmMermaid'
 import { diffEditorOptions } from '../../../src/Modules/Comparison/Domain/diffEditorOptions'
-import { MONACO_THEME } from '../../../src/App/Renderer/monacoTheme'
+import { MONACO_THEME } from '../../../src/App/RendererProcess/monacoTheme'
 
 // The name the app's own editor theme goes by.
 export const EDITOR_THEME: string = MONACO_THEME

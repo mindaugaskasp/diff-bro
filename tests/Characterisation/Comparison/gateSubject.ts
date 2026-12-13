@@ -7,8 +7,8 @@
 // Electron's dialogs and the clipboard are a script; the profile is a folder
 // made for each case.
 import { vi } from 'vitest'
-import { composePreload } from '../../../src/App/Preload/composePreload'
-import { legacyComparisonApi } from '../../../src/App/Preload/legacyComparisonApi'
+import { composePreload } from '../../../src/App/WindowApi/composePreload'
+import { legacyComparisonApi } from '../../../src/App/WindowApi/legacyComparisonApi'
 import { type Run, runsOf } from './coreSubject'
 
 type Fields = Readonly<Record<string, unknown>>
@@ -85,7 +85,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/Main/vault', () => ({
+vi.mock('../../../src/App/MainProcess/vault', () => ({
   VAULT: { settings: (): Fields => ({ fileSizeLimitsMb: world.script.sizeLimitsMb }) }
 }))
 
@@ -150,7 +150,7 @@ const fieldsOf = (asked: unknown): Fields =>
 export async function openGate(profile: string): Promise<Gate> {
   vi.resetModules()
   Object.assign(world, { profile, script: newScript(), handlers: new Map() })
-  const { COMPARISON: comparison } = await import('../../../src/App/Main/comparison')
+  const { COMPARISON: comparison } = await import('../../../src/App/MainProcess/comparison')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const host = {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)

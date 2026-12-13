@@ -8,7 +8,7 @@ import {
   comparisonAdapters,
   comparisonFormatter,
   comparisonSemantics
-} from '../../../src/App/Renderer/comparisonSemantics'
+} from '../../../src/App/RendererProcess/comparisonSemantics'
 import { clipboardSnippetName } from '../../../src/Modules/Cli/renderer'
 import { patchFileName } from '../../../src/Modules/Clipboard/renderer'
 import type {

@@ -3,17 +3,17 @@
 // the in-app menus, the palette's flat list and the composable that hands the
 // registry its stores. The suites beside it are frozen through the
 // conversion; only these bindings move.
-import type { AppMenuSection } from '../../../src/App/Renderer/AppMenuEntry'
-import { buildMenus as ownMenus } from '../../../src/App/Renderer/buildMenus'
-import { commandActions as ownActions } from '../../../src/App/Renderer/commandActions'
-import type { CommandStores } from '../../../src/App/Renderer/CommandStores'
-import { flattenCommands as ownFlatten } from '../../../src/App/Renderer/flattenCommands'
-import { MOVED_ROW_MS as OWN_MOVED_MS } from '../../../src/App/Renderer/movedRowMs'
-import { runCliCommand as ownRunCli } from '../../../src/App/Renderer/runCliCommand'
-import { runCommand as ownRun } from '../../../src/App/Renderer/runCommand'
-import { SIDEBAR_NOTICE_MS as OWN_NOTICE_MS } from '../../../src/App/Renderer/sidebarNoticeMs'
-import { useCommands as ownUseCommands } from '../../../src/App/Renderer/useCommands'
-import { useUiStore } from '../../../src/App/Renderer/useUiStore'
+import type { AppMenuSection } from '../../../src/App/RendererProcess/AppMenuEntry'
+import { buildMenus as ownMenus } from '../../../src/App/RendererProcess/buildMenus'
+import { commandActions as ownActions } from '../../../src/App/RendererProcess/commandActions'
+import type { CommandStores } from '../../../src/App/RendererProcess/CommandStores'
+import { flattenCommands as ownFlatten } from '../../../src/App/RendererProcess/flattenCommands'
+import { MOVED_ROW_MS as OWN_MOVED_MS } from '../../../src/App/RendererProcess/movedRowMs'
+import { runCliCommand as ownRunCli } from '../../../src/App/RendererProcess/runCliCommand'
+import { runCommand as ownRun } from '../../../src/App/RendererProcess/runCommand'
+import { SIDEBAR_NOTICE_MS as OWN_NOTICE_MS } from '../../../src/App/RendererProcess/sidebarNoticeMs'
+import { useCommands as ownUseCommands } from '../../../src/App/RendererProcess/useCommands'
+import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
 
 export const MOVED_ROW_MS: number = OWN_MOVED_MS
 export const SIDEBAR_NOTICE_MS: number = OWN_NOTICE_MS

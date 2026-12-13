@@ -73,7 +73,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/Main/sharingLent', () => ({
+vi.mock('../../../src/App/MainProcess/sharingLent', () => ({
   SHARING_LENT: {
     // The class is loaded with the process, so it is the one the glue tests for.
     ['getIdentity']: async (): Promise<Signer> => {
@@ -107,7 +107,7 @@ export interface SnippetFiles {
 export async function openSnippetFiles(): Promise<SnippetFiles> {
   vi.resetModules()
   Object.assign(world, { script: newScript(), handlers: new Map() })
-  const { SNIPPETS: snippets } = await import('../../../src/App/Main/snippets')
+  const { SNIPPETS: snippets } = await import('../../../src/App/MainProcess/snippets')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const host = {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)

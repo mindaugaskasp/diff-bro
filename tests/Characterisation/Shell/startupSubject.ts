@@ -118,13 +118,13 @@ function registerRoutes(registerChannels: Registrar, routes: readonly Route[]): 
 async function loadGlue(): Promise<Glue> {
   const { onboardingRoutes } = await import('../../../src/Modules/Onboarding/index')
   const { presentationRoutes } = await import('../../../src/Modules/Presentation/index')
-  const { presentationPortsOf } = await import('../../../src/App/Main/presentationPortsOf')
+  const { presentationPortsOf } = await import('../../../src/App/MainProcess/presentationPortsOf')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const demoRoutes = onboardingRoutes()
   const fullScreenRoutes = presentationRoutes(presentationPortsOf())
-  const { watchForBundleUpdate } = await import('../../../src/App/Main/watchForBundleUpdate')
-  const smoke = await import('../../../src/App/Main/reportWhenSmokeTested')
-  const { invokeHandlerNames } = await import('../../../src/App/Main/invokeHandlerNames')
+  const { watchForBundleUpdate } = await import('../../../src/App/MainProcess/watchForBundleUpdate')
+  const smoke = await import('../../../src/App/MainProcess/reportWhenSmokeTested')
+  const { invokeHandlerNames } = await import('../../../src/App/MainProcess/invokeHandlerNames')
   return {
     // Main now registers the channels with every other module's.
     registerDemoIpc: (): void => {

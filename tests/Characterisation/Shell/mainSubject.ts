@@ -5,36 +5,36 @@
 // suites beside it are frozen through the conversion; only these bindings move.
 import { win32 } from 'node:path'
 import { vi } from 'vitest'
-import * as mainBundlePlistPath from '../../../src/App/Main/bundlePlistPath'
-import * as mainBundleVersionAt from '../../../src/App/Main/bundleVersionAt'
-import * as mainBundleVersionOf from '../../../src/App/Main/bundleVersionOf'
-import * as mainBuildIssueUrl from '../../../src/App/Main/buildIssueUrl'
-import * as mainCapLog from '../../../src/App/Main/capLog'
-import * as mainCreateStateSaver from '../../../src/App/Main/createStateSaver'
-import * as mainCreateUpdateCheck from '../../../src/App/Main/createUpdateCheck'
-import * as mainDailyLogName from '../../../src/App/Main/dailyLogName'
-import * as mainEditMenu from '../../../src/App/Main/editMenu'
-import * as mainFormatLogEntry from '../../../src/App/Main/formatLogEntry'
-import * as mainHasTray from '../../../src/App/Main/hasTray'
-import * as mainHelpMenu from '../../../src/App/Main/helpMenu'
+import * as mainBundlePlistPath from '../../../src/App/MainProcess/bundlePlistPath'
+import * as mainBundleVersionAt from '../../../src/App/MainProcess/bundleVersionAt'
+import * as mainBundleVersionOf from '../../../src/App/MainProcess/bundleVersionOf'
+import * as mainBuildIssueUrl from '../../../src/App/MainProcess/buildIssueUrl'
+import * as mainCapLog from '../../../src/App/MainProcess/capLog'
+import * as mainCreateStateSaver from '../../../src/App/MainProcess/createStateSaver'
+import * as mainCreateUpdateCheck from '../../../src/App/MainProcess/createUpdateCheck'
+import * as mainDailyLogName from '../../../src/App/MainProcess/dailyLogName'
+import * as mainEditMenu from '../../../src/App/MainProcess/editMenu'
+import * as mainFormatLogEntry from '../../../src/App/MainProcess/formatLogEntry'
+import * as mainHasTray from '../../../src/App/MainProcess/hasTray'
+import * as mainHelpMenu from '../../../src/App/MainProcess/helpMenu'
 import * as mainIsClaudeUrl from '../../../src/Modules/Links/Application/isClaudeUrl'
-import * as mainIsDebugLaunch from '../../../src/App/Main/isDebugLaunch'
-import * as mainIsLogFileName from '../../../src/App/Main/isLogFileName'
+import * as mainIsDebugLaunch from '../../../src/App/MainProcess/isDebugLaunch'
+import * as mainIsLogFileName from '../../../src/App/MainProcess/isLogFileName'
 import * as mainIsSafeExternalUrl from '../../../src/Modules/Links/Application/isSafeExternalUrl'
-import * as mainIsSafeMailtoUrl from '../../../src/App/Main/isSafeMailtoUrl'
-import * as mainIssueEndpoint from '../../../src/App/Main/issueEndpoint'
-import * as mainLoginItemSettings from '../../../src/App/Main/loginItemSettings'
-import * as mainMaxIssueUrl from '../../../src/App/Main/maxIssueUrl'
-import * as mainMaxPlistBytes from '../../../src/App/Main/maxPlistBytes'
-import * as mainRedactHome from '../../../src/App/Main/redactHome'
-import * as mainRedactSensitive from '../../../src/App/Main/redactSensitive'
-import * as mainRunSteps from '../../../src/App/Main/runSteps'
-import * as mainSecurityMenu from '../../../src/App/Main/securityMenu'
-import * as mainShouldHideOnClose from '../../../src/App/Main/shouldHideOnClose'
-import * as mainShouldStartHidden from '../../../src/App/Main/shouldStartHidden'
-import * as mainStaleLogFiles from '../../../src/App/Main/staleLogFiles'
-import * as mainToolsMenu from '../../../src/App/Main/toolsMenu'
-import * as mainTrayMenuRows from '../../../src/App/Main/trayMenuRows'
+import * as mainIsSafeMailtoUrl from '../../../src/App/MainProcess/isSafeMailtoUrl'
+import * as mainIssueEndpoint from '../../../src/App/MainProcess/issueEndpoint'
+import * as mainLoginItemSettings from '../../../src/App/MainProcess/loginItemSettings'
+import * as mainMaxIssueUrl from '../../../src/App/MainProcess/maxIssueUrl'
+import * as mainMaxPlistBytes from '../../../src/App/MainProcess/maxPlistBytes'
+import * as mainRedactHome from '../../../src/App/MainProcess/redactHome'
+import * as mainRedactSensitive from '../../../src/App/MainProcess/redactSensitive'
+import * as mainRunSteps from '../../../src/App/MainProcess/runSteps'
+import * as mainSecurityMenu from '../../../src/App/MainProcess/securityMenu'
+import * as mainShouldHideOnClose from '../../../src/App/MainProcess/shouldHideOnClose'
+import * as mainShouldStartHidden from '../../../src/App/MainProcess/shouldStartHidden'
+import * as mainStaleLogFiles from '../../../src/App/MainProcess/staleLogFiles'
+import * as mainToolsMenu from '../../../src/App/MainProcess/toolsMenu'
+import * as mainTrayMenuRows from '../../../src/App/MainProcess/trayMenuRows'
 import * as onboardingMain from '../../../src/Modules/Onboarding/index'
 import * as imageExportMain from '../../../src/Modules/ImageExport/index'
 
@@ -224,7 +224,7 @@ export async function bundlePlistPathOnWindows(execPath: string): Promise<string
   vi.doMock('path', windowsPath)
   vi.doMock('node:path', windowsPath)
   try {
-    const loaded = await import('../../../src/App/Main/bundlePlistPath')
+    const loaded = await import('../../../src/App/MainProcess/bundlePlistPath')
     return loaded.bundlePlistPath(execPath)
   } finally {
     vi.doUnmock('path')
@@ -360,6 +360,6 @@ export interface EnvModule {
 export async function loadEnv(url: string | undefined): Promise<EnvModule> {
   vi.resetModules()
   vi.stubEnv(DEV_URL_VARIABLE, url)
-  const loaded = await import('../../../src/App/Main/devUrl')
+  const loaded = await import('../../../src/App/MainProcess/devUrl')
   return { devUrl: (): string | undefined => loaded.DEV_URL }
 }

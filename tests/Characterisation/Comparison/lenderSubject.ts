@@ -7,8 +7,8 @@
 // answers a key with itself. Files read are made for each case under the
 // OS's temporary directory.
 import { vi } from 'vitest'
-import { composePreload } from '../../../src/App/Preload/composePreload'
-import { legacyComparisonApi } from '../../../src/App/Preload/legacyComparisonApi'
+import { composePreload } from '../../../src/App/WindowApi/composePreload'
+import { legacyComparisonApi } from '../../../src/App/WindowApi/legacyComparisonApi'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
@@ -85,12 +85,12 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/Main/vault', () => ({
+vi.mock('../../../src/App/MainProcess/vault', () => ({
   VAULT: { settings: (): Fields => ({ fileSizeLimitsMb: world.sizeLimitsMb }) }
 }))
 
 // The catalogue is not this suite's: a key is answered with itself and its arguments.
-vi.mock('../../../src/App/Main/t', () => ({
+vi.mock('../../../src/App/MainProcess/t', () => ({
   t: (key: string, args?: unknown): string =>
     args === undefined ? key : `${key} ${JSON.stringify(args)}`
 }))
@@ -114,7 +114,7 @@ export async function openDesk(profile: string): Promise<Desk> {
   })
   for (const kept of [world.windows, world.asked]) kept.length = 0
   for (const kept of [world.clipboardText, world.clipboardBytes, world.handlers]) kept.clear()
-  const { COMPARISON: comparison } = await import('../../../src/App/Main/comparison')
+  const { COMPARISON: comparison } = await import('../../../src/App/MainProcess/comparison')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const host = {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)

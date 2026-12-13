@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type EffectScope, effectScope, nextTick } from 'vue'
-import { useOnboardingStore } from '../../../src/App/Renderer/useOnboardingStore'
+import { useOnboardingStore } from '../../../src/App/RendererProcess/useOnboardingStore'
 import { type Box, type Measure, type TipShowMeView, useTipShowMe } from './composablesSubject'
 
 const BOX: Box = { x: 4, y: 8, w: 120, h: 24 }

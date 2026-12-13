@@ -71,7 +71,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/Main/vault', () => ({
+vi.mock('../../../src/App/MainProcess/vault', () => ({
   VAULT: {
     key: async (): Promise<Uint8Array> =>
       world.key ? Promise.resolve(world.key) : Promise.reject(new Error('locked'))
@@ -131,7 +131,7 @@ export async function loadLender(): Promise<ClaudeLender> {
   world.windows.length = 0
   world.asked.length = 0
   world.watched.length = 0
-  const { claudeLent } = await import('../../../src/App/Main/claudeLent')
+  const { claudeLent } = await import('../../../src/App/MainProcess/claudeLent')
   return claudeLent as unknown as ClaudeLender
 }
 

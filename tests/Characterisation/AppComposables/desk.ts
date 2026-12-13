@@ -3,7 +3,7 @@
 // made unavailable.
 import { randomBytes } from 'node:crypto'
 import { createPinia, setActivePinia } from 'pinia'
-import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
 import type { Box } from '../../../src/Modules/Vault/Domain/Box'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'

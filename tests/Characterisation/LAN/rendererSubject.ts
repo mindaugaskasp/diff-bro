@@ -4,7 +4,7 @@
 // conversion; only these bindings moved.
 import { createPinia, setActivePinia } from 'pinia'
 import { vi } from 'vitest'
-import { lanDesk } from '../../../src/App/Renderer/lanDesk'
+import { lanDesk } from '../../../src/App/RendererProcess/lanDesk'
 import { countdownText as moduleCountdownText } from '../../../src/Modules/LAN/Domain/countdownText'
 import { daysLeft as moduleDaysLeft } from '../../../src/Modules/LAN/Domain/daysLeft'
 import { isUpdateNeeded as moduleIsUpdateNeeded } from '../../../src/Modules/LAN/Domain/isUpdateNeeded'
@@ -170,7 +170,7 @@ function newDesk(): Desk {
   return { notices: [], openedSnippets: [], openedComparisons: [], tabId: 'tab-1' }
 }
 
-vi.mock('../../../src/App/Renderer/useDiffStore', () => ({
+vi.mock('../../../src/App/RendererProcess/useDiffStore', () => ({
   useDiffStore: (): Fields => ({
     showNotice: (text: string): void => {
       world.desk.notices.push(text)
@@ -178,7 +178,7 @@ vi.mock('../../../src/App/Renderer/useDiffStore', () => ({
   })
 }))
 
-vi.mock('../../../src/App/Renderer/useTabsStore', () => ({
+vi.mock('../../../src/App/RendererProcess/useTabsStore', () => ({
   useTabsStore: (): Fields => {
     const tab: { id: string | null; suggestedTags?: unknown } = { id: world.desk.tabId }
     return {

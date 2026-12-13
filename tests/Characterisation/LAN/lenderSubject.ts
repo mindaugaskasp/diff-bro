@@ -47,7 +47,7 @@ vi.mock('electron', () => ({
   clipboard: { ['readText']: (): string => world.clipboardText }
 }))
 
-vi.mock('../../../src/App/Main/sharingLent', () => ({
+vi.mock('../../../src/App/MainProcess/sharingLent', () => ({
   SHARING_LENT: {
     ['getIdentity']: recorder('getIdentity', Promise.resolve('IDENTITY')),
     decryptionIdentities: recorder('decryptionIdentities', Promise.resolve(['IDENTITY'])),
@@ -59,11 +59,11 @@ vi.mock('../../../src/App/Main/sharingLent', () => ({
   }
 }))
 
-vi.mock('../../../src/App/Main/vault', () => ({
+vi.mock('../../../src/App/MainProcess/vault', () => ({
   VAULT: { storeText: (name: string): string | null => world.stores.get(name) ?? null }
 }))
 
-vi.mock('../../../src/App/Main/appendLog', () => ({ appendLog: recorder('appendLog') }))
+vi.mock('../../../src/App/MainProcess/appendLog', () => ({ appendLog: recorder('appendLog') }))
 
 // Node's execFile, which promisify answers as { stdout, stderr }.
 function execFile(file: unknown, args: unknown): void {
@@ -96,7 +96,7 @@ export async function loadLender(): Promise<LanLender> {
   world.stores.clear()
   world.clipboardText = ''
   world.ran = { stdout: '' }
-  const { lanLent } = await import('../../../src/App/Main/lanLent')
+  const { lanLent } = await import('../../../src/App/MainProcess/lanLent')
   return { ...lanLent }
 }
 

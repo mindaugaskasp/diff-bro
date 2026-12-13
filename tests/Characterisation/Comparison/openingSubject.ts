@@ -4,10 +4,10 @@
 // opened from outside. The suite beside it is frozen through the
 // conversion; only these bindings move.
 import { createPinia, setActivePinia } from 'pinia'
-import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
 import type { ComparisonStore } from '../../../src/Modules/Comparison/Renderer/ComparisonStore'
-import { useOpenWithStore } from '../../../src/App/Renderer/useOpenWithStore'
-import { usePasteToCompareStore } from '../../../src/App/Renderer/usePasteToCompareStore'
+import { useOpenWithStore } from '../../../src/App/RendererProcess/useOpenWithStore'
+import { usePasteToCompareStore } from '../../../src/App/RendererProcess/usePasteToCompareStore'
 import { tabsFullMessage } from '../../../src/Modules/Cli/renderer'
 import { createOpenRoute } from '../../../src/Modules/Comparison/Renderer/createOpenRoute'
 import type { OpenRoutePorts } from '../../../src/Modules/Comparison/Renderer/OpenRoutePorts'

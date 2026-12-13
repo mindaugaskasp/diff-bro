@@ -1,7 +1,7 @@
 // The one file that knows where the vault key lives: how it is made, kept and
 // read, and the two channels that seal and open with it. The suite beside it
 // was frozen through the conversion; only these bindings moved. The module is
-// reached the way the app reaches it: through src/App/Main/vault.ts, over Electron.
+// reached the way the app reaches it: through src/App/MainProcess/vault.ts, over Electron.
 //
 // The OS keychain is a stand-in that wraps a text reversibly, so a wrapped key
 // file can be told from a plain one.
@@ -112,7 +112,7 @@ export async function openVault(folder: string): Promise<Vault> {
   vi.resetModules()
   world.profile = folder
   world.handlers = new Map()
-  const { VAULT: vault } = await import('../../../src/App/Main/vault')
+  const { VAULT: vault } = await import('../../../src/App/MainProcess/vault')
   // Loaded with the lender, so both hold the same error classes.
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const routes: Route[] = vault.routes

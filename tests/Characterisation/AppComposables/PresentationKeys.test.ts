@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { useUiStore } from '../../../src/App/Renderer/useUiStore'
+import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
 import { mountWith } from '../SharedUi/harness'
 import { type KeyPress, presentationKeydown, usePresentationKeys } from './subject'
 

@@ -3,8 +3,8 @@ import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { type EditorOptions, type FontSource, useEditorText } from './subject'
 import { monaco, resetMonaco } from './fakeMonaco'
-import { useEditorFontStore } from '../../../src/App/Renderer/useEditorFontStore'
-import { useUiStore } from '../../../src/App/Renderer/useUiStore'
+import { useEditorFontStore } from '../../../src/App/RendererProcess/useEditorFontStore'
+import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
 
 interface RecordingEditor extends FontSource {
   readonly updateOptions: ReturnType<typeof vi.fn<(options: EditorOptions) => void>>

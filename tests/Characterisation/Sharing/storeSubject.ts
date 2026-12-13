@@ -7,7 +7,7 @@
 // the mail composer and the sidebar are stand-ins that record.
 import { createPinia, setActivePinia } from 'pinia'
 import { vi } from 'vitest'
-import { useShareStore } from '../../../src/App/Renderer/useShareStore'
+import { useShareStore } from '../../../src/App/RendererProcess/useShareStore'
 import type { Result } from '../../../src/Shared/Kernel/Result'
 import { keyNameNotice } from '../../../src/Modules/Sharing/Domain/keyNameNotice'
 
@@ -94,7 +94,7 @@ const world = { main: newMain(), desk: newDesk(), vault: newVault() }
 
 // ── the stand-ins ────────────────────────────────────────────────────────────
 
-vi.mock('../../../src/App/Renderer/useDiffStore', () => ({
+vi.mock('../../../src/App/RendererProcess/useDiffStore', () => ({
   useDiffStore: (): unknown => ({
     showNotice: (text: string): void => void world.desk.notices.push(text),
     canSave(): boolean {
@@ -113,7 +113,7 @@ vi.mock('../../../src/App/Renderer/useDiffStore', () => ({
   })
 }))
 
-vi.mock('../../../src/App/Renderer/useSettingsStore', () => ({
+vi.mock('../../../src/App/RendererProcess/useSettingsStore', () => ({
   useSettingsStore: (): unknown => ({
     setSidebarPanel: (panel: unknown): void => void world.desk.sidebar.push(['panel', panel]),
     setSidebarCollapsed: (isCollapsed: unknown): void =>
@@ -121,7 +121,7 @@ vi.mock('../../../src/App/Renderer/useSettingsStore', () => ({
   })
 }))
 
-vi.mock('../../../src/App/Renderer/useEmailStore', () => ({
+vi.mock('../../../src/App/RendererProcess/useEmailStore', () => ({
   useEmailStore: (): unknown => ({
     get shouldRevealAfterCreate(): boolean {
       return world.desk.shouldReveal
@@ -148,7 +148,7 @@ function vaultStandIn(): Fields {
   return Object.fromEntries(asks.map((name) => [name, vaultAsk(name)]))
 }
 
-vi.mock('../../../src/App/Renderer/useVaultStore', () => ({
+vi.mock('../../../src/App/RendererProcess/useVaultStore', () => ({
   useVaultStore: (): unknown => vaultStandIn()
 }))
 

@@ -9,7 +9,7 @@
 import { randomBytes } from 'node:crypto'
 import { createPinia, setActivePinia } from 'pinia'
 import { vi } from 'vitest'
-import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
+import { useVaultStore } from '../../../src/App/RendererProcess/useVaultStore'
 import { diffFormatTag as moduleDiffFormatTag } from '../../../src/Modules/Vault/Domain/diffFormatTag'
 import type { SavedDiff } from '../../../src/Modules/Vault/Domain/SavedDiff'
 import { savedDiffsFrom } from '../../../src/Modules/Vault/Domain/savedDiffsFrom'
@@ -69,7 +69,7 @@ function cleanTags(tags: unknown): string[] {
   return Array.from(new Set(texts.map((tag) => tag.trim().toLowerCase()))).filter(Boolean)
 }
 
-vi.mock('../../../src/App/Renderer/useSnippetStore', () => ({
+vi.mock('../../../src/App/RendererProcess/useSnippetStore', () => ({
   useSnippetStore: (): Fields => ({
     registerTags: (tags: unknown, colors?: unknown): string[] => {
       world.desk.registered.push({ tags, colors: colors ?? null })
@@ -78,7 +78,7 @@ vi.mock('../../../src/App/Renderer/useSnippetStore', () => ({
   })
 }))
 
-vi.mock('../../../src/App/Renderer/useTabsStore', () => ({
+vi.mock('../../../src/App/RendererProcess/useTabsStore', () => ({
   useTabsStore: (): Fields => ({
     forgetEntry: (id: string): void => {
       world.desk.forgotten.push(id)
@@ -86,7 +86,7 @@ vi.mock('../../../src/App/Renderer/useTabsStore', () => ({
   })
 }))
 
-vi.mock('../../../src/App/Renderer/useUiStore', () => ({
+vi.mock('../../../src/App/RendererProcess/useUiStore', () => ({
   useUiStore: (): Fields => ({
     markNewRow: (id: string, kind: string): void => {
       world.desk.marked.push([id, kind])

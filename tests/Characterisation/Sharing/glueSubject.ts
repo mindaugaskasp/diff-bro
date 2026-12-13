@@ -108,7 +108,7 @@ vi.mock('electron', () => ({
 
 // The read gate is the Comparison module's: here a path is readable when the
 // case says a window was handed it.
-vi.mock('../../../src/App/Main/comparison', () => ({
+vi.mock('../../../src/App/MainProcess/comparison', () => ({
   COMPARISON: {
     mayReadPath: (path: unknown): boolean =>
       typeof path === 'string' && world.script.readable.has(path)
@@ -229,16 +229,17 @@ async function refusalOr<TTold>(asked: Promise<TTold>): Promise<TTold | { refusa
 export async function openSharing(profile: string, kept?: Script): Promise<Sharing> {
   vi.resetModules()
   Object.assign(world, { profile, script: kept ?? newScript(), handlers: new Map() })
-  const { SHARING: sharingModule } = await import('../../../src/App/Main/sharing')
-  const { SHARING_LENT: sharingLent } = await import('../../../src/App/Main/sharingLent')
-  const { BACKUP_ARCHIVE: backupArchive } = await import('../../../src/App/Main/backupArchive')
+  const { SHARING: sharingModule } = await import('../../../src/App/MainProcess/sharing')
+  const { SHARING_LENT: sharingLent } = await import('../../../src/App/MainProcess/sharingLent')
+  const { BACKUP_ARCHIVE: backupArchive } =
+    await import('../../../src/App/MainProcess/backupArchive')
   // Main now reaches Sharing, its legacy names and the archive's lending apart.
   const share = {
     ...sharingLent,
     sharing: sharingModule,
     lendBackup: backupArchive.lend
   } as unknown as Legacy
-  const { VAULT: vault } = await import('../../../src/App/Main/vault')
+  const { VAULT: vault } = await import('../../../src/App/MainProcess/vault')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const sharing = share['sharing'] as unknown as {
     routes: Route[]

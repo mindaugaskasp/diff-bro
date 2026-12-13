@@ -12,9 +12,9 @@ import {
   HISTORY_WIDTH as OWN_HISTORY_WIDTH
 } from '../../../src/Modules/Snippets/renderer'
 import { applyMarkdownAction as ownMarkdown } from '../../../src/Modules/TextTools/renderer'
-import * as historyResize from '../../../src/App/Renderer/useHistoryResize'
-import * as sidebarResize from '../../../src/App/Renderer/useSidebarResize'
-import * as tagSections from '../../../src/App/Renderer/useTagSections'
+import * as historyResize from '../../../src/App/RendererProcess/useHistoryResize'
+import * as sidebarResize from '../../../src/App/RendererProcess/useSidebarResize'
+import * as tagSections from '../../../src/App/RendererProcess/useTagSections'
 import * as formatConfirm from '../../../src/Modules/Snippets/Renderer/useFormatConfirm'
 import * as snippetEditorView from '../../../src/Modules/Snippets/Renderer/useSnippetEditorView'
 import * as snippetFindKeys from '../../../src/Modules/Snippets/Renderer/useSnippetFindKeys'
@@ -84,7 +84,7 @@ export const useArmedAction = (run: () => void, windowMs?: number): ArmedAction 
 // loads its own copy of the module and is handed its composable.
 export const loadStorageFolder = async (): Promise<() => Ref<string>> => {
   vi.resetModules()
-  const own = await import('../../../src/App/Renderer/useStorageFolder')
+  const own = await import('../../../src/App/RendererProcess/useStorageFolder')
   return own.useStorageFolder
 }
 

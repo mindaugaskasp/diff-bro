@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
-import { useUiStore } from '../../../src/App/Renderer/useUiStore'
+import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
 import { pagesOn, useSettingsNav } from './settingsSubject'
 
 beforeEach(() => {

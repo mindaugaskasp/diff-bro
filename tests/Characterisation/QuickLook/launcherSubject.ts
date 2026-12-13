@@ -4,7 +4,7 @@
 // conversion; only these bindings move.
 import { createPinia, setActivePinia } from 'pinia'
 import type { Ref } from 'vue'
-import { launcherPortsOf } from '../../../src/App/Renderer/launcherPorts'
+import { launcherPortsOf } from '../../../src/App/RendererProcess/launcherPorts'
 import { useLauncher } from '../../../src/Modules/QuickLook/Renderer/useLauncher'
 import { useLauncherFocus } from '../../../src/Modules/QuickLook/Renderer/useLauncherFocus'
 

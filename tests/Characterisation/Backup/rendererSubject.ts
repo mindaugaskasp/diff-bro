@@ -1,11 +1,11 @@
 // The one file that knows where the Backup module's renderer code lives. The
 // suite beside it was frozen through the conversion; only these bindings moved.
 import { createPinia, setActivePinia } from 'pinia'
-import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
-import { storedText } from '../../../src/App/Renderer/storedText'
-import { storeText } from '../../../src/App/Renderer/storeText'
-import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
-import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
+import { useConfigBackupStore } from '../../../src/App/RendererProcess/useConfigBackupStore'
+import { storedText } from '../../../src/App/RendererProcess/storedText'
+import { storeText } from '../../../src/App/RendererProcess/storeText'
+import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
 
 export interface BackupStore {
   readonly mode: string | null

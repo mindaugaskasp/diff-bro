@@ -6,8 +6,8 @@
 // Main's camera, the saved comparisons and the snippets are a script; the
 // comparison on screen is the app's own store.
 import { createPinia, setActivePinia } from 'pinia'
-import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
-import { photographedComparison } from '../../../src/App/Renderer/photographedComparison'
+import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
+import { photographedComparison } from '../../../src/App/RendererProcess/photographedComparison'
 import type { ImageClient } from '../../../src/Modules/ImageExport/Contract/ImageClient'
 import { createImageExportStore } from '../../../src/Modules/ImageExport/Renderer/createImageExportStore'
 import type { ImageExportPorts } from '../../../src/Modules/ImageExport/Renderer/ImageExportPorts'

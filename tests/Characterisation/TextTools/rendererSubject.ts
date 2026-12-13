@@ -2,7 +2,7 @@
 // suites beside it were frozen through the conversion; only these bindings moved.
 import { createPinia, setActivePinia } from 'pinia'
 import type { ComputedRef, Ref } from 'vue'
-import { useToolsStore } from '../../../src/App/Renderer/useToolsStore'
+import { useToolsStore } from '../../../src/App/RendererProcess/useToolsStore'
 import * as converted from '../../../src/Modules/TextTools/renderer'
 
 // The suites hand the surface fakes of events and elements on purpose; this is

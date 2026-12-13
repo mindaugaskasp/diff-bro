@@ -8,12 +8,12 @@
 import { randomBytes } from 'node:crypto'
 import { createPinia, setActivePinia } from 'pinia'
 import { cameraScroller } from '../../../src/Modules/ImageExport/renderer'
-import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
-import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
-import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
+import { useVaultStore } from '../../../src/App/RendererProcess/useVaultStore'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
 import type { Snapshot, Tab } from './rulesSubject'
 
 export type OpenTab = Tab & {

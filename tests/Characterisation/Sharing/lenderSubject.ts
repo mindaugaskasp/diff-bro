@@ -65,7 +65,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/Main/comparison', () => ({
+vi.mock('../../../src/App/MainProcess/comparison', () => ({
   COMPARISON: {
     mayReadPath: (path: unknown): boolean => typeof path === 'string' && world.readable.has(path)
   }
@@ -106,8 +106,8 @@ export async function openLender(profile: string): Promise<Opened> {
   world.dialogs.length = 0
   world.readable.clear()
   world.handlers.clear()
-  const { SHARING: sharing } = await import('../../../src/App/Main/sharing')
-  const { SHARING_LENT: sharingLent } = await import('../../../src/App/Main/sharingLent')
+  const { SHARING: sharing } = await import('../../../src/App/MainProcess/sharing')
+  const { SHARING_LENT: sharingLent } = await import('../../../src/App/MainProcess/sharingLent')
   const share = { ...sharingLent, sharing } as unknown as Lender & {
     sharing: { routes: Route[] }
   }

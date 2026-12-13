@@ -177,25 +177,25 @@ vi.mock(
     )
 )
 
-vi.mock('../../../src/App/Main/applyHeadlessSwitches', () => ({
+vi.mock('../../../src/App/MainProcess/applyHeadlessSwitches', () => ({
   applyHeadlessSwitches: noting('headless')
 }))
-vi.mock('../../../src/App/Main/installCrashHooks', () => ({
+vi.mock('../../../src/App/MainProcess/installCrashHooks', () => ({
   installCrashHooks: noting('crashHooks')
 }))
-vi.mock('../../../src/App/Main/installNetworkKillSwitch', () => ({
+vi.mock('../../../src/App/MainProcess/installNetworkKillSwitch', () => ({
   installNetworkKillSwitch: (): void => {
     note('killSwitch')
     if (held.options.settings?.['killSwitchFails'] === true) throw new Error('no session')
   }
 }))
-vi.mock('../../../src/App/Main/installMenu', () => ({
+vi.mock('../../../src/App/MainProcess/installMenu', () => ({
   installMenu: (): void => {
     note('menu')
     if (held.options.settings?.['menuFails'] === true) throw new Error('menu broke')
   }
 }))
-vi.mock('../../../src/App/Main/createWindow', () => ({
+vi.mock('../../../src/App/MainProcess/createWindow', () => ({
   createWindow: (options: { readonly show?: unknown }): WindowFake => {
     note(`window show=${String(options.show)}`)
     const made = openWindow({ ...options })
@@ -203,7 +203,7 @@ vi.mock('../../../src/App/Main/createWindow', () => ({
     return made
   }
 }))
-vi.mock('../../../src/App/Main/vault', () => ({
+vi.mock('../../../src/App/MainProcess/vault', () => ({
   VAULT: {
     settings: (): unknown => held.options.settings ?? {},
     storeText: (name: string): string => {
@@ -212,20 +212,20 @@ vi.mock('../../../src/App/Main/vault', () => ({
     }
   }
 }))
-vi.mock('../../../src/App/Main/mainLocale', () => ({
+vi.mock('../../../src/App/MainProcess/mainLocale', () => ({
   MAIN_LOCALE: {
     chosen: (chosen: unknown): void => {
       note(`locale ${String(chosen)}`)
     }
   }
 }))
-vi.mock('../../../src/App/Main/t', () => ({ t: (key: string): string => key }))
-vi.mock('../../../src/App/Main/appendLog', () => ({
+vi.mock('../../../src/App/MainProcess/t', () => ({ t: (key: string): string => key }))
+vi.mock('../../../src/App/MainProcess/appendLog', () => ({
   appendLog: (record: LogRecord): void => {
     held.logged.push(record)
   }
 }))
-vi.mock('../../../src/App/Main/backupOffer', () => ({
+vi.mock('../../../src/App/MainProcess/backupOffer', () => ({
   BACKUP_OFFER: {
     lend: (offer: () => unknown): void => {
       note('offer lent')
@@ -234,7 +234,7 @@ vi.mock('../../../src/App/Main/backupOffer', () => ({
     offer: (): void => undefined
   }
 }))
-vi.mock('../../../src/App/Main/backupArchive', () => ({
+vi.mock('../../../src/App/MainProcess/backupArchive', () => ({
   BACKUP_ARCHIVE: {
     lend: (backup: unknown): void => {
       note('archive lent')
@@ -242,7 +242,7 @@ vi.mock('../../../src/App/Main/backupArchive', () => ({
     }
   }
 }))
-vi.mock('../../../src/App/Main/startModules', () => ({
+vi.mock('../../../src/App/MainProcess/startModules', () => ({
   startModules: (lent: Readonly<Record<string, unknown>>): unknown => {
     note('startModules')
     held.startedWith = lent
@@ -250,25 +250,25 @@ vi.mock('../../../src/App/Main/startModules', () => ({
     return { backup: held.backup, lan: { start: noting('lanStart') } }
   }
 }))
-vi.mock('../../../src/App/Main/launcher', () => ({
+vi.mock('../../../src/App/MainProcess/launcher', () => ({
   LAUNCHER: { destroy: noting('launcherDestroy') }
 }))
-vi.mock('../../../src/App/Main/ensureMainWindow', () => ({
+vi.mock('../../../src/App/MainProcess/ensureMainWindow', () => ({
   ensureMainWindow: (): null => {
     note('ensureMainWindow')
     return null
   }
 }))
-vi.mock('../../../src/App/Main/startQuickLook', () => ({
+vi.mock('../../../src/App/MainProcess/startQuickLook', () => ({
   startQuickLook: (opener: (options: unknown) => unknown, shortcut: unknown): void => {
     note(`quickLook ${String(shortcut)}`)
     held.quickLookOpener = opener
   }
 }))
-vi.mock('../../../src/App/Main/toggleQuickLook', () => ({
+vi.mock('../../../src/App/MainProcess/toggleQuickLook', () => ({
   toggleQuickLook: noting('toggleQuickLook')
 }))
-vi.mock('../../../src/App/Main/appTray', () => ({
+vi.mock('../../../src/App/MainProcess/appTray', () => ({
   APP_TRAY: {
     attachCloseToTray: (window: unknown, isCloseToTray: () => unknown): void => {
       note(`attachCloseToTray ${String(held.windows.indexOf(window as WindowFake))}`)
@@ -281,11 +281,11 @@ vi.mock('../../../src/App/Main/appTray', () => ({
     markQuitting: noting('markQuitting')
   }
 }))
-vi.mock('../../../src/App/Main/watchForBundleUpdate', () => ({
+vi.mock('../../../src/App/MainProcess/watchForBundleUpdate', () => ({
   watchForBundleUpdate: noting('bundleUpdate')
 }))
-vi.mock('../../../src/App/Main/startMcp', () => ({ startMcp: noting('mcp') }))
-vi.mock('../../../src/App/Main/cliRoute', () => ({
+vi.mock('../../../src/App/MainProcess/startMcp', () => ({ startMcp: noting('mcp') }))
+vi.mock('../../../src/App/MainProcess/cliRoute', () => ({
   CLI_ROUTE: {
     routeCliArgv: (argv: unknown, cwd: unknown, command: unknown): void => {
       note('routeCli')
@@ -310,7 +310,7 @@ vi.mock('../../../src/Modules/Comparison/index', () => ({
       route([path])
     }
 }))
-vi.mock('../../../src/App/Main/cli', async () => {
+vi.mock('../../../src/App/MainProcess/cli', async () => {
   const { startCli } = await import('../../../src/Modules/Cli/index')
   const real = startCli({
     translate: (key) => key,
@@ -342,15 +342,15 @@ vi.mock('../../../src/App/Main/cli', async () => {
     }
   }
 })
-vi.mock('../../../src/App/Main/comparison', () => ({ COMPARISON: { routes: [] } }))
-vi.mock('../../../src/App/Main/imageExport', () => ({ IMAGE_EXPORT: { routes: [] } }))
-vi.mock('../../../src/App/Main/sharing', () => ({ SHARING: { routes: [] } }))
-vi.mock('../../../src/App/Main/merge', () => ({ MERGE: { routes: [] } }))
-vi.mock('../../../src/App/Main/snippets', () => ({ SNIPPETS: { routes: [] } }))
-vi.mock('../../../src/App/Main/mailLent', () => ({ mailLent: {} }))
-vi.mock('../../../src/App/Main/runnerLent', () => ({ runnerLent: {} }))
-vi.mock('../../../src/App/Main/claudeLent', () => ({ claudeLent: {} }))
-vi.mock('../../../src/App/Main/lanLent', () => ({ lanLent: {} }))
+vi.mock('../../../src/App/MainProcess/comparison', () => ({ COMPARISON: { routes: [] } }))
+vi.mock('../../../src/App/MainProcess/imageExport', () => ({ IMAGE_EXPORT: { routes: [] } }))
+vi.mock('../../../src/App/MainProcess/sharing', () => ({ SHARING: { routes: [] } }))
+vi.mock('../../../src/App/MainProcess/merge', () => ({ MERGE: { routes: [] } }))
+vi.mock('../../../src/App/MainProcess/snippets', () => ({ SNIPPETS: { routes: [] } }))
+vi.mock('../../../src/App/MainProcess/mailLent', () => ({ mailLent: {} }))
+vi.mock('../../../src/App/MainProcess/runnerLent', () => ({ runnerLent: {} }))
+vi.mock('../../../src/App/MainProcess/claudeLent', () => ({ claudeLent: {} }))
+vi.mock('../../../src/App/MainProcess/lanLent', () => ({ lanLent: {} }))
 
 const flush = async (): Promise<void> => {
   for (let turn = 0; turn < 20; turn += 1) await Promise.resolve()
@@ -407,7 +407,7 @@ export async function launch(options: LaunchOptions = {}): Promise<void> {
   forgetLaunch(options)
   stageCommandLine(options)
   vi.resetModules()
-  await import('../../../src/App/Main/main')
+  await import('../../../src/App/MainProcess/main')
   await flush()
 }
 

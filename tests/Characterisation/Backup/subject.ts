@@ -1,7 +1,7 @@
 // The one file that knows where the Backup module's main-process code lives.
 // The suites beside it were frozen through the conversion; only these bindings moved.
 import { join } from 'node:path'
-import { startModules } from '../../../src/App/Main/startModules'
+import { startModules } from '../../../src/App/MainProcess/startModules'
 import { RollingBackupService } from '../../../src/Modules/Backup/Application/RollingBackupService'
 import { BACKUP_ENTRY as MODULE_ENTRY } from '../../../src/Modules/Backup/Domain/backupEntry'
 import { backupName as moduleBackupName } from '../../../src/Modules/Backup/Domain/backupName'
@@ -15,7 +15,7 @@ import { WINDOW_HOURS as MODULE_WINDOW } from '../../../src/Modules/Backup/Domai
 import { BackupFolderGateway } from '../../../src/Modules/Backup/Infrastructure/BackupFolderGateway'
 import { checkDestination as moduleCheck } from '../../../src/Modules/Backup/Infrastructure/checkDestination'
 import { zipArchive } from '../../../src/Modules/Backup/Infrastructure/zipArchive'
-import { idleLegacyMain } from '../../App/Main/idleLegacyMain'
+import { idleLegacyMain } from '../../App/MainProcess/idleLegacyMain'
 
 type Handler = (event: unknown, request: unknown) => unknown
 type Fields = Readonly<Record<string, unknown>>
