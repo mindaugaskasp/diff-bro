@@ -9,7 +9,6 @@
 import { vi } from 'vitest'
 import { composePreload } from '../../../src/App/Preload/composePreload'
 import { legacyComparisonApi } from '../../../src/App/Preload/legacyComparisonApi'
-import type { Route } from '../../../src/Shared/Ipc/route'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
@@ -115,14 +114,12 @@ export async function openDesk(profile: string): Promise<Desk> {
   })
   for (const kept of [world.windows, world.asked]) kept.length = 0
   for (const kept of [world.clipboardText, world.clipboardBytes, world.handlers]) kept.clear()
-  const lender = (await import('../../../src/main/files.js')) as unknown as {
-    comparison: { routes: Route[] }
-  }
+  const { COMPARISON: comparison } = await import('../../../src/App/Main/comparison')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const host = {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)
   }
-  registerChannels(host, lender.comparison.routes, (): void => undefined)
+  registerChannels(host, comparison.routes, (): void => undefined)
   const apiFrom = (from: object): ReturnType<typeof legacyComparisonApi> =>
     legacyComparisonApi(
       composePreload(async (channel, request) =>

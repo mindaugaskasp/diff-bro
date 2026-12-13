@@ -203,7 +203,7 @@ discarding it. **Settings → Storage** turns the whole thing off — which also
 forgets the session already stored, rather than merely skipping the next write. There is one difference from a loaded file: a restored comparison
 is the text as you left it, and stops following the file on disk until you open
 that file again — a path is only re-readable after you choose it (see the
-provenance allowlist in `src/main/files.js`).
+provenance allowlist in `src/Modules/Comparison`, lent by `src/App/Main/comparison.ts`).
 
 **Where data lives.** Saved diffs (`vault.json`), snippets (`snippets.json`),
 the open session (`session.json`), and the key files (`identity.*`, `trusted-keys.json`, `vault.key`) are written

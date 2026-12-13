@@ -2,7 +2,6 @@
 // `node scripts/check-js-remaining.mjs --prune` drops entries whose file is gone.
 export const JS_REMAINING = [
   'src/main/cliRoute.js',
-  'src/main/files.js',
   'src/main/index.js',
   'src/main/lan/lanIpc.js',
   'src/main/mail.js',
@@ -32,7 +31,6 @@ export const JS_REMAINING = [
   'src/renderer/src/utils/commandPalette.js',
   'src/renderer/src/utils/commands.js',
   'src/renderer/src/utils/props.js',
-  'tests/main/exportFile.test.js',
   'tests/renderer/composables/useDataDirMove.test.js',
   'tests/renderer/composables/useSettingsDraft.test.js',
   'tests/renderer/menuMap.test.js',

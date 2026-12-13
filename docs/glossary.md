@@ -64,7 +64,7 @@ where the concept lives in this repo.
   The `.xlsx` reader caps input, per-entry, total, and ratio.
 - **Provenance allowlist** — main only reads a file path the user actually
   chose (dialog or real drop); a path the renderer invents is refused
-  (`src/main/files.js`).
+  (`src/App/Main/comparison.ts`).
 
 ## Cryptography (sharing & vault)
 

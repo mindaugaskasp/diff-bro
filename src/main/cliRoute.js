@@ -13,7 +13,7 @@ import {
   startMerge
 } from '../Modules/Merge/index'
 import { ensureMainWindow } from '../App/Main/ensureMainWindow'
-import { allowCliPath } from './files'
+import { COMPARISON } from '../App/Main/comparison'
 import { t } from '../App/Main/t'
 import { appendLog } from '../App/Main/appendLog'
 
@@ -94,7 +94,7 @@ function deliver(command) {
 export function routeOpenWith(files) {
   const list = (files ?? []).filter((f) => typeof f === 'string' && f.trim())
   if (!list.length) return
-  list.forEach(allowCliPath)
+  list.forEach((path) => COMPARISON.allowPath(path))
   deliver({ name: 'open-with', files: list })
 }
 
@@ -154,7 +154,7 @@ function deliverResolved(command, cwd) {
   withRevisionsResolved(command, cwd)
     .then((ready) => {
       if (!ready) return
-      ready.files.forEach(allowCliPath)
+      ready.files.forEach((path) => COMPARISON.allowPath(path))
       deliver(ready)
     })
     // A path the fence refuses THROWS. Without this it opened nothing, said
@@ -188,7 +188,7 @@ function routeCommand(command, cwd) {
   // Vouch for the paths before the renderer asks for them: file:read honours
   // only what main has already approved.
   if (command?.name === 'open-with') return void routeOpenWith(command.files)
-  if (command?.name === 'compare') command.files.forEach(allowCliPath)
+  if (command?.name === 'compare') command.files.forEach((path) => COMPARISON.allowPath(path))
   deliver(command)
 }
 

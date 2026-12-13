@@ -9,7 +9,6 @@
 import { vi } from 'vitest'
 import { composePreload } from '../../../src/App/Preload/composePreload'
 import { legacyComparisonApi } from '../../../src/App/Preload/legacyComparisonApi'
-import type { Route } from '../../../src/Shared/Ipc/route'
 import { type Run, runsOf } from './coreSubject'
 
 type Fields = Readonly<Record<string, unknown>>
@@ -46,6 +45,8 @@ const newScript = (): Script => ({
   prompts: []
 })
 
+const ASKING_PAGE = {}
+
 const world: World = { profile: '', script: newScript(), handlers: new Map() }
 
 function pickedAnswer(path: string | null, field: 'filePaths' | 'filePath'): Fields {
@@ -57,7 +58,11 @@ vi.mock('electron', () => ({
   app: {
     ['getPath']: (name: string): string => (name === 'userData' ? world.profile : '/nowhere')
   },
-  ['BrowserWindow']: { fromWebContents: (): object => ({ id: 1 }) },
+  ['BrowserWindow']: {
+    fromWebContents: (): object => ({ id: 1 }),
+    // Main now finds the asking window among those open, by its page.
+    ['getAllWindows']: (): object[] => [{ id: 1, webContents: ASKING_PAGE }]
+  },
   clipboard: {},
   ipcMain: {
     handle: (channel: string, listener: Listener): void => {
@@ -131,8 +136,6 @@ export interface Gate {
   closeStream(token: unknown): Promise<void>
 }
 
-type Legacy = Record<string, (...given: readonly unknown[]) => unknown>
-
 function exportAnswer(answer: unknown): Fields {
   const { error, canceled: isClosed, ...rest } = answer as Fields
   if (isClosed === true) return { isCancelled: true }
@@ -147,16 +150,14 @@ const fieldsOf = (asked: unknown): Fields =>
 export async function openGate(profile: string): Promise<Gate> {
   vi.resetModules()
   Object.assign(world, { profile, script: newScript(), handlers: new Map() })
-  const lender = (await import('../../../src/main/files.js')) as unknown as Legacy & {
-    comparison: { routes: Route[] }
-  }
+  const { COMPARISON: comparison } = await import('../../../src/App/Main/comparison')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const host = {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)
   }
-  registerChannels(host, lender.comparison.routes, (): void => undefined)
+  registerChannels(host, comparison.routes, (): void => undefined)
   const ask = (channel: string, request: unknown): Promise<unknown> =>
-    Promise.resolve(world.handlers.get(channel)?.({ sender: {} }, request))
+    Promise.resolve(world.handlers.get(channel)?.({ sender: ASKING_PAGE }, request))
   const modules = composePreload(ask)
   const api = legacyComparisonApi(modules)
   return {
@@ -167,9 +168,9 @@ export async function openGate(profile: string): Promise<Gate> {
       await ask('file:allowDropPath', { path })
     },
     allowCli: (path): void => {
-      lender['allowCliPath']?.(path)
+      comparison.allowPath(path)
     },
-    mayRead: (path) => lender['mayReadPath']?.(path) === true,
+    mayRead: (path) => comparison.mayReadPath(path),
     clipboardFiles: async () => (await api.readClipboardFiles()).map(servedOf),
     read: async (path, isQuiet) =>
       servedOf(await api.readFile(path, isQuiet === undefined ? undefined : { quiet: isQuiet })),

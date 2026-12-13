@@ -52,7 +52,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/utils/commandPalette.js': 1,
   'src/renderer/src/utils/commands.js': 13,
   'src/renderer/src/utils/props.js': 4,
-  'tests/main/exportFile.test.js': 4,
   'tests/renderer/composables/useDataDirMove.test.js': 1,
   'tests/renderer/composables/useSettingsDraft.test.js': 1,
   'tests/renderer/menuMap.test.js': 2,

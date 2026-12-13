@@ -108,9 +108,11 @@ vi.mock('electron', () => ({
 
 // The read gate is the Comparison module's: here a path is readable when the
 // case says a window was handed it.
-vi.mock('../../../src/main/files.js', () => ({
-  mayReadPath: (path: unknown): boolean =>
-    typeof path === 'string' && world.script.readable.has(path)
+vi.mock('../../../src/App/Main/comparison', () => ({
+  COMPARISON: {
+    mayReadPath: (path: unknown): boolean =>
+      typeof path === 'string' && world.script.readable.has(path)
+  }
 }))
 
 // A legacy answer, read by meaning: what it told or why it refused.

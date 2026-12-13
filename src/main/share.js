@@ -5,7 +5,7 @@ import { clipboard, dialog, safeStorage } from 'electron'
 import { VAULT } from '../App/Main/vault'
 import { isValidEmail, normalizeEmail } from '../Modules/Mail/index'
 import { keyFileName, startSharing } from '../Modules/Sharing/index'
-import { mayReadPath } from './files'
+import { COMPARISON } from '../App/Main/comparison'
 import { t } from '../App/Main/t'
 
 const backup = {}
@@ -40,7 +40,7 @@ export const sharing = startSharing({
     },
     clipboardText: () => clipboard.readText(),
     copyText: (text) => clipboard.writeText(text),
-    canRead: (path) => mayReadPath(path)
+    canRead: (path) => COMPARISON.mayReadPath(path)
   },
   addresses: { isValid: isValidEmail, normalizedEmail: normalizeEmail },
   archive: {
