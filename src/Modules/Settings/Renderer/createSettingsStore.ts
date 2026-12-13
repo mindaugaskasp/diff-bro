@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { settingsStateFrom } from '../Domain/settingsStateFrom'
+import { settingsStateFrom } from '../Domain/SettingsState/settingsStateFrom'
 import { keepActions } from './keepActions'
 import { limitActions } from './limitActions'
 import { looseSwitches } from './looseSwitches'

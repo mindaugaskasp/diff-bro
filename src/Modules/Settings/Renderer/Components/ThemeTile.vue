@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import type { Theme } from '../../Domain/Theme'
+import type { Theme } from '../../Domain/Theme/Theme'
 
 // One theme in the picker, as a specimen: a ground, an accent, two rules
 // of text and the pair of a diff. Its opaque ground is also what bounds

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { FILE_TYPE_LIMITS } from '../../Domain/fileTypeLimits'
-import { NUMERIC_LIMITS } from '../../Domain/numericLimits'
+import { FILE_TYPE_LIMITS } from '../../Domain/Limit/fileTypeLimits'
+import { NUMERIC_LIMITS } from '../../Domain/Limit/numericLimits'
 import type { SettingsStore } from '../SettingsStore'
 
 defineProps<{ store: SettingsStore }>()

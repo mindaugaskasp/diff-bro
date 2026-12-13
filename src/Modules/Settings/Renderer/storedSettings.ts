@@ -1,4 +1,4 @@
-import type { SettingsState } from '../Domain/SettingsState'
+import type { SettingsState } from '../Domain/SettingsState/SettingsState'
 
 // What of the state the settings file holds. The theme is not among it:
 // that is kept under a key of its own.

@@ -1,4 +1,4 @@
-import type { BackupCopy } from '../Domain/BackupCopy'
+import type { BackupCopy } from '../Domain/Backup/BackupCopy'
 
 export interface RestoredCounts {
   readonly diffs: number

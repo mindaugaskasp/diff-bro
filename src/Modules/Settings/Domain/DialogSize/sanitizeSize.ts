@@ -1,4 +1,4 @@
-import { clampNumber } from './clampNumber'
+import { clampNumber } from '../Limit/clampNumber'
 
 // The ends a remembered size is kept between, so that an old file cannot
 // bring back an absurd box.

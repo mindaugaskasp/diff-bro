@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import type { BackupCopy } from '../../../../src/Modules/Settings/Domain/BackupCopy'
+import type { BackupCopy } from '../../../../src/Modules/Settings/Domain/Backup/BackupCopy'
 import type {
   BackupShelf,
   RestoredCounts

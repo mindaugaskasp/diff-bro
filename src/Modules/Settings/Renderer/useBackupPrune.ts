@@ -1,9 +1,9 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
 import { t } from '../../../Shared/Ui/Locale/t'
-import type { BackupCopy } from '../Domain/BackupCopy'
-import { backupBytes } from '../Domain/backupBytes'
-import { byteSize } from '../Domain/byteSize'
-import { staleBackups } from '../Domain/staleBackups'
+import type { BackupCopy } from '../Domain/Backup/BackupCopy'
+import { backupBytes } from '../Domain/Backup/backupBytes'
+import { byteSize } from '../Domain/Backup/byteSize'
+import { staleBackups } from '../Domain/Backup/staleBackups'
 
 type Age = '7' | '14'
 

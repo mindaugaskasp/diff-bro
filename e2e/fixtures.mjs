@@ -6,7 +6,7 @@ import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { workerEnv } from './workerEnv.mjs'
 import { loggedErrors } from '../scripts/lib/packagedSmoke.mjs'
-import { settingsGroups } from '../src/Modules/Settings/Domain/settingsGroups.ts'
+import { settingsGroups } from '../src/Modules/Settings/Domain/Navigation/settingsGroups.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const MAIN = join(ROOT, 'build', 'main', 'index.js')

@@ -1,5 +1,5 @@
 import { type Ref, onMounted, ref } from 'vue'
-import type { BackupCopy } from '../Domain/BackupCopy'
+import type { BackupCopy } from '../Domain/Backup/BackupCopy'
 import type { BackupShelf, RestoredCounts } from './BackupShelf'
 
 export interface BackupShelfShown {

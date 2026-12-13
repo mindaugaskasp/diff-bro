@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { acceleratorLabel } from '../../../../Shared/Kernel/acceleratorLabel'
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
-import { shortcutGroups } from '../../Domain/shortcutGroups'
+import { shortcutGroups } from '../../Domain/Shortcut/shortcutGroups'
 import type { SettingsStore } from '../SettingsStore'
 
 // Help ▸ Keyboard Shortcuts: every shortcut the app advertises, by group.

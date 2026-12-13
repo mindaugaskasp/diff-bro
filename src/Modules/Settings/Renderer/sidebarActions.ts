@@ -1,4 +1,4 @@
-import { sanitizeSidebarPanel } from '../Domain/sanitizeSidebarPanel'
+import { sanitizeSidebarPanel } from '../Domain/SidebarPanel/sanitizeSidebarPanel'
 import type { SettingsSelf, SidebarActions } from './SettingsStore'
 
 export function sidebarActions(): SidebarActions & ThisType<SettingsSelf> {

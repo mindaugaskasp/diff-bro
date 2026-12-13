@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { launcherTheme } from '../../../../src/App/RendererProcess/QuickLook/launcherTheme'
-import { themeForDay } from '../../../../src/Modules/Settings/Domain/themeForDay'
+import { themeForDay } from '../../../../src/Modules/Settings/Domain/Theme/themeForDay'
 
 const keepStored = (kept: Readonly<Record<string, string>>): void => {
   Reflect.set(window, 'api', { storeLoad: (name: string): string | null => kept[name] ?? null })

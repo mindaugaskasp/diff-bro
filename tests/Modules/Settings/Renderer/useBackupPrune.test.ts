@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import type { BackupCopy } from '../../../../src/Modules/Settings/Domain/BackupCopy'
+import type { BackupCopy } from '../../../../src/Modules/Settings/Domain/Backup/BackupCopy'
 import { useBackupPrune } from '../../../../src/Modules/Settings/Renderer/useBackupPrune'
 
 const NOW = Date.UTC(2026, 11, 13)

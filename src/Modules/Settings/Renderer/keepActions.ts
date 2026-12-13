@@ -1,4 +1,4 @@
-import { settingsStateFrom } from '../Domain/settingsStateFrom'
+import { settingsStateFrom } from '../Domain/SettingsState/settingsStateFrom'
 import { settingsFile } from './settingsFile'
 import type { SettingsPorts } from './SettingsPorts'
 import type { KeepActions, SettingsSelf } from './SettingsStore'

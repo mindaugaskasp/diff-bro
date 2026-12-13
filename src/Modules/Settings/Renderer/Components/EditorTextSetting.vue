@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import { fontStack } from '../../Domain/fontStack'
-import { installedFonts } from '../../Domain/installedFonts'
+import { fontStack } from '../../Domain/Font/fontStack'
+import { installedFonts } from '../../Domain/Font/installedFonts'
 import type { EditorFontStore } from '../createEditorFontStore'
 
 // The face and the size of the editor's text, with a sample of both.

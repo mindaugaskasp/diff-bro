@@ -1,8 +1,8 @@
-import { clampBackupHours } from '../Domain/clampBackupHours'
-import { clampNumber } from '../Domain/clampNumber'
-import { FILE_TYPE_LIMITS } from '../Domain/fileTypeLimits'
-import { NUMERIC_LIMITS } from '../Domain/numericLimits'
-import { sanitizeSize } from '../Domain/sanitizeSize'
+import { clampBackupHours } from '../Domain/Backup/clampBackupHours'
+import { clampNumber } from '../Domain/Limit/clampNumber'
+import { FILE_TYPE_LIMITS } from '../Domain/Limit/fileTypeLimits'
+import { NUMERIC_LIMITS } from '../Domain/Limit/numericLimits'
+import { sanitizeSize } from '../Domain/DialogSize/sanitizeSize'
 import type { LimitActions, LimitName, SettingsSelf } from './SettingsStore'
 
 const isLimitName = (name: string): name is LimitName => name in NUMERIC_LIMITS

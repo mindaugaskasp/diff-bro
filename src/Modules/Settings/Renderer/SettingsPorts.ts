@@ -1,4 +1,4 @@
-import type { Outside } from '../Domain/settingsStateFrom'
+import type { Outside } from '../Domain/SettingsState/settingsStateFrom'
 
 export interface SettingsPorts {
   // The settings file and, under a key of its own since long before it,

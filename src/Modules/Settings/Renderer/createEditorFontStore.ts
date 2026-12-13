@@ -1,6 +1,6 @@
 import { type StoreDefinition, defineStore } from 'pinia'
 import type { Persistence } from '../../../Shared/Ports/Persistence'
-import { isEditorFont } from '../Domain/isEditorFont'
+import { isEditorFont } from '../Domain/Font/isEditorFont'
 
 // Its own key in the store: the settings file was full when it came.
 const KEY = 'editorFont'

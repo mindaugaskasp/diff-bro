@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import type { SettingsGroup } from '../../Domain/SettingsGroup'
+import type { SettingsGroup } from '../../Domain/Navigation/SettingsGroup'
 
 defineProps<{ groups: readonly SettingsGroup[]; page: string; open: string | null }>()
 defineEmits<{ page: [id: string]; group: [id: string] }>()

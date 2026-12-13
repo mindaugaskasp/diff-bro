@@ -1,4 +1,4 @@
-import type { DialogSize } from './sanitizeSize'
+import type { DialogSize } from '../DialogSize/sanitizeSize'
 
 // The preferences, under the names the settings file keeps them by. They
 // are plain text on disk: nothing here is a secret.
