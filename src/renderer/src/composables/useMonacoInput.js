@@ -3,7 +3,7 @@ import * as monaco from 'monaco-editor'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useEditorText } from './useEditorText'
 import { MONACO_THEME, applyMonacoTheme } from './useMonacoTheme'
-import { indentStyleFor } from '../utils/indentStyle'
+import { indentStyleFor } from '../../../Shared/Kernel/indentStyleFor'
 
 // A Monaco editor bound to a `content` ref: two-way sync, live language switching,
 // theme mirrored in.

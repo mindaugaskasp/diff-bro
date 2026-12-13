@@ -5,7 +5,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { BACKUP_HOURS } from '../../../Modules/Settings/renderer'
 import { ago } from '../utils/relativeTime'
-import { byteSize } from '../utils/byteSize'
+import { byteSize } from '../../../Modules/Settings/renderer'
 import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 

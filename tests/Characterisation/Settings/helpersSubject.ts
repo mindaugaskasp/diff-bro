@@ -4,12 +4,16 @@
 // the shortcuts the app advertises. The suite beside it is frozen
 // through the conversion; only these bindings move.
 import { buildMenus } from '../../../src/renderer/src/menus.js'
-import { byteSize as legacyByteSize } from '../../../src/renderer/src/utils/byteSize.js'
-import { hintFits as legacyHintFits } from '../../../src/renderer/src/utils/fieldHint.js'
-import * as history from '../../../src/renderer/src/utils/historyWidth.js'
-import { indentStyleFor as legacyIndent } from '../../../src/renderer/src/utils/indentStyle.js'
-import * as editorTheme from '../../../src/renderer/src/utils/monacoTheme.js'
-import { SHORTCUT_GROUPS } from '../../../src/renderer/src/utils/shortcuts.js'
+import { byteSize as legacyByteSize } from '../../../src/Modules/Settings/Domain/byteSize'
+import { editorThemeOf as ownThemeOf } from '../../../src/Modules/Settings/Domain/editorThemeOf'
+import { EDITOR_THEME_TOKENS as OWN_TOKENS } from '../../../src/Modules/Settings/Domain/editorThemeTokens'
+import { shortcutGroups as ownGroups } from '../../../src/Modules/Settings/Domain/shortcutGroups'
+import { clampHistoryWidth as ownClamp } from '../../../src/Modules/Snippets/Domain/clampHistoryWidth'
+import { HISTORY_MIN_WIDTH } from '../../../src/Modules/Snippets/Domain/historyMinWidth'
+import { HISTORY_WIDTH as OWN_WIDTH } from '../../../src/Modules/Snippets/Domain/historyWidth'
+import { historyWidthOf as ownWidthOf } from '../../../src/Modules/Snippets/Domain/historyWidthOf'
+import { indentStyleFor as legacyIndent } from '../../../src/Shared/Kernel/indentStyleFor'
+import { isHintClear as legacyHintFits } from '../../../src/Shared/Kernel/isHintClear'
 
 type Loose = (...given: readonly unknown[]) => unknown
 const run = (rule: unknown, ...given: readonly unknown[]): never =>
@@ -25,13 +29,12 @@ export const isHintClear = (measured: {
   gap: number
 }): boolean => run(legacyHintFits, measured)
 
-export const HISTORY_WIDTH: number = history.HISTORY_W
-export const HISTORY_MIN: number = history.HISTORY_MIN
+export const HISTORY_WIDTH: number = OWN_WIDTH
+export const HISTORY_MIN: number = HISTORY_MIN_WIDTH
 export const clampHistoryWidth = (width: unknown, space: number): number =>
-  run(history.clampHistoryWidth, width, space)
+  run(ownClamp, width, space)
 // The width the panel was left at, from what is stored of it.
-export const historyWidthOf = (stored: string | null): number =>
-  run(history.readHistoryWidth, stored)
+export const historyWidthOf = (stored: string | null): number => run(ownWidthOf, stored)
 
 export const indentStyleFor = (language: string): { ['insertSpaces']: boolean; tabSize: number } =>
   run(legacyIndent, language)
@@ -43,9 +46,9 @@ export interface EditorTheme {
   colors: Record<string, string>
 }
 
-export const EDITOR_THEME_TOKENS = editorTheme.MONACO_TOKENS as readonly string[]
+export const EDITOR_THEME_TOKENS = OWN_TOKENS as readonly string[]
 export const editorThemeOf = (resolved: Record<string, unknown>, isDark: boolean): EditorTheme =>
-  run(editorTheme.monacoThemeData, resolved, { dark: isDark })
+  run(ownThemeOf, resolved, isDark)
 
 export interface ShortcutGroup {
   readonly id: string
@@ -55,7 +58,7 @@ export interface ShortcutGroup {
 
 // The modifier of this platform, as the labels write it.
 export const MOD = navigator.platform.toUpperCase().includes('MAC') ? 'Cmd' : 'Ctrl'
-export const shortcutGroups = (): readonly ShortcutGroup[] => SHORTCUT_GROUPS
+export const shortcutGroups = (): readonly ShortcutGroup[] => ownGroups(MOD)
 
 interface MenuEntry {
   keys?: string

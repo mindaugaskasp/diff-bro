@@ -1,4 +1,3 @@
-// Each language's own convention; code that already has an indent keeps it (Monaco's detectIndentation).
 const TWO_SPACES = new Set([
   'yaml',
   'json',
@@ -11,11 +10,14 @@ const TWO_SPACES = new Set([
 ])
 const TABS = new Set(['go'])
 
-/**
- * @param {string} language
- * @returns {{ insertSpaces: boolean, tabSize: number }}
- */
-export function indentStyleFor(language) {
+interface IndentStyle {
+  readonly ['insertSpaces']: boolean
+  readonly tabSize: number
+}
+
+// The custom of each language. Code that is indented already keeps its
+// own: the editor detects that.
+export function indentStyleFor(language: string): IndentStyle {
   if (TABS.has(language)) return { insertSpaces: false, tabSize: 4 }
   return { insertSpaces: true, tabSize: TWO_SPACES.has(language) ? 2 : 4 }
 }

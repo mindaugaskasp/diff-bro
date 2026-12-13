@@ -2,9 +2,9 @@
 // Help → Keyboard Shortcuts: the grouped list (labels from utils/shortcuts.js).
 import { computed } from 'vue'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import { SHORTCUT_GROUPS } from '../utils/shortcuts'
+import { shortcutGroups } from '../../../Modules/Settings/renderer'
 import { acceleratorLabel } from '../../../Shared/Kernel/acceleratorLabel'
-import { isMac } from '../keys'
+import { MOD, isMac } from '../keys'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { useUiStore } from '../stores/uiStore'
 
@@ -13,9 +13,9 @@ const settings = useSettingsStore()
 const platform = isMac ? 'macOS' : 'this system'
 
 // The quick look-up binding is user-configurable (Settings → Shortcuts), so it's
-// appended to the View group live rather than hard-coded in SHORTCUT_GROUPS.
+// appended to the View group live rather than hard-coded in the groups.
 const groups = computed(() =>
-  SHORTCUT_GROUPS.map((g) =>
+  shortcutGroups(MOD).map((g) =>
     g.id === 'view'
       ? {
           ...g,

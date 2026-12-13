@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useHistoryResize } from '../../../src/renderer/src/composables/useHistoryResize'
-import { HISTORY_W } from '../../../src/renderer/src/utils/historyWidth'
+import { HISTORY_WIDTH as HISTORY_W } from '../../../src/Modules/Snippets/renderer'
 
 const stored = () => JSON.parse(localStorage.getItem('diffbro.historyPanel') ?? '{}')
 const move = (x) => window.dispatchEvent(new window.PointerEvent('pointermove', { clientX: x }))

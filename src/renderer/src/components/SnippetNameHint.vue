@@ -2,7 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { expandTemplates, hasTemplate } from '../../../Modules/Snippets/renderer'
-import { hintFits } from '../utils/fieldHint'
+import { isHintClear } from '../../../Shared/Kernel/isHintClear'
 
 const props = defineProps({
   name: { type: String, default: '' }
@@ -22,7 +22,7 @@ async function measure() {
   const field = el.value?.parentElement
   const typed = field?.querySelector('.ghost-typed')
   if (!typed) return
-  fits.value = hintFits({
+  fits.value = isHintClear({
     typedWidth: typed.offsetWidth,
     hintWidth: el.value.offsetWidth,
     fieldWidth: field.clientWidth,

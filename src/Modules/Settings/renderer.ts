@@ -1,4 +1,8 @@
 export { BACKUP_HOURS } from './Domain/backupHours'
+export { byteSize } from './Domain/byteSize'
+export { editorThemeOf } from './Domain/editorThemeOf'
+export { EDITOR_THEME_TOKENS } from './Domain/editorThemeTokens'
+export { shortcutGroups } from './Domain/shortcutGroups'
 export { clampBackupHours } from './Domain/clampBackupHours'
 export { clampNumber } from './Domain/clampNumber'
 export { DEFAULT_SNIPPET_DIALOG_SIZE } from './Domain/defaultSnippetDialogSize'

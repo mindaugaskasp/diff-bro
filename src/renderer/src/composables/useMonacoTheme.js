@@ -1,6 +1,6 @@
 import * as monaco from 'monaco-editor'
 import { isDarkTheme } from '../../../Modules/Settings/renderer'
-import { MONACO_TOKENS, monacoThemeData } from '../utils/monacoTheme'
+import { EDITOR_THEME_TOKENS, editorThemeOf } from '../../../Modules/Settings/renderer'
 
 // One name, redefined on every change: Monaco keys a theme by name, so
 // redefining and re-setting the same one is what re-tints a live editor.
@@ -16,7 +16,7 @@ function resolvedPalette() {
   document.body.appendChild(probe)
   const out = {}
   try {
-    for (const token of MONACO_TOKENS) {
+    for (const token of EDITOR_THEME_TOKENS) {
       probe.style.color = ''
       probe.style.color = `var(${token})`
       out[token] = getComputedStyle(probe).color
@@ -36,7 +36,7 @@ function resolvedPalette() {
 export function applyMonacoTheme(theme) {
   const dark = isDarkTheme(theme)
   try {
-    monaco.editor.defineTheme(MONACO_THEME, monacoThemeData(resolvedPalette(), { dark }))
+    monaco.editor.defineTheme(MONACO_THEME, editorThemeOf(resolvedPalette(), dark))
     monaco.editor.setTheme(MONACO_THEME)
   } catch {
     // A palette Monaco refuses is not worth taking the editor down for; the

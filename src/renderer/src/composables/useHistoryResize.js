@@ -1,6 +1,10 @@
 import { onBeforeUnmount, ref } from 'vue'
 import { loadPersisted, savePersisted } from '../persist'
-import { HISTORY_W, clampHistoryWidth, readHistoryWidth } from '../utils/historyWidth'
+import {
+  HISTORY_WIDTH,
+  clampHistoryWidth,
+  historyWidthOf
+} from '../../../Modules/Snippets/renderer'
 
 const KEY = 'historyPanel'
 
@@ -10,7 +14,7 @@ const KEY = 'historyPanel'
  * @param {() => number} space  current width of the area the panel shares
  */
 export function useHistoryResize(space) {
-  const width = ref(readHistoryWidth(loadPersisted(KEY)))
+  const width = ref(historyWidthOf(loadPersisted(KEY)))
   const resizing = ref(false)
   let from = 0
   let startX = 0
@@ -36,7 +40,7 @@ export function useHistoryResize(space) {
   }
 
   function reset() {
-    width.value = clampHistoryWidth(HISTORY_W, space())
+    width.value = clampHistoryWidth(HISTORY_WIDTH, space())
     save()
   }
 
