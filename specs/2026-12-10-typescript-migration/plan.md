@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                               |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 15 done; checkpoint held 2026-12-11; Iteration 15 (`Comparison`) is on `refactor/ts-comparison`, stacked on `refactor/ts-snippets`, local only |
-| **Progress** | 16 / 20 iterations — next is Iteration 16, `ImageExport`, `Tabs`, `Settings`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                              |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                 |
-| **Started**  | 2026-12-10                                                                                                                                                                    |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                      |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                  |
+|              |                                                                                                                                                                                                               |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 16 done; checkpoint held 2026-12-11; Iteration 16 (`ImageExport`, `Tabs`, `Settings`) is on `refactor/ts-shell-stores`, stacked on `refactor/ts-comparison`, local only |
+| **Progress** | 17 / 20 iterations — next is Iteration 17, `QuickLook`, `Onboarding`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                            |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                 |
+| **Started**  | 2026-12-10                                                                                                                                                                                                    |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                      |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                  |
 
 ## How an agent uses this file
 
@@ -777,7 +777,7 @@ Each follows the module loop. Notes are what is specific to the module.
       here. Adapters become classes implementing one `ComparisonAdapter`
       interface, registered in the composition root. Split into a stack: main
       cores → adapters → store → viewers.
-- [ ] **16 — `ImageExport`, `Tabs`, `Settings`.** Three small loops, one PR
+- [x] **16 — `ImageExport`, `Tabs`, `Settings`.** Three small loops, one PR
       each.
 - [ ] **17 — `QuickLook`, `Onboarding`.** `QuickLook` has the macOS-only spec:
       run `e2e/quick-look-window-recovery.spec.mjs` on the host, red→green by
@@ -2575,3 +2575,85 @@ across 20 themes.
 21. **`e2e/open-with`'s log-trail case fails on a macOS host and passes
     in Docker**: the app writes its log to the system's log folder there
     and the spec reads the profile's. It was so before this iteration.
+
+### Iteration 16 — 2026-12-13 (`ImageExport`, `Tabs`, `Settings`)
+
+| gate                 | result                                                                                                                |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`      | green at every commit; 8,023 unit tests at the close                                                                  |
+| frozen suites        | ImageExport 7, Tabs 6, Settings 5; each scored on the legacy code alone before its freeze, the lowest at 88.6%        |
+| mutation on new code | the tabs' store 96.5%                                                                                                 |
+| coverage             | `src/Modules/{ImageExport,Tabs,Settings}` with no gap in statements, branches, functions or lines, `.vue` files apart |
+| `make e2e`           | 831 passed, 4 skipped                                                                                                 |
+| theme sweep          | 6,040 measurements across 20 themes, all above their floors                                                           |
+| JavaScript left      | 232 files                                                                                                             |
+
+1. **ImageExport's main side is a lender.** `src/main/diffImage.js` calls
+   `startImageExport(ports)` and holds nothing else. The six channels are
+   typed; the picture stays main's to hold and no channel hands it back.
+2. **A picture of lines picked at the end of a long view showed the wrong
+   lines.** The first strip was cut from the top of the column even when
+   the band sat lower. `stripRect` takes the header only where the strip
+   starts at the top; a test failed first. One frozen case's rectangle was
+   corrected with it.
+3. **Monaco stays out of ImageExport too**: the highlighter works through
+   a `Tokenizer` port and the scrollers through a `Pane`, both bound in
+   `App/Renderer`.
+4. **The tabs' store takes the comparison on screen as a port.** It asks
+   for a snapshot, hands one back, and is told when the comparison is
+   cleared and before a file is brought into it; `useTabsStore.ts` binds
+   that over the comparison store's actions, by name, checked against its
+   type. The vault's cipher, the stored session and the two settings it
+   reads are ports as well.
+5. **Readers that were bare adjectives are questions or nouns**:
+   `activeTab`, `isVisible`, `isUnsaved`, `isSessionRead`, and on the
+   menu `isOpen` and `place`. A tab keeps the names a stored session
+   holds it by (`diffSaved`, `transient`, `sample`, `untitled`, `dirty`).
+6. **The session is written when the store's `liveDocument` changes.**
+   That reader is the comparison's snapshot and whether it is saved, which
+   is what a stored session holds, so the watcher needs no list of fields
+   to keep in step.
+7. **Three sentences left source for the catalogue**: the tab menu's five
+   labels, the two notices of a full strip with "Close one first", and the
+   line over the list of shortcuts. The titles `Untitled` and
+   `Pasted text` are still English in the Tabs Domain: a stored session
+   holds a tab's title, so translating them is a change to what is
+   stored, and is left for the shell.
+8. **A setting keeps the name the settings file holds it by**, behind a
+   computed key where the naming rule would ask for a prefix.
+9. **The Settings Domain is told what the machine says.** The system's
+   ground, the platform's default binding, the most tools remembered and
+   whether the app has a language reach `settingsStateFrom` as an
+   argument; `settingsOutside.ts` gathers them. The architecture gate
+   caught the one import of `Shared/I18n` that had slipped in.
+10. **What a shortcut may be is `Shared/Kernel`'s**, for Onboarding and
+    main ask it too; `shared-legacy/shortcuts.js` is gone. Main still has
+    its own copy of the check in `quickLookCore.js`, pinned to the shared
+    one by a test, until main converts.
+11. **Two setters answer nothing now**: `setQuickLookShortcut`, whose one
+    caller never read the answer, and the login item's, after which the
+    Desktop pane asks the system again. The naming rule forbids a mutator
+    that returns a value.
+12. **Module components take the store they show**, and what two panes
+    ask of main is bound in `App/Renderer/settingsDesks.ts`. Adding those
+    adapters to the legacy settings shell tripped the naming ratchet,
+    which is what sent them to the composition root.
+13. **The shared settings stylesheet is the module's**, and the four
+    legacy panes still link it from there.
+14. **ESLint's sibling fence is built only where a slice has a sibling.**
+    With one feature slice left the group was empty and the config
+    invalid; `siblingFence` leaves it out, and the fence's own tests skip
+    the sibling cases below two slices.
+15. **Left for later iterations, with the reason.** The settings dialog,
+    its draft, its navigation and the storage, backup, logs and git-tool
+    panes compose nine modules and are the shell's (19), with
+    `useDataDirMove`. `useSnippetInlineEdit`, `useSnippetTabs`,
+    `useTabContent` and `useSavedDiffOpen` move with the snippet document
+    (19). The legacy `vaultEncrypt` and `vaultDecrypt` on the preload have
+    no caller in the app; `scripts/recapture-screenshots.mjs` still uses
+    them, so they stay until the shell converts. `AppTooltip` is
+    `Shared/Ui`'s (18).
+16. **Four host-only e2e failures on macOS, all passing in Docker**:
+    `open-with`'s log trail (as in Iteration 15), `onboarding-core`'s
+    `Ctrl` key chip, `snippet-indent`'s paste with Ctrl+V, and one
+    `snippet-file` case that passed alone.
