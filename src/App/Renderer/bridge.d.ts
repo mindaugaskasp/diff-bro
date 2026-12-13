@@ -81,6 +81,8 @@ interface Bridge
   readonly toggleDevTools: () => Promise<void>
   readonly quit: () => Promise<void>
   readonly reportIssue: (title?: unknown) => Promise<void>
+  // DevTools is offered only to a build that is not packaged.
+  readonly ['isPackaged']: () => Promise<boolean>
   // The login item is the system's to hold: main asks it and sets it.
   readonly startAtLogin: () => Promise<unknown>
   readonly setStartAtLogin: (isOn: boolean) => Promise<LegacyAnswer>

@@ -6,7 +6,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/AppDialogs.vue': 1,
   'src/renderer/src/components/CommandPalette.vue': 3,
   'src/renderer/src/components/EncryptDecryptDialog.vue': 3,
-  'src/renderer/src/components/MenuBar.vue': 2,
   'src/renderer/src/components/TextToolDialog.vue': 2,
   'tests/setup.js': 5
 }
