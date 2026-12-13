@@ -3,6 +3,7 @@ import type { TextToolsPorts } from '../../Modules/TextTools/index'
 import { scryptDeriver } from '../../Modules/Vault/index'
 import { claudePortsOf } from './claudePortsOf'
 import { lanPortsOf } from './lanPortsOf'
+import { linkPortsOf } from './linkPortsOf'
 import { type MainModules, type MainPorts, composeMain } from './composeMain'
 import type { LegacyMain } from './LegacyMain'
 import { mailPortsOf } from './mailPortsOf'
@@ -87,6 +88,7 @@ export function startModules(legacy: LegacyMain): MainModules {
     runner: runnerPortsOf(legacy),
     claude: claudePortsOf(legacy),
     lan: lanPortsOf(legacy),
+    links: linkPortsOf(legacy),
     appDirectory: () => legacy.vault.folder(),
     storeFilePath: (fileName) => legacy.vault.fileAt(fileName),
     backupSettings: () => legacy.vault.settings(),

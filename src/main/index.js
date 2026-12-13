@@ -1,6 +1,7 @@
 import { stat } from 'node:fs/promises'
 import { app, clipboard, dialog, ipcMain } from 'electron'
-import { applyHeadlessSwitches, installNetworkKillSwitch } from './security'
+import { applyHeadlessSwitches } from '../App/Main/applyHeadlessSwitches'
+import { installNetworkKillSwitch } from '../App/Main/installNetworkKillSwitch'
 import { createWindow } from './window'
 import { registerDemoIpc } from './demoFiles'
 import { registerPresentationIpc } from './presentation'
@@ -23,7 +24,6 @@ import {
 } from './quickLook'
 import { attachCloseToTray, installTray, markQuitting, registerTrayIpc } from './tray'
 import { shouldStartHidden } from '../App/Main/shouldStartHidden'
-import { registerLinkIpc } from './links'
 import { appendLog, installCrashHooks, registerLoggerIpc } from './logger'
 import { cli, merge, registerCliIpc, routeCliArgv, routeOpenWith } from './cliRoute'
 import { MAIN_LOCALE } from '../App/Main/mainLocale'
@@ -166,7 +166,6 @@ const EARLY_IPC_STEPS = named([registerDemoIpc, registerQuickLookFocusIpc, regis
 const IPC_STEPS = named([
   registerMenuIpc,
   registerLoggerIpc,
-  registerLinkIpc,
   registerCliIpc,
   registerTrayIpc,
   registerModules

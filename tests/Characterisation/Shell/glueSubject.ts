@@ -82,8 +82,14 @@ interface SecurityGlue {
   readonly applyHeadlessSwitches: () => void
 }
 
-const loadSecurity = async (): Promise<SecurityGlue> =>
-  await import('../../../src/main/security.js')
+const loadSecurity = async (): Promise<SecurityGlue> => {
+  const killSwitch = await import('../../../src/App/Main/installNetworkKillSwitch')
+  const headless = await import('../../../src/App/Main/applyHeadlessSwitches')
+  return {
+    installNetworkKillSwitch: killSwitch.installNetworkKillSwitch,
+    applyHeadlessSwitches: headless.applyHeadlessSwitches
+  }
+}
 
 export interface KillSwitch {
   // Every answer the session gives a page asking for the permission.
@@ -183,15 +189,49 @@ export interface LinkRoutes extends Desk {
   openLink: (url: unknown) => Promise<unknown>
 }
 
+// The link routes as main registers them: through the channels, with the
+// dialog and the browser lent by legacy main.
+async function registerLinkRoutes(ipc: {
+  ['handle']: (name: string, listener: never) => void
+}): Promise<void> {
+  const electron = await import('electron')
+  const { linkRoutes } = await import('../../../src/Modules/Links/index')
+  const { linkPortsOf } = await import('../../../src/App/Main/linkPortsOf')
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const { t } = await import('../../../src/App/Main/t')
+  const legacy = {
+    mail: {
+      windowOf: (sender: unknown): unknown =>
+        electron.BrowserWindow.fromWebContents(sender as never) ?? undefined,
+      showMessageBox: async (parent: unknown, options: object): Promise<unknown> =>
+        electron.dialog.showMessageBox(parent as never, options as never),
+      openExternal: async (url: string): Promise<void> => electron.shell.openExternal(url)
+    },
+    translate: t
+  }
+  const host = {
+    listen: (name: string, listener: unknown): void => {
+      ipc.handle(name, listener as never)
+    }
+  }
+  registerChannels(host, linkRoutes(linkPortsOf(legacy as never)), () => undefined)
+}
+
+// The routes answer a Result now; the suite reads the answer as it was.
+const legacyAnswerOf = (answer: unknown): unknown => {
+  const answered = answer as { ok: boolean; ['value']?: string; error?: string }
+  if (!answered.ok) return { error: answered.error }
+  return answered.value === 'opened' ? { ok: true } : { canceled: true }
+}
+
 export async function openLinkRoutes(): Promise<LinkRoutes> {
   const world = freshElectron({})
-  const glue = await import('../../../src/main/links.js')
-  glue.registerLinkIpc()
+  await registerLinkRoutes(world.ipcMain)
   const asking = openWindow({})
   const asker =
     (channel: string) =>
     async (url: unknown): Promise<unknown> =>
-      askChannel(world.ipcMain, channel, { sender: asking.webContents }, url)
+      legacyAnswerOf(await askChannel(world.ipcMain, channel, { sender: asking.webContents }, url))
   return {
     stage: world.stage,
     askingWindow: asking,

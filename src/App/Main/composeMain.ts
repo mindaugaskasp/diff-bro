@@ -6,6 +6,7 @@ import {
   startClipboard
 } from '../../Modules/Clipboard/index'
 import { type LanModule, type LanPorts, startLan } from '../../Modules/LAN/index'
+import { type LinkPorts, linkRoutes } from '../../Modules/Links/index'
 import { type HandoffPorts, mailRoutes } from '../../Modules/Mail/index'
 import { type RunnerPorts, startRunner } from '../../Modules/Runner/index'
 import { type TextToolsPorts, textToolsRoutes } from '../../Modules/TextTools/index'
@@ -24,6 +25,7 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   readonly runner: RunnerPorts
   readonly claude: ClaudePorts
   readonly lan: LanPorts
+  readonly links: LinkPorts
   // The terminal command's channels: it was started before the app was ready.
   readonly cliRoutes: Route[]
   // The vault was started before the app was ready too: its key and folder
@@ -77,6 +79,7 @@ export function composeMain(ports: MainPorts): MainModules {
       ...textToolsRoutes(ports),
       ...clipboard.routes,
       ...mailRoutes(mail),
+      ...linkRoutes(ports.links),
       ...backup.routes,
       ...ports.cliRoutes,
       ...runner.routes,

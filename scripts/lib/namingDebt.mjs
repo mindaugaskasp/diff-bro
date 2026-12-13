@@ -8,7 +8,6 @@ export const NAMING_DEBT = {
   'src/main/cliRoute.js': 10,
   'src/main/index.js': 3,
   'src/main/lan/lanIpc.js': 2,
-  'src/main/links.js': 2,
   'src/main/logger.js': 7,
   'src/main/menu.js': 6,
   'src/main/quickLook.js': 11,

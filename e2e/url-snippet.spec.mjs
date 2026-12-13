@@ -30,7 +30,7 @@ test('main refuses any scheme that is not http(s)', async ({ page }) => {
   // a script handler, whatever the snippet holds.
   for (const url of ['file:///etc/passwd', 'javascript:alert(1)', 'data:text/html,x']) {
     const res = await page.evaluate((u) => window.api.openLink(u), url)
-    expect(res, url).toEqual({ error: 'not-allowed' })
+    expect(res, url).toEqual({ ok: false, error: 'not-allowed' })
   }
 })
 

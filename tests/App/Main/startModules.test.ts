@@ -56,6 +56,8 @@ describe('startModules', () => {
       'clipboard:canWriteFile',
       'mail:handoff',
       'mail:keyHandoff',
+      'link:openClaude',
+      'link:open',
       'backup:list',
       'backup:prune',
       'backup:restore',
