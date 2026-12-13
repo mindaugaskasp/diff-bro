@@ -3,8 +3,14 @@
 // in focus, and the one source that draws both revisions. The suite beside
 // it is frozen through the conversion; only these bindings move.
 import { diagramModel as appModel } from '../../../src/App/RendererProcess/Comparison/diagramModel'
-import { type DiagramDiff, diffDiagrams } from '../../../src/Modules/Comparison/Domain/diffDiagrams'
-import { type FocusedDiff, focusDiff } from '../../../src/Modules/Comparison/Domain/focusDiff'
+import {
+  type DiagramDiff,
+  diffDiagrams
+} from '../../../src/Modules/Comparison/Domain/Diagram/diffDiagrams'
+import {
+  type FocusedDiff,
+  focusDiff
+} from '../../../src/Modules/Comparison/Domain/Diagram/focusDiff'
 import type {
   EdgeRow,
   Graph,
@@ -13,8 +19,8 @@ import type {
   GraphNode,
   GraphStatus,
   NodeRow
-} from '../../../src/Modules/Comparison/Domain/Graph'
-import { unionSource as moduleUnion } from '../../../src/Modules/Comparison/Domain/unionSource'
+} from '../../../src/Modules/Comparison/Domain/Diagram/Graph'
+import { unionSource as moduleUnion } from '../../../src/Modules/Comparison/Domain/Diagram/unionSource'
 
 export type { EdgeRow, Graph, GraphEdge, GraphNode, NodeRow }
 export type Status = GraphStatus

@@ -3,17 +3,20 @@
 // the tree of what differs, and which of its rows are shown. The suite
 // beside it is frozen through the conversion; only these bindings move.
 import { parse as parseYaml } from 'yaml'
-import { diffStructures } from '../../../src/Modules/Comparison/Domain/diffStructures'
-import { isTreeSide as moduleIsTreeSide } from '../../../src/Modules/Comparison/Domain/isTreeSide'
-import { MAX_TREE_DEPTH as MODULE_MAX_DEPTH } from '../../../src/Modules/Comparison/Domain/maxTreeDepth'
-import { MAX_TREE_ROWS as MODULE_MAX_ROWS } from '../../../src/Modules/Comparison/Domain/maxTreeRows'
-import { parseStructured } from '../../../src/Modules/Comparison/Domain/parseStructured'
-import { structuredKind as moduleKind } from '../../../src/Modules/Comparison/Domain/structuredKind'
-import { structurePairDiff } from '../../../src/Modules/Comparison/Domain/structurePairDiff'
-import type { StructureReaders } from '../../../src/Modules/Comparison/Domain/StructureReaders'
-import { treeComparable as moduleComparable } from '../../../src/Modules/Comparison/Domain/treeComparable'
-import type { StructureDiff, TreeRow } from '../../../src/Modules/Comparison/Domain/TreeRow'
-import { visibleStructureRows } from '../../../src/Modules/Comparison/Domain/visibleStructureRows'
+import { diffStructures } from '../../../src/Modules/Comparison/Domain/Structure/diffStructures'
+import { isTreeSide as moduleIsTreeSide } from '../../../src/Modules/Comparison/Domain/Structure/isTreeSide'
+import { MAX_TREE_DEPTH as MODULE_MAX_DEPTH } from '../../../src/Modules/Comparison/Domain/Structure/maxTreeDepth'
+import { MAX_TREE_ROWS as MODULE_MAX_ROWS } from '../../../src/Modules/Comparison/Domain/Structure/maxTreeRows'
+import { parseStructured } from '../../../src/Modules/Comparison/Domain/Structure/parseStructured'
+import { structuredKind as moduleKind } from '../../../src/Modules/Comparison/Domain/Structure/structuredKind'
+import { structurePairDiff } from '../../../src/Modules/Comparison/Domain/Structure/structurePairDiff'
+import type { StructureReaders } from '../../../src/Modules/Comparison/Domain/Structure/StructureReaders'
+import { treeComparable as moduleComparable } from '../../../src/Modules/Comparison/Domain/Structure/treeComparable'
+import type {
+  StructureDiff,
+  TreeRow
+} from '../../../src/Modules/Comparison/Domain/Structure/TreeRow'
+import { visibleStructureRows } from '../../../src/Modules/Comparison/Domain/Structure/visibleStructureRows'
 import { detectTextFormat } from '../../../src/Modules/TextTools/Domain/detectTextFormat'
 import { parseXml } from '../../../src/Modules/TextTools/Renderer/parseXml'
 

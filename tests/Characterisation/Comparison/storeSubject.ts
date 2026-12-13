@@ -14,8 +14,8 @@ import { patchFileName } from '../../../src/Modules/Clipboard/renderer'
 import type {
   FormatBanner,
   FormatHint
-} from '../../../src/Modules/Comparison/Domain/mergeFormatBanner'
-import type { StructureDiff } from '../../../src/Modules/Comparison/Domain/TreeRow'
+} from '../../../src/Modules/Comparison/Domain/FormatHint/mergeFormatBanner'
+import type { StructureDiff } from '../../../src/Modules/Comparison/Domain/Structure/TreeRow'
 import type {
   FilePort,
   LibraryPort,

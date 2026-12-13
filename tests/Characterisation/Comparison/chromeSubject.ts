@@ -2,24 +2,24 @@
 // toolbar's document actions, what a saved row shows, what a pasted side
 // is called, and which view options a comparison has. The suite beside it
 // is frozen through the conversion; only these bindings move.
-import { canIgnoreWhitespace as moduleCanIgnore } from '../../../src/Modules/Comparison/Domain/canIgnoreWhitespace'
-import { canSplitView as moduleCanSplit } from '../../../src/Modules/Comparison/Domain/canSplitView'
-import type { ComparisonView } from '../../../src/Modules/Comparison/Domain/ComparisonView'
-import { DEFAULT_SIDE_NAME as MODULE_DEFAULT_NAME } from '../../../src/Modules/Comparison/Domain/defaultSideName'
-import { FOLD_ORDER as MODULE_FOLD_ORDER } from '../../../src/Modules/Comparison/Domain/foldOrder'
-import { hasSplitPanes as moduleHasPanes } from '../../../src/Modules/Comparison/Domain/hasSplitPanes'
-import { isDefaultSideName as moduleIsDefault } from '../../../src/Modules/Comparison/Domain/isDefaultSideName'
-import { MAX_SIDE_NAME as MODULE_MAX_NAME } from '../../../src/Modules/Comparison/Domain/maxSideName'
-import { rowFormatKey as moduleFormatKey } from '../../../src/Modules/Comparison/Domain/rowFormatKey'
-import { rowTags as moduleRowTags } from '../../../src/Modules/Comparison/Domain/rowTags'
-import { shouldOpenSemantic as moduleShouldOpen } from '../../../src/Modules/Comparison/Domain/shouldOpenSemantic'
-import { shouldRestoreSemantic as moduleShouldRestore } from '../../../src/Modules/Comparison/Domain/shouldRestoreSemantic'
-import { sideName as moduleSideName } from '../../../src/Modules/Comparison/Domain/sideName'
+import { canIgnoreWhitespace as moduleCanIgnore } from '../../../src/Modules/Comparison/Domain/ViewOption/canIgnoreWhitespace'
+import { canSplitView as moduleCanSplit } from '../../../src/Modules/Comparison/Domain/ViewOption/canSplitView'
+import type { ComparisonView } from '../../../src/Modules/Comparison/Domain/ViewOption/ComparisonView'
+import { DEFAULT_SIDE_NAME as MODULE_DEFAULT_NAME } from '../../../src/Modules/Comparison/Domain/Side/defaultSideName'
+import { FOLD_ORDER as MODULE_FOLD_ORDER } from '../../../src/Modules/Comparison/Domain/Toolbar/foldOrder'
+import { hasSplitPanes as moduleHasPanes } from '../../../src/Modules/Comparison/Domain/ViewOption/hasSplitPanes'
+import { isDefaultSideName as moduleIsDefault } from '../../../src/Modules/Comparison/Domain/Side/isDefaultSideName'
+import { MAX_SIDE_NAME as MODULE_MAX_NAME } from '../../../src/Modules/Comparison/Domain/Side/maxSideName'
+import { rowFormatKey as moduleFormatKey } from '../../../src/Modules/Comparison/Domain/LibraryRow/rowFormatKey'
+import { rowTags as moduleRowTags } from '../../../src/Modules/Comparison/Domain/LibraryRow/rowTags'
+import { shouldOpenSemantic as moduleShouldOpen } from '../../../src/Modules/Comparison/Domain/ViewOption/shouldOpenSemantic'
+import { shouldRestoreSemantic as moduleShouldRestore } from '../../../src/Modules/Comparison/Domain/ViewOption/shouldRestoreSemantic'
+import { sideName as moduleSideName } from '../../../src/Modules/Comparison/Domain/Side/sideName'
 import {
   type ToolbarAction,
   type ToolbarState,
   toolbarActions as moduleActions
-} from '../../../src/Modules/Comparison/Domain/toolbarActions'
+} from '../../../src/Modules/Comparison/Domain/Toolbar/toolbarActions'
 
 export type { ToolbarAction, ToolbarState }
 

@@ -3,45 +3,45 @@
 // counts on the toolbar, zoom, and the sizes of the preview and the diagram
 // panel. The suite beside it is frozen through the conversion; only these
 // bindings move.
-import { buildRowPlan as moduleRowPlan } from '../../../src/Modules/Comparison/Domain/buildRowPlan'
-import { canZoom as moduleCanZoom } from '../../../src/Modules/Comparison/Domain/canZoom'
-import { centeredRect as moduleCentered } from '../../../src/Modules/Comparison/Domain/centeredRect'
-import { changeRows as moduleChangeRows } from '../../../src/Modules/Comparison/Domain/changeRows'
-import { clampPreviewHeight as moduleClamp } from '../../../src/Modules/Comparison/Domain/clampPreviewHeight'
-import { contentStats as moduleStats } from '../../../src/Modules/Comparison/Domain/contentStats'
+import { buildRowPlan as moduleRowPlan } from '../../../src/Modules/Comparison/Domain/RowPlan/buildRowPlan'
+import { canZoom as moduleCanZoom } from '../../../src/Modules/Comparison/Domain/Zoom/canZoom'
+import { centeredRect as moduleCentered } from '../../../src/Modules/Comparison/Domain/Resize/centeredRect'
+import { changeRows as moduleChangeRows } from '../../../src/Modules/Comparison/Domain/RowPlan/changeRows'
+import { clampPreviewHeight as moduleClamp } from '../../../src/Modules/Comparison/Domain/Resize/clampPreviewHeight'
+import { contentStats as moduleStats } from '../../../src/Modules/Comparison/Domain/Toolbar/contentStats'
 import {
   type LineChange,
   diffLineStats as moduleLineStats
-} from '../../../src/Modules/Comparison/Domain/diffLineStats'
+} from '../../../src/Modules/Comparison/Domain/Toolbar/diffLineStats'
 import { GRID_ROW_HEIGHT } from '../../../src/Modules/Spreadsheet/Domain/gridRowHeight'
-import { lineSpanOf as moduleSpan } from '../../../src/Modules/Comparison/Domain/lineSpanOf'
-import { naturalWidthOf as moduleWidth } from '../../../src/Modules/Comparison/Domain/naturalWidthOf'
-import { PREVIEW_HEIGHT } from '../../../src/Modules/Comparison/Domain/previewHeight'
-import { PREVIEW_MIN_HEIGHT } from '../../../src/Modules/Comparison/Domain/previewMinHeight'
-import type { Rect, Size } from '../../../src/Modules/Comparison/Domain/Rect'
+import { lineSpanOf as moduleSpan } from '../../../src/Modules/Comparison/Domain/RowPlan/lineSpanOf'
+import { naturalWidthOf as moduleWidth } from '../../../src/Modules/Comparison/Domain/Diagram/naturalWidthOf'
+import { PREVIEW_HEIGHT } from '../../../src/Modules/Comparison/Domain/Resize/previewHeight'
+import { PREVIEW_MIN_HEIGHT } from '../../../src/Modules/Comparison/Domain/Resize/previewMinHeight'
+import type { Rect, Size } from '../../../src/Modules/Comparison/Domain/Resize/Rect'
 import {
   type CornerDrag,
   resizeRect as moduleResize
-} from '../../../src/Modules/Comparison/Domain/resizeRect'
+} from '../../../src/Modules/Comparison/Domain/Resize/resizeRect'
 import { ROW_OVERSCAN } from '../../../src/Shared/Kernel/rowOverscan'
-import type { RowPlan, StreamRow } from '../../../src/Modules/Comparison/Domain/RowPlan'
-import { rowsIn as moduleRowsIn } from '../../../src/Modules/Comparison/Domain/rowsIn'
+import type { RowPlan, StreamRow } from '../../../src/Modules/Comparison/Domain/RowPlan/RowPlan'
+import { rowsIn as moduleRowsIn } from '../../../src/Modules/Comparison/Domain/RowPlan/rowsIn'
 import {
   type Measured,
   type RowWindow,
   rowWindow as moduleWindow
 } from '../../../src/Shared/Kernel/rowWindow'
-import { runIndexAt as moduleRunIndex } from '../../../src/Modules/Comparison/Domain/runIndexAt'
-import { runStartRow as moduleRunStart } from '../../../src/Modules/Comparison/Domain/runStartRow'
-import { steppedZoom as moduleStepped } from '../../../src/Modules/Comparison/Domain/steppedZoom'
-import { storedPreviewHeight as moduleStored } from '../../../src/Modules/Comparison/Domain/storedPreviewHeight'
-import { STREAMED_LIMITS as MODULE_LIMITS } from '../../../src/Modules/Comparison/Domain/streamedLimits'
-import { STREAM_ROW_HEIGHT } from '../../../src/Modules/Comparison/Domain/streamRowHeight'
-import { STRUCTURE_ROW_HEIGHT } from '../../../src/Modules/Comparison/Domain/structureRowHeight'
-import { ZOOM_DEFAULT as MODULE_ZOOM_DEFAULT } from '../../../src/Modules/Comparison/Domain/zoomDefault'
+import { runIndexAt as moduleRunIndex } from '../../../src/Modules/Comparison/Domain/RowPlan/runIndexAt'
+import { runStartRow as moduleRunStart } from '../../../src/Modules/Comparison/Domain/RowPlan/runStartRow'
+import { steppedZoom as moduleStepped } from '../../../src/Modules/Comparison/Domain/Zoom/steppedZoom'
+import { storedPreviewHeight as moduleStored } from '../../../src/Modules/Comparison/Domain/Resize/storedPreviewHeight'
+import { STREAMED_LIMITS as MODULE_LIMITS } from '../../../src/Modules/Comparison/Domain/Toolbar/streamedLimits'
+import { STREAM_ROW_HEIGHT } from '../../../src/Modules/Comparison/Domain/RowPlan/streamRowHeight'
+import { STRUCTURE_ROW_HEIGHT } from '../../../src/Modules/Comparison/Domain/Structure/structureRowHeight'
+import { ZOOM_DEFAULT as MODULE_ZOOM_DEFAULT } from '../../../src/Modules/Comparison/Domain/Zoom/zoomDefault'
 import { zoomedPx as moduleZoomedPx } from '../../../src/Shared/Kernel/zoomedPx'
-import { zoomLabel as moduleZoomLabel } from '../../../src/Modules/Comparison/Domain/zoomLabel'
-import { ZOOM_STEPS as MODULE_ZOOM_STEPS } from '../../../src/Modules/Comparison/Domain/zoomSteps'
+import { zoomLabel as moduleZoomLabel } from '../../../src/Modules/Comparison/Domain/Zoom/zoomLabel'
+import { ZOOM_STEPS as MODULE_ZOOM_STEPS } from '../../../src/Modules/Comparison/Domain/Zoom/zoomSteps'
 
 export type { LineChange, Measured, Rect, RowPlan, RowWindow, StreamRow }
 export type Drag = CornerDrag

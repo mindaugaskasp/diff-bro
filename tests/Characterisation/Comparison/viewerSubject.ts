@@ -21,7 +21,7 @@ type Loose = (...given: readonly unknown[]) => unknown
 const run = (legacy: unknown, ...given: readonly unknown[]): never =>
   (legacy as Loose)(...given) as never
 
-export { PREVIEW_HEIGHT } from '../../../src/Modules/Comparison/Domain/previewHeight'
+export { PREVIEW_HEIGHT } from '../../../src/Modules/Comparison/Domain/Resize/previewHeight'
 
 export const useDiffStore = appUseDiffStore
 

@@ -6,32 +6,32 @@
 import {
   type AppliedPatch,
   applyUnifiedDiff
-} from '../../../src/Modules/Comparison/Domain/applyUnifiedDiff'
+} from '../../../src/Modules/Comparison/Domain/Patch/applyUnifiedDiff'
 import {
   type ComparedState,
   type SideFile,
   comparedSides as moduleSides
-} from '../../../src/Modules/Comparison/Domain/comparedSides'
-import { copyableSide as moduleCopyable } from '../../../src/Modules/Comparison/Domain/copyableSide'
-import type { DiffLine } from '../../../src/Modules/Comparison/Domain/DiffLine'
-import { diffLines } from '../../../src/Modules/Comparison/Domain/diffLines'
-import { diffToHtml } from '../../../src/Modules/Comparison/Domain/diffToHtml'
-import { isCopyableSide as moduleIsCopyable } from '../../../src/Modules/Comparison/Domain/isCopyableSide'
-import { MAX_DIFF_LINES as MODULE_MAX_LINES } from '../../../src/Modules/Comparison/Domain/maxDiffLines'
+} from '../../../src/Modules/Comparison/Domain/Side/comparedSides'
+import { copyableSide as moduleCopyable } from '../../../src/Modules/Comparison/Domain/Side/copyableSide'
+import type { DiffLine } from '../../../src/Modules/Comparison/Domain/Patch/DiffLine'
+import { diffLines } from '../../../src/Modules/Comparison/Domain/Patch/diffLines'
+import { diffToHtml } from '../../../src/Modules/Comparison/Domain/Patch/diffToHtml'
+import { isCopyableSide as moduleIsCopyable } from '../../../src/Modules/Comparison/Domain/Side/isCopyableSide'
+import { MAX_DIFF_LINES as MODULE_MAX_LINES } from '../../../src/Modules/Comparison/Domain/Patch/maxDiffLines'
 import {
   type FormatBanner,
   type FormatHint,
   mergeFormatBanner
-} from '../../../src/Modules/Comparison/Domain/mergeFormatBanner'
+} from '../../../src/Modules/Comparison/Domain/FormatHint/mergeFormatBanner'
 import {
   type OpenTarget,
   openWithTarget as moduleTarget
-} from '../../../src/Modules/Comparison/Domain/openWithTarget'
+} from '../../../src/Modules/Comparison/Domain/Opening/openWithTarget'
 import {
   type DroppedFiles,
   shouldOpenDropAsSnippet as moduleShouldOpen
-} from '../../../src/Modules/Comparison/Domain/shouldOpenDropAsSnippet'
-import { toUnifiedDiff } from '../../../src/Modules/Comparison/Domain/toUnifiedDiff'
+} from '../../../src/Modules/Comparison/Domain/Opening/shouldOpenDropAsSnippet'
+import { toUnifiedDiff } from '../../../src/Modules/Comparison/Domain/Patch/toUnifiedDiff'
 
 export type { DiffLine, FormatBanner, FormatHint, OpenTarget, SideFile }
 export type Applied = AppliedPatch

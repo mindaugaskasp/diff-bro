@@ -3,7 +3,7 @@
 // conversion; only these bindings move.
 import { renderMermaid as appRender } from '../../../src/App/RendererProcess/Comparison/renderMermaid'
 import { warmMermaid as appWarm } from '../../../src/App/RendererProcess/Comparison/warmMermaid'
-import { diffEditorOptions } from '../../../src/Modules/Comparison/Domain/diffEditorOptions'
+import { diffEditorOptions } from '../../../src/Modules/Comparison/Domain/ViewOption/diffEditorOptions'
 import { MONACO_THEME } from '../../../src/App/RendererProcess/Editor/monacoTheme'
 
 // The name the app's own editor theme goes by.

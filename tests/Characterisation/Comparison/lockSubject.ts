@@ -3,15 +3,15 @@
 // what moved between two of them. The suite beside it is frozen through the
 // conversion; only these bindings move.
 import { parse as parseYaml } from 'yaml'
-import { diffLocks } from '../../../src/Modules/Comparison/Domain/diffLocks'
-import type { Lock, LockPackage } from '../../../src/Modules/Comparison/Domain/Lock'
-import type { LockDiff } from '../../../src/Modules/Comparison/Domain/LockDiff'
-import { lockfileKind } from '../../../src/Modules/Comparison/Domain/lockfileKind'
-import { LOCKFILE_KINDS } from '../../../src/Modules/Comparison/Domain/lockfileKinds'
-import { lockPairOf as modulePairOf } from '../../../src/Modules/Comparison/Domain/lockPairOf'
-import { parseLockfile } from '../../../src/Modules/Comparison/Domain/parseLockfile'
-import { semverStep as moduleStep } from '../../../src/Modules/Comparison/Domain/semverStep'
-import { splitPackageKey as moduleSplit } from '../../../src/Modules/Comparison/Domain/splitPackageKey'
+import { diffLocks } from '../../../src/Modules/Comparison/Domain/Lockfile/diffLocks'
+import type { Lock, LockPackage } from '../../../src/Modules/Comparison/Domain/Lockfile/Lock'
+import type { LockDiff } from '../../../src/Modules/Comparison/Domain/Lockfile/LockDiff'
+import { lockfileKind } from '../../../src/Modules/Comparison/Domain/Lockfile/lockfileKind'
+import { LOCKFILE_KINDS } from '../../../src/Modules/Comparison/Domain/Lockfile/lockfileKinds'
+import { lockPairOf as modulePairOf } from '../../../src/Modules/Comparison/Domain/Lockfile/lockPairOf'
+import { parseLockfile } from '../../../src/Modules/Comparison/Domain/Lockfile/parseLockfile'
+import { semverStep as moduleStep } from '../../../src/Modules/Comparison/Domain/Lockfile/semverStep'
+import { splitPackageKey as moduleSplit } from '../../../src/Modules/Comparison/Domain/Lockfile/splitPackageKey'
 
 export type { Lock, LockDiff, LockPackage }
 
