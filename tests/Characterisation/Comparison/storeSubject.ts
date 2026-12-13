@@ -20,9 +20,9 @@ import type {
   FilePort,
   LibraryPort,
   OutletPort
-} from '../../../src/Modules/Comparison/Renderer/ComparisonPorts'
-import { createComparisonStore } from '../../../src/Modules/Comparison/Renderer/createComparisonStore'
-import { DISK_NOTICE_MS as MODULE_DISK_MS } from '../../../src/Modules/Comparison/Renderer/diskNoticeMs'
+} from '../../../src/Modules/Comparison/Renderer/ComparisonStore/ComparisonPorts'
+import { createComparisonStore } from '../../../src/Modules/Comparison/Renderer/ComparisonStore/createComparisonStore'
+import { DISK_NOTICE_MS as MODULE_DISK_MS } from '../../../src/Modules/Comparison/Renderer/DiskChange/diskNoticeMs'
 import { snippetSource } from '../../../src/Modules/Snippets/renderer'
 import { changeRegister, toCsv } from '../../../src/Modules/Spreadsheet/renderer'
 

@@ -6,7 +6,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { type ComputedRef, type Ref, createApp, h, nextTick, ref } from 'vue'
 import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
 import type { StreamClient } from '../../../src/Modules/Comparison/Contract/StreamClient'
-import { useStreamedDiff } from '../../../src/Modules/Comparison/Renderer/useStreamedDiff'
+import { useStreamedDiff } from '../../../src/Modules/Comparison/Renderer/StreamedDiff/useStreamedDiff'
 import { err } from '../../../src/Shared/Kernel/err'
 import { ok } from '../../../src/Shared/Kernel/ok'
 

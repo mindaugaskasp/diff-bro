@@ -6,7 +6,7 @@ import { MONACO_RECORD } from './fakeMonaco'
 import {
   type MermaidMonaco,
   registerMermaidLanguage as ownMermaid
-} from '../../../src/Modules/Comparison/Renderer/registerMermaidLanguage'
+} from '../../../src/Modules/Comparison/Renderer/Diagram/registerMermaidLanguage'
 
 type Rule = readonly [RegExp, ...unknown[]]
 

@@ -9,12 +9,12 @@ import { cameraScroller } from '../../../src/Modules/ImageExport/Renderer/camera
 import { useCaptureRegion as moduleCaptureRegion } from '../../../src/Modules/ImageExport/Renderer/useCaptureRegion'
 import { useKeyColumns as legacyKeyColumns } from '../../../src/Modules/Spreadsheet/Renderer/useKeyColumns'
 import { usePreviewResize as legacyPreviewResize } from '../../../src/App/RendererProcess/Comparison/usePreviewResize'
-import { useResizable as legacyResizable } from '../../../src/Modules/Comparison/Renderer/useResizable'
+import { useResizable as legacyResizable } from '../../../src/Modules/Comparison/Renderer/Resize/useResizable'
 import { TOLERANCES as legacyTolerances } from '../../../src/Modules/Spreadsheet/Renderer/tolerances'
 import { TOLERANCE_UNITS as legacyUnits } from '../../../src/Modules/Spreadsheet/Renderer/toleranceUnits'
 import { useSpreadsheetDiff as moduleSpreadsheetDiff } from '../../../src/Modules/Spreadsheet/Renderer/useSpreadsheetDiff'
 import { useVirtualRows as legacyVirtualRows } from '../../../src/Shared/Ui/Row/useVirtualRows'
-import { useZoomPan as moduleZoomPan } from '../../../src/Modules/Comparison/Renderer/useZoomPan'
+import { useZoomPan as moduleZoomPan } from '../../../src/Modules/Comparison/Renderer/Diagram/useZoomPan'
 
 type Loose = (...given: readonly unknown[]) => unknown
 

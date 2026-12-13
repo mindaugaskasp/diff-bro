@@ -5,12 +5,12 @@
 // conversion; only these bindings move.
 import { createPinia, setActivePinia } from 'pinia'
 import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
-import type { ComparisonStore } from '../../../src/Modules/Comparison/Renderer/ComparisonStore'
+import type { ComparisonStore } from '../../../src/Modules/Comparison/Renderer/ComparisonStore/ComparisonStore'
 import { useOpenWithStore } from '../../../src/App/RendererProcess/Comparison/useOpenWithStore'
 import { usePasteToCompareStore } from '../../../src/App/RendererProcess/Comparison/usePasteToCompareStore'
 import { tabsFullMessage } from '../../../src/Modules/Cli/renderer'
-import { createOpenRoute } from '../../../src/Modules/Comparison/Renderer/createOpenRoute'
-import type { OpenRoutePorts } from '../../../src/Modules/Comparison/Renderer/OpenRoutePorts'
+import { createOpenRoute } from '../../../src/Modules/Comparison/Renderer/Opening/createOpenRoute'
+import type { OpenRoutePorts } from '../../../src/Modules/Comparison/Renderer/Opening/OpenRoutePorts'
 import { EXPLICIT_LANGUAGES } from '../../../src/Modules/Snippets/renderer'
 
 type Fields = Readonly<Record<string, unknown>>

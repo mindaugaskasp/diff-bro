@@ -17,7 +17,7 @@ import { mermaidThemeFor as moduleThemeFor } from '../../../src/Modules/Comparis
 import type { OpenedDraft } from '../../../src/Modules/Comparison/Domain/Opening/openedFileDraft'
 import { repairMermaid as moduleRepair } from '../../../src/Modules/Comparison/Domain/Diagram/repairMermaid'
 import { stripMermaidFence as moduleStrip } from '../../../src/Modules/Comparison/Domain/Diagram/stripMermaidFence'
-import { nextDiagramId as moduleNextId } from '../../../src/Modules/Comparison/Renderer/nextDiagramId'
+import { nextDiagramId as moduleNextId } from '../../../src/Modules/Comparison/Renderer/Diagram/nextDiagramId'
 import { isDarkTheme, THEMES as LEGACY_THEMES } from '../../../src/Modules/Settings/renderer'
 
 export type { OpenedDraft }
