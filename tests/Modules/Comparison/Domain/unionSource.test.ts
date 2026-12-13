@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { diagramModel } from '../../../../src/App/Renderer/diagramModel'
+import { diagramModel } from '../../../../src/App/RendererProcess/diagramModel'
 import { unionSource } from '../../../../src/Modules/Comparison/Domain/unionSource'
 
 describe('a quote in a label', () => {

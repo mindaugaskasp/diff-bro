@@ -168,7 +168,7 @@ const LAYOUT = {
   // D43: Electron's IPC is touched in one adapter per process, and nowhere else.
   'diffbro/channel-requires-schema': [
     'error',
-    { adapters: ['src/App/Main/startModules.ts', 'src/App/Preload/index.ts'] }
+    { adapters: ['src/App/MainProcess/startModules.ts', 'src/App/WindowApi/index.ts'] }
   ]
 }
 

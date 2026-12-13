@@ -1,19 +1,19 @@
 import { channelRequiresSchemas } from '../../../eslint-rules/rules/channelRequiresSchemas.ts'
 import { runTypescript } from '../ruleTesters.ts'
 
-const options = [{ adapters: ['src/App/Main/startModules.ts'] }]
+const options = [{ adapters: ['src/App/MainProcess/startModules.ts'] }]
 const RAW = [{ messageId: 'rawIpc' }]
 
 runTypescript('channel-requires-schema', channelRequiresSchemas, {
   valid: [
     {
       code: 'legacy.ipcMain.handle(name, listener)',
-      filename: '/repo/src/App/Main/startModules.ts',
+      filename: '/repo/src/App/MainProcess/startModules.ts',
       options
     },
     {
       code: 'registerChannels(host, routes, reportFault)',
-      filename: 'src/App/Main/composeMain.ts',
+      filename: 'src/App/MainProcess/composeMain.ts',
       options
     },
     {
@@ -42,13 +42,13 @@ runTypescript('channel-requires-schema', channelRequiresSchemas, {
     },
     {
       code: "ipcRenderer.invoke('vault:save', entry)",
-      filename: 'src/App/Preload/index.ts',
+      filename: 'src/App/WindowApi/index.ts',
       options,
       errors: RAW
     },
     {
       code: 'legacy.ipcMain.handle(name, listener)',
-      filename: 'src/App/Main/composeMain.ts',
+      filename: 'src/App/MainProcess/composeMain.ts',
       options,
       errors: RAW
     }

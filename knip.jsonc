@@ -1,8 +1,8 @@
 {
   "$schema": "./node_modules/knip/schema-jsonc.json",
   "entry": [
-    "src/App/Renderer/main.ts",
-    "src/App/Renderer/quicklook.ts",
+    "src/App/RendererProcess/main.ts",
+    "src/App/RendererProcess/quicklook.ts",
     "scripts/*.{mjs,cjs}",
     "scripts/hooks/pre-*.mjs",
     "tests/**/*.test.ts",

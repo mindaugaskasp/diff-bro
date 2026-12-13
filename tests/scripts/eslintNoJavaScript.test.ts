@@ -8,7 +8,7 @@ async function ruleIdsFor(file: string, source: string): Promise<(string | null)
 
 describe('a JavaScript file under src/ or tests/', () => {
   it.each([
-    'src/App/Renderer/probe.js',
+    'src/App/RendererProcess/probe.js',
     'src/Modules/Vault/Domain/probe.mjs',
     'tests/probe.cjs',
     'tests/Shared/probe.jsx'
@@ -18,7 +18,9 @@ describe('a JavaScript file under src/ or tests/', () => {
 
   it('cannot be excused by a disable comment', async () => {
     const source = '/* eslint-disable */\nexport const probe = 1\n'
-    expect(await ruleIdsFor('src/App/Renderer/probe.js', source)).toContain('no-restricted-syntax')
+    expect(await ruleIdsFor('src/App/RendererProcess/probe.js', source)).toContain(
+      'no-restricted-syntax'
+    )
   })
 
   it('leaves a script outside them alone', async () => {

@@ -9,17 +9,17 @@ interface ImportBans {
 }
 
 const RENDERER_FILES = [
-  'src/App/Renderer/App.vue',
-  'src/App/Renderer/AppDialogs.vue',
-  'src/App/Renderer/main.ts',
+  'src/App/RendererProcess/App.vue',
+  'src/App/RendererProcess/AppDialogs.vue',
+  'src/App/RendererProcess/main.ts',
   'src/Modules/Vault/renderer.ts',
   'src/Modules/Vault/Renderer/vaultStore.ts',
   'src/Shared/Ui/AppIcon.vue'
 ]
 
 const MAIN_FILES = [
-  'src/App/Main/startModules.ts',
-  'src/App/Preload/index.ts',
+  'src/App/MainProcess/startModules.ts',
+  'src/App/WindowApi/index.ts',
   'src/Modules/Vault/Infrastructure/probe.ts',
   'src/Shared/Ipc/probe.ts'
 ]
@@ -80,16 +80,16 @@ describe('the import bans actually match', () => {
     ["import { readFile } from 'node:fs/promises'", 'a node: specifier'],
     ["import { ipcRenderer } from 'electron'", 'electron']
   ])('bans %s in the renderer (%s)', async (statement) => {
-    expect(await importBanHits('src/App/Renderer/main.ts', `${statement}\n`)).toHaveLength(1)
+    expect(await importBanHits('src/App/RendererProcess/main.ts', `${statement}\n`)).toHaveLength(1)
   })
 
   it('bans a Node built-in in a component', async () => {
     const source = '<script setup lang="ts">\nimport fs from \'fs\'\nconsole.log(fs)\n</script>\n'
-    expect(await importBanHits('src/App/Renderer/App.vue', source)).toHaveLength(1)
+    expect(await importBanHits('src/App/RendererProcess/App.vue', source)).toHaveLength(1)
   })
 
   it('bans a socket in main', async () => {
     const source = "import net from 'node:net'\nexport default net\n"
-    expect(await importBanHits('src/App/Main/startModules.ts', source)).toHaveLength(1)
+    expect(await importBanHits('src/App/MainProcess/startModules.ts', source)).toHaveLength(1)
   })
 })

@@ -7,7 +7,7 @@ const COMPONENT_STYLES = [
   'src/Modules/Settings/Renderer/Styles/SidebarNav.css',
   'src/Modules/Snippets/Renderer/Styles/SidebarSearch.css',
   'src/Shared/Ui/Styles/SectionHeader.css',
-  'src/App/Renderer/Styles/SnippetRow.css',
+  'src/App/RendererProcess/Styles/SnippetRow.css',
   'src/Modules/Snippets/Renderer/Styles/RowMeta.css',
   'src/Modules/Tabs/Renderer/Styles/DiffTabBar.css'
 ]

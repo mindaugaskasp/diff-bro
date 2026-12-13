@@ -7,7 +7,7 @@
     "outDir": "node_modules/.cache/tsc/preload"
   },
   "files": [],
-  "include": ["src/App/Preload/**/*"],
+  "include": ["src/App/WindowApi/**/*"],
   "references": [
     {
       "path": "./tsconfig.domain.json"

@@ -10,7 +10,7 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()],
     build: {
       outDir: 'build/main',
-      rollupOptions: { input: { index: resolve('src/App/Main/main.ts') } }
+      rollupOptions: { input: { index: resolve('src/App/MainProcess/main.ts') } }
     }
   },
   preload: {
@@ -18,21 +18,21 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin({ exclude: ['zod'] })],
     build: {
       outDir: 'build/preload',
-      rollupOptions: { input: { index: resolve('src/App/Preload/index.ts') } }
+      rollupOptions: { input: { index: resolve('src/App/WindowApi/index.ts') } }
     }
   },
   renderer: {
     // The pages sit beside their entries, so each is served and built under its own name.
-    root: resolve('src/App/Renderer'),
+    root: resolve('src/App/RendererProcess'),
     plugins: [vue()],
     build: {
       outDir: 'build/renderer',
       // Two renderer entries: the main app and the floating quick look-up
-      // launcher (its own hardened BrowserWindow — see src/App/Main/buildLauncher.ts).
+      // launcher (its own hardened BrowserWindow — see src/App/MainProcess/buildLauncher.ts).
       rollupOptions: {
         input: {
-          index: resolve('src/App/Renderer/index.html'),
-          quicklook: resolve('src/App/Renderer/quicklook.html')
+          index: resolve('src/App/RendererProcess/index.html'),
+          quicklook: resolve('src/App/RendererProcess/quicklook.html')
         }
       }
     }

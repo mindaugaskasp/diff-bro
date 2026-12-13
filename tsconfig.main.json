@@ -12,7 +12,7 @@
     "src/Modules/*/Application/**/*",
     "src/Modules/*/Infrastructure/**/*",
     "src/Modules/*/index.ts",
-    "src/App/Main/**/*"
+    "src/App/MainProcess/**/*"
   ],
   "references": [
     {

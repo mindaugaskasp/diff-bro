@@ -11,7 +11,7 @@
     "src/Modules/*/Renderer/**/*",
     "src/Modules/*/renderer.ts",
     "src/Shared/Ui/**/*",
-    "src/App/Renderer/**/*"
+    "src/App/RendererProcess/**/*"
   ],
   "references": [
     {

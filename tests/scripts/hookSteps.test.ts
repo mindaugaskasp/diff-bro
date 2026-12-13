@@ -10,7 +10,7 @@ describe('preCommitSteps', () => {
   })
 
   it('sends JavaScript under src/ and tests/ to ESLint, which refuses it', () => {
-    const staged = ['src/App/Renderer/probe.js', 'tests/probe.jsx']
+    const staged = ['src/App/RendererProcess/probe.js', 'tests/probe.jsx']
     expect(stepNamed(staged, 'eslint')).toEqual(expect.arrayContaining(staged))
   })
 

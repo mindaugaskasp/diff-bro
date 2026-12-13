@@ -101,26 +101,26 @@ export default {
     ),
     {
       name: 'app-main-uses-module-index',
-      comment: 'App/Main reaches a module only through its index.ts.',
+      comment: 'App/MainProcess reaches a module only through its index.ts.',
       severity: 'error',
-      from: { path: '^src/App/Main/' },
+      from: { path: '^src/App/MainProcess/' },
       to: { path: '^src/Modules/', pathNot: '^src/Modules/[^/]+/index\\.ts$' }
     },
     {
       name: 'app-renderer-uses-module-renderer',
-      comment: 'App/Renderer reaches a module only through its renderer.ts.',
+      comment: 'App/RendererProcess reaches a module only through its renderer.ts.',
       severity: 'error',
-      from: { path: '^src/App/Renderer/' },
+      from: { path: '^src/App/RendererProcess/' },
       to: { path: '^src/Modules/', pathNot: '^src/Modules/[^/]+/renderer\\.ts$' }
     },
     {
       name: 'app-preload-uses-contracts',
-      comment: 'App/Preload builds window.api from contracts and nothing else of ours.',
+      comment: 'App/WindowApi builds window.api from contracts and nothing else of ours.',
       severity: 'error',
-      from: { path: '^src/App/Preload/' },
+      from: { path: '^src/App/WindowApi/' },
       to: {
         path: '^src/',
-        pathNot: ['^src/Modules/[^/]+/Contract/', '^src/Shared/Ipc/', '^src/App/Preload/']
+        pathNot: ['^src/Modules/[^/]+/Contract/', '^src/Shared/Ipc/', '^src/App/WindowApi/']
       }
     },
     {

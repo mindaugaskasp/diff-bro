@@ -175,7 +175,7 @@ export default [
   // src/Modules/LAN/Infrastructure. The renderer's own block bans every Node
   // module, so its folders are left to it: a second block would replace it.
   {
-    files: ['src/Modules/**', 'src/App/Main/**', 'src/App/Preload/**', 'src/Shared/**'],
+    files: ['src/Modules/**', 'src/App/MainProcess/**', 'src/App/WindowApi/**', 'src/Shared/**'],
     ignores: [
       'src/Modules/LAN/Infrastructure/**',
       'src/Modules/*/Renderer/**',
@@ -196,7 +196,7 @@ export default [
       'src/Modules/*/Renderer/**',
       'src/Modules/*/renderer.ts',
       'src/Shared/Ui/**',
-      'src/App/Renderer/**'
+      'src/App/RendererProcess/**'
     ],
     languageOptions: { globals: { ...globals.browser } },
     rules: {
