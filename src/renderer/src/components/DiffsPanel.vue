@@ -5,7 +5,7 @@ import { useUiStore } from '../../../App/Renderer/useUiStore'
 import DiffsWhoseSwitch from '../../../Shared/Ui/DiffsWhoseSwitch.vue'
 import { useDiffRows } from '../../../App/Renderer/useDiffRows'
 import { DIFF_GROUPS } from '../../../App/Renderer/diffGroups'
-import SavedDiffsSection from './SavedDiffsSection.vue'
+import SavedDiffsSection from '../../../App/Renderer/SavedDiffsSection.vue'
 import ExternalDiffsSection from '../../../App/Renderer/ExternalDiffsSection.vue'
 import { ProposalsGroup } from '../../../App/Renderer/claudeViews'
 
