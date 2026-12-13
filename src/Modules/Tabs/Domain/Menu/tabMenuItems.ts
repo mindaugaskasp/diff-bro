@@ -1,5 +1,5 @@
 import { TAB_MENU_ACTIONS } from './tabMenuActions'
-import { type TabMenuAction, tabsClosedBy } from './tabsClosedBy'
+import { type TabMenuAction, tabsClosedBy } from '../Closing/tabsClosedBy'
 
 export interface TabMenuItem {
   readonly action?: TabMenuAction

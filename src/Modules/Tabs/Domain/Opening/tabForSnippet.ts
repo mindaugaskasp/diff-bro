@@ -1,4 +1,4 @@
-import type { DiffTab } from './DiffTab'
+import type { DiffTab } from '../Tab/DiffTab'
 
 // The tab already holding a snippet, so that it is shown and not opened
 // twice.

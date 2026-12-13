@@ -1,4 +1,4 @@
-import type { TAB_MENU_ACTIONS } from './tabMenuActions'
+import type { TAB_MENU_ACTIONS } from '../Menu/tabMenuActions'
 
 export type TabMenuAction = (typeof TAB_MENU_ACTIONS)[number]
 

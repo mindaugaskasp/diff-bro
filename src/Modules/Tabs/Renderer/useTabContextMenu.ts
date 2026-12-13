@@ -1,6 +1,6 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
-import { nextEnabledIndex } from '../Domain/nextEnabledIndex'
-import { type TabMenuItem, tabMenuItems } from '../Domain/tabMenuItems'
+import { nextEnabledIndex } from '../Domain/Menu/nextEnabledIndex'
+import { type TabMenuItem, tabMenuItems } from '../Domain/Menu/tabMenuItems'
 import { type MenuKeyPress, type MenuRun, menuKeyHandler } from './menuKeyHandler'
 import { menuPlace } from './menuPlace'
 

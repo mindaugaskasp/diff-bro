@@ -1,8 +1,8 @@
 import type { StoreDefinition } from 'pinia'
-import type { DiffTab } from '../Domain/DiffTab'
-import type { LiveDocument } from '../Domain/packedTab'
-import type { SnippetDraft } from '../Domain/SnippetDraft'
-import type { TabSnapshot } from '../Domain/TabSnapshot'
+import type { DiffTab } from '../Domain/Tab/DiffTab'
+import type { LiveDocument } from '../Domain/Session/packedTab'
+import type { SnippetDraft } from '../Domain/Tab/SnippetDraft'
+import type { TabSnapshot } from '../Domain/Tab/TabSnapshot'
 
 export interface OpenOptions {
   readonly ['diffSaved']?: boolean

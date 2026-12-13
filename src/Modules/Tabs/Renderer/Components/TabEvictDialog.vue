@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
-import { tabLabel } from '../../Domain/tabLabel'
+import { tabLabel } from '../../Domain/Name/tabLabel'
 import type { TabsStore } from '../TabsStore'
 
 // Room is made by closing the oldest tab only where the reader asked for

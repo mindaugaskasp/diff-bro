@@ -1,4 +1,4 @@
-import type { DiffTab } from './DiffTab'
+import type { DiffTab } from '../Tab/DiffTab'
 import { MAX_SESSION_BYTES } from './maxSessionBytes'
 import { MAX_TAB_BYTES } from './maxTabBytes'
 import { type LiveDocument, packedTab } from './packedTab'

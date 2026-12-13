@@ -1,4 +1,4 @@
-import type { DiffTab } from './DiffTab'
+import type { DiffTab } from '../Tab/DiffTab'
 
 // The tab already holding a saved comparison, so that the sidebar shows
 // it and does not stack another.

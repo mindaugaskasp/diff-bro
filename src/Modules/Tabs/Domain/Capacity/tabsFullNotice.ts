@@ -1,4 +1,4 @@
-import type { TabLike } from './DiffTab'
+import type { TabLike } from '../Tab/DiffTab'
 import { MAX_TABS } from './maxTabs'
 
 // Why no more tabs can be opened, as a message and what it counts: the

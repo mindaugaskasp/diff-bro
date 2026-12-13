@@ -1,5 +1,5 @@
-import { canAddTab } from '../Domain/canAddTab'
-import { recyclableTab } from '../Domain/recyclableTab'
+import { canAddTab } from '../Domain/Capacity/canAddTab'
+import { recyclableTab } from '../Domain/Opening/recyclableTab'
 import { isTabUnsaved } from './isTabUnsaved'
 import type { TabsPorts } from './TabsPorts'
 import type { TabsGetters } from './TabsStore'

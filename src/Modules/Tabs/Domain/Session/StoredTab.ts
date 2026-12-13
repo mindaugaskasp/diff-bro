@@ -1,4 +1,4 @@
-import type { TabSnapshot } from './TabSnapshot'
+import type { TabSnapshot } from '../Tab/TabSnapshot'
 
 // A comparison's tab as the session file holds it, under the file's own
 // names. Its title is worked out again on the way back in, so only a name

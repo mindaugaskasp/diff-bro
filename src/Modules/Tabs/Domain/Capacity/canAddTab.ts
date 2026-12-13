@@ -1,4 +1,4 @@
-import type { TabLike } from './DiffTab'
+import type { TabLike } from '../Tab/DiffTab'
 import { MAX_LIVE_CHARS } from './maxLiveChars'
 import { MAX_TABS } from './maxTabs'
 import { tabsCost } from './tabsCost'

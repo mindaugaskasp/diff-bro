@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
-import { closePromptKeys } from '../../Domain/closePromptKeys'
-import { tabLabel } from '../../Domain/tabLabel'
+import { closePromptKeys } from '../../Domain/Closing/closePromptKeys'
+import { tabLabel } from '../../Domain/Name/tabLabel'
 import type { TabsStore } from '../TabsStore'
 
 // Closing a tab is the one way pasted text is lost, so unsaved work is

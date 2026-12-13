@@ -1,5 +1,5 @@
 import { clampMenu } from '../../../Shared/Ui/Menu/clampMenu'
-import type { TabMenuItem } from '../Domain/tabMenuItems'
+import type { TabMenuItem } from '../Domain/Menu/tabMenuItems'
 
 // As the menu's own styles have them, so that the first paint is placed
 // already and not measured once it shows.

@@ -1,5 +1,5 @@
-import { nextActiveId } from '../Domain/nextActiveId'
-import { nextActiveIdAfterClosing } from '../Domain/nextActiveIdAfterClosing'
+import { nextActiveId } from '../Domain/Closing/nextActiveId'
+import { nextActiveIdAfterClosing } from '../Domain/Closing/nextActiveIdAfterClosing'
 import { captureTab } from './captureTab'
 import { emptyLastTab } from './emptyLastTab'
 import { settleOn } from './settleOn'

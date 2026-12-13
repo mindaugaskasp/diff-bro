@@ -1,4 +1,4 @@
-import { createTab } from '../Domain/createTab'
+import { createTab } from '../Domain/Tab/createTab'
 import type { TabsPorts } from './TabsPorts'
 import type { SwitchActions, TabsSelf } from './TabsStore'
 

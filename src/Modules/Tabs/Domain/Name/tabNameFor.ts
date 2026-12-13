@@ -1,5 +1,5 @@
 import { cleanTabName } from './cleanTabName'
-import type { TabLike } from './DiffTab'
+import type { TabLike } from '../Tab/DiffTab'
 
 // A saved comparison's name is the library's and is kept as it is; only a
 // tab's own name is tidied.

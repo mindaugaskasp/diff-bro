@@ -1,5 +1,5 @@
-import { nextEnabledIndex } from '../Domain/nextEnabledIndex'
-import type { TabMenuItem } from '../Domain/tabMenuItems'
+import { nextEnabledIndex } from '../Domain/Menu/nextEnabledIndex'
+import type { TabMenuItem } from '../Domain/Menu/tabMenuItems'
 
 // Where each key that walks the menu puts the cursor.
 export const MENU_KEYS: Readonly<

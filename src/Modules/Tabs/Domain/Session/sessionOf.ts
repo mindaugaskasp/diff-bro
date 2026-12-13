@@ -1,5 +1,5 @@
-import { isBlank } from './isBlank'
-import { MAX_TABS } from './maxTabs'
+import { isBlank } from '../Tab/isBlank'
+import { MAX_TABS } from '../Capacity/maxTabs'
 import { SESSION_VERSION } from './sessionVersion'
 import { snapshotOf } from './snapshotOf'
 import type { StoredTab } from './StoredTab'

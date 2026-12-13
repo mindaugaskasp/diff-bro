@@ -1,4 +1,4 @@
-import { tabTitle } from '../Domain/tabTitle'
+import { tabTitle } from '../Domain/Name/tabTitle'
 import type { TabsPorts } from './TabsPorts'
 import type { TabsSelf } from './TabsStore'
 

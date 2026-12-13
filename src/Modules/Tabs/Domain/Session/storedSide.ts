@@ -1,4 +1,4 @@
-import type { TabSide } from './TabSnapshot'
+import type { TabSide } from '../Tab/TabSnapshot'
 
 const textOf = (held: unknown): string | null => (typeof held === 'string' ? held : null)
 

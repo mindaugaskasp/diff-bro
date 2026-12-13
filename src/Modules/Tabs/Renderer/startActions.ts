@@ -1,5 +1,5 @@
-import { blankSnapshot } from '../Domain/blankSnapshot'
-import { isBlank } from '../Domain/isBlank'
+import { blankSnapshot } from '../Domain/Tab/blankSnapshot'
+import { isBlank } from '../Domain/Tab/isBlank'
 import { captureTab } from './captureTab'
 import type { TabsPorts } from './TabsPorts'
 import type { OpenActions, TabsSelf } from './TabsStore'

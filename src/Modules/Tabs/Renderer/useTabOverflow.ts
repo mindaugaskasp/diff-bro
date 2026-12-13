@@ -1,5 +1,5 @@
 import { type Ref, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { isOverflowing as hasHiddenTabs } from '../Domain/isOverflowing'
+import { isOverflowing as hasHiddenTabs } from '../Domain/Strip/isOverflowing'
 
 // Keeps what the strip knows of its overflow in step with what it
 // holds, so the arrows show exactly when a tab is off screen, and keeps

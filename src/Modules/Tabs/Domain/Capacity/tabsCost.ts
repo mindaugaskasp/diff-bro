@@ -1,4 +1,4 @@
-import type { TabLike } from './DiffTab'
+import type { TabLike } from '../Tab/DiffTab'
 import { tabCost } from './tabCost'
 
 export function tabsCost(tabs: readonly TabLike[] | null | undefined): number {

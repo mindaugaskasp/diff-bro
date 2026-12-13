@@ -1,6 +1,6 @@
 import { type Ref, nextTick, ref } from 'vue'
-import type { DiffTab } from '../Domain/DiffTab'
-import { tabLabel } from '../Domain/tabLabel'
+import type { DiffTab } from '../Domain/Tab/DiffTab'
+import { tabLabel } from '../Domain/Name/tabLabel'
 import type { TabsStore } from './TabsStore'
 
 // A double click names a tab. The draft is held here and not in the tab,

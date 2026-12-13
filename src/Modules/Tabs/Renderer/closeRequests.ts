@@ -1,4 +1,4 @@
-import { tabsClosedBy } from '../Domain/tabsClosedBy'
+import { tabsClosedBy } from '../Domain/Closing/tabsClosedBy'
 import type { CloseActions, TabsSelf } from './TabsStore'
 
 type Requests = Omit<CloseActions, 'close' | 'closeMany' | 'confirmEvict' | 'cancelEvict'>

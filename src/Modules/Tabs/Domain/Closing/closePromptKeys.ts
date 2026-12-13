@@ -1,4 +1,4 @@
-import type { TabLike } from './DiffTab'
+import type { TabLike } from '../Tab/DiffTab'
 
 interface PromptKeys {
   readonly titleKey: string

@@ -3,8 +3,8 @@ import { nextTick } from 'vue'
 import { useSnippetStore } from '../../../../../src/App/RendererProcess/Snippets/useSnippetStore'
 import { useSnippetTabDraft } from '../../../../../src/App/RendererProcess/Snippets/Draft/useSnippetTabDraft'
 import { useTabsStore } from '../../../../../src/App/RendererProcess/Tabs/useTabsStore'
-import type { DiffTab } from '../../../../../src/Modules/Tabs/Domain/DiffTab'
-import type { SnippetDraft } from '../../../../../src/Modules/Tabs/Domain/SnippetDraft'
+import type { DiffTab } from '../../../../../src/Modules/Tabs/Domain/Tab/DiffTab'
+import type { SnippetDraft } from '../../../../../src/Modules/Tabs/Domain/Tab/SnippetDraft'
 import {
   activeTab,
   freshDesk,

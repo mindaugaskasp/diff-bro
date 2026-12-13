@@ -1,5 +1,5 @@
 import { storedSide } from './storedSide'
-import type { TabSnapshot } from './TabSnapshot'
+import type { TabSnapshot } from '../Tab/TabSnapshot'
 
 const textOf = (held: unknown): string => (typeof held === 'string' ? held : '')
 

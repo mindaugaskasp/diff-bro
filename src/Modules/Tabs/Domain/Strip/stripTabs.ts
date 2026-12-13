@@ -1,5 +1,5 @@
-import type { DiffTab } from './DiffTab'
-import { isBlank } from './isBlank'
+import type { DiffTab } from '../Tab/DiffTab'
+import { isBlank } from '../Tab/isBlank'
 
 interface LiveDocument {
   readonly activeId: string | null

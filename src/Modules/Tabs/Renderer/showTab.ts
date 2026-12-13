@@ -1,4 +1,4 @@
-import type { DiffTab } from '../Domain/DiffTab'
+import type { DiffTab } from '../Domain/Tab/DiffTab'
 import type { TabsPorts } from './TabsPorts'
 import type { TabsSelf } from './TabsStore'
 

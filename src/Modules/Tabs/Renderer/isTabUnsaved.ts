@@ -1,6 +1,6 @@
-import type { DiffTab } from '../Domain/DiffTab'
-import { hasContent } from '../Domain/hasContent'
-import { isBlank } from '../Domain/isBlank'
+import type { DiffTab } from '../Domain/Tab/DiffTab'
+import { hasContent } from '../Domain/Tab/hasContent'
+import { isBlank } from '../Domain/Tab/isBlank'
 import type { TabDocument } from './TabsPorts'
 
 const isUnsavedBehind = (tab: DiffTab): boolean =>

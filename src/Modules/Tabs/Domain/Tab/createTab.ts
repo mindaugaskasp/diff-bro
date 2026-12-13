@@ -1,7 +1,7 @@
 import { blankSnapshot } from './blankSnapshot'
 import type { DiffTab } from './DiffTab'
 import type { TabSnapshot } from './TabSnapshot'
-import { tabTitle } from './tabTitle'
+import { tabTitle } from '../Name/tabTitle'
 
 let made = 0
 

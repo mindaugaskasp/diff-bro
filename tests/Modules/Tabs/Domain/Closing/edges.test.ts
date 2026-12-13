@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { nextActiveId } from '../../../../src/Modules/Tabs/Domain/nextActiveId'
-import { snapshotOf } from '../../../../src/Modules/Tabs/Domain/snapshotOf'
-import { tabCost } from '../../../../src/Modules/Tabs/Domain/tabCost'
+import { nextActiveId } from '../../../../../src/Modules/Tabs/Domain/Closing/nextActiveId'
+import { snapshotOf } from '../../../../../src/Modules/Tabs/Domain/Session/snapshotOf'
+import { tabCost } from '../../../../../src/Modules/Tabs/Domain/Capacity/tabCost'
 
 describe('which tab is shown where there is no strip', () => {
   it('is none where another tab closes, and the one it was where that one closes', () => {

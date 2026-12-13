@@ -1,4 +1,4 @@
-import type { TabSnapshot } from '../Domain/TabSnapshot'
+import type { TabSnapshot } from '../Domain/Tab/TabSnapshot'
 
 interface SessionBox {
   readonly ['iv']: string

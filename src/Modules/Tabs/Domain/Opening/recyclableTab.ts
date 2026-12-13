@@ -1,4 +1,4 @@
-import type { DiffTab } from './DiffTab'
+import type { DiffTab } from '../Tab/DiffTab'
 
 // The tab a comparison handed over by git may take when none is free: the
 // oldest that holds another of git's, and never the one being looked at.

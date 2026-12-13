@@ -1,5 +1,5 @@
-import { tabNameFor } from '../Domain/tabNameFor'
-import { tabTitle } from '../Domain/tabTitle'
+import { tabNameFor } from '../Domain/Name/tabNameFor'
+import { tabTitle } from '../Domain/Name/tabTitle'
 import type { TabsPorts } from './TabsPorts'
 import type { SwitchActions, TabsSelf } from './TabsStore'
 

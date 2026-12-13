@@ -1,9 +1,9 @@
-import type { DiffTab } from './DiffTab'
-import { isBlank } from './isBlank'
-import { isHalfLoaded } from './isHalfLoaded'
+import type { DiffTab } from '../Tab/DiffTab'
+import { isBlank } from '../Tab/isBlank'
+import { isHalfLoaded } from '../Tab/isHalfLoaded'
 import type { StoredDiffTab, StoredSnippetTab } from './StoredTab'
-import type { TabSnapshot } from './TabSnapshot'
-import { withoutSides } from './withoutSides'
+import type { TabSnapshot } from '../Tab/TabSnapshot'
+import { withoutSides } from '../Tab/withoutSides'
 
 export interface LiveDocument {
   readonly snapshot: TabSnapshot

@@ -1,8 +1,8 @@
-import { createSnippetTab } from './createSnippetTab'
-import { createTab } from './createTab'
-import type { DiffTab } from './DiffTab'
+import { createSnippetTab } from '../Tab/createSnippetTab'
+import { createTab } from '../Tab/createTab'
+import type { DiffTab } from '../Tab/DiffTab'
 import type { StoredTab } from './StoredTab'
-import { tabNameFor } from './tabNameFor'
+import { tabNameFor } from '../Name/tabNameFor'
 
 // A stored tab as a live one.
 export function tabFromStored(stored: StoredTab): DiffTab {
