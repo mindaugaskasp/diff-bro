@@ -8,8 +8,10 @@
   flex-direction: column;
 }
 
-/* In the flow, not over the grid: a grid's top right is its last column's letter. */
-.sheet-viewer > :slotted(.grid-labels) {
+/* In the flow, not over the grid: a grid's top right is its last column's letter.
+   The labels come in a slot and are another component's, so these two rules are
+   global: a stylesheet linked by src cannot mark slotted content as its own. */
+:global(.sheet-viewer > .pane-labels.grid-labels) {
   height: var(--control-h-sm);
   align-items: center;
 }
