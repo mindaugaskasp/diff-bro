@@ -90,7 +90,6 @@ interface Bridge
   readonly decryptTextRaw: TextCryptClient['decryptTextRaw']
   // The error log, as the report dialog copies and reveals it.
   readonly readLog: () => Promise<{ readonly path: string; readonly content: string }>
-  readonly revealLog: () => Promise<void>
   // The login item is the system's to hold: main asks it and sets it.
   readonly startAtLogin: () => Promise<unknown>
   readonly setStartAtLogin: (isOn: boolean) => Promise<LegacyAnswer>
