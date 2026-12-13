@@ -1,5 +1,5 @@
-import { importedKeyName } from '../Domain/importedKeyName'
-import { rebuiltPublicKey } from '../Domain/rebuiltPublicKey'
+import { importedKeyName } from '../Domain/KeyName/importedKeyName'
+import { rebuiltPublicKey } from '../Domain/PublicKey/rebuiltPublicKey'
 import { fingerprintOf } from './fingerprintOf'
 import { keyMaterialOf } from './keyMaterialOf'
 import { MAX_KEY_TEXT_BYTES } from './maxKeyTextBytes'

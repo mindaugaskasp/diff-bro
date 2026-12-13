@@ -1,7 +1,7 @@
 import type { Addresses } from '../Application/Ports/Addresses'
 import type { Vetting } from '../Application/Ports/Vetting'
-import { bundleRefusal } from '../Domain/bundleRefusal'
-import type { KeptIdentity } from '../Domain/KeptIdentity'
+import { bundleRefusal } from '../Domain/SnippetBundle/bundleRefusal'
+import type { KeptIdentity } from '../Domain/Identity/KeptIdentity'
 import { vettedConfig } from './vettedConfig'
 
 const hasKeyPair = (half: unknown): boolean =>

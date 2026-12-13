@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { IdentityUnavailableError } from '../../../../src/Modules/Sharing/Domain/IdentityUnavailableError'
-import { DomainError } from '../../../../src/Shared/Kernel/DomainError'
+import { IdentityUnavailableError } from '../../../../../src/Modules/Sharing/Domain/Identity/IdentityUnavailableError'
+import { DomainError } from '../../../../../src/Shared/Kernel/DomainError'
 
 describe('IdentityUnavailableError', () => {
   it('is a domain error whose code a channel can answer with', () => {

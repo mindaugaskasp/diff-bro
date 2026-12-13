@@ -5,8 +5,8 @@ import {
   randomBytes,
   sign
 } from 'node:crypto'
-import type { SealedFile } from '../Domain/SealedFile.ts'
-import { SHARE_FORMAT } from '../Domain/shareFormat.ts'
+import type { SealedFile } from '../Domain/Sealing/SealedFile.ts'
+import { SHARE_FORMAT } from '../Domain/Sealing/shareFormat.ts'
 import { audienceOf } from './audienceOf.ts'
 import { sealBindings } from './sealBindings.ts'
 import { type Recipient, wrappedContentKey } from './wrappedContentKey.ts'

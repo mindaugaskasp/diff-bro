@@ -1,4 +1,4 @@
-import { utf8Length } from '../../../Shared/Kernel/utf8Length'
+import { utf8Length } from '../../../../Shared/Kernel/utf8Length'
 import { SNIPPET_LIMITS } from './snippetLimits'
 
 type Limits = Readonly<Record<keyof typeof SNIPPET_LIMITS, number>>

@@ -1,5 +1,5 @@
 import { utf8Length } from '../../../Shared/Kernel/utf8Length'
-import { VAULT_LIMITS } from '../Domain/vaultLimits'
+import { VAULT_LIMITS } from '../Domain/Archive/vaultLimits'
 import { fingerprintOf } from './fingerprintOf'
 
 type Fields = Readonly<Record<string, unknown>>

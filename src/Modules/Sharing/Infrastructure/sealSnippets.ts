@@ -1,6 +1,6 @@
 import { createCipheriv, createPrivateKey, randomBytes, sign } from 'node:crypto'
 import type { KeyDeriver } from '../../../Shared/Ports/KeyDeriver'
-import { SNIPPET_FORMAT } from '../Domain/snippetFormat'
+import { SNIPPET_FORMAT } from '../Domain/SnippetBundle/snippetFormat'
 import type { SnippetFile } from './SnippetFile'
 
 export interface SnippetSigner {

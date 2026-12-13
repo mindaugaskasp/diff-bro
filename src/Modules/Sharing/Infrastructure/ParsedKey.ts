@@ -1,4 +1,4 @@
-import type { PublicKey } from '../Domain/PublicKey'
+import type { PublicKey } from '../Domain/PublicKey/PublicKey'
 
 export interface ParsedKey {
   // The key, rebuilt to the current format.

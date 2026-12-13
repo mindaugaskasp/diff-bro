@@ -1,5 +1,5 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import { keyNameNotice } from '../Domain/keyNameNotice'
+import { keyNameNotice } from '../Domain/KeyName/keyNameNotice'
 import type { KeyActions, Self, SharingStorePorts } from './SharingStore'
 
 type Handing = Pick<KeyActions, 'exportKey' | 'copyKey' | 'emailKey'>

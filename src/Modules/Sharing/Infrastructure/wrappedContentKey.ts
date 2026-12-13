@@ -5,7 +5,7 @@ import {
   diffieHellman,
   randomBytes
 } from 'node:crypto'
-import type { WrappedKey } from '../Domain/WrappedKey.ts'
+import type { WrappedKey } from '../Domain/Sealing/WrappedKey.ts'
 import { sealBindings } from './sealBindings.ts'
 
 export interface Recipient {

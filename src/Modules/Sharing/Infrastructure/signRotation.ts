@@ -1,6 +1,6 @@
 import { createPrivateKey, sign } from 'node:crypto'
-import type { Rotation } from '../Domain/Rotation'
-import { ROTATION_FORMAT } from '../Domain/rotationFormat'
+import type { Rotation } from '../Domain/Rotation/Rotation'
+import { ROTATION_FORMAT } from '../Domain/Rotation/rotationFormat'
 import { rotationBytes } from './rotationBytes'
 
 interface Halves {

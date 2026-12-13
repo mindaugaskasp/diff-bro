@@ -1,7 +1,7 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
-import type { TrustedKey } from '../Domain/TrustedKey'
+import type { TrustedKey } from '../Domain/Trust/TrustedKey'
 import type { Addresses } from './Ports/Addresses'
 import type { TrustFile } from './Ports/TrustFile'
 

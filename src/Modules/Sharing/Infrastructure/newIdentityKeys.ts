@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from 'node:crypto'
-import type { Identity } from '../Domain/Identity.ts'
-import { KEY_FORMAT } from '../Domain/keyFormat.ts'
+import type { Identity } from '../Domain/Identity/Identity.ts'
+import { KEY_FORMAT } from '../Domain/PublicKey/keyFormat.ts'
 import { fingerprintOf } from './fingerprintOf.ts'
 
 // A fresh Ed25519 signing key and X25519 agreement key.

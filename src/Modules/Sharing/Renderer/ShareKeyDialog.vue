@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
-import { nameHolder } from '../Domain/nameHolder'
+import { nameHolder } from '../Domain/KeyName/nameHolder'
 import KeyNameHint from './KeyNameHint.vue'
 import type { SharingStore } from './SharingStore'
 import { useKeyName } from './useKeyName'

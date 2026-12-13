@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { identiconCells } from '../Domain/identiconCells'
+import { identiconCells } from '../Domain/PublicKey/identiconCells'
 
 const props = withDefaults(defineProps<{ fingerprint?: string }>(), { fingerprint: '' })
 const cells = computed(() => identiconCells(props.fingerprint))

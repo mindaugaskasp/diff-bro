@@ -1,5 +1,5 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import { refusalKey } from '../Domain/refusalKey'
+import { refusalKey } from '../Domain/Sealing/refusalKey'
 import { recipientPrints } from './recipientPrints'
 import type { Self, ShareActions, SharingStorePorts } from './SharingStore'
 import type { SealOutcome } from './StorePorts'

@@ -1,7 +1,7 @@
 import { createPublicKey, verify } from 'node:crypto'
-import type { PublicKey } from '../Domain/PublicKey'
-import type { Rotation } from '../Domain/Rotation'
-import { ROTATION_FORMAT } from '../Domain/rotationFormat'
+import type { PublicKey } from '../Domain/PublicKey/PublicKey'
+import type { Rotation } from '../Domain/Rotation/Rotation'
+import { ROTATION_FORMAT } from '../Domain/Rotation/rotationFormat'
 import { fingerprintOf } from './fingerprintOf'
 import { rotationBytes } from './rotationBytes'
 

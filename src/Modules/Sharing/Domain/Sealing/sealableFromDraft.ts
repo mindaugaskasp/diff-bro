@@ -1,6 +1,6 @@
-import { keepSpan } from './keepSpan'
+import { keepSpan } from '../Expiry/keepSpan'
 import type { Sealable } from './Sealable'
-import { sealedWindow } from './sealedWindow'
+import { sealedWindow } from '../Expiry/sealedWindow'
 import { sendableTags } from './sendableTags'
 
 interface Draft {

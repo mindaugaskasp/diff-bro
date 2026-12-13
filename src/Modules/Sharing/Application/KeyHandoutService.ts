@@ -1,7 +1,7 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
-import { keyFileName } from '../Domain/keyFileName'
+import { keyFileName } from '../Domain/PublicKey/keyFileName'
 import type { IdentityStoreService } from './IdentityStoreService'
 import { namedPublicKey } from './namedPublicKey'
 import type { Desktop } from './Ports/Desktop'

@@ -1,5 +1,5 @@
-import type { Identity } from '../../Domain/Identity'
-import type { Rotation } from '../../Domain/Rotation'
+import type { Identity } from '../../Domain/Identity/Identity'
+import type { Rotation } from '../../Domain/Rotation/Rotation'
 
 // The crypto an identity is made and rotated with, and bytes as text.
 export interface IdentityCrypto {

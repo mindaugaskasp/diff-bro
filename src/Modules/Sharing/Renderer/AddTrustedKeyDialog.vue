@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
-import { distinctKeyName } from '../Domain/distinctKeyName'
-import { nameHolder } from '../Domain/nameHolder'
-import { normalizeKeyName } from '../Domain/normalizeKeyName'
+import { distinctKeyName } from '../Domain/KeyName/distinctKeyName'
+import { nameHolder } from '../Domain/KeyName/nameHolder'
+import { normalizeKeyName } from '../Domain/KeyName/normalizeKeyName'
 import KeyNameHint from './KeyNameHint.vue'
 import type { SharingStore } from './SharingStore'
 import { useKeyName } from './useKeyName'

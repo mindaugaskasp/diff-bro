@@ -1,10 +1,10 @@
 import { type ComputedRef, type Ref, computed } from 'vue'
 import { t } from '../../../Shared/Ui/Locale/t'
-import { keyNameLength } from '../Domain/keyNameLength'
-import { keyNameProblem } from '../Domain/keyNameProblem'
-import { MAX_KEY_NAME } from '../Domain/maxKeyName'
-import { nameHolder } from '../Domain/nameHolder'
-import { normalizeKeyName } from '../Domain/normalizeKeyName'
+import { keyNameLength } from '../Domain/KeyName/keyNameLength'
+import { keyNameProblem } from '../Domain/KeyName/keyNameProblem'
+import { MAX_KEY_NAME } from '../Domain/KeyName/maxKeyName'
+import { nameHolder } from '../Domain/KeyName/nameHolder'
+import { normalizeKeyName } from '../Domain/KeyName/normalizeKeyName'
 
 interface Named {
   readonly fingerprint: string

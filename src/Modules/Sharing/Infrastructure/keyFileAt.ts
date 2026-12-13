@@ -1,8 +1,8 @@
 import { readFile, stat } from 'node:fs/promises'
 import { basename } from 'node:path'
 import type { ReadKey } from '../Application/Ports/KeyReader'
-import { importedKeyName } from '../Domain/importedKeyName'
-import { rebuiltPublicKey } from '../Domain/rebuiltPublicKey'
+import { importedKeyName } from '../Domain/KeyName/importedKeyName'
+import { rebuiltPublicKey } from '../Domain/PublicKey/rebuiltPublicKey'
 import { fingerprintOf } from './fingerprintOf'
 import { keyMaterialOf } from './keyMaterialOf'
 

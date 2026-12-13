@@ -1,7 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { KEY_FORMAT } from '../src/Modules/Sharing/Domain/keyFormat.ts'
+import { KEY_FORMAT } from '../src/Modules/Sharing/Domain/PublicKey/keyFormat.ts'
 import { encodePublicKey } from '../src/Modules/Sharing/Infrastructure/encodePublicKey.ts'
 import { test, expect, showPanel } from './fixtures.mjs'
 

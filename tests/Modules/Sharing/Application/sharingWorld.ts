@@ -5,8 +5,8 @@ import type { Kept } from '../../../../src/Modules/Sharing/Application/Ports/Ide
 import type { ShareFiles } from '../../../../src/Modules/Sharing/Application/Ports/ShareFiles'
 import { RotationService } from '../../../../src/Modules/Sharing/Application/RotationService'
 import { TrustStoreService } from '../../../../src/Modules/Sharing/Application/TrustStoreService'
-import type { KeptIdentity } from '../../../../src/Modules/Sharing/Domain/KeptIdentity'
-import type { TrustedKey } from '../../../../src/Modules/Sharing/Domain/TrustedKey'
+import type { KeptIdentity } from '../../../../src/Modules/Sharing/Domain/Identity/KeptIdentity'
+import type { TrustedKey } from '../../../../src/Modules/Sharing/Domain/Trust/TrustedKey'
 import { identityCrypto } from '../../../../src/Modules/Sharing/Infrastructure/identityCrypto'
 import { newIdentityKeys } from '../../../../src/Modules/Sharing/Infrastructure/newIdentityKeys'
 

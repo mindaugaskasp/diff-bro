@@ -1,4 +1,4 @@
-import { IdentityUnavailableError } from '../Domain/IdentityUnavailableError'
+import { IdentityUnavailableError } from '../Domain/Identity/IdentityUnavailableError'
 
 const NAME_REFUSALS = ['name-empty', 'name-too-long']
 

@@ -1,5 +1,5 @@
 import { hkdfSync } from 'node:crypto'
-import { SHARE_FORMAT } from '../Domain/shareFormat.ts'
+import { SHARE_FORMAT } from '../Domain/Sealing/shareFormat.ts'
 
 const KEY_BYTES = 32
 

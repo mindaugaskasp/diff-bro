@@ -8,9 +8,9 @@ import { ownFingerprintChannel } from '../Contract/OwnFingerprintChannel'
 import { ownKeyLabelChannel } from '../Contract/OwnKeyLabelChannel'
 import { retiredKeyCountChannel } from '../Contract/RetiredKeyCountChannel'
 import { rotateKeyChannel } from '../Contract/RotateKeyChannel'
-import { IdentityUnavailableError } from '../Domain/IdentityUnavailableError'
-import type { KeptIdentity } from '../Domain/KeptIdentity'
-import { normalizeKeyName } from '../Domain/normalizeKeyName'
+import { IdentityUnavailableError } from '../Domain/Identity/IdentityUnavailableError'
+import type { KeptIdentity } from '../Domain/Identity/KeptIdentity'
+import { normalizeKeyName } from '../Domain/KeyName/normalizeKeyName'
 import type { ServiceSet } from './ServiceSet'
 
 // The public half, or null while the identity cannot be loaded: these two

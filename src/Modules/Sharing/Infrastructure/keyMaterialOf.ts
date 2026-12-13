@@ -1,4 +1,4 @@
-import { isAcceptedKeyFormat } from '../Domain/isAcceptedKeyFormat'
+import { isAcceptedKeyFormat } from '../Domain/PublicKey/isAcceptedKeyFormat'
 import { decodePublicKey } from './decodePublicKey'
 
 export interface KeyMaterial {

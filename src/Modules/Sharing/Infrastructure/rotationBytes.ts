@@ -1,4 +1,4 @@
-import { ROTATION_FORMAT } from '../Domain/rotationFormat'
+import { ROTATION_FORMAT } from '../Domain/Rotation/rotationFormat'
 
 // What both keys of a rotation sign.
 export function rotationBytes(previous: string, next: string, when: number): Buffer {

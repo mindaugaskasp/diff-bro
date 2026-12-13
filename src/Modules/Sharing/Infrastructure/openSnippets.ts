@@ -1,7 +1,7 @@
 import { createDecipheriv, createPublicKey, verify } from 'node:crypto'
 import type { KdfCost, KeyDeriver } from '../../../Shared/Ports/KeyDeriver'
-import { bundleRefusal } from '../Domain/bundleRefusal'
-import { SNIPPET_FORMAT } from '../Domain/snippetFormat'
+import { bundleRefusal } from '../Domain/SnippetBundle/bundleRefusal'
+import { SNIPPET_FORMAT } from '../Domain/SnippetBundle/snippetFormat'
 import type { OpenedSnippets } from './OpenedSnippets'
 
 type Fields = Readonly<Record<string, unknown>>

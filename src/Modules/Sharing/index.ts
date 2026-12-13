@@ -1,6 +1,6 @@
 export { guardedByIdentity } from './Application/guardedByIdentity'
-export { keyFileName } from './Domain/keyFileName'
-export { ttlRefusal } from './Domain/ttlRefusal'
+export { keyFileName } from './Domain/PublicKey/keyFileName'
+export { ttlRefusal } from './Domain/Expiry/ttlRefusal'
 export { encodePublicKey } from './Infrastructure/encodePublicKey'
 export { openSealedWith } from './Infrastructure/openSealedWith'
 export { openSnippets } from './Infrastructure/openSnippets'

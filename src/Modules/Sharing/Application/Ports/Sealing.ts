@@ -1,5 +1,5 @@
-import type { KeptIdentity } from '../../Domain/KeptIdentity'
-import type { TrustedKey } from '../../Domain/TrustedKey'
+import type { KeptIdentity } from '../../Domain/Identity/KeptIdentity'
+import type { TrustedKey } from '../../Domain/Trust/TrustedKey'
 
 // What opening a sealed file comes to, in the shape the channels have always
 // answered with.

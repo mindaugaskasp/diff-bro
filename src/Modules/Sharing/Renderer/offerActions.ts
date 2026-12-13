@@ -1,6 +1,6 @@
 import { toRaw } from 'vue'
 import { t } from '../../../Shared/Ui/Locale/t'
-import { keyNameNotice } from '../Domain/keyNameNotice'
+import { keyNameNotice } from '../Domain/KeyName/keyNameNotice'
 import type { KeyActions, PendingKey, Self, SharingStorePorts } from './SharingStore'
 
 type Offering = Pick<KeyActions, 'receiveDroppedKey' | 'pasteKey' | 'addKey'>

@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import type { TrustFile } from '../Application/Ports/TrustFile'
-import type { TrustedKey } from '../Domain/TrustedKey'
+import type { TrustedKey } from '../Domain/Trust/TrustedKey'
 
 const isRecord = (entry: unknown): entry is TrustedKey =>
   typeof entry === 'object' && entry !== null

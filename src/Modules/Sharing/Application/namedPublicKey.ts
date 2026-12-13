@@ -1,7 +1,7 @@
-import type { KeptIdentity } from '../Domain/KeptIdentity'
-import { KeyNameError } from '../Domain/KeyNameError'
-import { keyNameProblem } from '../Domain/keyNameProblem'
-import { normalizeKeyName } from '../Domain/normalizeKeyName'
+import type { KeptIdentity } from '../Domain/Identity/KeptIdentity'
+import { KeyNameError } from '../Domain/KeyName/KeyNameError'
+import { keyNameProblem } from '../Domain/KeyName/keyNameProblem'
+import { normalizeKeyName } from '../Domain/KeyName/normalizeKeyName'
 import type { IdentityStoreService } from './IdentityStoreService'
 
 // Every hand-out of this key carries a valid name: the one given, or the one

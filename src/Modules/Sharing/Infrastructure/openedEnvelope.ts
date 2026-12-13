@@ -1,6 +1,6 @@
 import { createDecipheriv, createPrivateKey, createPublicKey, diffieHellman } from 'node:crypto'
-import type { SealedFile } from '../Domain/SealedFile'
-import type { WrappedKey } from '../Domain/WrappedKey'
+import type { SealedFile } from '../Domain/Sealing/SealedFile'
+import type { WrappedKey } from '../Domain/Sealing/WrappedKey'
 import { sealBindings } from './sealBindings'
 
 export interface Reader {

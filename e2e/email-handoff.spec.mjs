@@ -1,5 +1,5 @@
 import { generateKeyPairSync } from 'node:crypto'
-import { KEY_FORMAT } from '../src/Modules/Sharing/Domain/keyFormat.ts'
+import { KEY_FORMAT } from '../src/Modules/Sharing/Domain/PublicKey/keyFormat.ts'
 import { decodePublicKey } from '../src/Modules/Sharing/Infrastructure/decodePublicKey.ts'
 import { encodePublicKey } from '../src/Modules/Sharing/Infrastructure/encodePublicKey.ts'
 import { fingerprintOf as fingerprint } from '../src/Modules/Sharing/Infrastructure/fingerprintOf.ts'

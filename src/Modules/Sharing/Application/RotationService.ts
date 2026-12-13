@@ -1,4 +1,4 @@
-import type { KeptIdentity } from '../Domain/KeptIdentity'
+import type { KeptIdentity } from '../Domain/Identity/KeptIdentity'
 import type { IdentityStoreService } from './IdentityStoreService'
 import type { IdentityCrypto } from './Ports/IdentityCrypto'
 import type { IdentityFiles } from './Ports/IdentityFiles'

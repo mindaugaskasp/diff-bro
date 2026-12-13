@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { IdentityUnavailableError } from '../../../../src/Modules/Sharing/Domain/IdentityUnavailableError'
-import { KEY_FORMAT } from '../../../../src/Modules/Sharing/Domain/keyFormat'
+import { IdentityUnavailableError } from '../../../../src/Modules/Sharing/Domain/Identity/IdentityUnavailableError'
+import { KEY_FORMAT } from '../../../../src/Modules/Sharing/Domain/PublicKey/keyFormat'
 import { WRAPPED, type World, newWorld, storeOver } from './sharingWorld'
 
 type Half = World['privateHalf'] | World['publicHalf']
