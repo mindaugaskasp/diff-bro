@@ -43,25 +43,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'text'],
-      // Only the logic that can be tested without an Electron runtime or a
-      // mounted component: the main-process cores, the stores, and the pure
-      // renderer helpers. Glue (index.js, window.js, menus) and .vue files are
-      // verified in the Docker env instead — see docs/standards.md.
-      // The bar, set just under what the suite currently reaches. It is a
-      // ratchet, not a target: raise it when coverage rises, never lower it to
-      // make a red run green.
-      //
-      // NOT yet widened to the nine tested main modules outside this set
-      // (shareExport, trustedKeys, quickLookCore, cliShim, backupZip,
-      // fileFilters, appData, files, cli): adding them drops the aggregate to
-      // 93.6/86.6/94.4/94.5, and buying that would mean LOWERING the lines
-      // floor, which this ratchet forbids. They need tests of their own first —
-      // then they join the set and the floors go up again.
+      // Every TypeScript file under src/, Electron glue and Infrastructure
+      // included; .vue files are not measured. A ratchet: raise a floor when
+      // coverage rises, never lower one to make a red run green.
       thresholds: {
-        statements: 95,
-        branches: 88,
-        functions: 95,
-        lines: 96
+        statements: 97,
+        branches: 96,
+        functions: 96,
+        lines: 97
       },
       include: ['src/**/*.ts']
     }
