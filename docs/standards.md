@@ -40,7 +40,8 @@ regression test from decoration.
   only) / `npm run check:architecture` (dependency-cruiser) /
   `npm run check:unused` (knip) / `npm run check:js` / `npm run check:naming` /
   `npm run check:mirror` / `npm run check:case` (two paths that differ only in
-  letter case) —
+  letter case) / `npm run check:folders` (no folder under `src/` holds more
+  than 40 files directly; an `App/*` root holds only its signed-off files) —
   the gates the TypeScript migration added; all run inside `check`.
 - `.githooks/pre-commit` and `.githooks/pre-push` run the fast gates before CI.
   `npm install` points git at them. They find Node through nvm when `PATH` has
