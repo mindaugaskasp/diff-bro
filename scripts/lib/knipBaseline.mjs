@@ -13,6 +13,5 @@ export const KNIP_BASELINE = [
   'exports src/renderer/src/composables/useRowReorder.js REORDER_DRAG_TYPE',
   'exports src/renderer/src/composables/useSettingsDraft.js DRAFTED_KEYS',
   'exports src/renderer/src/composables/useSettingsDraft.js DRAFTED_SETTINGS',
-  'exports src/renderer/src/features/onboarding/useTourStep.js resolveSelector',
   'unlisted tests/renderer/sfcTemplates.test.js @vue/compiler-sfc'
 ]
