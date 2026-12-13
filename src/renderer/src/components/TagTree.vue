@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { buildTagTree } from '../../../Modules/Snippets/renderer'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useTagSections } from '../../../App/Renderer/useTagSections'
-import TagSection from './TagSection.vue'
+import TagSection from '../../../Shared/Ui/TagSection.vue'
 
 const props = defineProps({
   items: { type: Array, required: true },
@@ -53,7 +53,7 @@ function branchColor(node) {
 
 <template>
   <ul class="tag-tree">
-    <TagSection v-if="favorites.count" :node="favorites" :sections="sections" star>
+    <TagSection v-if="favorites.count" :node="favorites" :sections="sections" is-starred>
       <template #row="p"><slot name="row" v-bind="p" /></template>
     </TagSection>
     <TagSection

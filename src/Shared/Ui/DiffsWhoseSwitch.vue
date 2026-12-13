@@ -1,10 +1,8 @@
-<script setup>
-// Drawn as tabs, but two pressed buttons: tab semantics would promise arrow-key roving.
-defineProps({
-  mine: { type: Number, required: true },
-  received: { type: Number, required: true }
-})
-const whose = defineModel('whose', { type: String, required: true })
+<script setup lang="ts">
+// Drawn as tabs, but two pressed buttons: tab semantics would promise
+// arrow-key roving.
+defineProps<{ mine: number; received: number }>()
+const whose = defineModel<string>('whose', { required: true })
 </script>
 
 <template>
@@ -30,4 +28,4 @@ const whose = defineModel('whose', { type: String, required: true })
   </span>
 </template>
 
-<style scoped src="./styles/DiffsWhoseSwitch.css"></style>
+<style scoped src="./Styles/DiffsWhoseSwitch.css"></style>

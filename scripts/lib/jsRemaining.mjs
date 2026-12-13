@@ -40,7 +40,6 @@ export const JS_REMAINING = [
   'src/main/window.js',
   'src/main/windowStateSaver.js',
   'src/preload/index.js',
-  'src/renderer/src/assets/nyanCat.js',
   'src/renderer/src/composables/useCommands.js',
   'src/renderer/src/composables/useDataDirMove.js',
   'src/renderer/src/composables/useSettingsDraft.js',

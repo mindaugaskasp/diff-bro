@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { MOD } from '../keys'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useCommands } from '../composables/useCommands'
-import ActionMenu from './ActionMenu.vue'
+import ActionMenu from '../../../Shared/Ui/ActionMenu.vue'
 
 const { t } = useI18n()
 const store = useSnippetStore()

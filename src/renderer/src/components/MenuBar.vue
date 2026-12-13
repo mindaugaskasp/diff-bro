@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { buildMenus } from '../menus'
 import { useCommands } from '../composables/useCommands'
-import MenuList from './MenuList.vue'
+import MenuList from '../../../Shared/Ui/MenuList.vue'
 
 // The menu strip for Windows/Linux (macOS keeps the native bar); mirrors the hidden
 // app menu, which still binds the accelerators.

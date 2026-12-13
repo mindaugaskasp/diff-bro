@@ -35,12 +35,12 @@ import StartSurface from './components/StartSurface.vue'
 import SnippetDocument from './components/SnippetDocument.vue'
 import { useSnippetTabs } from '../../App/Renderer/useSnippetTabs'
 import WaitingForSecond from './components/WaitingForSecond.vue'
-import NyanLane from './components/NyanLane.vue'
-import MatrixRain from './components/MatrixRain.vue'
+import NyanLane from '../../Shared/Ui/NyanLane.vue'
+import MatrixRain from '../../Shared/Ui/MatrixRain.vue'
 import PasteInput from './components/PasteInput.vue'
 
 import AppDialogs from './components/AppDialogs.vue'
-import AppTooltip from './components/AppTooltip.vue'
+import AppTooltip from '../../App/Renderer/WindowTooltip.vue'
 import SavedDiffs from './components/SavedDiffs.vue'
 import TopBar from './components/TopBar.vue'
 import MenuBar from './components/MenuBar.vue'
@@ -141,7 +141,7 @@ useWindowFocusRefresh()
              while no diff is loaded (it never sits behind a comparison). -->
           <MatrixRain
             v-if="settings.theme === 'matrix' && !store.isReady() && store.mode !== 'paste'"
-            fill
+            is-filling
           />
           <SnippetDocument
             v-for="t in snippetTabs"
