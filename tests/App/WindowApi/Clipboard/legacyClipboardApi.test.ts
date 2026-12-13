@@ -51,6 +51,7 @@ describe('legacyClipboardApi', () => {
       ok: false
     })
     await expect(answering({ ok: true, value: 'pasted' }).api.readText()).resolves.toBe('pasted')
+    await expect(answering({ ok: false, error: 'unreadable' }).api.readText()).resolves.toBe('')
     await expect(
       answering({ ok: true, value: { name: 'a.txt' } }).api.copyAsFile('a.txt', 'x')
     ).resolves.toEqual({ ok: true, name: 'a.txt' })

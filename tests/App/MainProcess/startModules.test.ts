@@ -179,6 +179,20 @@ describe('startModules', () => {
     })
   })
 
+  it('logs a thrown non-error by its text, with no stack', async () => {
+    const { legacy, listeners, logged } = legacyMain(() => {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- a legacy implementation may throw anything
+      throw 'disk on fire'
+    })
+    startModules(legacy)
+    await expect(listeners.get('hash:text')?.({}, { text: 'abc' })).rejects.toThrow(
+      'internal-error: hash:text'
+    )
+    expect(logged).toEqual([
+      { source: 'main', message: 'Channel hash:text failed: disk on fire', stack: undefined }
+    ])
+  })
+
   it('logs nothing for a malformed request', async () => {
     const { legacy, listeners, logged } = legacyMain(sha256Only)
     startModules(legacy)

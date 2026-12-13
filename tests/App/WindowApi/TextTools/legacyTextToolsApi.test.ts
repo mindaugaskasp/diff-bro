@@ -35,6 +35,13 @@ describe('legacyTextToolsApi', () => {
     ).resolves.toBe('B')
   })
 
+  it('rejects an encrypt answered with the refusal its channel cannot give', async () => {
+    const refused = apiAnswering({ ok: false, error: 'bad-key' }).api
+    await expect(refused.encryptText('secret', 'pw')).rejects.toThrow(
+      'A channel that has no refusal answered with one.'
+    )
+  })
+
   it('answers a decrypt in the shape its dialog reads', async () => {
     const opened = apiAnswering({ ok: true, value: { plaintext: 'P' } }).api
     await expect(opened.decryptText('blob', 'pw')).resolves.toEqual({ ok: true, plaintext: 'P' })

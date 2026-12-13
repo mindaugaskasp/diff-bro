@@ -95,6 +95,11 @@ describe('legacyVaultApi', () => {
     expect(sent).toEqual([['datadir:get', {}]])
   })
 
+  it('says nothing of the files when main refuses to', async () => {
+    const { api } = answering({ ok: false, error: 'unreadable' })
+    await expect(api.dataDirGet()).resolves.toBeNull()
+  })
+
   it('answers a move with the folder, and a move backed out of as cancelled', async () => {
     const moved = answering({ ok: true, value: { dir: '/chosen' } })
     await expect(moved.api.dataDirChoose()).resolves.toEqual({ ok: true, dir: '/chosen' })

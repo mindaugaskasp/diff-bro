@@ -29,6 +29,12 @@ describe('legacyBackupApi', () => {
     expect(sent).toEqual([])
   })
 
+  it('lists no backups, and prunes none, when main answers with a refusal', async () => {
+    const refused = answering({ ok: false, error: 'unreadable' })
+    await expect(refused.api.listBackups()).resolves.toEqual([])
+    await expect(refused.api.pruneBackups(7)).resolves.toEqual({ ok: false, error: 'bad-request' })
+  })
+
   it('answers a request main refuses, and never rejects', async () => {
     const refusing = apiOver(() => Promise.reject(new Error('bad-request: backup:restore')))
     await expect(refusing.api.restoreBackup('x')).resolves.toEqual({
