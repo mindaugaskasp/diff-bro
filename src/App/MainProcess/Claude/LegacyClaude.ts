@@ -6,7 +6,7 @@ type LegacyAnswer = unknown
 
 type Environment = Readonly<Record<string, string | undefined>>
 
-// What App/Main's claudeLent lends: the profile, the vault key,
+// What App/MainProcess's claudeLent lends: the profile, the vault key,
 // Electron's question over the asking window, and the user's machine.
 export interface LegacyClaude {
   readonly profile: () => string

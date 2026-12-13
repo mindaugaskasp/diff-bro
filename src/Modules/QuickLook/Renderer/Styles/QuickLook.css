@@ -1,4 +1,4 @@
-/* The OS window is transparent (src/App/Main/buildLauncher.ts); the card is .ql. */
+/* The OS window is transparent (src/App/MainProcess/QuickLook/buildLauncher.ts); the card is .ql. */
 .ql {
   position: relative;
   display: flex;

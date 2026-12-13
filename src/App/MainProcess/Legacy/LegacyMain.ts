@@ -35,7 +35,7 @@ interface LegacyApp {
 // An answer of the legacy main process, whose shape is its own.
 type LegacyAnswer = unknown
 
-// What App/Main's mailLent lends: Sharing's trust store, sealer and identity
+// What App/MainProcess's mailLent lends: Sharing's trust store, sealer and identity
 // key, the App shell's link policy, and Electron's dialog and shell.
 export interface LegacyMail {
   readonly addressesFor: (fingerprints: readonly string[]) => Promise<LegacyAnswer>
@@ -69,7 +69,7 @@ export interface LegacySender {
   once(event: 'destroyed', listener: () => void): unknown
 }
 
-// What App/Main's runnerLent lends: Electron's dialogs over the asking
+// What App/MainProcess's runnerLent lends: Electron's dialogs over the asking
 // window, the runners file and the library's secrets. Each takes the IPC event.
 export interface LegacyRunner {
   readonly settingsFile: () => string
@@ -101,10 +101,10 @@ export interface LegacyMain {
   // Started by src/main/vault.js, which both processes load: it arrives here
   // already running.
   readonly vault: Pick<VaultModule, 'routes' | 'syncRoutes' | 'folder' | 'fileAt' | 'settings'>
-  // Started by App/Main's SHARING, which the rest of legacy main reaches it
+  // Started by App/MainProcess's SHARING, which the rest of legacy main reaches it
   // through: only its channels are left to register.
   readonly sharing: { readonly routes: Route[] }
-  // Started by App/Main's MERGE, which the CLI route sends a mergetool launch to.
+  // Started by App/MainProcess's MERGE, which the CLI route sends a mergetool launch to.
   readonly merge: { readonly routes: Route[] }
   // Started by src/main/snippets.js, which lends it the Sharing module's sealing.
   readonly snippets: { readonly routes: Route[] }

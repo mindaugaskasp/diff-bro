@@ -27,7 +27,7 @@
 .head-band {
   height: var(--head-band);
 }
-/* A band the frameless quick look-up window is dragged by (src/App/Main/buildLauncher.ts
+/* A band the frameless quick look-up window is dragged by (src/App/MainProcess/QuickLook/buildLauncher.ts
    carries the `movable` half). A drag region takes the pointer for everything
    inside it, so every control in one has to opt back out or it goes dead while
    still looking live — hence the blanket descendant rule rather than a class

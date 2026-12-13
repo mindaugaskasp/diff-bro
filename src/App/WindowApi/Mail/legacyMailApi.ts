@@ -27,7 +27,7 @@ function legacyHandoff(answer: Answer): LegacyHandoff {
 }
 
 // The key hand-off still takes and answers in the shapes the legacy renderer
-// used: Sharing's binding in App/Renderer reads them, and Mail's frozen suite
+// used: Sharing's binding in App/RendererProcess reads them, and Mail's frozen suite
 // is bound through here.
 export function legacyMailApi(modules: ModuleApi): LegacyMailApi {
   return {
