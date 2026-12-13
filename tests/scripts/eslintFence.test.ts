@@ -16,7 +16,7 @@ const FENCED = [
   'src/renderer/src/utils/commands.js',
   'src/renderer/src/stores/uiStore.js',
   'src/renderer/src/composables/useCommands.js',
-  'src/renderer/src/components/AppDialogs.vue',
+  'src/App/Renderer/AppDialogs.vue',
   'src/renderer/src/App.vue'
 ]
 

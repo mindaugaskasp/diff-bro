@@ -39,7 +39,7 @@ import NyanLane from '../../Shared/Ui/NyanLane.vue'
 import MatrixRain from '../../Shared/Ui/MatrixRain.vue'
 import PasteInput from '../../App/Renderer/PasteInput.vue'
 
-import AppDialogs from './components/AppDialogs.vue'
+import AppDialogs from '../../App/Renderer/AppDialogs.vue'
 import AppTooltip from '../../App/Renderer/WindowTooltip.vue'
 import SavedDiffs from '../../App/Renderer/SavedDiffs.vue'
 import TopBar from '../../App/Renderer/TopBar.vue'

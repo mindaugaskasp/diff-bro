@@ -3,6 +3,5 @@
 /** @type {Record<string, number>} */
 export const NAMING_DEBT = {
   'src/renderer/src/App.vue': 1,
-  'src/renderer/src/components/AppDialogs.vue': 1,
   'tests/setup.js': 5
 }
