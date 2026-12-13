@@ -1,5 +1,6 @@
 import { type ComputedRef, computed } from 'vue'
 import { EXAMPLE_TAG } from '../../Modules/Snippets/renderer'
+import { t } from '../../Shared/Ui/t'
 import { DEFAULT_TTL_HOURS } from './sharingViews'
 import { useDiffStore } from './useDiffStore'
 import { useTabsStore } from './useTabsStore'
@@ -24,7 +25,9 @@ interface Opening {
 
 const derivedName = (comparison: ReturnType<typeof useDiffStore>): string =>
   comparison.mode === 'paste'
-    ? `Pasted text (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`
+    ? t('saveDiffDialog.pastedName', {
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      })
     : `${comparison.left?.name ?? '?'} ↔ ${comparison.right?.name ?? '?'}`
 
 type Tab = ReturnType<typeof useTabsStore>['activeTab']

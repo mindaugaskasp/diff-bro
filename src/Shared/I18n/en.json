@@ -792,7 +792,8 @@
     "shareStepOne": "Share diff — step 1 of 2: save it",
     "nextChooseRecipient": "Next: choose recipient",
     "save": "Save",
-    "update": "Update"
+    "update": "Update",
+    "pastedName": "Pasted text ({time})"
   },
   "openWith": {
     "prompt": {
