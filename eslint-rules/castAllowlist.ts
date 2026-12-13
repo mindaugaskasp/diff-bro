@@ -51,12 +51,8 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     reason: 'The frozen suite feeds argv of the wrong shape and reads answers of two eras.'
   },
   {
-    file: 'tests/Characterisation/Cli/ioSubject.ts',
-    reason: 'The frozen suite feeds draft paths of the wrong shape and reads answers of two eras.'
-  },
-  {
-    file: 'tests/Characterisation/Cli/rendererSubject.ts',
-    reason: 'The suite reads the name completion of two eras; cast here.'
+    file: 'tests/Characterisation/Cli/*Subject.ts',
+    reason: 'The suites feed argv, draft paths and launches of the wrong shape and read two eras.'
   },
   {
     file: 'tests/Characterisation/Runner/subject.ts',
