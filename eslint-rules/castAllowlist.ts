@@ -5,10 +5,7 @@ export interface CastAllowance {
 
 // Files allowed an `as` cast. An entry is added only with a written reason.
 export const CAST_ALLOWLIST: readonly CastAllowance[] = [
-  {
-    file: 'src/Shared/Kernel/brandOf.ts',
-    reason: 'Branding is a cast by definition; this is the one place it is written.'
-  },
+  { file: 'src/Shared/Kernel/brandOf.ts', reason: 'Branding is a cast by definition.' },
   {
     file: 'src/Shared/Ipc/channelApi.ts',
     reason: 'Object.fromEntries returns a plain record; the mapped client type is restored here.'
@@ -145,10 +142,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     file: 'tests/Characterisation/Vault/rendererSubject.ts',
     reason: 'The frozen suite casts a scripted main and the store of two eras.'
   },
-  {
-    file: 'tests/legacyVaultBridge.ts',
-    reason: 'Legacy tests script the bridge as plain objects; two old names are cast.'
-  },
+  { file: 'tests/legacyVaultBridge.ts', reason: 'Legacy tests script the bridge loosely.' },
   {
     file: 'tests/Characterisation/Sharing/*Subject.ts',
     reason: 'The frozen suites cast the answers of Sharing of two eras, and a fake Electron.'
@@ -196,5 +190,9 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/Editor/subject.ts',
     reason: 'The frozen suite casts the answers of the editor composables of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Shell/*Subject.ts',
+    reason: 'The frozen suites cast the answers of the shell of two eras.'
   }
 ]
