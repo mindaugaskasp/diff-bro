@@ -4,10 +4,10 @@
 // the shortcuts the app advertises. The suite beside it is frozen
 // through the conversion; only these bindings move.
 import { buildMenus } from '../../../src/App/RendererProcess/AppMenu/buildMenus'
-import { byteSize as legacyByteSize } from '../../../src/Modules/Settings/Domain/byteSize'
-import { editorThemeOf as ownThemeOf } from '../../../src/Modules/Settings/Domain/editorThemeOf'
-import { EDITOR_THEME_TOKENS as OWN_TOKENS } from '../../../src/Modules/Settings/Domain/editorThemeTokens'
-import { shortcutGroups as ownGroups } from '../../../src/Modules/Settings/Domain/shortcutGroups'
+import { byteSize as legacyByteSize } from '../../../src/Modules/Settings/Domain/Backup/byteSize'
+import { editorThemeOf as ownThemeOf } from '../../../src/Modules/Settings/Domain/Theme/editorThemeOf'
+import { EDITOR_THEME_TOKENS as OWN_TOKENS } from '../../../src/Modules/Settings/Domain/Theme/editorThemeTokens'
+import { shortcutGroups as ownGroups } from '../../../src/Modules/Settings/Domain/Shortcut/shortcutGroups'
 import { clampHistoryWidth as ownClamp } from '../../../src/Modules/Snippets/Domain/clampHistoryWidth'
 import { HISTORY_MIN_WIDTH } from '../../../src/Modules/Snippets/Domain/historyMinWidth'
 import { HISTORY_WIDTH as OWN_WIDTH } from '../../../src/Modules/Snippets/Domain/historyWidth'
