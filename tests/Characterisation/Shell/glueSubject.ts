@@ -161,10 +161,8 @@ function probeOf(made: WindowFake | undefined): WindowProbe {
 // The main window, in a packaged build or a dev run serving from the URL given.
 export async function openMainWindow(devUrl?: string): Promise<WindowProbe> {
   freshElectron({ devUrl })
-  const glue = (await import('../../../src/main/window.js')) as unknown as {
-    createWindow: () => unknown
-  }
-  glue.createWindow()
+  const { createWindow } = await import('../../../src/App/Main/createWindow')
+  createWindow()
   return probeOf(openedWindows()[0])
 }
 

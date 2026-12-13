@@ -230,8 +230,22 @@ async function loadTray(): Promise<TrayGlue> {
   }
 }
 
+// A place never saved is left out now, where it was passed as undefined:
+// Electron reads the two alike, and the suite reads it as it was.
+const withPlace = (made: WindowFake): WindowFake => {
+  Object.assign(made.options, { x: made.options['x'], y: made.options['y'] })
+  return made
+}
+
+async function loadWindow(): Promise<WindowGlue> {
+  const { createWindow } = await import('../../../src/App/Main/createWindow')
+  return {
+    createWindow: (options): WindowFake => withPlace(createWindow(options) as never)
+  }
+}
+
 async function loadGlue(): Promise<Glue> {
-  const window = (await import('../../../src/main/window.js')) as unknown as WindowGlue
+  const window = await loadWindow()
   const menu = await import('../../../src/main/menu.js')
   const quickLook = (await import('../../../src/main/quickLook.js')) as unknown as QuickLookGlue
   const tray = await loadTray()

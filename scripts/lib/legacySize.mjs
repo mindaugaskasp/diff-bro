@@ -5,7 +5,6 @@
 
 /** @type {Record<string, {fn?: number, file?: number}>} */
 export const LEGACY_SIZE = {
-  'src/main/window.js': { fn: 69 },
   'src/renderer/src/monaco-mermaid.js': { fn: 94 }
 }
 

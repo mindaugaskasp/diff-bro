@@ -12,7 +12,6 @@ export const NAMING_DEBT = {
   'src/main/quickLook.js': 11,
   'src/main/share.js': 4,
   'src/main/vault.js': 2,
-  'src/main/window.js': 5,
   'src/preload/index.js': 10,
   'src/renderer/src/App.vue': 1,
   'src/renderer/src/components/AppDialogs.vue': 1,

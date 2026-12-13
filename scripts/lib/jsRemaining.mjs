@@ -20,7 +20,6 @@ export const JS_REMAINING = [
   'src/main/smoke.js',
   'src/main/snippets.js',
   'src/main/vault.js',
-  'src/main/window.js',
   'src/preload/index.js',
   'src/renderer/src/composables/useCommands.js',
   'src/renderer/src/composables/useDataDirMove.js',
