@@ -16,6 +16,5 @@ export const JS_REMAINING = [
   'tests/scripts/seedData.test.js',
   'tests/scripts/seedWorker.test.js',
   'tests/setup.js',
-  'tests/stress/diff-stress.test.js',
   'tests/stubs/monaco-editor.js'
 ]
