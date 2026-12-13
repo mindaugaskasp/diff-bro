@@ -1,5 +1,5 @@
 import { type ChannelApi, type Invoke, channelApi } from '../../Shared/Ipc/channelApi'
-import { CHANNELS } from './channels'
+import { CHANNELS } from './Channel/channels'
 
 export type ModuleApi = ChannelApi<typeof CHANNELS>
 

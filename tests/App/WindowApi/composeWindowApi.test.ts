@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { composeWindowApi } from '../../../src/App/WindowApi/composeWindowApi'
-import type { PreloadPorts } from '../../../src/App/WindowApi/PreloadPorts'
+import type { PreloadPorts } from '../../../src/App/WindowApi/Channel/PreloadPorts'
 
 interface Wire {
   readonly invoked: unknown[][]
