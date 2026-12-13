@@ -48,5 +48,3 @@ function submit(): void {
     </template>
   </DialogShell>
 </template>
-
-<style scoped src="./Styles/RetagDiffDialog.css"></style>
