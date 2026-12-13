@@ -39,7 +39,7 @@ describe('useQuickLookResults', () => {
   it('lists the tools the main window used last, and re-reads them on reset', () => {
     stored.recentTools = ['base64']
     const h = shelf([entry('a')])
-    const recent = () => h.results.value.filter((r) => r.recent).map((r) => r.id)
+    const recent = () => h.results.value.filter((r) => r.isRecent).map((r) => r.id)
     expect(recent()).toEqual(['base64'])
 
     stored.recentTools = ['json', 'base64']

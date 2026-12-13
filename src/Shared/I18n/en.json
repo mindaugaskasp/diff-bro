@@ -327,7 +327,6 @@
       "noToolsMatchTryRemoving": "No tools match — try removing a filter."
     },
     "fallbackTitle": "Tools",
-    "openAction": "Open",
     "alias": {
       "base64": "Base64",
       "jwt": "JWT Decode",

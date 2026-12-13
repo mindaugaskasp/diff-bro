@@ -319,7 +319,7 @@ describe('useQuickLookCompose — editing the selected row', () => {
   })
 
   it('refuses a secret, a diagram, and anything that is not a snippet', async () => {
-    const secret = rowHarness({ kind: 'snippet', id: 'a', secret: true })
+    const secret = rowHarness({ kind: 'snippet', id: 'a', isSecret: true })
     expect(secret.c.canEdit.value).toBe(false)
     await secret.c.editCurrent()
     expect(secret.c.composing.value).toBe(false)

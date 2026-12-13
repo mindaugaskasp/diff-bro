@@ -1,5 +1,5 @@
 import { computed, ref, watch } from 'vue'
-import { isInlineEditable } from '../utils/quickLookRow'
+import { isInlineEditable } from '../../../Modules/QuickLook/renderer'
 import { detectSnippetLanguage } from '../../../App/Renderer/detectSnippetLanguage'
 import { effectiveLanguage } from '../../../Modules/Snippets/renderer'
 

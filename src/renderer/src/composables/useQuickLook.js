@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { isSelectableRow } from '../utils/quickLook'
+import { isSelectableRow } from '../../../Modules/QuickLook/renderer'
 import { useQuickLookResults } from './useQuickLookResults'
 import { useQuickLookKeys } from './useQuickLookKeys'
 import { useQuickLookCompose } from './useQuickLookCompose'

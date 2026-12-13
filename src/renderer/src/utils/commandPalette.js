@@ -3,7 +3,7 @@
 // command is any leaf with a run(); separators and group headers are dropped,
 // and a submenu label is folded into its leaves ("JSON · Format / Validate") so
 // each command reads unambiguously on its own. The palette matches on `name`
-// via the shared rank() (utils/quickLook.js), the same scorer the sidebar uses.
+// via the shared ranking (Shared/Ui/rankedMatches), the same scorer the sidebar uses.
 
 /**
  * @typedef {object} Command

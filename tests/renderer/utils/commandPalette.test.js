@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { flattenCommands } from '../../../src/renderer/src/utils/commandPalette'
-import { rank } from '../../../src/renderer/src/utils/quickLook'
+import { rankedMatches as rank } from '../../../src/Shared/Ui/rankedMatches'
 
 const noop = () => {}
 const MENUS = [

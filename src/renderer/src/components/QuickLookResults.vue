@@ -3,7 +3,11 @@
 // cannot walk off the bottom of the list.
 import { ref, watch } from 'vue'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { dotTags, enterHintKey, rowMark } from '../utils/quickLookRow'
+import { dotTags as ownDotTags, enterHintKey, rowMark } from '../../../Modules/QuickLook/renderer'
+import { TAGS_BEFORE_MORE } from '../../../Modules/Snippets/renderer'
+import { rowKind } from '../utils/rowKind'
+
+const dotTags = (row) => ownDotTags(row, TAGS_BEFORE_MORE)
 import { rowColorHex, rowColorId } from '../../../Modules/Snippets/renderer'
 import { isMac } from '../keys'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
@@ -36,7 +40,8 @@ watch(selected, (i) => listEl.value?.children?.[i]?.scrollIntoView({ block: 'nea
 
 const ENTER = '↵'
 const NEW_KEY = isMac ? '⌘N' : 'Ctrl+N'
-const mark = (it) => rowMark(it, props.toolsOpen)
+const mark = (it) =>
+  rowMark(it, { isToolsOpen: props.toolsOpen, iconOf: (lang) => rowKind(lang).icon })
 const hintKey = (it) => enterHintKey(it, props.toolsOpen)
 const tagStyle = (tag) => ({ '--tc': store.colorOf(tag) })
 // The snippet's own colour, painted the way the sidebar row paints it.
@@ -45,13 +50,13 @@ const colorStyle = (it) => {
   return hex ? { '--snip-color': hex } : null
 }
 
-const rowKey = (it) => it.kind + it.id + (it.recent ? ':recent' : '')
+const rowKey = (it) => it.kind + it.id + (it.isRecent ? ':recent' : '')
 
 const resClass = (i) => ({
   sel: i === selected.value,
   copied: props.copied && i === props.copiedIndex,
   section: props.results[i]?.kind === 'tools',
-  sub: props.results[i]?.kind === 'command' && !props.results[i].recent,
+  sub: props.results[i]?.kind === 'command' && !props.results[i].isRecent,
   'ql-res-create': props.results[i]?.kind === 'create'
 })
 </script>
@@ -73,7 +78,7 @@ const resClass = (i) => ({
       >
         <span
           class="ql-mark"
-          :class="mark(it).bare ? 'bare' : 'glyph-well row-well'"
+          :class="mark(it).isBare ? 'bare' : 'glyph-well row-well'"
           :data-hue="mark(it).hue"
         >
           <AppIcon :name="mark(it).icon" />

@@ -3,7 +3,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useQuickLook } from '../composables/useQuickLook'
 import { useLauncherFocus } from '../composables/useLauncherFocus'
-import { enterHintKey } from '../utils/quickLookRow'
+import { enterHintKey } from '../../../Modules/QuickLook/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import QuickLookCompose from './QuickLookCompose.vue'
 import { QuickLookConvert } from '../../../Modules/TextTools/renderer'

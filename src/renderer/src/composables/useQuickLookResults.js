@@ -1,7 +1,13 @@
 import { computed, ref, watch } from 'vue'
-import { languageOf } from '../../../Modules/Snippets/renderer'
-import { rank, resultRows, selectableIndex, snippetRows } from '../utils/quickLook'
-import { convertItems } from '../utils/quickLookCommands'
+import { isSecret, languageOf } from '../../../Modules/Snippets/renderer'
+import {
+  convertRows,
+  listedRows,
+  selectableIndex,
+  snippetRows
+} from '../../../Modules/QuickLook/renderer'
+import { toolById } from '../../../Modules/TextTools/renderer'
+import { rankedMatches } from '../../../Shared/Ui/rankedMatches'
 import { loadPersistedJson } from '../persist'
 import { t } from '../i18n'
 
@@ -19,16 +25,18 @@ const storedRecentTools = () => {
  * @param {import('vue').Ref<number>} o.selected
  */
 export function useQuickLookResults({ snippets, query, selected }) {
-  const snippetItems = computed(() => snippetRows(snippets.entries, languageOf))
-  const toolItems = computed(() => rank(query.value, convertItems(t)))
+  const snippetItems = computed(() => snippetRows(snippets.entries, { languageOf, isSecret }))
+  const toolItems = computed(() =>
+    rankedMatches(query.value, convertRows({ translate: t, toolOf: toolById }))
+  )
   const recentTools = ref(storedRecentTools())
   const toolsOpen = ref(false)
   const results = computed(() =>
-    resultRows({
+    listedRows({
       query: query.value,
       matchedTools: toolItems.value,
       snippets: snippetItems.value,
-      toolsOpen: toolsOpen.value,
+      isToolsOpen: toolsOpen.value,
       recentTools: recentTools.value
     })
   )
