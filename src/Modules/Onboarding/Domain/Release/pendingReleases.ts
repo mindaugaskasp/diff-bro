@@ -1,8 +1,8 @@
 import { compareVersions } from './compareVersions'
 import { installedReleases } from './installedReleases'
-import type { OnboardingState } from './OnboardingState'
-import type { Tour } from './Tour'
-import { tourStatus } from './tourStatus'
+import type { OnboardingState } from '../Progress/OnboardingState'
+import type { Tour } from '../Tour/Tour'
+import { tourStatus } from '../Tour/tourStatus'
 
 type State = Pick<OnboardingState, 'offerTours' | 'version' | 'tours' | 'known'>
 

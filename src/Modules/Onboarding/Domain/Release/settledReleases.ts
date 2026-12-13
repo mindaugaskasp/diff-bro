@@ -1,6 +1,6 @@
 import { installedReleases } from './installedReleases'
-import type { OnboardingState } from './OnboardingState'
-import type { Tour } from './Tour'
+import type { OnboardingState } from '../Progress/OnboardingState'
+import type { Tour } from '../Tour/Tour'
 
 type Settled = Pick<OnboardingState, 'version' | 'known'>
 

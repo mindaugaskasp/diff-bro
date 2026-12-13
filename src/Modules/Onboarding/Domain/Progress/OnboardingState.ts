@@ -1,4 +1,4 @@
-import type { TipState } from './Tip'
+import type { TipState } from '../Tip/Tip'
 
 export type TourOutcome = 'done' | 'skipped'
 

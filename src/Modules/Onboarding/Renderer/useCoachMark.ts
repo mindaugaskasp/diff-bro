@@ -1,7 +1,7 @@
 import { type ComputedRef, computed, ref } from 'vue'
-import { type Placement, type Ring, placeStep } from '../Domain/placeStep'
-import type { ScreenRect } from '../Domain/ScreenRect'
-import type { TourStep } from '../Domain/Tour'
+import { type Placement, type Ring, placeStep } from '../Domain/CoachMark/placeStep'
+import type { ScreenRect } from '../Domain/CoachMark/ScreenRect'
+import type { TourStep } from '../Domain/Tour/Tour'
 import type { OnboardingStore } from './OnboardingStore'
 import { useFrameFollow } from './useFrameFollow'
 

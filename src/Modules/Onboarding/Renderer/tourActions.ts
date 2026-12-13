@@ -1,5 +1,5 @@
-import { settledReleases } from '../Domain/settledReleases'
-import { storedOnboarding } from '../Domain/storedOnboarding'
+import { settledReleases } from '../Domain/Release/settledReleases'
+import { storedOnboarding } from '../Domain/Progress/storedOnboarding'
 import type { OnboardingPorts } from './OnboardingPorts'
 import type { OnboardingSelf, TourActions } from './OnboardingStore'
 

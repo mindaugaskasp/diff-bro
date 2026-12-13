@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import type { TourRow } from '../../Domain/tourRows'
+import type { TourRow } from '../../Domain/Tour/tourRows'
 
 withDefaults(defineProps<{ row: TourRow; isDisabled?: boolean }>(), { isDisabled: false })
 defineEmits<{ take: [id: string] }>()

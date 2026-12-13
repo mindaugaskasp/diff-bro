@@ -1,4 +1,4 @@
-import type { Tour } from '../Domain/Tour'
+import type { Tour } from '../Domain/Tour/Tour'
 import type { OnboardingStoreState } from './OnboardingStore'
 
 // The tour running, as the registry holds it.

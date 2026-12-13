@@ -1,4 +1,4 @@
-import { SAMPLE_LINE } from '../Domain/sampleLine'
+import { SAMPLE_LINE } from '../Domain/Sample/sampleLine'
 import type { OnboardingPorts } from './OnboardingPorts'
 import type { OnboardingSelf, StepActions } from './OnboardingStore'
 

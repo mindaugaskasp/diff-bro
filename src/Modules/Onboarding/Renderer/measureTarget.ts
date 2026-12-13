@@ -1,4 +1,4 @@
-import type { ScreenRect } from '../Domain/ScreenRect'
+import type { ScreenRect } from '../Domain/CoachMark/ScreenRect'
 
 const hasSize = (box: DOMRect): boolean => box.width > 0 && box.height > 0
 const isInWindow = (box: DOMRect): boolean =>

@@ -1,6 +1,6 @@
 import { type ComputedRef, type Ref, computed, onScopeDispose, ref, watch } from 'vue'
-import type { ScreenRect } from '../Domain/ScreenRect'
-import type { Tip } from '../Domain/Tip'
+import type { ScreenRect } from '../Domain/CoachMark/ScreenRect'
+import type { Tip } from '../Domain/Tip/Tip'
 import type { OnboardingStore } from './OnboardingStore'
 import { useFrameFollow } from './useFrameFollow'
 

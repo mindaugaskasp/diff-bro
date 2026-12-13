@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compareVersions } from '../../../../src/Modules/Onboarding/Domain/compareVersions'
+import { compareVersions } from '../../../../../src/Modules/Onboarding/Domain/Release/compareVersions'
 
 describe('two versions of different lengths', () => {
   it('differ by the part only one of them has', () => {

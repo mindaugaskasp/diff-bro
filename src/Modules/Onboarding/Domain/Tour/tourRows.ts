@@ -1,7 +1,7 @@
-import { compareVersions } from './compareVersions'
-import { installedReleases } from './installedReleases'
+import { compareVersions } from '../Release/compareVersions'
+import { installedReleases } from '../Release/installedReleases'
 import { isNewTour } from './isNewTour'
-import type { OnboardingState } from './OnboardingState'
+import type { OnboardingState } from '../Progress/OnboardingState'
 import type { Tour } from './Tour'
 import { tourStatus } from './tourStatus'
 

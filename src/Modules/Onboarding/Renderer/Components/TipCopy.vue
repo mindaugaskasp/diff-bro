@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import type { Tip } from '../../Domain/Tip'
+import type { Tip } from '../../Domain/Tip/Tip'
 
 defineProps<{ tip: Tip; keys: readonly string[] }>()
 const placeholderOf = (token: string): string => `{{${token}}}`

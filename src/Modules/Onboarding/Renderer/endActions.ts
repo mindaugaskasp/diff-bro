@@ -1,4 +1,4 @@
-import { endedTours } from '../Domain/endedTours'
+import { endedTours } from '../Domain/Tour/endedTours'
 import type { OnboardingPorts } from './OnboardingPorts'
 import type { EndActions, OnboardingSelf } from './OnboardingStore'
 

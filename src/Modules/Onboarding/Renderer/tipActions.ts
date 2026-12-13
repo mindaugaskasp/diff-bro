@@ -1,7 +1,7 @@
-import { isTipDue } from '../Domain/isTipDue'
-import { knewTip } from '../Domain/knewTip'
-import { localDay } from '../Domain/localDay'
-import { presentedTips } from '../Domain/presentedTips'
+import { isTipDue } from '../Domain/Tip/isTipDue'
+import { knewTip } from '../Domain/Tip/knewTip'
+import { localDay } from '../Domain/Tip/localDay'
+import { presentedTips } from '../Domain/Tip/presentedTips'
 import type { OnboardingSelf, TipActions } from './OnboardingStore'
 
 export function tipActions(): TipActions & ThisType<OnboardingSelf> {

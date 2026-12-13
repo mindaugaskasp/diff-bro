@@ -1,4 +1,4 @@
-import { compareVersions } from './compareVersions'
+import { compareVersions } from '../Release/compareVersions'
 import type { Tip, TipState } from './Tip'
 
 const minorOf = (version: unknown): string => String(version).split('.').slice(0, 2).join('.')

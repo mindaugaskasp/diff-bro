@@ -1,6 +1,6 @@
 import { type ComputedRef, type Ref, computed, watchEffect } from 'vue'
-import { isTipQuiet } from '../Domain/isTipQuiet'
-import type { Tip } from '../Domain/Tip'
+import { isTipQuiet } from '../Domain/Tip/isTipQuiet'
+import type { Tip } from '../Domain/Tip/Tip'
 import type { DialogDesk } from './DialogDesk'
 import { followPaneTop } from './followPaneTop'
 import type { OnboardingStore } from './OnboardingStore'

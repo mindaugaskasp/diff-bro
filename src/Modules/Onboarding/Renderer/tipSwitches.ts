@@ -1,4 +1,4 @@
-import { broughtBackTips } from '../Domain/broughtBackTips'
+import { broughtBackTips } from '../Domain/Tip/broughtBackTips'
 import type { OnboardingPorts } from './OnboardingPorts'
 import type { OnboardingSelf, TipSwitches } from './OnboardingStore'
 

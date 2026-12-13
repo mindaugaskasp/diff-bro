@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ScreenRect } from '../../Domain/ScreenRect'
+import type { ScreenRect } from '../../Domain/CoachMark/ScreenRect'
 import { pixels } from '../pixels'
 
 const props = withDefaults(defineProps<{ rect: ScreenRect; isZone?: boolean }>(), {

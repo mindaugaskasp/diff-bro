@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { coachPlacement } from '../../Domain/coachPlacement'
-import { COACH_WIDTH } from '../../Domain/coachWidth'
-import type { ScreenRect } from '../../Domain/ScreenRect'
-import type { Tip } from '../../Domain/Tip'
+import { coachPlacement } from '../../Domain/CoachMark/coachPlacement'
+import { COACH_WIDTH } from '../../Domain/CoachMark/coachWidth'
+import type { ScreenRect } from '../../Domain/CoachMark/ScreenRect'
+import type { Tip } from '../../Domain/Tip/Tip'
 import { heightOf } from '../heightOf'
 import { pixels } from '../pixels'
 import TargetRing from './TargetRing.vue'

@@ -1,5 +1,5 @@
-import { compareVersions } from './compareVersions'
-import type { OnboardingState } from './OnboardingState'
+import { compareVersions } from '../Release/compareVersions'
+import type { OnboardingState } from '../Progress/OnboardingState'
 import type { Tour } from './Tour'
 import { tourStatus } from './tourStatus'
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import { SAMPLE_NAMES } from '../../Domain/sampleNames'
+import { SAMPLE_NAMES } from '../../Domain/Sample/sampleNames'
 import type { OnboardingStore } from '../OnboardingStore'
 
 defineProps<{ tour: OnboardingStore }>()

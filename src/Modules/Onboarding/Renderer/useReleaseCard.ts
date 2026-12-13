@@ -1,7 +1,7 @@
 import { type ComputedRef, computed, watchEffect } from 'vue'
-import { compareVersions } from '../Domain/compareVersions'
-import { releaseOffer } from '../Domain/releaseOffer'
-import type { Tour } from '../Domain/Tour'
+import { compareVersions } from '../Domain/Release/compareVersions'
+import { releaseOffer } from '../Domain/Release/releaseOffer'
+import type { Tour } from '../Domain/Tour/Tour'
 import type { DialogDesk } from './DialogDesk'
 import type { OnboardingStore } from './OnboardingStore'
 

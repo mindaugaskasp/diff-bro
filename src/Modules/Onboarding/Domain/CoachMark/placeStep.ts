@@ -1,6 +1,6 @@
 import { resolveSelector } from './resolveSelector'
 import type { ScreenRect } from './ScreenRect'
-import type { TourStep } from './Tour'
+import type { TourStep } from '../Tour/Tour'
 
 export interface Ring {
   readonly rect: ScreenRect

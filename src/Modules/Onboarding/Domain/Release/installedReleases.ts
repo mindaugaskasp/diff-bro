@@ -1,5 +1,5 @@
 import { compareVersions } from './compareVersions'
-import type { Tour } from './Tour'
+import type { Tour } from '../Tour/Tour'
 
 // The release tours this build has.
 export function installedReleases(registry: readonly Tour[], appVersion: string): Tour[] {

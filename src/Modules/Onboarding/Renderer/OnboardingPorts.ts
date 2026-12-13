@@ -1,4 +1,4 @@
-import type { Library } from '../Domain/OnboardingState'
+import type { Library } from '../Domain/Progress/OnboardingState'
 import type { DiagramExamples, TourSample } from './OnboardingStore'
 
 export interface OnboardingPorts {

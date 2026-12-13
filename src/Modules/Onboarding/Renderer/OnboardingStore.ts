@@ -1,8 +1,8 @@
 import type { StoreDefinition } from 'pinia'
-import type { OnboardingState, TourOutcome } from '../Domain/OnboardingState'
-import type { Tip } from '../Domain/Tip'
-import type { Tour, TourStep } from '../Domain/Tour'
-import type { TourRow } from '../Domain/tourRows'
+import type { OnboardingState, TourOutcome } from '../Domain/Progress/OnboardingState'
+import type { Tip } from '../Domain/Tip/Tip'
+import type { Tour, TourStep } from '../Domain/Tour/Tour'
+import type { TourRow } from '../Domain/Tour/tourRows'
 
 interface RunningTour {
   id: string

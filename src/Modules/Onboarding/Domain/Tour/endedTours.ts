@@ -1,4 +1,4 @@
-import type { TourOutcome } from './OnboardingState'
+import type { TourOutcome } from '../Progress/OnboardingState'
 
 // The tours once one ended: a tour done stays done, skipped later or not.
 export function endedTours(
