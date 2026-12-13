@@ -20,7 +20,7 @@ import {
   PasteConfirmDialog,
   ReplaceDiffDialog
 } from '../../../Modules/Comparison/renderer'
-import SaveDiffDialog from './SaveDiffDialog.vue'
+import SaveDiffDialog from '../../../App/Renderer/SaveDiffDialog.vue'
 import TextToolDialog from './TextToolDialog.vue'
 import EncryptDecryptDialog from './EncryptDecryptDialog.vue'
 import {

@@ -784,7 +784,9 @@
     "saveDiff": "Save diff",
     "keyLocked": "Couldn’t save: the saved-diff key couldn’t be unlocked (the OS keychain may be locked). Try again once it’s available.",
     "shareStepOne": "Share diff — step 1 of 2: save it",
-    "nextChooseRecipient": "Next: choose recipient"
+    "nextChooseRecipient": "Next: choose recipient",
+    "save": "Save",
+    "update": "Update"
   },
   "openWith": {
     "prompt": {
