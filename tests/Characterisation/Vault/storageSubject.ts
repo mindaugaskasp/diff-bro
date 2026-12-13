@@ -1,7 +1,7 @@
 // The one file that knows where this install's storage folder lives: where it
 // is, the named stores a window reads and writes, and moving it. The suite
 // beside it was frozen through the conversion; only these bindings moved. The
-// module is reached the way the app reaches it: through src/App/MainProcess/vault.ts,
+// module is reached the way the app reaches it: through src/App/MainProcess/Vault/vault.ts,
 // over Electron.
 //
 // Electron's dialogs and shell are stand-ins that record what they were asked.
@@ -140,8 +140,9 @@ export async function openStorage(profile: string): Promise<Storage> {
     handlers: new Map(),
     syncHandlers: new Map()
   })
-  const { VAULT: vault } = await import('../../../src/App/MainProcess/vault')
-  const { BACKUP_OFFER: backupOffer } = await import('../../../src/App/MainProcess/backupOffer')
+  const { VAULT: vault } = await import('../../../src/App/MainProcess/Vault/vault')
+  const { BACKUP_OFFER: backupOffer } =
+    await import('../../../src/App/MainProcess/Backup/backupOffer')
   // Loaded with the lenders, so both hold the same error classes.
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const { registerSyncChannels } = await import('../../../src/Shared/Ipc/registerSyncChannels')

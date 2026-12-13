@@ -85,7 +85,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/MainProcess/vault', () => ({
+vi.mock('../../../src/App/MainProcess/Vault/vault', () => ({
   VAULT: { settings: (): Fields => ({ fileSizeLimitsMb: world.script.sizeLimitsMb }) }
 }))
 
@@ -150,7 +150,8 @@ const fieldsOf = (asked: unknown): Fields =>
 export async function openGate(profile: string): Promise<Gate> {
   vi.resetModules()
   Object.assign(world, { profile, script: newScript(), handlers: new Map() })
-  const { COMPARISON: comparison } = await import('../../../src/App/MainProcess/comparison')
+  const { COMPARISON: comparison } =
+    await import('../../../src/App/MainProcess/Comparison/comparison')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const host = {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)

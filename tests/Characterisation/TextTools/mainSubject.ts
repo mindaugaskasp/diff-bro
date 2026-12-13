@@ -5,7 +5,7 @@ import { startModules } from '../../../src/App/MainProcess/startModules'
 import { hashBuffer } from '../../../src/Modules/Comparison/Infrastructure/hashBuffer'
 import { hashFile as legacyHashFile } from '../../../src/Modules/Comparison/Infrastructure/hashFile'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
-import { idleLegacyMain } from '../../App/MainProcess/idleLegacyMain'
+import { idleLegacyMain } from '../../App/MainProcess/Legacy/idleLegacyMain'
 
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
 

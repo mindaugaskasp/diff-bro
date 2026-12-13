@@ -47,12 +47,14 @@ vi.mock(
 
 // The catalogue is not this suite's: a key is answered with itself and its
 // arguments.
-vi.mock('../../../src/App/MainProcess/t', () => ({
+vi.mock('../../../src/App/MainProcess/Locale/t', () => ({
   t: (key: string, args?: unknown): string =>
     args === undefined ? key : `${key} ${JSON.stringify(args)}`
 }))
-vi.mock('../../../src/App/MainProcess/appendLog', () => ({ appendLog: (): void => undefined }))
-vi.mock('../../../src/App/MainProcess/appTray', () => ({
+vi.mock('../../../src/App/MainProcess/ErrorLog/appendLog', () => ({
+  appendLog: (): void => undefined
+}))
+vi.mock('../../../src/App/MainProcess/Tray/appTray', () => ({
   APP_TRAY: { refreshMenu: (): void => undefined }
 }))
 // A named import of a Node built-in may be read off its default export.
@@ -88,8 +90,8 @@ interface SecurityGlue {
 }
 
 const loadSecurity = async (): Promise<SecurityGlue> => {
-  const killSwitch = await import('../../../src/App/MainProcess/installNetworkKillSwitch')
-  const headless = await import('../../../src/App/MainProcess/applyHeadlessSwitches')
+  const killSwitch = await import('../../../src/App/MainProcess/Security/installNetworkKillSwitch')
+  const headless = await import('../../../src/App/MainProcess/Boot/applyHeadlessSwitches')
   return {
     installNetworkKillSwitch: killSwitch.installNetworkKillSwitch,
     applyHeadlessSwitches: headless.applyHeadlessSwitches
@@ -164,7 +166,7 @@ function probeOf(made: WindowFake | undefined): WindowProbe {
 // The main window, in a packaged build or a dev run serving from the URL given.
 export async function openMainWindow(devUrl?: string): Promise<WindowProbe> {
   freshElectron({ devUrl })
-  const { createWindow } = await import('../../../src/App/MainProcess/createWindow')
+  const { createWindow } = await import('../../../src/App/MainProcess/Window/createWindow')
   createWindow()
   return probeOf(openedWindows()[0])
 }
@@ -172,7 +174,7 @@ export async function openMainWindow(devUrl?: string): Promise<WindowProbe> {
 // The quick look window, summoned for the first time.
 export async function openQuickLook(devUrl?: string): Promise<WindowProbe> {
   freshElectron({ devUrl })
-  const { toggleQuickLook } = await import('../../../src/App/MainProcess/toggleQuickLook')
+  const { toggleQuickLook } = await import('../../../src/App/MainProcess/QuickLook/toggleQuickLook')
   toggleQuickLook()
   return probeOf(openedWindows()[0])
 }
@@ -197,9 +199,9 @@ async function registerLinkRoutes(ipc: {
 }): Promise<void> {
   const electron = await import('electron')
   const { linkRoutes } = await import('../../../src/Modules/Links/index')
-  const { linkPortsOf } = await import('../../../src/App/MainProcess/linkPortsOf')
+  const { linkPortsOf } = await import('../../../src/App/MainProcess/Links/linkPortsOf')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
-  const { t } = await import('../../../src/App/MainProcess/t')
+  const { t } = await import('../../../src/App/MainProcess/Locale/t')
   const legacy = {
     mail: {
       windowOf: (sender: unknown): unknown =>
@@ -248,8 +250,8 @@ interface MenuGlue {
 
 // The menu's channels as main registers them, on this case's ipcMain.
 async function loadMenu(): Promise<MenuGlue> {
-  const { installMenu } = await import('../../../src/App/MainProcess/installMenu')
-  const { appMenuPortsOf } = await import('../../../src/App/MainProcess/appMenuPortsOf')
+  const { installMenu } = await import('../../../src/App/MainProcess/AppMenu/installMenu')
+  const { appMenuPortsOf } = await import('../../../src/App/MainProcess/AppMenu/appMenuPortsOf')
   const { appMenuRoutes } = await import('../../../src/Modules/AppMenu/index')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const ipc = held.electron.ipcMain

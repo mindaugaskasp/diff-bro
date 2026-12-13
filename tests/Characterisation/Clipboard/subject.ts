@@ -21,7 +21,7 @@ import {
   patchFileName as modulePatchFileName,
   snippetFile as moduleSnippetFile
 } from '../../../src/Modules/Clipboard/renderer'
-import { idleLegacyMain } from '../../App/MainProcess/idleLegacyMain'
+import { idleLegacyMain } from '../../App/MainProcess/Legacy/idleLegacyMain'
 
 type Listener = (event: unknown, request: unknown) => unknown
 type LegacyMain = Parameters<typeof startModules>[0]

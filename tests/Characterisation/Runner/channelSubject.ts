@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { vi } from 'vitest'
 import { startModules } from '../../../src/App/MainProcess/startModules'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
-import { idleLegacyMain } from '../../App/MainProcess/idleLegacyMain'
+import { idleLegacyMain } from '../../App/MainProcess/Legacy/idleLegacyMain'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
@@ -65,13 +65,13 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/MainProcess/vault', () => ({
+vi.mock('../../../src/App/MainProcess/Vault/vault', () => ({
   VAULT: { storeText: (): string | null => storeText }
 }))
 
 // The module as the app starts it: the legacy main process lends Electron's
 // dialogs, the profile and the library through App/Main's runnerLent.
-const { runnerLent } = await import('../../../src/App/MainProcess/runnerLent')
+const { runnerLent } = await import('../../../src/App/MainProcess/Runner/runnerLent')
 
 startModules({
   ...idleLegacyMain(),

@@ -123,7 +123,7 @@ vi.mock('child_process', () => ({ execFile: ranProgram, default: { execFile: ran
 vi.mock('node:child_process', () => ({ execFile: ranProgram, default: { execFile: ranProgram } }))
 
 // Sharing's trust store and identity, as main lends them under their legacy names.
-vi.mock('../../../src/App/MainProcess/sharingLent', () => ({
+vi.mock('../../../src/App/MainProcess/Sharing/sharingLent', () => ({
   SHARING_LENT: {
     ['getIdentity']: (): Promise<Identity> => Promise.resolve(world.identity),
     decryptionIdentities: (): Promise<Identity[]> => Promise.resolve([world.identity]),
@@ -154,11 +154,11 @@ vi.mock('../../../src/App/MainProcess/sharingLent', () => ({
   }
 }))
 
-vi.mock('../../../src/App/MainProcess/vault', () => ({
+vi.mock('../../../src/App/MainProcess/Vault/vault', () => ({
   VAULT: { storeText: (): string | null => world.snippetStore }
 }))
 
-vi.mock('../../../src/App/MainProcess/appendLog', () => ({
+vi.mock('../../../src/App/MainProcess/ErrorLog/appendLog', () => ({
   appendLog: (entry: Fields): void => {
     world.logged.push(String(entry['message']))
   }
@@ -223,9 +223,9 @@ const standInConnect = (endpoint: { address: string }, handlers: Handlers): Prom
 // The module as the app starts it: the legacy main process lends Sharing,
 // Electron's windows and the clipboard through App/Main's lanLent. The
 // sockets and the connector are named here outright.
-const { lanLent } = await import('../../../src/App/MainProcess/lanLent')
+const { lanLent } = await import('../../../src/App/MainProcess/LAN/lanLent')
 const { startModules } = await import('../../../src/App/MainProcess/startModules')
-const { idleLegacyMain } = await import('../../App/MainProcess/idleLegacyMain')
+const { idleLegacyMain } = await import('../../App/MainProcess/Legacy/idleLegacyMain')
 
 const modules = startModules({
   ...idleLegacyMain(),

@@ -100,7 +100,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/MainProcess/vault', () => ({
+vi.mock('../../../src/App/MainProcess/Vault/vault', () => ({
   VAULT: {
     existingKey: async (): Promise<Buffer> => {
       world.keyReads += 1
@@ -215,7 +215,7 @@ export async function startMcp(start: Start = {}): Promise<Launched> {
   stubOn(process, 'stdin', world.input)
   keepConsole()
   captureStdout()
-  const { startMcp: launch } = await import('../../../src/App/MainProcess/startMcp')
+  const { startMcp: launch } = await import('../../../src/App/MainProcess/Claude/startMcp')
   launch()
   return { written: held.written, logged: held.stderr, stderr: held.stderr }
 }

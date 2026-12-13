@@ -253,7 +253,7 @@ vi.mock('fs/promises', () => ({ default: files, ...files }))
 vi.mock('node:fs/promises', () => ({ default: files, ...files }))
 
 // The catalogue is not this suite's: a key is answered with itself.
-vi.mock('../../../src/App/MainProcess/t', () => ({ t: (key: string): string => key }))
+vi.mock('../../../src/App/MainProcess/Locale/t', () => ({ t: (key: string): string => key }))
 
 interface Picture extends Size {
   // What the dialog shows: the whole picture, or a smaller copy of a tall
@@ -293,7 +293,8 @@ function savedAnswer(answer: Answer): { path: string } | { isCancelled: true } |
 export async function openCamera(given: Partial<Studio> = {}): Promise<Camera> {
   vi.resetModules()
   Object.assign(world, { studio: { ...newStudio(), ...given }, handlers: new Map() })
-  const { IMAGE_EXPORT: imageExport } = await import('../../../src/App/MainProcess/imageExport')
+  const { IMAGE_EXPORT: imageExport } =
+    await import('../../../src/App/MainProcess/ImageExport/imageExport')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const host = {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)

@@ -64,7 +64,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/MainProcess/vault', () => ({
+vi.mock('../../../src/App/MainProcess/Vault/vault', () => ({
   VAULT: {
     key: (): Promise<Buffer> =>
       world.key ? Promise.resolve(world.key) : Promise.reject(new Error('locked'))
@@ -125,10 +125,10 @@ assertTemporaryHome()
 // the vault key and the inbox through App/Main's claudeLent. The home folder and
 // the program runner are named here outright as well, so neither depends on
 // a fake having reached the lender.
-const { claudeLent } = await import('../../../src/App/MainProcess/claudeLent')
+const { claudeLent } = await import('../../../src/App/MainProcess/Claude/claudeLent')
 const { startModules } = await import('../../../src/App/MainProcess/startModules')
 const { createTranslator } = await import('../../../src/Shared/I18n/createTranslator')
-const { idleLegacyMain } = await import('../../App/MainProcess/idleLegacyMain')
+const { idleLegacyMain } = await import('../../App/MainProcess/Legacy/idleLegacyMain')
 
 const recordedRun = (file: string, args: string[], options: object): Promise<unknown> => {
   world.started.push({ file, args, options: { ...options } })

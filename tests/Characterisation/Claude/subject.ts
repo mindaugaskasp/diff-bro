@@ -3,7 +3,7 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { claudeServerOf } from '../../../src/App/MainProcess/claudeServerOf'
+import { claudeServerOf } from '../../../src/App/MainProcess/Claude/claudeServerOf'
 import type { Grant as ModuleGrant } from '../../../src/Modules/Claude/Domain/Grant'
 import { SCOPES as MODULE_SCOPES } from '../../../src/Modules/Claude/Domain/scopes'
 import { ClaudeFilesGateway } from '../../../src/Modules/Claude/Infrastructure/ClaudeFilesGateway'

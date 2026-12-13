@@ -71,7 +71,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/App/MainProcess/vault', () => ({
+vi.mock('../../../src/App/MainProcess/Vault/vault', () => ({
   VAULT: { storeText: (name: string): string | null => world.stores.get(name) ?? null }
 }))
 
@@ -101,7 +101,7 @@ export async function loadLender(): Promise<RunnerLender> {
   world.stores.clear()
   world.windows.length = 0
   world.asked.length = 0
-  const { runnerLent } = await import('../../../src/App/MainProcess/runnerLent')
+  const { runnerLent } = await import('../../../src/App/MainProcess/Runner/runnerLent')
   return runnerLent as unknown as RunnerLender
 }
 

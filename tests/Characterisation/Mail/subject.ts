@@ -1,9 +1,9 @@
 // The one file that knows where the Mail module's main-process code lives. The
 // suites beside it were frozen through the conversion; only these bindings moved.
-import { mailPortsOf } from '../../../src/App/MainProcess/mailPortsOf'
+import { mailPortsOf } from '../../../src/App/MainProcess/Mail/mailPortsOf'
 import { composePreload } from '../../../src/App/WindowApi/composePreload'
 import { legacyMailApi } from '../../../src/App/WindowApi/legacyMailApi'
-import * as legacyPolicy from '../../../src/App/MainProcess/isSafeMailtoUrl'
+import * as legacyPolicy from '../../../src/App/MainProcess/Mail/isSafeMailtoUrl'
 import { guardedByIdentity } from '../../../src/Modules/Sharing/Application/guardedByIdentity'
 import { IdentityUnavailableError } from '../../../src/Modules/Sharing/Domain/IdentityUnavailableError'
 import { buildMailto as moduleBuildMailto } from '../../../src/Modules/Mail/Application/buildMailto'
@@ -19,7 +19,7 @@ import {
 } from '../../../src/Modules/Mail/index'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 import { registerChannels } from '../../../src/Shared/Ipc/registerChannels'
-import { idleLegacyMain } from '../../App/MainProcess/idleLegacyMain'
+import { idleLegacyMain } from '../../App/MainProcess/Legacy/idleLegacyMain'
 
 type Handler = (event: unknown, request: unknown) => Promise<unknown>
 type LegacyMail = ReturnType<typeof idleLegacyMain>['mail']
