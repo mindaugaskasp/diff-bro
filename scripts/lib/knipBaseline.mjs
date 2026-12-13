@@ -10,7 +10,6 @@ export const KNIP_BASELINE = [
   'exports src/main/logger.js readCurrentLog',
   'exports src/main/tray.js setStartAtLogin',
   'exports src/main/tray.js startAtLogin',
-  'exports src/renderer/src/composables/useRowReorder.js REORDER_DRAG_TYPE',
   'exports src/renderer/src/composables/useSettingsDraft.js DRAFTED_KEYS',
   'exports src/renderer/src/composables/useSettingsDraft.js DRAFTED_SETTINGS',
   'unlisted tests/renderer/sfcTemplates.test.js @vue/compiler-sfc'

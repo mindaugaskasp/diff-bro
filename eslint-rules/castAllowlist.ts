@@ -43,8 +43,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Backup/subject.ts',
-    reason:
-      'The frozen suite hands the surface archives and names of the wrong shape on purpose and reads answers of two eras; both are cast in here.'
+    reason: 'The frozen suite feeds archives of the wrong shape and reads answers of two eras.'
   },
   {
     file: 'tests/Characterisation/Backup/rendererSubject.ts',
@@ -52,13 +51,11 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Cli/subject.ts',
-    reason:
-      'The frozen suite hands the parser and the completer argv and names of the wrong shape on purpose and reads answers of two eras; both are cast in here.'
+    reason: 'The frozen suite feeds argv of the wrong shape and reads answers of two eras.'
   },
   {
     file: 'tests/Characterisation/Cli/ioSubject.ts',
-    reason:
-      'The frozen suite hands the draft reader paths of the wrong shape on purpose and reads the reader and shim answers of two eras; both are cast in here.'
+    reason: 'The frozen suite feeds draft paths of the wrong shape and reads answers of two eras.'
   },
   {
     file: 'tests/Characterisation/Cli/rendererSubject.ts',
@@ -66,8 +63,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Runner/subject.ts',
-    reason:
-      'The frozen suite hands the runner rules requests and files of the wrong shape on purpose and reads answers of two eras; both are cast in here.'
+    reason: 'The frozen suite feeds requests of the wrong shape and reads answers of two eras.'
   },
   {
     file: 'tests/Characterisation/Runner/channelSubject.ts',
@@ -196,5 +192,9 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/ImageExport/*Subject.ts',
     reason: 'The frozen suites cast the answers of ImageExport of two eras, and a fake Electron.'
+  },
+  {
+    file: 'tests/Characterisation/SharedUi/subject.ts',
+    reason: 'The frozen suite casts the answers of the generic composables of two eras.'
   }
 ]
