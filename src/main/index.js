@@ -3,7 +3,6 @@ import { app, clipboard, dialog, ipcMain } from 'electron'
 import { applyHeadlessSwitches, installNetworkKillSwitch } from './security'
 import { createWindow } from './window'
 import { registerDemoIpc } from './demoFiles'
-import { registerQuickLookFocusIpc } from './quickLookFocus'
 import { registerPresentationIpc } from './presentation'
 import { installMenu, registerMenuIpc } from './menu'
 import { vault } from './vault'
@@ -15,7 +14,13 @@ import { readSettings, readSnippetStore, setBackupHook } from './appData'
 import { lendBackup, sharing } from './share'
 import { mailLent } from './mail'
 import { snippets } from './snippets'
-import { ensureMainWindow, registerQuickLook, destroyQuickLook, toggleQuickLook } from './quickLook'
+import {
+  destroyQuickLook,
+  ensureMainWindow,
+  registerQuickLook,
+  registerQuickLookFocusIpc,
+  toggleQuickLook
+} from './quickLook'
 import { attachCloseToTray, installTray, markQuitting, registerTrayIpc } from './tray'
 import { startsHidden } from './trayCore'
 import { registerLinkIpc } from './links'

@@ -3,18 +3,16 @@
 // line it logs, the swap of the global shortcut, and the policy of focus
 // around it. The suite beside it is frozen through the conversion; only
 // these bindings move.
-import { vi } from 'vitest'
-
-type Listener = (event: { sender: unknown }, stated: unknown) => void
-const listeners = new Map<string, Listener>()
-vi.mock('electron', () => ({
-  ipcMain: {
-    on: (channel: string, listener: Listener): void => void listeners.set(channel, listener)
-  }
-}))
-
-const core = await import('../../../src/main/quickLookCore.js')
-const focus = await import('../../../src/main/quickLookFocus.js')
+import { launcherFocus } from '../../../src/Modules/QuickLook/Application/launcherFocus'
+import { displayForPoint as ownDisplayFor } from '../../../src/Modules/QuickLook/Domain/displayForPoint'
+import { displayIndexForPoint as ownIndexFor } from '../../../src/Modules/QuickLook/Domain/displayIndexForPoint'
+import { isMainWindowMissing as ownIsMissing } from '../../../src/Modules/QuickLook/Domain/isMainWindowMissing'
+import { launcherDiagnostics as ownDiagnostics } from '../../../src/Modules/QuickLook/Domain/launcherDiagnostics'
+import { launcherSize as ownSize } from '../../../src/Modules/QuickLook/Domain/launcherSize'
+import { launcherSpaceBehavior as ownSpace } from '../../../src/Modules/QuickLook/Domain/launcherSpaceBehavior'
+import { placeWindow as ownPlace } from '../../../src/Modules/QuickLook/Domain/placeWindow'
+import { swapShortcut as ownSwap } from '../../../src/Modules/QuickLook/Domain/swapShortcut'
+import { storedQuickLookShortcut } from '../../../src/Shared/Kernel/storedQuickLookShortcut'
 
 type Loose = (...given: readonly unknown[]) => unknown
 const run = (rule: unknown, ...given: readonly unknown[]): never =>
@@ -41,24 +39,23 @@ export interface Display {
 // ── the window ───────────────────────────────────────────────────────────────
 
 export const launcherSize = (workArea?: Partial<Size>): Size =>
-  workArea ? run(core.launcherSize, workArea) : run(core.launcherSize)
-export const placeWindow = (workArea: Area, size: Size): Point =>
-  run(core.placeWindow, workArea, size)
+  workArea ? run(ownSize, workArea) : run(ownSize)
+export const placeWindow = (workArea: Area, size: Size): Point => run(ownPlace, workArea, size)
 export const displayIndexForPoint = (
   displays: readonly Display[] | null,
   point: Point | null
-): number => run(core.displayIndexForPoint, displays, point)
+): number => run(ownIndexFor, displays, point)
 export const displayForPoint = (
   displays: readonly Display[] | null,
   point: Point
-): Display | null => run(core.displayForPoint, displays, point)
+): Display | null => run(ownDisplayFor, displays, point)
 // The app runs with no main window: the launcher, kept warm, is no main.
 export const isMainWindowMissing = (
   windows: readonly unknown[] | undefined,
   launcher: unknown
-): boolean => run(core.needsMainWindow, windows, launcher)
+): boolean => run(ownIsMissing, windows, launcher)
 export const launcherSpaceBehavior = (platform: string | undefined): object | null =>
-  run(core.launcherSpaceBehavior, platform)
+  run(ownSpace, platform)
 
 export interface Diagnosed {
   event: 'reveal' | 'hide'
@@ -72,7 +69,7 @@ export interface Diagnosed {
   } | null
   launcher?: Area | null
 }
-export const launcherDiagnostics = (seen: Diagnosed): string => run(core.launcherDiagnostics, seen)
+export const launcherDiagnostics = (seen: Diagnosed): string => run(ownDiagnostics, seen)
 
 // ── the global shortcut ──────────────────────────────────────────────────────
 
@@ -85,16 +82,15 @@ export interface Swap {
 }
 export const swapShortcut = (
   swap: Swap
-): { ok: boolean; current: string | null; error?: 'invalid' | 'unavailable' } =>
-  run(core.swapShortcut, {
-    current: swap.current,
-    next: swap.next,
-    register: swap.hasRegistered,
-    unregister: swap.unregister
-  })
+): { ok: boolean; current: string | null; error?: 'invalid' | 'unavailable' } => run(ownSwap, swap)
 // The binding to register, from what the settings file holds.
 export const storedShortcut = (settings: unknown, fallback: string): string =>
-  run(core.storedAccelerator, settings, fallback)
+  storedQuickLookShortcut(
+    typeof settings === 'object' && settings !== null
+      ? Reflect.get(settings, 'quickLookShortcut')
+      : undefined,
+    fallback
+  )
 
 // ── focus around the launcher ────────────────────────────────────────────────
 
@@ -106,24 +102,24 @@ export interface FakeWindow {
   isDestroyed: () => boolean
 }
 
-focus.registerQuickLookFocusIpc()
-
-export const isCapturingShortcut = (): boolean => run(focus.isCapturingShortcut)
+export const isCapturingShortcut = (): boolean => launcherFocus.isCapturing()
 // What the settings' capture field says over IPC, from a window that
 // may go away while it is still capturing.
 export const sayCapturing = (
   stated: unknown,
   sender: { once: (event: string, gone: () => void) => void }
 ): void => {
-  listeners.get('quicklook:capturing-shortcut')?.({ sender }, stated)
+  launcherFocus.arm(stated, (forget) => {
+    sender.once('destroyed', forget)
+  })
 }
 export const allowMainFocus = (main: FakeWindow | null): void => {
-  run(focus.allowMainFocus, main)
+  launcherFocus.allowMainFocus(main)
 }
 export const hideLauncher = (hiding: {
   launcher: Pick<FakeWindow, 'hide'> | null
   main: FakeWindow | null
   platform: string
 }): void => {
-  run(focus.hideLauncher, hiding)
+  launcherFocus.hide(hiding)
 }

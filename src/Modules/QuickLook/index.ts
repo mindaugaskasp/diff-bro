@@ -1,0 +1,8 @@
+export { launcherFocus } from './Application/launcherFocus'
+export { displayForPoint } from './Domain/displayForPoint'
+export { isMainWindowMissing } from './Domain/isMainWindowMissing'
+export { launcherDiagnostics } from './Domain/launcherDiagnostics'
+export { launcherSize } from './Domain/launcherSize'
+export { launcherSpaceBehavior } from './Domain/launcherSpaceBehavior'
+export { placeWindow } from './Domain/placeWindow'
+export { swapShortcut } from './Domain/swapShortcut'

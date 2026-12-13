@@ -1,5 +1,5 @@
 // The floating quick look-up window: the Electron glue (window, shortcut, IPC)
-// over the pure quickLookCore.js.
+// over the QuickLook module's cores.
 //
 // SECURITY: the offline guarantee holds for EVERY window. The network kill
 // switch and the deny-all permission handler are session-level (security.js) and
@@ -11,18 +11,18 @@ import { join } from 'path'
 import { DEV_URL } from './env'
 import { readSettings } from './appData'
 import { appendLog } from './logger'
-import { allowMainFocus, hideLauncher, isCapturingShortcut } from './quickLookFocus'
 import { defaultQuickLookShortcut } from '../Shared/Kernel/defaultQuickLookShortcut'
 import {
-  placeWindow,
   displayForPoint,
+  isMainWindowMissing,
   launcherDiagnostics,
+  launcherFocus,
   launcherSize,
   launcherSpaceBehavior,
-  needsMainWindow,
-  storedAccelerator,
+  placeWindow,
   swapShortcut
-} from './quickLookCore'
+} from '../Modules/QuickLook'
+import { storedQuickLookShortcut } from '../Shared/Kernel/storedQuickLookShortcut'
 
 // Fallback when settings.json has none. The renderer's DEFAULT_QUICKLOOK_SHORTCUT
 // resolves from the same table, so the two cannot disagree.
@@ -108,8 +108,10 @@ export const isLauncher = (candidate) => !!candidate && candidate === win
 // Also ends the un-focusable state hideLauncher leaves behind, without which
 // focus() below is a silent no-op.
 export function ensureMainWindow() {
-  allowMainFocus(mainWindow())
-  const main = needsMainWindow(BrowserWindow.getAllWindows(), win) ? createMain?.() : mainWindow()
+  launcherFocus.allowMainFocus(mainWindow())
+  const main = isMainWindowMissing(BrowserWindow.getAllWindows(), win)
+    ? createMain?.()
+    : mainWindow()
   if (!main) return null
   if (main.isMinimized()) main.restore()
   main.show()
@@ -158,7 +160,7 @@ function reveal() {
 
 function dismiss() {
   logDiag('hide', screen.getAllDisplays(), screen.getCursorScreenPoint(), win?.getBounds())
-  hideLauncher({ launcher: win, main: mainWindow(), platform: process.platform })
+  launcherFocus.hide({ launcher: win, main: mainWindow(), platform: process.platform })
 }
 
 // `resizable: false` locks the size on Windows, so it is lifted for the write only.
@@ -178,7 +180,7 @@ export function toggleQuickLook() {
 // thing it must not interrupt is the Settings capture field, where the chord
 // being typed IS the input.
 function onShortcut() {
-  if (!ensure().isVisible() && isCapturingShortcut()) return
+  if (!ensure().isVisible() && launcherFocus.isCapturing()) return
   toggleQuickLook()
 }
 
@@ -200,8 +202,8 @@ function registerShortcut(accel) {
   const res = swapShortcut({
     current: currentAccelerator,
     next: accel,
-    register: (a) => globalShortcut.register(a, onShortcut),
-    unregister: (a) => globalShortcut.unregister(a)
+    hasRegistered: (accelerator) => globalShortcut.register(accelerator, onShortcut),
+    unregister: (accelerator) => globalShortcut.unregister(accelerator)
   })
   currentAccelerator = res.current
   return res.ok ? { ok: true } : { ok: false, error: res.error }
@@ -209,7 +211,9 @@ function registerShortcut(accel) {
 
 export function registerQuickLook(openMainWindow) {
   createMain = openMainWindow
-  const res = registerShortcut(storedAccelerator(readSettings(), DEFAULT_ACCELERATOR))
+  const res = registerShortcut(
+    storedQuickLookShortcut(readSettings()?.quickLookShortcut, DEFAULT_ACCELERATOR)
+  )
   if (!res.ok) registerShortcut(DEFAULT_ACCELERATOR)
   ipcMain.handle('quicklook:toggle', () => toggleQuickLook())
   ipcMain.handle('quicklook:setShortcut', (_e, accel) => registerShortcut(accel))
@@ -224,4 +228,12 @@ export function registerQuickLook(openMainWindow) {
 export function destroyQuickLook() {
   if (win && !win.isDestroyed()) win.destroy()
   win = null
+}
+
+// A plain yes or no and nothing else: it turns an existing behaviour on
+// and off, and names no window, no path and no key.
+export function registerQuickLookFocusIpc() {
+  ipcMain.on('quicklook:capturing-shortcut', (event, stated) => {
+    launcherFocus.arm(stated, (forget) => event.sender.once('destroyed', forget))
+  })
 }
