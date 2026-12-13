@@ -1,6 +1,6 @@
 <script setup>
 // Every modal, mounted in one place; each is driven by its own store state.
-import PresentationExit from './PresentationExit.vue'
+import PresentationExit from '../../../App/Renderer/PresentationExit.vue'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { DiffImageDialog } from '../../../Modules/ImageExport/renderer'
 import { useImageExportStore } from '../../../App/Renderer/useImageExportStore'

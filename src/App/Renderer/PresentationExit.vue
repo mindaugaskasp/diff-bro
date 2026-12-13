@@ -1,6 +1,6 @@
-<script setup>
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { useCommands } from '../../../App/Renderer/useCommands'
+<script setup lang="ts">
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
+import { useCommands } from './useCommands'
 
 const { run } = useCommands()
 </script>
@@ -11,4 +11,4 @@ const { run } = useCommands()
   </button>
 </template>
 
-<style scoped src="./styles/PresentationExit.css"></style>
+<style scoped src="./Styles/PresentationExit.css"></style>
