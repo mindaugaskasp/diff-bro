@@ -6,7 +6,7 @@ import {
   createOpenRoute
 } from '../../Modules/Comparison/renderer'
 import { EXPLICIT_LANGUAGES } from '../../Modules/Snippets/renderer'
-import { MAX_TABS } from '../../renderer/src/utils/tabCost.js'
+import { MAX_TABS } from '../../Modules/Tabs/renderer'
 import { comparisonFiles } from './comparisonOutlets'
 
 // A tab of the legacy tabs store, by what the route reads of it.

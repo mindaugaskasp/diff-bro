@@ -1,8 +1,9 @@
 // Open/close and keyboard state for the tab context menu. The rules it applies
 // are pure (utils/tabMenu); this owns only the parts that need a window — where
 // the menu fits, and what dismisses it.
+import { nextEnabledIndex, tabMenuItems } from '../../../Modules/Tabs/renderer'
+import { clampMenu } from '../../../Shared/Ui/clampMenu'
 import { computed, nextTick, ref } from 'vue'
-import { clampMenu, nextEnabledIndex, tabMenuItems } from '../utils/tabMenu'
 
 // Mirrors the menu's own CSS, so the first paint is already clamped rather than
 // measured once it is visible.
@@ -10,6 +11,9 @@ const MENU_W = 232
 const ROW_H = 26
 const SEP_H = 11
 const PAD_Y = 10
+
+const menuHeight = (list) =>
+  PAD_Y + list.reduce((h, item) => h + (item.isSeparator ? SEP_H : ROW_H), 0)
 
 /**
  * @param {() => { id: string }[]} getTabs
@@ -23,8 +27,6 @@ export function useTabContextMenu(getTabs) {
   const items = computed(() => (anchorId.value ? tabMenuItems(getTabs(), anchorId.value) : []))
   const open = computed(() => items.value.length > 0)
 
-  const heightOf = (list) => PAD_Y + list.reduce((h, item) => h + (item.sep ? SEP_H : ROW_H), 0)
-
   /**
    * @param {string} id  the tab the menu belongs to
    * @param {{ x: number, y: number }} point  viewport coordinates
@@ -37,7 +39,7 @@ export function useTabContextMenu(getTabs) {
     at.value = clampMenu({
       x: point.x,
       y: point.y,
-      menu: { w: MENU_W, h: heightOf(list) },
+      menu: { w: MENU_W, h: menuHeight(list) },
       view: { w: window.innerWidth, h: window.innerHeight }
     })
     cursor.value = fromKeyboard ? nextEnabledIndex(list, -1, 1) : -1
@@ -74,7 +76,7 @@ export function useTabContextMenu(getTabs) {
     }
     if (e.key !== 'Enter' && e.key !== ' ') return
     const item = items.value[cursor.value]
-    if (!item?.enabled) return
+    if (!item?.isEnabled) return
     e.preventDefault()
     const id = anchorId.value
     close()

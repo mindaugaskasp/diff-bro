@@ -1,5 +1,5 @@
 import { test, expect, openMenu, openSettingsPage, saveSettings } from './fixtures.mjs'
-import { MAX_TABS } from '../src/renderer/src/utils/tabs.js'
+import { MAX_TABS } from '../src/Modules/Tabs/Domain/maxTabs.ts'
 
 // Past the cap `open()` refuses, which for a reader who treats tabs as
 // scroll-back is a stop sign in front of the thing they asked for. Opt-in,

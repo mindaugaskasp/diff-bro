@@ -6,12 +6,12 @@
 // ViewOptionsMenu; the document actions and the overflow they fold into come
 // from ToolbarOverflow, both drawing on utils/toolbarActions. That is what keeps
 // this file inside its size caps and the width inside the window's minimum.
+import { isSnippetTab } from '../../../Modules/Tabs/renderer'
 import { computed } from 'vue'
 import { MOD, isMac } from '../keys'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useUiStore } from '../stores/uiStore'
 import { useTabsStore } from '../stores/tabsStore'
-import { isSnippetTab } from '../utils/tabs'
 import { useImageExportStore } from '../../../App/Renderer/useImageExportStore'
 import { ZOOM_DEFAULT, zoomLabel } from '../../../Modules/Comparison/renderer'
 import { useConflictsStore } from '../../../App/Renderer/useConflictsStore'

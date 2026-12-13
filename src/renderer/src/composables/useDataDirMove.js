@@ -1,6 +1,7 @@
+import { isSnippetTab } from '../../../Modules/Tabs/renderer'
 import { useTabsStore } from '../stores/tabsStore'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { isSnippetTab } from '../utils/tabs'
+
 import { t } from '../i18n'
 
 /**

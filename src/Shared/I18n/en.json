@@ -2230,5 +2230,17 @@
       "ok": "OK"
     },
     "needsUpdate": "Needs update"
+  },
+  "tabMenu": {
+    "close": "Close",
+    "closeOthers": "Close Others",
+    "closeLeft": "Close to the Left",
+    "closeRight": "Close to the Right",
+    "closeAll": "Close All"
+  },
+  "tabNotices": {
+    "mostAtOnce": "That is the most comparisons at once ({count})",
+    "windowFull": "These comparisons already hold about as much text as one window can",
+    "tooLargeToReopen": "{count} open comparison is too large to reopen next launch — save it to keep it. | {count} open comparisons are too large to reopen next launch — save them to keep them."
   }
 }

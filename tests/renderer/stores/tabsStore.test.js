@@ -1,6 +1,7 @@
 // The tab store's whole job is that the diffStore keeps being THE ACTIVE
 // DOCUMENT: switching folds the live comparison back into its tab and unfolds
 // the next one, so nothing is ever held in two places at once.
+import { MAX_TABS, isBlank, tabLabel } from '../../../src/Modules/Tabs/renderer'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { randomBytes } from 'crypto'
@@ -10,7 +11,6 @@ import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore'
-import { MAX_TABS, isBlank, tabLabel } from '../../../src/renderer/src/utils/tabs'
 
 const SESSION_KEY = randomBytes(32)
 const FILE = (name, content = 'x') => ({ path: `/tmp/${name}`, name, content })

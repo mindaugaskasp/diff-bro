@@ -2,10 +2,9 @@
 // Closing a tab is the only way paste-mode text can be lost, so an unsaved
 // comparison confirms before it goes. A bulk close asks once and counts, rather
 // than stacking one dialog per tab.
+import { closePromptKeys, tabLabel } from '../../../Modules/Tabs/renderer'
 import { computed } from 'vue'
 import { useTabsStore } from '../stores/tabsStore'
-import { tabLabel } from '../utils/tabs'
-import { closePromptKeys } from '../utils/tabClosePrompt'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const tabs = useTabsStore()

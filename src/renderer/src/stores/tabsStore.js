@@ -1,18 +1,19 @@
-import { defineStore } from 'pinia'
-import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
 import {
+  OPEN_DEFAULTS,
   blankSnapshot,
   canAddTab,
   createTab,
-  tabNameFor,
-  holdsContent,
+  hasContent,
   isBlank,
   isSnippetTab,
-  OPEN_DEFAULTS,
   recyclableTab,
+  tabNameFor,
   tabTitle
-} from '../utils/tabs'
+} from '../../../Modules/Tabs/renderer'
+import { defineStore } from 'pinia'
+import { useDiffStore } from '../../../App/Renderer/useDiffStore'
+import { vaultStore } from '../../../App/Renderer/vaultStoreRef'
+
 import { cameraScroller } from '../../../Modules/ImageExport/renderer'
 import { closingActions } from './tabClosing'
 import { evictionActions } from './tabEviction'
@@ -29,7 +30,7 @@ export const useTabsStore = defineStore('tabs', {
     // on permission to evict a tab.
     pendingClose: null,
     pendingEvict: null,
-    /** @type {import('../utils/tabs').DiffTab[]} */
+    /** @type {import('../../../Modules/Tabs/renderer').DiffTab[]} */
     tabs: [],
     activeId: null,
     // The stored session has been read (or found absent) and may now be written
@@ -53,13 +54,13 @@ export const useTabsStore = defineStore('tabs', {
     visible: (s) => s.tabs.length > 0,
     // A tab's own snapshot is only refreshed when tabs switch, so for the one on
     // screen it is stale by definition — that one is asked of the live document.
-    /** @returns {(tab: import('../utils/tabs').DiffTab) => boolean} */
+    /** @returns {(tab: import('../../../Modules/Tabs/renderer').DiffTab) => boolean} */
     unsaved: (s) => (tab) => {
       if (!tab || tab.sample) return false
       if (isSnippetTab(tab)) return !!tab.dirty
       if (tab.id !== s.activeId) return !tab.diffSaved && !isBlank(tab)
       const diff = useDiffStore()
-      return !diff.diffSaved && holdsContent(diff)
+      return !diff.diffSaved && hasContent(diff)
     }
   },
   actions: {

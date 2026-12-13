@@ -1,8 +1,8 @@
 // Making room on a full tab strip, spread into tabsStore. Its own module
 // because it is one opt-in behaviour with its own confirmation flow, and the
 // store it lives in is at its cap.
+import { tabsFullText } from '../../../Modules/Tabs/renderer'
 import { useSettingsStore } from './settingsStore'
-import { tabsFullNotice } from '../utils/tabNotices'
 
 export const evictionActions = {
   /**
@@ -16,7 +16,7 @@ export const evictionActions = {
     // One tab over the character budget is a memory bound, not a queue — and
     // close()'s last-tab path blanks rather than removes.
     if (!useSettingsStore().autoCloseOldest || !oldest || this.tabs.length < 2) {
-      this._notice(`${tabsFullNotice(this.tabs)}. Close one first.`)
+      this._notice(`${tabsFullText(this.tabs)}. Close one first.`)
       return false
     }
     if (this.unsaved(oldest)) {
@@ -37,6 +37,6 @@ export const evictionActions = {
   },
   cancelEvict() {
     this.pendingEvict = null
-    this._notice(`${tabsFullNotice(this.tabs)}. Close one first.`)
+    this._notice(`${tabsFullText(this.tabs)}. Close one first.`)
   }
 }

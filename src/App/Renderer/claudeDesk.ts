@@ -1,7 +1,7 @@
 import type { Desk } from '../../Modules/Claude/renderer'
 import { useSnippetStore } from './useSnippetStore'
 import { useTabsStore } from '../../renderer/src/stores/tabsStore.js'
-import { blankSnapshot } from '../../renderer/src/utils/tabs.js'
+import { blankSnapshot } from '../../Modules/Tabs/renderer'
 import { useVaultStore } from './useVaultStore'
 
 type Sides = Parameters<Desk['openComparison']>[0]

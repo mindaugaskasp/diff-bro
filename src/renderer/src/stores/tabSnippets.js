@@ -1,14 +1,15 @@
 // Spread into tabsStore, which is at its cap.
+
+// With a snippet tab in front, these belong to a comparison tab instead.
 import {
   blankSnapshot,
   createSnippetTab,
   isBlank,
   isSnippetTab,
-  tabForSnippet
-} from '../utils/tabs'
-import { tabsFullNotice } from '../utils/tabNotices'
+  tabForSnippet,
+  tabsFullText
+} from '../../../Modules/Tabs/renderer'
 
-// With a snippet tab in front, these belong to a comparison tab instead.
 export const LOADS_CONTENT = new Set([
   'pick',
   'drop',
@@ -38,7 +39,7 @@ export const snippetTabActions = {
     const tab = createSnippetTab({ snippetId: editing.id, title: name, initial: editing })
     const blank = isBlank(this.active) ? this.active : null
     if (!blank && !this.canAdd) {
-      this._notice(`${tabsFullNotice(this.tabs)}. Close one first.`)
+      this._notice(`${tabsFullText(this.tabs)}. Close one first.`)
       return null
     }
     if (blank) this.tabs.splice(this.tabs.indexOf(blank), 1, tab)

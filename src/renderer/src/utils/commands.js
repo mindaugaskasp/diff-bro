@@ -3,10 +3,10 @@
 // importing them, so this stays pure and the core store never reaches sideways
 // into a feature to satisfy a menu item.
 
+import { MAX_TABS, blankSnapshot, isSnippetTab } from '../../../Modules/Tabs/renderer'
 import { saveTabAsFile } from './snippetFileSave'
 import { TOOLS } from '../../../Modules/TextTools/renderer'
 import { canIgnoreWhitespace, canSplitView } from '../../../Modules/Comparison/renderer'
-import { MAX_TABS, blankSnapshot, isSnippetTab } from './tabs'
 import { tabsFullMessage } from '../../../Modules/Cli/renderer'
 import { openRouteFor } from '../../../App/Renderer/openRouteFor'
 

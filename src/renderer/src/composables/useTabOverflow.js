@@ -1,8 +1,8 @@
 // Keeps the tab strip's overflow state in step with its contents, so the
 // chevrons appear exactly when there is something off-screen, and keeps the
 // active tab in view. The arithmetic is pure (utils/tabStrip).
+import { isOverflowing } from '../../../Modules/Tabs/renderer'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { isOverflowing } from '../utils/tabStrip'
 
 /**
  * @param {import('vue').Ref<HTMLElement|null>} track

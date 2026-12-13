@@ -1,5 +1,6 @@
 <script setup>
 // The "Saved diffs" group: your own encrypted, auto-expiring (or kept) diffs.
+import { tabsFullText } from '../../../Modules/Tabs/renderer'
 import { computed } from 'vue'
 import { useDiffRows, OWN_GROUPS } from '../composables/useDiffRows'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
@@ -10,7 +11,6 @@ import { provideRowReorder } from '../composables/useRowReorder'
 import SectionHeader from './SectionHeader.vue'
 import { useTabsStore } from '../stores/tabsStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { tabsFullNotice } from '../utils/tabNotices'
 import { useNewRowMarker } from '../composables/useNewRowMarker'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useUiStore } from '../stores/uiStore'
@@ -65,7 +65,7 @@ useNewRowMarker({
           :data-tip="
             tabs.canAdd
               ? $t('savedDiffsSection.newComparisonTip')
-              : $t('savedDiffsSection.closeOneFirst', { reason: tabsFullNotice(tabs.tabs) })
+              : $t('savedDiffsSection.closeOneFirst', { reason: tabsFullText(tabs.tabs) })
           "
           :aria-label="$t('savedDiffsSection.newComparisonFromPastedText')"
           @click.stop="tabs.newTab({ paste: true })"

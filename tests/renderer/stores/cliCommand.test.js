@@ -1,5 +1,6 @@
 // What the renderer does with a `diffbro …` launch main forwarded. The parsing
 // is covered in tests/main/cli.test.js; this is the acting-on-it half.
+import { MAX_TABS } from '../../../src/Modules/Tabs/renderer'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { randomBytes } from 'crypto'
@@ -8,7 +9,6 @@ import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastruct
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
-import { MAX_TABS } from '../../../src/renderer/src/utils/tabs'
 import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore'
 import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
 import { runCliCommand } from '../../../src/renderer/src/utils/commands'

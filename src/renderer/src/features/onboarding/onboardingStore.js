@@ -1,7 +1,7 @@
+import { tabContents } from '../../../../Modules/Tabs/renderer'
 import { defineStore } from 'pinia'
 import { useTabsStore } from '../../stores/tabsStore'
 import { useUiStore } from '../../stores/uiStore'
-import { writeTabContent } from '../../utils/tabContent'
 import { SAMPLE_LINE, TOURS } from './tourRegistry'
 import { endedTours, isOfferOpen, pendingReleases, settledReleases, tourRows } from './tourPlan'
 import { appVersion, readProgress, saveProgress } from './onboardingPersist'
@@ -139,7 +139,7 @@ export const useOnboardingStore = defineStore('onboarding', {
       this.advance('snippet-saved')
     },
     fillSample() {
-      if (this.tourTabId) writeTabContent(this.tourTabId, SAMPLE_LINE)
+      if (this.tourTabId) tabContents.fill(this.tourTabId, SAMPLE_LINE)
     },
     skip() {
       this._end('skipped')

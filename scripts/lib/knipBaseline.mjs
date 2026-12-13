@@ -24,9 +24,6 @@ export const KNIP_BASELINE = [
   'exports src/renderer/src/utils/settingsDefaults.js defaultFileLimits',
   'exports src/renderer/src/utils/settingsDefaults.js readDialogSizes',
   'exports src/renderer/src/utils/settingsDefaults.js readFileLimits',
-  'exports src/renderer/src/utils/tabMenu.js TAB_MENU_LABELS',
-  'exports src/renderer/src/utils/tabs.js UNTITLED',
-  'exports src/renderer/src/utils/tabs.js firstLineOf',
   'exports src/renderer/src/utils/themes.js SYSTEM_THEME',
   'unlisted tests/renderer/sfcTemplates.test.js @vue/compiler-sfc'
 ]

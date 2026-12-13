@@ -1,6 +1,6 @@
+import { isSnippetTab } from '../../../Modules/Tabs/renderer'
 import { ref } from 'vue'
 import { useTabsStore } from '../stores/tabsStore'
-import { isSnippetTab } from '../utils/tabs'
 
 const version = ref(null)
 const blocked = ref(false)

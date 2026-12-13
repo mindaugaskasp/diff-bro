@@ -8,7 +8,7 @@ import { shaped } from '../utils/props'
 defineProps({
   /** @type {import('vue').PropType<{x:number,y:number}>} */
   at: { type: Object, required: true, validator: shaped('x', 'y') },
-  /** @type {import('vue').PropType<import('../utils/tabMenu').TabMenuItem[]>} */
+  /** @type {import('vue').PropType<import('../../../Modules/Tabs/renderer').TabMenuItem[]>} */
   items: { type: Array, required: true },
   cursor: { type: Number, default: -1 }
 })
@@ -34,7 +34,7 @@ onMounted(() => panel.value?.focus())
       @keydown="emit('key', $event)"
     >
       <template v-for="(item, i) in items">
-        <div v-if="item.sep" :key="`sep-${i}`" class="ctx-sep" role="separator"></div>
+        <div v-if="item.isSeparator" :key="`sep-${i}`" class="ctx-sep" role="separator"></div>
         <button
           v-else
           :key="item.action"
@@ -42,11 +42,11 @@ onMounted(() => panel.value?.focus())
           class="ctx-item"
           role="menuitem"
           :class="{ hot: i === cursor, danger: item.action === 'close-all' }"
-          :disabled="!item.enabled"
+          :disabled="!item.isEnabled"
           @click="emit('pick', item.action)"
           @mousemove="emit('hover', i)"
         >
-          {{ item.label }}
+          {{ $t(item.labelKey) }}
         </button>
       </template>
     </div>

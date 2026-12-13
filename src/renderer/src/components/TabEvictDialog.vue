@@ -2,9 +2,9 @@
 // Making room by closing the oldest comparison is opt-in, but the tab it wants
 // is not always disposable — this is the one case where the reader has to say
 // so. Confirming resumes the open that was waiting; cancelling opens nothing.
+import { tabLabel } from '../../../Modules/Tabs/renderer'
 import { computed } from 'vue'
 import { useTabsStore } from '../stores/tabsStore'
-import { tabLabel } from '../utils/tabs'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const tabs = useTabsStore()

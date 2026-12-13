@@ -4,18 +4,18 @@
 //
 // `_notice` rather than useDiffStore(): reaching diffStore from here would
 // close an import cycle back through tabsStore.
-import { useSettingsStore } from './settingsStore'
-import { loadPersisted, savePersisted } from '../persist'
 import {
   EMPTY_ENVELOPE,
   SESSION_AAD,
   SESSION_VERSION,
+  droppedTabsText,
+  envelopeOf,
   packSession,
-  readEnvelope,
-  readSession
-} from '../utils/session'
-import { droppedTabsNotice } from '../utils/tabNotices'
-import { tabFromStored } from '../utils/session'
+  sessionOf,
+  tabFromStored
+} from '../../../Modules/Tabs/renderer'
+import { useSettingsStore } from './settingsStore'
+import { loadPersisted, savePersisted } from '../persist'
 
 export const sessionActions = {
   /**
@@ -48,7 +48,7 @@ export const sessionActions = {
   _reportDropped(count) {
     if (count === this.sessionDropped) return
     this.sessionDropped = count
-    if (count) this._notice(droppedTabsNotice(count))
+    if (count) this._notice(droppedTabsText(count))
   },
   /** Reopen last session's comparisons, replacing the blank tab init() made.
    * Runs before the window accepts anything else, so nothing it restores can
@@ -56,7 +56,7 @@ export const sessionActions = {
    * @returns {Promise<number>} how many tabs came back */
   async restoreSession() {
     if (!useSettingsStore().restoreSession) return 0
-    const box = readEnvelope(loadPersisted('session'))
+    const box = envelopeOf(loadPersisted('session'))
     if (!box || typeof window.api?.vaultDecrypt !== 'function') {
       this.sessionReady = true
       return 0
@@ -66,7 +66,7 @@ export const sessionActions = {
     // where the keychain is open rather than overwriting it with nothing.
     if (plaintext && typeof plaintext === 'object') return 0
     this.sessionReady = true
-    const session = readSession(plaintext)
+    const session = sessionOf(plaintext)
     if (!session) return 0
     this._restoreTabs(session)
     return session.tabs.length

@@ -5,28 +5,28 @@
 // A tab is a ROW holding two buttons, never a button inside a button: nesting
 // them is invalid markup and leaves the close control unreachable to keyboard
 // and assistive tech, which is how it was first written.
-import { computed, nextTick, ref, watch } from 'vue'
-import { useTabsStore } from '../stores/tabsStore'
 import {
   MAX_TAB_NAME,
   adjacentTabId,
-  holdsContent,
+  hasContent,
   isSnippetTab,
   stripTabs,
-  tabLabel
-} from '../utils/tabs'
+  tabLabel,
+  tabsFullText
+} from '../../../Modules/Tabs/renderer'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useTabsStore } from '../stores/tabsStore'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import TabContextMenu from './TabContextMenu.vue'
 import { useTabContextMenu } from '../composables/useTabContextMenu'
 import { useTabOverflow } from '../composables/useTabOverflow'
 import { MOD } from '../keys'
-import { tabsFullNotice } from '../utils/tabNotices'
 import { startTabDrag } from '../composables/useTabContent'
 
 const tabs = useTabsStore()
 const diff = useDiffStore()
-const live = computed(() => ({ activeId: tabs.activeId, hasContent: holdsContent(diff) }))
+const live = computed(() => ({ activeId: tabs.activeId, hasContent: hasContent(diff) }))
 const strip = computed(() => stripTabs(tabs.tabs, live.value))
 
 // The label follows the live comparison, so a tab stops saying "Untitled" the
@@ -180,7 +180,7 @@ function onTabKey(e, tab) {
     <button
       class="add"
       :disabled="!tabs.canAdd"
-      :data-tip="tabs.canAdd ? $t('diffTabBar.startTip', { mod: MOD }) : tabsFullNotice(tabs.tabs)"
+      :data-tip="tabs.canAdd ? $t('diffTabBar.startTip', { mod: MOD }) : tabsFullText(tabs.tabs)"
       :aria-label="$t('diffTabBar.newComparison')"
       @click="tabs.newUntitledTab()"
     >

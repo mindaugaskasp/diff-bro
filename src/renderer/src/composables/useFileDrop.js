@@ -1,3 +1,4 @@
+import { isSnippetTab, tabContents } from '../../../Modules/Tabs/renderer'
 import { computed, ref } from 'vue'
 import {
   DIFF_DRAG_TYPE,
@@ -5,7 +6,6 @@ import {
   dragIdsFrom,
   isSampleDrag
 } from '../../../Modules/Snippets/renderer'
-import { tabSnippetSource } from './useTabContent'
 import { openSavedDiff } from './useSavedDiffOpen'
 import { isSnippetDragType } from '../../../Modules/Snippets/renderer'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
@@ -13,7 +13,7 @@ import { useOnboardingStore } from '../features/onboarding'
 import { t } from '../i18n'
 import { useCommands } from './useCommands'
 import { useTabsStore } from '../stores/tabsStore'
-import { isSnippetTab } from '../utils/tabs'
+
 import { shouldOpenDropAsSnippet } from '../../../Modules/Comparison/renderer'
 
 // Load a dropped file's text into a tool input. getPathForFile registers the
@@ -81,7 +81,7 @@ async function dropPaths(store, paths, targetSide) {
 async function dropTab(e, store) {
   if (!Array.from(e.dataTransfer?.types ?? []).includes(TAB_DRAG_TYPE)) return false
   const tabId = e.dataTransfer.getData(TAB_DRAG_TYPE)
-  const source = isInDiffRegion(e) && tabSnippetSource(tabId)
+  const source = isInDiffRegion(e) && tabContents.snippetSource(tabId)
   if (source) await store.dropFiles([source], sideUnder(e))
   return true
 }

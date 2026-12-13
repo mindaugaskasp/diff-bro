@@ -1,3 +1,4 @@
+import { tabContents } from '../../../../src/Modules/Tabs/renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
@@ -8,10 +9,6 @@ import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsSt
 import { useSnippetStore } from '../../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../../src/renderer/src/stores/tabsStore'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'
-import {
-  registerTabContent,
-  unregisterTabContent
-} from '../../../../src/renderer/src/utils/tabContent'
 
 const BOX = { x: 10, y: 20, w: 60, h: 26 }
 const DIALOG = { x: 400, y: 200, w: 440, h: 220 }
@@ -38,16 +35,22 @@ beforeEach(() => {
 })
 afterEach(() => {
   scope?.stop()
-  for (const id of drafts.splice(0)) unregisterTabContent(id)
+  for (const id of drafts.splice(0)) tabContents.unregister(id)
 })
 
 function openDraft() {
   const tabs = useTabsStore()
   const id = tabs.openSnippet({ id: null })
   const content = ref('')
-  registerTabContent(
+  tabContents.register(
     id,
-    () => ({ name: '', content: content.value, language: 'auto', secret: false, snippetId: null }),
+    () => ({
+      name: '',
+      content: content.value,
+      language: 'auto',
+      isSecret: false,
+      snippetId: null
+    }),
     (next) => (content.value = next)
   )
   drafts.push(id)

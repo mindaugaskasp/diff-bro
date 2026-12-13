@@ -1,10 +1,8 @@
+import { tabContents } from '../../../Modules/Tabs/renderer'
 import { onBeforeUnmount } from 'vue'
 import { TAB_DRAG_TYPE } from '../../../Modules/Snippets/renderer'
 import { useTabsStore } from '../stores/tabsStore'
-import { registerTabContent, tabSnippetSource, unregisterTabContent } from '../utils/tabContent'
 import { saveTabAsFile } from '../utils/snippetFileSave'
-
-export { registerTabContent, tabSnippetSource, unregisterTabContent }
 
 /**
  * Drag start for a snippet tab: the id only, and never for a secret one.
@@ -12,7 +10,7 @@ export { registerTabContent, tabSnippetSource, unregisterTabContent }
  * @param {string} tabId
  */
 export function startTabDrag(e, tabId) {
-  if (!tabSnippetSource(tabId)) {
+  if (!tabContents.snippetSource(tabId)) {
     e.preventDefault()
     return
   }
@@ -29,17 +27,17 @@ export function startTabDrag(e, tabId) {
  */
 export function useTabContent(tab, { name, content, language, secret }, editing) {
   const tabs = useTabsStore()
-  registerTabContent(
+  tabContents.register(
     tab.id,
     () => ({
       name: name.value.trim() || tab.title || '',
       content: content.value,
       language: language.value,
-      secret: secret.value,
+      isSecret: secret.value,
       snippetId: editing.id && !tabs.unsaved(tab) ? editing.id : null
     }),
     (text) => (content.value = text)
   )
-  onBeforeUnmount(() => unregisterTabContent(tab.id))
+  onBeforeUnmount(() => tabContents.unregister(tab.id))
   return { saveAsFile: () => saveTabAsFile(tab.id) }
 }

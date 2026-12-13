@@ -1,7 +1,7 @@
 import type { LanDesk } from '../../Modules/LAN/renderer'
 import { useDiffStore } from './useDiffStore'
 import { useTabsStore } from '../../renderer/src/stores/tabsStore.js'
-import { blankSnapshot } from '../../renderer/src/utils/tabs.js'
+import { blankSnapshot } from '../../Modules/Tabs/renderer'
 
 // The legacy stores, by what a received item reaches. Their own types are
 // inferred from JavaScript, so each is named here as it is called.

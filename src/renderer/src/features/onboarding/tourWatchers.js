@@ -1,9 +1,9 @@
+import { isSnippetTab, tabContents } from '../../../../Modules/Tabs/renderer'
 import { watch } from 'vue'
 import { useDiffStore } from '../../../../App/Renderer/useDiffStore'
 import { useTabsStore } from '../../stores/tabsStore'
 import { useUiStore } from '../../stores/uiStore'
-import { isSnippetTab } from '../../utils/tabs'
-import { tabContent } from '../../utils/tabContent'
+
 import { parseTemplateVars } from '../../../../Modules/Snippets/renderer'
 
 const isNewSnippetTab = (tab) => isSnippetTab(tab) && !tab.snippet.id
@@ -30,7 +30,7 @@ export function watchSnippetsTour(tour) {
     () =>
       waitingFor(tour, 'snippet-blank') &&
       !!tourTab()?.dirty &&
-      parseTemplateVars(tabContent(tour.tourTabId)?.content).length > 0,
+      parseTemplateVars(tabContents.of(tour.tourTabId)?.content).length > 0,
     (typed) => typed && tour.advance('snippet-blank')
   )
   watch(

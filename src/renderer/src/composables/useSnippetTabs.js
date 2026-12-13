@@ -1,7 +1,7 @@
+import { isSnippetTab } from '../../../Modules/Tabs/renderer'
 import { computed, watch } from 'vue'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useTabsStore } from '../stores/tabsStore'
-import { isSnippetTab } from '../utils/tabs'
 
 // Openers still ask through snippetStore.editingSnippet; this turns it into a tab.
 export function useSnippetTabs() {

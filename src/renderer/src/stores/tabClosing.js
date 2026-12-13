@@ -1,14 +1,15 @@
 // The confirmation guard every close route funnels through, spread into
 // tabsStore, which is at its cap.
-import { tabsClosedBy } from '../utils/tabMenu'
+
 import {
   blankSnapshot,
   createTab,
   isSnippetTab,
   nextActiveId,
   nextActiveIdAfterClosing,
-  tabTitle
-} from '../utils/tabs'
+  tabTitle,
+  tabsClosedBy
+} from '../../../Modules/Tabs/renderer'
 
 export const closingActions = {
   requestActiveClose() {
@@ -41,7 +42,7 @@ export const closingActions = {
   },
   /**
    * @param {string} anchorId  the tab the menu was opened on
-   * @param {import('../utils/tabMenu').TabMenuAction} action
+   * @param {import('../../../Modules/Tabs/renderer').TabMenuAction} action
    */
   requestMenuAction(anchorId, action) {
     this.requestCloseMany(tabsClosedBy(this.tabs, anchorId, action).map((t) => t.id))

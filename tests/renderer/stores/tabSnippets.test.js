@@ -1,14 +1,14 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { createPinia, setActivePinia } from 'pinia'
-import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
-import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 import {
   MAX_TABS,
   isBlank,
   isSnippetTab,
   stripTabs,
   tabLabel
-} from '../../../src/renderer/src/utils/tabs'
+} from '../../../src/Modules/Tabs/renderer'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
+import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
 
 const FILE = (name) => ({ path: `/tmp/${name}`, name, content: 'x' })
 const comparison = (l, r) => ({ mode: 'files', left: FILE(l), right: FILE(r) })
