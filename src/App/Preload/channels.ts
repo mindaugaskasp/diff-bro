@@ -81,21 +81,14 @@ import { COMPARISON_CHANNELS } from '../../Modules/Comparison/Contract/compariso
 import { IMAGE_CHANNELS } from '../../Modules/ImageExport/Contract/imageChannels'
 import { exportSnippetsChannel } from '../../Modules/Snippets/Contract/ExportSnippetsChannel'
 import { importSnippetsChannel } from '../../Modules/Snippets/Contract/ImportSnippetsChannel'
-import { cancelMergeChannel } from '../../Modules/Merge/Contract/CancelMergeChannel'
-import { conflictRowsChannel } from '../../Modules/Merge/Contract/ConflictRowsChannel'
-import { endMergeWalkChannel } from '../../Modules/Merge/Contract/EndMergeWalkChannel'
-import { gitToolStatusChannel } from '../../Modules/Merge/Contract/GitToolStatusChannel'
-import { openConflictChannel } from '../../Modules/Merge/Contract/OpenConflictChannel'
-import { registerGitToolChannel } from '../../Modules/Merge/Contract/RegisterGitToolChannel'
-import { saveMergeChannel } from '../../Modules/Merge/Contract/SaveMergeChannel'
-import { takeConflictSideChannel } from '../../Modules/Merge/Contract/TakeConflictSideChannel'
-import { unregisterGitToolChannel } from '../../Modules/Merge/Contract/UnregisterGitToolChannel'
 import { ERROR_LOG_CHANNELS } from '../../Modules/ErrorLog/Contract/errorLogChannels'
 import { TRAY_CHANNELS } from '../../Modules/Tray/Contract/trayChannels'
 import { QUICK_LOOK_CHANNELS } from '../../Modules/QuickLook/Contract/quickLookChannels'
 import { APP_MENU_CHANNELS } from '../../Modules/AppMenu/Contract/appMenuChannels'
 import { demoFilesChannel } from '../../Modules/Onboarding/Contract/DemoFilesChannel'
 import { fullScreenChannel } from '../../Modules/Presentation/Contract/FullScreenChannel'
+import { LINK_CHANNELS } from '../../Modules/Links/Contract/linkChannels'
+import { MERGE_CHANNELS } from '../../Modules/Merge/Contract/mergeChannels'
 
 export const CHANNELS = [
   hashTextChannel,
@@ -177,15 +170,7 @@ export const CHANNELS = [
   trustKeyChannel,
   trustedEmailChannel,
   trustedKeysChannel,
-  cancelMergeChannel,
-  conflictRowsChannel,
-  endMergeWalkChannel,
-  gitToolStatusChannel,
-  openConflictChannel,
-  registerGitToolChannel,
-  saveMergeChannel,
-  takeConflictSideChannel,
-  unregisterGitToolChannel,
+  ...MERGE_CHANNELS,
   exportSnippetsChannel,
   importSnippetsChannel,
   ...COMPARISON_CHANNELS,
@@ -195,5 +180,6 @@ export const CHANNELS = [
   ...QUICK_LOOK_CHANNELS,
   ...APP_MENU_CHANNELS,
   demoFilesChannel,
-  fullScreenChannel
+  fullScreenChannel,
+  ...LINK_CHANNELS
 ] as const

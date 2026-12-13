@@ -167,7 +167,10 @@ const LAYOUT = {
   'diffbro/no-key-material-in-contract': 'error',
   'diffbro/result-at-boundary': 'error',
   // D43: Electron's IPC is touched in one adapter per process, and nowhere else.
-  'diffbro/channel-requires-schema': ['error', { adapters: ['src/App/Main/startModules.ts'] }]
+  'diffbro/channel-requires-schema': [
+    'error',
+    { adapters: ['src/App/Main/startModules.ts', 'src/App/Preload/index.ts'] }
+  ]
 }
 
 const PARSER_OPTIONS = {

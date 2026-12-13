@@ -15,10 +15,7 @@ interface LogRecord {
 type PickAnswer = Readonly<Record<'canceled', boolean>> & { readonly filePaths: readonly string[] }
 
 interface LegacyDialog {
-  showOpenDialog(options: {
-    readonly title: string
-    readonly properties: readonly string[]
-  }): Promise<PickAnswer>
+  showOpenDialog(options: OpenDialogOptions): Promise<PickAnswer>
 }
 
 // Electron's clipboard, by the methods used and under Electron's own names.

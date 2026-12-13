@@ -407,7 +407,7 @@ export async function launch(options: LaunchOptions = {}): Promise<void> {
   forgetLaunch(options)
   stageCommandLine(options)
   vi.resetModules()
-  await import('../../../src/main/index.js')
+  await import('../../../src/App/Main/main')
   await flush()
 }
 
@@ -452,7 +452,6 @@ export const stderr = (): string => held.stderr
 export const lockPayloads = (): readonly unknown[] => [...held.lockPayloads]
 export const loggedRecords = (): readonly LogRecord[] => [...held.logged]
 export const cliRoutings = (): readonly CliRouting[] => [...held.routed]
-export const windows = (): readonly WindowFake[] => [...held.windows]
 export const closeToTrayOf = (index: number): unknown => held.closeToTray[index]?.()
 export const quickLookOpener = (): ((options: unknown) => unknown) | null => held.quickLookOpener
 export const trayLent = (): TrayLent | null => held.trayLent

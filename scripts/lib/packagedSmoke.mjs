@@ -1,9 +1,13 @@
 const INVOKE = /ipcRenderer\.invoke\(\s*'([^']+)'/g
+// A channel the bundled preload defines, which it invokes by that name.
+const DEFINED = /name:\s*["']([^"']+)["'],\s*method:/g
 const ENTRY = /^\[(\d{4}-\d{2}-\d{2}T[\d:.]+Z)\] \[([^\]]+)\]( \[info\])? (.*)$/
 const FRAME = /^\s+at (.*)$/
 
+const namesIn = (src, pattern) => [...src.matchAll(pattern)].map((m) => m[1])
+
 export const preloadChannels = (sources) =>
-  [...new Set(sources.flatMap((src) => [...src.matchAll(INVOKE)].map((m) => m[1])))].sort()
+  [...new Set(sources.flatMap((src) => [...namesIn(src, INVOKE), ...namesIn(src, DEFINED)]))].sort()
 
 export const missingChannels = (expected, handlers) =>
   expected.filter((channel) => !handlers.includes(channel))

@@ -214,9 +214,9 @@ export default [
     }
   },
 
-  // Main + preload: Node process, Electron allowed.
+  // Node processes.
   {
-    files: ['src/main/**', 'src/preload/**', 'electron.vite.config.mjs', 'scripts/**'],
+    files: ['electron.vite.config.mjs', 'scripts/**'],
     languageOptions: { globals: { ...globals.node } }
   },
 
@@ -224,14 +224,7 @@ export default [
   // src/Modules/LAN/Infrastructure. The renderer's own block bans every Node
   // module, so its folders are left to it: a second block would replace it.
   {
-    files: [
-      'src/main/**',
-      'src/preload/**',
-      'src/Modules/**',
-      'src/App/Main/**',
-      'src/App/Preload/**',
-      'src/Shared/**'
-    ],
+    files: ['src/Modules/**', 'src/App/Main/**', 'src/App/Preload/**', 'src/Shared/**'],
     ignores: [
       'src/Modules/LAN/Infrastructure/**',
       'src/Modules/*/Renderer/**',

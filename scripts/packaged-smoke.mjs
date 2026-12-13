@@ -13,10 +13,9 @@ const found = statSync(target).isDirectory() ? packagedExecutable(readdirSync(ta
 if (!found) throw new Error(`no unpacked build in ${target}`)
 const exe = found === target ? target : join(target, found)
 
-const preloadDir = join(import.meta.dirname, '..', 'src', 'preload')
-const expected = preloadChannels(
-  readdirSync(preloadDir).map((f) => readFileSync(join(preloadDir, f), 'utf8'))
-)
+// The bundle the package carries: every channel its preload can invoke.
+const preloadBundle = join(import.meta.dirname, '..', 'build', 'preload', 'index.js')
+const expected = preloadChannels([readFileSync(preloadBundle, 'utf8')])
 const profile = mkdtempSync(join(tmpdir(), 'diffbro-smoke-'))
 const env = { ...process.env, DIFFBRO_SMOKE: '1' }
 delete env.ELECTRON_RUN_AS_NODE

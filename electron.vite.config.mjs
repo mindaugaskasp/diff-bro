@@ -4,14 +4,22 @@ import { resolve } from 'path'
 
 // Bundles land in build/ (electron-vite's default would be out/).
 export default defineConfig({
+  // Each entry is still bundled as index.js: package.json's main and the
+  // window's preload path name it.
   main: {
     plugins: [externalizeDepsPlugin()],
-    build: { outDir: 'build/main' }
+    build: {
+      outDir: 'build/main',
+      rollupOptions: { input: { index: resolve('src/App/Main/main.ts') } }
+    }
   },
   preload: {
     // A sandboxed preload cannot require a package, so Zod is bundled into it.
     plugins: [externalizeDepsPlugin({ exclude: ['zod'] })],
-    build: { outDir: 'build/preload' }
+    build: {
+      outDir: 'build/preload',
+      rollupOptions: { input: { index: resolve('src/App/Preload/index.ts') } }
+    }
   },
   renderer: {
     resolve: {

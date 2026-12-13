@@ -1,4 +1,5 @@
 import type { startSharing } from '../../Modules/Sharing/index'
+import { type ConfigArchive, configArchiveOf } from './configArchiveOf'
 
 type Archive = Parameters<typeof startSharing>[0]['archive']
 
@@ -23,8 +24,8 @@ const lentArchive: Archive = {
 // The configuration archive is the Backup module's, which starts after
 // Sharing: it is lent here once it has.
 export const BACKUP_ARCHIVE = {
-  lend: (archive: Archive): void => {
-    held.archive = archive
+  lend: (backup: ConfigArchive): void => {
+    held.archive = configArchiveOf(backup)
   },
   archive: lentArchive
 }

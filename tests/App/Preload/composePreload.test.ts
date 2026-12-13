@@ -129,7 +129,9 @@ describe('composePreload', () => {
       'reportIssue',
       'setLocale',
       'demoFiles',
-      'fullScreen'
+      'fullScreen',
+      'openLink',
+      'openClaudeLink'
     ])
   })
 
