@@ -3,8 +3,8 @@
 // only these bindings moved.
 import type { Reader as ModuleReader } from '../../../src/Modules/Cli/Application/Ports/Reader'
 import { SnippetPromptService } from '../../../src/Modules/Cli/Application/SnippetPromptService'
-import { SHIM_NAME as MODULE_SHIM_NAME } from '../../../src/Modules/Cli/Domain/shimName'
-import { shimScript as moduleShimScript } from '../../../src/Modules/Cli/Domain/shimScript'
+import { SHIM_NAME as MODULE_SHIM_NAME } from '../../../src/Modules/Cli/Domain/Shim/shimName'
+import { shimScript as moduleShimScript } from '../../../src/Modules/Cli/Domain/Shim/shimScript'
 import { discardDraft as moduleDiscardDraft } from '../../../src/Modules/Cli/Infrastructure/discardDraft'
 import { isOnPath as moduleIsOnPath } from '../../../src/Modules/Cli/Infrastructure/isOnPath'
 import { ShimGateway } from '../../../src/Modules/Cli/Infrastructure/ShimGateway'
