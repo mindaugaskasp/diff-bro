@@ -7,7 +7,7 @@
 // Main seals with a real key; its dialogs and the snippet file are a script.
 import { randomBytes } from 'node:crypto'
 import { createPinia, setActivePinia } from 'pinia'
-import { refusalText } from '../../../src/App/RendererProcess/refusalText'
+import { refusalText } from '../../../src/App/RendererProcess/Sharing/refusalText'
 import { formatTagFor as moduleFormatTag } from '../../../src/Modules/Snippets/Domain/formatTagFor'
 import { languageOf as moduleLanguageOf } from '../../../src/Modules/Snippets/Domain/languageOf'
 import { URL_LANGUAGE as MODULE_URL_LANGUAGE } from '../../../src/Modules/Snippets/Domain/urlLanguage'
@@ -19,7 +19,7 @@ import type {
 import { snippetBinding } from '../../../src/Modules/Vault/Domain/snippetBinding'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { detectSnippetLanguage } from '../../../src/App/RendererProcess/detectSnippetLanguage'
+import { detectSnippetLanguage } from '../../../src/App/RendererProcess/Snippets/detectSnippetLanguage'
 import { err } from '../../../src/Shared/Kernel/err'
 import { ok } from '../../../src/Shared/Kernel/ok'
 

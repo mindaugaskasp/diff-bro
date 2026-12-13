@@ -2,9 +2,9 @@
 // saving after an edit rewrites that diff rather than stacking a second copy of
 // it beside the first.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
-import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
-import { useVaultStore } from '../../../src/App/RendererProcess/useVaultStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
+import { useVaultStore } from '../../../src/App/RendererProcess/Vault/useVaultStore'
 import type { SavedDiff } from '../../../src/Modules/Vault/Domain/SavedDiff'
 import { activeTab, freshDesk, pairOf, removeMain } from './desk'
 import { useSaveDiffTarget } from './subject'

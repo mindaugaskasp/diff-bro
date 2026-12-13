@@ -3,11 +3,11 @@
 // release tours and shows the daily tip. The suite beside it is frozen
 // through the conversion; only these bindings move.
 import { createPinia, setActivePinia } from 'pinia'
-import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
 import { tabContents } from '../../../src/Modules/Tabs/renderer'
-import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
-import { useOnboardingStore } from '../../../src/App/RendererProcess/useOnboardingStore'
-import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
+import { useOnboardingStore } from '../../../src/App/RendererProcess/Onboarding/useOnboardingStore'
+import { useUiStore } from '../../../src/App/RendererProcess/Window/useUiStore'
 
 type Fields = Readonly<Record<string, unknown>>
 

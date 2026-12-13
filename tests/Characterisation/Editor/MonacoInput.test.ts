@@ -4,8 +4,8 @@ import { createPinia, setActivePinia } from 'pinia'
 import { type MonacoInput, type Selection, useMonacoInput } from './subject'
 import { FIND_KEYS, type FakeCodeEditor, monaco, resetMonaco } from './fakeMonaco'
 import { mountFor } from '../SharedUi/harness'
-import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
-import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
+import { useUiStore } from '../../../src/App/RendererProcess/Window/useUiStore'
 
 interface InputCase {
   input: MonacoInput

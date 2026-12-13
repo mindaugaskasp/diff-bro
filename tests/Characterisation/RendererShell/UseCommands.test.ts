@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
-import { useSnippetStore } from '../../../src/App/RendererProcess/useSnippetStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
+import { useSnippetStore } from '../../../src/App/RendererProcess/Snippets/useSnippetStore'
 import { silentBridge, uiShelf, useCommands } from './commandsSubject'
 
 beforeEach(() => {

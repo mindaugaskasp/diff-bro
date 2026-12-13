@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { type TabFields, useTabContent } from './subject'
 import { freshDesk, removeMain } from '../AppComposables/desk'
 import { mountFor } from '../SharedUi/harness'
-import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
 import type { DiffTab } from '../../../src/Modules/Tabs/Domain/DiffTab'
 import { tabContents } from '../../../src/Modules/Tabs/renderer'
 

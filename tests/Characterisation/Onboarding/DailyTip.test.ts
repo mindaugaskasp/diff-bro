@@ -1,9 +1,9 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type EffectScope, effectScope, nextTick } from 'vue'
-import { useOnboardingStore } from '../../../src/App/RendererProcess/useOnboardingStore'
-import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
-import { useSnippetStore } from '../../../src/App/RendererProcess/useSnippetStore'
+import { useOnboardingStore } from '../../../src/App/RendererProcess/Onboarding/useOnboardingStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
+import { useSnippetStore } from '../../../src/App/RendererProcess/Snippets/useSnippetStore'
 import { localDay } from '../../../src/Modules/Onboarding/renderer'
 import { OPEN_DIALOG_COUNT } from '../../../src/Shared/Ui/openDialogCount'
 import {

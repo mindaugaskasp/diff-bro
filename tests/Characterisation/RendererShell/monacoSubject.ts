@@ -53,6 +53,6 @@ export async function workerClassOf(name: WorkerName): Promise<new () => object>
 // A fresh window's Monaco setup, run once: the environment it leaves behind.
 export async function setUpMonaco(): Promise<MonacoEnvironment> {
   vi.resetModules()
-  await import('../../../src/App/RendererProcess/monacoSetup')
+  await import('../../../src/App/RendererProcess/Editor/monacoSetup')
   return Reflect.get(self, 'MonacoEnvironment') as MonacoEnvironment
 }

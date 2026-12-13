@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
-import { useSnippetStore } from '../../../src/App/RendererProcess/useSnippetStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
+import { useSnippetStore } from '../../../src/App/RendererProcess/Snippets/useSnippetStore'
 import { freshDesk, lockKey, removeMain } from './desk'
 import { seedFirstRunExamples } from './subject'
 

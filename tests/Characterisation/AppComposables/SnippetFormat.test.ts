@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it, vi } from 'vitest'
 import { type Ref, ref } from 'vue'
-import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
 import { t } from '../../../src/Shared/Ui/t'
 import { type SnippetFormat, useSnippetFormat } from './subject'
 

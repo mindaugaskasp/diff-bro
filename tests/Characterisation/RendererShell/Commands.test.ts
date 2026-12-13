@@ -16,13 +16,13 @@ const routes = vi.hoisted(() => {
   const given: unknown[] = []
   return { openFileAsSnippet: vi.fn(), openFromCli: vi.fn(), saveTabAsFile: vi.fn(), given }
 })
-vi.mock('../../../src/App/RendererProcess/openRouteFor', () => ({
+vi.mock('../../../src/App/RendererProcess/Comparison/openRouteFor', () => ({
   ['openRouteFor']: (stores: unknown): object => {
     routes.given.push(stores)
     return { openFileAsSnippet: routes.openFileAsSnippet, openFromCli: routes.openFromCli }
   }
 }))
-vi.mock('../../../src/App/RendererProcess/saveTabAsFile', () => ({
+vi.mock('../../../src/App/RendererProcess/Clipboard/saveTabAsFile', () => ({
   ['saveTabAsFile']: routes.saveTabAsFile
 }))
 

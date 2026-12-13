@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { useSnippetTabs } from './subject'
 import { freshDesk, pairOf, removeMain } from '../AppComposables/desk'
-import { useSnippetStore } from '../../../src/App/RendererProcess/useSnippetStore'
-import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
+import { useSnippetStore } from '../../../src/App/RendererProcess/Snippets/useSnippetStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
 
 const LIBRARY = [
   { id: 's1', name: 'Notes', tags: [] },

@@ -9,23 +9,23 @@ import { vi } from 'vitest'
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue'
 import type { NameComplete } from '../../../src/Modules/Cli/Renderer/useNameComplete'
 import type { SavedDiff } from '../../../src/Modules/Vault/Domain/SavedDiff'
-import * as typedCopyAsFile from '../../../src/App/RendererProcess/useCopyAsFile'
-import { DIFF_GROUPS } from '../../../src/App/RendererProcess/diffGroups'
-import * as diffRows from '../../../src/App/RendererProcess/useDiffRows'
-import { useFileTextDrop as typedFileTextDrop } from '../../../src/App/RendererProcess/useFileTextDrop'
-import { useWindowFileDrop as typedWindowFileDrop } from '../../../src/App/RendererProcess/useWindowFileDrop'
-import * as firstRun from '../../../src/App/RendererProcess/seedFirstRunExamples'
-import * as homeActions from '../../../src/App/RendererProcess/useHomeActions'
-import { presentationKeydown as typedKeydown } from '../../../src/App/RendererProcess/presentationKeydown'
-import { usePresentationKeys as typedPresentationKeys } from '../../../src/App/RendererProcess/usePresentationKeys'
-import * as rowTags from '../../../src/App/RendererProcess/useRowTags'
-import * as saveDiffTarget from '../../../src/App/RendererProcess/useSaveDiffTarget'
-import * as snippetDocMenu from '../../../src/App/RendererProcess/useSnippetDocMenu'
-import * as snippetFileDrop from '../../../src/App/RendererProcess/useSnippetFileDrop'
-import * as snippetFormat from '../../../src/App/RendererProcess/useSnippetFormat'
-import * as nameComplete from '../../../src/App/RendererProcess/useSnippetNameComplete'
-import * as focusRefresh from '../../../src/App/RendererProcess/useWindowFocusRefresh'
-import * as fileSave from '../../../src/App/RendererProcess/saveTabAsFile'
+import * as typedCopyAsFile from '../../../src/App/RendererProcess/Clipboard/useCopyAsFile'
+import { DIFF_GROUPS } from '../../../src/App/RendererProcess/Vault/diffGroups'
+import * as diffRows from '../../../src/App/RendererProcess/Vault/useDiffRows'
+import { useFileTextDrop as typedFileTextDrop } from '../../../src/App/RendererProcess/Drop/useFileTextDrop'
+import { useWindowFileDrop as typedWindowFileDrop } from '../../../src/App/RendererProcess/Drop/useWindowFileDrop'
+import * as firstRun from '../../../src/App/RendererProcess/Onboarding/seedFirstRunExamples'
+import * as homeActions from '../../../src/App/RendererProcess/Home/useHomeActions'
+import { presentationKeydown as typedKeydown } from '../../../src/App/RendererProcess/Presentation/presentationKeydown'
+import { usePresentationKeys as typedPresentationKeys } from '../../../src/App/RendererProcess/Presentation/usePresentationKeys'
+import * as rowTags from '../../../src/App/RendererProcess/Sidebar/useRowTags'
+import * as saveDiffTarget from '../../../src/App/RendererProcess/Vault/useSaveDiffTarget'
+import * as snippetDocMenu from '../../../src/App/RendererProcess/Snippets/useSnippetDocMenu'
+import * as snippetFileDrop from '../../../src/App/RendererProcess/Snippets/useSnippetFileDrop'
+import * as snippetFormat from '../../../src/App/RendererProcess/Snippets/useSnippetFormat'
+import * as nameComplete from '../../../src/App/RendererProcess/Snippets/useSnippetNameComplete'
+import * as focusRefresh from '../../../src/App/RendererProcess/Window/useWindowFocusRefresh'
+import * as fileSave from '../../../src/App/RendererProcess/Clipboard/saveTabAsFile'
 
 // ── the copy as a file ───────────────────────────────────────────────────────
 
@@ -48,7 +48,7 @@ export const useCopyAsFile = (): CopyAsFile => booleanCopy(typedCopyAsFile.useCo
 // process, so each case loads its own copy and is handed its composable.
 export const loadCopyAsFile = async (): Promise<() => CopyAsFile> => {
   vi.resetModules()
-  const own = await import('../../../src/App/RendererProcess/useCopyAsFile')
+  const own = await import('../../../src/App/RendererProcess/Clipboard/useCopyAsFile')
   return (): CopyAsFile => booleanCopy(own.useCopyAsFile())
 }
 
@@ -239,7 +239,7 @@ export const useSnippetDocMenu: DocMenuOf = (props, emit) =>
 // A fresh window, for a menu over a platform asked anew whether it copies files.
 export const loadSnippetDocMenu = async (): Promise<DocMenuOf> => {
   vi.resetModules()
-  const own = await import('../../../src/App/RendererProcess/useSnippetDocMenu')
+  const own = await import('../../../src/App/RendererProcess/Snippets/useSnippetDocMenu')
   return (props, emit) => own.useSnippetDocMenu(props, emit)
 }
 

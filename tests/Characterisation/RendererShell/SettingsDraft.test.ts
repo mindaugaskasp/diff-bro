@@ -3,12 +3,12 @@ import { type Pinia, createPinia, setActivePinia } from 'pinia'
 import { type VNode, createApp, h } from 'vue'
 import { activeLocale } from '../../../src/Shared/Ui/activeLocale'
 import { setLocale } from '../../../src/Shared/Ui/setLocale'
-import { useEditorFontStore } from '../../../src/App/RendererProcess/useEditorFontStore'
-import { useEmailStore } from '../../../src/App/RendererProcess/useEmailStore'
-import { useOnboardingStore } from '../../../src/App/RendererProcess/useOnboardingStore'
-import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
-import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
-import { storeText } from '../../../src/App/RendererProcess/storeText'
+import { useEditorFontStore } from '../../../src/App/RendererProcess/Settings/useEditorFontStore'
+import { useEmailStore } from '../../../src/App/RendererProcess/Mail/useEmailStore'
+import { useOnboardingStore } from '../../../src/App/RendererProcess/Onboarding/useOnboardingStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
+import { useUiStore } from '../../../src/App/RendererProcess/Window/useUiStore'
+import { storeText } from '../../../src/App/RendererProcess/Persistence/storeText'
 import {
   DRAFTED_KEYS,
   DRAFTED_SETTINGS,

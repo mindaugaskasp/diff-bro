@@ -6,7 +6,7 @@
 // Main is a script that answers by meaning, and the editors are fakes.
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick, ref } from 'vue'
-import { MERGE_EDITOR_OPTIONS } from '../../../src/App/RendererProcess/mergeEditorOptions'
+import { MERGE_EDITOR_OPTIONS } from '../../../src/App/RendererProcess/Merge/mergeEditorOptions'
 import type { MergeClient } from '../../../src/Modules/Merge/Contract/MergeClient'
 import { bindMergeKeys } from '../../../src/Modules/Merge/Renderer/bindMergeKeys'
 import type { ConflictsStore } from '../../../src/Modules/Merge/Renderer/ConflictsStore'

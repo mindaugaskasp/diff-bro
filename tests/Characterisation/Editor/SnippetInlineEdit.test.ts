@@ -10,9 +10,9 @@ import {
 } from './subject'
 import { freshDesk, removeMain, settle } from '../AppComposables/desk'
 import { mountFor } from '../SharedUi/harness'
-import { useSnippetStore } from '../../../src/App/RendererProcess/useSnippetStore'
-import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
-import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
+import { useSnippetStore } from '../../../src/App/RendererProcess/Snippets/useSnippetStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
+import { useUiStore } from '../../../src/App/RendererProcess/Window/useUiStore'
 
 interface EditOpening {
   editing?: Editing

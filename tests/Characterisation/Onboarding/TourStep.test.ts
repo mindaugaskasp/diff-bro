@@ -1,11 +1,11 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type EffectScope, effectScope, nextTick } from 'vue'
-import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
-import { useOnboardingStore } from '../../../src/App/RendererProcess/useOnboardingStore'
-import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
-import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
-import { useVaultStore } from '../../../src/App/RendererProcess/useVaultStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
+import { useOnboardingStore } from '../../../src/App/RendererProcess/Onboarding/useOnboardingStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
+import { useVaultStore } from '../../../src/App/RendererProcess/Vault/useVaultStore'
 import {
   type Box,
   type Measure,

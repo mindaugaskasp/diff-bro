@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
-import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { mountWith } from '../SharedUi/harness'
 import { useWindowFocusRefresh } from './subject'
 

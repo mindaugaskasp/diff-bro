@@ -2,7 +2,7 @@
 // suite beside it was frozen through the conversion; only these bindings moved.
 import { createPinia, setActivePinia } from 'pinia'
 import { composePreload } from '../../../src/App/WindowApi/composePreload'
-import { persistence } from '../../../src/App/RendererProcess/persistence'
+import { persistence } from '../../../src/App/RendererProcess/Persistence/persistence'
 import { DEFAULT_NOTE as MODULE_DEFAULT_NOTE } from '../../../src/Modules/Mail/Domain/defaultNote'
 import { DEFAULT_SUBJECT as MODULE_DEFAULT_SUBJECT } from '../../../src/Modules/Mail/Domain/defaultSubject'
 import { createEmailStore } from '../../../src/Modules/Mail/renderer'

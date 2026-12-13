@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
-import { useSnippetStore } from '../../../src/App/RendererProcess/useSnippetStore'
+import { useSnippetStore } from '../../../src/App/RendererProcess/Snippets/useSnippetStore'
 import { freshDesk, removeMain } from './desk'
 import { useSnippetNameComplete } from './subject'
 

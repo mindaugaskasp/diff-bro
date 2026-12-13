@@ -1,7 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useRowTags } from './subject'
 
 beforeEach(() => {

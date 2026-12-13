@@ -4,7 +4,7 @@
 // launcher that ties them together. The suite beside it is frozen
 // through the conversion; only these bindings move.
 import { type Ref, ref } from 'vue'
-import { detectSnippetLanguage } from '../../../src/App/RendererProcess/detectSnippetLanguage'
+import { detectSnippetLanguage } from '../../../src/App/RendererProcess/Snippets/detectSnippetLanguage'
 import { convertRows } from '../../../src/Modules/QuickLook/Domain/convertRows'
 import { snippetRows } from '../../../src/Modules/QuickLook/Domain/snippetRows'
 import { useComposeSheet } from '../../../src/Modules/QuickLook/Renderer/useComposeSheet'
@@ -12,7 +12,7 @@ import { useLauncherHandoff } from '../../../src/Modules/QuickLook/Renderer/useL
 import { useLauncherRows } from '../../../src/Modules/QuickLook/Renderer/useLauncherRows'
 import { effectiveLanguage, isSecret, languageOf } from '../../../src/Modules/Snippets/renderer'
 import { toolById } from '../../../src/Modules/TextTools/renderer'
-import { storedSetting } from '../../../src/App/RendererProcess/storedSetting'
+import { storedSetting } from '../../../src/App/RendererProcess/Persistence/storedSetting'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 import { useRowKeys } from '../../../src/Shared/Ui/useRowKeys'
 

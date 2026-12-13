@@ -3,7 +3,7 @@
 // be, how a language indents, the editor's colours from the theme, and
 // the shortcuts the app advertises. The suite beside it is frozen
 // through the conversion; only these bindings move.
-import { buildMenus } from '../../../src/App/RendererProcess/buildMenus'
+import { buildMenus } from '../../../src/App/RendererProcess/AppMenu/buildMenus'
 import { byteSize as legacyByteSize } from '../../../src/Modules/Settings/Domain/byteSize'
 import { editorThemeOf as ownThemeOf } from '../../../src/Modules/Settings/Domain/editorThemeOf'
 import { EDITOR_THEME_TOKENS as OWN_TOKENS } from '../../../src/Modules/Settings/Domain/editorThemeTokens'

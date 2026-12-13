@@ -4,11 +4,11 @@
 import { vi } from 'vitest'
 import { shapeCheck as ownShapeCheck } from '../../../src/Shared/Ui/shapeCheck'
 import { arrayOfShape as ownArrayOfShape } from '../../../src/Shared/Ui/arrayOfShape'
-import { storedText as ownStoredText } from '../../../src/App/RendererProcess/storedText'
-import { storeText as ownStoreText } from '../../../src/App/RendererProcess/storeText'
-import { holdWrites as ownHoldWrites } from '../../../src/App/RendererProcess/holdWrites'
-import { releaseWrites as ownReleaseWrites } from '../../../src/App/RendererProcess/releaseWrites'
-import { storedJson as ownStoredJson } from '../../../src/App/RendererProcess/storedJson'
+import { storedText as ownStoredText } from '../../../src/App/RendererProcess/Persistence/storedText'
+import { storeText as ownStoreText } from '../../../src/App/RendererProcess/Persistence/storeText'
+import { holdWrites as ownHoldWrites } from '../../../src/App/RendererProcess/Persistence/holdWrites'
+import { releaseWrites as ownReleaseWrites } from '../../../src/App/RendererProcess/Persistence/releaseWrites'
+import { storedJson as ownStoredJson } from '../../../src/App/RendererProcess/Persistence/storedJson'
 
 type Check = (candidate: unknown) => boolean
 

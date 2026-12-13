@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
-import { useSnippetStore } from '../../../src/App/RendererProcess/useSnippetStore'
-import { useVaultStore } from '../../../src/App/RendererProcess/useVaultStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
+import { useSnippetStore } from '../../../src/App/RendererProcess/Snippets/useSnippetStore'
+import { useVaultStore } from '../../../src/App/RendererProcess/Vault/useVaultStore'
 import { t } from '../../../src/Shared/Ui/t'
-import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
+import { useUiStore } from '../../../src/App/RendererProcess/Window/useUiStore'
 import { activeTab, freshDesk, pairOf, removeMain } from './desk'
 import { useHomeActions } from './subject'
 

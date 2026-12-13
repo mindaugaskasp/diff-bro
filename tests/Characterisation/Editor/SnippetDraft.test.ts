@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type Editing, type SnippetDraft, type SnippetHost, useSnippetDraft } from './subject'
 import { freshDesk, installMain, lockKey, removeMain, settle } from '../AppComposables/desk'
-import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
-import { useImageExportStore } from '../../../src/App/RendererProcess/useImageExportStore'
-import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
-import { useSnippetStore } from '../../../src/App/RendererProcess/useSnippetStore'
-import { useUiStore } from '../../../src/App/RendererProcess/useUiStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
+import { useImageExportStore } from '../../../src/App/RendererProcess/ImageExport/useImageExportStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
+import { useSnippetStore } from '../../../src/App/RendererProcess/Snippets/useSnippetStore'
+import { useUiStore } from '../../../src/App/RendererProcess/Window/useUiStore'
 
 // The snippet editor's only exits (Cancel, ×) run through requestClose. This
 // covers the unsaved-changes guard that keeps a stray click from discarding

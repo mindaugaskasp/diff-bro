@@ -3,8 +3,8 @@
 // settings file, and stamps the theme. The suite beside it is frozen
 // through the conversion; only these bindings move.
 import { createPinia, setActivePinia } from 'pinia'
-import { useEditorFontStore } from '../../../src/App/RendererProcess/useEditorFontStore'
-import { useSettingsStore } from '../../../src/App/RendererProcess/useSettingsStore'
+import { useEditorFontStore } from '../../../src/App/RendererProcess/Settings/useEditorFontStore'
+import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
 
 interface Size {
   width: number

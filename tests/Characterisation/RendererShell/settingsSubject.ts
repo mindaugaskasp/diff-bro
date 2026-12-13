@@ -4,11 +4,11 @@
 // conversion; only these bindings move.
 import { vi } from 'vitest'
 import type { ComputedRef, Ref } from 'vue'
-import { DRAFTED_KEYS as OWN_KEYS } from '../../../src/App/RendererProcess/draftedKeys'
-import { DRAFTED_SETTINGS as OWN_SETTINGS } from '../../../src/App/RendererProcess/draftedSettings'
-import { useSettingsDraft as ownDraft } from '../../../src/App/RendererProcess/useSettingsDraft'
-import { useSettingsNav as ownNav } from '../../../src/App/RendererProcess/useSettingsNav'
-import { useStorageFolderMove as ownMove } from '../../../src/App/RendererProcess/useStorageFolderMove'
+import { DRAFTED_KEYS as OWN_KEYS } from '../../../src/App/RendererProcess/Settings/draftedKeys'
+import { DRAFTED_SETTINGS as OWN_SETTINGS } from '../../../src/App/RendererProcess/Settings/draftedSettings'
+import { useSettingsDraft as ownDraft } from '../../../src/App/RendererProcess/Settings/useSettingsDraft'
+import { useSettingsNav as ownNav } from '../../../src/App/RendererProcess/Settings/useSettingsNav'
+import { useStorageFolderMove as ownMove } from '../../../src/App/RendererProcess/Vault/useStorageFolderMove'
 
 export const DRAFTED_KEYS: readonly string[] = OWN_KEYS
 export const DRAFTED_SETTINGS: readonly string[] = OWN_SETTINGS
@@ -43,7 +43,7 @@ export const useSettingsNav = (): SettingsNav => ownNav()
 export async function pagesOn(platform: string): Promise<string[]> {
   Object.defineProperty(navigator, 'platform', { value: platform, configurable: true })
   vi.resetModules()
-  const fresh = await import('../../../src/App/RendererProcess/useSettingsNav')
+  const fresh = await import('../../../src/App/RendererProcess/Settings/useSettingsNav')
   Reflect.deleteProperty(navigator, 'platform')
   return fresh.useSettingsNav().groups.flatMap((group) => group.pages.map((page) => page.id))
 }

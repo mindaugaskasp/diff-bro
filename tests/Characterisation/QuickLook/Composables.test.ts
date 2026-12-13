@@ -11,11 +11,13 @@ import {
 } from './composablesSubject'
 
 const stored = vi.hoisted(() => ({ settings: {} }))
-vi.mock('../../../src/App/RendererProcess/storedJson', () => ({
+vi.mock('../../../src/App/RendererProcess/Persistence/storedJson', () => ({
   ['storedJson']: (): unknown => stored.settings
 }))
-vi.mock('../../../src/App/RendererProcess/storedText', () => ({ ['storedText']: (): null => null }))
-vi.mock('../../../src/App/RendererProcess/storeText', () => ({
+vi.mock('../../../src/App/RendererProcess/Persistence/storedText', () => ({
+  ['storedText']: (): null => null
+}))
+vi.mock('../../../src/App/RendererProcess/Persistence/storeText', () => ({
   ['storeText']: (): void => undefined
 }))
 

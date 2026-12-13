@@ -2,10 +2,10 @@ import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vite
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
 import { t } from '../../../src/Shared/Ui/t'
-import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
-import { useSnippetStore } from '../../../src/App/RendererProcess/useSnippetStore'
-import { useSnippetTabs } from '../../../src/App/RendererProcess/useSnippetTabs'
-import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
+import { useSnippetStore } from '../../../src/App/RendererProcess/Snippets/useSnippetStore'
+import { useSnippetTabs } from '../../../src/App/RendererProcess/Tabs/useSnippetTabs'
+import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
 import { useStorageFolderMove } from './settingsSubject'
 
 const calls: string[] = []

@@ -4,8 +4,8 @@
 // build, and a snippet document's ways in and out of editing. The suite
 // beside it is frozen through the conversion; only these bindings move.
 import type { Ref } from 'vue'
-import { useDiffStore } from '../../../src/App/RendererProcess/useDiffStore'
-import { useTabsStore } from '../../../src/App/RendererProcess/useTabsStore'
+import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
+import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
 import { TAB_DRAG_TYPE } from '../../../src/Modules/Snippets/renderer'
 import {
   AUTOSAVE_MS as OWN_AUTOSAVE_MS,
