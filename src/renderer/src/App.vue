@@ -37,7 +37,7 @@ import { useSnippetTabs } from '../../App/Renderer/useSnippetTabs'
 import WaitingForSecond from '../../App/Renderer/WaitingForSecond.vue'
 import NyanLane from '../../Shared/Ui/NyanLane.vue'
 import MatrixRain from '../../Shared/Ui/MatrixRain.vue'
-import PasteInput from './components/PasteInput.vue'
+import PasteInput from '../../App/Renderer/PasteInput.vue'
 
 import AppDialogs from './components/AppDialogs.vue'
 import AppTooltip from '../../App/Renderer/WindowTooltip.vue'

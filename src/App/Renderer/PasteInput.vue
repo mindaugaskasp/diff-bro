@@ -1,22 +1,24 @@
-<script setup>
+<script setup lang="ts">
 // Paste-compare with partial paste: each side is a textarea or a loaded file,
 // independently. Each pane captures its own drop.
 import { onMounted, ref } from 'vue'
-import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useFileTextDrop } from '../../../App/Renderer/useFileTextDrop'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { MAX_SIDE_NAME } from '../../../Modules/Comparison/renderer'
+import { MAX_SIDE_NAME } from '../../Modules/Comparison/renderer'
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
+import { useDiffStore } from './useDiffStore'
+import { useFileTextDrop } from './useFileTextDrop'
 
 const store = useDiffStore()
-const root = ref(null)
-onMounted(() => root.value?.querySelector('textarea')?.focus())
+const root = ref<HTMLElement | null>(null)
+onMounted(() => {
+  root.value?.querySelector('textarea')?.focus()
+})
 
-const leftDrop = useFileTextDrop((content, name, path) =>
-  store.receivePasteFile('left', { name, content, path })
-)
-const rightDrop = useFileTextDrop((content, name, path) =>
-  store.receivePasteFile('right', { name, content, path })
-)
+const leftDrop = useFileTextDrop((content, name, path) => {
+  store.receivePasteFile('left', { name: name ?? '', content, path })
+})
+const rightDrop = useFileTextDrop((content, name, path) => {
+  store.receivePasteFile('right', { name: name ?? '', content, path })
+})
 </script>
 
 <template>
@@ -115,4 +117,4 @@ const rightDrop = useFileTextDrop((content, name, path) =>
   </div>
 </template>
 
-<style scoped src="./styles/PasteInput.css"></style>
+<style scoped src="./Styles/PasteInput.css"></style>
