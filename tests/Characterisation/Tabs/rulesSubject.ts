@@ -4,7 +4,7 @@
 // tabs is kept between launches. The suites beside it are frozen through
 // the conversion; only these bindings move.
 import * as own from '../../../src/Modules/Tabs/renderer'
-import { t } from '../../../src/Shared/Ui/t'
+import { t } from '../../../src/Shared/Ui/Locale/t'
 
 type Fields = Readonly<Record<string, unknown>>
 

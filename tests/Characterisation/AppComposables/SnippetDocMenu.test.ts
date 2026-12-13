@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useDiffStore } from '../../../src/App/RendererProcess/Comparison/useDiffStore'
 import { useLanStore } from '../../../src/App/RendererProcess/LAN/useLanStore'
 import { useShareStore } from '../../../src/App/RendererProcess/Sharing/useShareStore'
-import { t } from '../../../src/Shared/Ui/t'
+import { t } from '../../../src/Shared/Ui/Locale/t'
 import { freshDesk, installMain, removeMain, settle } from './desk'
 import { type DocMenuProps, loadSnippetDocMenu, useSnippetDocMenu } from './subject'
 

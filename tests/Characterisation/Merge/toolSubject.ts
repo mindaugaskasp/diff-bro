@@ -16,7 +16,7 @@ import { LauncherFilesGateway } from '../../../src/Modules/Merge/Infrastructure/
 import { launcherPaths } from '../../../src/Modules/Merge/Infrastructure/launcherPaths'
 import { sweptLeftovers } from '../../../src/Modules/Merge/Infrastructure/sweptLeftovers'
 import type { Result } from '../../../src/Shared/Kernel/Result'
-import { t } from '../../../src/Shared/Ui/t'
+import { t } from '../../../src/Shared/Ui/Locale/t'
 
 export const TOOL_NAME: string = MODULE_NAME
 // What the diff launcher's folders are named with, and how long they are kept.

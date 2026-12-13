@@ -2,7 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { type EffectScope, effectScope, nextTick } from 'vue'
 import { useOnboardingStore } from '../../../src/App/RendererProcess/Onboarding/useOnboardingStore'
-import { OPEN_DIALOG_COUNT } from '../../../src/Shared/Ui/openDialogCount'
+import { OPEN_DIALOG_COUNT } from '../../../src/Shared/Ui/Dialog/openDialogCount'
 import { type ReleaseOfferView, type Tour, useReleaseOffer } from './composablesSubject'
 
 const releaseTour = (id: string, introducedIn: string): Tour => ({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rankedMatches } from '../../../src/Shared/Ui/rankedMatches'
+import { rankedMatches } from '../../../src/Shared/Ui/Search/rankedMatches'
 import { flattenCommands } from './commandsSubject'
 
 const noop = (): void => undefined

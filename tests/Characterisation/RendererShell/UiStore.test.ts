@@ -1,6 +1,6 @@
 import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { OPEN_DIALOG_COUNT } from '../../../src/Shared/Ui/openDialogCount'
+import { OPEN_DIALOG_COUNT } from '../../../src/Shared/Ui/Dialog/openDialogCount'
 import { ZOOM_DEFAULT, steppedZoom } from '../../../src/Modules/Comparison/renderer'
 import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { MOVED_ROW_MS, SIDEBAR_NOTICE_MS, uiShelf } from './commandsSubject'

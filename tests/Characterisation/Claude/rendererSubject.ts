@@ -9,7 +9,7 @@ import type { ClaudeStorePorts } from '../../../src/Modules/Claude/Renderer/Clau
 import { createClaudeStore } from '../../../src/Modules/Claude/Renderer/createClaudeStore'
 import { UNDO_MS as MODULE_UNDO_MS } from '../../../src/Modules/Claude/Renderer/undoMs'
 import { SCOPES } from '../../../src/Modules/Claude/Domain/scopes'
-import { useSidebarNavKeys } from '../../../src/Shared/Ui/useSidebarNavKeys'
+import { useSidebarNavKeys } from '../../../src/Shared/Ui/Keyboard/useSidebarNavKeys'
 
 type Fields = Readonly<Record<string, unknown>>
 

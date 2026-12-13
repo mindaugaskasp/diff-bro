@@ -5,7 +5,7 @@ import { useOnboardingStore } from '../../../src/App/RendererProcess/Onboarding/
 import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useSnippetStore } from '../../../src/App/RendererProcess/Snippets/useSnippetStore'
 import { localDay } from '../../../src/Modules/Onboarding/renderer'
-import { OPEN_DIALOG_COUNT } from '../../../src/Shared/Ui/openDialogCount'
+import { OPEN_DIALOG_COUNT } from '../../../src/Shared/Ui/Dialog/openDialogCount'
 import {
   type Box,
   type DailyTipView,

@@ -6,9 +6,9 @@
 import * as own from '../../../src/Modules/QuickLook/renderer'
 import { TAGS_BEFORE_MORE, isSecret } from '../../../src/Modules/Snippets/renderer'
 import { toolById } from '../../../src/Modules/TextTools/renderer'
-import { rowKind } from '../../../src/Shared/Ui/rowKind'
+import { rowKind } from '../../../src/Shared/Ui/Row/rowKind'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
-import { rankedMatches } from '../../../src/Shared/Ui/rankedMatches'
+import { rankedMatches } from '../../../src/Shared/Ui/Search/rankedMatches'
 
 type Loose = (...given: readonly unknown[]) => unknown
 const run = (rule: unknown, ...given: readonly unknown[]): never =>

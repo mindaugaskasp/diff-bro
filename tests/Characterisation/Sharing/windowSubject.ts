@@ -18,7 +18,7 @@ import { sortedRecipients as moduleSorted } from '../../../src/Modules/Sharing/R
 import { useKeyName } from '../../../src/Modules/Sharing/Renderer/useKeyName'
 import { useRecipientPicker } from '../../../src/Modules/Sharing/Renderer/useRecipientPicker'
 import { useShareNetwork } from '../../../src/Modules/Sharing/Renderer/useShareNetwork'
-import { t } from '../../../src/Shared/Ui/t'
+import { t } from '../../../src/Shared/Ui/Locale/t'
 
 type Fields = Readonly<Record<string, unknown>>
 type Entry = Parameters<typeof moduleFromEntry>[0]

@@ -14,7 +14,7 @@ import { effectiveLanguage, isSecret, languageOf } from '../../../src/Modules/Sn
 import { toolById } from '../../../src/Modules/TextTools/renderer'
 import { storedSetting } from '../../../src/App/RendererProcess/Persistence/storedSetting'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
-import { useRowKeys } from '../../../src/Shared/Ui/useRowKeys'
+import { useRowKeys } from '../../../src/Shared/Ui/Keyboard/useRowKeys'
 
 type Row = Readonly<Record<string, unknown>>
 

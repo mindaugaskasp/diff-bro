@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { t } from '../../../src/Shared/Ui/t'
+import { t } from '../../../src/Shared/Ui/Locale/t'
 import { errorShelf } from './errorsSubject'
 
 let logError: ReturnType<typeof vi.fn>

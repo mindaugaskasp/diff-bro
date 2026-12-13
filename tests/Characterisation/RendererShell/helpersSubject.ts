@@ -2,8 +2,8 @@
 // shape checks, the platform's key labels and the stored files. The suites
 // beside it are frozen through the conversion; only these bindings move.
 import { vi } from 'vitest'
-import { shapeCheck as ownShapeCheck } from '../../../src/Shared/Ui/shapeCheck'
-import { arrayOfShape as ownArrayOfShape } from '../../../src/Shared/Ui/arrayOfShape'
+import { shapeCheck as ownShapeCheck } from '../../../src/Shared/Ui/Prop/shapeCheck'
+import { arrayOfShape as ownArrayOfShape } from '../../../src/Shared/Ui/Prop/arrayOfShape'
 import { storedText as ownStoredText } from '../../../src/App/RendererProcess/Persistence/storedText'
 import { storeText as ownStoreText } from '../../../src/App/RendererProcess/Persistence/storeText'
 import { holdWrites as ownHoldWrites } from '../../../src/App/RendererProcess/Persistence/holdWrites'
@@ -27,10 +27,10 @@ export async function keysOn(platform: string): Promise<PlatformKeys> {
   Object.defineProperty(navigator, 'platform', { value: platform, configurable: true })
   vi.resetModules()
   const [mac, windows, modifier, id] = await Promise.all([
-    import('../../../src/Shared/Ui/isMac'),
-    import('../../../src/Shared/Ui/isWindows'),
-    import('../../../src/Shared/Ui/mod'),
-    import('../../../src/Shared/Ui/platformId')
+    import('../../../src/Shared/Ui/Keyboard/isMac'),
+    import('../../../src/Shared/Ui/Keyboard/isWindows'),
+    import('../../../src/Shared/Ui/Keyboard/mod'),
+    import('../../../src/Shared/Ui/Keyboard/platformId')
   ])
   return {
     isMac: mac.isMac,

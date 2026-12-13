@@ -20,7 +20,7 @@ import { useSnippetFilters } from '../../../src/Modules/Snippets/Renderer/useSni
 import { useSnippetRowActions } from '../../../src/Modules/Snippets/Renderer/useSnippetRowActions'
 import { useTagInput } from '../../../src/Modules/Snippets/Renderer/useTagInput'
 import { useTagScopeSearch } from '../../../src/Modules/Snippets/Renderer/useTagScopeSearch'
-import { t } from '../../../src/Shared/Ui/t'
+import { t } from '../../../src/Shared/Ui/Locale/t'
 import { type Library, openLibrary, openStore } from './storeSubject'
 
 type Fields = Readonly<Record<string, unknown>>

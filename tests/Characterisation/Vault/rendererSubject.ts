@@ -16,7 +16,7 @@ import { savedDiffsFrom } from '../../../src/Modules/Vault/Domain/savedDiffsFrom
 import { TTL_OPTIONS } from '../../../src/Modules/Vault/Domain/ttlOptions'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { t } from '../../../src/Shared/Ui/t'
+import { t } from '../../../src/Shared/Ui/Locale/t'
 
 type Fields = Readonly<Record<string, unknown>>
 

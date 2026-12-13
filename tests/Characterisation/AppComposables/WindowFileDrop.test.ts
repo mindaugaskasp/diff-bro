@@ -10,7 +10,7 @@ import {
   TAB_DRAG_TYPE
 } from '../../../src/Modules/Snippets/renderer'
 import { tabContents } from '../../../src/Modules/Tabs/renderer'
-import { t } from '../../../src/Shared/Ui/t'
+import { t } from '../../../src/Shared/Ui/Locale/t'
 import { activeTab, freshDesk, installMain, pairOf, removeMain, settle } from './desk'
 import { type DragPress, type DropComparison, type DropTarget, useWindowFileDrop } from './subject'
 
