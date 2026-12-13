@@ -72,16 +72,8 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     reason: 'The suite runs an MCP session on disk and reads its answers of two eras; cast here.'
   },
   {
-    file: 'tests/Characterisation/Claude/connectSubject.ts',
-    reason: 'The suite reads the setup, config and hand-over answers of two eras; cast here.'
-  },
-  {
-    file: 'tests/Characterisation/Claude/channelSubject.ts',
-    reason: 'The suite installs a fake Electron and reads channel answers of two eras; cast here.'
-  },
-  {
-    file: 'tests/Characterisation/Claude/rendererSubject.ts',
-    reason: 'The suite reads the store of two eras and scripts main, library and tabs; cast here.'
+    file: 'tests/Characterisation/Claude/*Subject.ts',
+    reason: 'The suites read setup, channel, lender and store answers of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/LAN/subject.ts',

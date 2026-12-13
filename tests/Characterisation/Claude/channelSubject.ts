@@ -55,9 +55,10 @@ vi.mock('electron', () => ({
       }
     ]
   },
+  // Main now asks over no window with the question alone; it is the last given.
   dialog: {
-    showMessageBox: (_parent: unknown, options: Fields): Promise<{ response: number }> => {
-      world.questions.push(options)
+    showMessageBox: (...given: Fields[]): Promise<{ response: number }> => {
+      world.questions.push(given.at(-1) ?? {})
       return Promise.resolve({ response: world.answers.shift() === true ? 0 : 1 })
     }
   }
@@ -121,10 +122,10 @@ function assertTemporaryHome(): void {
 assertTemporaryHome()
 
 // The module as the app starts it: the legacy main process lends Electron,
-// the vault key and the inbox through src/main/claude.js. The home folder and
+// the vault key and the inbox through App/Main's claudeLent. The home folder and
 // the program runner are named here outright as well, so neither depends on
 // a fake having reached the lender.
-const { claudeLent } = await import('../../../src/main/claude.js')
+const { claudeLent } = await import('../../../src/App/Main/claudeLent')
 const { startModules } = await import('../../../src/App/Main/startModules')
 const { createTranslator } = await import('../../../src/Shared/I18n/createTranslator')
 const { idleLegacyMain } = await import('../../App/Main/idleLegacyMain')
@@ -142,7 +143,7 @@ startModules({
     }
   },
   claude: {
-    ...(claudeLent as unknown as ReturnType<typeof idleLegacyMain>['claude']),
+    ...claudeLent,
     homedir: () => home,
     environment: () => ({ ...process.env, HOME: home, APPDATA: join(home, 'AppData', 'Roaming') }),
     runProgram: recordedRun

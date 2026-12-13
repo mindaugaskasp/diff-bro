@@ -60,8 +60,11 @@ vi.mock('electron', () => ({
       world.windows.find((open) => open.webContents === contents) ?? null,
     ['getAllWindows']: (): ShownWindow[] => world.windows
   },
+  // Main now asks over no window with the options alone, which Electron reads
+  // as the undefined parent the lender used to pass; recorded as one.
   dialog: {
-    showMessageBox: async (parent: unknown, options: unknown): Promise<Fields> => {
+    showMessageBox: async (...given: unknown[]): Promise<Fields> => {
+      const [parent, options] = given.length > 1 ? given : [undefined, given[0]]
       world.asked.push({ parent, options })
       return Promise.resolve({ response: 0 })
     }
@@ -128,8 +131,8 @@ export async function loadLender(): Promise<ClaudeLender> {
   world.windows.length = 0
   world.asked.length = 0
   world.watched.length = 0
-  const { claudeLent } = await import('../../../src/main/claude.js')
-  return claudeLent
+  const { claudeLent } = await import('../../../src/App/Main/claudeLent')
+  return claudeLent as unknown as ClaudeLender
 }
 
 export function closeLender(): void {

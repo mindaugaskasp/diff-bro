@@ -25,7 +25,7 @@ import { cli, merge, registerCliIpc, routeCliArgv, routeOpenWith } from './cliRo
 import { MAIN_LOCALE } from '../App/Main/mainLocale'
 import { t } from '../App/Main/t'
 import { startMcp } from './mcp'
-import { claudeLent } from './claude'
+import { claudeLent } from '../App/Main/claudeLent'
 import { lanLent } from './lan/lanIpc'
 import { runSteps } from '../App/Main/runSteps'
 import { isDebugLaunch } from '../App/Main/isDebugLaunch'

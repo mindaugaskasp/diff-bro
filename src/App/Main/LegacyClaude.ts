@@ -1,14 +1,17 @@
+import type { MessageBoxOptions } from 'electron'
+import type { ExecFileOptions } from 'node:child_process'
+
 // An answer of the legacy main process, whose shape is its own.
 type LegacyAnswer = unknown
 
 type Environment = Readonly<Record<string, string | undefined>>
 
-// What src/main/claude.js lends: the profile, the vault key,
+// What App/Main's claudeLent lends: the profile, the vault key,
 // Electron's question over the asking window, and the user's machine.
 export interface LegacyClaude {
   readonly profile: () => string
   readonly vaultKey: () => Promise<Uint8Array | null>
-  readonly showMessageBox: (event: unknown, options: object) => Promise<LegacyAnswer>
+  readonly showMessageBox: (event: unknown, options: MessageBoxOptions) => Promise<LegacyAnswer>
   readonly launch: () => { exePath: string; appPath: string | null }
   readonly announceInbox: () => void
   // Makes the folder and tells of every change in it.
@@ -16,7 +19,7 @@ export interface LegacyClaude {
   readonly homedir: () => string
   readonly platform: string
   readonly environment: () => Environment
-  readonly runProgram: (file: string, args: string[], options: object) => Promise<unknown>
+  readonly runProgram: (file: string, args: string[], options: ExecFileOptions) => Promise<unknown>
 }
 
 // What src/main/mcp.js lends the server: the library on disk and how it opens.

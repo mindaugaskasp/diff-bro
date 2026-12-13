@@ -2,10 +2,20 @@ import type { Setup } from '../Domain/Setup'
 
 type Translate = (key: string, named?: Readonly<Record<string, string>>) => string
 
+// A native question, under Electron's own names.
+interface Question {
+  readonly type: 'question'
+  readonly buttons: string[]
+  readonly defaultId: number
+  readonly cancelId: number
+  readonly message: string
+  readonly detail: string
+}
+
 // Electron's own question, over the window a request came from.
 export interface NativeQuestion {
   // Answers with the index of the button pressed.
-  choice(caller: unknown, question: Readonly<Record<string, unknown>>): Promise<number>
+  choice(caller: unknown, question: Question): Promise<number>
 }
 
 export type Target = 'code' | 'desktop'
