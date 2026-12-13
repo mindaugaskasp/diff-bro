@@ -95,6 +95,7 @@ export function replaceOnElectron(owner: 'dialog' | 'shell', name: string, answe
 
 // The fault a locked keychain raises, of the class the lender loaded.
 export async function identityUnavailable(): Promise<Error> {
-  const errors = await import('../../../src/Modules/Sharing/Domain/IdentityUnavailableError')
+  const errors =
+    await import('../../../src/Modules/Sharing/Domain/Identity/IdentityUnavailableError')
   return new errors.IdentityUnavailableError()
 }

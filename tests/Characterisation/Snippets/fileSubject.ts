@@ -78,7 +78,8 @@ vi.mock('../../../src/App/MainProcess/Sharing/sharingLent', () => ({
     // The class is loaded with the process, so it is the one the glue tests for.
     ['getIdentity']: async (): Promise<Signer> => {
       if (!world.script.isIdentityLocked) return world.signer
-      const sharing = await import('../../../src/Modules/Sharing/Domain/IdentityUnavailableError')
+      const sharing =
+        await import('../../../src/Modules/Sharing/Domain/Identity/IdentityUnavailableError')
       throw new sharing.IdentityUnavailableError()
     },
     ['readTrusted']: (): Promise<Fields[]> => Promise.resolve(world.script.trusted)

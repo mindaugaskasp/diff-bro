@@ -9,7 +9,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { vi } from 'vitest'
 import { useShareStore } from '../../../src/App/RendererProcess/Sharing/useShareStore'
 import type { Result } from '../../../src/Shared/Kernel/Result'
-import { keyNameNotice } from '../../../src/Modules/Sharing/Domain/keyNameNotice'
+import { keyNameNotice } from '../../../src/Modules/Sharing/Domain/KeyName/keyNameNotice'
 
 type Fields = Readonly<Record<string, unknown>>
 
