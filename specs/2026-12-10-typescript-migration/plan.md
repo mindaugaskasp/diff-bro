@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                                                               |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 16 done; checkpoint held 2026-12-11; Iteration 16 (`ImageExport`, `Tabs`, `Settings`) is on `refactor/ts-shell-stores`, stacked on `refactor/ts-comparison`, local only |
-| **Progress** | 17 / 20 iterations — next is Iteration 17, `QuickLook`, `Onboarding`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                            |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                 |
-| **Started**  | 2026-12-10                                                                                                                                                                                                    |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                      |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                  |
+|              |                                                                                                                                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 17 done; checkpoint held 2026-12-11; Iteration 17 (`QuickLook`, `Onboarding`) is on `refactor/ts-quicklook-onboarding`, stacked on `refactor/ts-shell-stores`, local only |
+| **Progress** | 18 / 20 iterations — next is Iteration 18, `Shared/Ui` and remaining composables, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                  |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                   |
+| **Started**  | 2026-12-10                                                                                                                                                                                                      |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                        |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                    |
 
 ## How an agent uses this file
 
@@ -779,7 +779,7 @@ Each follows the module loop. Notes are what is specific to the module.
       cores → adapters → store → viewers.
 - [x] **16 — `ImageExport`, `Tabs`, `Settings`.** Three small loops, one PR
       each.
-- [ ] **17 — `QuickLook`, `Onboarding`.** `QuickLook` has the macOS-only spec:
+- [x] **17 — `QuickLook`, `Onboarding`.** `QuickLook` has the macOS-only spec:
       run `e2e/quick-look-window-recovery.spec.mjs` on the host, red→green by
       hand as `standards.md` describes.
 - [ ] **18 — `Shared/Ui` and remaining composables.** Design-system components
@@ -2657,3 +2657,60 @@ across 20 themes.
     `open-with`'s log trail (as in Iteration 15), `onboarding-core`'s
     `Ctrl` key chip, `snippet-indent`'s paste with Ctrl+V, and one
     `snippet-file` case that passed alone.
+
+### Iteration 17 — 2026-12-13 (`QuickLook`, `Onboarding`)
+
+| gate            | result                                                                                                                 |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `npm run check` | green at every commit; 7,994 unit tests at the close                                                                   |
+| frozen suites   | QuickLook 4 files, 113 cases; Onboarding 8 files, 152 cases; each scored on the legacy code alone, the lowest at 81.7% |
+| coverage        | `src/Modules/{QuickLook,Onboarding}` and the new App bindings with no gap, `.vue` files apart                          |
+| `make e2e`      | 831 passed, 4 skipped                                                                                                  |
+| theme sweep     | 6,040 measurements across 20 themes, all above their floors                                                            |
+| JavaScript left | 185 files                                                                                                              |
+
+1. **QuickLook's main side is glue.** The launcher's size and place, the
+   display under a point, the swap of its global shortcut and the policy
+   of who holds focus are typed cores; `src/main/quickLook.js` keeps the
+   Electron calls and the focus channel.
+2. **The launcher is built on ports**, bound in
+   `App/Renderer/launcherPorts.ts`; its row keys are `Shared/Ui`'s
+   `useRowKeys`, as the sidebar will want them.
+3. **The typed project cannot import a legacy `.vue` component**, so the
+   launcher's window root (`QuickLook.vue`) and its compose sheet stay
+   legacy shells over typed pieces until the shell converts (19).
+4. **`quick-look-window-recovery` fails on the host without the
+   migration too.** Bisected with `src/main` stashed, in a worktree at
+   the iteration's base and at `main`: the same case fails on all three.
+   Recorded, not fixed here.
+5. **What the progress file stores keeps the file's names** (`offerTours`,
+   `offer`, `on`), behind computed keys; the flags callers pass of a busy
+   window ask their question, and a tour row says `isDone`.
+6. **Snippets' example tag is handed in**, since modules do not import
+   each other: a fresh profile is told by its library, which is given.
+7. **The tours' store is on ports**: the progress file, the sample pair,
+   the sidebar a tour or tip readies, and the window. The legacy
+   `loadPersistedJson` types its fallback as an object, so the binding
+   tells a missing file apart with a sentinel; `uiStore.openSettings`
+   types its page as null, so the binding sets the two fields instead.
+   The bridge type gained `appVersion` and `demoFiles`.
+8. **The watchers that move a tour on live at the composition root.**
+   They read the tabs, the comparison, the sidebar and the library, four
+   modules, so `App/Renderer/watch*.ts` hold them; the coach mark, the
+   cards and Show me are the module's, over the store and a desk.
+9. **One small change of behaviour**: "Knew this already" with no tip on
+   screen no longer writes a null into the known tips. The old store did;
+   the next read of the file dropped it.
+10. **Characterised, not changed**: an unknown placeholder in a target
+    selector becomes an empty attribute, and Show me measures its target
+    every frame while a tip card is up, pressed or not.
+11. **Module code may not import `vue-i18n`**: the release card reads the
+    locale through `Shared/Ui/activeLocale` and translates through
+    `Shared/Ui/t`. The architecture gate caught it.
+12. **The last feature slice is gone**: `src/renderer/src/features` is
+    empty.
+13. **Stryker's sandboxes were not in `.dockerignore`.** Runs stopped early
+    left 1.6 GB in `.stryker-tmp`, which `make up` sent as build context
+    until the Docker disk filled; it is ignored now.
+14. **One host-only e2e failure on macOS, passing in Docker**:
+    `onboarding-core`'s `Ctrl` key chip, as in Iteration 16.
