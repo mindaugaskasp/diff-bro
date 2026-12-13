@@ -1,9 +1,9 @@
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 
 // Opening a SAVED diff by id — one path for the row click and for a row dropped
 // into the comparison column, so the two cannot drift. Its own module because
-// tabsStore is at its file cap and this needs nothing of its state.
+// the tabs store is its own module and this needs nothing of its state.
 
 /**
  * @param {string} entryId

@@ -1,8 +1,8 @@
 import type { TabSnapshot } from './TabSnapshot'
 
 interface CarriedView {
-  readonly ['renderSideBySide']?: boolean | undefined
-  readonly ['ignoreTrimWhitespace']?: boolean | undefined
+  readonly ['renderSideBySide']?: unknown
+  readonly ['ignoreTrimWhitespace']?: unknown
 }
 
 // An empty comparison, spelled out in full so that restoring one never

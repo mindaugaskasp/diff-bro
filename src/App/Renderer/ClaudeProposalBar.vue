@@ -2,14 +2,14 @@
 import { computed } from 'vue'
 import { ProposalBar } from '../../Modules/Claude/renderer'
 import { useDiffStore } from './useDiffStore'
-import { useTabsStore } from '../../renderer/src/stores/tabsStore.js'
+import { useTabsStore } from './useTabsStore'
 import { useUiStore } from '../../renderer/src/stores/uiStore.js'
 import { reviewOf } from './reviewOf'
 import { useClaudeStore } from './useClaudeStore'
 
 const store = useClaudeStore()
 const tabs = useTabsStore()
-const review = computed(() => reviewOf(tabs.active))
+const review = computed(() => reviewOf(tabs.activeTab))
 
 // Accept is the ordinary save of the reader's own version.
 function accept(): void {

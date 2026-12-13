@@ -1,3 +1,4 @@
+import type { SnippetDraft } from './SnippetDraft'
 import type { TabSnapshot } from './TabSnapshot'
 
 // One open tab: an id, a name, and the comparison that is its document.
@@ -14,13 +15,17 @@ export interface DiffTab {
   ['diffSaved']: boolean
   // One of git's throwaway copies, taken over when tabs run out.
   ['transient']?: boolean
+  // Opened by the system's Open with: the next file handed over joins it.
+  ['openWith']?: boolean
   // The tour's sample pair: never kept, never asked about.
   ['sample']?: boolean
   // Asked for with nothing in it, so it is drawn though it is blank.
   ['untitled']?: boolean
   kind?: 'snippet'
   ['dirty']?: boolean
-  snippet?: { id: string | null; initial: unknown }
+  snippet?: { id: string | null; initial: SnippetDraft | null }
+  // Tags offered when it is saved: who sent a received comparison.
+  suggestedTags?: readonly string[]
   scrollTop?: number
 }
 

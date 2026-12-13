@@ -1,10 +1,11 @@
 import { createTab } from './createTab'
 import type { DiffTab } from './DiffTab'
+import type { SnippetDraft } from './SnippetDraft'
 
 interface SnippetSeed {
   readonly snippetId: string | null | undefined
   readonly title?: string | undefined
-  readonly initial?: unknown
+  readonly initial?: SnippetDraft | null | undefined
 }
 
 // A snippet open in the main area. It carries a blank comparison, so the

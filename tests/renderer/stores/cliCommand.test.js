@@ -8,7 +8,7 @@ import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastruct
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
-import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
+import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
 import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore'
 import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
 import { runCliCommand } from '../../../src/renderer/src/utils/commands'

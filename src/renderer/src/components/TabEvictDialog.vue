@@ -4,7 +4,7 @@
 // so. Confirming resumes the open that was waiting; cancelling opens nothing.
 import { tabLabel } from '../../../Modules/Tabs/renderer'
 import { computed } from 'vue'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const tabs = useTabsStore()

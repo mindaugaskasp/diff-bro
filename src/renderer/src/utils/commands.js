@@ -31,7 +31,7 @@ export const COMMANDS = {
   'open-left': ({ diff }) => diff.pick('left'),
   'open-right': ({ diff }) => diff.pick('right'),
   save: ({ diff, tabs, ui }) => {
-    if (isSnippetTab(tabs?.active)) return ui.requestSnippetSave()
+    if (isSnippetTab(tabs?.activeTab)) return ui.requestSnippetSave()
     if (diff.hasUnsavedWork()) diff.showSaveDialog = true
   },
   'share-current': ({ share }) => share.shareCurrent(),
@@ -76,7 +76,7 @@ export const COMMANDS = {
   // There has to be something to present: entering on an empty pane hides every
   // control and leaves the reader with a blank screen and no visible way back.
   'toggle-presentation': ({ ui, diff, tabs }) => {
-    if (ui.presenting || diff.isReady() || isSnippetTab(tabs?.active)) ui.togglePresenting()
+    if (ui.presenting || diff.isReady() || isSnippetTab(tabs?.activeTab)) ui.togglePresenting()
   },
   'toggle-split': ({ diff }) => {
     // Silently flipping a flag nothing reads leaves invisible state behind.

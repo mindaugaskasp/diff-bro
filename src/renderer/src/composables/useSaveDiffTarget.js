@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { DEFAULT_TTL_HOURS } from '../../../App/Renderer/sharingViews'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { EXAMPLE_TAG } from '../../../Modules/Snippets/renderer'
 
 // Where a save lands. A tab and the diff it was opened from are the same
@@ -24,7 +24,7 @@ export function useSaveDiffTarget() {
 
   // A diff someone else signed is theirs — editing it makes one of your own.
   const entry = computed(() => {
-    const id = tabs.active?.entryId
+    const id = tabs.activeTab?.entryId
     if (!id) return null
     return vault.entries.find((e) => e.id === id && !e.from) ?? null
   })
@@ -51,10 +51,13 @@ export function useSaveDiffTarget() {
       }
     }
     return {
-      name: tabs.active?.customTitle || derivedName(),
-      secure: !tabs.active?.sample,
+      name: tabs.activeTab?.customTitle || derivedName(),
+      secure: !tabs.activeTab?.sample,
       ttl: DEFAULT_TTL_HOURS,
-      tags: [...(tabs.active?.suggestedTags ?? []), ...(tabs.active?.sample ? [EXAMPLE_TAG] : [])]
+      tags: [
+        ...(tabs.activeTab?.suggestedTags ?? []),
+        ...(tabs.activeTab?.sample ? [EXAMPLE_TAG] : [])
+      ]
     }
   }
 

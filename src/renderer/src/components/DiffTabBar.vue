@@ -1,6 +1,6 @@
 <script setup>
 // The comparison tab strip. Only the active tab owns Monaco models — every
-// other tab is the snapshot it will be restored from (see tabsStore).
+// other tab is the snapshot it will be restored from (see the tabs store).
 //
 // A tab is a ROW holding two buttons, never a button inside a button: nesting
 // them is invalid markup and leaves the close control unreachable to keyboard
@@ -15,7 +15,7 @@ import {
   tabsFullText
 } from '../../../Modules/Tabs/renderer'
 import { computed, nextTick, ref, watch } from 'vue'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import TabContextMenu from './TabContextMenu.vue'
@@ -98,7 +98,7 @@ function onTabKey(e, tab) {
 </script>
 
 <template>
-  <div v-if="tabs.visible" class="diff-tabs band">
+  <div v-if="tabs.isVisible" class="diff-tabs band">
     <button
       v-if="overflow.overflowing.value"
       class="scroll scroll-left"
@@ -156,11 +156,11 @@ function onTabKey(e, tab) {
         </button>
         <button
           class="tab-close"
-          :class="{ unsaved: tabs.unsaved(tab) }"
+          :class="{ unsaved: tabs.isUnsaved(tab) }"
           :aria-label="$t('diffTabBar.closeTab', { name: tabLabel(tab) })"
           @click="tabs.requestClose(tab.id)"
         >
-          <span v-if="tabs.unsaved(tab)" class="dirty" aria-hidden="true"></span>
+          <span v-if="tabs.isUnsaved(tab)" class="dirty" aria-hidden="true"></span>
           <AppIcon name="x" />
         </button>
       </div>

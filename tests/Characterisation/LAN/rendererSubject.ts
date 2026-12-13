@@ -178,7 +178,7 @@ vi.mock('../../../src/App/Renderer/useDiffStore', () => ({
   })
 }))
 
-vi.mock('../../../src/renderer/src/stores/tabsStore.js', () => ({
+vi.mock('../../../src/App/Renderer/useTabsStore', () => ({
   useTabsStore: (): Fields => {
     const tab: { id: string | null; suggestedTags?: unknown } = { id: world.desk.tabId }
     return {

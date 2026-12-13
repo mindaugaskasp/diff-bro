@@ -12,7 +12,7 @@ import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useOnboardingStore } from '../features/onboarding'
 import { t } from '../i18n'
 import { useCommands } from './useCommands'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 
 import { shouldOpenDropAsSnippet } from '../../../Modules/Comparison/renderer'
 
@@ -71,7 +71,7 @@ async function dropPaths(store, paths, targetSide) {
     targetSide,
     hasLeft: !!store.left,
     hasRight: !!store.right,
-    isOnSnippet: isSnippetTab(useTabsStore().active)
+    isOnSnippet: isSnippetTab(useTabsStore().activeTab)
   })
   if (asSnippet) return useCommands().runCli({ name: 'open-with', files: paths })
   return store.dropFiles(paths, targetSide)

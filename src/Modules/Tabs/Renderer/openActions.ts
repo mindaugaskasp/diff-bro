@@ -1,0 +1,51 @@
+import { blankSnapshot } from '../Domain/blankSnapshot'
+import { OPEN_DEFAULTS } from '../Domain/openDefaults'
+import { tabNameFor } from '../Domain/tabNameFor'
+import { tabTitle } from '../Domain/tabTitle'
+import type { TabSnapshot } from '../Domain/TabSnapshot'
+import { captureTab } from './captureTab'
+import { hostTab } from './hostTab'
+import { showTab } from './showTab'
+import type { TabsPorts } from './TabsPorts'
+import type { OpenActions, TabsSelf } from './TabsStore'
+
+// A comparison that says nothing of the panes keeps the ones in use. Not
+// the structure view: that belongs to the comparison and is left for
+// restoring to take from the files.
+function withCurrentView(snapshot: TabSnapshot, live: TabSnapshot): TabSnapshot {
+  return {
+    ...snapshot,
+    renderSideBySide: snapshot.renderSideBySide ?? live.renderSideBySide,
+    ignoreTrimWhitespace: snapshot.ignoreTrimWhitespace ?? live.ignoreTrimWhitespace
+  }
+}
+
+export function openActions(ports: TabsPorts): Pick<OpenActions, 'open'> & ThisType<TabsSelf> {
+  return {
+    open(snapshot, options): string | null {
+      const asked = { ...OPEN_DEFAULTS, ...options }
+      const existing = this.tabs.find(
+        (tab) => asked.entryId !== null && tab.entryId === asked.entryId
+      )
+      if (existing) {
+        this.activate(existing.id)
+        return existing.id
+      }
+      // Before anything is asked of the tab in front: its own copy goes
+      // stale as work is done, and a stale one reads as blank.
+      captureTab(this, ports)
+      const full = withCurrentView(snapshot ?? blankSnapshot(), ports.document.snapshot())
+      const tab = hostTab(this, ports, { snapshot: full, asked, options })
+      if (!tab) return null
+      Object.assign(tab, {
+        entryId: asked.entryId,
+        snapshot: full,
+        diffSaved: asked.diffSaved,
+        title: tabTitle(full)
+      })
+      Object.assign(tab, { customTitle: tabNameFor(tab, asked.name) })
+      showTab(this, ports, tab)
+      return tab.id
+    }
+  }
+}

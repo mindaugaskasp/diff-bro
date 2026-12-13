@@ -1,6 +1,6 @@
 import { tabContents } from '../../../../Modules/Tabs/renderer'
 import { defineStore } from 'pinia'
-import { useTabsStore } from '../../stores/tabsStore'
+import { useTabsStore } from '../../../../App/Renderer/useTabsStore'
 import { useUiStore } from '../../stores/uiStore'
 import { SAMPLE_LINE, TOURS } from './tourRegistry'
 import { endedTours, isOfferOpen, pendingReleases, settledReleases, tourRows } from './tourPlan'

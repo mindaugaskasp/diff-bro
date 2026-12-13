@@ -8,7 +8,7 @@ import { openText as vaultDecrypt } from '../../../src/Modules/Vault/Infrastruct
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
-import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
+import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
 import { useSaveDiffTarget } from '../../../src/renderer/src/composables/useSaveDiffTarget'
 
 const KEY = randomBytes(32)
@@ -38,7 +38,7 @@ describe('where a save lands', () => {
   it('offers the tags the tab suggests, such as who sent it', () => {
     const tabs = useTabsStore()
     tabs.init()
-    tabs.active.suggestedTags = ['lan/ana']
+    tabs.activeTab.suggestedTags = ['lan/ana']
     expect(useSaveDiffTarget().initial().tags).toEqual(['lan/ana'])
   })
 
@@ -46,7 +46,7 @@ describe('where a save lands', () => {
     const tabs = useTabsStore()
     tabs.init()
     tabs.open(snapshot('config-v1.json', 'config-v2.json'))
-    tabs.active.sample = true
+    tabs.activeTab.sample = true
     expect(useSaveDiffTarget().initial().tags).toEqual(['example'])
   })
 
@@ -54,7 +54,7 @@ describe('where a save lands', () => {
     const tabs = useTabsStore()
     tabs.init()
     tabs.open(snapshot('config-v1.json', 'config-v2.json'))
-    tabs.active.sample = true
+    tabs.activeTab.sample = true
     expect(useSaveDiffTarget().initial().secure).toBe(false)
   })
 

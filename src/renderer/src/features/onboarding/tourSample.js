@@ -1,5 +1,5 @@
 import { useDiffStore } from '../../../../App/Renderer/useDiffStore'
-import { useTabsStore } from '../../stores/tabsStore'
+import { useTabsStore } from '../../../../App/Renderer/useTabsStore'
 
 const holdsWork = (diff) => !!(diff.left || diff.right || diff.mode === 'paste')
 
@@ -14,7 +14,7 @@ export async function openSample() {
   const tabs = useTabsStore()
   const diff = useDiffStore()
   if (holdsWork(diff) && !tabs.newTab()) return null
-  const tab = tabs.active
+  const tab = tabs.activeTab
   if (!tab) return null
   tab.sample = true
   await diff.dropFiles(files.map(({ name, content }) => ({ name, path: null, content })))

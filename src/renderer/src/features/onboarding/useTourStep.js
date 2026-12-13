@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useDiffStore } from '../../../../App/Renderer/useDiffStore'
 import { useSettingsStore } from '../../stores/settingsStore'
-import { useTabsStore } from '../../stores/tabsStore'
+import { useTabsStore } from '../../../../App/Renderer/useTabsStore'
 import { useUiStore } from '../../stores/uiStore'
 import { useVaultStore } from '../../../../App/Renderer/useVaultStore'
 import { useOnboardingStore } from './onboardingStore'
@@ -48,10 +48,10 @@ function watchSample(tour) {
   watch(
     () => [diff.left, diff.right],
     () => {
-      const tab = tabs.active
+      const tab = tabs.activeTab
       if (tab?.sample && tour.sample && !isSampleOnScreen(diff, tour.sample.files))
         tab.sample = false
-      if (diff.left && diff.right && !tabs.active?.sample) tour.noteOwnComparison()
+      if (diff.left && diff.right && !tabs.activeTab?.sample) tour.noteOwnComparison()
     }
   )
 }

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useOnboardingStore } from '../../../../src/renderer/src/features/onboarding'
 import { useDiffStore } from '../../../../src/App/Renderer/useDiffStore'
-import { useTabsStore } from '../../../../src/renderer/src/stores/tabsStore'
+import { useTabsStore } from '../../../../src/App/Renderer/useTabsStore'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'
 
 const SAMPLE = [
@@ -81,7 +81,7 @@ describe('running the core tour', () => {
     expect([diff.left.name, diff.right.name]).toEqual(['config-v1.json', 'config-v2.json'])
     expect(diff.left.path).toBeNull()
     expect([diff.leftFormatHint(), diff.rightFormatHint()]).toEqual([null, null])
-    expect(tabs.active.sample).toBe(true)
+    expect(tabs.activeTab.sample).toBe(true)
     expect(tour.sample.tabId).toBe(tabs.activeId)
     expect(tour.step.id).toBe('save')
     expect(tour.stepNumber).toBe(2)

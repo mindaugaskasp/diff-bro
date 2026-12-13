@@ -1,6 +1,6 @@
 import { watch } from 'vue'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 
 // Long enough that typing in the paste panes doesn't seal a session per
 // keystroke, short enough that quitting straight after an edit still keeps it.

@@ -2241,6 +2241,7 @@
   "tabNotices": {
     "mostAtOnce": "That is the most comparisons at once ({count})",
     "windowFull": "These comparisons already hold about as much text as one window can",
+    "closeOneFirst": "{reason}. Close one first.",
     "tooLargeToReopen": "{count} open comparison is too large to reopen next launch — save it to keep it. | {count} open comparisons are too large to reopen next launch — save them to keep them."
   }
 }

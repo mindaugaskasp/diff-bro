@@ -1,6 +1,6 @@
 import type { Desk } from '../../Modules/Claude/renderer'
 import { useSnippetStore } from './useSnippetStore'
-import { useTabsStore } from '../../renderer/src/stores/tabsStore.js'
+import { useTabsStore } from './useTabsStore'
 import { blankSnapshot } from '../../Modules/Tabs/renderer'
 import { useVaultStore } from './useVaultStore'
 
@@ -13,13 +13,7 @@ interface Vault {
   remove(id: string): void
 }
 
-interface Tabs {
-  openSnippet(draft: object, title: string): unknown
-  open(snapshot: object, named: object): unknown
-}
-
 const vault = (): Vault => useVaultStore()
-const tabs = (): Tabs => useTabsStore()
 
 const idOf = (found: unknown): string | null =>
   typeof found === 'string' && found !== '' ? found : null
@@ -47,8 +41,8 @@ export const claudeDesk: Desk = {
   openSnippetDraft: ({ name, content, language, tags }, title) => {
     const draft = { id: null, initialName: name, initialContent: content }
     return idOf(
-      tabs().openSnippet({ ...draft, initialLanguage: language, initialTags: tags }, title)
+      useTabsStore().openSnippet({ ...draft, initialLanguage: language, initialTags: tags }, title)
     )
   },
-  openComparison: (sides, title) => idOf(tabs().open(snapshotOf(sides), { name: title }))
+  openComparison: (sides, title) => idOf(useTabsStore().open(snapshotOf(sides), { name: title }))
 }

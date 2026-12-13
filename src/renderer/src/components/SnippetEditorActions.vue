@@ -10,7 +10,7 @@ import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ActionMenu from './ActionMenu.vue'
 import { SnippetFormatControl } from '../../../Modules/TextTools/renderer'
 import { useClaudeStore } from '../../../App/Renderer/useClaudeStore'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 
 const props = defineProps({
   editMode: { type: Boolean, required: true },

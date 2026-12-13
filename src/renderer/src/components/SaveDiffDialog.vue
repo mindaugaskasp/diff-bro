@@ -4,7 +4,7 @@ import { computed, nextTick, ref, onMounted } from 'vue'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { TTL_OPTIONS } from '../../../App/Renderer/vaultViews'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useSaveDiffTarget } from '../composables/useSaveDiffTarget'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { TagChipsField } from '../../../Modules/Snippets/renderer'
@@ -71,8 +71,8 @@ async function save() {
   }
   // The tab and the entry are now the same comparison, so the tab takes the
   // name that was just saved and links to it.
-  if (tabs.active) {
-    tabs.active.entryId = id
+  if (tabs.activeTab) {
+    tabs.activeTab.entryId = id
     tabs.rename(tabs.activeId, name.value.trim())
   }
   await diff.finishSave(wasPaste, secure.value ? ttl.value : null)

@@ -149,7 +149,7 @@ export function settingsStateFrom(parsed, outside) {
     // without being asked is work silently lost.
     autoCloseOldest: parsed.autoCloseOldest === true,
     // Reopen the comparisons that were open at quit. On by default; turning it
-    // off forgets the stored one too (see tabsStore.setRestoreSession).
+    // off forgets the stored one too (see setRestoreSession of the tabs store).
     restoreSession: parsed.restoreSession !== false,
     autoBackup: parsed.autoBackup !== false,
     // The sidebar hidden. Off by default: the library is how a

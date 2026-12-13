@@ -4,7 +4,7 @@
 // than stacking one dialog per tab.
 import { closePromptKeys, tabLabel } from '../../../Modules/Tabs/renderer'
 import { computed } from 'vue'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const tabs = useTabsStore()
@@ -14,7 +14,7 @@ const pending = computed(() =>
 )
 // Only the unsaved ones are at risk — the rest close either way, so naming them
 // would overstate what is being decided.
-const risky = computed(() => pending.value.filter((t) => tabs.unsaved(t)))
+const risky = computed(() => pending.value.filter((t) => tabs.isUnsaved(t)))
 const many = computed(() => risky.value.length > 1)
 const keys = computed(() => closePromptKeys(risky.value))
 // The label, not the derived title — a name the reader typed IS its name.

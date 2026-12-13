@@ -7,7 +7,7 @@ import { useTourStep } from '../../../../src/renderer/src/features/onboarding/us
 import { SAMPLE_LINE } from '../../../../src/renderer/src/features/onboarding/tourRegistry'
 import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
 import { useSnippetStore } from '../../../../src/App/Renderer/useSnippetStore'
-import { useTabsStore } from '../../../../src/renderer/src/stores/tabsStore'
+import { useTabsStore } from '../../../../src/App/Renderer/useTabsStore'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'
 
 const BOX = { x: 10, y: 20, w: 60, h: 26 }

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
-import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
+import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
 import { useSessionPersistence } from '../../../src/renderer/src/composables/useSessionPersistence'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
 
@@ -28,9 +28,9 @@ beforeEach(() => {
   seals = 0
   session = null
   window.api = {
-    vaultEncrypt: async (plaintext) => {
+    sealText: async ({ plaintext }) => {
       seals += 1
-      return { iv: 'iv', data: plaintext }
+      return { ok: true, value: { iv: 'iv', data: plaintext } }
     },
     storeLoad: () => session,
     storeSave: (name, contents) => {
@@ -39,7 +39,7 @@ beforeEach(() => {
   }
   const tabs = useTabsStore()
   tabs.init()
-  tabs.sessionReady = true
+  tabs.isSessionRead = true
 })
 
 afterEach(() => {

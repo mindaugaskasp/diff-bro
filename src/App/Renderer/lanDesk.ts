@@ -1,21 +1,13 @@
 import type { LanDesk } from '../../Modules/LAN/renderer'
 import { useDiffStore } from './useDiffStore'
-import { useTabsStore } from '../../renderer/src/stores/tabsStore.js'
+import { useTabsStore } from './useTabsStore'
 import { blankSnapshot } from '../../Modules/Tabs/renderer'
 
-// The legacy stores, by what a received item reaches. Their own types are
-// inferred from JavaScript, so each is named here as it is called.
-interface Tabs {
-  readonly tabs: readonly { readonly id: unknown }[]
-  openSnippet(draft: object, title: string): unknown
-  open(snapshot: object, named: object): unknown
-}
-
+// The comparison's store, by what a received item reaches.
 interface Notices {
   showNotice(text: string): void
 }
 
-const tabs = (): Tabs => useTabsStore()
 const notices = (): Notices => useDiffStore()
 
 const idOf = (found: unknown): string | null =>
@@ -30,11 +22,11 @@ export const lanDesk: LanDesk = {
   openSnippetDraft: ({ name, content, language, tags }, title) => {
     const draft = { id: null, initialName: name, initialContent: content }
     return idOf(
-      tabs().openSnippet({ ...draft, initialLanguage: language, initialTags: tags }, title)
+      useTabsStore().openSnippet({ ...draft, initialLanguage: language, initialTags: tags }, title)
     )
   },
   openComparison: ({ snapshot, title, suggestedTags }) => {
-    const store = tabs()
+    const store = useTabsStore()
     const id = idOf(store.open({ ...blankSnapshot(), ...snapshot }, { name: title }))
     const tab = store.tabs.find((opened) => opened.id === id)
     if (tab) Object.assign(tab, { suggestedTags })

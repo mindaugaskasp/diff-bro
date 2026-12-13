@@ -8,7 +8,7 @@ import {
 } from '../../../../src/renderer/src/features/onboarding/useTourStep'
 import { useDiffStore } from '../../../../src/App/Renderer/useDiffStore'
 import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
-import { useTabsStore } from '../../../../src/renderer/src/stores/tabsStore'
+import { useTabsStore } from '../../../../src/App/Renderer/useTabsStore'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'
 import { useVaultStore } from '../../../../src/App/Renderer/useVaultStore'
 
@@ -52,7 +52,7 @@ async function atSave() {
 const saveSample = async (name = 'config-v1.json ↔ config-v2.json') => {
   const tabs = useTabsStore()
   const id = await useVaultStore().save(name, 1, useDiffStore().snapshot(), ['example'])
-  tabs.active.entryId = id
+  tabs.activeTab.entryId = id
   await nextTick()
   return id
 }
@@ -140,7 +140,7 @@ describe('going off script', () => {
     const diff = useDiffStore()
     diff.receive('right', { ...OWN[1] })
     await nextTick()
-    expect(tabs.active.sample).toBe(false)
+    expect(tabs.activeTab.sample).toBe(false)
     expect(useOnboardingStore().isRunning).toBe(false)
   })
 

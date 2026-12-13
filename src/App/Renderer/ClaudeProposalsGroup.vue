@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ProposalsGroup } from '../../Modules/Claude/renderer'
-import { useTabsStore } from '../../renderer/src/stores/tabsStore.js'
+import { useTabsStore } from './useTabsStore'
 import { useClaudeStore } from './useClaudeStore'
 
 defineProps<{ kind: 'snippet' | 'comparison' }>()

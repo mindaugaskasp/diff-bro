@@ -9,11 +9,11 @@ import { randomBytes } from 'node:crypto'
 import { createPinia, setActivePinia } from 'pinia'
 import { cameraScroller } from '../../../src/Modules/ImageExport/renderer'
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
+import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
 import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore.js'
-import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore.js'
 import type { Snapshot, Tab } from './rulesSubject'
 
 export type OpenTab = Tab & {
@@ -24,7 +24,7 @@ export type OpenTab = Tab & {
   scrollTop?: number
 }
 
-export interface OpenOptions {
+interface OpenOptions {
   ['diffSaved']?: boolean
   entryId?: string
   ['reuseBlank']?: boolean
@@ -47,7 +47,7 @@ interface Held {
   sessionDropped: () => number
 }
 
-export interface TabStore extends Held {
+interface TabStore extends Held {
   init: () => void
   activate: (id: string) => void
   step: (delta: number) => void
@@ -113,50 +113,43 @@ interface Disk {
   isSealingBroken: boolean
 }
 
-function legacyApi(disk: Disk): object {
+// Main, by the channels the tabs reach: the vault's cipher over a key of
+// this desk, and a file read by its path.
+function scriptedMain(disk: Disk): object {
+  const locked = { ok: false, error: 'vault-key-unavailable' }
   return {
     readFile: async (path: string): Promise<object> =>
       Promise.resolve({ path, name: path.split('/').pop(), content: 'x' }),
-    vaultEncrypt: async (text: string, aad: string): Promise<object> =>
+    sealText: async (asked: { plaintext: string; aad: string }): Promise<object> =>
       Promise.resolve(
-        disk.isSealingBroken ? { error: 'vault-key-unavailable' } : sealText(disk.key, text, aad)
+        disk.isSealingBroken
+          ? locked
+          : { ok: true, value: sealText(disk.key, asked.plaintext, asked.aad) }
       ),
-    vaultDecrypt: async (box: never, aad: string): Promise<unknown> =>
+    openText: async (asked: { box: never; aad: string }): Promise<object> =>
       Promise.resolve(
-        disk.isKeyLocked ? { error: 'vault-key-unavailable' } : openText(disk.key, box, aad)
+        disk.isKeyLocked ? locked : { ok: true, value: openText(disk.key, asked.box, asked.aad) }
       )
   }
 }
 
 type Actions = Omit<TabStore, keyof Held>
 
-// The legacy store, read by the members the suites use.
-interface Legacy extends Actions {
-  tabs: OpenTab[]
-  activeId: string | null
-  active: OpenTab | null
-  canAdd: boolean
-  canHost: (isTransient: boolean) => boolean
-  ['visible']: boolean
-  ['unsaved']: (tab: OpenTab | null | undefined) => boolean
-  pendingClose: string[] | null
-  pendingEvict: { id: string } | null
-  sessionDropped: number
-  ['sessionReady']: boolean
-}
+// The store, read by the members the suites use.
+type Store = ReturnType<typeof useTabsStore>
 
-function heldBy(legacy: Legacy): Held {
+function heldBy(store: Store): Held {
   return {
-    tabs: () => legacy.tabs,
-    activeId: () => legacy.activeId,
-    activeTab: () => legacy.active,
-    canAdd: () => legacy.canAdd,
-    canHost: (isTransient) => legacy.canHost(isTransient),
-    isVisible: () => legacy.visible,
-    isUnsaved: (tab) => legacy.unsaved(tab),
-    pendingClose: () => legacy.pendingClose,
-    pendingEvict: () => legacy.pendingEvict,
-    sessionDropped: () => legacy.sessionDropped
+    tabs: () => store.tabs as OpenTab[],
+    activeId: () => store.activeId,
+    activeTab: () => store.activeTab as OpenTab | null,
+    canAdd: () => store.canAdd,
+    canHost: (isTransient) => store.canHost(isTransient),
+    isVisible: () => store.isVisible,
+    isUnsaved: (tab) => store.isUnsaved(tab as never),
+    pendingClose: () => store.pendingClose,
+    pendingEvict: () => store.pendingEvict,
+    sessionDropped: () => store.sessionDropped
   }
 }
 
@@ -191,14 +184,15 @@ const ACTIONS = [
   'setRestoreSession'
 ] as const
 
-function storeOver(legacy: Legacy): TabStore {
+function storeOver(store: Store): TabStore {
+  const typed = store as unknown as Actions
   const actions = Object.fromEntries(
     ACTIONS.map((name) => [
       name,
-      (...given: unknown[]): unknown => Reflect.apply(legacy[name], legacy, given)
+      (...given: unknown[]): unknown => Reflect.apply(typed[name], store, given)
     ])
   ) as unknown as Actions
-  return { ...heldBy(legacy), ...actions }
+  return { ...heldBy(store), ...actions }
 }
 
 const storedBox = (): Record<string, unknown> =>
@@ -206,14 +200,14 @@ const storedBox = (): Record<string, unknown> =>
 
 function deskOver(disk: Disk): TabsDesk {
   setActivePinia(createPinia())
-  Reflect.set(window, 'api', legacyApi(disk))
-  const legacy = useTabsStore() as unknown as Legacy
+  Reflect.set(window, 'api', scriptedMain(disk))
+  const store = useTabsStore()
   const renames: [string, string][] = []
   Object.assign(useVaultStore(), {
     rename: (id: string, name: string): void => void renames.push([id, name])
   })
   return {
-    tabs: storeOver(legacy),
+    tabs: storeOver(store),
     comparison: useDiffStore(),
     renames,
     setAutoCloseOldest: (isOn): void => {
@@ -223,7 +217,7 @@ function deskOver(disk: Disk): TabsDesk {
       cameraScroller.register(top === null ? null : ({ scrollTop: () => top } as never))
     },
     markSessionRead: (): void => {
-      Object.assign(legacy, { ['sessionReady']: true })
+      store.isSessionRead = true
     },
     storedSession: () => localStorage.getItem(SESSION_STORE),
     putStoredSession: (text): void => {

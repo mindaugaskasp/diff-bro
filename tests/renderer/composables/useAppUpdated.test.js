@@ -7,7 +7,7 @@ import {
 } from '../../../src/renderer/src/composables/useAppUpdated'
 import { useSnippetTabs } from '../../../src/renderer/src/composables/useSnippetTabs'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
-import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
+import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
 
 let announce
 const calls = []

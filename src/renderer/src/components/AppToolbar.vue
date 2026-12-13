@@ -11,7 +11,7 @@ import { computed } from 'vue'
 import { MOD, isMac } from '../keys'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useUiStore } from '../stores/uiStore'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useImageExportStore } from '../../../App/Renderer/useImageExportStore'
 import { ZOOM_DEFAULT, zoomLabel } from '../../../Modules/Comparison/renderer'
 import { useConflictsStore } from '../../../App/Renderer/useConflictsStore'
@@ -29,7 +29,7 @@ const conflicts = useConflictsStore()
 const claude = useClaudeStore()
 const { run } = useCommands()
 const tabs = useTabsStore()
-const onSnippet = computed(() => isSnippetTab(tabs.active))
+const onSnippet = computed(() => isSnippetTab(tabs.activeTab))
 
 // Only while the comparison is NOT at its resting size: an unzoomed diff has
 // nothing to say, and a permanent "100%" would spend width the bar does not have

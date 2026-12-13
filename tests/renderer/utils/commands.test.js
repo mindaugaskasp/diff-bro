@@ -151,7 +151,7 @@ describe('runCommand', () => {
   // ⌘S means "save what I am looking at"; with a snippet in front that is the snippet.
   it('Save goes to the snippet in front, not the comparison behind it', () => {
     const s = stores()
-    s.tabs.active = { kind: 'snippet', snippet: { id: 'x' } }
+    s.tabs.activeTab = { kind: 'snippet', snippet: { id: 'x' } }
     runCommand('save', s)
     expect(s.ui.requestSnippetSave).toHaveBeenCalled()
     expect(s.diff.showSaveDialog).toBe(false)
@@ -191,7 +191,7 @@ describe('runCommand', () => {
 
     const onSnippet = stores()
     onSnippet.diff.ready = false
-    onSnippet.tabs.active = { kind: 'snippet' }
+    onSnippet.tabs.activeTab = { kind: 'snippet' }
     runCommand('toggle-presentation', onSnippet)
     expect(onSnippet.ui.togglePresenting).toHaveBeenCalled()
   })

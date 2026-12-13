@@ -4,7 +4,7 @@
 
 import { runCliCommand, runCommand } from '../utils/commands'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useSettingsStore } from '../stores/settingsStore'
 import { useUiStore } from '../stores/uiStore'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'

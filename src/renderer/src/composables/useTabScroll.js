@@ -1,5 +1,5 @@
 import { watch } from 'vue'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 
 // A tab switch rebuilds the editor, so the place is restored once the diff lays out.
 export function useTabScroll() {
@@ -7,7 +7,7 @@ export function useTabScroll() {
   let pending = 0
   watch(
     () => tabs.activeId,
-    () => (pending = tabs.active?.scrollTop ?? 0),
+    () => (pending = tabs.activeTab?.scrollTop ?? 0),
     { immediate: true }
   )
   return (pane) => {

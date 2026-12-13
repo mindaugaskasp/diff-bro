@@ -1,7 +1,7 @@
 import { isSnippetTab, tabContents } from '../../../../Modules/Tabs/renderer'
 import { watch } from 'vue'
 import { useDiffStore } from '../../../../App/Renderer/useDiffStore'
-import { useTabsStore } from '../../stores/tabsStore'
+import { useTabsStore } from '../../../../App/Renderer/useTabsStore'
 import { useUiStore } from '../../stores/uiStore'
 
 import { parseTemplateVars } from '../../../../Modules/Snippets/renderer'
@@ -54,14 +54,14 @@ export function watchDiagramsTour(tour) {
   watch(
     () =>
       waitingFor(tour, 'diagram-opened') &&
-      isSnippetTab(tabs.active) &&
-      tabs.active.snippet.id === ids().example,
+      isSnippetTab(tabs.activeTab) &&
+      tabs.activeTab.snippet.id === ids().example,
     (opened) => opened && tour.noteTourTab(tabs.activeId, 'diagram-opened')
   )
   watch(
     () =>
       waitingFor(tour, 'diagram-compared') &&
-      !isSnippetTab(tabs.active) &&
+      !isSnippetTab(tabs.activeTab) &&
       diff.left?.snippetId === ids().example,
     (compared) => compared && tour.noteTourTab(tabs.activeId, 'diagram-compared')
   )

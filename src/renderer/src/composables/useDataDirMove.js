@@ -1,5 +1,5 @@
 import { isSnippetTab } from '../../../Modules/Tabs/renderer'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 
 import { t } from '../i18n'
@@ -13,7 +13,7 @@ export function useDataDirMove() {
   const tabs = useTabsStore()
 
   async function move(run) {
-    const draft = tabs.tabs.find((tab) => isSnippetTab(tab) && tabs.unsaved(tab))
+    const draft = tabs.tabs.find((tab) => isSnippetTab(tab) && tabs.isUnsaved(tab))
     if (draft) {
       tabs.activate(draft.id)
       useDiffStore().showNotice(t('appUpdatedNotice.saveSnippetFirst'))

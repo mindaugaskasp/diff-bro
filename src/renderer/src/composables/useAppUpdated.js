@@ -1,6 +1,6 @@
 import { isSnippetTab } from '../../../Modules/Tabs/renderer'
 import { ref } from 'vue'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 
 const version = ref(null)
 const blocked = ref(false)
@@ -22,7 +22,7 @@ export function useAppUpdated() {
 
   // Snippet drafts are not part of the sealed session, so a relaunch would drop them.
   async function restart() {
-    const draft = tabs.tabs.find((tab) => isSnippetTab(tab) && tabs.unsaved(tab))
+    const draft = tabs.tabs.find((tab) => isSnippetTab(tab) && tabs.isUnsaved(tab))
     if (draft) {
       tabs.activate(draft.id)
       blocked.value = true

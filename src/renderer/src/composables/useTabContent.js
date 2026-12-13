@@ -1,7 +1,7 @@
 import { tabContents } from '../../../Modules/Tabs/renderer'
 import { onBeforeUnmount } from 'vue'
 import { TAB_DRAG_TYPE } from '../../../Modules/Snippets/renderer'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { saveTabAsFile } from '../utils/snippetFileSave'
 
 /**
@@ -34,7 +34,7 @@ export function useTabContent(tab, { name, content, language, secret }, editing)
       content: content.value,
       language: language.value,
       isSecret: secret.value,
-      snippetId: editing.id && !tabs.unsaved(tab) ? editing.id : null
+      snippetId: editing.id && !tabs.isUnsaved(tab) ? editing.id : null
     }),
     (text) => (content.value = text)
   )

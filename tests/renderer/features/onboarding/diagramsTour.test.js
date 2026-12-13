@@ -5,7 +5,7 @@ import { useOnboardingStore } from '../../../../src/renderer/src/features/onboar
 import { useTourStep } from '../../../../src/renderer/src/features/onboarding/useTourStep'
 import { useDiffStore } from '../../../../src/App/Renderer/useDiffStore'
 import { useSnippetStore } from '../../../../src/App/Renderer/useSnippetStore'
-import { useTabsStore } from '../../../../src/renderer/src/stores/tabsStore'
+import { useTabsStore } from '../../../../src/App/Renderer/useTabsStore'
 
 const BOX = { x: 10, y: 20, w: 60, h: 26 }
 const ORIGINAL = 'Example — Mermaid diagram'

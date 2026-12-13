@@ -1,5 +1,5 @@
 import { computed, nextTick, onMounted, watch } from 'vue'
-import { useTabsStore } from '../stores/tabsStore'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useUiStore } from '../stores/uiStore'
 import { useInlineEdit } from './useInlineEdit'
 import { useSnippetAutosave } from './useSnippetAutosave'

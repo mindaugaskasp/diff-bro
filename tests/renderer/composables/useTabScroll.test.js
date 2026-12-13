@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useTabScroll } from '../../../src/renderer/src/composables/useTabScroll'
-import { useTabsStore } from '../../../src/renderer/src/stores/tabsStore'
+import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
 
 beforeEach(() => {
   setActivePinia(createPinia())
@@ -13,7 +13,7 @@ describe('useTabScroll', () => {
   it('puts the active tab back where it was, once', async () => {
     const tabs = useTabsStore()
     tabs.init()
-    tabs.active.scrollTop = 640
+    tabs.activeTab.scrollTop = 640
     const restore = useTabScroll()
     const pane = { setScrollTop: vi.fn() }
     restore(pane)

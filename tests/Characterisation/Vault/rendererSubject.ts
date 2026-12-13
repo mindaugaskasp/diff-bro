@@ -78,7 +78,7 @@ vi.mock('../../../src/App/Renderer/useSnippetStore', () => ({
   })
 }))
 
-vi.mock('../../../src/renderer/src/stores/tabsStore.js', () => ({
+vi.mock('../../../src/App/Renderer/useTabsStore', () => ({
   useTabsStore: (): Fields => ({
     forgetEntry: (id: string): void => {
       world.desk.forgotten.push(id)

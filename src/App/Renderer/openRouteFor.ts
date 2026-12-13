@@ -9,7 +9,7 @@ import { EXPLICIT_LANGUAGES } from '../../Modules/Snippets/renderer'
 import { MAX_TABS } from '../../Modules/Tabs/renderer'
 import { comparisonFiles } from './comparisonOutlets'
 
-// A tab of the legacy tabs store, by what the route reads of it.
+// A tab, by what the route reads of it.
 interface Tab {
   readonly kind?: string
   readonly title?: string
@@ -20,7 +20,7 @@ interface Tab {
 }
 
 interface Tabs {
-  readonly active?: Tab | null
+  readonly activeTab?: Tab | null
   readonly tabs: readonly Tab[]
   canHost: (isTransient: boolean) => boolean
   newTab: () => void
@@ -59,7 +59,7 @@ const portsOf = ({ diff, tabs, openWith }: RouteStores): OpenRoutePorts => ({
     markOpenWith: (): void => {
       tabs.markActiveOpenWith(true)
     },
-    isOpenWithTab: () => tabs.active?.openWith === true,
+    isOpenWithTab: () => tabs.activeTab?.openWith === true,
     openedFile: () => openedFileOf(tabs),
     openSnippet: (draft, name): void => {
       tabs.openSnippet(draft, name)
