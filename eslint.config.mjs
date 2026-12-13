@@ -21,6 +21,18 @@ const WEB_MODULES = banned(
   'DiffBro makes no web requests and runs no web server (hard rule 1).'
 )
 
+// A slice may not reach into a sibling's internals. A lone slice has no
+// sibling, and an empty group is a config ESLint refuses outright.
+function siblingFence(self) {
+  const group = featureNames()
+    .filter((other) => other !== self)
+    .flatMap((other) => [`**/${other}/*`, `**/${other}/*/**`])
+  if (group.length === 0) return []
+  const message =
+    "Another slice's internals are private. Import the slice itself (…/features/<name>), or lift the shared part into utils/ or components/."
+  return [{ group, message }]
+}
+
 const NO_NODE_IN_RENDERER = {
   paths: [
     {
@@ -356,16 +368,7 @@ export default [
         'error',
         {
           paths: NO_NODE_IN_RENDERER.paths,
-          patterns: [
-            ...NO_NODE_IN_RENDERER.patterns,
-            {
-              group: featureNames()
-                .filter((other) => other !== self)
-                .flatMap((other) => [`**/${other}/*`, `**/${other}/*/**`]),
-              message:
-                "Another slice's internals are private. Import the slice itself (…/features/<name>), or lift the shared part into utils/ or components/."
-            }
-          ]
+          patterns: [...NO_NODE_IN_RENDERER.patterns, ...siblingFence(self)]
         }
       ]
     }

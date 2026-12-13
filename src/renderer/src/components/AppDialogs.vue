@@ -2,7 +2,8 @@
 // Every modal, mounted in one place; each is driven by its own store state.
 import PresentationExit from './PresentationExit.vue'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { DiffImageDialog, useImageExportStore } from '../features/imageExport'
+import { DiffImageDialog } from '../../../Modules/ImageExport/renderer'
+import { useImageExportStore } from '../../../App/Renderer/useImageExportStore'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { fillDesk } from '../../../App/Renderer/snippetDesks'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
@@ -77,7 +78,7 @@ const openWith = useOpenWithStore()
   <ShareDiffDialog v-if="share.entryId || share.draft || share.snippet" />
   <SendFailedDialog v-if="share.sendFailure" />
   <EmailHandoffDialog v-if="email.draft" :store="email" />
-  <DiffImageDialog v-if="imageExport.picture" />
+  <DiffImageDialog v-if="imageExport.picture" :store="imageExport" :picture="imageExport.picture" />
   <TrustedKeysDialog v-if="share.isTrustedOpen" />
   <RemoveTrustedKeyDialog v-if="share.pendingRemoval" />
   <ShareKeyDialog v-if="share.isKeyDialogOpen" />

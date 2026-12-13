@@ -2,17 +2,11 @@
 // role a token is painted in, a line as coloured runs, and the lines of a
 // text kept coloured as its grammar arrives. The suite beside it is frozen
 // through the conversion; only these bindings move.
-//
-// The editor's tokenizer is a script.
-import { vi } from 'vitest'
 import type { Ref } from 'vue'
-import { useHighlightedCode as legacyHighlighted } from '../../../src/renderer/src/composables/useHighlightedCode.js'
-import * as legacy from '../../../src/renderer/src/utils/highlight.js'
-
-type Loose = (...given: readonly unknown[]) => unknown
-
-const run = (code: unknown, ...given: readonly unknown[]): never =>
-  (code as Loose)(...given) as never
+import { roleOf as moduleRoleOf } from '../../../src/Modules/ImageExport/Domain/roleOf'
+import { spansFor as moduleSpansFor } from '../../../src/Modules/ImageExport/Domain/spansFor'
+import { SYNTAX_ROLES as MODULE_ROLES } from '../../../src/Modules/ImageExport/Domain/syntaxRoles'
+import { useHighlightedCode } from '../../../src/Modules/ImageExport/Renderer/useHighlightedCode'
 
 export interface Token {
   readonly offset: number
@@ -25,14 +19,14 @@ export interface Span {
 }
 
 // The colours code is painted in.
-export const SYNTAX_ROLES = legacy.SYNTAX_ROLES as readonly string[]
+export const SYNTAX_ROLES: readonly string[] = MODULE_ROLES
 
 // The role a token of the editor's is painted in; none for plain text.
-export const roleOf = (type: unknown): string => run(legacy.roleOf, type)
+export const roleOf = (type: unknown): string => moduleRoleOf(type)
 
 // One line as coloured runs that together are the line.
 export const spansFor = (line: unknown, tokens?: readonly Token[] | null): Span[] =>
-  run(legacy.spansFor, line, tokens)
+  moduleSpansFor(line, tokens)
 
 // What reads a text into tokens: the editor, or a stand-in.
 export interface Tokenizer {
@@ -42,19 +36,6 @@ export interface Tokenizer {
   tokenize: (body: string, language: string) => (readonly Token[])[] | null
 }
 
-const editor: { tokenizer: Tokenizer | null } = { tokenizer: null }
-
-vi.mock('monaco-editor', () => ({
-  editor: {
-    createModel: (_text: string, language: string): object => {
-      editor.tokenizer?.warm(language)
-      return { dispose: (): void => undefined }
-    },
-    tokenize: (body: string, language: string): unknown =>
-      editor.tokenizer?.tokenize(body, language) ?? null
-  }
-}))
-
 export interface Highlighted {
   readonly lines: Ref<Span[][]>
   // The grammar has landed, or never will.
@@ -63,13 +44,6 @@ export interface Highlighted {
 
 // The lines of a text, coloured, and kept so as the text, the language
 // and the grammar change.
-export function highlightedCode(
+export const highlightedCode = (
   ...[text, language, tokenizer]: [() => string, () => string, Tokenizer]
-): Highlighted {
-  editor.tokenizer = tokenizer
-  const { lines, settled } = (legacyHighlighted as Loose)(text, language) as {
-    lines: Ref<Span[][]>
-    settled: Ref<boolean>
-  }
-  return { lines, isSettled: settled }
-}
+): Highlighted => useHighlightedCode(text, language, tokenizer)

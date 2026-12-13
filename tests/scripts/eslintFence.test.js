@@ -3,6 +3,7 @@
 // by any later config block matching the same files — so adding a layering rule
 // for one renderer subdirectory silently drops the fence for every file in it.
 // This asserts the fence survives in each place a narrower block exists.
+import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { loadESLint } from 'eslint'
 
@@ -89,7 +90,10 @@ describe('the import bans actually match', () => {
   // From outside a slice the specifier carries `features/`; from INSIDE one a
   // sibling is `../imageExport/…`, which does not — and `../*/*` cannot stand in
   // because `*` matches `..` and would ban the core. These pin both directions.
-  it.each([
+  // The siblings are read from disk, so there is one to ban only while two
+  // slices are left; the cases after these hold a lone slice to a config that
+  // still loads, which an empty sibling group once broke.
+  it.skipIf(readdirSync('src/renderer/src/features').length < 2).each([
     ['src/renderer/src/features/onboarding/probe.js', "'../imageExport/imageExportStore'"],
     [
       'src/renderer/src/features/onboarding/components/Probe.vue',

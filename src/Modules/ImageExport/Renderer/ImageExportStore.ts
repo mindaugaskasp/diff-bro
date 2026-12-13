@@ -11,7 +11,7 @@ export interface Taken {
 }
 
 // A finished picture, for as long as its preview is open.
-interface Picture extends Taken {
+export interface Picture extends Taken {
   // The saved comparison or the snippet it is of; null for what was on
   // screen.
   readonly id: string | null
@@ -20,7 +20,7 @@ interface Picture extends Taken {
 }
 
 // A snippet on the stage over the column, for one shot.
-interface SnippetStage {
+export interface SnippetStage {
   readonly name: string
   readonly language: string
   readonly code: string
@@ -67,3 +67,4 @@ export type ImageExportStoreDefinition = StoreDefinition<
   Record<string, never>,
   ImageExportActions
 >
+export type ImageExportStore = ReturnType<ImageExportStoreDefinition>

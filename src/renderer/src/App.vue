@@ -12,7 +12,11 @@ import {
   StreamedDiffViewer,
   StructureDiffViewer
 } from '../../Modules/Comparison/renderer'
-import { SnippetShot, useImageExportStore } from './features/imageExport'
+import { SnippetShot } from '../../Modules/ImageExport/renderer'
+import { MermaidDiagram } from '../../Modules/Comparison/renderer'
+import { useImageExportStore } from '../../App/Renderer/useImageExportStore'
+import { codeTokenizer } from '../../App/Renderer/codeTokenizer'
+import { diagramDesk } from '../../App/Renderer/diagramDesk'
 import { TourLayer } from './features/onboarding'
 import { usePasteToCompareStore } from '../../App/Renderer/usePasteToCompareStore'
 import { useCommands } from './composables/useCommands'
@@ -192,7 +196,16 @@ useWindowFocusRefresh()
           <AppUpdatedNotice />
 
           <!-- The photo studio: covers this column while a snippet is shot. -->
-          <SnippetShot v-if="imageExport.snippetStage" :shot="imageExport.snippetStage" />
+          <SnippetShot
+            v-if="imageExport.snippetStage"
+            :store="imageExport"
+            :stage="imageExport.snippetStage"
+            :tokenizer="codeTokenizer"
+          >
+            <template #diagram="drawing">
+              <MermaidDiagram :desk="diagramDesk" :debounce="0" v-bind="drawing" />
+            </template>
+          </SnippetShot>
         </main>
       </div>
     </div>

@@ -3,7 +3,7 @@
 // `title` is drawn by the OS — the app cannot see, style or time it, and in a
 // frameless Electron window it often never appears at all.
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useImageExportStore } from '../features/imageExport'
+import { useImageExportStore } from '../../../App/Renderer/useImageExportStore'
 
 const DELAY_MS = 300
 // Kept clear of the window edge. The OS drew its own tips inside the screen;

@@ -1312,9 +1312,15 @@
       "exportAsImage": "Export as image",
       "maxDiffImageHeight": "Max diff image height",
       "savePNG": "Save PNG…",
-      "shotOf": "A {w} × {h} screenshot of {of}.",
       "hiddenColumns": "About {n} more screen of columns sits off the right edge and isn’t in the picture. Widen the window to take it in. | About {n} more screens of columns sit off the right edge and aren’t in the picture. Widen the window to take them in.",
-      "truncated": "This {noun} was longer than the export height — the picture stops partway down. Raise {setting} in Settings → Limits to capture more."
+      "shotOfDiff": "A {w} × {h} screenshot of the diff view as it is right now.",
+      "shotOfSnippet": "A {w} × {h} screenshot of this snippet.",
+      "shotOfDiagram": "A {w} × {h} screenshot of this diagram.",
+      "truncatedDiff": "This diff was longer than the export height — the picture stops partway down. Raise {setting} in Settings → Limits to capture more.",
+      "truncatedSnippet": "This snippet was longer than the export height — the picture stops partway down. Raise {setting} in Settings → Limits to capture more.",
+      "truncatedDiagram": "This diagram was longer than the export height — the picture stops partway down. Raise {setting} in Settings → Limits to capture more.",
+      "altSnippet": "Snippet: {name}",
+      "altDiagram": "Diagram: {name}"
     }
   },
   "onboarding": {
