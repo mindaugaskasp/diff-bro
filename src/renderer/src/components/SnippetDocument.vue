@@ -9,7 +9,7 @@ import { useMonacoInput } from '../../../App/Renderer/useMonacoInput'
 import { useSnippetFileDrop } from '../../../App/Renderer/useSnippetFileDrop'
 import { useSnippetFindKeys } from '../../../Modules/Snippets/renderer'
 import { useSnippetInlineEdit } from '../../../App/Renderer/useSnippetInlineEdit'
-import SnippetDocumentHead from './SnippetDocumentHead.vue'
+import SnippetDocumentHead from '../../../App/Renderer/SnippetDocumentHead.vue'
 import SnippetEditorActions from './SnippetEditorActions.vue'
 import { SnippetSecretMask } from '../../../Modules/Snippets/renderer'
 import SnippetHistoryPanel from './SnippetHistoryPanel.vue'
@@ -113,9 +113,9 @@ const compareWith = () =>
       ref="head"
       v-model:name="name"
       :initial-tags="draft.initialTags"
-      :edit-mode="editMode"
-      :needs-name="editMode && !!content.trim() && !name.trim()"
-      :read-only="readOnly"
+      :is-editing="editMode"
+      :is-name-needed="editMode && !!content.trim() && !name.trim()"
+      :is-read-only="readOnly"
       @edit-tags="inline.editTags"
       @edit-name="inline.editName"
       @tags-change="draft.setTags"
@@ -223,5 +223,5 @@ const compareWith = () =>
   </section>
 </template>
 
-<style scoped src="./styles/SnippetEditor.css"></style>
-<style scoped src="./styles/SnippetDocument.css"></style>
+<style scoped src="../../../App/Renderer/Styles/SnippetEditor.css"></style>
+<style scoped src="../../../App/Renderer/Styles/SnippetDocument.css"></style>

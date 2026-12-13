@@ -7,7 +7,7 @@ import { isStepBack } from '../../../Shared/Ui/isStepBack'
 import { useTextareaMarkup } from '../../../Shared/Ui/useTextareaMarkup'
 import FormatToolbar from '../../../Shared/Ui/FormatToolbar.vue'
 import { JiraRendered, MarkdownRendered } from '../../../Modules/TextTools/renderer'
-import SnippetNameField from './SnippetNameField.vue'
+import SnippetNameField from '../../../App/Renderer/SnippetNameField.vue'
 import { LanguageSelect } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 

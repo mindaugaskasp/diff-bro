@@ -19,7 +19,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/SnippetDocument.vue': 3,
   'src/renderer/src/components/SnippetEditorActions.vue': 1,
   'src/renderer/src/components/SnippetHistoryPanel.vue': 5,
-  'src/renderer/src/components/SnippetNameHint.vue': 1,
   'src/renderer/src/components/SnippetPassphraseDialog.vue': 2,
   'src/renderer/src/components/SnippetRow.vue': 3,
   'src/renderer/src/components/SnippetStatusBar.vue': 1,
