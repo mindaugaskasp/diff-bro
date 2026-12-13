@@ -10,7 +10,6 @@ export const JS_REMAINING = [
   'src/main/files.js',
   'src/main/index.js',
   'src/main/lan/lanIpc.js',
-  'src/main/logger.js',
   'src/main/mail.js',
   'src/main/mcp.js',
   'src/main/menu.js',

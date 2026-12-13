@@ -6,6 +6,7 @@ import { legacyComparisonApi } from '../App/Preload/legacyComparisonApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
+import { legacyErrorLogApi } from '../App/Preload/legacyErrorLogApi'
 import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
@@ -106,13 +107,7 @@ contextBridge.exposeInMainWorld('api', {
   // Local error log (written by the main process, never sent anywhere). The
   // renderer forwards its own uncaught errors and can read/clear/reveal the log
   // and choose where it's stored.
-  logError: (record) => ipcRenderer.invoke('log:error', record),
-  readLog: () => ipcRenderer.invoke('log:read'),
-  clearLog: () => ipcRenderer.invoke('log:clear'),
-  revealLog: () => ipcRenderer.invoke('log:reveal'),
-  logDirGet: () => ipcRenderer.invoke('log:getDir'),
-  logDirChoose: () => ipcRenderer.invoke('log:chooseDir'),
-  logDirReset: () => ipcRenderer.invoke('log:resetDir'),
+  ...legacyErrorLogApi(modules),
   // The installed app version, resolved once at preload so the renderer has it
   // synchronously for the window title and Help menu.
   appVersion: ipcRenderer.sendSync('app:version'),

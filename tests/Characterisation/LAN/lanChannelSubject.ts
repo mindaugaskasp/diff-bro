@@ -155,7 +155,7 @@ vi.mock('../../../src/main/appData.js', () => ({
   ['readSnippetStore']: (): string | null => world.snippetStore
 }))
 
-vi.mock('../../../src/main/logger.js', () => ({
+vi.mock('../../../src/App/Main/appendLog', () => ({
   appendLog: (entry: Fields): void => {
     world.logged.push(String(entry['message']))
   }

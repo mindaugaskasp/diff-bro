@@ -11,10 +11,16 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { vi } from 'vitest'
+import type { registerChannels as registerChannelsType } from '../../../src/Shared/Ipc/registerChannels'
 import { type FakeElectronWorld, type TrayFake, askChannel, newElectron } from './fakeElectron'
 import { type Listener, type PageFake, type WindowFake, openedWindows, pageOf } from './fakeWindow'
 
-export const HOME = '/srv/people/jane'
+const faked = vi.hoisted(() => {
+  const home = '/srv/people/jane'
+  return { home, homedir: (): string => home }
+})
+
+export const HOME = faked.home
 
 // Noon UTC, so the day's log is the same date in every time zone the suite runs in.
 const NOW = new Date('2026-12-13T12:00:00.000Z')
@@ -24,8 +30,6 @@ export const TRAY_ICON = join(
   dirname(fileURLToPath(import.meta.url)),
   '../../../resources/tray.png'
 )
-
-const homedir = (): string => HOME
 
 interface Held {
   electron: FakeElectronWorld
@@ -59,7 +63,19 @@ vi.mock('../../../src/main/appData', () => ({ ['readSettings']: (): unknown => h
 vi.mock('../../../resources/tray.png?asset', () => ({ default: TRAY_ICON }))
 vi.mock('os', async (importOriginal) => {
   const original = await importOriginal<{ readonly default: object }>()
-  return { ...original, default: { ...original.default, homedir }, homedir }
+  return {
+    ...original,
+    default: { ...original.default, homedir: faked.homedir },
+    homedir: faked.homedir
+  }
+})
+vi.mock('node:os', async (importOriginal) => {
+  const original = await importOriginal<{ readonly default: object }>()
+  return {
+    ...original,
+    default: { ...original.default, homedir: faked.homedir },
+    homedir: faked.homedir
+  }
 })
 
 interface LogRecord {
@@ -124,12 +140,68 @@ interface Glue {
   readonly logger: LoggerGlue
 }
 
+type Listen = (event: unknown, request: unknown) => Promise<unknown>
+
+type Legacy = (answered: unknown, isOk: boolean) => unknown
+
+// The channels answer a Result now; the suite reads each answer as it was.
+const LEGACY_ANSWERS = new Map<string, Legacy>([
+  ['log:error', (): unknown => true],
+  ['log:clear', (): unknown => true],
+  ['log:reveal', (): unknown => undefined],
+  [
+    'log:chooseDir',
+    (answered, isOk): unknown => (isOk ? { ok: true, ...(answered as object) } : { ok: false })
+  ],
+  ['log:resetDir', (answered): unknown => ({ ok: true, ...(answered as object) })]
+])
+
+function legacyAnswerOf(name: string, answer: unknown): unknown {
+  const settled = answer as { ok: boolean; ['value']?: unknown }
+  const legacy = LEGACY_ANSWERS.get(name)
+  return legacy ? legacy(settled.value, settled.ok) : settled.value
+}
+
+type Registrar = typeof registerChannelsType
+
+// The channels as main registers them, on the stand-in ipcMain.
+function registerRoutes(registerChannels: Registrar, routes: readonly unknown[]): void {
+  const ipc = held.electron.ipcMain
+  const host = {
+    listen: (name: string, listener: Listen): void => {
+      ipc.handle(name, async (event: unknown, request: unknown) =>
+        legacyAnswerOf(name, await listener(event, request))
+      )
+    }
+  }
+  registerChannels(host, routes as never, () => undefined)
+}
+
+async function loadLogger(): Promise<LoggerGlue> {
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const { appendLog } = await import('../../../src/App/Main/appendLog')
+  const { currentLog } = await import('../../../src/App/Main/currentLog')
+  const crashHooks = await import('../../../src/App/Main/installCrashHooks')
+  const { logFolder } = await import('../../../src/App/Main/logFolder')
+  const { errorLogPortsOf } = await import('../../../src/App/Main/errorLogPortsOf')
+  const { errorLogRoutes } = await import('../../../src/Modules/ErrorLog/index')
+  return {
+    ['getLogDir']: logFolder,
+    appendLog: appendLog as LoggerGlue['appendLog'],
+    ['readCurrentLog']: currentLog,
+    installCrashHooks: crashHooks.installCrashHooks,
+    registerLoggerIpc: (): void => {
+      registerRoutes(registerChannels, errorLogRoutes(errorLogPortsOf()))
+    }
+  }
+}
+
 async function loadGlue(): Promise<Glue> {
   const window = (await import('../../../src/main/window.js')) as unknown as WindowGlue
   const menu = await import('../../../src/main/menu.js')
   const quickLook = (await import('../../../src/main/quickLook.js')) as unknown as QuickLookGlue
   const tray = (await import('../../../src/main/tray.js')) as unknown as TrayGlue
-  const logger = await import('../../../src/main/logger.js')
+  const logger = await loadLogger()
   return { window, menu, quickLook, tray, logger }
 }
 

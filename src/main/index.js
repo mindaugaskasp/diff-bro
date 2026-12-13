@@ -24,7 +24,8 @@ import {
 } from './quickLook'
 import { attachCloseToTray, installTray, markQuitting, registerTrayIpc } from './tray'
 import { shouldStartHidden } from '../App/Main/shouldStartHidden'
-import { appendLog, installCrashHooks, registerLoggerIpc } from './logger'
+import { appendLog } from '../App/Main/appendLog'
+import { installCrashHooks } from '../App/Main/installCrashHooks'
 import { cli, merge, registerCliIpc, routeCliArgv, routeOpenWith } from './cliRoute'
 import { MAIN_LOCALE } from '../App/Main/mainLocale'
 import { t } from '../App/Main/t'
@@ -163,13 +164,7 @@ const registerModules = () => {
 }
 const EARLY_IPC_STEPS = named([registerDemoIpc, registerQuickLookFocusIpc, registerPresentationIpc])
 
-const IPC_STEPS = named([
-  registerMenuIpc,
-  registerLoggerIpc,
-  registerCliIpc,
-  registerTrayIpc,
-  registerModules
-])
+const IPC_STEPS = named([registerMenuIpc, registerCliIpc, registerTrayIpc, registerModules])
 
 // Every main window, not just the first: without this the hidden launcher
 // keeps a window alive and blocks quit.

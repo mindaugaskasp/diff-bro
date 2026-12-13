@@ -23,7 +23,7 @@ import {
 } from '../../Modules/Sharing/index'
 import { readSnippetStore } from '../appData'
 import { entriesOf, isSecretEntry, parsedStore as parseStore } from '../../Modules/Vault/index'
-import { appendLog } from '../logger'
+import { appendLog } from '../../App/Main/appendLog'
 
 export const lanLent = {
   getIdentity,

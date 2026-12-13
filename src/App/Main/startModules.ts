@@ -2,6 +2,7 @@ import type { ClipboardPorts } from '../../Modules/Clipboard/index'
 import type { TextToolsPorts } from '../../Modules/TextTools/index'
 import { scryptDeriver } from '../../Modules/Vault/index'
 import { claudePortsOf } from './claudePortsOf'
+import { errorLogPortsOf } from './errorLogPortsOf'
 import { lanPortsOf } from './lanPortsOf'
 import { linkPortsOf } from './linkPortsOf'
 import { type MainModules, type MainPorts, composeMain } from './composeMain'
@@ -89,6 +90,7 @@ export function startModules(legacy: LegacyMain): MainModules {
     claude: claudePortsOf(legacy),
     lan: lanPortsOf(legacy),
     links: linkPortsOf(legacy),
+    errorLog: errorLogPortsOf(),
     appDirectory: () => legacy.vault.folder(),
     storeFilePath: (fileName) => legacy.vault.fileAt(fileName),
     backupSettings: () => legacy.vault.settings(),

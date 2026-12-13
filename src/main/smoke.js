@@ -1,5 +1,5 @@
 import { app, ipcMain } from 'electron'
-import { getLogDir } from './logger'
+import { logFolder } from '../App/Main/logFolder'
 
 const SETTLE_MS = 3000
 
@@ -11,7 +11,7 @@ export function reportWhenSmokeTested() {
       // eslint-disable-next-line no-underscore-dangle -- Electron keeps no public list of handlers
       const map = ipcMain._invokeHandlers
       const handlers = map instanceof Map ? [...map.keys()] : null
-      process.stdout.write(`${JSON.stringify({ smoke: 'ready', handlers, logDir: getLogDir() })}\n`)
+      process.stdout.write(`${JSON.stringify({ smoke: 'ready', handlers, logDir: logFolder() })}\n`)
       app.quit()
     }, SETTLE_MS)
   )

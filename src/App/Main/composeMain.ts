@@ -5,6 +5,7 @@ import {
   type ClipboardPorts,
   startClipboard
 } from '../../Modules/Clipboard/index'
+import { type ErrorLogPorts, errorLogRoutes } from '../../Modules/ErrorLog/index'
 import { type LanModule, type LanPorts, startLan } from '../../Modules/LAN/index'
 import { type LinkPorts, linkRoutes } from '../../Modules/Links/index'
 import { type HandoffPorts, mailRoutes } from '../../Modules/Mail/index'
@@ -26,6 +27,7 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   readonly claude: ClaudePorts
   readonly lan: LanPorts
   readonly links: LinkPorts
+  readonly errorLog: ErrorLogPorts
   // The terminal command's channels: it was started before the app was ready.
   readonly cliRoutes: Route[]
   // The vault was started before the app was ready too: its key and folder
@@ -61,6 +63,11 @@ function lentRoutes(ports: MainPorts): Route[] {
   return lent.flatMap((module) => module.routes)
 }
 
+// The routes of the App shell's own modules, which start nothing.
+function shellRoutes(ports: MainPorts): Route[] {
+  return [...linkRoutes(ports.links), ...errorLogRoutes(ports.errorLog)]
+}
+
 // The main process's composition root: the one place that knows every module.
 export function composeMain(ports: MainPorts): MainModules {
   const clipboard = startClipboard(ports)
@@ -79,7 +86,7 @@ export function composeMain(ports: MainPorts): MainModules {
       ...textToolsRoutes(ports),
       ...clipboard.routes,
       ...mailRoutes(mail),
-      ...linkRoutes(ports.links),
+      ...shellRoutes(ports),
       ...backup.routes,
       ...ports.cliRoutes,
       ...runner.routes,

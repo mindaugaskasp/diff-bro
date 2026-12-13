@@ -108,7 +108,14 @@ describe('composePreload', () => {
       'stitchImage',
       'copyImage',
       'saveImage',
-      'forgetImage'
+      'forgetImage',
+      'logError',
+      'readLog',
+      'clearLog',
+      'revealLog',
+      'logFolder',
+      'chooseLogFolder',
+      'resetLogFolder'
     ])
   })
 

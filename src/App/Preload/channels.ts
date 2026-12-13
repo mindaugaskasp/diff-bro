@@ -90,6 +90,7 @@ import { registerGitToolChannel } from '../../Modules/Merge/Contract/RegisterGit
 import { saveMergeChannel } from '../../Modules/Merge/Contract/SaveMergeChannel'
 import { takeConflictSideChannel } from '../../Modules/Merge/Contract/TakeConflictSideChannel'
 import { unregisterGitToolChannel } from '../../Modules/Merge/Contract/UnregisterGitToolChannel'
+import { ERROR_LOG_CHANNELS } from '../../Modules/ErrorLog/Contract/errorLogChannels'
 
 export const CHANNELS = [
   hashTextChannel,
@@ -183,5 +184,6 @@ export const CHANNELS = [
   exportSnippetsChannel,
   importSnippetsChannel,
   ...COMPARISON_CHANNELS,
-  ...IMAGE_CHANNELS
+  ...IMAGE_CHANNELS,
+  ...ERROR_LOG_CHANNELS
 ] as const

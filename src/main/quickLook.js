@@ -10,7 +10,7 @@ import { BrowserWindow, app, globalShortcut, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { DEV_URL } from '../App/Main/devUrl'
 import { readSettings } from './appData'
-import { appendLog } from './logger'
+import { appendLog } from '../App/Main/appendLog'
 import { defaultQuickLookShortcut } from '../Shared/Kernel/defaultQuickLookShortcut'
 import {
   displayForPoint,

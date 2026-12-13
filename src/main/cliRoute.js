@@ -15,7 +15,7 @@ import {
 import { ensureMainWindow } from './quickLook'
 import { allowCliPath } from './files'
 import { t } from '../App/Main/t'
-import { appendLog } from './logger'
+import { appendLog } from '../App/Main/appendLog'
 
 // Unpackaged, `exe` is Electron itself, so the app directory has to travel
 // with it or the shim launches Electron with the verb as its app path.
