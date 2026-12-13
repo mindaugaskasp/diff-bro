@@ -1,4 +1,4 @@
-import { URL_LANGUAGE } from '../Domain/urlLanguage'
+import { URL_LANGUAGE } from '../Domain/Language/urlLanguage'
 import type { NewSnippet } from './SnippetStore'
 
 const textOr = <TFallback>(kept: unknown, fallback: TFallback): string | TFallback =>

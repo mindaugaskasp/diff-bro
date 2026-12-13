@@ -1,4 +1,4 @@
-import { effectiveLanguage } from './effectiveLanguage'
+import { effectiveLanguage } from '../Language/effectiveLanguage'
 
 // A snippet's format as a tag, added on save so search finds it; none for
 // plain text.

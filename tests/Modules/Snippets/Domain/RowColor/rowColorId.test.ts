@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { rowColorHex } from '../../../../src/Modules/Snippets/Domain/rowColorHex'
-import { rowColorId } from '../../../../src/Modules/Snippets/Domain/rowColorId'
-import { ROW_COLORS } from '../../../../src/Modules/Snippets/Domain/rowColors'
+import { rowColorHex } from '../../../../../src/Modules/Snippets/Domain/RowColor/rowColorHex'
+import { rowColorId } from '../../../../../src/Modules/Snippets/Domain/RowColor/rowColorId'
+import { ROW_COLORS } from '../../../../../src/Modules/Snippets/Domain/RowColor/rowColors'
 
 // The stored value is a NAME, and only a name from this list is a colour. It
 // arrives from a persisted library that a reader can hand-edit, so everything

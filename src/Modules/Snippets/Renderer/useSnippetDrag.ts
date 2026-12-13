@@ -1,8 +1,8 @@
-import { dragIdsFrom } from '../Domain/dragIdsFrom'
-import type { DragSource, DragTarget } from '../Domain/DragPayload'
-import { isSecret } from '../Domain/isSecret'
-import { setRowDragPayload } from '../Domain/setRowDragPayload'
-import { SNIPPET_DRAG_TYPE } from '../Domain/snippetDragType'
+import { dragIdsFrom } from '../Domain/Drag/dragIdsFrom'
+import type { DragSource, DragTarget } from '../Domain/Drag/DragPayload'
+import { isSecret } from '../Domain/Secret/isSecret'
+import { setRowDragPayload } from '../Domain/Drag/setRowDragPayload'
+import { SNIPPET_DRAG_TYPE } from '../Domain/Drag/snippetDragType'
 import { isSnippetDragType } from './isSnippetDragType'
 
 interface Dragging {

@@ -1,8 +1,8 @@
-import { cleanTag } from '../Domain/cleanTag'
-import { MAX_TAGS } from '../Domain/maxTags'
-import { nextColor } from '../Domain/nextColor'
-import { nextRank } from '../Domain/nextRank'
-import { TAG_PALETTE } from '../Domain/tagPalette'
+import { cleanTag } from '../Domain/Tag/cleanTag'
+import { MAX_TAGS } from '../Domain/Tag/maxTags'
+import { nextColor } from '../Domain/Tag/nextColor'
+import { nextRank } from '../Domain/Tag/nextRank'
+import { TAG_PALETTE } from '../Domain/Tag/tagPalette'
 import type { SnippetSelf, SnippetStorePorts, TagActions } from './SnippetStore'
 
 type Registering = Pick<TagActions, 'registerTags' | 'touchTag' | 'recolorTag'>

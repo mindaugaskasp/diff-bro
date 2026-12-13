@@ -1,5 +1,5 @@
-import { TAG_PALETTE } from '../Domain/tagPalette'
-import type { TagRegistry } from '../Domain/TagRegistry'
+import { TAG_PALETTE } from '../Domain/Tag/tagPalette'
+import type { TagRegistry } from '../Domain/Tag/TagRegistry'
 
 const FIRST_COLOR = '#e9687e'
 

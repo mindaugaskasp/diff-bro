@@ -1,5 +1,5 @@
 import type { SnippetEntry } from './SnippetEntry'
-import { validHistory } from './validHistory'
+import { validHistory } from '../History/validHistory'
 
 type Fields = Readonly<Record<string, unknown>>
 

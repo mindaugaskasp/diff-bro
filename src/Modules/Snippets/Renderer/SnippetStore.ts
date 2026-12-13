@@ -2,9 +2,9 @@ import type { StoreDefinition } from 'pinia'
 import type { Result } from '../../../Shared/Kernel/Result'
 import type { Persistence } from '../../../Shared/Ports/Persistence'
 import type { SnippetsClient } from '../Contract/SnippetsClient'
-import type { SnippetBundle } from '../Domain/SnippetBundle'
-import type { SnippetEntry } from '../Domain/SnippetEntry'
-import type { TagRegistry } from '../Domain/TagRegistry'
+import type { SnippetBundle } from '../Domain/SnippetFile/SnippetBundle'
+import type { SnippetEntry } from '../Domain/Library/SnippetEntry'
+import type { TagRegistry } from '../Domain/Tag/TagRegistry'
 import type { Cipher, SnippetDesk } from './SnippetDesk'
 
 // A snippet as it is typed, before it is sealed.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { FileKind } from '../../../../src/Modules/Snippets/Application/Ports/SnippetDesk'
 import type { OpenedBundle } from '../../../../src/Modules/Snippets/Application/Ports/SnippetSealing'
 import { SnippetFileService } from '../../../../src/Modules/Snippets/Application/SnippetFileService'
-import { MAX_SNIPPET_FILE_BYTES } from '../../../../src/Modules/Snippets/Domain/maxSnippetFileBytes'
+import { MAX_SNIPPET_FILE_BYTES } from '../../../../src/Modules/Snippets/Domain/SnippetFile/maxSnippetFileBytes'
 import { err } from '../../../../src/Shared/Kernel/err'
 import { ok } from '../../../../src/Shared/Kernel/ok'
 

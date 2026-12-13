@@ -1,4 +1,4 @@
-import type { Version } from './Version'
+import type { Version } from '../History/Version'
 
 // A snippet as the store file holds it, under the file's own names. Only its
 // content is sealed; the rest is plain so a row can be drawn without the key.

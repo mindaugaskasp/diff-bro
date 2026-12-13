@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import { TAG_PALETTE } from '../Domain/tagPalette'
+import { TAG_PALETTE } from '../Domain/Tag/tagPalette'
 import type { SnippetStore } from './SnippetStore'
 
 // Rename, recolour, export or delete one tag.

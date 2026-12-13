@@ -1,4 +1,4 @@
-import { SNIPPET_DRAG_TYPE } from '../Domain/snippetDragType'
+import { SNIPPET_DRAG_TYPE } from '../Domain/Drag/snippetDragType'
 
 // While a drag is over a pane its payload is protected: the flavours can be
 // read and the text comes back empty. So the way in asks the flavours and

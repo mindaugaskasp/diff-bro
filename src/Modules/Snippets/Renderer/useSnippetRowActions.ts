@@ -1,7 +1,7 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import { fillVars } from '../Domain/fillVars'
-import { languageOf } from '../Domain/languageOf'
-import type { SnippetEntry } from '../Domain/SnippetEntry'
+import { fillVars } from '../Domain/Template/fillVars'
+import { languageOf } from '../Domain/Language/languageOf'
+import type { SnippetEntry } from '../Domain/Library/SnippetEntry'
 import type { SnippetStore } from './SnippetStore'
 
 // What a row's buttons reach of the rest of the window.

@@ -1,6 +1,6 @@
 import { type Ref, ref } from 'vue'
-import { rowColorId } from '../Domain/rowColorId'
-import { ROW_COLORS } from '../Domain/rowColors'
+import { rowColorId } from '../Domain/RowColor/rowColorId'
+import { ROW_COLORS } from '../Domain/RowColor/rowColors'
 
 // The targets, in order: the six colours, None, then Secret.
 const CLEAR_INDEX = ROW_COLORS.length

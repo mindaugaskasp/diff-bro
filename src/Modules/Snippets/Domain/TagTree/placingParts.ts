@@ -1,5 +1,5 @@
-import { MAX_TAG_DEPTH } from './maxTagDepth'
-import { tagPath } from './tagPath'
+import { MAX_TAG_DEPTH } from '../Tag/maxTagDepth'
+import { tagPath } from '../Tag/tagPath'
 
 const partsOf = (tag: string): string[] => tagPath(tag).slice(0, MAX_TAG_DEPTH)
 

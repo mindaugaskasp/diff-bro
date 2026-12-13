@@ -1,7 +1,7 @@
 import { finishedNodes } from './finishedNodes'
 import { type Growing, isPlaced } from './isPlaced'
 import { placingParts } from './placingParts'
-import { tagPath } from './tagPath'
+import { tagPath } from '../Tag/tagPath'
 import type { TagTree, Taggable, TreeOptions } from './TagTree'
 
 interface Scope<TEntry> {

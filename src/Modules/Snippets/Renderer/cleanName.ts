@@ -1,5 +1,5 @@
-import { sentenceCaseName } from '../Domain/sentenceCaseName'
-import { untitledName } from '../Domain/untitledName'
+import { sentenceCaseName } from '../Domain/Name/sentenceCaseName'
+import { untitledName } from '../Domain/Name/untitledName'
 
 // The one seam every save runs through, so sentence-casing here covers
 // creating, editing, importing and restoring alike.

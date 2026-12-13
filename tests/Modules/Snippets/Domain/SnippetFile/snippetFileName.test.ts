@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { snippetFileName } from '../../../../src/Modules/Snippets/Domain/snippetFileName'
+import { snippetFileName } from '../../../../../src/Modules/Snippets/Domain/SnippetFile/snippetFileName'
 
 describe('snippetFileName', () => {
   it('keeps letters, digits, dots, dashes and underscores', () => {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import { SECRET_MASK } from '../Domain/secretMask'
+import { SECRET_MASK } from '../Domain/Secret/secretMask'
 
 // What stands in for a secret snippet's contents wherever they would be
 // drawn. The hover card and the launcher want it compact; the editor fills

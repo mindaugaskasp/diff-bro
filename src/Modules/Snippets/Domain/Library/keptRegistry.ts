@@ -1,4 +1,4 @@
-import type { TagMeta, TagRegistry } from './TagRegistry'
+import type { TagMeta, TagRegistry } from '../Tag/TagRegistry'
 
 function metaOf(kept: unknown): TagMeta | null {
   if (typeof kept !== 'object' || kept === null) return null

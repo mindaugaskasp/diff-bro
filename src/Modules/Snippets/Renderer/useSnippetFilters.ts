@@ -1,5 +1,5 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
-import type { SnippetEntry } from '../Domain/SnippetEntry'
+import type { SnippetEntry } from '../Domain/Library/SnippetEntry'
 import { DEFAULT_TAG } from './defaultTag'
 import type { SnippetStore } from './SnippetStore'
 

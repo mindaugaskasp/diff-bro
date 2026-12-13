@@ -1,5 +1,5 @@
-import { isSecret } from './isSecret'
-import { untitledName } from './untitledName'
+import { isSecret } from '../Secret/isSecret'
+import { untitledName } from '../Name/untitledName'
 
 interface Sourced {
   readonly id: string

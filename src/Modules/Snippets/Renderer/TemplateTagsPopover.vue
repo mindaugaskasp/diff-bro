@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useHoverReveal } from '../../../Shared/Ui/Menu/useHoverReveal'
-import { expandTemplates } from '../Domain/expandTemplates'
-import { TEMPLATE_TOKENS } from '../Domain/templateTokens'
+import { expandTemplates } from '../Domain/Template/expandTemplates'
+import { TEMPLATE_TOKENS } from '../Domain/Template/templateTokens'
 
 const props = withDefaults(defineProps<{ fills?: readonly string[]; locale: string }>(), {
   fills: () => []

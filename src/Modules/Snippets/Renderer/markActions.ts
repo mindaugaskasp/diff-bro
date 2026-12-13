@@ -1,4 +1,4 @@
-import { rowColorId } from '../Domain/rowColorId'
+import { rowColorId } from '../Domain/RowColor/rowColorId'
 import type { EntryActions, SnippetSelf } from './SnippetStore'
 
 type Marking = Pick<EntryActions, 'setSnippetColor' | 'setSnippetSecret'>

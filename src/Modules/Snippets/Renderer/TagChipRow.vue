@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import { MAX_TAGS } from '../Domain/maxTags'
-import { TAGS_BEFORE_MORE } from '../Domain/tagsBeforeMore'
+import { MAX_TAGS } from '../Domain/Tag/maxTags'
+import { TAGS_BEFORE_MORE } from '../Domain/Tag/tagsBeforeMore'
 import type { SnippetStore } from './SnippetStore'
 import TagGlyph from './TagGlyph.vue'
 import TagOverflowPopover from './TagOverflowPopover.vue'

@@ -1,5 +1,5 @@
 import { type ComputedRef, computed } from 'vue'
-import { toggledTags } from '../Domain/toggledTags'
+import { toggledTags } from '../Domain/Tag/toggledTags'
 import type { SnippetStore } from './SnippetStore'
 
 const DIM = 'var(--text-dim)'

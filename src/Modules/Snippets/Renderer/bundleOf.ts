@@ -1,6 +1,6 @@
-import type { BundledSnippet, SnippetBundle } from '../Domain/SnippetBundle'
-import type { SnippetEntry } from '../Domain/SnippetEntry'
-import { URL_LANGUAGE } from '../Domain/urlLanguage'
+import type { BundledSnippet, SnippetBundle } from '../Domain/SnippetFile/SnippetBundle'
+import type { SnippetEntry } from '../Domain/Library/SnippetEntry'
+import { URL_LANGUAGE } from '../Domain/Language/urlLanguage'
 import type { SnippetSelf } from './SnippetStore'
 
 // The colours of the tags some snippets use.

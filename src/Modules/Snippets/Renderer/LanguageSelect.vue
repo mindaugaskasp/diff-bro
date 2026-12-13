@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { t } from '../../../Shared/Ui/Locale/t'
-import { SNIPPET_LANGUAGES } from '../Domain/snippetLanguages'
+import { SNIPPET_LANGUAGES } from '../Domain/Language/snippetLanguages'
 
 // Picks a snippet's language. Auto carries what it resolved to, so the
 // picker is the readout too.

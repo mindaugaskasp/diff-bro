@@ -1,7 +1,7 @@
 import { keptEntry } from './keptEntry'
 import { keptRegistry } from './keptRegistry'
 import type { SnippetEntry } from './SnippetEntry'
-import type { TagRegistry } from './TagRegistry'
+import type { TagRegistry } from '../Tag/TagRegistry'
 
 type Fields = Readonly<Record<string, unknown>>
 

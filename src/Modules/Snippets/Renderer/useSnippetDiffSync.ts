@@ -1,5 +1,5 @@
 import { watch } from 'vue'
-import { type SnippetSide, snippetSource } from '../Domain/snippetSource'
+import { type SnippetSide, snippetSource } from '../Domain/Drag/snippetSource'
 import type { SnippetStore } from './SnippetStore'
 
 type Side = 'left' | 'right'

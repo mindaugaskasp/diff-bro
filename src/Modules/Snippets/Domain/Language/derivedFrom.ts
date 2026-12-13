@@ -1,5 +1,5 @@
 import { effectiveLanguage } from './effectiveLanguage'
-import { promptVars } from './promptVars'
+import { promptVars } from '../Template/promptVars'
 
 interface Deriving {
   readonly language?: string

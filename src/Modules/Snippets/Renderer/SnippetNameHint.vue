@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { isHintClear } from '../../../Shared/Kernel/isHintClear'
-import { expandTemplates } from '../Domain/expandTemplates'
-import { hasTemplate } from '../Domain/hasTemplate'
+import { expandTemplates } from '../Domain/Template/expandTemplates'
+import { hasTemplate } from '../Domain/Template/hasTemplate'
 
 const props = withDefaults(defineProps<{ name?: string; locale: string }>(), { name: '' })
 

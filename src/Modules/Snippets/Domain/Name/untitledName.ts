@@ -1,5 +1,5 @@
-import { clockTime } from './clockTime'
-import { isoDate } from './isoDate'
+import { clockTime } from '../Template/clockTime'
+import { isoDate } from '../Template/isoDate'
 
 // The name of a snippet saved without one, stamped with the local minute so
 // a library of quick captures stays tellable apart.

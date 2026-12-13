@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { clampMenu } from '../../../Shared/Ui/Menu/clampMenu'
-import { isSecret } from '../Domain/isSecret'
+import { isSecret } from '../Domain/Secret/isSecret'
 import type { SnippetStore } from './SnippetStore'
 import { useRowColorMenu } from './useRowColorMenu'
 

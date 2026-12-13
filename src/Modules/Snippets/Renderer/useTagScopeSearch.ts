@@ -1,5 +1,5 @@
 import { type ComputedRef, type Ref, computed, ref, watch } from 'vue'
-import { scopeOptions } from '../Domain/scopeOptions'
+import { scopeOptions } from '../Domain/Tag/scopeOptions'
 
 interface Searching {
   readonly query: Ref<string>

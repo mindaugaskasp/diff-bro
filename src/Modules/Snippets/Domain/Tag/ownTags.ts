@@ -1,4 +1,4 @@
-import { effectiveLanguage } from './effectiveLanguage'
+import { effectiveLanguage } from '../Language/effectiveLanguage'
 
 interface Tagged {
   readonly tags?: readonly string[]
