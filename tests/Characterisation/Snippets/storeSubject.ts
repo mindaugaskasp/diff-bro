@@ -11,11 +11,11 @@ import { refusalText } from '../../../src/App/RendererProcess/Sharing/refusalTex
 import { formatTagFor as moduleFormatTag } from '../../../src/Modules/Snippets/Domain/Tag/formatTagFor'
 import { languageOf as moduleLanguageOf } from '../../../src/Modules/Snippets/Domain/Language/languageOf'
 import { URL_LANGUAGE as MODULE_URL_LANGUAGE } from '../../../src/Modules/Snippets/Domain/Language/urlLanguage'
-import { createSnippetStore } from '../../../src/Modules/Snippets/Renderer/createSnippetStore'
+import { createSnippetStore } from '../../../src/Modules/Snippets/Renderer/Library/createSnippetStore'
 import type {
   SnippetStore,
   SnippetStorePorts
-} from '../../../src/Modules/Snippets/Renderer/SnippetStore'
+} from '../../../src/Modules/Snippets/Renderer/Library/SnippetStore'
 import { snippetBinding } from '../../../src/Modules/Vault/Domain/snippetBinding'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
