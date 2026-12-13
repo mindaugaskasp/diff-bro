@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strToU8, zipSync } from 'fflate'
 import { err } from '../../../Shared/Kernel/err'
+import { faultMessage } from '../../../Shared/Kernel/faultMessage'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import { BACKUP_ENTRY } from '../Domain/backupEntry'
@@ -27,6 +28,6 @@ export function zipArchive(request: ZipRequest): Result<string, string> {
     writeFileSync(absolute, zipped)
     return ok(absolute)
   } catch (fault) {
-    return err(fault instanceof Error ? fault.message : String(fault))
+    return err(faultMessage(fault))
   }
 }

@@ -1,4 +1,4 @@
-import type { Arrival, BundleActions, Fields, Self } from './VaultStore'
+import type { BundleActions, Fields, Kept, Self } from './VaultStore'
 
 type KeptDiff = Awaited<ReturnType<BundleActions['fullBundle']>>['diffs'][number]
 
@@ -6,7 +6,7 @@ const isRecord = (given: unknown): given is Fields => typeof given === 'object' 
 
 // The bundle came off disk: a diff that is not the shape it claims is
 // skipped, not trusted.
-function arrivalsIn(bundle: unknown): Arrival[] {
+function arrivalsIn(bundle: unknown): Kept[] {
   const diffs: unknown = isRecord(bundle) ? bundle['diffs'] : null
   const claimed = Array.isArray(diffs) ? diffs.filter(isRecord) : []
   return claimed

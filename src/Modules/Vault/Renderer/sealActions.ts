@@ -50,7 +50,7 @@ function makers({ client, desk, sharing }: VaultStorePorts): Makers & ThisType<S
       const box = await sealedBox(client, payload, diffBinding(id, createdAt, expiresAt, from))
       // No half-made entry that could never be opened.
       if (!box.ok) return this.noteKeyFailure(box.error)
-      const tags = desk.registerTags(arrival.tags ?? [])
+      const tags = desk.registerTags(arrival.tags)
       this.entries.push({ ...newDiff(id, arrival, box.value), tags })
       if (arrival.isMarked !== false) desk.markNewRow(id)
       this.persist()

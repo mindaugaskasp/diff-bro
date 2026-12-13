@@ -1,15 +1,16 @@
 import { plistStrings } from './plistStrings'
 
 const ENTITIES: ReadonlyMap<string, string> = new Map([
-  ['&amp;', '&'],
   ['&lt;', '<'],
   ['&gt;', '>'],
   ['&quot;', '"'],
-  ['&apos;', "'"]
+  ['&apos;', "'"],
+  ['&amp;', '&']
 ])
 
+// The ampersand trails, so `&amp;lt;` reads as the text `&lt;`, never as `<`.
 const unescapeXml = (written: string): string =>
-  written.replaceAll(/&(?:amp|lt|gt|quot|apos);/g, (entity) => ENTITIES.get(entity) ?? entity)
+  [...ENTITIES].reduce((text, [entity, raw]) => text.replaceAll(entity, raw), written)
 
 // macOS NSFilenamesPboardType as an XML plist of plain paths.
 export function pathsFromPlist(xml: string): string[] {

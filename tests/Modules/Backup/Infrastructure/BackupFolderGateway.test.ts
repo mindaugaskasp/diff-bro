@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -22,6 +22,13 @@ describe('BackupFolderGateway', () => {
     expect(missing.files()).toEqual([])
     expect(missing.textOf('a.json')).toBeNull()
     expect(missing.remove('a.json')).toEqual(ok(null))
+  })
+
+  it.skipIf(process.platform === 'win32')('lists past an entry it cannot stat', () => {
+    const folder = new BackupFolderGateway(() => join(root, 'backups'))
+    folder.store('a.json', '{}')
+    symlinkSync(join(root, 'gone.json'), join(root, 'backups', 'dangling.json'))
+    expect(folder.files()).toEqual([{ name: 'a.json', bytes: 2 }])
   })
 
   it('answers a failure when the folder cannot be made', () => {

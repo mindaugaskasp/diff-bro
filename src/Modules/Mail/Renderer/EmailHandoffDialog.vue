@@ -20,7 +20,7 @@ const note = ref(props.store.noteTemplate)
       <div class="field">
         <span class="field-label">{{ $t('email.handoffDialog.toFromTheirTrustedKeys') }}</span>
         <ul class="to">
-          <li v-for="r in store.draft.to" :key="r.fingerprint ?? r.email ?? r.label" class="chip">
+          <li v-for="(r, index) in store.draft.to" :key="index" class="chip">
             <AppIcon name="shield" />
             <span class="who">{{ r.label }}</span>
             <span class="addr">{{ r.email }}</span>

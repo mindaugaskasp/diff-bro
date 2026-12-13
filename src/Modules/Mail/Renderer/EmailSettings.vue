@@ -1,20 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import SettingToggle from '../../../Shared/Ui/Control/SettingToggle.vue'
 import type { EmailStore } from './EmailStore'
 
 const props = defineProps<{ store: EmailStore }>()
 
-const typedIn = (typed: Event): string =>
-  typed.target instanceof HTMLInputElement || typed.target instanceof HTMLTextAreaElement
-    ? typed.target.value
-    : ''
-const onSubject = (typed: Event): void => {
-  props.store.setSubjectTemplate(typedIn(typed))
-}
-const onNote = (typed: Event): void => {
-  props.store.setNoteTemplate(typedIn(typed))
-}
+const subject = computed({
+  get: () => props.store.subjectTemplate,
+  set: (typed: string) => {
+    props.store.setSubjectTemplate(typed)
+  }
+})
+const note = computed({
+  get: () => props.store.noteTemplate,
+  set: (typed: string) => {
+    props.store.setNoteTemplate(typed)
+  }
+})
 </script>
 
 <template>
@@ -22,11 +25,11 @@ const onNote = (typed: Event): void => {
     <h4>{{ $t('email.settings.newMessage') }}</h4>
     <label class="field">
       <span class="field-label">{{ $t('email.settings.subject') }}</span>
-      <input :value="store.subjectTemplate" type="text" spellcheck="false" @input="onSubject" />
+      <input v-model="subject" type="text" spellcheck="false" />
     </label>
     <label class="field">
       <span class="field-label">{{ $t('email.settings.notePrefilledIntoTheMessage') }}</span>
-      <textarea :value="store.noteTemplate" rows="2" @input="onNote"></textarea>
+      <textarea v-model="note" rows="2"></textarea>
     </label>
 
     <h4>{{ $t('email.settings.afterCreatingTheFile') }}</h4>

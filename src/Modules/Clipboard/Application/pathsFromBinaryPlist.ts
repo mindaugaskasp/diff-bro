@@ -30,7 +30,7 @@ function trailingExtent(bytes: Buffer, offset: number): Extent | null {
 }
 
 function extentAt(bytes: Buffer, index: number): Extent | null {
-  const count = (bytes[index] ?? 0) & LOW
+  const count = bytes.readUInt8(index) & LOW
   return count === LOW ? trailingExtent(bytes, index + 1) : { count, start: index + 1 }
 }
 
@@ -42,9 +42,9 @@ function runAt(bytes: Buffer, extent: Extent, unit: number): PlistString | null 
   return { text, next: end }
 }
 
-// One string object: 0x5X is ASCII and 0x6X is UTF-16BE.
+// One string object: 0x5X is ASCII and 0x6X is UTF-16BE. The index is in range.
 function stringAt(bytes: Buffer, index: number): PlistString | null {
-  const unit = UNIT_BYTES.get((bytes[index] ?? 0) & KIND)
+  const unit = UNIT_BYTES.get(bytes.readUInt8(index) & KIND)
   const extent = unit === undefined ? null : extentAt(bytes, index)
   if (unit === undefined || !extent || extent.count === 0) return null
   return runAt(bytes, extent, unit)

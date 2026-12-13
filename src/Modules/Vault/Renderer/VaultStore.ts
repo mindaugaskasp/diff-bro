@@ -61,6 +61,9 @@ export interface Arrival {
   readonly isMarked?: boolean | undefined
 }
 
+// An arrival as it is kept: every way in names its tags, if only as none.
+export type Kept = Arrival & { readonly tags: readonly unknown[] }
+
 export interface VaultState {
   entries: SavedDiff[]
   now: number
@@ -92,7 +95,7 @@ export interface SealActions {
   ) => Promise<string | null>
   update: (id: string, revision: Revision) => Promise<string | null>
   receive: (arrival: Arrival) => Promise<string | null>
-  keep: (arrival: Arrival) => Promise<string | null>
+  keep: (arrival: Kept) => Promise<string | null>
   // The diff's content, or null when it cannot be had.
   load: (id: string) => Promise<Fields | null>
   // Says why the key could not be had, and answers nothing.

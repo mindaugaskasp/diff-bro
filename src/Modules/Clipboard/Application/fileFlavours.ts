@@ -14,23 +14,25 @@ export interface FlavourSpec {
   readonly bytes?: Buffer | undefined
 }
 
-type Layout = (paths: readonly string[], bytes: Buffer) => Flavour[]
+type Paths = readonly [string, ...string[]]
+
+type Layout = (paths: Paths, bytes: Buffer) => Flavour[]
 
 const DROP_EFFECT_COPY = Buffer.from([1, 0, 0, 0])
 const NOTHING = Buffer.alloc(0)
 
-function macFlavours(paths: readonly string[]): Flavour[] {
+function macFlavours(paths: Paths): Flavour[] {
   return [
     { format: 'NSFilenamesPboardType', buffer: filenamesPlist(paths) },
-    { format: 'public.file-url', buffer: Buffer.from(fileUrl(paths[0] ?? ''), 'utf8') }
+    { format: 'public.file-url', buffer: Buffer.from(fileUrl(paths[0]), 'utf8') }
   ]
 }
 
 // The documented Win32 layout and the support probe, not the write path:
 // Electron cannot put these on the clipboard (see windowsFileDropListCommand).
 // The copy effect is never a move, so the staged file is left to expire.
-function windowsFlavours(paths: readonly string[], bytes: Buffer): Flavour[] {
-  const name = fileNameOf(paths[0] ?? '')
+function windowsFlavours(paths: Paths, bytes: Buffer): Flavour[] {
+  const name = fileNameOf(paths[0])
   return [
     { format: 'FileGroupDescriptorW', buffer: fileGroupDescriptor(name, bytes.length) },
     { format: 'FileContents', buffer: bytes },
@@ -40,7 +42,7 @@ function windowsFlavours(paths: readonly string[], bytes: Buffer): Flavour[] {
   ]
 }
 
-function freedesktopFlavours(paths: readonly string[]): Flavour[] {
+function freedesktopFlavours(paths: Paths): Flavour[] {
   return [
     { format: 'text/uri-list', buffer: Buffer.from(uriList(paths), 'utf8') },
     { format: 'x-special/gnome-copied-files', buffer: Buffer.from(gnomeCopiedFiles(paths), 'utf8') }
@@ -62,7 +64,7 @@ const LAYOUTS: ReadonlyMap<string, Layout> = new Map<string, Layout>([
 // Every flavour for a platform, in the order they are written. None for a
 // platform with no known file flavour, or for no paths.
 export function fileFlavours(spec: FlavourSpec): Flavour[] {
-  const paths = spec.paths.filter((path) => path !== '')
+  const [first, ...rest] = spec.paths.filter((path) => path !== '')
   const layout = LAYOUTS.get(spec.platform)
-  return layout && paths.length > 0 ? layout(paths, spec.bytes ?? NOTHING) : []
+  return layout && first !== undefined ? layout([first, ...rest], spec.bytes ?? NOTHING) : []
 }

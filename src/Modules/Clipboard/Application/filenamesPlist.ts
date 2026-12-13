@@ -6,8 +6,9 @@ const ESCAPES: ReadonlyMap<string, string> = new Map([
   ["'", '&apos;']
 ])
 
+// The ampersand leads, so an entity written here is never escaped again.
 const escapeXml = (text: string): string =>
-  text.replaceAll(/[&<>"']/g, (character) => ESCAPES.get(character) ?? character)
+  [...ESCAPES].reduce((escaped, [raw, entity]) => escaped.replaceAll(raw, entity), text)
 
 // macOS NSFilenamesPboardType, as an XML plist: the pasteboard takes it on
 // write, and only reading has to cope with the binary form.
