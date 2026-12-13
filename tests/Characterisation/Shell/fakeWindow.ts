@@ -16,15 +16,22 @@ interface Bounds {
   readonly height: number
 }
 
+// Anything that keeps listeners by channel: a window or its page.
+export interface Emitter {
+  readonly listeners: Map<string, Listener[]>
+}
+
 export interface PageFake {
   readonly listeners: Map<string, Listener[]>
   readonly sent: string[]
+  // Each message sent to the page, its channel first.
+  readonly messages: unknown[][]
   opener: Listener | null
   devToolsToggles: number
   isBusy: boolean
   on(channel: string, listener: Listener): PageFake
   once(channel: string, listener: Listener): PageFake
-  send(channel: string): void
+  send(channel: string, ...given: readonly unknown[]): void
   setWindowOpenHandler(opener: Listener): void
   setVisualZoomLevelLimits(): void
   setZoomFactor(): void
@@ -37,10 +44,13 @@ export interface WindowFake {
   readonly webContents: PageFake
   readonly listeners: Map<string, Listener[]>
   readonly calls: string[]
+  // What was asked of the window, in order, with what it was given.
+  readonly steps: string[]
   bounds: Bounds
   loadedUrl: string | null
   loadedFile: string | null
   isShown: boolean
+  isFocusable: boolean
   on(channel: string, listener: Listener): WindowFake
   once(channel: string, listener: Listener): WindowFake
   loadURL(url: string): Promise<void>
@@ -50,7 +60,10 @@ export interface WindowFake {
   destroy(): void
   focus(): void
   maximize(): void
+  minimize(): void
   restore(): void
+  setFullScreen(): void
+  setFocusable(isFocusable: boolean): void
   setMenuBarVisibility(): void
   setResizable(): void
   setAlwaysOnTop(): void
@@ -79,14 +92,15 @@ function addListener(
   listeners.set(channel, [...(listeners.get(channel) ?? []), listener])
 }
 
-export function emit(page: PageFake, channel: string, ...given: readonly unknown[]): void {
-  for (const listener of page.listeners.get(channel) ?? []) listener(...given)
+export function emit(emitter: Emitter, channel: string, ...given: readonly unknown[]): void {
+  for (const listener of emitter.listeners.get(channel) ?? []) listener(...given)
 }
 
-function pageOf(): PageFake {
+export function pageOf(): PageFake {
   return {
     listeners: new Map(),
     sent: [],
+    messages: [],
     opener: null,
     devToolsToggles: 0,
     isBusy: false,
@@ -97,8 +111,9 @@ function pageOf(): PageFake {
     once(channel, listener): PageFake {
       return this.on(channel, listener)
     },
-    send(channel): void {
+    send(channel, ...given): void {
       this.sent.push(channel)
+      this.messages.push([channel, ...given])
     },
     setWindowOpenHandler(opener): void {
       this.opener = opener
@@ -118,9 +133,13 @@ function pageOf(): PageFake {
   }
 }
 
-function recorder(name: string): (this: WindowFake) => void {
-  return function record(this: WindowFake): void {
+const stepOf = (name: string, given: readonly unknown[]): string =>
+  [name, ...given.map((part) => JSON.stringify(part))].join(' ')
+
+function recorder(name: string): (this: WindowFake, ...given: readonly unknown[]) => void {
+  return function record(this: WindowFake, ...given: readonly unknown[]): void {
     this.calls.push(name)
+    this.steps.push(stepOf(name, given))
   }
 }
 
@@ -130,10 +149,12 @@ function windowOf(options: WindowOptions): WindowFake {
     webContents: pageOf(),
     listeners: new Map(),
     calls: [],
+    steps: [],
     bounds: { x: 0, y: 0, width: 800, height: 600 },
     loadedUrl: null,
     loadedFile: null,
     isShown: false,
+    isFocusable: true,
     on(channel, listener): WindowFake {
       addListener(this.listeners, channel, listener)
       return this
@@ -151,22 +172,32 @@ function windowOf(options: WindowOptions): WindowFake {
     },
     show(): void {
       this.isShown = true
+      this.steps.push('show')
     },
     hide(): void {
       this.isShown = false
+      this.steps.push('hide')
     },
     focus(): void {
       registry.focused = this
+      this.steps.push('focus')
     },
     destroy: recorder('destroy'),
     maximize: recorder('maximize'),
+    minimize: recorder('minimize'),
     restore: recorder('restore'),
+    setFullScreen: recorder('setFullScreen'),
+    setFocusable(isFocusable): void {
+      this.isFocusable = isFocusable
+      this.steps.push(stepOf('setFocusable', [isFocusable]))
+    },
     setMenuBarVisibility: recorder('setMenuBarVisibility'),
     setResizable: recorder('setResizable'),
     setAlwaysOnTop: recorder('setAlwaysOnTop'),
     setVisibleOnAllWorkspaces: recorder('setVisibleOnAllWorkspaces'),
     setBounds(bounds): void {
       this.bounds = bounds
+      this.steps.push(stepOf('setBounds', [bounds]))
     },
     ['getBounds'](): Bounds {
       return this.bounds
