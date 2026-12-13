@@ -3,7 +3,7 @@
 import { mailPortsOf } from '../../../src/App/Main/mailPortsOf'
 import { composePreload } from '../../../src/App/Preload/composePreload'
 import { legacyMailApi } from '../../../src/App/Preload/legacyMailApi'
-import * as legacyPolicy from '../../../src/main/linkPolicy.js'
+import * as legacyPolicy from '../../../src/App/Main/isSafeMailtoUrl'
 import { guardedByIdentity } from '../../../src/Modules/Sharing/Application/guardedByIdentity'
 import { IdentityUnavailableError } from '../../../src/Modules/Sharing/Domain/IdentityUnavailableError'
 import { buildMailto as moduleBuildMailto } from '../../../src/Modules/Mail/Application/buildMailto'

@@ -1,5 +1,5 @@
 import { app, session } from 'electron'
-import { DEV_URL } from './env'
+import { DEV_URL } from '../App/Main/devUrl'
 
 // OFFLINE GUARANTEE — do not weaken (docs/standards.md rule 1). Every request is blocked
 // at the session level except local schemes (and the Vite dev server in dev).

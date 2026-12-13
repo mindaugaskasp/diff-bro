@@ -12,9 +12,13 @@ import {
 } from 'fs'
 import { homedir } from 'os'
 import { join } from 'path'
-import { capLog, dailyLogName, formatLogEntry, isLogFileName, staleLogFiles } from './logFormat'
-import { redactSensitive } from './logRedact'
-import { t } from './i18n'
+import { capLog } from '../App/Main/capLog'
+import { dailyLogName } from '../App/Main/dailyLogName'
+import { formatLogEntry } from '../App/Main/formatLogEntry'
+import { isLogFileName } from '../App/Main/isLogFileName'
+import { staleLogFiles } from '../App/Main/staleLogFiles'
+import { redactSensitive } from '../App/Main/redactSensitive'
+import { t } from '../App/Main/t'
 
 const MAX_DAY_BYTES = 512 * 1024 // one day's file
 const KEEP_DAYS = 7

@@ -14,7 +14,7 @@ import {
 } from '../Modules/Merge/index'
 import { ensureMainWindow } from './quickLook'
 import { allowCliPath } from './files'
-import { t } from './i18n'
+import { t } from '../App/Main/t'
 import { appendLog } from './logger'
 
 // Unpackaged, `exe` is Electron itself, so the app directory has to travel

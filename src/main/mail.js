@@ -2,7 +2,7 @@
 // store, the sealer and the identity key are Sharing's, reached through its
 // lender; the link policy is the App shell's. Nothing here opens a socket.
 import { BrowserWindow, dialog, shell } from 'electron'
-import { isSafeMailtoUrl } from './linkPolicy'
+import { isSafeMailtoUrl } from '../App/Main/isSafeMailtoUrl'
 import { encodePublicKey, guardedByIdentity as guardIdentity } from '../Modules/Sharing/index'
 import { addressesFor, getIdentity, keyFileBasename, pubWithLabel, sealAndWrite } from './share'
 

@@ -60,9 +60,11 @@ describe('isClaudeUrl — the claude.ai open allowlist', () => {
     expect(isClaudeUrl('https://claude.ai%2eevil.com')).toBe(false)
   })
 
-  it('reads a non-string through its text, so an object spelling claude.ai passes', () => {
-    expect(isClaudeUrl({ toString: (): string => 'https://claude.ai' })).toBe(true)
-    expect(isClaudeUrl(['https://claude.ai'])).toBe(true)
+  // Corrected with the conversion: the legacy check read an object or an
+  // array through its text, then main handed the raw value on.
+  it('refuses anything that is not a string, whatever its text spells', () => {
+    expect(isClaudeUrl({ toString: (): string => 'https://claude.ai' })).toBe(false)
+    expect(isClaudeUrl(['https://claude.ai'])).toBe(false)
     expect(isClaudeUrl({})).toBe(false)
   })
 })

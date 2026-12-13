@@ -8,8 +8,11 @@ import { Menu, Tray, app, ipcMain, nativeImage } from 'electron'
 import { readFileSync } from 'fs'
 import trayIcon from '../../resources/tray.png?asset'
 import { readSettings } from './appData'
-import { t } from './i18n'
-import { hasTray, loginItemSettings, shouldHideOnClose, trayMenuRows } from './trayCore'
+import { t } from '../App/Main/t'
+import { hasTray } from '../App/Main/hasTray'
+import { loginItemSettings } from '../App/Main/loginItemSettings'
+import { shouldHideOnClose } from '../App/Main/shouldHideOnClose'
+import { trayMenuRows } from '../App/Main/trayMenuRows'
 
 let tray = null
 // Set by every route out of the app, and read by the close handler: without it

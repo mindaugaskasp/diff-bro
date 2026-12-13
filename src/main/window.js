@@ -2,9 +2,9 @@ import { BrowserWindow, Menu, app, screen } from 'electron'
 import { writeFile } from 'fs/promises'
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { DEV_URL } from './env'
+import { DEV_URL } from '../App/Main/devUrl'
 import appIcon from '../../resources/icon.png?asset'
-import { createStateSaver } from './windowStateSaver'
+import { createStateSaver } from '../App/Main/createStateSaver'
 
 // --- Window state persistence (size/position across launches) ---
 

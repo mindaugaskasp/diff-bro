@@ -6,7 +6,7 @@ import { dataFile } from './appData'
 import { isValidEmail, normalizeEmail } from '../Modules/Mail/index'
 import { keyFileName, startSharing } from '../Modules/Sharing/index'
 import { mayReadPath } from './files'
-import { t } from './i18n'
+import { t } from '../App/Main/t'
 
 const backup = {}
 /** @param {object} lent  the Backup module, which is started after this */

@@ -4,7 +4,7 @@
 import { BrowserWindow, clipboard, dialog, nativeImage, screen } from 'electron'
 import { writeFile } from 'fs/promises'
 import { startImageExport } from '../Modules/ImageExport/index'
-import { t } from './i18n'
+import { t } from '../App/Main/t'
 
 // A shot of a HiDPI window has a device-scale representation; asking for a
 // scale of 1 would hand back the downscaled copy and throw the detail away.

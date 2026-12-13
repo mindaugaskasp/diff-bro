@@ -5,18 +5,85 @@
 // suites beside it are frozen through the conversion; only these bindings move.
 import { win32 } from 'node:path'
 import { vi } from 'vitest'
-import * as legacyBundle from '../../../src/main/bundleVersion.js'
-import * as legacyDemo from '../../../src/main/demoContent.js'
-import * as legacyExport from '../../../src/main/exportTarget.js'
-import * as legacyIssue from '../../../src/main/issueUrl.js'
-import * as legacyLaunch from '../../../src/main/launchGuard.js'
-import * as legacyLinks from '../../../src/main/linkPolicy.js'
-import * as legacyLogFormat from '../../../src/main/logFormat.js'
-import * as legacyRedact from '../../../src/main/logRedact.js'
-import * as legacyMenus from '../../../src/main/menuSections.js'
-import * as legacySteps from '../../../src/main/startSteps.js'
-import * as legacyTray from '../../../src/main/trayCore.js'
-import * as legacySaver from '../../../src/main/windowStateSaver.js'
+import * as mainBundlePlistPath from '../../../src/App/Main/bundlePlistPath'
+import * as mainBundleVersionAt from '../../../src/App/Main/bundleVersionAt'
+import * as mainBundleVersionOf from '../../../src/App/Main/bundleVersionOf'
+import * as mainBuildIssueUrl from '../../../src/App/Main/buildIssueUrl'
+import * as mainCapLog from '../../../src/App/Main/capLog'
+import * as mainCreateStateSaver from '../../../src/App/Main/createStateSaver'
+import * as mainCreateUpdateCheck from '../../../src/App/Main/createUpdateCheck'
+import * as mainDailyLogName from '../../../src/App/Main/dailyLogName'
+import * as mainEditMenu from '../../../src/App/Main/editMenu'
+import * as mainFormatLogEntry from '../../../src/App/Main/formatLogEntry'
+import * as mainHasTray from '../../../src/App/Main/hasTray'
+import * as mainHelpMenu from '../../../src/App/Main/helpMenu'
+import * as mainIsClaudeUrl from '../../../src/App/Main/isClaudeUrl'
+import * as mainIsDebugLaunch from '../../../src/App/Main/isDebugLaunch'
+import * as mainIsLogFileName from '../../../src/App/Main/isLogFileName'
+import * as mainIsSafeExternalUrl from '../../../src/App/Main/isSafeExternalUrl'
+import * as mainIsSafeMailtoUrl from '../../../src/App/Main/isSafeMailtoUrl'
+import * as mainIssueEndpoint from '../../../src/App/Main/issueEndpoint'
+import * as mainLoginItemSettings from '../../../src/App/Main/loginItemSettings'
+import * as mainMaxIssueUrl from '../../../src/App/Main/maxIssueUrl'
+import * as mainMaxPlistBytes from '../../../src/App/Main/maxPlistBytes'
+import * as mainRedactHome from '../../../src/App/Main/redactHome'
+import * as mainRedactSensitive from '../../../src/App/Main/redactSensitive'
+import * as mainRunSteps from '../../../src/App/Main/runSteps'
+import * as mainSecurityMenu from '../../../src/App/Main/securityMenu'
+import * as mainShouldHideOnClose from '../../../src/App/Main/shouldHideOnClose'
+import * as mainShouldStartHidden from '../../../src/App/Main/shouldStartHidden'
+import * as mainStaleLogFiles from '../../../src/App/Main/staleLogFiles'
+import * as mainToolsMenu from '../../../src/App/Main/toolsMenu'
+import * as mainTrayMenuRows from '../../../src/App/Main/trayMenuRows'
+import * as onboardingMain from '../../../src/Modules/Onboarding/index'
+import * as imageExportMain from '../../../src/Modules/ImageExport/index'
+
+const legacyBundle = {
+  MAX_PLIST_BYTES: mainMaxPlistBytes.MAX_PLIST_BYTES,
+  infoPlistPath: mainBundlePlistPath.bundlePlistPath,
+  bundleVersionOf: mainBundleVersionOf.bundleVersionOf,
+  readBundleVersion: mainBundleVersionAt.bundleVersionAt,
+  createUpdateCheck: mainCreateUpdateCheck.createUpdateCheck
+}
+const legacyDemo = { demoPayloads: onboardingMain.demoPayloads }
+const legacyExport = { exportTarget: imageExportMain.exportTarget }
+const legacyIssue = {
+  ISSUE_BASE: mainIssueEndpoint.ISSUE_ENDPOINT,
+  MAX_URL: mainMaxIssueUrl.MAX_ISSUE_URL,
+  buildIssueUrl: mainBuildIssueUrl.buildIssueUrl
+}
+const legacyLaunch = { isDebugLaunch: mainIsDebugLaunch.isDebugLaunch }
+const legacyLinks = {
+  isClaudeUrl: mainIsClaudeUrl.isClaudeUrl,
+  isSafeExternalUrl: mainIsSafeExternalUrl.isSafeExternalUrl,
+  isSafeMailtoUrl: mainIsSafeMailtoUrl.isSafeMailtoUrl
+}
+const legacyLogFormat = {
+  formatLogEntry: mainFormatLogEntry.formatLogEntry,
+  dailyLogName: mainDailyLogName.dailyLogName,
+  isLogFileName: mainIsLogFileName.isLogFileName,
+  capLog: mainCapLog.capLog,
+  staleLogFiles: mainStaleLogFiles.staleLogFiles
+}
+const legacyRedact = {
+  redactHome: mainRedactHome.redactHome,
+  redactSensitive: mainRedactSensitive.redactSensitive
+}
+const legacyMenus = {
+  editMenu: mainEditMenu.editMenu,
+  securityMenu: mainSecurityMenu.securityMenu,
+  toolsMenu: mainToolsMenu.toolsMenu,
+  helpMenu: mainHelpMenu.helpMenu
+}
+const legacySteps = { runSteps: mainRunSteps.runSteps }
+const legacyTray = {
+  hasTray: mainHasTray.hasTray,
+  shouldHideOnClose: mainShouldHideOnClose.shouldHideOnClose,
+  startsHidden: mainShouldStartHidden.shouldStartHidden,
+  trayMenuRows: mainTrayMenuRows.trayMenuRows,
+  loginItemSettings: mainLoginItemSettings.loginItemSettings
+}
+const legacySaver = { createStateSaver: mainCreateStateSaver.createStateSaver }
 
 // ── the links main hands to the OS ───────────────────────────────────────────
 
@@ -55,7 +122,7 @@ export function buildIssueUrl(request?: IssueRequest): string {
 // ── the log ──────────────────────────────────────────────────────────────────
 
 export function redactHome(text: string, homeDir: string | undefined): string {
-  return legacyRedact.redactHome(text, homeDir) as string
+  return legacyRedact.redactHome(text, homeDir)
 }
 
 export function redactSensitive(text: unknown, options?: { readonly homeDir?: string }): string {
@@ -89,11 +156,11 @@ export function capLog(
   entry: string,
   maxBytes: number
 ): string {
-  return legacyLogFormat.capLog(existing, entry, maxBytes) as string
+  return legacyLogFormat.capLog(existing, entry, maxBytes)
 }
 
 export function staleLogFiles(names: readonly string[], keepDays?: number): string[] {
-  return legacyLogFormat.staleLogFiles(names, keepDays) as string[]
+  return legacyLogFormat.staleLogFiles(names, keepDays)
 }
 
 // ── the tray ─────────────────────────────────────────────────────────────────
@@ -122,14 +189,14 @@ export function hasTray(platform: string): boolean {
 export function shouldHideOnClose(request: CloseRequest): boolean {
   return legacyTray.shouldHideOnClose({
     platform: request.platform,
-    closeToTray: request.isCloseToTray as unknown as boolean,
+    closeToTray: request.isCloseToTray,
     quitting: request.isQuitting
   })
 }
 
 // Legacy startsHidden.
 export function isHiddenLaunch(argv: readonly string[] | null | undefined): boolean {
-  return legacyTray.startsHidden(argv as unknown as string[])
+  return legacyTray.startsHidden(argv)
 }
 
 export function trayMenuRows(): TrayRow[] {
@@ -137,7 +204,7 @@ export function trayMenuRows(): TrayRow[] {
 }
 
 export function loginItemSettings(openAtLogin: unknown): LoginItem {
-  return legacyTray.loginItemSettings(openAtLogin as boolean)
+  return legacyTray.loginItemSettings(openAtLogin)
 }
 
 // ── the bundle version ───────────────────────────────────────────────────────
@@ -157,8 +224,8 @@ export async function bundlePlistPathOnWindows(execPath: string): Promise<string
   vi.doMock('path', windowsPath)
   vi.doMock('node:path', windowsPath)
   try {
-    const loaded = await import('../../../src/main/bundleVersion.js')
-    return loaded.infoPlistPath(execPath)
+    const loaded = await import('../../../src/App/Main/bundlePlistPath')
+    return loaded.bundlePlistPath(execPath)
   } finally {
     vi.doUnmock('path')
     vi.doUnmock('node:path')
@@ -266,15 +333,15 @@ export interface HelpRequest {
 }
 
 export function editMenu(send: Send, isMac: boolean): MenuRow {
-  return legacyMenus.editMenu(send, isMac)
+  return legacyMenus.editMenu(send, isMac) as unknown as MenuRow
 }
 
 export function securityMenu(send: Send): MenuRow {
-  return legacyMenus.securityMenu(send)
+  return legacyMenus.securityMenu(send) as unknown as MenuRow
 }
 
 export function toolsMenu(send: Send): MenuRow {
-  return legacyMenus.toolsMenu(send)
+  return legacyMenus.toolsMenu(send) as unknown as MenuRow
 }
 
 export function helpMenu(request: HelpRequest): MenuRow {
@@ -293,6 +360,6 @@ export interface EnvModule {
 export async function loadEnv(url: string | undefined): Promise<EnvModule> {
   vi.resetModules()
   vi.stubEnv(DEV_URL_VARIABLE, url)
-  const loaded = await import('../../../src/main/env.js')
+  const loaded = await import('../../../src/App/Main/devUrl')
   return { devUrl: (): string | undefined => loaded.DEV_URL }
 }

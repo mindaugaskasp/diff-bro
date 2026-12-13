@@ -8,7 +8,7 @@
 // exactly as window.js does — never trust a default to carry them.
 import { BrowserWindow, app, globalShortcut, ipcMain, screen } from 'electron'
 import { join } from 'path'
-import { DEV_URL } from './env'
+import { DEV_URL } from '../App/Main/devUrl'
 import { readSettings } from './appData'
 import { appendLog } from './logger'
 import { defaultQuickLookShortcut } from '../Shared/Kernel/defaultQuickLookShortcut'

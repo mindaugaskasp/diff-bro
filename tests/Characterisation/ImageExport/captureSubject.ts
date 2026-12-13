@@ -251,7 +251,7 @@ const files = vi.hoisted(() => ({
 vi.mock('fs/promises', () => ({ default: files, ...files }))
 
 // The catalogue is not this suite's: a key is answered with itself.
-vi.mock('../../../src/main/i18n.js', () => ({ t: (key: string): string => key }))
+vi.mock('../../../src/App/Main/t', () => ({ t: (key: string): string => key }))
 
 interface Picture extends Size {
   // What the dialog shows: the whole picture, or a smaller copy of a tall

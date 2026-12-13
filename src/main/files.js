@@ -6,8 +6,8 @@ import { readSettings } from './appData'
 import { parseXlsx } from '../Modules/Spreadsheet/index'
 import { clipboardFilePaths } from '../Modules/Clipboard/index'
 import { startComparison } from '../Modules/Comparison/index'
-import { t } from './i18n'
-import { exportTarget } from './exportTarget'
+import { t } from '../App/Main/t'
+import { exportTarget } from '../Modules/ImageExport/index'
 
 const windowOf = (caller) => BrowserWindow.fromWebContents(caller.sender)
 

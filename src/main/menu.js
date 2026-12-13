@@ -1,9 +1,14 @@
 import { BrowserWindow, Menu, app, dialog, ipcMain, shell, systemPreferences } from 'electron'
 import { homedir } from 'os'
-import { ISSUE_BASE, buildIssueUrl } from './issueUrl'
+import { ISSUE_ENDPOINT } from '../App/Main/issueEndpoint'
+import { buildIssueUrl } from '../App/Main/buildIssueUrl'
 import { isLauncher, toggleQuickLook } from './quickLook'
-import { editMenu, helpMenu, securityMenu, toolsMenu } from './menuSections'
-import { setLocale, t } from './i18n'
+import { editMenu } from '../App/Main/editMenu'
+import { helpMenu } from '../App/Main/helpMenu'
+import { securityMenu } from '../App/Main/securityMenu'
+import { toolsMenu } from '../App/Main/toolsMenu'
+import { MAIN_LOCALE } from '../App/Main/mainLocale'
+import { t } from '../App/Main/t'
 import { refreshTrayMenu } from './tray'
 
 // Leaves the offline sandbox, so confirm first — showing the prefill, since
@@ -18,7 +23,7 @@ async function promptAndOpenIssue(win, title) {
   })
   const prefilled = new URL(url).searchParams.get('title')
   const detail = [
-    t('reportIssue.leavesApp', { url: ISSUE_BASE }),
+    t('reportIssue.leavesApp', { url: ISSUE_ENDPOINT }),
     prefilled && t('reportIssue.prefilledTitle', { title: prefilled }),
     t('reportIssue.youSubmit')
   ]
@@ -225,7 +230,7 @@ export function registerMenuIpc() {
   // rebuild it. The id is normalized in main — the renderer's value only ever
   // selects a key in the bundled catalogue.
   ipcMain.handle('app:setLocale', (_e, id) => {
-    setLocale(id)
+    MAIN_LOCALE.set(id)
     installMenu()
     refreshTrayMenu()
   })

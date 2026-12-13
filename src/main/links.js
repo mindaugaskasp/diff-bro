@@ -4,8 +4,9 @@
 // the renderer — and the user confirms before the OS browser is handed the URL.
 // Everything else is refused; there is no open-any-URL surface.
 import { BrowserWindow, dialog, ipcMain, shell } from 'electron'
-import { isClaudeUrl, isSafeExternalUrl } from './linkPolicy'
-import { t } from './i18n'
+import { isClaudeUrl } from '../App/Main/isClaudeUrl'
+import { isSafeExternalUrl } from '../App/Main/isSafeExternalUrl'
+import { t } from '../App/Main/t'
 
 export function registerLinkIpc() {
   ipcMain.handle('link:openClaude', async (e, url) => {

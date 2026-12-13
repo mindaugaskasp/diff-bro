@@ -22,16 +22,17 @@ import {
   toggleQuickLook
 } from './quickLook'
 import { attachCloseToTray, installTray, markQuitting, registerTrayIpc } from './tray'
-import { startsHidden } from './trayCore'
+import { shouldStartHidden } from '../App/Main/shouldStartHidden'
 import { registerLinkIpc } from './links'
 import { appendLog, installCrashHooks, registerLoggerIpc } from './logger'
 import { cli, merge, registerCliIpc, routeCliArgv, routeOpenWith } from './cliRoute'
-import { loadLocale, t } from './i18n'
+import { MAIN_LOCALE } from '../App/Main/mainLocale'
+import { t } from '../App/Main/t'
 import { startMcp } from './mcp'
 import { claudeLent } from './claude'
 import { lanLent } from './lan/lanIpc'
-import { runSteps } from './startSteps'
-import { isDebugLaunch } from './launchGuard'
+import { runSteps } from '../App/Main/runSteps'
+import { isDebugLaunch } from '../App/Main/isDebugLaunch'
 import { reportWhenSmokeTested } from './smoke'
 import { runnerLent } from './runner'
 import { watchForBundleUpdate } from './bundleUpdate'
@@ -185,7 +186,7 @@ function windowSteps(draftPath) {
     // A login-item launch (`--hidden`) comes up in the tray: signing in should
     // not throw a window at you. It is still BUILT, so the shortcut and the CLI
     // have something to raise.
-    ['window', () => openMainWindow({ show: !startsHidden(process.argv) })],
+    ['window', () => openMainWindow({ show: !shouldStartHidden(process.argv) })],
     // After registerQuickLook, which is what hands ensureMainWindow the way to
     // build one — the tray's Open would otherwise have nothing to call in the
     // moment between.
@@ -224,7 +225,7 @@ function startApp(draftPath) {
   runSteps(
     [
       ...EARLY_IPC_STEPS,
-      ['locale', () => loadLocale(readSettings().locale)], // before installMenu: it builds from this
+      ['locale', () => MAIN_LOCALE.chosen(readSettings().locale)], // before installMenu: it builds from this
       ['menu', installMenu],
       ...IPC_STEPS,
       ['bundleUpdate', watchForBundleUpdate],

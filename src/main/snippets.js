@@ -5,7 +5,7 @@ import { getIdentity, readTrusted } from './share'
 import { guardedByIdentity, openSnippets, sealSnippets } from '../Modules/Sharing/index'
 import { startSnippets } from '../Modules/Snippets/index'
 import { scryptDeriver } from '../Modules/Vault/index'
-import { t } from './i18n'
+import { t } from '../App/Main/t'
 
 const filtersOf = (kind) => [{ name: kind.filterName, extensions: [kind.extension] }]
 const signer = guardedByIdentity(getIdentity)

@@ -2,7 +2,7 @@
 // and shell. Both processes start it here: the app, and `diffbro mcp`.
 import { app, dialog, safeStorage, shell } from 'electron'
 import { startVault } from '../Modules/Vault/index'
-import { t } from './i18n.js'
+import { t } from '../App/Main/t'
 
 let offerBackup = () => {}
 /** @param {() => void} offer  set once the Backup module is started, after this */
