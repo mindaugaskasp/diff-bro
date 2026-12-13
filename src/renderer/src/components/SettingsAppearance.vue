@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useSettingsStore } from '../stores/settingsStore'
 import { t } from '../i18n'
-import { SYSTEM_TILE, THEMES } from '../utils/themes'
+import { SYSTEM_TILE, THEMES } from '../../../Modules/Settings/renderer'
 import { LOCALES } from '../../../Shared/I18n/locales'
 import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 import ThemeTile from './ThemeTile.vue'

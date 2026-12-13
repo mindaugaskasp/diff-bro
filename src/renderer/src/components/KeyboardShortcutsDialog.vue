@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 import { useSettingsStore } from '../stores/settingsStore'
 import { SHORTCUT_GROUPS } from '../utils/shortcuts'
-import { acceleratorLabel } from '../utils/accelerator'
+import { acceleratorLabel } from '../../../Shared/Kernel/acceleratorLabel'
 import { isMac } from '../keys'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { useUiStore } from '../stores/uiStore'

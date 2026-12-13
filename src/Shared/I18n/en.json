@@ -890,6 +890,10 @@
     }
   },
   "settingsLimits": {
+    "kind": {
+      "text": "Text & code",
+      "spreadsheet": "Spreadsheet (.xlsx)"
+    },
     "limits": "Limits",
     "maxSnippetSizeKB": "Max snippet size (KB)",
     "maxDiffImageHeightPx": "Max diff image height (px)",

@@ -21,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { generateKeyPairSync } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { _electron as electron } from '@playwright/test'
-import { THEMES as ALL_THEMES } from '../src/renderer/src/utils/themes.js'
+import { THEMES as ALL_THEMES } from '../src/Modules/Settings/Domain/themes.ts'
 
 /* global document, getComputedStyle, window -- inside page.evaluate only */
 

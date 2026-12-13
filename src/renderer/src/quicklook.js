@@ -3,13 +3,7 @@ import { createPinia } from 'pinia'
 import QuickLook from './components/QuickLook.vue'
 import { installErrorHandlers } from './errorHandlers'
 import { installUpdateRecovery } from './updateRecovery'
-import {
-  normalizeTheme,
-  onOsThemeChange,
-  osPrefersDark,
-  resolveTheme,
-  themeForDay
-} from './utils/themes'
+import { normalizeTheme, osTheme, resolveTheme, themeForDay } from '../../Modules/Settings/renderer'
 import { loadPersisted } from './persist'
 import { i18n } from './i18n'
 import './styles/tokens.css'
@@ -28,10 +22,10 @@ function applyTheme() {
   }
   document.documentElement.dataset.theme = rotate
     ? themeForDay()
-    : resolveTheme(normalizeTheme(loadPersisted('theme')), osPrefersDark())
+    : resolveTheme(normalizeTheme(loadPersisted('theme')), osTheme.isDark())
 }
 applyTheme()
-onOsThemeChange(applyTheme)
+osTheme.onChange(applyTheme)
 window.api.onQuickLookShow(applyTheme)
 
 const pinia = createPinia()

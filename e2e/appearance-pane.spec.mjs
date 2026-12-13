@@ -1,5 +1,5 @@
 import { test, expect, openMenu, openSettingsPage } from './fixtures.mjs'
-import { THEMES } from '../src/renderer/src/utils/themes.js'
+import { THEMES } from '../src/Modules/Settings/Domain/themes.ts'
 import { COMMANDS } from '../src/Modules/Cli/Domain/commands.ts'
 
 // The pane's two structural faults were both measurable, and neither was

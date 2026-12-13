@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { useSettingsStore } from '../../../stores/settingsStore'
-import { acceleratorKeys } from '../../../utils/accelerator'
+import { acceleratorKeys } from '../../../../../Shared/Kernel/acceleratorKeys'
 import { isMac } from '../../../keys'
 import { shaped } from '../../../utils/props'
 

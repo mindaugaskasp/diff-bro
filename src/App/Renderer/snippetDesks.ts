@@ -23,7 +23,7 @@ interface Rows {
 
 const rows = (): Rows => useUiStore()
 const comparison = (): ComparisonStore => useDiffStore()
-const locale = (): string => String(Reflect.get(useSettingsStore(), 'activeLocale'))
+const locale = (): string => useSettingsStore().activeLocale
 
 const showNotice = (text: string): void => {
   comparison().showNotice(text)

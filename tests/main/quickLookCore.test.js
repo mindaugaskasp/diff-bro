@@ -294,7 +294,7 @@ describe('swapShortcut', () => {
 // other fails here rather than in the field.
 describe('accelerator validity matches the renderer definition', () => {
   it('agrees on every shape the capture UI can produce', async () => {
-    const renderer = await import('../../src/renderer/src/utils/accelerator')
+    const renderer = await import('../../src/Shared/Kernel/isValidAccelerator')
     const corpus = [
       'CommandOrControl+Shift+Space',
       'Alt+D',

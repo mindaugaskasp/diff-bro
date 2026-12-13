@@ -1,26 +1,24 @@
 import { defineStore } from 'pinia'
 import { loadPersisted, savePersisted } from '../persist'
 import { activeLocale, setLocale as applyLocale } from '../i18n'
-import { isValidAccelerator } from '../utils/accelerator'
+import { isValidAccelerator } from '../../../Shared/Kernel/isValidAccelerator'
 import { noteRecent } from '../../../Modules/TextTools/renderer'
-import {
-  applyTheme,
-  isDarkTheme,
-  normalizeTheme,
-  onOsThemeChange,
-  osPrefersDark,
-  resolveTheme,
-  themeForDay
-} from '../utils/themes'
 import { normalizeLocale } from '../../../Shared/I18n/normalizeLocale'
 import {
   FILE_TYPE_LIMITS,
   NUMERIC_LIMITS,
+  applyTheme,
   clampBackupHours,
   clampNumber,
+  isDarkTheme,
+  normalizeTheme,
+  osTheme,
+  resolveTheme,
   sanitizeSize,
-  settingsStateFrom
-} from '../utils/settingsDefaults'
+  settingsStateFrom,
+  themeForDay
+} from '../../../Modules/Settings/renderer'
+import { settingsOutside } from '../../../App/Renderer/settingsOutside'
 import { backupActions } from './settingsBackup'
 import { sidebarActions } from './settingsSidebar'
 
@@ -32,7 +30,7 @@ function readState() {
     parsed = {}
   }
   // Theme is persisted under its own key, since long before the settings blob.
-  return settingsStateFrom(parsed, { theme: loadPersisted('theme') })
+  return settingsStateFrom(parsed, settingsOutside(loadPersisted('theme')))
 }
 
 export const useSettingsStore = defineStore('settings', {
@@ -55,13 +53,13 @@ export const useSettingsStore = defineStore('settings', {
   actions: {
     initTheme() {
       this.resolveActiveTheme()
-      onOsThemeChange(() => this.resolveActiveTheme())
+      osTheme.onChange(() => this.resolveActiveTheme())
     },
     // Idempotent, so calling on focus rolls the daily theme over at midnight.
     resolveActiveTheme() {
       this.theme = this.rotateThemeDaily
         ? themeForDay()
-        : resolveTheme(this.userTheme, osPrefersDark())
+        : resolveTheme(this.userTheme, osTheme.isDark())
       applyTheme(this.theme)
     },
     // Select any of the named themes (Settings picker). Unknown ids fall back
@@ -85,7 +83,7 @@ export const useSettingsStore = defineStore('settings', {
     // dark-ground theme (Dark, Neon) goes Light and a light-ground one goes Dark.
     // From System it flips what is showing, and the flip replaces System.
     toggleTheme() {
-      this.setTheme(isDarkTheme(resolveTheme(this.userTheme, osPrefersDark())) ? 'light' : 'dark')
+      this.setTheme(isDarkTheme(resolveTheme(this.userTheme, osTheme.isDark())) ? 'light' : 'dark')
     },
     ...backupActions,
     ...sidebarActions,

@@ -3,9 +3,13 @@
 // reports if the combo is taken — and only a success persists.
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useSettingsStore } from '../stores/settingsStore'
-import { DEFAULT_QUICKLOOK_SHORTCUT } from '../utils/settingsDefaults'
-import { acceleratorFromEvent, isValidAccelerator, acceleratorLabel } from '../utils/accelerator'
-import { isMac } from '../keys'
+import { defaultQuickLookShortcut } from '../../../Shared/Kernel/defaultQuickLookShortcut'
+import { acceleratorFromEvent } from '../../../Shared/Kernel/acceleratorFromEvent'
+import { acceleratorLabel } from '../../../Shared/Kernel/acceleratorLabel'
+import { isValidAccelerator } from '../../../Shared/Kernel/isValidAccelerator'
+import { isMac, platformId } from '../keys'
+
+const DEFAULT_QUICKLOOK_SHORTCUT = defaultQuickLookShortcut(platformId)
 import { t } from '../i18n'
 
 const settings = useSettingsStore()

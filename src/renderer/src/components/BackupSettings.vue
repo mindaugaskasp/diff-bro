@@ -3,7 +3,7 @@
 // file going bad — gives no warning and takes work you cannot recreate.
 import { computed, onMounted, ref } from 'vue'
 import { useSettingsStore } from '../stores/settingsStore'
-import { BACKUP_HOURS } from '../utils/settingsDefaults'
+import { BACKUP_HOURS } from '../../../Modules/Settings/renderer'
 import { ago } from '../utils/relativeTime'
 import { byteSize } from '../utils/byteSize'
 import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'

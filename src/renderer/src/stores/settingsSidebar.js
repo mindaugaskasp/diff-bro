@@ -1,5 +1,5 @@
 // Beside the store because the store is at its size cap.
-import { sanitizeSidebarPanel } from '../utils/settingsDefaults'
+import { sanitizeSidebarPanel } from '../../../Modules/Settings/renderer'
 
 export const sidebarActions = {
   setSidebarCollapsed(value) {

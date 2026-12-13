@@ -3,7 +3,8 @@
 // archive used to hold only the theme, so every limit, toggle, shortcut and
 // ordering was lost on a new machine — silently, which is the worst way.
 import { loadPersisted } from '../persist'
-import { settingsStateFrom } from '../utils/settingsDefaults'
+import { settingsStateFrom } from '../../../Modules/Settings/renderer'
+import { settingsOutside } from '../../../App/Renderer/settingsOutside'
 
 export const backupActions = {
   // The same shape persist() writes, so a key added there travels without
@@ -13,7 +14,7 @@ export const backupActions = {
   },
   restoreState(state) {
     if (!state || typeof state !== 'object') return
-    Object.assign(this, settingsStateFrom(state, { theme: state.theme }))
+    Object.assign(this, settingsStateFrom(state, settingsOutside(state.theme)))
     this.persist()
     this.resolveActiveTheme()
   }

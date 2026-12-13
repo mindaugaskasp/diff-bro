@@ -18,7 +18,7 @@ import type { OpenedDraft } from '../../../src/Modules/Comparison/Domain/openedF
 import { repairMermaid as moduleRepair } from '../../../src/Modules/Comparison/Domain/repairMermaid'
 import { stripMermaidFence as moduleStrip } from '../../../src/Modules/Comparison/Domain/stripMermaidFence'
 import { nextDiagramId as moduleNextId } from '../../../src/Modules/Comparison/Renderer/nextDiagramId'
-import { isDarkTheme, THEMES as LEGACY_THEMES } from '../../../src/renderer/src/utils/themes.js'
+import { isDarkTheme, THEMES as LEGACY_THEMES } from '../../../src/Modules/Settings/renderer'
 
 export type { OpenedDraft }
 
@@ -38,10 +38,10 @@ export const repairMermaid = (text: unknown): string => moduleRepair(text)
 
 // ── the mode a diagram is drawn in ───────────────────────────────────────────
 
-export const THEME_IDS: string[] = (LEGACY_THEMES as { id: string }[]).map((theme) => theme.id)
+export const THEME_IDS: string[] = LEGACY_THEMES.map((theme) => theme.id)
 
 // Whether an app theme's ground is dark, which the settings still own.
-const isDarkApp = (appTheme: string): boolean => (isDarkTheme as (id: string) => boolean)(appTheme)
+const isDarkApp = (appTheme: string): boolean => isDarkTheme(appTheme)
 
 export const DIAGRAM_THEME_IDS: string[] = DIAGRAM_THEME_OPTIONS.map((option) => option.id)
 export const mermaidThemeFor = (mode: unknown): string => moduleThemeFor(mode)

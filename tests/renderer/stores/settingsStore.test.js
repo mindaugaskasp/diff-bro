@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore'
-import {
-  FILE_TYPE_LIMITS,
-  MAX_SNIPPET_SIZE_KB_CAP,
-  DEFAULT_MAX_EXPORT_HEIGHT_PX,
-  MAX_EXPORT_HEIGHT_PX_CAP,
-  MIN_EXPORT_HEIGHT_PX
-} from '../../../src/renderer/src/utils/settingsDefaults'
+import { FILE_TYPE_LIMITS, NUMERIC_LIMITS } from '../../../src/Modules/Settings/renderer'
+
+const MAX_SNIPPET_SIZE_KB_CAP = NUMERIC_LIMITS.maxSnippetSizeKb.max
+const DEFAULT_MAX_EXPORT_HEIGHT_PX = NUMERIC_LIMITS.maxExportHeightPx.default
+const MAX_EXPORT_HEIGHT_PX_CAP = NUMERIC_LIMITS.maxExportHeightPx.max
+const MIN_EXPORT_HEIGHT_PX = NUMERIC_LIMITS.maxExportHeightPx.min
 import { MAX_RECENT_TOOLS, TOOLS, recentTools } from '../../../src/Modules/TextTools/renderer'
 
 beforeEach(() => {
@@ -399,7 +398,7 @@ describe('theme', () => {
 
     s.setRotateThemeDaily(true)
     s.resolveActiveTheme()
-    const { themeForDay } = await import('../../../src/renderer/src/utils/themes')
+    const { themeForDay } = await import('../../../src/Modules/Settings/renderer')
     expect(s.theme).toBe(themeForDay()) // active is the day's theme
     expect(s.userTheme).toBe('neon') // saved choice untouched
 

@@ -3,7 +3,7 @@ import * as monaco from 'monaco-editor'
 import { useUiStore } from '../stores/uiStore'
 import { useEditorFontStore } from '../stores/editorFontStore'
 import { zoomedPx } from '../../../Shared/Kernel/zoomedPx'
-import { fontStack } from '../utils/editorFonts'
+import { fontStack } from '../../../Modules/Settings/renderer'
 
 /**
  * Keeps an editor on the shared code-text zoom and the chosen typeface.

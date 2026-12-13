@@ -1,6 +1,6 @@
 import type { DiagramDesk } from '../../Modules/Comparison/renderer'
 import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
-import { isDarkTheme } from '../../renderer/src/utils/themes.js'
+import { isDarkTheme } from '../../Modules/Settings/renderer'
 import { diagramModel } from './diagramModel'
 import { isFullScreen } from './isFullScreen'
 import { persistence } from './persistence'

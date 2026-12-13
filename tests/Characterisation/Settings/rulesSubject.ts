@@ -2,11 +2,24 @@
 // themes, what a settings file is read as, the editor's fonts, the pages
 // of the dialog, and what a keyboard shortcut may be. The suites beside
 // it are frozen through the conversion; only these bindings move.
-import * as accelerators from '../../../src/renderer/src/utils/accelerator.js'
-import * as fonts from '../../../src/renderer/src/utils/editorFonts.js'
-import * as defaults from '../../../src/renderer/src/utils/settingsDefaults.js'
-import * as nav from '../../../src/renderer/src/utils/settingsNav.js'
-import * as themes from '../../../src/renderer/src/utils/themes.js'
+import * as own from '../../../src/Modules/Settings/renderer'
+import { acceleratorFromEvent as ownFromEvent } from '../../../src/Shared/Kernel/acceleratorFromEvent'
+import { acceleratorKeys as ownKeys } from '../../../src/Shared/Kernel/acceleratorKeys'
+import { acceleratorLabel as ownLabel } from '../../../src/Shared/Kernel/acceleratorLabel'
+import { isLocale } from '../../../src/Shared/I18n/isLocale'
+import { defaultQuickLookShortcut } from '../../../src/Shared/Kernel/defaultQuickLookShortcut'
+import { isValidAccelerator as ownIsValid } from '../../../src/Shared/Kernel/isValidAccelerator'
+
+const themes = own
+const defaults = own
+const fonts = own
+const nav = own
+const accelerators = {
+  acceleratorFromEvent: ownFromEvent,
+  acceleratorKeys: ownKeys,
+  acceleratorLabel: ownLabel,
+  isValidAccelerator: ownIsValid
+}
 
 type Loose = (...given: readonly unknown[]) => unknown
 
@@ -26,8 +39,8 @@ export interface Theme {
 
 export const THEMES = themes.THEMES as readonly Theme[]
 export const SYSTEM_THEME: string = themes.SYSTEM_THEME
-export const DEFAULT_THEME: string = themes.DEFAULT_THEME
-export const SYSTEM_TILE = themes.SYSTEM_TILE as Theme
+export const DEFAULT_THEME: string = themes.SYSTEM_THEME
+export const SYSTEM_TILE = themes.SYSTEM_TILE
 
 export const isValidTheme = (id: unknown): boolean => run(themes.isValidTheme, id)
 export const normalizeTheme = (id: unknown): string => run(themes.normalizeTheme, id)
@@ -46,7 +59,7 @@ export const applyTheme = (theme: string): void => {
 export type Settings = Readonly<Record<string, unknown>>
 
 // The binding of the quick look-up where none was chosen, off Windows.
-export const DEFAULT_QUICKLOOK_SHORTCUT: string = defaults.DEFAULT_QUICKLOOK_SHORTCUT
+export const DEFAULT_QUICKLOOK_SHORTCUT: string = defaultQuickLookShortcut('linux')
 export const BACKUP_HOURS = defaults.BACKUP_HOURS as readonly number[]
 export const SIDEBAR_PANELS = defaults.SIDEBAR_PANELS as readonly string[]
 export const FILE_TYPE_LIMITS = defaults.FILE_TYPE_LIMITS as Readonly<
@@ -65,14 +78,14 @@ export const DEFAULT_SNIPPET_DIALOG_SIZE = defaults.DEFAULT_SNIPPET_DIALOG_SIZE 
 export const settingsState = (
   parsed: object,
   outside: { theme?: unknown; isOsDark?: boolean } = {}
-): Settings => {
-  Reflect.set(window, 'matchMedia', () => ({ matches: outside.isOsDark === true }))
-  try {
-    return run(defaults.settingsStateFrom, parsed, { theme: outside.theme })
-  } finally {
-    Reflect.deleteProperty(window, 'matchMedia')
-  }
-}
+): Settings =>
+  run(defaults.settingsStateFrom, parsed, {
+    theme: outside.theme,
+    isOsDark: outside.isOsDark === true,
+    defaultShortcut: DEFAULT_QUICKLOOK_SHORTCUT,
+    maxRecentTools: 9,
+    isLocale
+  })
 
 export const clampBackupHours = (hours: unknown): number => run(defaults.clampBackupHours, hours)
 export const sanitizeSidebarPanel = (id: unknown): string => run(defaults.sanitizeSidebarPanel, id)
@@ -81,7 +94,10 @@ export const clampNumber = (
 ): number | null => run(defaults.clampNumber, ...given)
 export const sanitizeSize = (size: unknown): { width: number; height: number } | null =>
   run(defaults.sanitizeSize, size)
-export const defaultFileLimits = (): Record<string, number> => run(defaults.defaultFileLimits)
+export const defaultFileLimits = (): Record<string, number> =>
+  Object.fromEntries(
+    Object.entries(defaults.FILE_TYPE_LIMITS).map(([type, limit]) => [type, limit.default])
+  )
 
 // ── the editor's fonts ───────────────────────────────────────────────────────
 
@@ -108,7 +124,7 @@ export interface NavState {
 }
 
 export const settingsGroups = (isWindows: boolean): SettingsGroup[] =>
-  run(nav.settingsGroups, { windows: isWindows })
+  run(nav.settingsGroups, isWindows)
 export const groupOfPage = (groups: readonly SettingsGroup[], pageId: unknown): string | null =>
   run(nav.groupOfPage, groups, pageId)
 export const navForPage = (groups: readonly SettingsGroup[], pageId: unknown): NavState =>

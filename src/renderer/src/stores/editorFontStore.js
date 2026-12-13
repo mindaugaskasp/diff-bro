@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { loadPersistedJson, savePersisted } from '../persist'
-import { isEditorFont } from '../utils/editorFonts'
+import { isEditorFont } from '../../../Modules/Settings/renderer'
 
 // Its own persisted key: settingsStore is at its size cap.
 const KEY = 'editorFont'

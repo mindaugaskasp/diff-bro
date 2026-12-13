@@ -1,6 +1,6 @@
 // Pure geometry for the quick look-up window, kept out of the Electron glue
 // (quickLook.js) so it unit-tests without a display server.
-import { storedQuickLookShortcut } from '../shared-legacy/shortcuts'
+import { storedQuickLookShortcut } from '../Shared/Kernel/storedQuickLookShortcut'
 
 // Fraction of the free vertical space left above the window — a launcher sits a
 // bit above centre, not dead-centre.
@@ -143,8 +143,7 @@ export function launcherDiagnostics({ event, displays, cursor, main = null, laun
   return parts.join(' ')
 }
 
-// Mirrors utils/accelerator.js in the renderer, which cannot be imported across
-// the process split. settingsStore says main guards its own registration — this
+// Mirrors Shared/Kernel/isValidAccelerator, which the window uses. settingsStore says main guards its own registration — this
 // is that guard, and tests/main/quickLookCore.test.js pins the two together.
 const MODIFIERS = ['CommandOrControl', 'Alt', 'Shift', 'Super']
 

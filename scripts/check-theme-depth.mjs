@@ -16,7 +16,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'fs'
 import { discoveredStyleDirs } from './lib/featureDirs.mjs'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
-import { THEMES as ALL_THEMES } from '../src/renderer/src/utils/themes.js'
+import { THEMES as ALL_THEMES } from '../src/Modules/Settings/Domain/themes.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const tokensCss = readFileSync(join(root, 'src/renderer/src/styles/tokens.css'), 'utf8')

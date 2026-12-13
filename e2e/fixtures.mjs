@@ -6,7 +6,7 @@ import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { workerEnv } from './workerEnv.mjs'
 import { loggedErrors } from '../scripts/lib/packagedSmoke.mjs'
-import { settingsGroups } from '../src/renderer/src/utils/settingsNav.js'
+import { settingsGroups } from '../src/Modules/Settings/Domain/settingsGroups.ts'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const MAIN = join(ROOT, 'build', 'main', 'index.js')
@@ -193,7 +193,7 @@ export async function openSettings(page) {
 const EN = JSON.parse(readFileSync(new URL('../src/Shared/I18n/en.json', import.meta.url), 'utf8'))
 const enLabel = (key) => key.split('.').reduce((node, part) => node[part], EN)
 const SETTINGS_GROUP_OF = Object.fromEntries(
-  settingsGroups({ windows: true }).flatMap((group) =>
+  settingsGroups(true).flatMap((group) =>
     group.pages.map((p) => [enLabel(p.labelKey), enLabel(group.labelKey)])
   )
 )

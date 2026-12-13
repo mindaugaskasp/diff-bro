@@ -116,7 +116,7 @@ export function backupStore(): BackupStore {
 }
 
 export function settings(): Settings {
-  return useSettingsStore() as unknown as Settings
+  return useSettingsStore()
 }
 
 export function notice(): string | null {

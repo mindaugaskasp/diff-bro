@@ -1,5 +1,5 @@
 import * as monaco from 'monaco-editor'
-import { isDarkTheme } from '../utils/themes'
+import { isDarkTheme } from '../../../Modules/Settings/renderer'
 import { MONACO_TOKENS, monacoThemeData } from '../utils/monacoTheme'
 
 // One name, redefined on every change: Monaco keys a theme by name, so

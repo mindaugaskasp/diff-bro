@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { MOD } from '../keys'
 import { useEditorFontStore } from '../stores/editorFontStore'
 import { useUiStore } from '../stores/uiStore'
-import { fontStack, installedFonts } from '../utils/editorFonts'
+import { fontStack, installedFonts } from '../../../Modules/Settings/renderer'
 import { zoomLabel } from '../../../Modules/Comparison/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
