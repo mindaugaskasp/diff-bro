@@ -63,12 +63,9 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     reason: 'The frozen suite feeds requests of the wrong shape and reads answers of two eras.'
   },
   {
-    file: 'tests/Characterisation/Runner/channelSubject.ts',
-    reason: 'The suite installs a fake Electron and reads channel answers of two eras; cast here.'
-  },
-  {
-    file: 'tests/Characterisation/Runner/rendererSubject.ts',
-    reason: 'The suite reads a store and composables of two eras and scripts main; cast here.'
+    file: 'tests/Characterisation/Runner/*Subject.ts',
+    reason:
+      'The frozen suites send requests and events of the wrong shape and read answers of two eras.'
   },
   {
     file: 'tests/Characterisation/Claude/subject.ts',

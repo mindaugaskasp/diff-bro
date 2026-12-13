@@ -29,7 +29,7 @@ import { claudeLent } from './claude'
 import { lanLent } from './lan/lanIpc'
 import { runSteps } from '../App/Main/runSteps'
 import { isDebugLaunch } from '../App/Main/isDebugLaunch'
-import { runnerLent } from './runner'
+import { runnerLent } from '../App/Main/runnerLent'
 import { watchForBundleUpdate } from '../App/Main/watchForBundleUpdate'
 
 const OPEN_FILE_BATCH_MS = 150

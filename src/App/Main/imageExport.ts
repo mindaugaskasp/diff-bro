@@ -8,7 +8,7 @@ import {
 } from 'electron'
 import { writeFile } from 'node:fs/promises'
 import { startImageExport } from '../../Modules/ImageExport/index'
-import { fieldOf } from './fieldOf'
+import { pageMatcherOf } from './pageMatcherOf'
 import { pickImageTarget } from './pickImageTarget'
 
 // A window as the camera asks it, by the members used.
@@ -22,11 +22,6 @@ type Page = NonNullable<ReturnType<Parameters<typeof startImageExport>[0]['pageO
 type Picture = ReturnType<Parameters<typeof startImageExport>[0]['pictureOf']>
 type Shot = NonNullable<Awaited<ReturnType<Page['shoot']>>>
 type Size = ReturnType<Page['contentSize']>
-
-const isAskedFrom =
-  (caller: unknown) =>
-  (open: { readonly webContents: unknown }): boolean =>
-    open.webContents === fieldOf(caller, 'sender')
 
 // A shot of a HiDPI window has a device-scale representation; asking for a
 // scale of 1 would hand back the downscaled copy and throw the detail away.
@@ -74,7 +69,7 @@ function pictureOf(image: NativeImage): Picture {
 // the save dialog. The picture itself stays in the module, in main.
 export const IMAGE_EXPORT = startImageExport({
   pageOf: (caller) => {
-    const shown = BrowserWindow.getAllWindows().find(isAskedFrom(caller))
+    const shown = BrowserWindow.getAllWindows().find(pageMatcherOf(caller))
     return shown ? pageOf(shown) : null
   },
   pictureOf: ({ rows, width, height }, scaleFactor) => {

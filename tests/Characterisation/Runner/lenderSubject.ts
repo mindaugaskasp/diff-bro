@@ -43,21 +43,29 @@ export const world: World = {
   answer: { response: 1 }
 }
 
+function askedOf(dialog: string, given: readonly unknown[]): Asked {
+  const [parent, options] = given.length > 1 ? given : [null, given[0]]
+  return { dialog, parent, options }
+}
+
 vi.mock('electron', () => ({
   app: {
     ['getPath']: (name: string): string => (name === 'userData' ? world.profile : '/elsewhere')
   },
   ['BrowserWindow']: {
     fromWebContents: (contents: unknown): unknown =>
-      world.windows.find((open) => open.webContents === contents) ?? null
+      world.windows.find((open) => open.webContents === contents) ?? null,
+    ['getAllWindows']: (): ShownWindow[] => world.windows
   },
+  // Main now asks over no window with the options alone, which Electron reads
+  // as a null parent; recorded as one.
   dialog: {
-    showMessageBox: async (parent: unknown, options: unknown): Promise<Fields> => {
-      world.asked.push({ dialog: 'message', parent, options })
+    showMessageBox: async (...given: unknown[]): Promise<Fields> => {
+      world.asked.push(askedOf('message', given))
       return Promise.resolve(world.answer)
     },
-    showOpenDialog: async (parent: unknown, options: unknown): Promise<Fields> => {
-      world.asked.push({ dialog: 'open', parent, options })
+    showOpenDialog: async (...given: unknown[]): Promise<Fields> => {
+      world.asked.push(askedOf('open', given))
       return Promise.resolve(world.answer)
     }
   }
@@ -93,8 +101,8 @@ export async function loadLender(): Promise<RunnerLender> {
   world.stores.clear()
   world.windows.length = 0
   world.asked.length = 0
-  const { runnerLent } = await import('../../../src/main/runner.js')
-  return runnerLent
+  const { runnerLent } = await import('../../../src/App/Main/runnerLent')
+  return runnerLent as unknown as RunnerLender
 }
 
 export function closeLender(): void {

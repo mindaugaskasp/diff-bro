@@ -1,3 +1,4 @@
+import type { MessageBoxOptions, OpenDialogOptions } from 'electron'
 import type { VaultModule } from '../../Modules/Vault/index'
 import type { ChannelHost } from '../../Shared/Ipc/registerChannels'
 import type { Route } from '../../Shared/Ipc/route'
@@ -64,21 +65,21 @@ interface LegacyMail {
 }
 
 // A window's web contents, by what a run's reports need.
-interface LegacySender {
+export interface LegacySender {
   readonly id: number
   isDestroyed(): boolean
   send(channel: string, report: unknown): void
   once(event: 'destroyed', listener: () => void): unknown
 }
 
-// What src/main/runner.js lends: Electron's dialogs over the asking window,
-// the runners file and the library's secrets. Each takes the IPC event.
-interface LegacyRunner {
+// What App/Main's runnerLent lends: Electron's dialogs over the asking
+// window, the runners file and the library's secrets. Each takes the IPC event.
+export interface LegacyRunner {
   readonly settingsFile: () => string
   readonly isSecretSnippet: (snippetId: string) => boolean
   readonly senderOf: (event: unknown) => LegacySender
-  readonly showMessageBox: (event: unknown, options: object) => Promise<LegacyAnswer>
-  readonly showOpenDialog: (event: unknown, options: object) => Promise<LegacyAnswer>
+  readonly showMessageBox: (event: unknown, options: MessageBoxOptions) => Promise<LegacyAnswer>
+  readonly showOpenDialog: (event: unknown, options: OpenDialogOptions) => Promise<LegacyAnswer>
   readonly homedir: () => string
 }
 

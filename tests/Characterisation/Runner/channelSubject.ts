@@ -37,9 +37,14 @@ export const dialogs = {
 
 vi.mock('electron', () => ({
   app: { ['getPath']: (): string => directory, ['getLocale']: (): string => 'en' },
-  ['BrowserWindow']: { fromWebContents: (): undefined => undefined },
+  ['BrowserWindow']: {
+    fromWebContents: (): undefined => undefined,
+    ['getAllWindows']: (): [] => []
+  },
+  // Main now asks over no window with the options alone; the options are the last given.
   dialog: {
-    showMessageBox: (_parent: unknown, options: Fields): Promise<{ response: number }> => {
+    showMessageBox: (...given: Fields[]): Promise<{ response: number }> => {
+      const options = given.at(-1) ?? {}
       dialogs.questions.push({
         message: String(options['message']),
         detail: String(options['detail']),
@@ -48,7 +53,8 @@ vi.mock('electron', () => ({
       dialogs.whileAsked?.()
       return Promise.resolve({ response: dialogs.answers.shift() === true ? 1 : 0 })
     },
-    showOpenDialog: (_parent: unknown, options: Fields): Promise<Fields> => {
+    showOpenDialog: (...given: Fields[]): Promise<Fields> => {
+      const options = given.at(-1) ?? {}
       dialogs.pickTitles.push(String(options['title']))
       const picked = dialogs.picks.shift() ?? null
       return Promise.resolve({
@@ -64,8 +70,8 @@ vi.mock('../../../src/App/Main/vault', () => ({
 }))
 
 // The module as the app starts it: the legacy main process lends Electron's
-// dialogs, the profile and the library through src/main/runner.js.
-const { runnerLent } = await import('../../../src/main/runner.js')
+// dialogs, the profile and the library through App/Main's runnerLent.
+const { runnerLent } = await import('../../../src/App/Main/runnerLent')
 
 startModules({
   ...idleLegacyMain(),

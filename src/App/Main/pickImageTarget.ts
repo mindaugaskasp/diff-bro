@@ -1,5 +1,5 @@
 import { BrowserWindow, dialog } from 'electron'
-import { fieldOf } from './fieldOf'
+import { pageMatcherOf } from './pageMatcherOf'
 import { t } from './t'
 
 // Where the person wants the picture, asked over the window that asked; null
@@ -10,8 +10,7 @@ export async function pickImageTarget(name: string, caller: unknown): Promise<st
     defaultPath: `${name}.png`,
     filters: [{ name: t('fileFilter.png'), extensions: ['png'] }]
   }
-  const sender = fieldOf(caller, 'sender')
-  const asking = BrowserWindow.getAllWindows().find((open) => open.webContents === sender)
+  const asking = BrowserWindow.getAllWindows().find(pageMatcherOf(caller))
   const picked = await (asking
     ? dialog.showSaveDialog(asking, options)
     : dialog.showSaveDialog(options))
