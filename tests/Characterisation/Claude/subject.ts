@@ -15,9 +15,9 @@ import { diffBinding as diffAad } from '../../../src/Modules/Vault/Domain/diffBi
 import { snippetBinding as snippetAad } from '../../../src/Modules/Vault/Domain/snippetBinding'
 import { proposalInbox } from '../../../src/Modules/Vault/Infrastructure/proposalInbox'
 import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { EXPLICIT_LANGUAGES } from '../../../src/Modules/Snippets/Domain/explicitLanguages'
-import { isTagTooDeep } from '../../../src/Modules/Snippets/Domain/isTagTooDeep'
-import { MAX_TAG_DEPTH } from '../../../src/Modules/Snippets/Domain/maxTagDepth'
+import { EXPLICIT_LANGUAGES } from '../../../src/Modules/Snippets/Domain/Language/explicitLanguages'
+import { isTagTooDeep } from '../../../src/Modules/Snippets/Domain/Tag/isTagTooDeep'
+import { MAX_TAG_DEPTH } from '../../../src/Modules/Snippets/Domain/Tag/maxTagDepth'
 
 type Fields = Readonly<Record<string, unknown>>
 

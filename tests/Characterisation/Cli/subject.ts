@@ -24,7 +24,7 @@ import { tabsFullMessage as moduleTabsFull } from '../../../src/Modules/Cli/Doma
 import type { Term } from '../../../src/Modules/Cli/Domain/Terminal/Term'
 import { termOf } from '../../../src/Modules/Cli/Domain/Terminal/termOf'
 import { startCli } from '../../../src/Modules/Cli/index'
-import { EXPLICIT_LANGUAGES } from '../../../src/Modules/Snippets/Domain/explicitLanguages'
+import { EXPLICIT_LANGUAGES } from '../../../src/Modules/Snippets/Domain/Language/explicitLanguages'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 
 export type { CommandEntry } from '../../../src/Modules/Cli/Domain/Help/commands'

@@ -8,9 +8,9 @@
 import { randomBytes } from 'node:crypto'
 import { createPinia, setActivePinia } from 'pinia'
 import { refusalText } from '../../../src/App/RendererProcess/Sharing/refusalText'
-import { formatTagFor as moduleFormatTag } from '../../../src/Modules/Snippets/Domain/formatTagFor'
-import { languageOf as moduleLanguageOf } from '../../../src/Modules/Snippets/Domain/languageOf'
-import { URL_LANGUAGE as MODULE_URL_LANGUAGE } from '../../../src/Modules/Snippets/Domain/urlLanguage'
+import { formatTagFor as moduleFormatTag } from '../../../src/Modules/Snippets/Domain/Tag/formatTagFor'
+import { languageOf as moduleLanguageOf } from '../../../src/Modules/Snippets/Domain/Language/languageOf'
+import { URL_LANGUAGE as MODULE_URL_LANGUAGE } from '../../../src/Modules/Snippets/Domain/Language/urlLanguage'
 import { createSnippetStore } from '../../../src/Modules/Snippets/Renderer/createSnippetStore'
 import type {
   SnippetStore,
