@@ -640,7 +640,8 @@
     "dismiss": "Dismiss",
     "intro": "Diff Bro hit an unexpected error and wrote it to a log {local} — nothing was sent anywhere. If it keeps happening, please report it so it can be fixed: copy the log and paste it into the issue.",
     "machineOnly": "on your machine only",
-    "copyLog": "Copy log"
+    "copyLog": "Copy log",
+    "logIsEmpty": "(the log is empty)"
   },
   "externalDiffsSection": {
     "externalDiffs": "External diffs",
