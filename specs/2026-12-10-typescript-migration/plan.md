@@ -2,8 +2,8 @@
 
 |              |                                                                                                                                                                               |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 14 done; checkpoint held 2026-12-11; Iteration 14 (`Snippets`) is on `refactor/ts-snippets`, stacked on `refactor/ts-merge`, local only |
-| **Progress** | 15 / 20 iterations — next is Iteration 15, `Comparison`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                         |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 15 done; checkpoint held 2026-12-11; Iteration 15 (`Comparison`) is on `refactor/ts-comparison`, stacked on `refactor/ts-snippets`, local only |
+| **Progress** | 16 / 20 iterations — next is Iteration 16, `ImageExport`, `Tabs`, `Settings`, from loop step 1. e2e and the theme sweep run once per iteration, at its end                              |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                 |
 | **Started**  | 2026-12-10                                                                                                                                                                    |
 | **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                      |
@@ -773,7 +773,7 @@ Each follows the module loop. Notes are what is specific to the module.
 - [x] **14 — `Snippets`.** `snippetStore` is 431 lines of legacy size debt; it
       ends as a thin store over Domain classes and its `legacySize` entry is
       deleted.
-- [ ] **15 — `Comparison`.** The largest. `diffStore` (696 lines) is split
+- [x] **15 — `Comparison`.** The largest. `diffStore` (696 lines) is split
       here. Adapters become classes implementing one `ComparisonAdapter`
       interface, registered in the composition root. Split into a stack: main
       cores → adapters → store → viewers.
@@ -2461,11 +2461,14 @@ rerun on its own. Theme sweep clean.
 10. **`legacySize` lost two entries** (`snippetStore.js`, `useTagInput.js`),
     and `shared-legacy` lost `tagPath`, `snippetLanguages` and `entryAad`.
 
-### Iteration 15 — 2026-12-12 (`Comparison`), in progress
+### Iteration 15 — 2026-12-13 (`Comparison`)
 
-Done so far: the main side, and the pure rules of a comparison. Left: the
-adapters, the comparison store, the viewers and their composables, and the
-`openWith` and `pasteToCompare` slices.
+Frozen suites in `tests/Characterisation/Comparison`, each over 80% on the
+legacy code by itself; the last two were the opening suite (23 cases,
+90.87%) and the streamed view with drawing and the editor's options (35
+cases, 89.58%). `npm run check`: 8,039 tests, 316 JavaScript files left.
+`make e2e`: 831 passed, 4 skipped. Theme sweep clean, 6,040 measurements
+across 20 themes.
 
 1. **The main side is a lender.** `src/main/files.js` starts the module
    with Electron's dialogs and clipboard, the profile folder, the size
@@ -2510,3 +2513,65 @@ adapters, the comparison store, the viewers and their composables, and the
     `renderSideBySide`) until the store converts.
 11. **Ratchets.** 366 JavaScript files left, from 439. The comparison
     store's size entry went from 696 to 684.
+12. **The store is actions only, and nothing writes its state from
+    outside.** `createComparisonStore(ports)` takes six ports; the legacy
+    getters are reader actions. Viewers tell it what they drew through
+    `showStats`, `markDrawn`, `showAllStructure` and `setViewOption`, and
+    the paste and command-line paths through `pasteText`, `overwriteLeft`
+    and `blockFiles`. The legacy getters for the viewer kind, the semantic
+    kind and the streamed flag fed each other and could read stale; the
+    frozen suite reads them in the order that worked, and the typed store
+    has a test in any order.
+13. **Seven more defects of the legacy code were fixed, each by a test
+    that failed on it first.**
+    - `languageForName('a.constructor')` answered a function: an object
+      was the lookup table. It is a `Map`.
+    - `useVirtualRows` took its scroll listener off the box it had just
+      been given, so the one it left kept it.
+    - The streamed view kept whatever a read of lines answered, so lines
+      read for a pair since replaced were shown as the new pair's.
+    - The streamed view asked main for every span twice on opening: two
+      watchers filled the window at once. Fills run one at a time.
+    - The diagram viewer treated an empty ground as a chosen one in the
+      conversion; `e2e/mermaid-theme` caught it before it was committed.
+    - The grid's pane labels sat over the header row once they came in a
+      slot: a stylesheet linked by `src` cannot mark slotted content as
+      its own. `e2e/comparison-noslots` caught it in the closing run.
+    - `e2e/diff-overwrite` stubbed the file picker in the shape the
+      channel had before item 1 typed it, and had failed since. Its stub
+      answers as the channel does. A spec that replaces a channel's
+      handler has to be searched for whenever a channel's shape changes.
+14. **The module is at 100% of statements, branches, functions and
+    lines**, as asked on 2026-12-12. About a third of the gaps were
+    fallbacks no input could reach; they were removed by restructuring
+    and not excused. Routing the line scanner's byte read through a helper
+    cost 60% on a 64 MB scan, so the hot loops read the array directly.
+15. **Monaco and Mermaid stay out of the module.** The diff viewer works
+    through a `DiffEditor` port and `App/Renderer/diffWorkbench.ts` is the
+    one file that names the editor for it; Mermaid is loaded, drawn and
+    parsed in `App/Renderer`. The diagram comparison's logic left its
+    component for `useDiagramDiff`, which has its own tests.
+16. **Viewers are handed a desk.** `ViewerDesk` is the comparison, the
+    zoom, who takes a picture, the stream channels, the diagram desk and
+    the editor's workbench; `comparisonViewerDesk.ts` binds it. The grid
+    viewer is the Spreadsheet module's and takes a `GridViewerDesk`; the
+    pane labels reach it in a slot, so neither module imports the other.
+17. **Three things moved out of the module because two modules use
+    them**: `useVirtualRows` to `Shared/Ui`, `rowWindow`, `rowOverscan`
+    and `zoomedPx` to `Shared/Kernel`. The grid's row height and the
+    change register are Spreadsheet's. The language select is Snippets'.
+18. **The legacy stream calls are gone from the preload.** The renderer
+    calls `openStream`, `streamedLines` and `closeStream` as they are.
+19. **Twenty catalogue entries were added** for text that was English in
+    source: the store's notices, the streamed viewer's one sentence, the
+    replace dialog's four fragments, the diagram register's two, the
+    sheet tabs' two and the viewer's title.
+20. **Left for later iterations, with the reason.** `useCaptureRegion`
+    and `diffScroller` are ImageExport's (16). `SnippetStatusBar`,
+    `WaitingForSecond` and `SingleFileView` are tied to the legacy
+    snippet editor's `useMonacoInput` and move with the shell (19).
+    `useCopyAsFile`, `useWindowFocusRefresh`, `useFileDrop` and
+    `useMonacoDiffPane` are the shell's or Snippets' composables (18).
+21. **`e2e/open-with`'s log-trail case fails on a macOS host and passes
+    in Docker**: the app writes its log to the system's log folder there
+    and the spec reads the profile's. It was so before this iteration.
