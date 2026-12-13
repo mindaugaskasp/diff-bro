@@ -5,7 +5,7 @@
 // conversion; only these bindings move.
 import { vi } from 'vitest'
 import type { ComputedRef, Ref } from 'vue'
-import type { DiffTab } from '../../../src/Modules/Tabs/Domain/DiffTab'
+import type { DiffTab } from '../../../src/Modules/Tabs/Domain/Tab/DiffTab'
 import { monacoModule } from './fakeMonaco'
 import * as editorText from '../../../src/App/RendererProcess/Editor/useEditorText'
 import * as monacoInput from '../../../src/App/RendererProcess/Editor/useMonacoInput'

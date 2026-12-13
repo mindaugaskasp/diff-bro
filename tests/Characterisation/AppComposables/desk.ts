@@ -7,7 +7,7 @@ import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore
 import type { Box } from '../../../src/Modules/Vault/Domain/Box'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import type { DiffTab } from '../../../src/Modules/Tabs/Domain/DiffTab'
+import type { DiffTab } from '../../../src/Modules/Tabs/Domain/Tab/DiffTab'
 
 const KEY_UNAVAILABLE = { ok: false, error: 'vault-key-unavailable' }
 

@@ -4,7 +4,7 @@ import { type TabFields, useTabContent } from './subject'
 import { freshDesk, removeMain } from '../AppComposables/desk'
 import { mountFor } from '../SharedUi/harness'
 import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
-import type { DiffTab } from '../../../src/Modules/Tabs/Domain/DiffTab'
+import type { DiffTab } from '../../../src/Modules/Tabs/Domain/Tab/DiffTab'
 import { tabContents } from '../../../src/Modules/Tabs/renderer'
 
 interface Exported {
