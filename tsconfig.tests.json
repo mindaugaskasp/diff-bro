@@ -5,10 +5,12 @@
     "types": ["node", "vitest/globals"],
     "tsBuildInfoFile": "node_modules/.cache/tsc/tests/tsconfig.tsbuildinfo",
     "outDir": "node_modules/.cache/tsc/tests",
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": false
   },
   "files": [],
-  "include": ["tests/**/*.ts", "scripts/lib/**/*.mjs", "src/**/*.js"],
+  "include": ["tests/**/*.ts", "scripts/lib/**/*.mjs"],
   "references": [
     {
       "path": "./tsconfig.domain.json"

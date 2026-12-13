@@ -16,8 +16,6 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "forceConsistentCasingInFileNames": true,
-    "allowJs": true,
-    "checkJs": false,
     "composite": true,
     "skipLibCheck": true,
     "declaration": true,

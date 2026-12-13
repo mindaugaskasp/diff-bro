@@ -11,8 +11,7 @@
     "src/Modules/*/Renderer/**/*",
     "src/Modules/*/renderer.ts",
     "src/Shared/Ui/**/*",
-    "src/App/Renderer/**/*",
-    "src/shared-legacy/**/*.js"
+    "src/App/Renderer/**/*"
   ],
   "references": [
     {
