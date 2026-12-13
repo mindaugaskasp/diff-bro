@@ -1,4 +1,4 @@
-import { shouldOpenSemantic } from '../Domain/shouldOpenSemantic'
+import { shouldOpenSemantic } from '../Domain/ViewOption/shouldOpenSemantic'
 import type { ComparisonSelf } from './ComparisonStore'
 
 // Whether the pair just loaded opens in the view it is for.

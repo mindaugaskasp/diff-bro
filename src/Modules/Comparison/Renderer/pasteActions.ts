@@ -1,5 +1,5 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import { sideName } from '../Domain/sideName'
+import { sideName } from '../Domain/Side/sideName'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { LoadedSide, SideName } from './ComparisonState'
 import type { ComparisonSelf, PasteActions } from './ComparisonStore'

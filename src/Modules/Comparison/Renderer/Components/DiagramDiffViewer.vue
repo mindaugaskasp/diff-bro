@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import type { GraphStatus } from '../../Domain/Graph'
-import { naturalWidthOf } from '../../Domain/naturalWidthOf'
+import type { GraphStatus } from '../../Domain/Diagram/Graph'
+import { naturalWidthOf } from '../../Domain/Diagram/naturalWidthOf'
 import { useDiagramDiff } from '../useDiagramDiff'
 import { useZoomPan } from '../useZoomPan'
 import type { ViewerDesk } from '../ViewerDesk'

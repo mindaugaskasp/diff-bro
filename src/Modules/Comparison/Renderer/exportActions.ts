@@ -1,7 +1,7 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import { comparedSides } from '../Domain/comparedSides'
-import { diffToHtml } from '../Domain/diffToHtml'
-import { STREAMED_LIMITS } from '../Domain/streamedLimits'
+import { comparedSides } from '../Domain/Side/comparedSides'
+import { diffToHtml } from '../Domain/Patch/diffToHtml'
+import { STREAMED_LIMITS } from '../Domain/Toolbar/streamedLimits'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { ComparisonSelf, OutletActions } from './ComparisonStore'
 

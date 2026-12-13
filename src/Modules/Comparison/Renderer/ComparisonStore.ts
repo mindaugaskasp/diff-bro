@@ -1,9 +1,9 @@
 import type { StoreDefinition } from 'pinia'
-import type { Comparable } from '../Domain/ComparisonAdapter'
-import type { ComparisonView } from '../Domain/ComparisonView'
-import type { Lock } from '../Domain/Lock'
-import type { FormatBanner, FormatHint } from '../Domain/mergeFormatBanner'
-import type { StructureDiff } from '../Domain/TreeRow'
+import type { Comparable } from '../Domain/Adapter/ComparisonAdapter'
+import type { ComparisonView } from '../Domain/ViewOption/ComparisonView'
+import type { Lock } from '../Domain/Lockfile/Lock'
+import type { FormatBanner, FormatHint } from '../Domain/FormatHint/mergeFormatBanner'
+import type { StructureDiff } from '../Domain/Structure/TreeRow'
 import type {
   ComparisonSnapshot,
   ComparisonState,

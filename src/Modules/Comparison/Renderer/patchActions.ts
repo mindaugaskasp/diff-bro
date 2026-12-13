@@ -1,5 +1,5 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import { applyUnifiedDiff } from '../Domain/applyUnifiedDiff'
+import { applyUnifiedDiff } from '../Domain/Patch/applyUnifiedDiff'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { LoadedSide } from './ComparisonState'
 import type { ComparisonSelf, OutletActions } from './ComparisonStore'

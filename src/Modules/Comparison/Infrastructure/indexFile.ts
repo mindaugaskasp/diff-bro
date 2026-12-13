@@ -1,8 +1,8 @@
 import { open } from 'node:fs/promises'
-import type { LineIndex } from '../Domain/LineIndex'
-import { LineIndexBuilder } from '../Domain/LineIndexBuilder'
-import { LineParser } from '../Domain/LineParser'
-import { MAX_INDEXED_LINES } from '../Domain/maxIndexedLines'
+import type { LineIndex } from '../Domain/LineIndex/LineIndex'
+import { LineIndexBuilder } from '../Domain/LineIndex/LineIndexBuilder'
+import { LineParser } from '../Domain/LineIndex/LineParser'
+import { MAX_INDEXED_LINES } from '../Domain/LineIndex/maxIndexedLines'
 
 const CHUNK_BYTES = 1_048_576
 

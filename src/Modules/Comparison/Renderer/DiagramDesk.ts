@@ -1,5 +1,5 @@
 import type { Persistence } from '../../../Shared/Ports/Persistence'
-import type { Graph } from '../Domain/Graph'
+import type { Graph } from '../Domain/Diagram/Graph'
 
 // What drawing a diagram reaches outside the module.
 export interface DiagramDesk {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { nextTick, reactive } from 'vue'
-import type { Graph } from '../../../../src/Modules/Comparison/Domain/Graph'
+import type { Graph } from '../../../../src/Modules/Comparison/Domain/Diagram/Graph'
 import { useDiagramDiff } from '../../../../src/Modules/Comparison/Renderer/useDiagramDiff'
 
 type Model = Graph | { error: string } | null

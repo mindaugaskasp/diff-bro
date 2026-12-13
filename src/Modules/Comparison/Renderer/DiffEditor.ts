@@ -1,4 +1,4 @@
-import type { LineChange } from '../Domain/diffLineStats'
+import type { LineChange } from '../Domain/Toolbar/diffLineStats'
 
 export interface EditorSide {
   readonly text: string

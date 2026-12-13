@@ -8,12 +8,12 @@ import {
   shallowRef,
   watch
 } from 'vue'
-import { buildRowPlan } from '../Domain/buildRowPlan'
-import { lineSpanOf } from '../Domain/lineSpanOf'
-import type { RowPlan, StreamRow } from '../Domain/RowPlan'
-import { rowsIn } from '../Domain/rowsIn'
+import { buildRowPlan } from '../Domain/RowPlan/buildRowPlan'
+import { lineSpanOf } from '../Domain/RowPlan/lineSpanOf'
+import type { RowPlan, StreamRow } from '../Domain/RowPlan/RowPlan'
+import { rowsIn } from '../Domain/RowPlan/rowsIn'
 import type { RowWindow } from '../../../Shared/Kernel/rowWindow'
-import { STREAM_ROW_HEIGHT } from '../Domain/streamRowHeight'
+import { STREAM_ROW_HEIGHT } from '../Domain/RowPlan/streamRowHeight'
 import { zoomedPx } from '../../../Shared/Kernel/zoomedPx'
 import type { StreamClient } from '../Contract/StreamClient'
 import type { LoadedSide, SideName } from './ComparisonState'

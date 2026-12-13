@@ -1,4 +1,4 @@
-import { sideName } from '../Domain/sideName'
+import { sideName } from '../Domain/Side/sideName'
 import type { LoadedSide, SideName } from './ComparisonState'
 import type { ClipboardActions, ComparisonSelf } from './ComparisonStore'
 

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { crc32 } from 'node:zlib'
-import { HASH_ALGORITHMS } from '../Domain/hashAlgorithms'
+import { HASH_ALGORITHMS } from '../Domain/FileRead/hashAlgorithms'
 import { hexCrc } from './hexCrc'
 
 // Every digest of some bytes already in hand.

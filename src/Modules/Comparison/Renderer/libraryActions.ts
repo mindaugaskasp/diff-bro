@@ -1,5 +1,5 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import { recordOf } from '../Domain/recordOf'
+import { recordOf } from '../Domain/Record/recordOf'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { LoadedSide } from './ComparisonState'
 import type { ComparisonSelf, LibraryActions } from './ComparisonStore'

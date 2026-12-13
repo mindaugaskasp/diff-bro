@@ -4,8 +4,8 @@
 // The DOM/Monaco viewing ceiling is measured in the Docker env, not here.
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { MAX_DIFF_LINES } from '../../src/Modules/Comparison/Domain/maxDiffLines'
-import { toUnifiedDiff } from '../../src/Modules/Comparison/Domain/toUnifiedDiff'
+import { MAX_DIFF_LINES } from '../../src/Modules/Comparison/Domain/Patch/maxDiffLines'
+import { toUnifiedDiff } from '../../src/Modules/Comparison/Domain/Patch/toUnifiedDiff'
 import { parseXlsx as readXlsx } from '../../src/Modules/Spreadsheet/index'
 import { alignRows } from '../../src/Modules/Spreadsheet/renderer'
 

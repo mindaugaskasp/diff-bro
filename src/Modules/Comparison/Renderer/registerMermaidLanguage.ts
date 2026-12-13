@@ -1,4 +1,4 @@
-import { MERMAID_KEYWORDS } from '../Domain/mermaidKeywords'
+import { MERMAID_KEYWORDS } from '../Domain/Diagram/mermaidKeywords'
 
 interface MonacoLanguages {
   ['getLanguages'](): readonly { readonly id: string }[]

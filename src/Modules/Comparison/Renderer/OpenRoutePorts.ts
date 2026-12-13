@@ -1,4 +1,4 @@
-import type { OpenedDraft } from '../Domain/openedFileDraft'
+import type { OpenedDraft } from '../Domain/Opening/openedFileDraft'
 import type { FilePort } from './ComparisonPorts'
 import type { ComparisonStore } from './ComparisonStore'
 import type { OpenChoice, OpenPrompt } from './createOpenPromptStore'

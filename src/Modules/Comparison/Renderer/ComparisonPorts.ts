@@ -1,8 +1,8 @@
 import type { Result } from '../../../Shared/Kernel/Result'
-import type { Comparable } from '../Domain/ComparisonAdapter'
-import type { Lock } from '../Domain/Lock'
-import type { FormatHint } from '../Domain/mergeFormatBanner'
-import type { StructureDiff } from '../Domain/TreeRow'
+import type { Comparable } from '../Domain/Adapter/ComparisonAdapter'
+import type { Lock } from '../Domain/Lockfile/Lock'
+import type { FormatHint } from '../Domain/FormatHint/mergeFormatBanner'
+import type { StructureDiff } from '../Domain/Structure/TreeRow'
 import type { ComparisonSnapshot, LoadedSide } from './ComparisonState'
 
 // Reading files, which main does. A closed picker and a declined load

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import { diffLocks } from '../../Domain/diffLocks'
+import { diffLocks } from '../../Domain/Lockfile/diffLocks'
 import type { ViewerDesk } from '../ViewerDesk'
 import DepsStatusBand from './DepsStatusBand.vue'
 import PaneLabels from './PaneLabels.vue'

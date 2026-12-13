@@ -5,7 +5,7 @@ import type {
 import type { FileStore } from '../../../../src/Modules/Comparison/Application/Ports/FileStore'
 import type { PathRules } from '../../../../src/Modules/Comparison/Application/Ports/PathRules'
 import type { Readers } from '../../../../src/Modules/Comparison/Application/Ports/Readers'
-import type { LineIndex } from '../../../../src/Modules/Comparison/Domain/LineIndex'
+import type { LineIndex } from '../../../../src/Modules/Comparison/Domain/LineIndex/LineIndex'
 
 // A disk, a person and a set of readers small enough to state in a case.
 export interface World {

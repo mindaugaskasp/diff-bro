@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
-import { hasSplitPanes } from '../../Domain/hasSplitPanes'
+import { hasSplitPanes } from '../../Domain/ViewOption/hasSplitPanes'
 import type { ComparisonStore } from '../ComparisonStore'
 import type { LoadedSide, SideName } from '../ComparisonState'
 

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
-import { diagramFault } from '../../Domain/diagramFault'
-import { diagramPaperFor } from '../../Domain/diagramPaperFor'
-import { effectiveDiagramMode } from '../../Domain/effectiveDiagramMode'
+import { diagramFault } from '../../Domain/Diagram/diagramFault'
+import { diagramPaperFor } from '../../Domain/Diagram/diagramPaperFor'
+import { effectiveDiagramMode } from '../../Domain/Diagram/effectiveDiagramMode'
 import type { DiagramDesk } from '../DiagramDesk'
 
 // A Mermaid source, drawn. The drawing is adopted as a node, never

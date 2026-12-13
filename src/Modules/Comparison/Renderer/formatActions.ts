@@ -1,4 +1,4 @@
-import type { FormatHint } from '../Domain/mergeFormatBanner'
+import type { FormatHint } from '../Domain/FormatHint/mergeFormatBanner'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { LoadedSide, SideName } from './ComparisonState'
 import type { ComparisonSelf, FormatActions } from './ComparisonStore'

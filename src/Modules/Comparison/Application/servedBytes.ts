@@ -1,10 +1,10 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
-import { isBinaryHead } from '../Domain/isBinaryHead'
-import { isXlsxArchive } from '../Domain/isXlsxArchive'
-import type { ReadRefusal, ServedFile } from '../Domain/ServedFile'
-import { SPREADSHEET_CAP_BYTES } from '../Domain/spreadsheetCapBytes'
+import { isBinaryHead } from '../Domain/FileRead/isBinaryHead'
+import { isXlsxArchive } from '../Domain/FileRead/isXlsxArchive'
+import type { ReadRefusal, ServedFile } from '../Domain/FileRead/ServedFile'
+import { SPREADSHEET_CAP_BYTES } from '../Domain/FileRead/spreadsheetCapBytes'
 import type { Readers } from './Ports/Readers'
 
 interface Named {

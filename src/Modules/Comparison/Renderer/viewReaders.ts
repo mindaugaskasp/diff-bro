@@ -1,10 +1,14 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import type { Comparable } from '../Domain/ComparisonAdapter'
-import type { ComparisonView } from '../Domain/ComparisonView'
-import { isMermaid } from '../Domain/isMermaid'
-import type { Lock } from '../Domain/Lock'
-import { type FormatBanner, type FormatHint, mergeFormatBanner } from '../Domain/mergeFormatBanner'
-import type { StructureDiff } from '../Domain/TreeRow'
+import type { Comparable } from '../Domain/Adapter/ComparisonAdapter'
+import type { ComparisonView } from '../Domain/ViewOption/ComparisonView'
+import { isMermaid } from '../Domain/Diagram/isMermaid'
+import type { Lock } from '../Domain/Lockfile/Lock'
+import {
+  type FormatBanner,
+  type FormatHint,
+  mergeFormatBanner
+} from '../Domain/FormatHint/mergeFormatBanner'
+import type { StructureDiff } from '../Domain/Structure/TreeRow'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { LoadedSide } from './ComparisonState'
 import type { ComparisonSelf, ViewReaders } from './ComparisonStore'

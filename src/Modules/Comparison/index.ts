@@ -1,6 +1,6 @@
 export { batchOpenFiles } from './Application/batchOpenFiles'
-export { diffLines } from './Domain/diffLines'
-export { toUnifiedDiff } from './Domain/toUnifiedDiff'
+export { diffLines } from './Domain/Patch/diffLines'
+export { toUnifiedDiff } from './Domain/Patch/toUnifiedDiff'
 export { hashBuffer } from './Infrastructure/hashBuffer'
 export { hashFile } from './Infrastructure/hashFile'
 export { startComparison } from './Infrastructure/startComparison'

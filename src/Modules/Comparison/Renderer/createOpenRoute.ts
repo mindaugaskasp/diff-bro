@@ -1,7 +1,7 @@
-import { fileNameOf } from '../Domain/fileNameOf'
+import { fileNameOf } from '../Domain/Opening/fileNameOf'
 import { t } from '../../../Shared/Ui/Locale/t'
-import { openedFileDraft } from '../Domain/openedFileDraft'
-import { openWithTarget } from '../Domain/openWithTarget'
+import { openedFileDraft } from '../Domain/Opening/openedFileDraft'
+import { openWithTarget } from '../Domain/Opening/openWithTarget'
 import type { LoadedSide } from './ComparisonState'
 import type { OpenRoutePorts } from './OpenRoutePorts'
 

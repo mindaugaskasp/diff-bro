@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
-import type { StreamRow } from '../../Domain/RowPlan'
+import type { StreamRow } from '../../Domain/RowPlan/RowPlan'
 import { useStreamedDiff } from '../useStreamedDiff'
 import type { ViewerDesk } from '../ViewerDesk'
 import PaneLabels from './PaneLabels.vue'

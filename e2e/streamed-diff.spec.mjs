@@ -9,7 +9,7 @@ import { join } from 'node:path'
 // filesystem and real layout. jsdom has neither.
 //
 // So: build files genuinely past the 32 MB threshold in
-// src/Modules/Comparison/Domain/streamThresholdBytes.ts, open them through the
+// src/Modules/Comparison/Domain/FileRead/streamThresholdBytes.ts, open them through the
 // (stubbed) native dialog, and assert the streamed viewer took over from Monaco.
 
 // Comfortably past STREAM_THRESHOLD_BYTES (32 MB) without making the fixture

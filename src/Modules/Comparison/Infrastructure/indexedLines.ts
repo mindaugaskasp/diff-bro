@@ -1,6 +1,6 @@
-import { numberAt } from '../Domain/numberAt'
+import { numberAt } from '../Domain/Alignment/numberAt'
 import { type FileHandle, open } from 'node:fs/promises'
-import type { LineIndex } from '../Domain/LineIndex'
+import type { LineIndex } from '../Domain/LineIndex/LineIndex'
 
 async function lineAt(...[file, index, line]: [FileHandle, LineIndex, number]): Promise<string> {
   const length = numberAt(index.lengths, line)

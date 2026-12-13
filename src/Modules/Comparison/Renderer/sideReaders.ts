@@ -1,4 +1,4 @@
-import type { Comparable } from '../Domain/ComparisonAdapter'
+import type { Comparable } from '../Domain/Adapter/ComparisonAdapter'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { ComparisonSelf, SideReaders } from './ComparisonStore'
 import { hasPasted } from './hasPasted'

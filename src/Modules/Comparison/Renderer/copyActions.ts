@@ -1,5 +1,5 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import { copyableSide } from '../Domain/copyableSide'
+import { copyableSide } from '../Domain/Side/copyableSide'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { ComparisonSelf, OutletActions } from './ComparisonStore'
 import { patchFileOf } from './patchFileOf'

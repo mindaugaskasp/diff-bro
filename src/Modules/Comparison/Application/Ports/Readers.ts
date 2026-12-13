@@ -1,6 +1,6 @@
-import type { Alignment } from '../../Domain/diffDigests'
-import type { DigestSide } from '../../Domain/DigestSide'
-import type { LineIndex } from '../../Domain/LineIndex'
+import type { Alignment } from '../../Domain/Alignment/diffDigests'
+import type { DigestSide } from '../../Domain/LineIndex/DigestSide'
+import type { LineIndex } from '../../Domain/LineIndex/LineIndex'
 
 // What turns bytes and files into what a window is shown.
 export interface Readers {

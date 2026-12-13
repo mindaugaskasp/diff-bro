@@ -1,9 +1,9 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
-import type { LineIndex } from '../Domain/LineIndex'
-import { lineWindow } from '../Domain/lineWindow'
-import { MAX_INDEXED_LINES } from '../Domain/maxIndexedLines'
+import type { LineIndex } from '../Domain/LineIndex/LineIndex'
+import { lineWindow } from '../Domain/LineIndex/lineWindow'
+import { MAX_INDEXED_LINES } from '../Domain/LineIndex/maxIndexedLines'
 import type { Readers } from './Ports/Readers'
 import type { ReadGateService } from './ReadGateService'
 

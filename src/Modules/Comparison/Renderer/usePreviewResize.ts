@@ -1,8 +1,8 @@
 import { type Ref, getCurrentInstance, onBeforeUnmount, ref } from 'vue'
 import type { Persistence } from '../../../Shared/Ports/Persistence'
-import { clampPreviewHeight } from '../Domain/clampPreviewHeight'
-import { PREVIEW_HEIGHT } from '../Domain/previewHeight'
-import { recordOf } from '../Domain/recordOf'
+import { clampPreviewHeight } from '../Domain/Resize/clampPreviewHeight'
+import { PREVIEW_HEIGHT } from '../Domain/Resize/previewHeight'
+import { recordOf } from '../Domain/Record/recordOf'
 
 const KEPT_AS = 'mermaidPreview'
 

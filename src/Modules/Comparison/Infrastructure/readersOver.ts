@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises'
 import type { Readers } from '../Application/Ports/Readers'
-import { diffDigests } from '../Domain/diffDigests'
+import { diffDigests } from '../Domain/Alignment/diffDigests'
 import type { ComparisonPorts } from './ComparisonPorts'
 import { decodeText } from './decodeText'
 import { indexedLines } from './indexedLines'

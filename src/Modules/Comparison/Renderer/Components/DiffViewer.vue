@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import type { Comparable } from '../../Domain/ComparisonAdapter'
-import { diffLineStats } from '../../Domain/diffLineStats'
+import type { Comparable } from '../../Domain/Adapter/ComparisonAdapter'
+import { diffLineStats } from '../../Domain/Toolbar/diffLineStats'
 import type { DiffEditor, EditorSide, EditorView } from '../DiffEditor'
 import type { ViewerDesk } from '../ViewerDesk'
 import PaneLabels from './PaneLabels.vue'

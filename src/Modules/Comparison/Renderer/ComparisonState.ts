@@ -1,4 +1,4 @@
-import type { LoadedFile } from '../Domain/ComparisonAdapter'
+import type { LoadedFile } from '../Domain/Adapter/ComparisonAdapter'
 
 // A side as it was loaded, or what main said in place of one.
 export interface LoadedSide extends LoadedFile {

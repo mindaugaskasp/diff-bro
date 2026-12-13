@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { LockDiff } from '../../Domain/LockDiff'
+import type { LockDiff } from '../../Domain/Lockfile/LockDiff'
 
 defineProps<{ moved: LockDiff }>()
 </script>

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { crc32 } from 'node:zlib'
-import { HASH_ALGORITHMS } from '../Domain/hashAlgorithms'
+import { HASH_ALGORITHMS } from '../Domain/FileRead/hashAlgorithms'
 import { hexCrc } from './hexCrc'
 
 // The same digests, a chunk at a time: nothing accumulates but the hash

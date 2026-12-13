@@ -1,5 +1,5 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import { shouldRestoreSemantic } from '../Domain/shouldRestoreSemantic'
+import { shouldRestoreSemantic } from '../Domain/ViewOption/shouldRestoreSemantic'
 import type { ComparisonSnapshot } from './ComparisonState'
 import type { ComparisonSelf, KeepActions } from './ComparisonStore'
 import { restoredState } from './restoredState'
