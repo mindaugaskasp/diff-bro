@@ -30,7 +30,7 @@ import { zoomLabel } from '../../../Modules/Comparison/renderer'
 import { loginItem, shortcutDesk } from '../../../App/Renderer/settingsDesks'
 import { useEditorFontStore } from '../../../App/Renderer/useEditorFontStore'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import { MOD } from '../keys'
+import { MOD } from '../../../Shared/Ui/mod'
 
 const ui = useUiStore()
 const settings = useSettingsStore()

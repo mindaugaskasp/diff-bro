@@ -1,7 +1,7 @@
 import { type ComputedRef, computed } from 'vue'
 import { SNIPPET_FILE_ERROR_KEYS, snippetFile } from '../../Modules/Clipboard/renderer'
 import { t } from '../../Shared/Ui/t'
-import { MOD } from '../../renderer/src/keys.js'
+import { MOD } from '../../Shared/Ui/mod'
 import { useCopyAsFile } from './useCopyAsFile'
 import { useDiffStore } from './useDiffStore'
 import { useLanStore } from './useLanStore'

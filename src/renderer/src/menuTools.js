@@ -1,8 +1,8 @@
 // The Tools menu's items, lifted out of buildMenus, which is at its size cap.
 // The Tools panel's job groups (TextTools' toolGroups.ts), mirroring the native menu
 // (src/main/menuSections.js) and sharing its catalogue keys.
-import { MOD } from './keys'
-import { t } from './i18n'
+import { MOD } from '../../Shared/Ui/mod'
+import { t } from '../../Shared/Ui/t'
 
 const tool = (run, key, action, keys) => ({
   label: t(key),

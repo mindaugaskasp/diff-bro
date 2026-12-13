@@ -1,11 +1,12 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import QuickLook from './components/QuickLook.vue'
-import { installErrorHandlers } from './errorHandlers'
-import { installUpdateRecovery } from './updateRecovery'
+import { vueErrorHandler } from '../../App/Renderer/vueErrorHandler'
+import { installWindowErrorHandlers } from '../../App/Renderer/installWindowErrorHandlers'
+import { installUpdateRecovery } from '../../App/Renderer/installUpdateRecovery'
 import { normalizeTheme, osTheme, resolveTheme, themeForDay } from '../../Modules/Settings/renderer'
-import { loadPersisted } from './persist'
-import { i18n } from './i18n'
+import { storedText } from '../../App/Renderer/storedText'
+import { appI18n as i18n } from '../../App/Renderer/appI18n'
 import './styles/tokens.css'
 import './styles/themes.css'
 import './styles/base.css'
@@ -16,13 +17,13 @@ import './styles/ui.css'
 function applyTheme() {
   let rotate
   try {
-    rotate = JSON.parse(loadPersisted('settings') ?? '{}')?.rotateThemeDaily === true
+    rotate = JSON.parse(storedText('settings') ?? '{}')?.rotateThemeDaily === true
   } catch {
     rotate = false
   }
   document.documentElement.dataset.theme = rotate
     ? themeForDay()
-    : resolveTheme(normalizeTheme(loadPersisted('theme')), osTheme.isDark())
+    : resolveTheme(normalizeTheme(storedText('theme')), osTheme.isDark())
 }
 applyTheme()
 osTheme.onChange(applyTheme)
@@ -33,6 +34,7 @@ const app = createApp(QuickLook)
 app.use(pinia)
 app.use(i18n)
 // Catch uncaught errors before the UI mounts, so even a startup failure logs.
-installErrorHandlers(app, pinia)
+app.config.errorHandler = vueErrorHandler(pinia)
+installWindowErrorHandlers(pinia)
 app.mount('#app')
 installUpdateRecovery()

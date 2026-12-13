@@ -1,6 +1,6 @@
 import { type Ref, ref } from 'vue'
 import { HISTORY_WIDTH, clampHistoryWidth, historyWidthOf } from '../../Modules/Snippets/renderer'
-import { savePersisted } from '../../renderer/src/persist.js'
+import { storeText } from './storeText'
 import { storedText } from './storedText'
 import { type EdgeDragging, useEdgeDrag } from './useEdgeDrag'
 
@@ -13,7 +13,7 @@ export function useHistoryResize(
 ): EdgeDragging & { width: Ref<number>; reset: () => void } {
   const width = ref(historyWidthOf(storedText(KEY)))
   const keep = (): void => {
-    savePersisted(KEY, JSON.stringify({ width: width.value }))
+    storeText(KEY, JSON.stringify({ width: width.value }))
   }
   const dragging = useEdgeDrag({
     width,

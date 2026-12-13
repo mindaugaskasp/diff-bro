@@ -1,6 +1,6 @@
 <script setup>
 // The same buttons viewing and editing, so none moves under the pointer.
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 import { computed, toRef } from 'vue'
 import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
 import { useSnippetDocMenu } from '../../../App/Renderer/useSnippetDocMenu'

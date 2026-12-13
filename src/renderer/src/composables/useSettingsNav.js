@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue'
-import { isWindows } from '../keys'
+import { isWindows } from '../../../Shared/Ui/isWindows'
 import { useUiStore } from '../stores/uiStore'
 import { navAfterGroupClick, navForPage, settingsGroups } from '../../../Modules/Settings/renderer'
 

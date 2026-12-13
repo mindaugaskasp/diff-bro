@@ -2,7 +2,8 @@
 // suite beside it was frozen through the conversion; only these bindings moved.
 import { createPinia, setActivePinia } from 'pinia'
 import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
-import { loadPersisted, savePersisted } from '../../../src/renderer/src/persist.js'
+import { storedText } from '../../../src/App/Renderer/storedText'
+import { storeText } from '../../../src/App/Renderer/storeText'
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
 
@@ -128,9 +129,9 @@ export function clearNotice(): void {
 }
 
 export function keepSession(text: string): void {
-  savePersisted('session', text)
+  storeText('session', text)
 }
 
 export function keptSession(): string | null {
-  return loadPersisted('session') as string | null
+  return storedText('session')
 }

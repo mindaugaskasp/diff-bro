@@ -1,5 +1,5 @@
 <script setup>
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 import { computed, nextTick, ref, onMounted } from 'vue'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { TTL_OPTIONS } from '../../../App/Renderer/vaultViews'

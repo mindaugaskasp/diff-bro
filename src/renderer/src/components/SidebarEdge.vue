@@ -1,7 +1,7 @@
 <script setup>
 // Shows and hides the sidebar from its edge (#144, Q13): a handle on the seam
 // while it is open, a strip at the window's left edge while it is collapsed.
-import { MOD } from '../keys'
+import { MOD } from '../../../Shared/Ui/mod'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 

@@ -1,5 +1,5 @@
 <script setup>
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 import { computed, onMounted, ref } from 'vue'
 import { useArmedAction } from '../../../Shared/Ui/useArmedAction'
 

@@ -1,7 +1,7 @@
 import { type Ref, ref } from 'vue'
 import { clampSidebarWidth } from '../../Shared/Ui/clampSidebarWidth'
 import { sidebarWidthOf } from '../../Shared/Ui/sidebarWidthOf'
-import { savePersisted } from '../../renderer/src/persist.js'
+import { storeText } from './storeText'
 import { storedText } from './storedText'
 import { type EdgeDragging, useEdgeDrag } from './useEdgeDrag'
 
@@ -16,7 +16,7 @@ export function useSidebarResize(): EdgeDragging & { width: Ref<number> } {
     width,
     widthAfter: (from, moved) => clampSidebarWidth(from + moved),
     keep: (): void => {
-      savePersisted(KEY, JSON.stringify({ width: width.value }))
+      storeText(KEY, JSON.stringify({ width: width.value }))
     }
   })
   return { width, ...dragging }

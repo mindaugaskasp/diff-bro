@@ -2,12 +2,11 @@
 // Formatting toolbar for the snippet editor's rich-markup languages. Each button
 // emits its action id; the buttons + transforms live in the per-language markup
 // util (jiraMarkup / markdownMarkup), passed in as `actions`.
-import { arrayOfShape } from '../utils/props'
+import { arrayOfShape } from '../../../Shared/Ui/arrayOfShape'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 
 defineProps({
-  /** @type {import('../types').MarkupAction[]} */
   actions: { type: Array, required: true, validator: arrayOfShape('id') },
   disabled: { type: Boolean, default: false }
 })

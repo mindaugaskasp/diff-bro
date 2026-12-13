@@ -1,6 +1,6 @@
 import { osTheme } from '../../Modules/Settings/renderer'
 import { MAX_RECENT_TOOLS } from '../../Modules/TextTools/renderer'
-import { platformId } from '../../renderer/src/keys.js'
+import { platformId } from '../../Shared/Ui/platformId'
 import { isLocale } from '../../Shared/I18n/isLocale'
 import { defaultQuickLookShortcut } from '../../Shared/Kernel/defaultQuickLookShortcut'
 

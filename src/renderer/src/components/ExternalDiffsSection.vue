@@ -7,13 +7,13 @@ import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import SavedDiffRow from './SavedDiffRow.vue'
 import { provideRowReorder } from '../../../Shared/Ui/provideRowReorder'
 import SectionHeader from '../../../Shared/Ui/SectionHeader.vue'
-import { MOD } from '../keys'
+import { MOD } from '../../../Shared/Ui/mod'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useNewRowMarker } from '../../../Shared/Ui/useNewRowMarker'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useUiStore } from '../stores/uiStore'
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 
 const props = defineProps({
   search: { type: String, default: '' },

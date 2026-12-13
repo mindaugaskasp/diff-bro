@@ -1,4 +1,5 @@
-import { isMac, platformId } from '../../renderer/src/keys.js'
+import { isMac } from '../../Shared/Ui/isMac'
+import { platformId } from '../../Shared/Ui/platformId'
 import { defaultQuickLookShortcut } from '../../Shared/Kernel/defaultQuickLookShortcut'
 
 // Main, by what two panes of the settings ask of it. The shapes are

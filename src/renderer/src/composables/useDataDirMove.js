@@ -2,7 +2,7 @@ import { isSnippetTab } from '../../../Modules/Tabs/renderer'
 import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 
 /**
  * Settings ▸ Storage: move the data folder, then restart into it. Snippet drafts

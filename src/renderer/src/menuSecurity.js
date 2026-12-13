@@ -1,6 +1,6 @@
 // The Security menu's items, lifted out of buildMenus, which is at its size cap.
 // `run` is passed in so this stays a plain data builder with no store reach.
-import { t } from './i18n'
+import { t } from '../../Shared/Ui/t'
 
 /** @param {(action: string) => void} run */
 export const securityItems = (run) => [

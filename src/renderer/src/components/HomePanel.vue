@@ -9,7 +9,7 @@ import { sidebarRecent } from '../../../Shared/Ui/sidebarRecent'
 import { rowKind } from '../../../Shared/Ui/rowKind'
 import { namedTools, toolHue } from '../../../Modules/TextTools/renderer'
 import { ageOf } from '../../../Shared/Ui/ageOf'
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import HomeDeleteButton from './HomeDeleteButton.vue'
 

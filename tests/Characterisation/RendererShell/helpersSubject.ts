@@ -2,16 +2,18 @@
 // shape checks, the platform's key labels and the stored files. The suites
 // beside it are frozen through the conversion; only these bindings move.
 import { vi } from 'vitest'
-import * as props from '../../../src/renderer/src/utils/props.js'
-import * as persist from '../../../src/renderer/src/persist.js'
+import { shapeCheck as ownShapeCheck } from '../../../src/Shared/Ui/shapeCheck'
+import { arrayOfShape as ownArrayOfShape } from '../../../src/Shared/Ui/arrayOfShape'
+import { storedText as ownStoredText } from '../../../src/App/Renderer/storedText'
+import { storeText as ownStoreText } from '../../../src/App/Renderer/storeText'
+import { holdWrites as ownHoldWrites } from '../../../src/App/Renderer/holdWrites'
+import { releaseWrites as ownReleaseWrites } from '../../../src/App/Renderer/releaseWrites'
+import { storedJson as ownStoredJson } from '../../../src/App/Renderer/storedJson'
 
 type Check = (candidate: unknown) => boolean
-type Loose = (...given: readonly unknown[]) => unknown
-const run = (rule: unknown, ...given: readonly unknown[]): never =>
-  (rule as Loose)(...given) as never
 
-export const shapeCheck = (...keys: readonly string[]): Check => run(props.shaped, ...keys)
-export const arrayOfShape = (...keys: readonly string[]): Check => run(props.arrayOfShape, ...keys)
+export const shapeCheck = (...keys: readonly string[]): Check => ownShapeCheck(...keys)
+export const arrayOfShape = (...keys: readonly string[]): Check => ownArrayOfShape(...keys)
 
 export interface PlatformKeys {
   readonly isMac: boolean
@@ -24,17 +26,17 @@ export interface PlatformKeys {
 export async function keysOn(platform: string): Promise<PlatformKeys> {
   Object.defineProperty(navigator, 'platform', { value: platform, configurable: true })
   vi.resetModules()
-  const keys = (await import('../../../src/renderer/src/keys.js')) as unknown as {
-    isMac: boolean
-    isWindows: boolean
-    MOD: string
-    platformId: string
-  }
+  const [mac, windows, modifier, id] = await Promise.all([
+    import('../../../src/Shared/Ui/isMac'),
+    import('../../../src/Shared/Ui/isWindows'),
+    import('../../../src/Shared/Ui/mod'),
+    import('../../../src/Shared/Ui/platformId')
+  ])
   return {
-    isMac: keys.isMac,
-    isWindows: keys.isWindows,
-    modifier: keys.MOD,
-    platformId: keys.platformId
+    isMac: mac.isMac,
+    isWindows: windows.isWindows,
+    modifier: modifier.MOD,
+    platformId: id.platformId
   }
 }
 
@@ -42,13 +44,15 @@ export function restorePlatform(): void {
   Reflect.deleteProperty(navigator, 'platform')
 }
 
-export const storedText = (name: string): string | null => run(persist.loadPersisted, name)
-export const storeText = (name: string, contents: string): void =>
-  run(persist.savePersisted, name, contents)
-export const holdWrites = (names: readonly string[]): void => run(persist.holdPersisted, names)
-export const releaseWrites = (isCommitted: boolean): void =>
-  run(persist.releasePersisted, isCommitted)
+export const storedText = (name: string): string | null => ownStoredText(name)
+export const storeText = (name: string, contents: string): void => {
+  ownStoreText(name, contents)
+}
+export const holdWrites = (names: readonly string[]): void => {
+  ownHoldWrites(names)
+}
+export const releaseWrites = (isCommitted: boolean): void => {
+  ownReleaseWrites(isCommitted)
+}
 export const storedJson = (name: string, fallback?: object): unknown =>
-  fallback === undefined
-    ? run(persist.loadPersistedJson, name)
-    : run(persist.loadPersistedJson, name, fallback)
+  fallback === undefined ? ownStoredJson(name) : ownStoredJson(name, fallback)

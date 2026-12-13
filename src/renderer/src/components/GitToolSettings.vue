@@ -3,7 +3,7 @@
 // registration — unticking it removes the launcher and the git config again.
 import { onMounted, ref } from 'vue'
 import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 
 const status = ref(null)
 const busy = ref(false)

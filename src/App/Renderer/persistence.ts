@@ -1,9 +1,10 @@
 import type { Persistence } from '../../Shared/Ports/Persistence'
-import { loadPersistedJson, savePersisted } from '../../renderer/src/persist.js'
+import { storedJson } from './storedJson'
+import { storeText } from './storeText'
 
 export const persistence: Persistence = {
-  restore: (name) => loadPersistedJson(name),
+  restore: (name) => storedJson(name),
   persist: (name, state): void => {
-    savePersisted(name, JSON.stringify(state))
+    storeText(name, JSON.stringify(state))
   }
 }

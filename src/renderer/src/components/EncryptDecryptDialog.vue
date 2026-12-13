@@ -13,7 +13,7 @@ import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLengt
 import { useFileTextDrop } from '../../../App/Renderer/useFileTextDrop'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { useUiStore } from '../stores/uiStore'
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 
 const store = useDiffStore()
 

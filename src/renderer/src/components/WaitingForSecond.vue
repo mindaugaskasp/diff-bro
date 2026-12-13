@@ -11,7 +11,6 @@ const props = defineProps({
   name: { type: String, required: true },
   /** Which side is still empty — 'left' or 'right'. */
   missing: { type: String, required: true },
-  /** @type {import('vue').PropType<import('../types').TextComparable|import('../types').SpreadsheetComparable|null>} */
   comparable: { type: Object, default: null }
 })
 

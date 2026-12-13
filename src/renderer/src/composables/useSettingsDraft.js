@@ -1,6 +1,8 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { holdPersisted, releasePersisted } from '../persist'
-import { activeLocale, setLocale as applyLocale } from '../i18n'
+import { holdWrites } from '../../../App/Renderer/holdWrites'
+import { releaseWrites } from '../../../App/Renderer/releaseWrites'
+import { activeLocale } from '../../../Shared/Ui/activeLocale'
+import { setLocale as applyLocale } from '../../../Shared/Ui/setLocale'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useEditorFontStore } from '../../../App/Renderer/useEditorFontStore'
 import { useUiStore } from '../stores/uiStore'
@@ -69,7 +71,7 @@ function restoreDraft(s, start, locale) {
     applyLocale(locale)
     window.api?.setLocale?.(locale)
   }
-  releasePersisted(false)
+  releaseWrites(false)
   s.settings.persist()
   s.tour.persist()
 }
@@ -88,12 +90,12 @@ export function useSettingsDraft({ close }) {
   function begin() {
     Object.assign(draft, { start: readDraft(stores), locale: activeLocale(), open: true })
     generation.value++
-    holdPersisted(DRAFTED_KEYS)
+    holdWrites(DRAFTED_KEYS)
   }
   function finish(commit) {
     if (!draft.open) return
     draft.open = false
-    if (commit) releasePersisted(true)
+    if (commit) releaseWrites(true)
     else restoreDraft(stores, draft.start, draft.locale)
   }
   function leave() {

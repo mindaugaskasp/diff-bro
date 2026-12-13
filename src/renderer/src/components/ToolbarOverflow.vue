@@ -7,21 +7,20 @@
 // the row folds actions into the menu, least important first. The label is
 // always the accessible name and the tip.
 import { computed, ref, watch } from 'vue'
-import { MOD } from '../keys'
+import { MOD } from '../../../Shared/Ui/mod'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useCommands } from '../composables/useCommands'
 import { usePopover } from '../../../Shared/Ui/usePopover'
 import { useToolbarOverflow } from '../../../Shared/Ui/useToolbarOverflow'
 import { FOLD_ORDER, toolbarActions } from '../../../Modules/Comparison/renderer'
-import { shaped } from '../utils/props'
+import { shapeCheck } from '../../../Shared/Ui/shapeCheck'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 const props = defineProps({
-  /** @type {import('../types').ToolbarState} */
   state: {
     type: Object,
     required: true,
-    validator: shaped('isStreamed', 'hasUnsavedWork', 'canSave', 'ready', 'comparableKind')
+    validator: shapeCheck('isStreamed', 'hasUnsavedWork', 'canSave', 'ready', 'comparableKind')
   }
 })
 

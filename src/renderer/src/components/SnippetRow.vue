@@ -4,7 +4,7 @@ import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { languageOf } from '../../../Modules/Snippets/renderer'
 import { rowKind } from '../../../Shared/Ui/rowKind'
 import { isSecret, ownTags } from '../../../Modules/Snippets/renderer'
-import { shaped } from '../utils/props'
+import { shapeCheck } from '../../../Shared/Ui/shapeCheck'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ShowInFolderButton from './ShowInFolderButton.vue'
 import { RowMeta } from '../../../Modules/Snippets/renderer'
@@ -16,8 +16,7 @@ import { useSnippetRowActions } from '../../../App/Renderer/snippetComposables'
 import { rowColorHex, rowColorId } from '../../../Modules/Snippets/renderer'
 
 const props = defineProps({
-  /** @type {import('vue').PropType<import('../types').SnippetEntry>} */
-  entry: { type: Object, required: true, validator: shaped('id', 'name', 'tags', 'createdAt') },
+  entry: { type: Object, required: true, validator: shapeCheck('id', 'name', 'tags', 'createdAt') },
   favorite: { type: Boolean, default: false },
   /** Which reorderable list this row is in, and where in the FULL group. */
   group: { type: String, default: '' },

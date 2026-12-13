@@ -8,7 +8,8 @@
 // this file inside its size caps and the width inside the window's minimum.
 import { isSnippetTab } from '../../../Modules/Tabs/renderer'
 import { computed } from 'vue'
-import { MOD, isMac } from '../keys'
+import { MOD } from '../../../Shared/Ui/mod'
+import { isMac } from '../../../Shared/Ui/isMac'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useUiStore } from '../stores/uiStore'
 import { useTabsStore } from '../../../App/Renderer/useTabsStore'

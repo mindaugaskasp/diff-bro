@@ -5,7 +5,8 @@ import {
   createConfigBackupStore
 } from '../../Modules/Backup/renderer'
 import type { ArchiveClient } from '../../Modules/Sharing/renderer'
-import { loadPersisted, savePersisted } from '../../renderer/src/persist.js'
+import { storedText } from './storedText'
+import { storeText } from './storeText'
 import { useSettingsStore } from './useSettingsStore'
 import { useSnippetStore } from './useSnippetStore'
 import { showNotice } from './showNotice'
@@ -34,7 +35,7 @@ async function collect(): Promise<ArchiveParts> {
     snippets: await useSnippetStore().fullBundle(),
     vault: await useVaultStore().fullBundle(),
     settings: useSettingsStore().backupState(),
-    session: loadPersisted('session')
+    session: storedText('session')
   }
 }
 
@@ -43,7 +44,7 @@ async function collect(): Promise<ArchiveParts> {
 async function apply(parts: ArchiveParts): Promise<void> {
   if (parts.snippets) await useSnippetStore().restoreBundle(parts.snippets)
   if (parts.vault) await useVaultStore().restoreBundle(parts.vault)
-  if (typeof parts.session === 'string') savePersisted('session', parts.session)
+  if (typeof parts.session === 'string') storeText('session', parts.session)
   if (parts.settings) useSettingsStore().restoreState(parts.settings)
 }
 

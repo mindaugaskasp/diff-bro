@@ -1,5 +1,5 @@
 import { type Ref, ref, unref } from 'vue'
-import { savePersisted } from '../../renderer/src/persist.js'
+import { storeText } from './storeText'
 import { storedText } from './storedText'
 
 // Which tag sections are closed, per list (#121), so a tag that appears
@@ -31,7 +31,7 @@ export function useTagSections(
     if (next.has(path)) next.delete(path)
     else next.add(path)
     closed.value = next
-    savePersisted(KEY, JSON.stringify({ ...allClosed(), [panel]: [...next] }))
+    storeText(KEY, JSON.stringify({ ...allClosed(), [panel]: [...next] }))
   }
   return { isOpen: (path) => unref(isSearching) || !closed.value.has(path), toggle }
 }

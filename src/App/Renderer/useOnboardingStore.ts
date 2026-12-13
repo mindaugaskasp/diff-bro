@@ -1,7 +1,8 @@
 import { createOnboardingStore } from '../../Modules/Onboarding/renderer'
 import { EXAMPLE_TAG } from '../../Modules/Snippets/renderer'
 import { tabContents } from '../../Modules/Tabs/renderer'
-import { loadPersistedJson, savePersisted } from '../../renderer/src/persist.js'
+import { storedJson } from './storedJson'
+import { storeText } from './storeText'
 import { onboardingShell } from './onboardingShell'
 import { openTourSample } from './openTourSample'
 import { prepareTip } from './prepareTip'
@@ -24,11 +25,11 @@ const appVersion = (): string => {
 export const useOnboardingStore = createOnboardingStore({
   progress: {
     fileContents: (): unknown => {
-      const file: unknown = loadPersistedJson('onboarding', NONE)
+      const file: unknown = storedJson('onboarding', NONE)
       return file === NONE ? null : file
     },
     store: (text): void => {
-      savePersisted('onboarding', text)
+      storeText('onboarding', text)
     },
     library: () => ({
       diffs: useVaultStore().entries.length,

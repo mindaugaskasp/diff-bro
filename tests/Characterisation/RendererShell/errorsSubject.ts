@@ -4,9 +4,10 @@
 // it are frozen through the conversion; only these bindings move.
 import { vi } from 'vitest'
 import type { Pinia } from 'pinia'
-import { useErrorStore } from '../../../src/renderer/src/stores/errorStore.js'
-import { installErrorHandlers as legacyInstall } from '../../../src/renderer/src/errorHandlers.js'
-import { installUpdateRecovery as legacyRecovery } from '../../../src/renderer/src/updateRecovery.js'
+import { useErrorStore } from '../../../src/App/Renderer/useErrorStore'
+import { vueErrorHandler } from '../../../src/App/Renderer/vueErrorHandler'
+import { installWindowErrorHandlers } from '../../../src/App/Renderer/installWindowErrorHandlers'
+import { installUpdateRecovery as ownRecovery } from '../../../src/App/Renderer/installUpdateRecovery'
 
 export interface ErrorShelf {
   readonly ['visible']: boolean
@@ -16,26 +17,42 @@ export interface ErrorShelf {
   readonly dismiss: () => void
 }
 
-export const errorShelf = (pinia?: Pinia): ErrorShelf =>
-  pinia === undefined ? useErrorStore() : useErrorStore(pinia)
+// The store answers 'recorded' or 'ignored'; the suite asks whether it recorded.
+export const errorShelf = (pinia?: Pinia): ErrorShelf => {
+  const store = pinia === undefined ? useErrorStore() : useErrorStore(pinia)
+  return {
+    get ['visible'](): boolean {
+      return store.visible
+    },
+    get lastError(): ErrorShelf['lastError'] {
+      return store.lastError
+    },
+    ['capture']: (reason, context) =>
+      (context === undefined ? store.capture(reason) : store.capture(reason, context)) ===
+      'recorded',
+    dismiss: (): void => {
+      store.dismiss()
+    }
+  }
+}
 
 export interface AppConfig {
   config: { errorHandler?: (reason: unknown, instance: unknown, hook: string) => void }
 }
 
+// The window's entry sets Vue's handler on the app it owns, then installs the window's.
 export const installErrorHandlers = (app: AppConfig, pinia: Pinia): void => {
-  ;(legacyInstall as (app: unknown, pinia: unknown) => void)(app, pinia)
+  Reflect.set(app.config, 'errorHandler', vueErrorHandler(pinia))
+  installWindowErrorHandlers(pinia)
 }
 
 export const installUpdateRecovery = (): void => {
-  legacyRecovery()
+  ownRecovery()
 }
 
 // A fresh renderer that starts its catalogue: the locale it lands in.
 export async function startingLocale(): Promise<string> {
   vi.resetModules()
-  const started = (await import('../../../src/renderer/src/i18n/index.js')) as unknown as {
-    i18n: { global: { locale: { ['value']: string } } }
-  }
-  return started.i18n.global.locale.value
+  const started = await import('../../../src/App/Renderer/appI18n')
+  return started.appI18n.global.locale.value
 }

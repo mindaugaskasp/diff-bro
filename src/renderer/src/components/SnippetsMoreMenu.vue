@@ -2,7 +2,7 @@
 // The Snippets header's rarer actions, behind ⋯ so the header shows only + (#144).
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MOD } from '../keys'
+import { MOD } from '../../../Shared/Ui/mod'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { useCommands } from '../composables/useCommands'
 import ActionMenu from '../../../Shared/Ui/ActionMenu.vue'

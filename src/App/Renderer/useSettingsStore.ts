@@ -1,17 +1,18 @@
 import { createSettingsStore } from '../../Modules/Settings/renderer'
 import { noteRecent } from '../../Modules/TextTools/renderer'
-import { loadPersisted, savePersisted } from '../../renderer/src/persist.js'
+import { storedText } from './storedText'
+import { storeText } from './storeText'
 import { settingsOutside } from './settingsOutside'
 
 export const useSettingsStore = createSettingsStore({
   storage: {
-    settingsText: (): unknown => loadPersisted('settings'),
-    themeName: (): unknown => loadPersisted('theme'),
+    settingsText: (): unknown => storedText('settings'),
+    themeName: (): unknown => storedText('theme'),
     storeSettings: (text): void => {
-      savePersisted('settings', text)
+      storeText('settings', text)
     },
     storeTheme: (theme): void => {
-      savePersisted('theme', theme)
+      storeText('theme', theme)
     }
   },
   outside: settingsOutside,

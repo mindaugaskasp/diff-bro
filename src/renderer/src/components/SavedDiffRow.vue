@@ -9,9 +9,9 @@ import { useStorageFolder } from '../../../App/Renderer/useStorageFolder'
 import { rowKind } from '../../../Shared/Ui/rowKind'
 import { DIFF_DRAG_TYPE, setRowDragPayload } from '../../../Modules/Snippets/renderer'
 import { injectRowReorder } from '../../../Shared/Ui/injectRowReorder'
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 import { rowFormatKey, rowTags } from '../../../Modules/Comparison/renderer'
-import { shaped } from '../utils/props'
+import { shapeCheck } from '../../../Shared/Ui/shapeCheck'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import ActionMenu from '../../../Shared/Ui/ActionMenu.vue'
 import { RowMeta } from '../../../Modules/Snippets/renderer'
@@ -21,8 +21,7 @@ import { useRowTags } from '../../../App/Renderer/useRowTags'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 
 const props = defineProps({
-  /** @type {import('vue').PropType<import('../types').VaultEntry>} */
-  entry: { type: Object, required: true, validator: shaped('id', 'name', 'expiresAt', 'from') },
+  entry: { type: Object, required: true, validator: shapeCheck('id', 'name', 'expiresAt', 'from') },
   /** Which reorderable list this row is in, and where in the FULL group. */
   group: { type: String, default: '' },
   index: { type: Number, default: -1 }

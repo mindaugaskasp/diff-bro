@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { MOD } from '../keys'
+import { MOD } from '../../../Shared/Ui/mod'
 import { useUiStore } from '../stores/uiStore'
 import { contentStats, zoomLabel } from '../../../Modules/Comparison/renderer'
 import { fillVars } from '../../../Modules/Snippets/renderer'

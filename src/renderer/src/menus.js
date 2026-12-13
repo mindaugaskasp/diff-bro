@@ -1,7 +1,7 @@
-import { MOD } from './keys'
+import { MOD } from '../../Shared/Ui/mod'
 import { securityItems } from './menuSecurity'
 import { toolsItems } from './menuTools'
-import { t } from './i18n'
+import { t } from '../../Shared/Ui/t'
 
 // The menu strip's contents (Windows/Linux). Kept out of MenuBar.vue so
 // the component stays presentation: this is the list, that file is the

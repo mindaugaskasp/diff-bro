@@ -5,7 +5,7 @@ import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
 import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 
 const store = useSnippetStore()
 const diff = useDiffStore()

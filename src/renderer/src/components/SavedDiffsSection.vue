@@ -15,7 +15,7 @@ import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useNewRowMarker } from '../../../Shared/Ui/useNewRowMarker'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useUiStore } from '../stores/uiStore'
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 
 const props = defineProps({
   search: { type: String, default: '' },

@@ -1,6 +1,7 @@
 import { cameraScroller } from '../../Modules/ImageExport/renderer'
 import { type TabsPorts, createTabsStore } from '../../Modules/Tabs/renderer'
-import { loadPersisted, savePersisted } from '../../renderer/src/persist.js'
+import { storedText } from './storedText'
+import { storeText } from './storeText'
 import { useSettingsStore } from './useSettingsStore'
 import { useDiffStore } from './useDiffStore'
 import { vaultStore } from './vaultStoreRef'
@@ -84,9 +85,9 @@ export const useTabsStore = createTabsStore({
   },
   vault: tabVault,
   storage: {
-    storedText: (): unknown => loadPersisted('session'),
+    storedText: (): unknown => storedText('session'),
     store: (text): void => {
-      savePersisted('session', text)
+      storeText('session', text)
     }
   }
 })

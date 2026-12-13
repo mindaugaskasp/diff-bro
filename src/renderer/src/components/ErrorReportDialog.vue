@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { useErrorStore } from '../stores/errorStore'
+import { useErrorStore } from '../../../App/Renderer/useErrorStore'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 
 const store = useErrorStore()

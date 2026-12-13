@@ -1,11 +1,10 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useMonacoInput } from '../../../App/Renderer/useMonacoInput'
-import { shaped } from '../utils/props'
+import { shapeCheck } from '../../../Shared/Ui/shapeCheck'
 
 const props = defineProps({
-  /** @type {import('vue').PropType<import('../types').TextComparable>} */
-  comparable: { type: Object, required: true, validator: shaped('text', 'language') }
+  comparable: { type: Object, required: true, validator: shapeCheck('text', 'language') }
 })
 
 const container = ref(null)

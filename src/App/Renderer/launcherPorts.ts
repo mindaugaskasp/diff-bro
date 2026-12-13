@@ -17,7 +17,7 @@ import {
 } from '../../Modules/Snippets/renderer'
 import { rowKind } from '../../Shared/Ui/rowKind'
 import { toolById } from '../../Modules/TextTools/renderer'
-import { loadPersistedJson } from '../../renderer/src/persist.js'
+import { storedSetting } from './storedSetting'
 import { t } from '../../Shared/Ui/t'
 import { detectSnippetLanguage } from './detectSnippetLanguage'
 import type { useSnippetStore } from './useSnippetStore'
@@ -29,7 +29,7 @@ type Library = Parameters<typeof useComposeSheet>[0]['library'] & {
 // The launcher has no settings store of its own: the main window keeps
 // the tools it used last in the settings file.
 function storedRecentTools(): readonly string[] {
-  const ids: unknown = Reflect.get(loadPersistedJson('settings'), 'recentTools')
+  const ids: unknown = storedSetting('recentTools')
   return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []
 }
 

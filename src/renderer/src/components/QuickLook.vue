@@ -17,7 +17,7 @@ import { hashFile } from '../../../App/Renderer/hashFile'
 import { hashText } from '../../../App/Renderer/hashText'
 import { launcherPortsOf, rowPaintOf } from '../../../App/Renderer/launcherPorts'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { isMac } from '../keys'
+import { isMac } from '../../../Shared/Ui/isMac'
 
 const snippets = useSnippetStore()
 const launcher = useLauncher(launcherPortsOf(snippets))

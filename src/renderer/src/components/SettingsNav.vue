@@ -1,9 +1,8 @@
 <script setup>
-import { arrayOfShape } from '../utils/props'
+import { arrayOfShape } from '../../../Shared/Ui/arrayOfShape'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
 defineProps({
-  /** @type {import('vue').PropType<import('../types').SettingsGroup[]>} */
   groups: { type: Array, required: true, validator: arrayOfShape('id', 'labelKey', 'pages') },
   page: { type: String, required: true },
   open: { type: String, default: null }

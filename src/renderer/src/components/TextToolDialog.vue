@@ -8,7 +8,7 @@ import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { toolOutput } from '../../../Modules/TextTools/renderer'
 import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, toolById } from '../../../Modules/TextTools/renderer'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import { t } from '../i18n'
+import { t } from '../../../Shared/Ui/t'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import {
   ToolBase64,

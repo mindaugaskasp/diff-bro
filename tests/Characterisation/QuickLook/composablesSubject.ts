@@ -12,7 +12,7 @@ import { useLauncherHandoff } from '../../../src/Modules/QuickLook/Renderer/useL
 import { useLauncherRows } from '../../../src/Modules/QuickLook/Renderer/useLauncherRows'
 import { effectiveLanguage, isSecret, languageOf } from '../../../src/Modules/Snippets/renderer'
 import { toolById } from '../../../src/Modules/TextTools/renderer'
-import { loadPersistedJson } from '../../../src/renderer/src/persist.js'
+import { storedSetting } from '../../../src/App/Renderer/storedSetting'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 import { useRowKeys } from '../../../src/Shared/Ui/useRowKeys'
 
@@ -67,7 +67,7 @@ export interface LauncherRows {
 // The rows of a library, with the tools last used as the main window
 // stored them.
 const recentTools = (): readonly string[] => {
-  const ids: unknown = Reflect.get(loadPersistedJson('settings'), 'recentTools')
+  const ids: unknown = storedSetting('recentTools')
   return Array.isArray(ids) ? (ids as string[]) : []
 }
 

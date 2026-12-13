@@ -1,9 +1,10 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
-import { installErrorHandlers } from './errorHandlers'
-import { installUpdateRecovery } from './updateRecovery'
-import { i18n } from './i18n'
+import { vueErrorHandler } from '../../App/Renderer/vueErrorHandler'
+import { installWindowErrorHandlers } from '../../App/Renderer/installWindowErrorHandlers'
+import { installUpdateRecovery } from '../../App/Renderer/installUpdateRecovery'
+import { appI18n as i18n } from '../../App/Renderer/appI18n'
 import './monaco-setup'
 import './styles/tokens.css'
 import './styles/themes.css'
@@ -20,7 +21,8 @@ const app = createApp(App)
 app.use(pinia)
 app.use(i18n)
 // Catch uncaught errors before the UI mounts, so even a startup failure logs.
-installErrorHandlers(app, pinia)
+app.config.errorHandler = vueErrorHandler(pinia)
+installWindowErrorHandlers(pinia)
 app.mount('#app')
 // Relaunch a stale instance whose chunks no longer match disk after an in-place
 // reinstall/upgrade — see updateRecovery.js.

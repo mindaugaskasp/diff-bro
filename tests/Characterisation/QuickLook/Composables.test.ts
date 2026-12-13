@@ -11,11 +11,11 @@ import {
 } from './composablesSubject'
 
 const stored = vi.hoisted(() => ({ settings: {} }))
-vi.mock('../../../src/renderer/src/persist', () => ({
-  ['loadPersistedJson']: (): unknown => stored.settings,
-  ['loadPersisted']: (): null => null,
-  ['savePersisted']: (): void => undefined
+vi.mock('../../../src/App/Renderer/storedJson', () => ({
+  ['storedJson']: (): unknown => stored.settings
 }))
+vi.mock('../../../src/App/Renderer/storedText', () => ({ ['storedText']: (): null => null }))
+vi.mock('../../../src/App/Renderer/storeText', () => ({ ['storeText']: (): void => undefined }))
 
 type Pressed = Omit<KeyPress, 'key' | 'preventDefault'>
 
