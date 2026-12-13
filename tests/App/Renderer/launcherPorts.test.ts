@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { handoffPorts, launcherSources } from '../../../src/App/Renderer/launcherPorts'
+import {
+  handoffPorts,
+  launcherPortsOf,
+  launcherSources,
+  rowPaintOf
+} from '../../../src/App/Renderer/launcherPorts'
 
 const library = {
   entries: [
@@ -60,5 +65,38 @@ describe('the hand-off of a copy', () => {
       [['text']],
       1
     ])
+  })
+})
+
+describe('how a row of the launcher is painted', () => {
+  it('is the icon of its kind, the colour picked for it, and the tags of the library', () => {
+    const paint = rowPaintOf((tag) => (tag === 'work' ? '#123456' : null))
+    expect([
+      paint.iconOf('sql'),
+      paint.iconOf(''),
+      paint.tagColor('work'),
+      paint.tagColor('x')
+    ]).toEqual(['database', 'file-text', '#123456', null])
+    expect([paint.rowColorHex('nope'), paint.rowColorId('nope'), paint.tagsBeforeMore]).toEqual([
+      null,
+      null,
+      3
+    ])
+  })
+})
+
+describe('the launcher, wired to this window', () => {
+  it('reads the library again on a summons, and sends a row to main by its kind and id', () => {
+    const main = { quickLookOpen: vi.fn(async () => Promise.resolve(true)) }
+    Reflect.set(window, 'api', main)
+    const reload = vi.fn()
+    const ports = launcherPortsOf({ ...library, reload })
+    ports.library.reload()
+    ports.openInMain({ kind: 'snippet', id: 's1' })
+    expect([reload.mock.calls.length, main.quickLookOpen.mock.calls]).toEqual([
+      1,
+      [[{ kind: 'snippet', id: 's1' }]]
+    ])
+    expect(ports.languages.detect('SELECT 1;')).toBe('sql')
   })
 })

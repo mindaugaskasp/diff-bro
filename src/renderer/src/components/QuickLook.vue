@@ -1,38 +1,29 @@
 <script setup>
-// Root of the quick look-up window (src/main/quickLook.js); logic lives in useQuickLook.
+// Root of the quick look-up window (src/main/quickLook.js); its logic is the QuickLook module's.
 import { computed, onMounted, ref } from 'vue'
-import { useQuickLook } from '../composables/useQuickLook'
-import { useLauncherFocus } from '../composables/useLauncherFocus'
-import { enterHintKey } from '../../../Modules/QuickLook/renderer'
+import {
+  LauncherFooter,
+  LauncherResults,
+  LauncherSearch,
+  enterHintKey,
+  useLauncher,
+  useLauncherFocus
+} from '../../../Modules/QuickLook/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import QuickLookCompose from './QuickLookCompose.vue'
 import { QuickLookConvert } from '../../../Modules/TextTools/renderer'
 import { copyText } from '../../../App/Renderer/copyText'
 import { hashFile } from '../../../App/Renderer/hashFile'
 import { hashText } from '../../../App/Renderer/hashText'
-import QuickLookFooter from './QuickLookFooter.vue'
-import QuickLookResults from './QuickLookResults.vue'
-import QuickLookSearch from './QuickLookSearch.vue'
+import { launcherPortsOf, rowPaintOf } from '../../../App/Renderer/launcherPorts'
+import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { isMac } from '../keys'
 
-const {
-  query,
-  selected,
-  results,
-  toolsOpen,
-  choose,
-  openFromSheet,
-  dismiss,
-  copied,
-  copiedName,
-  copiedIndex,
-  closing,
-  refresh,
-  onKeydown,
-  convertTool,
-  lastTool,
-  exitConvert,
-  compose
-} = useQuickLook()
+const snippets = useSnippetStore()
+const launcher = useLauncher(launcherPortsOf(snippets))
+const { query, selected, results, convertTool, lastTool, copiedName, copiedIndex } = launcher
+const { onKeydown, choose, openFromSheet, dismiss, exitConvert, compose } = launcher
+const { isToolsOpen: toolsOpen, isCopied: copied, isClosing: closing } = launcher
 const {
   isComposing: composing,
   name: composeName,
@@ -46,13 +37,15 @@ const {
   cancel: cancelCompose,
   save: saveCompose
 } = compose
+const newKey = isMac ? '⌘N' : 'Ctrl+N'
+const paint = rowPaintOf((tag) => snippets.colorOf(tag))
 const input = ref(null)
-const enterKey = computed(() => enterHintKey(results.value[selected.value], toolsOpen.value) ?? '')
 const composeEl = ref(null)
+const enterKey = computed(() => enterHintKey(results.value[selected.value], toolsOpen.value) ?? '')
 const { focusInput, reclaimKeyboard } = useLauncherFocus({
   input,
   composeEl,
-  composing,
+  isComposing: composing,
   convertTool
 })
 // The + and Cmd+N are the same action: whatever was typed becomes the name.
@@ -61,7 +54,7 @@ const addSnippet = () => openCompose({ name: query.value.trim() })
 onMounted(() => {
   focusInput()
   window.api.onQuickLookShow(() => {
-    refresh()
+    launcher.refresh()
     focusInput()
   })
 })
@@ -101,16 +94,24 @@ onMounted(() => {
         @open="openFromSheet"
       />
       <template v-else>
-        <QuickLookSearch ref="input" v-model:query="query" @keydown="onKeydown" @add="addSnippet" />
-        <QuickLookResults
+        <LauncherSearch
+          ref="input"
+          v-model:query="query"
+          :new-key="newKey"
+          @keydown="onKeydown"
+          @add="addSnippet"
+        />
+        <LauncherResults
           v-model:selected="selected"
           :results="results"
-          :copied="copied"
+          :is-copied="copied"
           :copied-index="copiedIndex"
-          :tools-open="toolsOpen"
+          :is-tools-open="toolsOpen"
+          :new-key="newKey"
+          :paint="paint"
           @choose="choose"
         />
-        <QuickLookFooter :enter-key="enterKey" />
+        <LauncherFooter :enter-key="enterKey" :is-mac="isMac" />
       </template>
     </template>
 
@@ -123,4 +124,4 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped src="./styles/QuickLook.css"></style>
+<style scoped src="../../../Modules/QuickLook/Renderer/Styles/QuickLook.css"></style>

@@ -125,4 +125,4 @@ defineExpose({ focus: () => nextTick(() => textareaEl.value?.focus()) })
   </div>
 </template>
 
-<style scoped src="./styles/QuickLookCompose.css"></style>
+<style scoped src="../../../Modules/QuickLook/Renderer/Styles/LauncherCompose.css"></style>

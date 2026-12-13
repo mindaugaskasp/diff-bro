@@ -1,19 +1,17 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import { isMac } from '../keys'
-import { t } from '../i18n'
+import { t } from '../../../../Shared/Ui/t'
 
-const props = defineProps({
-  /** Catalogue key for what Enter does on the selected row, or '' with none. */
-  enterKey: { type: String, default: '' }
-})
+// The keys of the launcher, with what Enter does on the selected row
+// as a key of the catalogue, or none.
+const props = defineProps<{ enterKey: string; isMac: boolean }>()
 
-const chord = (key) => (isMac ? `⌘${key}` : `Ctrl+${key}`)
 const ENTER = '↵'
+const chord = (key: string): string => (props.isMac ? `⌘${key}` : `Ctrl+${key}`)
 
 const hints = computed(() => [
   { keys: ['↑', '↓'], label: t('quickLookFooter.navigate') },
-  ...(props.enterKey ? [{ keys: [ENTER], label: t(props.enterKey) }] : []),
+  ...(props.enterKey === '' ? [] : [{ keys: [ENTER], label: t(props.enterKey) }]),
   { keys: [chord('C')], label: t('quickLookFooter.copy') },
   { keys: [chord(ENTER)], label: t('quickLookFooter.openInApp') },
   { keys: [chord('N')], label: t('quickLookFooter.new') },
@@ -30,4 +28,4 @@ const hints = computed(() => [
   </footer>
 </template>
 
-<style scoped src="./styles/QuickLookFooter.css"></style>
+<style scoped src="../Styles/LauncherFooter.css"></style>

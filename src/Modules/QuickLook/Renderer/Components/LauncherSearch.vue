@@ -1,23 +1,21 @@
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
-import { isMac } from '../keys'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
 
 // The tip names the key, so reaching for the mouse teaches the shortcut.
-const NEW_KEY = isMac ? '⌘N' : 'Ctrl+N'
+defineProps<{ newKey: string }>()
+const query = defineModel<string>('query', { required: true })
+defineEmits<{ keydown: [pressed: KeyboardEvent]; add: [] }>()
 
-const query = defineModel('query', { type: String, required: true })
-defineEmits(['keydown', 'add'])
-
-const input = ref(null)
+const input = ref<HTMLInputElement | null>(null)
 defineExpose({
-  focus: () => {
+  focus: (): void => {
     input.value?.focus()
     input.value?.select()
   },
-  // Reclaim the keyboard without re-selecting what was typed — used when a
-  // click parked focus on a button mid-search.
-  reclaim: () => input.value?.focus()
+  reclaim: (): void => {
+    input.value?.focus()
+  }
 })
 </script>
 
@@ -36,7 +34,7 @@ defineExpose({
     />
     <button
       class="btn btn-icon ql-add"
-      :data-tip="$t('quickLookSearch.captureANewSnippet', { key: NEW_KEY })"
+      :data-tip="$t('quickLookSearch.captureANewSnippet', { key: newKey })"
       :aria-label="$t('quickLookSearch.newSnippet')"
       @click="$emit('add')"
     >
@@ -45,4 +43,4 @@ defineExpose({
   </div>
 </template>
 
-<style scoped src="./styles/QuickLookSearch.css"></style>
+<style scoped src="../Styles/LauncherSearch.css"></style>

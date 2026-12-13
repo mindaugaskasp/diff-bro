@@ -1,11 +1,21 @@
 import {
+  type LauncherPorts,
+  type RowPaint,
   convertRows,
   snippetRows,
   type useComposeSheet,
   type useLauncherHandoff,
   type useLauncherRows
 } from '../../Modules/QuickLook/renderer'
-import { effectiveLanguage, isSecret, languageOf } from '../../Modules/Snippets/renderer'
+import {
+  TAGS_BEFORE_MORE,
+  effectiveLanguage,
+  isSecret,
+  languageOf,
+  rowColorHex,
+  rowColorId
+} from '../../Modules/Snippets/renderer'
+import { rowKind } from '../../renderer/src/utils/rowKind.js'
 import { toolById } from '../../Modules/TextTools/renderer'
 import { loadPersistedJson } from '../../renderer/src/persist.js'
 import { t } from '../../Shared/Ui/t'
@@ -30,7 +40,7 @@ export const launcherSources = (library: Library): Parameters<typeof useLauncher
   recentTools: storedRecentTools
 })
 
-export const composeLanguages = { detect: detectSnippetLanguage, resolve: effectiveLanguage }
+const composeLanguages = { detect: detectSnippetLanguage, resolve: effectiveLanguage }
 
 // A copy goes through main: the window's own clipboard is refused to it.
 export const handoffPorts = (library: Library): Parameters<typeof useLauncherHandoff>[0] => ({
@@ -39,4 +49,27 @@ export const handoffPorts = (library: Library): Parameters<typeof useLauncherHan
   hide: (): void => {
     void window.api.quickLookHide()
   }
+})
+
+// The launcher over the library of this window, sending a row to the
+// main window by its kind and id alone.
+export const launcherPortsOf = (
+  library: Library & { readonly reload: () => void }
+): LauncherPorts => ({
+  library,
+  sources: launcherSources(library),
+  languages: composeLanguages,
+  handoff: handoffPorts(library),
+  openInMain: (row): void => {
+    void window.api.quickLookOpen({ kind: row.kind, id: row.id })
+  }
+})
+
+// How a row of the launcher is painted, as the sidebar paints it.
+export const rowPaintOf = (tagColor: RowPaint['tagColor']): RowPaint => ({
+  tagColor,
+  iconOf: (lang) => rowKind(lang).icon,
+  rowColorHex,
+  rowColorId,
+  tagsBeforeMore: TAGS_BEFORE_MORE
 })

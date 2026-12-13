@@ -4,8 +4,9 @@
 // conversion; only these bindings move.
 import { createPinia, setActivePinia } from 'pinia'
 import type { Ref } from 'vue'
-import { vi } from 'vitest'
-import { useLauncherFocus } from '../../../src/renderer/src/composables/useLauncherFocus.js'
+import { launcherPortsOf } from '../../../src/App/Renderer/launcherPorts'
+import { useLauncher } from '../../../src/Modules/QuickLook/Renderer/useLauncher'
+import { useLauncherFocus } from '../../../src/Modules/QuickLook/Renderer/useLauncherFocus'
 
 export interface FakeLibrary {
   entries: Record<string, unknown>[]
@@ -14,13 +15,6 @@ export interface FakeLibrary {
   create: (draft: object) => Promise<string | null>
   update: (id: string, changes: object) => Promise<unknown>
 }
-
-const held: { library: FakeLibrary | null } = { library: null }
-vi.mock('../../../src/App/Renderer/useSnippetStore', () => ({
-  useSnippetStore: (): FakeLibrary | null => held.library
-}))
-
-const { useQuickLook } = await import('../../../src/renderer/src/composables/useQuickLook.js')
 
 type Row = Readonly<Record<string, unknown>>
 
@@ -55,19 +49,7 @@ export interface Launcher {
 // A launcher over a library, as a summons finds it.
 export function launcherOver(library: FakeLibrary): Launcher {
   setActivePinia(createPinia())
-  held.library = library
-  const legacy = useQuickLook() as unknown as Record<string, unknown> & {
-    compose: Record<string, unknown>
-  }
-  return {
-    ...(legacy as unknown as Launcher),
-    isToolsOpen: legacy['toolsOpen'] as Ref<boolean>,
-    isCopied: legacy['copied'] as Ref<boolean>,
-    isClosing: legacy['closing'] as Ref<boolean>,
-    compose: {
-      ...(legacy.compose as unknown as Launcher['compose'])
-    }
-  }
+  return useLauncher(launcherPortsOf(library as never)) as unknown as Launcher
 }
 
 // ── who holds the keyboard ───────────────────────────────────────────────────
@@ -83,9 +65,4 @@ export const launcherFocus = (watched: {
   isComposing: Ref<boolean>
   convertTool: Ref<object | null>
 }): { focusInput: () => void; reclaimKeyboard: (clicked: { target: unknown }) => void } =>
-  useLauncherFocus({
-    input: watched.input,
-    composeEl: watched.composeEl,
-    composing: watched.isComposing,
-    convertTool: watched.convertTool
-  }) as never
+  useLauncherFocus(watched)

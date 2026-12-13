@@ -60,6 +60,9 @@ interface Bridge
   readonly quickLookCapturingShortcut: (isCapturing: boolean) => void
   // The launcher asks main to hide it once a copy has been taken.
   readonly quickLookHide: () => Promise<unknown>
+  // The launcher hands a row to the main window, and is told when it is summoned.
+  readonly quickLookOpen: (row: { readonly kind: string; readonly id: string }) => Promise<unknown>
+  readonly onQuickLookShow: (listener: () => void) => void
   // Main says each time the window enters or leaves full screen.
   readonly onFullScreenChange: (listener: (isFullScreen: boolean) => void) => void
   // A file the person picks, read by legacy main: its name and text, or null
