@@ -3,22 +3,22 @@
 // where a region sits in each pane, and the arithmetic of the view. The
 // suites beside it are frozen through the conversion; only these bindings
 // move.
-import type { ParsedConflicts } from '../../../src/Modules/Merge/Domain/ConflictSegment'
-import { dividerAt as moduleDividerAt } from '../../../src/Modules/Merge/Domain/dividerAt'
-import { gridColumns as moduleGridColumns } from '../../../src/Modules/Merge/Domain/gridColumns'
-import { lineColumns } from '../../../src/Modules/Merge/Domain/lineColumns'
-import { lineOf as moduleLineOf } from '../../../src/Modules/Merge/Domain/lineOf'
-import { linesFor } from '../../../src/Modules/Merge/Domain/linesFor'
-import { openingSpans as moduleOpeningSpans } from '../../../src/Modules/Merge/Domain/openingSpans'
-import { parsedConflicts } from '../../../src/Modules/Merge/Domain/parsedConflicts'
-import { readableSplit as moduleReadableSplit } from '../../../src/Modules/Merge/Domain/readableSplit'
-import { sidesFromConflicts } from '../../../src/Modules/Merge/Domain/sidesFromConflicts'
-import { sideSpans as moduleSideSpans } from '../../../src/Modules/Merge/Domain/sideSpans'
-import { stepOfKey } from '../../../src/Modules/Merge/Domain/stepOfKey'
-import { takeButtons as moduleTakeButtons } from '../../../src/Modules/Merge/Domain/takeButtons'
-import { touchedRegions as moduleTouchedRegions } from '../../../src/Modules/Merge/Domain/touchedRegions'
-import { withoutProseConflicts } from '../../../src/Modules/Merge/Domain/withoutProseConflicts'
-import { wordTints as moduleWordTints } from '../../../src/Modules/Merge/Domain/wordTints'
+import type { ParsedConflicts } from '../../../src/Modules/Merge/Domain/ConflictText/ConflictSegment'
+import { dividerAt as moduleDividerAt } from '../../../src/Modules/Merge/Domain/Pane/dividerAt'
+import { gridColumns as moduleGridColumns } from '../../../src/Modules/Merge/Domain/Pane/gridColumns'
+import { lineColumns } from '../../../src/Modules/Merge/Domain/Region/lineColumns'
+import { lineOf as moduleLineOf } from '../../../src/Modules/Merge/Domain/Pane/lineOf'
+import { linesFor } from '../../../src/Modules/Merge/Domain/Region/linesFor'
+import { openingSpans as moduleOpeningSpans } from '../../../src/Modules/Merge/Domain/ConflictText/openingSpans'
+import { parsedConflicts } from '../../../src/Modules/Merge/Domain/ConflictText/parsedConflicts'
+import { readableSplit as moduleReadableSplit } from '../../../src/Modules/Merge/Domain/Pane/readableSplit'
+import { sidesFromConflicts } from '../../../src/Modules/Merge/Domain/ConflictText/sidesFromConflicts'
+import { sideSpans as moduleSideSpans } from '../../../src/Modules/Merge/Domain/Pane/sideSpans'
+import { stepOfKey } from '../../../src/Modules/Merge/Domain/Region/stepOfKey'
+import { takeButtons as moduleTakeButtons } from '../../../src/Modules/Merge/Domain/Pane/takeButtons'
+import { touchedRegions as moduleTouchedRegions } from '../../../src/Modules/Merge/Domain/Region/touchedRegions'
+import { withoutProseConflicts } from '../../../src/Modules/Merge/Domain/ConflictText/withoutProseConflicts'
+import { wordTints as moduleWordTints } from '../../../src/Modules/Merge/Domain/Region/wordTints'
 
 // ── a conflicted file, read ──────────────────────────────────────────────────
 
