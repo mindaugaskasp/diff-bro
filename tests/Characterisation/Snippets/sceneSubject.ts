@@ -7,7 +7,7 @@
 // The library is the one the store suites open; the rest of the window is a
 // script that records what it was asked.
 import { type Ref, nextTick, ref } from 'vue'
-import { firstClaudeUrl } from '../../../src/Modules/Claude/Domain/firstClaudeUrl'
+import { firstClaudeUrl } from '../../../src/Modules/Claude/Domain/Link/firstClaudeUrl'
 import { DEFAULT_TAG as MODULE_DEFAULT_TAG } from '../../../src/Modules/Snippets/Renderer/defaultTag'
 import { isSnippetDragType as moduleIsDragType } from '../../../src/Modules/Snippets/Renderer/isSnippetDragType'
 import { useDiagramWarmup } from '../../../src/Modules/Snippets/Renderer/useDiagramWarmup'
