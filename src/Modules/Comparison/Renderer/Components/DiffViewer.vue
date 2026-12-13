@@ -3,8 +3,8 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { Comparable } from '../../Domain/Adapter/ComparisonAdapter'
 import { diffLineStats } from '../../Domain/Toolbar/diffLineStats'
-import type { DiffEditor, EditorSide, EditorView } from '../DiffEditor'
-import type { ViewerDesk } from '../ViewerDesk'
+import type { DiffEditor, EditorSide, EditorView } from '../Viewer/DiffEditor'
+import type { ViewerDesk } from '../Viewer/ViewerDesk'
 import PaneLabels from './PaneLabels.vue'
 
 // Two texts in the diff editor. Searching a pane is the editor's own find

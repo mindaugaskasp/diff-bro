@@ -5,9 +5,9 @@ import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { useBackdropClose } from '../../../../Shared/Ui/Dialog/useBackdropClose'
 import { DIAGRAM_THEME_OPTIONS } from '../../Domain/Diagram/diagramThemeOptions'
-import type { DiagramDesk } from '../DiagramDesk'
-import { useResizable } from '../useResizable'
-import { useZoomPan } from '../useZoomPan'
+import type { DiagramDesk } from '../Diagram/DiagramDesk'
+import { useResizable } from '../Resize/useResizable'
+import { useZoomPan } from '../Diagram/useZoomPan'
 import MermaidDiagram from './MermaidDiagram.vue'
 
 interface DiagramView {

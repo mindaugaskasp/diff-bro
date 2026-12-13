@@ -6,7 +6,7 @@ import type { TreeRow } from '../../Domain/Structure/TreeRow'
 import { visibleStructureRows } from '../../Domain/Structure/visibleStructureRows'
 import { zoomedPx } from '../../../../Shared/Kernel/zoomedPx'
 import { useVirtualRows } from '../../../../Shared/Ui/Row/useVirtualRows'
-import type { ViewerDesk } from '../ViewerDesk'
+import type { ViewerDesk } from '../Viewer/ViewerDesk'
 import PaneLabels from './PaneLabels.vue'
 
 // The structure-aware view: one tree of the two documents merged, each row

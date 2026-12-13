@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import type { ComparisonStore } from '../ComparisonStore'
+import type { ComparisonStore } from '../ComparisonStore/ComparisonStore'
 
 // A file moved under the comparison. Its own label and not the passing
 // notice: it holds long enough to read, and is dismissed by hand.

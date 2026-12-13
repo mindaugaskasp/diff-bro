@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { diffLocks } from '../../Domain/Lockfile/diffLocks'
-import type { ViewerDesk } from '../ViewerDesk'
+import type { ViewerDesk } from '../Viewer/ViewerDesk'
 import DepsStatusBand from './DepsStatusBand.vue'
 import PaneLabels from './PaneLabels.vue'
 

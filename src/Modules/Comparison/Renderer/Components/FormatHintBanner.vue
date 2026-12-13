@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ComparisonStore } from '../ComparisonStore'
+import type { ComparisonStore } from '../ComparisonStore/ComparisonStore'
 
 // One banner for both sides: what could be formatted, or why it cannot.
 const props = defineProps<{ store: ComparisonStore }>()

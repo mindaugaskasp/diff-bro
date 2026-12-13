@@ -3,9 +3,9 @@ import { ref } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
 import { DIAGRAM_THEME_OPTIONS } from '../../Domain/Diagram/diagramThemeOptions'
-import type { DiagramDesk } from '../DiagramDesk'
-import { usePreviewResize } from '../usePreviewResize'
-import { useZoomPan } from '../useZoomPan'
+import type { DiagramDesk } from '../Diagram/DiagramDesk'
+import { usePreviewResize } from '../Resize/usePreviewResize'
+import { useZoomPan } from '../Diagram/useZoomPan'
 import MermaidDiagram from './MermaidDiagram.vue'
 
 // The live preview of a diagram under the snippet editor, with a button

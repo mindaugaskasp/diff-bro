@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A blank comparison, drawn as a place to start rather than a tab of work.
-import type { ComparisonStore } from '../ComparisonStore'
+import type { ComparisonStore } from '../ComparisonStore/ComparisonStore'
 
 const props = defineProps<{ store: ComparisonStore }>()
 const emit = defineEmits<{ newSnippet: [] }>()

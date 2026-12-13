@@ -4,7 +4,7 @@ import { t } from '../../../../Shared/Ui/Locale/t'
 import { diagramFault } from '../../Domain/Diagram/diagramFault'
 import { diagramPaperFor } from '../../Domain/Diagram/diagramPaperFor'
 import { effectiveDiagramMode } from '../../Domain/Diagram/effectiveDiagramMode'
-import type { DiagramDesk } from '../DiagramDesk'
+import type { DiagramDesk } from '../Diagram/DiagramDesk'
 
 // A Mermaid source, drawn. The drawing is adopted as a node, never
 // assigned as markup: Mermaid sanitised it at its strict security level.

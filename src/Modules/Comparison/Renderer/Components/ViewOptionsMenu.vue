@@ -4,7 +4,7 @@ import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { usePopover } from '../../../../Shared/Ui/Menu/usePopover'
 import { canIgnoreWhitespace } from '../../Domain/ViewOption/canIgnoreWhitespace'
 import { canSplitView } from '../../Domain/ViewOption/canSplitView'
-import type { ComparisonStore, ViewOption } from '../ComparisonStore'
+import type { ComparisonStore, ViewOption } from '../ComparisonStore/ComparisonStore'
 
 // The four display toggles behind one button. The panel is also where a
 // toggle can say in a sentence why it is unavailable.

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
-import type { ComparisonStore } from '../ComparisonStore'
+import type { ComparisonStore } from '../ComparisonStore/ComparisonStore'
 
 // Asks before a comparison that is not saved is replaced; a saved one is
 // replaced without asking.

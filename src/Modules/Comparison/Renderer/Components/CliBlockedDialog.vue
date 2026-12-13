@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
-import type { ComparisonStore } from '../ComparisonStore'
+import type { ComparisonStore } from '../ComparisonStore/ComparisonStore'
 
 // The command line asked for a comparison with every tab in use. The
 // message names the files, so this only says what to do about it.
