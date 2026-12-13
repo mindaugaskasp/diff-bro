@@ -6,6 +6,5 @@ export const KNIP_BASELINE = [
   'exports e2e/workerEnv.mjs workerIndex',
   'exports scripts/lib/featureDirs.mjs FEATURES_DIR',
   'exports scripts/lib/seedLocal.mjs EXTRA_SNIPPETS',
-  'exports scripts/lib/seedLocal.mjs sizeRangeDiffs',
-  'unlisted tests/renderer/sfcTemplates.test.js @vue/compiler-sfc'
+  'exports scripts/lib/seedLocal.mjs sizeRangeDiffs'
 ]

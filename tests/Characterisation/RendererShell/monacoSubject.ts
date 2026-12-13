@@ -3,7 +3,10 @@
 // are frozen through the conversion; only these bindings move.
 import { vi } from 'vitest'
 import { MONACO_RECORD } from './fakeMonaco'
-import { registerMermaidLanguage as legacyMermaid } from '../../../src/renderer/src/monaco-mermaid.js'
+import {
+  type MermaidMonaco,
+  registerMermaidLanguage as ownMermaid
+} from '../../../src/Modules/Comparison/Renderer/registerMermaidLanguage'
 
 type Rule = readonly [RegExp, ...unknown[]]
 
@@ -23,7 +26,7 @@ export function registeredGrammar(id: string): MermaidGrammar {
 }
 
 export const registerMermaidLanguage = (monaco: object): void => {
-  ;(legacyMermaid as (monaco: unknown) => void)(monaco)
+  ownMermaid(monaco as MermaidMonaco)
 }
 
 export interface MonacoEnvironment {
@@ -50,6 +53,6 @@ export async function workerClassOf(name: WorkerName): Promise<new () => object>
 // A fresh window's Monaco setup, run once: the environment it leaves behind.
 export async function setUpMonaco(): Promise<MonacoEnvironment> {
   vi.resetModules()
-  await import('../../../src/renderer/src/monaco-setup.js')
+  await import('../../../src/App/Renderer/monacoSetup')
   return Reflect.get(self, 'MonacoEnvironment') as MonacoEnvironment
 }

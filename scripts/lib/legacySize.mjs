@@ -4,9 +4,7 @@
 // Never raise a number here; that turns the ratchet into permission.
 
 /** @type {Record<string, {fn?: number, file?: number}>} */
-export const LEGACY_SIZE = {
-  'src/renderer/src/monaco-mermaid.js': { fn: 94 }
-}
+export const LEGACY_SIZE = {}
 
 export const legacyConfigBlocks = () =>
   Object.entries(LEGACY_SIZE).map(([file, caps]) => ({

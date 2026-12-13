@@ -2,11 +2,7 @@
 // `node scripts/check-js-remaining.mjs --prune` drops entries whose file is gone.
 export const JS_REMAINING = [
   'src/renderer/src/main.js',
-  'src/renderer/src/monaco-mermaid.js',
-  'src/renderer/src/monaco-setup.js',
   'src/renderer/src/quicklook.js',
-  'tests/renderer/sfcTemplates.test.js',
-  'tests/renderer/styles/tokens.test.js',
   'tests/scripts/checkStructure.test.js',
   'tests/scripts/eslintFence.test.js',
   'tests/scripts/eslintRun.test.js',
