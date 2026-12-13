@@ -9,6 +9,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { vi } from 'vitest'
+import type { registerChannels as registerChannelsType } from '../../../src/Shared/Ipc/registerChannels'
+import type { Route } from '../../../src/Shared/Ipc/route'
 import { type FakeElectronWorld, newElectron } from './fakeElectron'
 import {
   type Listener,
@@ -95,14 +97,41 @@ interface Glue {
   readonly reportWhenSmokeTested: () => void
 }
 
+type Listen = (event: unknown, request: unknown) => Promise<unknown>
+type Registrar = typeof registerChannelsType
+
+// The channels answer a Result now; the suites read each answer as it was.
+const legacyAnswerOf = (answer: unknown): unknown => (answer as { ['value']?: unknown }).value
+
+// The channels as main registers them, on the stand-in ipcMain.
+function registerRoutes(registerChannels: Registrar, routes: readonly Route[]): void {
+  const host = {
+    listen: (name: string, listener: Listen): void => {
+      held.ipc.handle(name, async (event: unknown, request: unknown) =>
+        legacyAnswerOf(await listener(event, request))
+      )
+    }
+  }
+  registerChannels(host, routes, () => undefined)
+}
+
 async function loadGlue(): Promise<Glue> {
-  const demo = (await import('../../../src/main/demoFiles.js')) as unknown as Glue
-  const presentation = (await import('../../../src/main/presentation.js')) as unknown as Glue
+  const { onboardingRoutes } = await import('../../../src/Modules/Onboarding/index')
+  const { presentationRoutes } = await import('../../../src/Modules/Presentation/index')
+  const { presentationPortsOf } = await import('../../../src/App/Main/presentationPortsOf')
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const demoRoutes = onboardingRoutes()
+  const fullScreenRoutes = presentationRoutes(presentationPortsOf())
   const bundle = (await import('../../../src/main/bundleUpdate.js')) as unknown as Glue
   const smoke = (await import('../../../src/main/smoke.js')) as unknown as Glue
   return {
-    registerDemoIpc: demo.registerDemoIpc,
-    registerPresentationIpc: presentation.registerPresentationIpc,
+    // Main now registers the channels with every other module's.
+    registerDemoIpc: (): void => {
+      registerRoutes(registerChannels, demoRoutes)
+    },
+    registerPresentationIpc: (): void => {
+      registerRoutes(registerChannels, fullScreenRoutes)
+    },
     watchForBundleUpdate: bundle.watchForBundleUpdate,
     reportWhenSmokeTested: smoke.reportWhenSmokeTested
   }
@@ -209,17 +238,14 @@ export function closeStartup(): void {
 
 // ── the channels ─────────────────────────────────────────────────────────────
 
-// The channels may come to answer a Result; the suites read each answer as it was.
-const legacyAnswerOf = (answer: unknown): unknown => answer
-
 export async function askFrom(
   sender: PageFake,
   startup: Startup,
   ...[channel, ...given]: [string, ...unknown[]]
 ): Promise<unknown> {
   const listener = startup.ipc.handlers.get(channel)
-  if (!listener) throw new Error(`nothing answers ${channel}`)
-  return legacyAnswerOf(await listener({ sender }, ...given))
+  if (!listener) return Promise.reject(new Error(`nothing answers ${channel}`))
+  return Promise.resolve(listener({ sender }, ...given))
 }
 
 export async function ask(

@@ -10,6 +10,8 @@ import { legacyErrorLogApi } from '../App/Preload/legacyErrorLogApi'
 import { legacyTrayApi } from '../App/Preload/legacyTrayApi'
 import { legacyQuickLookApi } from '../App/Preload/legacyQuickLookApi'
 import { legacyAppMenuApi } from '../App/Preload/legacyAppMenuApi'
+import { legacyOnboardingApi } from '../App/Preload/legacyOnboardingApi'
+import { legacyPresentationApi } from '../App/Preload/legacyPresentationApi'
 import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
@@ -113,7 +115,7 @@ contextBridge.exposeInMainWorld('api', {
   openLink: (url) => ipcRenderer.invoke('link:open', url),
   openClaudeLink: (url) => ipcRenderer.invoke('link:openClaude', url),
   // The tour's demo pair, contents and all. Nothing is passed in.
-  demoFiles: () => ipcRenderer.invoke('demo:files'),
+  ...legacyOnboardingApi(modules),
   onAppUpdated: (handler) => {
     ipcRenderer.on('app:updated', (_e, version) => handler(String(version)))
   },
@@ -157,8 +159,7 @@ contextBridge.exposeInMainWorld('api', {
     ipcRenderer.on('window:fullscreen', (_e, value) => handler(value))
   },
   // No argument reads the state; a boolean sets it and returns what took effect.
-  isFullScreen: () => ipcRenderer.invoke('window:fullscreen-state'),
-  setFullScreen: (flag) => ipcRenderer.invoke('window:fullscreen-state', flag === true),
+  ...legacyPresentationApi(modules),
   // Quick look-up, the floating launcher window: both windows share this
   // preload, and each wires only the half it uses.
   ...legacyQuickLookApi(modules),

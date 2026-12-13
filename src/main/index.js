@@ -3,8 +3,6 @@ import { app, clipboard, dialog, ipcMain } from 'electron'
 import { applyHeadlessSwitches } from '../App/Main/applyHeadlessSwitches'
 import { installNetworkKillSwitch } from '../App/Main/installNetworkKillSwitch'
 import { createWindow } from '../App/Main/createWindow'
-import { registerDemoIpc } from './demoFiles'
-import { registerPresentationIpc } from './presentation'
 import { installMenu } from '../App/Main/installMenu'
 import { VAULT } from '../App/Main/vault'
 import { BACKUP_OFFER } from '../App/Main/backupOffer'
@@ -159,8 +157,6 @@ const registerModules = () => {
   lendBackup(backup)
   BACKUP_OFFER.lend(() => backup.backupIfDue())
 }
-const EARLY_IPC_STEPS = named([registerDemoIpc, registerPresentationIpc])
-
 const IPC_STEPS = named([registerCliIpc, registerModules])
 
 // Every main window, not just the first: without this the hidden launcher
@@ -215,7 +211,6 @@ function startApp(draftPath) {
   installNetworkKillSwitch()
   runSteps(
     [
-      ...EARLY_IPC_STEPS,
       ['locale', () => MAIN_LOCALE.chosen(VAULT.settings().locale)], // before installMenu: it builds from this
       ['menu', installMenu],
       ...IPC_STEPS,

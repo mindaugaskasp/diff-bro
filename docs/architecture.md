@@ -72,7 +72,7 @@ flowchart TB
   configurable storage folder and file-backed stores where diffs/snippets/keys
   live, so they survive a reinstall; the vault key and its cipher; it also
   reads the renderer's plaintext `settings.json` for the few limits main
-  enforces, like the large-file threshold; `vault.js` and `appData.js` lend it
+  enforces, like the large-file threshold; `src/App/Main/vault.ts` lends it
   Electron), and the pure, unit-tested crypto cores: `src/Modules/Sharing`
   (sealed diff sharing, key text and rotation, snippet export), `src/Modules/Backup` (`ConfigArchiveService`, config backup). The Tools encrypt/decrypt
   core is `src/Modules/TextTools/Application/TextCryptService.ts`, behind the

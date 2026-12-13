@@ -9,6 +9,8 @@ import {
 import { type ErrorLogPorts, errorLogRoutes } from '../../Modules/ErrorLog/index'
 import { type LanModule, type LanPorts, startLan } from '../../Modules/LAN/index'
 import { type LinkPorts, linkRoutes } from '../../Modules/Links/index'
+import { onboardingRoutes } from '../../Modules/Onboarding/index'
+import { type PresentationPorts, presentationRoutes } from '../../Modules/Presentation/index'
 import { type HandoffPorts, mailRoutes } from '../../Modules/Mail/index'
 import { type QuickLookWindowPorts, quickLookRoutes } from '../../Modules/QuickLook/index'
 import { type TrayPorts, trayRoutes } from '../../Modules/Tray/index'
@@ -35,6 +37,7 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   readonly tray: TrayPorts
   readonly quickLook: QuickLookWindowPorts
   readonly appMenu: AppMenuPorts
+  readonly presentation: PresentationPorts
   // The terminal command's channels: it was started before the app was ready.
   readonly cliRoutes: Route[]
   // The vault was started before the app was ready too: its key and folder
@@ -77,7 +80,9 @@ function shellRoutes(ports: MainPorts): Route[] {
     ...errorLogRoutes(ports.errorLog),
     ...trayRoutes(ports.tray),
     ...quickLookRoutes(ports.quickLook),
-    ...appMenuRoutes(ports.appMenu)
+    ...appMenuRoutes(ports.appMenu),
+    ...presentationRoutes(ports.presentation),
+    ...onboardingRoutes()
   ]
 }
 

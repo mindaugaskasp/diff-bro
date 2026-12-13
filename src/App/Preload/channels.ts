@@ -94,6 +94,8 @@ import { ERROR_LOG_CHANNELS } from '../../Modules/ErrorLog/Contract/errorLogChan
 import { TRAY_CHANNELS } from '../../Modules/Tray/Contract/trayChannels'
 import { QUICK_LOOK_CHANNELS } from '../../Modules/QuickLook/Contract/quickLookChannels'
 import { APP_MENU_CHANNELS } from '../../Modules/AppMenu/Contract/appMenuChannels'
+import { demoFilesChannel } from '../../Modules/Onboarding/Contract/DemoFilesChannel'
+import { fullScreenChannel } from '../../Modules/Presentation/Contract/FullScreenChannel'
 
 export const CHANNELS = [
   hashTextChannel,
@@ -191,5 +193,7 @@ export const CHANNELS = [
   ...ERROR_LOG_CHANNELS,
   ...TRAY_CHANNELS,
   ...QUICK_LOOK_CHANNELS,
-  ...APP_MENU_CHANNELS
+  ...APP_MENU_CHANNELS,
+  demoFilesChannel,
+  fullScreenChannel
 ] as const

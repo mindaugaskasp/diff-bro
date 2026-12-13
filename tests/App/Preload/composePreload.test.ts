@@ -127,7 +127,9 @@ describe('composePreload', () => {
       'isPackaged',
       'quit',
       'reportIssue',
-      'setLocale'
+      'setLocale',
+      'demoFiles',
+      'fullScreen'
     ])
   })
 

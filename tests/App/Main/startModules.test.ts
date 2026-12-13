@@ -83,6 +83,8 @@ describe('startModules', () => {
       'app:reportIssue',
       'app:isPackaged',
       'app:setLocale',
+      'window:fullscreen-state',
+      'demo:files',
       'backup:list',
       'backup:prune',
       'backup:restore',
