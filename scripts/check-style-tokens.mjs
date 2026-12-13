@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Guards the design system: component stylesheets must resolve colors, type
-// sizes and radii through the tokens in src/renderer/src/styles/tokens.css
+// sizes and radii through the tokens in src/Shared/Ui/GlobalStyles/tokens.css
 // instead of restating literals. Literal values are how two panels end up with
 // two slightly different buttons — the exact drift ui.css exists to prevent.
 //

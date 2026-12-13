@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const tokens = readFileSync('src/renderer/src/styles/tokens.css', 'utf8')
+const tokens = readFileSync('src/Shared/Ui/GlobalStyles/tokens.css', 'utf8')
 
 describe('tokens.css', () => {
   // A sweep of literal font stacks onto var(--font-mono) once caught this file

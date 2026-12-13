@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const STYLES = 'src/renderer/src/styles'
+const STYLES = 'src/Shared/Ui/GlobalStyles'
 const COMPONENT_STYLES = [
   'src/Modules/Settings/Renderer/Styles/SidebarNav.css',
   'src/Modules/Snippets/Renderer/Styles/SidebarSearch.css',

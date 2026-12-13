@@ -12,6 +12,9 @@ const root = fileURLToPath(new URL('../..', import.meta.url))
 export const FEATURES_DIR = 'src/renderer/src/features'
 const MODULES_DIR = 'src/Modules'
 const SHARED_UI_STYLES = 'src/Shared/Ui/Styles'
+// The design system itself: tokens, themes and the shared classes. The theme guard
+// reads these; the style-token guard does not, as they are where the literals live.
+export const GLOBAL_STYLES_DIR = 'src/Shared/Ui/GlobalStyles'
 const APP_RENDERER_STYLES = 'src/App/Renderer/Styles'
 
 function directoriesIn(dir) {

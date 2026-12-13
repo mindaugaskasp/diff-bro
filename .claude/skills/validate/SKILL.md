@@ -63,7 +63,7 @@ violated.
   accelerators, `MOD` in labels
 - main-process logic split so the testable core has no Electron import
 
-**Visual** — only if `.vue`, `components/styles/` or `styles/` changed
+**Visual** — only if `.vue`, a `Styles/` folder or `GlobalStyles/` changed
 
 - icons from `<AppIcon>` / `src/Shared/Ui/Icons/`; a standalone Unicode glyph is a finding,
   glyphs as prose are fine

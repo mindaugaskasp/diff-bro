@@ -161,7 +161,7 @@ describe('the theme in use', () => {
 })
 
 describe('the stylesheet of the themes', () => {
-  const css = readFileSync(join(process.cwd(), 'src/renderer/src/styles/themes.css'), 'utf8')
+  const css = readFileSync(join(process.cwd(), 'src/Shared/Ui/GlobalStyles/themes.css'), 'utf8')
   const schemeOf = (id: string): string | undefined => {
     const selector = id === 'light' ? ':root \\{' : `:root\\[data-theme='${id}'\\] \\{`
     const block = new RegExp(`${selector}([^}]*)\\}`).exec(css)

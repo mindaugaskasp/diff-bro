@@ -135,9 +135,9 @@ where the concept lives in this repo.
 
 - **Band / band-row** — a full-width horizontal strip that vertically centres
   its content with flexbox and shares a height with its peers, so nothing
-  drifts (`styles/ui.css`).
+  drifts (`Shared/Ui/GlobalStyles/ui.css`).
 - **Token** — a design-system variable (color, radius, type size, spacing) in
-  `styles/tokens.css` / `themes.css`; hardcoded literals are rejected by
+  `Shared/Ui/GlobalStyles/tokens.css` / `themes.css`; hardcoded literals are rejected by
   `scripts/check-style-tokens.mjs`.
 - **Vault** — the encrypted local store of saved diffs.
 - **Sealing** — producing a shareable, signed-and-encrypted `.diffbro` file.

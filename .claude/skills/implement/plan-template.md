@@ -48,7 +48,7 @@ font-size or radius fails `npm run check:styles`.
 
 ### Theme verdict — all 14
 
-Values parsed from `styles/themes.css`, never guessed. Ground is `--bg`, not
+Values parsed from `GlobalStyles/themes.css`, never guessed. Ground is `--bg`, not
 the name — `beacon` reads light but is `#000000`. Omit this table when there is
 no visual surface; never leave it blank.
 

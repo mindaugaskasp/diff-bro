@@ -35,7 +35,7 @@ Read the whole plan first — Decisions exists so settled questions stay settled
 ## 2. Research
 
 - the source it touches, and the tests already covering it
-- visual work: parse real values from `styles/themes.css` — never guess a colour
+- visual work: parse real values from `src/Shared/Ui/GlobalStyles/themes.css` — never guess a colour
 - `docs/standards.md` for the rules governing this area
 - existing adapter / composable / `ui.css` class — a second bespoke copy is this
   repo's recurring failure

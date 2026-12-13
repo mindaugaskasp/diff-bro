@@ -6,11 +6,11 @@ import { installUpdateRecovery } from './installUpdateRecovery'
 import { installWindowErrorHandlers } from './installWindowErrorHandlers'
 import { vueErrorHandler } from './vueErrorHandler'
 import './monacoSetup'
-import '../../renderer/src/styles/tokens.css'
-import '../../renderer/src/styles/themes.css'
-import '../../renderer/src/styles/base.css'
-import '../../renderer/src/styles/ui.css'
-import '../../renderer/src/styles/monaco.css'
+import '../../Shared/Ui/GlobalStyles/tokens.css'
+import '../../Shared/Ui/GlobalStyles/themes.css'
+import '../../Shared/Ui/GlobalStyles/base.css'
+import '../../Shared/Ui/GlobalStyles/ui.css'
+import '../../Shared/Ui/GlobalStyles/monaco.css'
 
 document.title = `Diff Bro v${window.api.appVersion}`
 

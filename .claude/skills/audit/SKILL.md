@@ -158,7 +158,7 @@ other is still running, and never predict what it will say.**
 > clipboard · image export · themes and appearance · i18n and locale. Run the
 > touched areas fully, plus `smoke.spec.mjs` always.
 >
-> **If the diff touches `.vue`, `components/styles/` or `styles/`:**
+> **If the diff touches `.vue`, a `Styles/` folder or `GlobalStyles/`:**
 >
 > ```sh
 > make theme-sweep    # all 14 themes, computed colours off the live DOM

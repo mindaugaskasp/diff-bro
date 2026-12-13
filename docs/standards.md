@@ -431,7 +431,7 @@ directory move passes CI while silently removing enforcement.
   stores but never imports a component. `complexity`, `max-depth` and
   `max-params` (4 — pass an options object instead) apply everywhere, and
   `eslint-plugin-sonarjs` flags duplicated functions and cognitive load.
-- The design system lives in `styles/`: `tokens.css` (colors + the
+- The design system lives in `src/Shared/Ui/GlobalStyles/`: `tokens.css` (colors + the
   radius/type/spacing/control-height scale) and `ui.css` (shared `.btn*`
   classes and the `.dialog*` layer). Buttons opt into `.btn` + a variant.
   `npm run check:styles` (scripts/check-style-tokens.mjs) fails the build on a

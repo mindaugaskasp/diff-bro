@@ -13,14 +13,14 @@
 // Thresholds are floors calibrated to the shipping themes; raise them as the
 // palettes improve, never lower them to make a flat theme pass.
 import { readFileSync, readdirSync, writeFileSync } from 'fs'
-import { discoveredStyleDirs } from './lib/featureDirs.mjs'
+import { GLOBAL_STYLES_DIR, discoveredStyleDirs } from './lib/featureDirs.mjs'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
 import { THEMES as ALL_THEMES } from '../src/Modules/Settings/Domain/themes.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const tokensCss = readFileSync(join(root, 'src/renderer/src/styles/tokens.css'), 'utf8')
-const themesCss = readFileSync(join(root, 'src/renderer/src/styles/themes.css'), 'utf8')
+const tokensCss = readFileSync(join(root, GLOBAL_STYLES_DIR, 'tokens.css'), 'utf8')
+const themesCss = readFileSync(join(root, GLOBAL_STYLES_DIR, 'themes.css'), 'utf8')
 
 // --- tiny colour maths (sRGB, WCAG) ---------------------------------------
 const clamp = (n) => Math.max(0, Math.min(255, n))
@@ -242,7 +242,7 @@ console.log('\nfloors:    ' + RULES.map((r) => pad(r.min, w + 1)).join(''))
 // per-theme lightness are read from source so neither can drift from the floor.
 const TAG_INK_MIN = 3.0
 const TAG_LABEL_MIN = 4.5
-const uiCss = readFileSync(join(root, 'src/renderer/src/styles/ui.css'), 'utf8')
+const uiCss = readFileSync(join(root, GLOBAL_STYLES_DIR, 'ui.css'), 'utf8')
 const paletteJs = readFileSync(join(root, 'src/Modules/Snippets/Domain/tagPalette.ts'), 'utf8')
 const inkL = uiCss.match(/--tag-ink:\s*oklch\(from .+?\s+var\((--[a-z-]+)\)\s+c\s+h\)/)
 if (!inkL) failures.push('ui.css: no --tag-ink oklch(from …) to check')
@@ -485,16 +485,10 @@ function rulesIn(name, css) {
 const isAudited = (name) => name.endsWith('.css') && name !== 'tokens.css' && name !== 'themes.css'
 
 function componentRules() {
-  const dirs = ['src/renderer/src/styles', ...discoveredStyleDirs()]
+  const dirs = [GLOBAL_STYLES_DIR, ...discoveredStyleDirs()]
   const out = []
   for (const dir of dirs) {
-    let names
-    try {
-      names = readdirSync(join(root, dir))
-    } catch {
-      continue
-    }
-    for (const name of names.filter(isAudited)) {
+    for (const name of readdirSync(join(root, dir)).filter(isAudited)) {
       out.push(...rulesIn(name, readFileSync(join(root, dir, name), 'utf8')))
     }
   }
