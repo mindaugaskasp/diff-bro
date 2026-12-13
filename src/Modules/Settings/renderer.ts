@@ -37,6 +37,8 @@ export { default as SettingsBehaviour } from './Renderer/Components/SettingsBeha
 export { default as SettingsLimits } from './Renderer/Components/SettingsLimits.vue'
 export { default as SettingsUnsavedDialog } from './Renderer/Components/SettingsUnsavedDialog.vue'
 export { default as ShortcutCapture } from './Renderer/Components/ShortcutCapture.vue'
+export { default as SidebarEdge } from './Renderer/Components/SidebarEdge.vue'
+export { default as SidebarNav } from './Renderer/Components/SidebarNav.vue'
 export { createEditorFontStore } from './Renderer/createEditorFontStore'
 export { createSettingsStore } from './Renderer/createSettingsStore'
 export { osTheme } from './Renderer/osTheme'

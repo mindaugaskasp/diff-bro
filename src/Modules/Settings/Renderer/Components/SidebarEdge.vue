@@ -1,23 +1,24 @@
-<script setup>
+<script setup lang="ts">
 // Shows and hides the sidebar from its edge (#144, Q13): a handle on the seam
 // while it is open, a strip at the window's left edge while it is collapsed.
-import { MOD } from '../../../Shared/Ui/mod'
-import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import { MOD } from '../../../../Shared/Ui/mod'
+import type { SettingsStore } from '../SettingsStore'
 
-defineProps({ collapsed: { type: Boolean, default: false } })
-defineEmits(['resize'])
-const settings = useSettingsStore()
+withDefaults(defineProps<{ store: SettingsStore; isCollapsed?: boolean }>(), {
+  isCollapsed: false
+})
+const emit = defineEmits<{ resize: [pressed: PointerEvent] }>()
 </script>
 
 <template>
-  <div v-if="collapsed" class="sidebar-strip">
+  <div v-if="isCollapsed" class="sidebar-strip">
     <button
       type="button"
       class="edge-pill strip-pill"
       :aria-label="$t('sidebarNav.show')"
       :data-tip="$t('sidebarNav.showTip', { mod: MOD })"
-      @click="settings.setSidebarCollapsed(false)"
+      @click="store.setSidebarCollapsed(false)"
     >
       <AppIcon name="chevron-right" />
     </button>
@@ -29,18 +30,18 @@ const settings = useSettingsStore()
       role="separator"
       aria-orientation="vertical"
       :aria-label="$t('savedDiffs.dragToWidenTheSidebar')"
-      @pointerdown="$emit('resize', $event)"
+      @pointerdown="emit('resize', $event)"
     ></div>
     <button
       type="button"
       class="edge-pill sidebar-handle"
       :aria-label="$t('sidebarNav.hide')"
       :data-tip="$t('sidebarNav.hideTip', { mod: MOD })"
-      @click="settings.setSidebarCollapsed(true)"
+      @click="store.setSidebarCollapsed(true)"
     >
       <AppIcon name="chevron-left" />
     </button>
   </template>
 </template>
 
-<style scoped src="./styles/SidebarEdge.css"></style>
+<style scoped src="../Styles/SidebarEdge.css"></style>

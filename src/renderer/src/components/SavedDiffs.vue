@@ -7,14 +7,14 @@ import HomePanel from './HomePanel.vue'
 import DiffsPanel from './DiffsPanel.vue'
 import SnippetsPanel from './SnippetsPanel.vue'
 import { ToolsSection } from '../../../Modules/TextTools/renderer'
+import { SidebarEdge } from '../../../Modules/Settings/renderer'
 import { useToolsStore } from '../../../App/Renderer/useToolsStore'
 import { useCommands } from '../../../App/Renderer/useCommands'
 import { KeysPanel } from '../../../App/Renderer/sharingViews'
 import { SidebarSearch, TagManagePopover } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import SidebarNav from './SidebarNav.vue'
+import SidebarNav from '../../../App/Renderer/SettingsSidebarNav.vue'
 import SidebarNotice from '../../../Shared/Ui/SidebarNotice.vue'
-import SidebarEdge from './SidebarEdge.vue'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useUiStore } from '../../../App/Renderer/useUiStore'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
@@ -86,7 +86,7 @@ const snippetStore = useSnippetStore()
     :style="settings.sidebarCollapsed ? null : { width: `${size.width.value}px` }"
     data-tour="sidebar"
   >
-    <SidebarEdge v-if="settings.sidebarCollapsed" collapsed />
+    <SidebarEdge v-if="settings.sidebarCollapsed" :store="settings" is-collapsed />
     <div v-else class="usb-panel" :data-panel="panel">
       <SidebarNav />
       <div class="usb-controls band">
@@ -118,7 +118,7 @@ const snippetStore = useSnippetStore()
         <component :is="PANEL_VIEW[panel]" v-bind="panelProps" @manage-tag="managing = $event" />
       </div>
       <SidebarNotice :notice="ui.sidebarNotice" />
-      <SidebarEdge @resize="size.start" />
+      <SidebarEdge :store="settings" @resize="size.start" />
     </div>
   </aside>
 </template>

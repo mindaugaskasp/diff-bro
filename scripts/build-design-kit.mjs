@@ -4,8 +4,11 @@ import { join } from 'node:path'
 
 const STYLES = 'src/renderer/src/styles'
 const COMPONENT_STYLES = 'src/renderer/src/components/styles'
-const COMPONENTS = ['SidebarNav', 'SidebarSearch', 'SectionHeader', 'SnippetRow', 'RowMeta']
-const MODULE_STYLES = ['src/Modules/Tabs/Renderer/Styles/DiffTabBar.css']
+const COMPONENTS = ['SidebarSearch', 'SectionHeader', 'SnippetRow', 'RowMeta']
+const MODULE_STYLES = [
+  'src/Modules/Settings/Renderer/Styles/SidebarNav.css',
+  'src/Modules/Tabs/Renderer/Styles/DiffTabBar.css'
+]
 const OUT = 'design/components/app.css'
 
 const read = (path) => readFileSync(path, 'utf8')

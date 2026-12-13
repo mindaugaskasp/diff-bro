@@ -20,7 +20,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/SavedDiffs.vue': 1,
   'src/renderer/src/components/SavedDiffsSection.vue': 6,
   'src/renderer/src/components/SettingsDialog.vue': 1,
-  'src/renderer/src/components/SidebarNav.vue': 4,
   'src/renderer/src/components/SingleFileView.vue': 1,
   'src/renderer/src/components/SnippetDocument.vue': 3,
   'src/renderer/src/components/SnippetEditorActions.vue': 1,
