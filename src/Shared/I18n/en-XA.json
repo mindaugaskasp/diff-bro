@@ -822,7 +822,13 @@
     "plainTextComparison": "[Ƥłàĩń ţéẋţ çōɱƥàřĩşōń ·øé·øé·ø]",
     "fromSender": "[ (ƒřōɱ {who}) ·øé]",
     "savedIn": "[\nŠàṽéđ ĩń {dir} ·øé·]",
-    "openTip": "[Ōƥéń \"{name}\"{from}{loc} ·øé·øé]"
+    "openTip": "[Ōƥéń \"{name}\"{from}{loc} ·øé·øé]",
+    "lifetime": {
+      "expired": "[éẋƥĩřéđ ·øé]",
+      "hours": "[{hours}ĥ {minutes}ɱ łéƒţ ·øé·øé·ø]",
+      "minutes": "[{minutes}ɱ {seconds}ş łéƒţ ·øé·øé·ø]",
+      "seconds": "[{seconds}ş łéƒţ ·øé·ø]"
+    }
   },
   "savedDiffs": {
     "dragToWidenTheSidebar": "[Đřàğ ţō ŵĩđéń ţĥé şĩđéƀàř ·øé·øé·øé]",

@@ -1,89 +1,76 @@
-<script setup>
+<script setup lang="ts">
 // openSealed rejects an unverified import, so every stored external diff earns its trust mark.
 import { computed } from 'vue'
-import { useVaultStore } from '../../../App/Renderer/useVaultStore'
-import { useImageExportStore } from '../../../App/Renderer/useImageExportStore'
-import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { hasOpenedSavedDiff } from '../../../App/Renderer/hasOpenedSavedDiff'
-import { useStorageFolder } from '../../../App/Renderer/useStorageFolder'
-import { rowKind } from '../../../Shared/Ui/rowKind'
-import { DIFF_DRAG_TYPE, setRowDragPayload } from '../../../Modules/Snippets/renderer'
-import { injectRowReorder } from '../../../Shared/Ui/injectRowReorder'
-import { t } from '../../../Shared/Ui/t'
-import { rowFormatKey, rowTags } from '../../../Modules/Comparison/renderer'
-import { shapeCheck } from '../../../Shared/Ui/shapeCheck'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import ActionMenu from '../../../Shared/Ui/ActionMenu.vue'
-import { RowMeta } from '../../../Modules/Snippets/renderer'
-import { useShareStore } from '../../../App/Renderer/useShareStore'
-import { useUiStore } from '../../../App/Renderer/useUiStore'
-import { useRowTags } from '../../../App/Renderer/useRowTags'
-import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
+import { rowFormatKey, rowTags } from '../../Modules/Comparison/renderer'
+import { DIFF_DRAG_TYPE, RowMeta, setRowDragPayload } from '../../Modules/Snippets/renderer'
+import ActionMenu from '../../Shared/Ui/ActionMenu.vue'
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
+import { injectRowReorder } from '../../Shared/Ui/injectRowReorder'
+import { rowKind } from '../../Shared/Ui/rowKind'
+import { t } from '../../Shared/Ui/t'
+import { diffLifetime } from './diffLifetime'
+import { hasOpenedSavedDiff } from './hasOpenedSavedDiff'
+import { revealStore } from './revealStore'
+import { useDiffStore } from './useDiffStore'
+import { useImageExportStore } from './useImageExportStore'
+import { useRowTags } from './useRowTags'
+import { useShareStore } from './useShareStore'
+import { useSnippetStore } from './useSnippetStore'
+import { useStorageFolder } from './useStorageFolder'
+import { useUiStore } from './useUiStore'
+import { useVaultStore } from './useVaultStore'
 
-const props = defineProps({
-  entry: { type: Object, required: true, validator: shapeCheck('id', 'name', 'expiresAt', 'from') },
-  /** Which reorderable list this row is in, and where in the FULL group. */
-  group: { type: String, default: '' },
-  index: { type: Number, default: -1 }
+type SavedDiff = ReturnType<ReturnType<typeof useVaultStore>['ownActive']>[number]
+
+// Which reorderable list the row is in, and where in the whole group.
+const props = withDefaults(defineProps<{ entry: SavedDiff; group?: string; index?: number }>(), {
+  group: '',
+  index: -1
 })
 
 const vault = useVaultStore()
 const reorder = injectRowReorder()
-const ui = useUiStore()
+const shell = useUiStore()
 const share = useShareStore()
 const imageExport = useImageExportStore()
-const diff = useDiffStore()
-const dataDir = useStorageFolder()
+const comparison = useDiffStore()
+const storageFolder = useStorageFolder()
+const snippetStore = useSnippetStore()
 
-const SOON_MS = 15 * 60_000
-const isNew = computed(() => ui.lastCreatedRowId === props.entry.id)
+const isNew = computed(() => shell.lastCreatedRowId === props.entry.id)
 const formatKey = computed(() => rowFormatKey(props.entry))
 const kind = computed(() => rowKind(formatKey.value))
 const { shown: shownTags } = useRowTags(() => rowTags(props.entry))
+const lifetime = computed(() => diffLifetime(props.entry.expiresAt, vault.now))
 
 const title = computed(() => {
-  const from = props.entry.from ? t('savedDiffRow.fromSender', { who: props.entry.from }) : ''
-  const loc = dataDir.value ? t('savedDiffRow.savedIn', { dir: dataDir.value }) : ''
+  const sender = props.entry.from
+  const from = sender ? t('savedDiffRow.fromSender', { who: sender }) : ''
+  const loc = storageFolder.value ? t('savedDiffRow.savedIn', { dir: storageFolder.value }) : ''
   return t('savedDiffRow.openTip', { name: props.entry.name, from, loc })
 })
 
-// Live lifetime (vault.now ticks each second): kept, a countdown warming to
-// "soon" in the last stretch, then expired.
-const state = computed(() => {
-  if (props.entry.expiresAt === null) return { cls: 'kept', text: '' }
-  const ms = props.entry.expiresAt - vault.now
-  if (ms <= 0) return { cls: 'expired', text: 'expired' }
-  const h = Math.floor(ms / 3600_000)
-  const m = Math.floor((ms % 3600_000) / 60_000)
-  const s = Math.floor((ms % 60_000) / 1000)
-  const text = h > 0 ? `${h}h ${m}m left` : m > 0 ? `${m}m ${s}s left` : `${s}s left`
-  return { cls: ms <= SOON_MS ? 'soon' : 'left', text }
-})
-
-async function open() {
-  const ok = await hasOpenedSavedDiff(props.entry.id)
-  if (!ok) diff.showNotice(t('savedDiffRow.expiredOrUndecryptable'))
+async function open(): Promise<void> {
+  if (!(await hasOpenedSavedDiff(props.entry.id)))
+    comparison.showNotice(t('savedDiffRow.expiredOrUndecryptable'))
 }
 
-// A row is also a handle: drop it in the comparison column to open it there.
-// Only the id travels, exactly as a snippet drag does.
 // Both payloads on one drag: the pane reads the compare type, a sibling row
 // reads the reorder one. Where it lands decides which gesture it was.
-function onDragStart(e) {
-  setRowDragPayload(e.dataTransfer, DIFF_DRAG_TYPE, [props.entry.id])
-  reorder.onDragStart(e, { group: props.group, index: props.index })
+function onDragStart(pressed: DragEvent): void {
+  setRowDragPayload(pressed.dataTransfer, DIFF_DRAG_TYPE, [props.entry.id])
+  reorder.onDragStart(pressed, { group: props.group, index: props.index })
 }
 const moreItems = computed(() => [
-  ...(props.entry.format !== 'excel'
-    ? [{ action: 'export', label: t('savedDiffRow.exportAsImage'), icon: 'image' }]
-    : []),
+  ...(props.entry.format === 'excel'
+    ? []
+    : [{ action: 'export', label: t('savedDiffRow.exportAsImage'), icon: 'image' }]),
   { action: 'reveal', label: t('showInFolder.label'), icon: 'folder' }
 ])
-function onMore(action) {
-  if (action === 'export') imageExport.exportSaved(props.entry.id)
-  else window.api.storeReveal('vault')
+function onMore(action: string): void {
+  if (action === 'export') void imageExport.exportSaved(props.entry.id)
+  else revealStore('vault')
 }
-const snippetStore = useSnippetStore()
 </script>
 
 <template>
@@ -94,7 +81,7 @@ const snippetStore = useSnippetStore()
         favorite: entry.favorite,
         external: entry.from,
         'is-new': isNew,
-        'is-moved': ui.lastMovedRowId === entry.id
+        'is-moved': shell.lastMovedRowId === entry.id
       },
       reorder.classFor(group, index)
     ]"
@@ -117,7 +104,12 @@ const snippetStore = useSnippetStore()
       <AppIcon :name="entry.favorite ? 'star-filled' : 'star'" />
     </button>
 
-    <button class="stack" :data-tip="title" @pointerdown="ui.clearNewRow(entry.id)" @click="open">
+    <button
+      class="stack"
+      :data-tip="title"
+      @pointerdown="shell.clearNewRow(entry.id)"
+      @click="open"
+    >
       <span
         class="glyph-well row-well"
         :data-hue="entry.from ? 'received' : 'diff'"
@@ -132,7 +124,9 @@ const snippetStore = useSnippetStore()
       <span class="lines">
         <span class="l1">
           <span class="name">{{ entry.name }}</span>
-          <span v-if="state.text" class="state-chip" :class="state.cls">{{ state.text }}</span>
+          <span v-if="lifetime.textKey" class="state-chip" :class="lifetime.state">{{
+            $t(lifetime.textKey, { ...lifetime.remaining })
+          }}</span>
           <!-- Beside the lifetime, not instead of it: how long a diff has left
                is information a ten-second-old snippet's age is not. -->
           <span v-if="isNew" class="new-badge">{{ $t('newRow.badge') }}</span>
@@ -193,4 +187,4 @@ const snippetStore = useSnippetStore()
   </li>
 </template>
 
-<style scoped src="./styles/SavedDiffRow.css"></style>
+<style scoped src="./Styles/SavedDiffRow.css"></style>

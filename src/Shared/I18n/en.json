@@ -822,7 +822,13 @@
     "plainTextComparison": "Plain text comparison",
     "fromSender": " (from {who})",
     "savedIn": "\nSaved in {dir}",
-    "openTip": "Open \"{name}\"{from}{loc}"
+    "openTip": "Open \"{name}\"{from}{loc}",
+    "lifetime": {
+      "expired": "expired",
+      "hours": "{hours}h {minutes}m left",
+      "minutes": "{minutes}m {seconds}s left",
+      "seconds": "{seconds}s left"
+    }
   },
   "savedDiffs": {
     "dragToWidenTheSidebar": "Drag to widen the sidebar",

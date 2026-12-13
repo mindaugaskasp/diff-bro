@@ -1,63 +1,61 @@
-<script setup>
+<script setup lang="ts">
 // The "External diffs" section: diffs shared by others, each signed by its sender.
 import { computed } from 'vue'
-import { useDiffRows } from '../../../App/Renderer/useDiffRows'
-import { DIFF_GROUPS } from '../../../App/Renderer/diffGroups'
-import { useVaultStore } from '../../../App/Renderer/useVaultStore'
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
+import { MOD } from '../../Shared/Ui/mod'
+import { provideRowReorder } from '../../Shared/Ui/provideRowReorder'
+import SectionHeader from '../../Shared/Ui/SectionHeader.vue'
+import { t } from '../../Shared/Ui/t'
+import { useNewRowMarker } from '../../Shared/Ui/useNewRowMarker'
+import { DIFF_GROUPS } from './diffGroups'
 import SavedDiffRow from './SavedDiffRow.vue'
-import { provideRowReorder } from '../../../Shared/Ui/provideRowReorder'
-import SectionHeader from '../../../Shared/Ui/SectionHeader.vue'
-import { MOD } from '../../../Shared/Ui/mod'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { useShareStore } from '../../../App/Renderer/useShareStore'
-import { useNewRowMarker } from '../../../Shared/Ui/useNewRowMarker'
-import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useUiStore } from '../../../App/Renderer/useUiStore'
-import { t } from '../../../Shared/Ui/t'
+import { useDiffRows } from './useDiffRows'
+import { useDiffStore } from './useDiffStore'
+import { useShareStore } from './useShareStore'
+import { useUiStore } from './useUiStore'
+import { useVaultStore } from './useVaultStore'
 
-const props = defineProps({
-  search: { type: String, default: '' },
-  /** @type {import('vue').PropType<string[]>} */
-  tags: { type: Array, default: () => [] }
+const props = withDefaults(defineProps<{ search?: string; tags?: readonly string[] }>(), {
+  search: '',
+  tags: () => []
 })
+const slots = defineSlots<{ title?: () => unknown }>()
 
 const vault = useVaultStore()
 const { rows } = useDiffRows(() => props, DIFF_GROUPS.received)
-const ui = useUiStore()
+const shell = useUiStore()
 const share = useShareStore()
 
-const reorder = provideRowReorder((group, from, to) =>
-  ui.markMovedRow(vault.reorder(group, from, to))
-)
+const reorder = provideRowReorder((group, from, target) => {
+  const moved = vault.reorder(group, from, target)
+  if (moved !== null) shell.markMovedRow(moved)
+})
 const hasImported = computed(() => vault.receivedDiffs().length > 0)
 
 // The mirror of SavedDiffsSection: this one owns a marked diff only when it
 // came from someone else, so the two never both retire the same mark.
 useNewRowMarker({
-  markedId: () => ui.lastCreatedRowId,
+  markedId: () => shell.lastCreatedRowId,
   locate: (id) => {
-    if (rows.value.some((r) => r.entry.id === id)) return 'visible'
-    return vault.receivedDiffs().some((e) => e.id === id) ? 'filtered' : 'elsewhere'
+    if (rows.value.some((row) => row.entry.id === id)) return 'visible'
+    return vault.receivedDiffs().some((entry) => entry.id === id) ? 'filtered' : 'elsewhere'
   },
-  retire: () => ui.clearNewRow(ui.lastCreatedRowId),
-  onHidden: (id) =>
-    useDiffStore().showNotice(
-      t('newRow.hiddenByFilter', {
-        name: vault.receivedDiffs().find((e) => e.id === id)?.name ?? ''
-      })
-    )
+  retire: () => {
+    shell.clearNewRow(shell.lastCreatedRowId ?? '')
+  },
+  onHidden: (id) => {
+    const name = vault.receivedDiffs().find((entry) => entry.id === id)?.name ?? ''
+    useDiffStore().showNotice(t('newRow.hiddenByFilter', { name }))
+  }
 })
 
-// Expand the section, then run the import flow.
-function startImport() {
-  share.importShared()
-}
+const startImport = (): void => void share.importShared()
 </script>
 
 <template>
   <section class="sidebar-section">
     <SectionHeader :title="$t('externalDiffsSection.externalDiffs')" :count="rows.length">
-      <template v-if="$slots.title" #title><slot name="title" /></template>
+      <template v-if="slots.title" #title><slot name="title" /></template>
       <template #actions>
         <button
           class="btn btn-icon"
@@ -91,4 +89,4 @@ function startImport() {
   </section>
 </template>
 
-<style scoped src="./styles/ExternalDiffsSection.css"></style>
+<style scoped src="./Styles/ExternalDiffsSection.css"></style>
