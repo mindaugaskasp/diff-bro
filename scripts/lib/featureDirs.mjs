@@ -12,6 +12,7 @@ const root = fileURLToPath(new URL('../..', import.meta.url))
 export const FEATURES_DIR = 'src/renderer/src/features'
 const MODULES_DIR = 'src/Modules'
 const SHARED_UI_STYLES = 'src/Shared/Ui/Styles'
+const APP_RENDERER_STYLES = 'src/App/Renderer/Styles'
 
 function directoriesIn(dir) {
   const base = join(root, dir)
@@ -23,11 +24,12 @@ export function featureNames() {
   return directoriesIn(FEATURES_DIR)
 }
 
-/** Every discovered stylesheet directory: slices, the shared UI kit, and modules. */
+/** Every discovered stylesheet directory: slices, the shared UI kit, the shell, and modules. */
 export function discoveredStyleDirs() {
   return [
     ...featureNames().map((name) => `${FEATURES_DIR}/${name}/components/styles`),
     SHARED_UI_STYLES,
+    APP_RENDERER_STYLES,
     ...directoriesIn(MODULES_DIR).map((name) => `${MODULES_DIR}/${name}/Renderer/Styles`)
   ].filter((dir) => existsSync(join(root, dir)))
 }

@@ -1,13 +1,12 @@
-<script setup>
+<script setup lang="ts">
 // A blank comparison, drawn as a place to start rather than a tab of work.
-import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import SampleFileChips from '../../../App/Renderer/OnboardingSampleChips.vue'
+import type { ComparisonStore } from '../ComparisonStore'
 
-const store = useDiffStore()
-const snippets = useSnippetStore()
+const props = defineProps<{ store: ComparisonStore }>()
+const emit = defineEmits<{ newSnippet: [] }>()
+defineSlots<{ default?: () => unknown }>()
 
-const newSnippet = () => (snippets.editingSnippet = { id: null })
+const pickLeft = (): void => void props.store.pick('left')
 </script>
 
 <template>
@@ -17,18 +16,18 @@ const newSnippet = () => (snippets.editingSnippet = { id: null })
       <p class="meta">{{ $t('startSurface.subtitle') }}</p>
     </div>
     <div class="start-links" data-tour="start">
-      <button type="button" class="start-link" @click="store.pick('left')">
+      <button type="button" class="start-link" @click="pickLeft">
         {{ $t('startSurface.twoFiles') }}
       </button>
       <button type="button" class="start-link" @click="store.togglePasteMode()">
         {{ $t('startSurface.pastedText') }}
       </button>
-      <button type="button" class="start-link" @click="newSnippet">
+      <button type="button" class="start-link" @click="emit('newSnippet')">
         {{ $t('startSurface.newSnippet') }}
       </button>
     </div>
-    <SampleFileChips />
+    <slot />
   </div>
 </template>
 
-<style scoped src="./styles/StartSurface.css"></style>
+<style scoped src="../Styles/StartSurface.css"></style>

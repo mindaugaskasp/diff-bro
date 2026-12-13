@@ -55,6 +55,7 @@ export { default as DepsDiffViewer } from './Renderer/Components/DepsDiffViewer.
 export { default as DiskChangeNotice } from './Renderer/Components/DiskChangeNotice.vue'
 export { default as FormatHintBanner } from './Renderer/Components/FormatHintBanner.vue'
 export { default as PaneLabels } from './Renderer/Components/PaneLabels.vue'
+export { default as StartSurface } from './Renderer/Components/StartSurface.vue'
 export { default as StreamedDiffViewer } from './Renderer/Components/StreamedDiffViewer.vue'
 export { default as StructureDiffViewer } from './Renderer/Components/StructureDiffViewer.vue'
 export type { ViewerDesk } from './Renderer/ViewerDesk'

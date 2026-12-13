@@ -1,27 +1,33 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import { type Comparable, PaneLabels } from '../../Modules/Comparison/renderer'
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
 import SingleFileView from './SingleFileView.vue'
-import { PaneLabels } from '../../../Modules/Comparison/renderer'
-import { useDiffStore } from '../../../App/Renderer/useDiffStore'
+import { useDiffStore } from './useDiffStore'
 
 const store = useDiffStore()
 
-const props = defineProps({
-  name: { type: String, required: true },
-  /** Which side is still empty — 'left' or 'right'. */
-  missing: { type: String, required: true },
-  comparable: { type: Object, default: null }
-})
+const props = withDefaults(
+  defineProps<{
+    name: string
+    // The side still empty.
+    missing: 'left' | 'right'
+    comparable?: Comparable | null
+  }>(),
+  { comparable: null }
+)
 
-const emit = defineEmits(['pick'])
+const emit = defineEmits<{ pick: [side: 'left' | 'right'] }>()
 
 const paneOrder = computed(() =>
   props.missing === 'left' ? ['open', 'loaded'] : ['loaded', 'open']
 )
-const isViewable = computed(
-  () => props.comparable?.kind === 'text' && typeof props.comparable.text === 'string'
-)
+const viewable = computed(() => {
+  const shown = props.comparable
+  if (shown?.kind !== 'text' || typeof shown['text'] !== 'string') return null
+  const language = shown['language']
+  return { text: shown['text'], language: typeof language === 'string' ? language : '' }
+})
 </script>
 
 <template>
@@ -29,7 +35,7 @@ const isViewable = computed(
     <PaneLabels class="waiting-labels" :store="store" />
     <template v-for="pane in paneOrder" :key="pane">
       <section v-if="pane === 'loaded'" class="wait-pane loaded">
-        <SingleFileView v-if="isViewable" :comparable="comparable" />
+        <SingleFileView v-if="viewable" :comparable="viewable" />
         <div v-else class="wait-slot filled">
           <span class="wait-tag">{{ $t('app.waiting.loaded') }}</span>
           <span class="wait-name">{{ name }}</span>
@@ -54,4 +60,4 @@ const isViewable = computed(
   </div>
 </template>
 
-<style scoped src="./styles/WaitingForSecond.css"></style>
+<style scoped src="./Styles/WaitingForSecond.css"></style>
