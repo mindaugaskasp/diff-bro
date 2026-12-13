@@ -1,13 +1,13 @@
 // The one file that knows where the pure rules of sharing on the local network
 // live. The suites beside it were frozen through the conversion; only these
 // bindings moved.
-import { Admission } from '../../../src/Modules/LAN/Domain/Admission'
-import { cleanPeerName as moduleCleanPeerName } from '../../../src/Modules/LAN/Domain/cleanPeerName'
-import { FRAME_LIMITS as MODULE_LIMITS } from '../../../src/Modules/LAN/Domain/frameLimits'
-import { isValidHeader as moduleIsValidHeader } from '../../../src/Modules/LAN/Domain/isValidHeader'
-import { PeerTable as ModulePeerTable } from '../../../src/Modules/LAN/Domain/PeerTable'
-import { RateLimit as ModuleRateLimit } from '../../../src/Modules/LAN/Domain/RateLimit'
-import { shownPeers as moduleShownPeers } from '../../../src/Modules/LAN/Domain/shownPeers'
+import { Admission } from '../../../src/Modules/LAN/Domain/Throttle/Admission'
+import { cleanPeerName as moduleCleanPeerName } from '../../../src/Modules/LAN/Domain/Peer/cleanPeerName'
+import { FRAME_LIMITS as MODULE_LIMITS } from '../../../src/Modules/LAN/Domain/Frame/frameLimits'
+import { isValidHeader as moduleIsValidHeader } from '../../../src/Modules/LAN/Domain/Frame/isValidHeader'
+import { PeerTable as ModulePeerTable } from '../../../src/Modules/LAN/Domain/Peer/PeerTable'
+import { RateLimit as ModuleRateLimit } from '../../../src/Modules/LAN/Domain/Throttle/RateLimit'
+import { shownPeers as moduleShownPeers } from '../../../src/Modules/LAN/Domain/Peer/shownPeers'
 import { announcementsFrom as moduleAnnouncementsFrom } from '../../../src/Modules/LAN/Infrastructure/announcementsFrom'
 import { burstRunner as moduleBurstRunner } from '../../../src/Modules/LAN/Infrastructure/burstRunner'
 import {
