@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { cellText } from '../../Domain/cellText'
-import { columnName } from '../../Domain/columnName'
-import { metaAt } from '../../Domain/metaAt'
-import type { CellMeta, SheetRow } from '../../Domain/Sheet'
-import type { AlignedColumn, MetaIndex, RowEntry } from '../../Domain/SheetDiff'
+import { cellText } from '../../Domain/Sheet/cellText'
+import { columnName } from '../../Domain/Formula/columnName'
+import { metaAt } from '../../Domain/Sheet/metaAt'
+import type { CellMeta, SheetRow } from '../../Domain/Sheet/Sheet'
+import type { AlignedColumn, MetaIndex, RowEntry } from '../../Domain/SheetDiff/SheetDiff'
 
 const props = withDefaults(
   defineProps<{

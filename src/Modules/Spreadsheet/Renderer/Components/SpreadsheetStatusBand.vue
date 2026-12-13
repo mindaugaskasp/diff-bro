@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { SheetDiff } from '../../Domain/SheetDiff'
+import type { SheetDiff } from '../../Domain/SheetDiff/SheetDiff'
 
 interface Totals {
   readonly changed: number

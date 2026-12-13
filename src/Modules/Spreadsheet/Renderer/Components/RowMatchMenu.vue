@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { usePopover } from '../../../../Shared/Ui/Menu/usePopover'
-import { columnName } from '../../Domain/columnName'
-import type { AlignedColumn, PairedColumn } from '../../Domain/SheetDiff'
+import { columnName } from '../../Domain/Formula/columnName'
+import type { AlignedColumn, PairedColumn } from '../../Domain/SheetDiff/SheetDiff'
 
 const props = withDefaults(
   defineProps<{

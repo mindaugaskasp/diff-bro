@@ -1,7 +1,7 @@
 import { Parser, decode } from 'saxen'
 import type { XmlScanner } from '../Application/Ports/XmlScanner'
-import { XlsxError } from '../Domain/XlsxError'
-import type { XmlElement, XmlSink } from '../Domain/XmlSink'
+import { XlsxError } from '../Domain/Xlsx/XlsxError'
+import type { XmlElement, XmlSink } from '../Domain/Xlsx/XmlSink'
 
 type Attributes = Readonly<Record<string, string | undefined>>
 

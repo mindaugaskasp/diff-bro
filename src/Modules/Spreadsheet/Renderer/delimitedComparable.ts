@@ -1,4 +1,4 @@
-import { DelimitedParser } from '../Domain/DelimitedParser'
+import { DelimitedParser } from '../Domain/Delimited/DelimitedParser'
 import type { SpreadsheetComparable, SpreadsheetFile } from './SpreadsheetFile'
 
 // Sheets pair by name and the two sides are differently named files, so the name is fixed.

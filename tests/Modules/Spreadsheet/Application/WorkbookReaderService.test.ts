@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { ArchiveInflater } from '../../../../src/Modules/Spreadsheet/Application/Ports/ArchiveInflater'
 import type { XmlScanner } from '../../../../src/Modules/Spreadsheet/Application/Ports/XmlScanner'
 import { WorkbookReaderService } from '../../../../src/Modules/Spreadsheet/Application/WorkbookReaderService'
-import type { XmlSink } from '../../../../src/Modules/Spreadsheet/Domain/XmlSink'
-import { XlsxError } from '../../../../src/Modules/Spreadsheet/Domain/XlsxError'
-import { close, open, send, sendText } from '../Domain/xmlEvents'
+import type { XmlSink } from '../../../../src/Modules/Spreadsheet/Domain/Xlsx/XmlSink'
+import { XlsxError } from '../../../../src/Modules/Spreadsheet/Domain/Xlsx/XlsxError'
+import { close, open, send, sendText } from '../Domain/Xlsx/xmlEvents'
 
 type Script = (sink: XmlSink) => void
 

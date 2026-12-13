@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { XmlSink } from '../../../../src/Modules/Spreadsheet/Domain/XmlSink'
-import { XlsxError } from '../../../../src/Modules/Spreadsheet/Domain/XlsxError'
+import type { XmlSink } from '../../../../src/Modules/Spreadsheet/Domain/Xlsx/XmlSink'
+import { XlsxError } from '../../../../src/Modules/Spreadsheet/Domain/Xlsx/XlsxError'
 import { SaxenXmlAdapter } from '../../../../src/Modules/Spreadsheet/Infrastructure/SaxenXmlAdapter'
 
 const scanner = new SaxenXmlAdapter()

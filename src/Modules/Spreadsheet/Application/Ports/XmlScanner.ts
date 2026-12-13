@@ -1,4 +1,4 @@
-import type { XmlSink } from '../../Domain/XmlSink'
+import type { XmlSink } from '../../Domain/Xlsx/XmlSink'
 
 export interface XmlScanner {
   // `subject` names the document in the XlsxError thrown when it is malformed.

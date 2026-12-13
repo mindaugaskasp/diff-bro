@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
-import type { SheetDiff } from '../../Domain/SheetDiff'
+import type { SheetDiff } from '../../Domain/SheetDiff/SheetDiff'
 
 // The sheets of a workbook comparison, as tabs.
 defineProps<{ sheets: readonly SheetDiff[]; active: number }>()

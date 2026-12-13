@@ -1,7 +1,7 @@
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import type { ArchiveEntry } from '../../../../src/Modules/Spreadsheet/Domain/InflationPolicy'
-import { XlsxError } from '../../../../src/Modules/Spreadsheet/Domain/XlsxError'
+import type { ArchiveEntry } from '../../../../src/Modules/Spreadsheet/Domain/Xlsx/InflationPolicy'
+import { XlsxError } from '../../../../src/Modules/Spreadsheet/Domain/Xlsx/XlsxError'
 import { FflateArchiveAdapter } from '../../../../src/Modules/Spreadsheet/Infrastructure/FflateArchiveAdapter'
 
 const ARCHIVE = zipSync({ 'a.xml': strToU8('A'.repeat(1000)), 'b.bin': strToU8('bbb') })

@@ -1,6 +1,6 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
 import type { WireSheet } from '../Contract/WireSheetSchema'
-import type { SheetDiff } from '../Domain/SheetDiff'
+import type { SheetDiff } from '../Domain/SheetDiff/SheetDiff'
 import { diffWorkbooks } from './diffWorkbooks'
 import { type KeyColumns, useKeyColumns } from './useKeyColumns'
 import { type ToleranceChoice, useToleranceChoice } from './useToleranceChoice'

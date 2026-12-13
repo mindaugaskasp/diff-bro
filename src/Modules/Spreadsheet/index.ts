@@ -1,7 +1,7 @@
 import { WorkbookReaderService } from './Application/WorkbookReaderService'
 import { toWireSheet } from './Contract/toWireSheet'
 import type { WireSheet } from './Contract/WireSheetSchema'
-import type { ReaderLimits } from './Domain/readerDefaults'
+import type { ReaderLimits } from './Domain/Xlsx/readerDefaults'
 import { FflateArchiveAdapter } from './Infrastructure/FflateArchiveAdapter'
 import { SaxenXmlAdapter } from './Infrastructure/SaxenXmlAdapter'
 

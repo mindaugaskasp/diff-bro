@@ -1,5 +1,5 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
-import type { Tolerance } from '../Domain/SheetDiff'
+import type { Tolerance } from '../Domain/SheetDiff/SheetDiff'
 import { TOLERANCES } from './tolerances'
 
 export interface ToleranceChoice {

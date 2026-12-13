@@ -1,4 +1,4 @@
-import type { CellMeta, Sheet } from '../Domain/Sheet'
+import type { CellMeta, Sheet } from '../Domain/Sheet/Sheet'
 import type { WireSheet } from './WireSheetSchema'
 
 type WireMeta = NonNullable<WireSheet['cells']>[number][2]
