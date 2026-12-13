@@ -1,5 +1,5 @@
 import { posix, win32 } from 'node:path'
-import { SHIM_NAME } from '../Domain/shimName'
+import { SHIM_NAME } from '../Domain/Shim/shimName'
 
 export interface Place {
   readonly home: string

@@ -1,8 +1,8 @@
 import { type Interface, createInterface } from 'node:readline/promises'
 import type { Reader } from '../Application/Ports/Reader'
-import { matchingNames } from '../Domain/matchingNames'
-import type { Term } from '../Domain/Term'
-import { termOf } from '../Domain/termOf'
+import { matchingNames } from '../Domain/Completion/matchingNames'
+import type { Term } from '../Domain/Terminal/Term'
+import { termOf } from '../Domain/Terminal/termOf'
 
 export interface Streams {
   // Asked late: reading the names parses the whole library, and a piped run

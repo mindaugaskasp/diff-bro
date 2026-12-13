@@ -1,7 +1,7 @@
 import type { Draft } from './Draft'
 import { minuteStamp } from './minuteStamp'
 import { syntaxFor } from './syntaxFor'
-import type { Translate } from './Translate'
+import type { Translate } from '../Launch/Translate'
 
 export interface Answers {
   readonly name?: unknown

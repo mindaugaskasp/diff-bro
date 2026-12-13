@@ -1,5 +1,5 @@
 import { COMMANDS } from './commands'
-import type { Translate } from './Translate'
+import type { Translate } from '../Launch/Translate'
 import { usageText } from './usageText'
 
 export interface Help {

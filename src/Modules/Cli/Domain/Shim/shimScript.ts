@@ -1,5 +1,5 @@
 import { SHIM_MARK } from './shimMark'
-import { shQuote } from '../../../Shared/Kernel/shQuote'
+import { shQuote } from '../../../../Shared/Kernel/shQuote'
 
 export interface Launcher {
   // The app binary, or Electron's when unpackaged.

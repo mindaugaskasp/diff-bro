@@ -1,4 +1,4 @@
-import type { Term } from '../../Domain/Term'
+import type { Term } from '../../Domain/Terminal/Term'
 
 // Whoever answers the conversation: a person at a terminal, or a pipe.
 export interface Reader {

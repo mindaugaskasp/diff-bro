@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import type { ShimClient } from '../Contract/ShimClient'
-import { COMMANDS } from '../Domain/commands'
+import { COMMANDS } from '../Domain/Help/commands'
 
 const props = defineProps<{ client: ShimClient }>()
 

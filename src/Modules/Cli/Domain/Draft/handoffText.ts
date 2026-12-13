@@ -1,7 +1,7 @@
 import type { Draft } from './Draft'
-import { paint } from './paint'
-import type { Term } from './Term'
-import type { Translate } from './Translate'
+import { paint } from '../Terminal/paint'
+import type { Term } from '../Terminal/Term'
+import type { Translate } from '../Launch/Translate'
 
 export interface Telling {
   readonly term: Term

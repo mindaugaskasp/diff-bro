@@ -1,6 +1,6 @@
 import { readFileSync, statSync } from 'node:fs'
-import type { Draft } from '../Domain/Draft'
-import { isDraft } from '../Domain/isDraft'
+import type { Draft } from '../Domain/Draft/Draft'
+import { isDraft } from '../Domain/Draft/isDraft'
 import { discardDraft } from './discardDraft'
 import { isOwnDraftPath } from './isOwnDraftPath'
 

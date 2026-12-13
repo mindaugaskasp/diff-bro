@@ -1,5 +1,5 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
-import { completionFor } from '../Domain/completionFor'
+import { completionFor } from '../Domain/Completion/completionFor'
 
 // The input, by what completing touches. A field not yet mounted has none of it.
 interface NameField {

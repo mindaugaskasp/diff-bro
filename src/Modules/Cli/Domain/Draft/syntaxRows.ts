@@ -1,5 +1,5 @@
-import { paint } from './paint'
-import type { Term } from './Term'
+import { paint } from '../Terminal/paint'
+import type { Term } from '../Terminal/Term'
 
 // The syntax names folded into rows that fit, as help under the prompt: one
 // name a line was a third of a screen. A name wider than the terminal still

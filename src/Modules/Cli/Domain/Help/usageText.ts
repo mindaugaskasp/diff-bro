@@ -1,5 +1,5 @@
 import { COMMANDS } from './commands'
-import type { Translate } from './Translate'
+import type { Translate } from '../Launch/Translate'
 
 const COLUMN = Math.max(...COMMANDS.map((command) => command.usage.length)) + 3
 
