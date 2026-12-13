@@ -19,9 +19,9 @@ const LOG = [
 
 describe('packaged smoke', () => {
   it('collects every channel the preload invokes, once', () => {
-    const src =
+    const preload =
       "a: () => ipcRenderer.invoke('lan:state'), b: (x) => ipcRenderer.invoke( 'store:load', x), c: () => ipcRenderer.invoke('lan:state')"
-    expect(preloadChannels([src, "ipcRenderer.send('cli:ready')"])).toEqual([
+    expect(preloadChannels([preload, "ipcRenderer.send('cli:ready')"])).toEqual([
       'lan:state',
       'store:load'
     ])

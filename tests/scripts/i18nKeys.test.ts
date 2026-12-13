@@ -8,11 +8,11 @@ import {
 
 describe('keysUsedIn', () => {
   it('finds t() in script and $t() in a template', () => {
-    const src = `
+    const source = `
       const a = t('menu.file.save')
       <span>{{ $t('common.cancel') }}</span>
     `
-    expect(keysUsedIn(src)).toEqual(['common.cancel', 'menu.file.save'])
+    expect(keysUsedIn(source)).toEqual(['common.cancel', 'menu.file.save'])
   })
 
   it('finds a key passed with interpolation arguments', () => {
@@ -31,8 +31,7 @@ describe('keysUsedIn', () => {
     expect(keysUsedIn(`t('common.cancel'); t('common.cancel')`)).toEqual(['common.cancel'])
   })
 
-  // The guard's blind spot, so it has to be named rather than silently missed.
-  // `t(\`menu.\${id}\`)` cannot be resolved statically.
+  // The guard's named blind spot: a template-literal key cannot be resolved statically.
   it('does not mistake a template literal for a key', () => {
     expect(keysUsedIn('t(`menu.${id}`)')).toEqual([])
   })
@@ -41,11 +40,7 @@ describe('keysUsedIn', () => {
     expect(keysUsedIn('t(someKey)')).toEqual([])
   })
 
-  // `.filter(t => t.pinned)` and `v-for="t in THEMES"` are everywhere in this
-  // codebase — a naive /t\(/ would treat them as translation calls.
-  // utils/ is pure and cannot call t(), so it exports key IDs on a `*Key`
-  // property and the component resolves them. Without this the guard sees every
-  // shortcut label as an unused catalogue entry.
+  // utils/ cannot call t(), so it hands a key ID over on a `*Key` property.
   it('reads a bound :keypath as an expression, not a key', () => {
     expect(keysUsedIn('<i18n-t :keypath="keys.bodyKey" tag="span">')).toEqual([])
   })
@@ -77,16 +72,12 @@ describe('dynamicKeyLines', () => {
     expect(dynamicKeyLines(`t('a.b')`)).toEqual([])
   })
 
-  // A key held in a variable is just as invisible to the literal scan as a
-  // template literal, and reads as an ordinary call. files.js does exactly this
-  // (`t(spec.titleKey)`), and only the unused-key warning noticed.
   it('reports a key passed as a variable, not just a template literal', () => {
     expect(dynamicKeyLines('t(spec.titleKey)')).toEqual([{ line: 1, text: 't(spec.titleKey)' }])
     expect(dynamicKeyLines('$t(someKey)')).toEqual([{ line: 1, text: '$t(someKey)' }])
   })
 
-  // Prose describing t() is not a call site. A JSDoc line reading
-  // "`t(key, argsOrCount)` over the catalogue" was reported as one.
+  // A JSDoc line describing `t(key, args)` was once reported as a call site.
   it('ignores comment lines', () => {
     expect(dynamicKeyLines(' * A bare `t(key, args)` over the catalogue')).toEqual([])
     expect(dynamicKeyLines('// t(whatever) explained here')).toEqual([])
@@ -94,10 +85,7 @@ describe('dynamicKeyLines', () => {
   })
 })
 
-// The last indirection the guard has to see: shareErrors.js maps an error CODE
-// to a key, so the key is a plain value in an object literal — neither a t()
-// argument nor a *Key property. Cross-checking against the real catalogue is
-// what keeps those 20 entries from reading as dead copy.
+// An error code mapped to a key holds the key as a plain value, neither a t() argument nor a *Key.
 describe('dottedLiteralsIn', () => {
   it('finds a dotted string literal used as a value', () => {
     expect(dottedLiteralsIn(`{ 'not-for-you': 'shareErrors.notForYou' }`)).toContain(
@@ -109,8 +97,7 @@ describe('dottedLiteralsIn', () => {
     expect(dottedLiteralsIn(`const a = 'plain'`)).toEqual([])
   })
 
-  // Deliberately generous — the caller intersects with the real catalogue, so a
-  // file path or a package name here can never mark a key used that isn't.
+  // Generous on purpose: the caller intersects these with the real catalogue.
   it('returns candidates, leaving the catalogue to decide', () => {
     expect(dottedLiteralsIn(`import x from './a.json'`)).toContain('./a.json')
   })
