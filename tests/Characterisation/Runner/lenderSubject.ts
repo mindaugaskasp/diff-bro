@@ -13,7 +13,7 @@ import { vi } from 'vitest'
 
 type Fields = Readonly<Record<string, unknown>>
 
-export interface Asked {
+interface Asked {
   readonly dialog: string
   readonly parent: unknown
   readonly options: unknown

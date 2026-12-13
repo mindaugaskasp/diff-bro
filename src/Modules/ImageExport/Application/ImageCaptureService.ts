@@ -65,7 +65,7 @@ export class ImageCaptureService {
 
   public copy(): Result<null, 'nothing-captured'> {
     if (!this.last) return err('nothing-captured')
-    this.ports.copyPicture(this.last.picture)
+    this.last.picture.copy()
     return ok(null)
   }
 

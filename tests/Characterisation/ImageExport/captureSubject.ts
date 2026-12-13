@@ -18,7 +18,6 @@ import { pngDimensions } from '../../../src/Modules/ImageExport/Domain/pngDimens
 import { previewSize as modulePreviewSize } from '../../../src/Modules/ImageExport/Domain/previewSize'
 import { safeImageName } from '../../../src/Modules/ImageExport/Domain/safeImageName'
 import { stitchBitmaps } from '../../../src/Modules/ImageExport/Domain/stitchBitmaps'
-import type { Route } from '../../../src/Shared/Ipc/route'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, ...given: readonly unknown[]) => unknown
@@ -207,7 +206,9 @@ const pageWindow = {
 
 vi.mock('electron', () => ({
   ['BrowserWindow']: {
-    fromWebContents: (): object | null => (world.studio.hasWindow ? pageWindow : null)
+    fromWebContents: (): object | null => (world.studio.hasWindow ? pageWindow : null),
+    // Main now finds the asking window among those open, by its page.
+    ['getAllWindows']: (): object[] => (world.studio.hasWindow ? [pageWindow] : [])
   },
   clipboard: {
     ['writeImage']: (picture: Kept): void => {
@@ -249,6 +250,7 @@ const files = vi.hoisted(() => ({
 }))
 
 vi.mock('fs/promises', () => ({ default: files, ...files }))
+vi.mock('node:fs/promises', () => ({ default: files, ...files }))
 
 // The catalogue is not this suite's: a key is answered with itself.
 vi.mock('../../../src/App/Main/t', () => ({ t: (key: string): string => key }))
@@ -291,16 +293,14 @@ function savedAnswer(answer: Answer): { path: string } | { isCancelled: true } |
 export async function openCamera(given: Partial<Studio> = {}): Promise<Camera> {
   vi.resetModules()
   Object.assign(world, { studio: { ...newStudio(), ...given }, handlers: new Map() })
-  const lender = (await import('../../../src/main/diffImage.js')) as unknown as {
-    imageExport: { routes: Route[] }
-  }
+  const { IMAGE_EXPORT: imageExport } = await import('../../../src/App/Main/imageExport')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const host = {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)
   }
-  registerChannels(host, lender.imageExport.routes, (): void => undefined)
+  registerChannels(host, imageExport.routes, (): void => undefined)
   const ask = async (channel: string, request: object = {}): Promise<Answer> =>
-    (await world.handlers.get(channel)?.({ sender: {} }, request)) as Answer
+    (await world.handlers.get(channel)?.({ sender: pageWindow.webContents }, request)) as Answer
   return {
     studio: world.studio,
     capture: async (rect) => pictureAnswer(await ask('image:capture', { rect })),

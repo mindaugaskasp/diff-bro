@@ -7,7 +7,7 @@ import { installMenu } from '../App/Main/installMenu'
 import { VAULT } from '../App/Main/vault'
 import { BACKUP_OFFER } from '../App/Main/backupOffer'
 import { comparison } from './files'
-import { imageExport } from './diffImage'
+import { IMAGE_EXPORT } from '../App/Main/imageExport'
 import { batchOpenFiles, hashBuffer, hashFile } from '../Modules/Comparison/index'
 import { startModules } from '../App/Main/startModules'
 import { lendBackup, sharing } from './share'
@@ -134,7 +134,7 @@ const LENT = {
   merge,
   snippets,
   comparison,
-  imageExport,
+  imageExport: IMAGE_EXPORT,
   dialog,
   clipboard,
   app

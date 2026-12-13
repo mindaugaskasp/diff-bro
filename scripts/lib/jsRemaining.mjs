@@ -3,7 +3,6 @@
 export const JS_REMAINING = [
   'src/main/claude.js',
   'src/main/cliRoute.js',
-  'src/main/diffImage.js',
   'src/main/files.js',
   'src/main/index.js',
   'src/main/lan/lanIpc.js',

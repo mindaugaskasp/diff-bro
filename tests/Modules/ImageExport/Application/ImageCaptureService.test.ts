@@ -36,14 +36,17 @@ function serviceOver(given: Partial<Desk> = {}): { pictures: ImageCaptureService
       desk.asked.push(['page', caller])
       return desk.page
     },
-    pictureOf: ({ width, height }, scaleFactor) => ({
-      previewUrl: (size, scale) =>
-        `${size ? 'small' : 'whole'} ${width.toString()}x${height.toString()}@${scale.toString()}`,
-      png: (scale) =>
-        new TextEncoder().encode(`png@${scale.toString()} of ${scaleFactor.toString()}`)
-    }),
-    copyPicture: (picture) => {
-      desk.copied.push(picture)
+    pictureOf: ({ width, height }, scaleFactor) => {
+      const picture: Picture = {
+        previewUrl: (size, scale) =>
+          `${size ? 'small' : 'whole'} ${width.toString()}x${height.toString()}@${scale.toString()}`,
+        png: (scale) =>
+          new TextEncoder().encode(`png@${scale.toString()} of ${scaleFactor.toString()}`),
+        copy: (): void => {
+          desk.copied.push(picture)
+        }
+      }
+      return picture
     },
     saveTarget: async (name, caller) => {
       desk.asked.push(['save', name, caller])

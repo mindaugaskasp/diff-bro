@@ -22,13 +22,14 @@ export interface Picture {
   // What a window shows of it: itself at a scale, or a smaller copy.
   readonly previewUrl: (size: Size | null, scaleFactor: number) => string
   readonly png: (scaleFactor: number) => Uint8Array
+  // Onto the OS clipboard, as an image.
+  readonly copy: () => void
 }
 
 export interface CapturePorts {
   // The page of the window that asks, or null where it has none.
   readonly pageOf: (caller: unknown) => Page | null
   readonly pictureOf: (bitmap: Bitmap, scaleFactor: number) => Picture
-  readonly copyPicture: (picture: Picture) => void
   // Where the person wants the picture, or null where they closed the
   // dialog. The name is a file's, without its extension.
   readonly saveTarget: (name: string, caller: unknown) => Promise<string | null>
