@@ -1,5 +1,5 @@
 <script setup>
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 
 const settings = useSettingsStore()

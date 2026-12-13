@@ -2,7 +2,7 @@
 // Windows-only window behaviour. The login item is opt-in because it is a
 // machine-level change.
 import { onMounted, ref } from 'vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 
 const settings = useSettingsStore()

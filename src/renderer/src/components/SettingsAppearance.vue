@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { t } from '../i18n'
 import { SYSTEM_TILE, THEMES } from '../../../Modules/Settings/renderer'
 import { LOCALES } from '../../../Shared/I18n/locales'

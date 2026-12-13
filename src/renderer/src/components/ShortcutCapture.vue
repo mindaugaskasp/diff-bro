@@ -2,7 +2,7 @@
 // A new binding goes through main FIRST — it owns the OS registration and
 // reports if the combo is taken — and only a success persists.
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { defaultQuickLookShortcut } from '../../../Shared/Kernel/defaultQuickLookShortcut'
 import { acceleratorFromEvent } from '../../../Shared/Kernel/acceleratorFromEvent'
 import { acceleratorLabel } from '../../../Shared/Kernel/acceleratorLabel'

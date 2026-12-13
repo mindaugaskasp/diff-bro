@@ -15,7 +15,7 @@ import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import SidebarNav from './SidebarNav.vue'
 import SidebarNotice from './SidebarNotice.vue'
 import SidebarEdge from './SidebarEdge.vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useUiStore } from '../stores/uiStore'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 

@@ -4,7 +4,7 @@
 import { computed, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { buildTagTree } from '../../../Modules/Snippets/renderer'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useTagSections } from '../composables/useTagSections'
 import TagSection from './TagSection.vue'
 

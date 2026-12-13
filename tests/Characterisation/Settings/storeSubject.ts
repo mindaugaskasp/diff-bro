@@ -3,15 +3,15 @@
 // settings file, and stamps the theme. The suite beside it is frozen
 // through the conversion; only these bindings move.
 import { createPinia, setActivePinia } from 'pinia'
-import { useEditorFontStore } from '../../../src/renderer/src/stores/editorFontStore.js'
-import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore.js'
+import { useEditorFontStore } from '../../../src/App/Renderer/useEditorFontStore'
+import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
 
 interface Size {
   width: number
   height: number
 }
 
-export interface SettingsStore {
+interface SettingsStore {
   // ── what it holds, under the names the file keeps ──
   ['showRowTags']: boolean
   ['nestMultiTag']: boolean
@@ -70,7 +70,7 @@ export interface SettingsStore {
   restoreState: (state: unknown) => void
 }
 
-export interface FontStore {
+interface FontStore {
   family: string
   setFamily: (family: unknown) => void
 }
@@ -119,7 +119,16 @@ export function settingsDesk(): SettingsDesk {
   return {
     open: (): SettingsStore => {
       setActivePinia(createPinia())
-      return useSettingsStore()
+      const store = useSettingsStore()
+      // Whether a shortcut was taken is read of the binding it left.
+      const hasTakenShortcut = (stated: unknown): boolean => {
+        store.setQuickLookShortcut(stated)
+        return store.quickLookShortcut === stated
+      }
+      return new Proxy(store, {
+        get: (held, name) =>
+          name === 'setQuickLookShortcut' ? hasTakenShortcut : (Reflect.get(held, name) as unknown)
+      }) as unknown as SettingsStore
     },
     openFonts: (): FontStore => {
       setActivePinia(createPinia())

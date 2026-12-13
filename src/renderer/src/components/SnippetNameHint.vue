@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { expandTemplates, hasTemplate } from '../../../Modules/Snippets/renderer'
 import { hintFits } from '../utils/fieldHint'
 

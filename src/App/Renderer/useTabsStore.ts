@@ -1,7 +1,7 @@
 import { cameraScroller } from '../../Modules/ImageExport/renderer'
 import { type TabsPorts, createTabsStore } from '../../Modules/Tabs/renderer'
 import { loadPersisted, savePersisted } from '../../renderer/src/persist.js'
-import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
+import { useSettingsStore } from './useSettingsStore'
 import { useDiffStore } from './useDiffStore'
 import { vaultStore } from './vaultStoreRef'
 

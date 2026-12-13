@@ -13,7 +13,7 @@ import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
 import { useVaultStore } from '../../../src/App/Renderer/useVaultStore'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
-import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore.js'
+import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
 import type { Snapshot, Tab } from './rulesSubject'
 
 export type OpenTab = Tab & {

@@ -3,7 +3,7 @@
 
 import { defineStore } from 'pinia'
 import { ZOOM_DEFAULT, steppedZoom } from '../../../Modules/Comparison/renderer'
-import { useSettingsStore } from './settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { OPEN_DIALOG_COUNT } from '../../../Shared/Ui/openDialogCount'
 
 // How long a moved row stays washed. Matches the created-row wash so the two

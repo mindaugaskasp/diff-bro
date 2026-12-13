@@ -1,0 +1,35 @@
+import { isDarkTheme } from '../Domain/isDarkTheme'
+import { normalizeTheme } from '../Domain/normalizeTheme'
+import { resolveTheme } from '../Domain/resolveTheme'
+import { themeForDay } from '../Domain/themeForDay'
+import { applyTheme } from './applyTheme'
+import { osTheme } from './osTheme'
+import type { SettingsPorts } from './SettingsPorts'
+import type { SettingsSelf, ThemeActions } from './SettingsStore'
+
+export function themeActions(ports: SettingsPorts): ThemeActions & ThisType<SettingsSelf> {
+  return {
+    initTheme(): void {
+      this.resolveActiveTheme()
+      osTheme.onChange(() => {
+        this.resolveActiveTheme()
+      })
+    },
+    resolveActiveTheme(): void {
+      this.theme = this.rotateThemeDaily
+        ? themeForDay()
+        : resolveTheme(this.userTheme, osTheme.isDark())
+      applyTheme(this.theme)
+    },
+    // While they rotate, the pick is kept for after and the day's stays.
+    setTheme(id): void {
+      this.userTheme = normalizeTheme(id)
+      ports.storage.storeTheme(this.userTheme)
+      this.resolveActiveTheme()
+    },
+    toggleTheme(): void {
+      const isDark = isDarkTheme(resolveTheme(this.userTheme, osTheme.isDark()))
+      this.setTheme(isDark ? 'light' : 'dark')
+    }
+  }
+}

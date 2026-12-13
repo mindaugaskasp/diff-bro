@@ -1,7 +1,7 @@
 <script setup>
 // The Settings → Limits pane, split out of SettingsDialog to keep it within
 // its line budget. Shares SettingsDialog.css.
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { FILE_TYPE_LIMITS, NUMERIC_LIMITS } from '../../../Modules/Settings/renderer'
 
 const MAX_SNIPPET_SIZE_KB_CAP = NUMERIC_LIMITS.maxSnippetSizeKb.max

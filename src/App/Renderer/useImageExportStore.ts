@@ -1,6 +1,6 @@
 import { createImageExportStore } from '../../Modules/ImageExport/renderer'
 import { isSecret, languageOf } from '../../Modules/Snippets/renderer'
-import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
+import { useSettingsStore } from './useSettingsStore'
 import { photographedComparison } from './photographedComparison'
 import { useDiffStore } from './useDiffStore'
 import { useSnippetStore } from './useSnippetStore'

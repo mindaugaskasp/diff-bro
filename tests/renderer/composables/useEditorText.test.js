@@ -3,7 +3,7 @@ import { nextTick } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useEditorText } from '../../../src/renderer/src/composables/useEditorText'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
-import { useEditorFontStore } from '../../../src/renderer/src/stores/editorFontStore'
+import { useEditorFontStore } from '../../../src/App/Renderer/useEditorFontStore'
 
 const fakeEditor = (fontSize) => ({
   getOption: () => ({ fontSize }),

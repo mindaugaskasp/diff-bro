@@ -7,7 +7,7 @@ import type {
   SidebarDesk
 } from '../../Modules/Snippets/renderer'
 import { useDiffStore } from './useDiffStore'
-import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
+import { useSettingsStore } from './useSettingsStore'
 import { useUiStore } from '../../renderer/src/stores/uiStore.js'
 import { vaultStore } from './vaultStoreRef'
 

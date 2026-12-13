@@ -7,7 +7,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { toolOutput } from '../../../Modules/TextTools/renderer'
 import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, toolById } from '../../../Modules/TextTools/renderer'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { t } from '../i18n'
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import {

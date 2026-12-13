@@ -1,5 +1,5 @@
 import { computed } from 'vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 
 /**
  * The tag word a sidebar row shows beside its name — and whether it shows one at

@@ -1,7 +1,7 @@
 <script setup>
 // Help → Keyboard Shortcuts: the grouped list (labels from utils/shortcuts.js).
 import { computed } from 'vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { SHORTCUT_GROUPS } from '../utils/shortcuts'
 import { acceleratorLabel } from '../../../Shared/Kernel/acceleratorLabel'
 import { isMac } from '../keys'

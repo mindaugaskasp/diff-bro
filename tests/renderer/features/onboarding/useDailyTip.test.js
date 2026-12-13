@@ -6,7 +6,7 @@ import { useOnboardingStore } from '../../../../src/renderer/src/features/onboar
 import { useDailyTip } from '../../../../src/renderer/src/features/onboarding/useDailyTip'
 import { useTipShowMe } from '../../../../src/renderer/src/features/onboarding/useTipShowMe'
 import { localDay } from '../../../../src/renderer/src/features/onboarding/tipSchedule'
-import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
+import { useSettingsStore } from '../../../../src/App/Renderer/useSettingsStore'
 import { useSnippetStore } from '../../../../src/App/Renderer/useSnippetStore'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'
 

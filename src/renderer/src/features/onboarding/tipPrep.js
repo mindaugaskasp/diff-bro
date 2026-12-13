@@ -1,4 +1,4 @@
-import { useSettingsStore } from '../../stores/settingsStore'
+import { useSettingsStore } from '../../../../App/Renderer/useSettingsStore'
 import { useUiStore } from '../../stores/uiStore'
 
 const SEARCHABLE = ['diffs', 'snippets']

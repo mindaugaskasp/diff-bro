@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useHoverReveal } from '../composables/useHoverReveal'
 import { TEMPLATE_TOKENS, expandTemplates } from '../../../Modules/Snippets/renderer'
 

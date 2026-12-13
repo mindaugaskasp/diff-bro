@@ -9,7 +9,7 @@ import { sealText as vaultEncrypt } from '../../../src/Modules/Vault/Infrastruct
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
-import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore'
+import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
 import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
 import { runCliCommand } from '../../../src/renderer/src/utils/commands'
 

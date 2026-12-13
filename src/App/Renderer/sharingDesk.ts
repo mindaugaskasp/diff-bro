@@ -1,7 +1,7 @@
 import type { ComparisonStore } from '../../Modules/Comparison/renderer'
 import type { SharingDesk } from '../../Modules/Sharing/renderer'
 import { useDiffStore } from './useDiffStore'
-import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
+import { useSettingsStore } from './useSettingsStore'
 
 // The legacy stores, by what sharing reaches. Their own types are inferred
 // from JavaScript, so each is named here as it is called.

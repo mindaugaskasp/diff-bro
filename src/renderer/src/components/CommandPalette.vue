@@ -4,7 +4,7 @@
 // the shared rank(), and the keyboard driver is useQuickLookKeys with its
 // list-only defaults — so all the event logic stays in tested composables.
 import { computed, onMounted, ref, watch } from 'vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { buildMenus } from '../menus'
 import { useCommands } from '../composables/useCommands'
 import { flattenCommands } from '../utils/commandPalette'

@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { MOD } from '../keys'
-import { useEditorFontStore } from '../stores/editorFontStore'
+import { useEditorFontStore } from '../../../App/Renderer/useEditorFontStore'
 import { useUiStore } from '../stores/uiStore'
 import { fontStack, installedFonts } from '../../../Modules/Settings/renderer'
 import { zoomLabel } from '../../../Modules/Comparison/renderer'

@@ -113,7 +113,7 @@ vi.mock('../../../src/App/Renderer/useDiffStore', () => ({
   })
 }))
 
-vi.mock('../../../src/renderer/src/stores/settingsStore.js', () => ({
+vi.mock('../../../src/App/Renderer/useSettingsStore', () => ({
   useSettingsStore: (): unknown => ({
     setSidebarPanel: (panel: unknown): void => void world.desk.sidebar.push(['panel', panel]),
     setSidebarCollapsed: (isCollapsed: unknown): void =>

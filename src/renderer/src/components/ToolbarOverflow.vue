@@ -8,7 +8,7 @@
 // always the accessible name and the tip.
 import { computed, ref, watch } from 'vue'
 import { MOD } from '../keys'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useCommands } from '../composables/useCommands'
 import { usePopover } from '../../../Shared/Ui/usePopover'
 import { useToolbarOverflow } from '../composables/useToolbarOverflow'

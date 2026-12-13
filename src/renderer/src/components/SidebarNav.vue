@@ -2,7 +2,7 @@
 // The sidebar's five places as one segmented control (#144, #263), in a fixed order.
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useSidebarNavKeys } from '../composables/useSidebarNavKeys'
 import { useClaudeStore } from '../../../App/Renderer/useClaudeStore'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'

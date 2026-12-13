@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useConfigBackupStore } from '../../../src/App/Renderer/useConfigBackupStore'
 import { loadPersisted, savePersisted } from '../../../src/renderer/src/persist.js'
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
-import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore.js'
+import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
 
 export interface BackupStore {
   readonly mode: string | null

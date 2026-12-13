@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as monaco from 'monaco-editor'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useEditorText } from './useEditorText'
 import { MONACO_THEME, applyMonacoTheme } from './useMonacoTheme'
 import { diffEditorOptions, diffLineStats } from '../../../Modules/Comparison/renderer'

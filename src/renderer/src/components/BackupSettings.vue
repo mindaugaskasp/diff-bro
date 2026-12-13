@@ -2,7 +2,7 @@
 // Rolling local backups. On by default, because the failure it covers — a store
 // file going bad — gives no warning and takes work you cannot recreate.
 import { computed, onMounted, ref } from 'vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { BACKUP_HOURS } from '../../../Modules/Settings/renderer'
 import { ago } from '../utils/relativeTime'
 import { byteSize } from '../utils/byteSize'

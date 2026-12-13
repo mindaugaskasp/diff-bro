@@ -7,7 +7,7 @@ import {
   useTourStep
 } from '../../../../src/renderer/src/features/onboarding/useTourStep'
 import { useDiffStore } from '../../../../src/App/Renderer/useDiffStore'
-import { useSettingsStore } from '../../../../src/renderer/src/stores/settingsStore'
+import { useSettingsStore } from '../../../../src/App/Renderer/useSettingsStore'
 import { useTabsStore } from '../../../../src/App/Renderer/useTabsStore'
 import { useUiStore } from '../../../../src/renderer/src/stores/uiStore'
 import { useVaultStore } from '../../../../src/App/Renderer/useVaultStore'

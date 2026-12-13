@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useDiffStore } from '../../../../App/Renderer/useDiffStore'
-import { useSettingsStore } from '../../stores/settingsStore'
+import { useSettingsStore } from '../../../../App/Renderer/useSettingsStore'
 import { useTabsStore } from '../../../../App/Renderer/useTabsStore'
 import { useUiStore } from '../../stores/uiStore'
 import { useVaultStore } from '../../../../App/Renderer/useVaultStore'

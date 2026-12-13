@@ -9,7 +9,7 @@ import { useEditorText } from '../../renderer/src/composables/useEditorText.js'
 import { MONACO_THEME, applyMonacoTheme } from '../../renderer/src/composables/useMonacoTheme.js'
 import { useTabScroll } from '../../Modules/Tabs/renderer'
 import { useTabsStore } from './useTabsStore'
-import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
+import { useSettingsStore } from './useSettingsStore'
 import { cameraScroller, diffPaneScroller } from '../../Modules/ImageExport/renderer'
 import { editorPane } from './editorPane'
 

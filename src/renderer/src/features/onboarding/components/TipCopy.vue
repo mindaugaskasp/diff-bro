@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
-import { useSettingsStore } from '../../../stores/settingsStore'
+import { useSettingsStore } from '../../../../../App/Renderer/useSettingsStore'
 import { acceleratorKeys } from '../../../../../Shared/Kernel/acceleratorKeys'
 import { isMac } from '../../../keys'
 import { shaped } from '../../../utils/props'

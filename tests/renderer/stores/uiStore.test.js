@@ -6,7 +6,7 @@ import {
   SIDEBAR_NOTICE_MS,
   useUiStore
 } from '../../../src/renderer/src/stores/uiStore'
-import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore'
+import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
 
 beforeEach(() => {
   setActivePinia(createPinia())

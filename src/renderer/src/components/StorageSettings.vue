@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue'
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 import BackupSettings from './BackupSettings.vue'

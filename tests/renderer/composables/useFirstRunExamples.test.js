@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import { seedFirstRunExamples } from '../../../src/renderer/src/composables/useFirstRunExamples'
-import { useSettingsStore } from '../../../src/renderer/src/stores/settingsStore'
+import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
 import { useSnippetStore } from '../../../src/App/Renderer/useSnippetStore'
 
 const V2 = 'Example — Mermaid diagram, v2'

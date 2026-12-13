@@ -1,4 +1,4 @@
-import { useSettingsStore } from '../stores/settingsStore'
+import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 
 // A profile an older version already seeded never gains the newer examples.
