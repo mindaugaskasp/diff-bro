@@ -28,7 +28,7 @@ import {
   SnippetDeleteDialog,
   SnippetFillDialog
 } from '../../../Modules/Snippets/renderer'
-import SnippetPassphraseDialog from './SnippetPassphraseDialog.vue'
+import SnippetPassphraseDialog from '../../../App/Renderer/SnippetPassphraseDialog.vue'
 import { DeleteDiffDialog } from '../../../App/Renderer/vaultViews'
 import RetagDiffDialog from '../../../App/Renderer/SnippetsRetagDiffDialog.vue'
 import { TabCloseDialog, TabEvictDialog } from '../../../Modules/Tabs/renderer'
