@@ -7,7 +7,6 @@
 // its trust store, which are the Sharing module's.
 import { generateKeyPairSync } from 'node:crypto'
 import { vi } from 'vitest'
-import type { Route } from '../../../src/Shared/Ipc/route'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, ...given: readonly unknown[]) => unknown
@@ -108,14 +107,12 @@ export interface SnippetFiles {
 export async function openSnippetFiles(): Promise<SnippetFiles> {
   vi.resetModules()
   Object.assign(world, { script: newScript(), handlers: new Map() })
-  const glue = (await import('../../../src/main/snippets.js')) as unknown as {
-    snippets: { routes: Route[] }
-  }
+  const { SNIPPETS: snippets } = await import('../../../src/App/Main/snippets')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const host = {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)
   }
-  registerChannels(host, glue.snippets.routes, (): void => undefined)
+  registerChannels(host, snippets.routes, (): void => undefined)
   const ask = async (channel: string, request: Fields): Promise<Fields> =>
     toldBy(await world.handlers.get(channel)?.({}, request))
   return {

@@ -13,7 +13,7 @@ import { startModules } from '../App/Main/startModules'
 import { SHARING } from '../App/Main/sharing'
 import { BACKUP_ARCHIVE } from '../App/Main/backupArchive'
 import { mailLent } from './mail'
-import { snippets } from './snippets'
+import { SNIPPETS } from '../App/Main/snippets'
 import { LAUNCHER } from '../App/Main/launcher'
 import { ensureMainWindow } from '../App/Main/ensureMainWindow'
 import { startQuickLook } from '../App/Main/startQuickLook'
@@ -133,7 +133,7 @@ const LENT = {
   vault: VAULT,
   sharing: SHARING,
   merge,
-  snippets,
+  snippets: SNIPPETS,
   comparison: COMPARISON,
   imageExport: IMAGE_EXPORT,
   dialog,
