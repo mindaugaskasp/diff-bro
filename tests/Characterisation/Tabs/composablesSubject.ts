@@ -11,14 +11,14 @@ import {
   AUTOSAVE_MS as OWN_AUTOSAVE_MS,
   appUpdateNews,
   startTabDrag as ownDrag,
-  useAppUpdated,
   useInlineEdit,
   useSessionPersistence,
   useSnippetAutosave,
-  useTabContextMenu,
-  useTabOverflow,
   useTabScroll
 } from '../../../src/Modules/Tabs/renderer'
+import { useAppUpdated } from '../../../src/Modules/Tabs/Renderer/useAppUpdated'
+import { useTabContextMenu } from '../../../src/Modules/Tabs/Renderer/useTabContextMenu'
+import { useTabOverflow } from '../../../src/Modules/Tabs/Renderer/useTabOverflow'
 
 export { useDiffStore, useTabsStore }
 export const DRAG_TYPE: string = TAB_DRAG_TYPE
@@ -84,7 +84,13 @@ export interface TabMenu {
 
 export const tabContextMenu = (tabsOf: () => { id: string }[]): TabMenu => {
   const menu = useTabContextMenu(tabsOf)
-  return { ...menu, at: menu.place } as unknown as TabMenu
+  return {
+    ...menu,
+    at: menu.place,
+    keyHandler: (run) => (pressed) => {
+      menu.keyHandler(run)(pressed as never)
+    }
+  }
 }
 
 // A drag of a snippet tab: its id travels, and nothing of a secret one.

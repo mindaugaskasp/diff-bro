@@ -37,7 +37,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/BackupSettings.vue': 4,
   'src/renderer/src/components/CommandPalette.vue': 3,
   'src/renderer/src/components/DesktopSettings.vue': 2,
-  'src/renderer/src/components/DiffTabBar.vue': 1,
   'src/renderer/src/components/DiffsPanel.vue': 2,
   'src/renderer/src/components/EditorTextSetting.vue': 1,
   'src/renderer/src/components/EncryptDecryptDialog.vue': 3,

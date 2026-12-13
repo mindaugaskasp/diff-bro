@@ -31,8 +31,7 @@ import {
 import SnippetPassphraseDialog from './SnippetPassphraseDialog.vue'
 import { DeleteDiffDialog } from '../../../App/Renderer/vaultViews'
 import RetagDiffDialog from './RetagDiffDialog.vue'
-import TabCloseDialog from './TabCloseDialog.vue'
-import TabEvictDialog from './TabEvictDialog.vue'
+import { TabCloseDialog, TabEvictDialog } from '../../../Modules/Tabs/renderer'
 import { ConfigBackupDialog } from '../../../Modules/Backup/renderer'
 import { useConfigBackupStore } from '../../../App/Renderer/useConfigBackupStore'
 import SettingsDialog from './SettingsDialog.vue'
@@ -107,8 +106,8 @@ const openWith = useOpenWithStore()
   <SnippetFillDialog v-if="snippets.pendingFill" :store="snippets" :desk="fillDesk" />
   <DeleteDiffDialog v-if="vault.pendingDelete" />
   <RetagDiffDialog v-if="vault.pendingRetag" />
-  <TabCloseDialog v-if="tabs.pendingClose" />
-  <TabEvictDialog v-if="tabs.pendingEvict" />
+  <TabCloseDialog v-if="tabs.pendingClose" :store="tabs" />
+  <TabEvictDialog v-if="tabs.pendingEvict" :store="tabs" />
   <ErrorReportDialog v-if="errors.visible" />
   <PasteConfirmDialog
     v-if="paste.prompt"

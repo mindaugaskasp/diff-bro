@@ -1,12 +1,21 @@
 <script setup>
 // The one row above the comparison (#144): the tabs, then the actions.
 import AppToolbar from './AppToolbar.vue'
-import DiffTabBar from './DiffTabBar.vue'
+import { TabBar, startTabDrag } from '../../../Modules/Tabs/renderer'
+import { TAB_DRAG_TYPE } from '../../../Modules/Snippets/renderer'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
+import { MOD } from '../keys'
+
+const tabs = useTabsStore()
 </script>
 
 <template>
   <div class="topbar band">
-    <DiffTabBar />
+    <TabBar
+      :store="tabs"
+      :mod="MOD"
+      @drag="(dragged, tabId) => startTabDrag(dragged, tabId, TAB_DRAG_TYPE)"
+    />
     <AppToolbar />
   </div>
 </template>

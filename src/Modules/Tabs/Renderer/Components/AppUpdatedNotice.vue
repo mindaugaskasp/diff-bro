@@ -1,15 +1,10 @@
-<script setup>
-import { appUpdateNews, useAppUpdated } from '../../../Modules/Tabs/renderer'
-import { useTabsStore } from '../../../App/Renderer/useTabsStore'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+<script setup lang="ts">
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import type { TabsStore } from '../TabsStore'
+import { useAppUpdated } from '../useAppUpdated'
 
-appUpdateNews.listen((listener) => window.api.onAppUpdated(listener))
-const {
-  version,
-  isBlocked: blocked,
-  restart,
-  dismiss
-} = useAppUpdated(useTabsStore(), () => window.api.relaunch())
+const props = defineProps<{ store: TabsStore; relaunch: () => Promise<unknown> }>()
+const { version, isBlocked, restart, dismiss } = useAppUpdated(props.store, props.relaunch)
 </script>
 
 <template>
@@ -18,7 +13,7 @@ const {
       <AppIcon name="refresh" class="un-icon" />
       <span class="un-text">
         {{
-          blocked
+          isBlocked
             ? $t('appUpdatedNotice.saveSnippetFirst')
             : $t('appUpdatedNotice.updated', { version })
         }}
@@ -36,4 +31,4 @@ const {
   </transition>
 </template>
 
-<style scoped src="./styles/AppUpdatedNotice.css"></style>
+<style scoped src="../Styles/AppUpdatedNotice.css"></style>

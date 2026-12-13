@@ -4,14 +4,8 @@ import { join } from 'node:path'
 
 const STYLES = 'src/renderer/src/styles'
 const COMPONENT_STYLES = 'src/renderer/src/components/styles'
-const COMPONENTS = [
-  'SidebarNav',
-  'SidebarSearch',
-  'SectionHeader',
-  'SnippetRow',
-  'RowMeta',
-  'DiffTabBar'
-]
+const COMPONENTS = ['SidebarNav', 'SidebarSearch', 'SectionHeader', 'SnippetRow', 'RowMeta']
+const MODULE_STYLES = ['src/Modules/Tabs/Renderer/Styles/DiffTabBar.css']
 const OUT = 'design/components/app.css'
 
 const read = (path) => readFileSync(path, 'utf8')
@@ -28,7 +22,8 @@ const parts = [
   `.dk { background: var(--bg-canvas); color: var(--text); font-family: ${bodyFont}; font-size: 14px; }`,
   `.dk *, .dk *::before, .dk *::after { box-sizing: border-box; }`,
   read(join(STYLES, 'ui.css')),
-  ...COMPONENTS.map((name) => unscope(read(join(COMPONENT_STYLES, `${name}.css`))))
+  ...COMPONENTS.map((name) => unscope(read(join(COMPONENT_STYLES, `${name}.css`)))),
+  ...MODULE_STYLES.map((path) => unscope(read(path)))
 ]
 
 writeFileSync(OUT, `${parts.join('\n\n')}\n`)
