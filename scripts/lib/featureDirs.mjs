@@ -1,5 +1,5 @@
-// Where stylesheets live outside the legacy components directory. Discovered
-// rather than listed, so adding a slice or a module cannot leave its CSS outside
+// Where component stylesheets live. Discovered rather than listed, so adding a
+// module cannot leave its CSS outside
 // the style and theme guards — which is the one way a directory move passes CI
 // while removing enforcement.
 
@@ -9,7 +9,6 @@ import { fileURLToPath } from 'url'
 
 // This file lives in scripts/lib, so the repo root is two levels up.
 const root = fileURLToPath(new URL('../..', import.meta.url))
-export const FEATURES_DIR = 'src/renderer/src/features'
 const MODULES_DIR = 'src/Modules'
 const SHARED_UI_STYLES = 'src/Shared/Ui/Styles'
 // The design system itself: tokens, themes and the shared classes. The theme guard
@@ -23,14 +22,9 @@ function directoriesIn(dir) {
   return readdirSync(base).filter((name) => statSync(join(base, name)).isDirectory())
 }
 
-export function featureNames() {
-  return directoriesIn(FEATURES_DIR)
-}
-
-/** Every discovered stylesheet directory: slices, the shared UI kit, the shell, and modules. */
+/** Every discovered stylesheet directory: the shared UI kit, the shell, and modules. */
 export function discoveredStyleDirs() {
   return [
-    ...featureNames().map((name) => `${FEATURES_DIR}/${name}/components/styles`),
     SHARED_UI_STYLES,
     APP_RENDERER_STYLES,
     ...directoriesIn(MODULES_DIR).map((name) => `${MODULES_DIR}/${name}/Renderer/Styles`)

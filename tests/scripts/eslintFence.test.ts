@@ -1,10 +1,6 @@
-// Hard rule 3. A later config block REPLACES no-restricted-imports, so a narrower block can drop the fence.
-import { existsSync, readdirSync } from 'node:fs'
+// Hard rules 1 and 3. A later config block REPLACES no-restricted-imports, so a narrower block can drop a fence.
 import { ESLint, type Linter } from 'eslint'
 import { describe, expect, it } from 'vitest'
-
-const FEATURES = 'src/renderer/src/features'
-const sliceCount = (): number => (existsSync(FEATURES) ? readdirSync(FEATURES).length : 0)
 
 interface ImportBans {
   readonly severity: unknown
@@ -12,12 +8,20 @@ interface ImportBans {
   readonly paths: readonly unknown[]
 }
 
-const FENCED = [
-  'src/renderer/src/utils/commands.js',
-  'src/renderer/src/stores/uiStore.js',
-  'src/renderer/src/composables/useCommands.js',
+const RENDERER_FILES = [
+  'src/App/Renderer/App.vue',
   'src/App/Renderer/AppDialogs.vue',
-  'src/App/Renderer/App.vue'
+  'src/App/Renderer/main.ts',
+  'src/Modules/Vault/renderer.ts',
+  'src/Modules/Vault/Renderer/vaultStore.ts',
+  'src/Shared/Ui/AppIcon.vue'
+]
+
+const MAIN_FILES = [
+  'src/App/Main/startModules.ts',
+  'src/App/Preload/index.ts',
+  'src/Modules/Vault/Infrastructure/probe.ts',
+  'src/Shared/Ipc/probe.ts'
 ]
 
 const fieldOf = (source: unknown, field: string): unknown =>
@@ -39,7 +43,7 @@ async function importBans(file: string): Promise<ImportBans> {
 }
 
 describe('the renderer/main fence survives every narrower config block', () => {
-  it.each(FENCED)('%s still bans Node built-ins and electron', async (file) => {
+  it.each(RENDERER_FILES)('%s still bans Node built-ins and electron', async (file) => {
     const bans = await importBans(file)
     expect(bans.severity).toBe(2)
     for (const banned of ['node:*', 'fs', 'child_process', 'crypto']) {
@@ -47,16 +51,19 @@ describe('the renderer/main fence survives every narrower config block', () => {
     }
     expect(bans.paths).toContain('electron')
   })
+})
 
-  it('keeps utils/ pure on top of the fence', async () => {
-    const { groups } = await importBans('src/renderer/src/utils/commands.js')
-    expect(groups).toContain('vue')
-    expect(groups).toContain('**/features/**')
+describe('the socket fence', () => {
+  it.each(MAIN_FILES)('%s bans sockets and web modules', async (file) => {
+    const { severity, paths } = await importBans(file)
+    expect(severity).toBe(2)
+    for (const banned of ['net', 'node:dgram', 'http', 'node:tls']) expect(paths).toContain(banned)
   })
 
-  it('keeps the core unable to import a feature slice', async () => {
-    const { groups } = await importBans('src/renderer/src/stores/uiStore.js')
-    expect(groups).toContain('**/features/**')
+  it('lets LAN Infrastructure open sockets, never a web request', async () => {
+    const { paths } = await importBans('src/Modules/LAN/Infrastructure/probe.ts')
+    expect(paths).not.toContain('net')
+    expect(paths).toContain('https')
   })
 })
 
@@ -65,73 +72,24 @@ async function importBanHits(file: string, source: string): Promise<Linter.LintM
   return (report?.messages ?? []).filter((message) => message.ruleId === 'no-restricted-imports')
 }
 
-const probeImporting = (file: string, specifier: string): string => {
-  const body = `import x from ${specifier}`
-  return file.endsWith('.vue')
-    ? `<script setup>\n${body}\nconsole.log(x)\n</script>\n`
-    : `${body}\nexport default x\n`
-}
-
-// A pattern ESLint's matcher cannot parse (`!(index)*`) matches nothing and still looks enforced.
+// A pattern ESLint's matcher cannot parse matches nothing and still looks enforced.
+// Typed lint needs a file its project lists, so each probe borrows a real path.
 describe('the import bans actually match', () => {
-  it('bans reaching into a slice from outside it', async () => {
-    const hits = await importBanHits(
-      'src/renderer/src/components/Probe.vue',
-      "<script setup>\nimport x from '../features/configBackup/configBackupStore'\nconsole.log(x)\n</script>\n"
-    )
-    expect(hits).toHaveLength(1)
-  })
-
-  it('allows importing the slice itself', async () => {
-    const hits = await importBanHits(
-      'src/renderer/src/components/Probe.vue',
-      "<script setup>\nimport x from '../features/configBackup'\nconsole.log(x)\n</script>\n"
-    )
-    expect(hits).toEqual([])
-  })
-
-  it('lets a slice import the core it is allowed to read', async () => {
-    const hits = await importBanHits(
-      'src/renderer/src/features/configBackup/probe.js',
-      "import x from '../../stores/uiStore'\nexport default x\n"
-    )
-    expect(hits).toEqual([])
-  })
-
-  // Inside a slice a sibling has no `features/` segment, and `../*/*` would ban the core too.
-  it.skipIf(sliceCount() < 2).each([
-    ['src/renderer/src/features/onboarding/probe.js', "'../imageExport/imageExportStore'"],
-    [
-      'src/renderer/src/features/onboarding/components/Probe.vue',
-      "'../../imageExport/imageExportStore'"
-    ],
-    [
-      'src/renderer/src/features/onboarding/components/Probe.vue',
-      "'../../imageExport/components/SnippetShot.vue'"
-    ]
-  ])('bans a sibling slice reached from %s', async (file, specifier) => {
-    expect(await importBanHits(file, probeImporting(file, specifier))).toHaveLength(1)
-  })
-
   it.each([
-    ['src/renderer/src/features/onboarding/probe.js', "'../imageExport'"],
-    ['src/renderer/src/features/onboarding/probe.js', "'./onboardingStore'"],
-    ['src/renderer/src/features/onboarding/probe.js', "'../../stores/uiStore'"],
-    ['src/renderer/src/features/onboarding/components/Probe.vue', "'../../../stores/uiStore'"],
-    ['src/renderer/src/features/onboarding/components/Probe.vue', "'../onboardingStore'"],
-    [
-      'src/renderer/src/features/onboarding/components/Probe.vue',
-      "'../../../components/SidebarNav.vue'"
-    ]
-  ])('allows %s to import %s', async (file, specifier) => {
-    expect(await importBanHits(file, probeImporting(file, specifier))).toEqual([])
+    ["import fs from 'fs'", 'a Node built-in'],
+    ["import { readFile } from 'node:fs/promises'", 'a node: specifier'],
+    ["import { ipcRenderer } from 'electron'", 'electron']
+  ])('bans %s in the renderer (%s)', async (statement) => {
+    expect(await importBanHits('src/App/Renderer/main.ts', `${statement}\n`)).toHaveLength(1)
   })
 
-  it('bans a Node built-in in the renderer', async () => {
-    const hits = await importBanHits(
-      'src/renderer/src/utils/probe.js',
-      "import fs from 'fs'\nexport default fs\n"
-    )
-    expect(hits).toHaveLength(1)
+  it('bans a Node built-in in a component', async () => {
+    const source = '<script setup lang="ts">\nimport fs from \'fs\'\nconsole.log(fs)\n</script>\n'
+    expect(await importBanHits('src/App/Renderer/App.vue', source)).toHaveLength(1)
+  })
+
+  it('bans a socket in main', async () => {
+    const source = "import net from 'node:net'\nexport default net\n"
+    expect(await importBanHits('src/App/Main/startModules.ts', source)).toHaveLength(1)
   })
 })

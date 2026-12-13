@@ -1,9 +1,9 @@
 // What the hooks run, kept apart from running it so the file selection is tested.
 
 const LINTABLE = /\.(js|mjs|cjs|jsx|ts|vue)$/
-const TYPESCRIPT = /\.ts$|^src\/(Modules|Shared|App)\/.*\.vue$/
+const TYPESCRIPT = /\.ts$|^src\/.*\.vue$/
 // The scope of `npm run format`; anything else has never been held to Prettier.
-const FORMATTED = /^(src\/.*\.(js|ts|vue|css)|tests\/.*\.(js|ts)|eslint-rules\/.*\.ts|[^/]+\.mjs)$/
+const FORMATTED = /^(src\/.*\.(ts|vue|css)|tests\/.*\.ts|eslint-rules\/.*\.ts|[^/]+\.mjs)$/
 const IGNORED = /^(build|dist|node_modules|\.claude|test-results|playwright-report|e2e-failures)\//
 
 const MINIMUM_NODE = [22, 18]

@@ -5,7 +5,7 @@
     "src/App/Renderer/quicklook.ts",
     "scripts/*.{mjs,cjs}",
     "scripts/hooks/pre-*.mjs",
-    "tests/**/*.test.{js,ts}",
+    "tests/**/*.test.ts",
     // Read by path, as the file a typed RuleTester case stands in for.
     "tests/eslint-rules/fixtures/**/*.ts",
     "e2e/**/*.spec.mjs",
@@ -15,8 +15,8 @@
     "src/Shared/Ui/CustomAttributes.d.ts"
   ],
   "project": [
-    "src/**/*.{js,ts,vue}",
-    "tests/**/*.{js,ts}",
+    "src/**/*.{ts,vue}",
+    "tests/**/*.ts",
     "scripts/**/*.{mjs,cjs}",
     "e2e/**/*.mjs",
     "design/**/*.mjs",

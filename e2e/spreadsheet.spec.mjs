@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 // The spreadsheet path can only be proven by a real launch: .xlsx is a zip that
-// the main process must parse to a grid (src/main/xlsx), and the grid viewer
+// the main process must parse to a grid (src/Modules/Spreadsheet), and the grid viewer
 // needs real layout — neither the main-process parse nor the two aligned grids
 // exist in a jsdom unit test. So build genuine .xlsx files on disk, open them
 // through the (stubbed) native dialog, and assert the grid diff renders.

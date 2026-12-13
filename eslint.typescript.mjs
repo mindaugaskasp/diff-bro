@@ -8,9 +8,8 @@ import { plugin as diffbro } from './eslint-rules/plugin.ts'
 import { CAST_ALLOWLIST } from './eslint-rules/castAllowlist.ts'
 
 const TS_FILES = ['**/*.ts']
-// A .vue under the new layout is `<script setup lang="ts">` by rule; the legacy
-// tree's components are JavaScript and keep the rules they have.
-const TS_VUE_FILES = ['src/Modules/**/*.vue', 'src/Shared/**/*.vue', 'src/App/**/*.vue']
+// A component is `<script setup lang="ts">` by rule.
+const TS_VUE_FILES = ['src/**/*.vue']
 const TYPED_FILES = [...TS_FILES, ...TS_VUE_FILES]
 const TS_TEST_FILES = ['tests/**/*.ts']
 

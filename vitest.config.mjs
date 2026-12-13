@@ -1,7 +1,5 @@
 import { defineConfig } from 'vitest/config'
-// A feature slice's index.js is its whole surface, components included, so a
-// test importing the slice pulls a .vue in. Renderer .vue files stay outside
-// the coverage set — this only lets them parse.
+// Tests mount components; .vue files stay outside the coverage set.
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
@@ -33,7 +31,7 @@ export default defineConfig({
     // MUTATE_SUITE narrows a mutation run to one suite (stryker.config.mjs).
     include: process.env.MUTATE_SUITE
       ? [`${process.env.MUTATE_SUITE}/**/*.test.ts`]
-      : ['tests/**/*.test.{js,ts}'],
+      : ['tests/**/*.test.ts'],
     // A HANG detector, not a performance budget — which is why it is generous.
     // The Windows runner is roughly 7x slower than a dev machine on these
     // jsdom-heavy tests, and ~40 of them sit over 300ms locally (the slowest at
@@ -65,33 +63,7 @@ export default defineConfig({
         functions: 95,
         lines: 96
       },
-      include: [
-        'src/main/launchGuard.js',
-        'src/main/startSteps.js',
-        'src/main/windowStateSaver.js',
-        'src/main/issueUrl.js',
-        'src/main/bundleVersion.js',
-        'src/main/logFormat.js',
-        'src/main/logRedact.js',
-        'src/main/captureRect.js',
-        'src/main/gitTool.js',
-        'src/main/hashing.js',
-        'src/main/stitchBitmap.js',
-        'src/main/lineIndexCore.js',
-        'src/main/lineIndex.js',
-        'src/main/hashDiff.js',
-        'src/main/streamWindow.js',
-        'src/main/linkPolicy.js',
-        'src/main/demoContent.js',
-        'src/main/conflictList.js',
-        'src/main/conflictSession.js',
-        'src/shared-legacy/**',
-        // Everything under the new layout is measured: a file that moves there
-        // must not leave the set.
-        'src/Shared/**/*.ts',
-        'src/Modules/**/*.ts',
-        'src/App/**/*.ts'
-      ]
+      include: ['src/**/*.ts']
     }
   }
 })

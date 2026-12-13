@@ -20,8 +20,9 @@ E2E_WORKERS ?= 6
 
 export E2E_WORKERS
 
-# seed-local imports src/main/sealing.js so the demo keys are in the app's own
-# format; package.json has no "type", so Node warns about re-parsing it as ESM.
+# seed-local imports the Sharing module's newIdentityKeys.ts so the demo keys are
+# in the app's own format; package.json has no "type", so Node warns about
+# re-parsing it as ESM.
 SEED_NODE_FLAGS := --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
 
 # One-shot container for build/lint/test work: no display, no entrypoint.
