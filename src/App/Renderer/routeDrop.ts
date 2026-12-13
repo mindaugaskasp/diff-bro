@@ -25,10 +25,15 @@ const isLoadedSide = (source: object): source is LoadedSide =>
 const typesOf = (transfer: DropTransfer | null | undefined): string[] =>
   Array.from(transfer?.types ?? [])
 
-const idsOf = (transfer: DropTransfer | null | undefined, flavour?: string): string[] =>
-  transfer?.getData
-    ? dragIdsFrom({ types: transfer.types ?? [], getData: transfer.getData }, flavour)
-    : []
+// Read through the transfer itself: the browser's getData needs its object.
+const idsOf = (transfer: DropTransfer | null | undefined, flavour?: string): string[] => {
+  const read = transfer?.getData
+  if (!transfer || !read) return []
+  return dragIdsFrom(
+    { types: transfer.types ?? [], ['getData']: (asked) => Reflect.apply(read, transfer, [asked]) },
+    flavour
+  )
+}
 
 const endingIn = (paths: readonly string[], ending: string): string | undefined =>
   paths.find((path) => path.toLowerCase().endsWith(ending))
