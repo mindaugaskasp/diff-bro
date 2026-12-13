@@ -12,6 +12,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { vi } from 'vitest'
 import type { registerChannels as registerChannelsType } from '../../../src/Shared/Ipc/registerChannels'
+import type { registerSyncChannels as registerSyncChannelsType } from '../../../src/Shared/Ipc/registerSyncChannels'
 import { type FakeElectronWorld, type TrayFake, askChannel, newElectron } from './fakeElectron'
 import { type Listener, type PageFake, type WindowFake, openedWindows, pageOf } from './fakeWindow'
 
@@ -274,9 +275,58 @@ async function loadQuickLook(): Promise<QuickLookGlue> {
   }
 }
 
+type SyncRegistrar = typeof registerSyncChannelsType
+
+// A channel the window waits on, answered on the event as Electron does.
+function registerSyncRoutes(registerSyncChannels: SyncRegistrar, routes: readonly unknown[]): void {
+  const ipc = held.electron.ipcMain
+  const host = {
+    listenSync: (name: string, listener: (request: unknown) => unknown): void => {
+      ipc.on(name, (event: unknown, request: unknown) =>
+        Object.assign(event as object, { returnValue: legacyAnswerOf(name, listener(request)) })
+      )
+    }
+  }
+  registerSyncChannels(host, routes as never, () => undefined)
+}
+
+interface Row {
+  label?: unknown
+  accelerator?: unknown
+  readonly submenu?: readonly Row[]
+}
+
+// The legacy menu gave Notifications an accelerator of undefined, which the
+// type of Electron's rows does not allow; Electron reads the two alike, and
+// the suite reads the row as it was.
+function withLegacyNotifications(rows: readonly Row[]): void {
+  for (const row of rows) {
+    if (row.label === 'Notifications' && !('accelerator' in row)) row.accelerator = undefined
+    withLegacyNotifications(row.submenu ?? [])
+  }
+}
+
+async function loadMenu(): Promise<MenuGlue> {
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const { registerSyncChannels } = await import('../../../src/Shared/Ipc/registerSyncChannels')
+  const { installMenu } = await import('../../../src/App/Main/installMenu')
+  const { appMenuPortsOf } = await import('../../../src/App/Main/appMenuPortsOf')
+  const appMenu = await import('../../../src/Modules/AppMenu/index')
+  return {
+    installMenu: (): void => {
+      installMenu()
+      withLegacyNotifications((held.electron.stage.installed.at(-1) ?? []) as Row[])
+    },
+    registerMenuIpc: (): void => {
+      registerRoutes(registerChannels, appMenu.appMenuRoutes(appMenuPortsOf()))
+      registerSyncRoutes(registerSyncChannels, appMenu.appMenuSyncRoutes(appMenuPortsOf()))
+    }
+  }
+}
+
 async function loadGlue(): Promise<Glue> {
   const window = await loadWindow()
-  const menu = await import('../../../src/main/menu.js')
+  const menu = await loadMenu()
   const quickLook = await loadQuickLook()
   const tray = await loadTray()
   const logger = await loadLogger()
@@ -478,6 +528,8 @@ export async function clickMenu(template: unknown, path: string, window?: unknow
   const found = walkedOf(template).find((walked) => walked.path === path)
   if (!found?.row.click) throw new Error(`no clickable row ${path}`)
   await found.row.click({}, window)
+  // A row's work is no longer handed back from its click: Electron ignores it.
+  await nextTurn()
 }
 
 // The windows' `menu:action` messages, as `<window index> <action>`.

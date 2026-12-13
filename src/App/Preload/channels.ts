@@ -93,6 +93,7 @@ import { unregisterGitToolChannel } from '../../Modules/Merge/Contract/Unregiste
 import { ERROR_LOG_CHANNELS } from '../../Modules/ErrorLog/Contract/errorLogChannels'
 import { TRAY_CHANNELS } from '../../Modules/Tray/Contract/trayChannels'
 import { QUICK_LOOK_CHANNELS } from '../../Modules/QuickLook/Contract/quickLookChannels'
+import { APP_MENU_CHANNELS } from '../../Modules/AppMenu/Contract/appMenuChannels'
 
 export const CHANNELS = [
   hashTextChannel,
@@ -189,5 +190,6 @@ export const CHANNELS = [
   ...IMAGE_CHANNELS,
   ...ERROR_LOG_CHANNELS,
   ...TRAY_CHANNELS,
-  ...QUICK_LOOK_CHANNELS
+  ...QUICK_LOOK_CHANNELS,
+  ...APP_MENU_CHANNELS
 ] as const

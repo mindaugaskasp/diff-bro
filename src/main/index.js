@@ -5,7 +5,7 @@ import { installNetworkKillSwitch } from '../App/Main/installNetworkKillSwitch'
 import { createWindow } from '../App/Main/createWindow'
 import { registerDemoIpc } from './demoFiles'
 import { registerPresentationIpc } from './presentation'
-import { installMenu, registerMenuIpc } from './menu'
+import { installMenu } from '../App/Main/installMenu'
 import { vault } from './vault'
 import { comparison } from './files'
 import { imageExport } from './diffImage'
@@ -161,7 +161,7 @@ const registerModules = () => {
 }
 const EARLY_IPC_STEPS = named([registerDemoIpc, registerPresentationIpc])
 
-const IPC_STEPS = named([registerMenuIpc, registerCliIpc, registerModules])
+const IPC_STEPS = named([registerCliIpc, registerModules])
 
 // Every main window, not just the first: without this the hidden launcher
 // keeps a window alive and blocks quit.

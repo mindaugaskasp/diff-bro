@@ -12,6 +12,7 @@ import { runnerPortsOf } from './runnerPortsOf'
 import { trayPortsOf } from './trayPortsOf'
 import { quickLookPortsOf } from './quickLookPortsOf'
 import { armShortcutCapture } from './armShortcutCapture'
+import { appMenuPortsOf } from './appMenuPortsOf'
 
 export type { LegacyMain } from './LegacyMain'
 
@@ -85,12 +86,13 @@ function hostOf(legacy: LegacyMain): MainPorts['host'] {
 // The App shell's own modules: the platform is the shell's to lend.
 function shellPortsOf(
   legacy: LegacyMain
-): Pick<MainPorts, 'links' | 'errorLog' | 'tray' | 'quickLook'> {
+): Pick<MainPorts, 'links' | 'errorLog' | 'tray' | 'quickLook' | 'appMenu'> {
   return {
     links: linkPortsOf(legacy),
     errorLog: errorLogPortsOf(),
     tray: trayPortsOf(),
-    quickLook: quickLookPortsOf()
+    quickLook: quickLookPortsOf(),
+    appMenu: appMenuPortsOf()
   }
 }
 

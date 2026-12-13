@@ -1,3 +1,4 @@
+import { type AppMenuPorts, appMenuRoutes, appMenuSyncRoutes } from '../../Modules/AppMenu/index'
 import { type BackupModule, type BackupPorts, startBackup } from '../../Modules/Backup/index'
 import { type ClaudePorts, startClaude } from '../../Modules/Claude/index'
 import {
@@ -15,6 +16,7 @@ import { type RunnerPorts, startRunner } from '../../Modules/Runner/index'
 import { type TextToolsPorts, textToolsRoutes } from '../../Modules/TextTools/index'
 import type { VaultModule } from '../../Modules/Vault/index'
 import type { Route } from '../../Shared/Ipc/route'
+import type { SyncRoute } from '../../Shared/Ipc/syncRoute'
 import {
   type ChannelHost,
   type ReportFault,
@@ -32,6 +34,7 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   readonly errorLog: ErrorLogPorts
   readonly tray: TrayPorts
   readonly quickLook: QuickLookWindowPorts
+  readonly appMenu: AppMenuPorts
   // The terminal command's channels: it was started before the app was ready.
   readonly cliRoutes: Route[]
   // The vault was started before the app was ready too: its key and folder
@@ -73,9 +76,16 @@ function shellRoutes(ports: MainPorts): Route[] {
     ...linkRoutes(ports.links),
     ...errorLogRoutes(ports.errorLog),
     ...trayRoutes(ports.tray),
-    ...quickLookRoutes(ports.quickLook)
+    ...quickLookRoutes(ports.quickLook),
+    ...appMenuRoutes(ports.appMenu)
   ]
 }
+
+// What a window waits on while it is set up.
+const syncRoutesOf = (ports: MainPorts): SyncRoute[] => [
+  ...ports.vault.syncRoutes,
+  ...appMenuSyncRoutes(ports.appMenu)
+]
 
 // The main process's composition root: the one place that knows every module.
 export function composeMain(ports: MainPorts): MainModules {
@@ -105,6 +115,6 @@ export function composeMain(ports: MainPorts): MainModules {
     ],
     ports.reportFault
   )
-  registerSyncChannels(ports.host, ports.vault.syncRoutes, ports.reportFault)
+  registerSyncChannels(ports.host, syncRoutesOf(ports), ports.reportFault)
   return { clipboard, backup, lan }
 }

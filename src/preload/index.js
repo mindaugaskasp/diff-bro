@@ -9,6 +9,7 @@ import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
 import { legacyErrorLogApi } from '../App/Preload/legacyErrorLogApi'
 import { legacyTrayApi } from '../App/Preload/legacyTrayApi'
 import { legacyQuickLookApi } from '../App/Preload/legacyQuickLookApi'
+import { legacyAppMenuApi } from '../App/Preload/legacyAppMenuApi'
 import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
@@ -100,22 +101,13 @@ contextBridge.exposeInMainWorld('api', {
   // setup needed (see snippetSealing.js).
   exportSnippets: modules.exportSnippets,
   importSnippets: modules.importSnippets,
-  toggleDevTools: () => ipcRenderer.invoke('app:toggleDevTools'),
-  isPackaged: () => ipcRenderer.invoke('app:isPackaged'),
-  quit: () => ipcRenderer.invoke('app:quit'),
-  // No URL crosses from the renderer — only an error message for the prefilled
-  // title, which main anonymises. The address itself is chosen in main.
-  reportIssue: (title) => ipcRenderer.invoke('app:reportIssue', { title }),
+  // The app's own: quitting, its version and build, DevTools in a dev run, the
+  // language and Report an Issue.
+  ...legacyAppMenuApi(modules, (name, request) => ipcRenderer.sendSync(name, request)),
   // Local error log (written by the main process, never sent anywhere). The
   // renderer forwards its own uncaught errors and can read/clear/reveal the log
   // and choose where it's stored.
   ...legacyErrorLogApi(modules),
-  // The installed app version, resolved once at preload so the renderer has it
-  // synchronously for the window title and Help menu.
-  appVersion: ipcRenderer.sendSync('app:version'),
-  // Language change: main re-reads the catalogue and rebuilds the application
-  // menu, which is built once from a template at startup.
-  setLocale: (id) => ipcRenderer.invoke('app:setLocale', id),
   // Opens a stored link ONLY if main validates it as a claude.ai URL, after a
   // confirm dialog; any other URL is refused (see src/main/links.js).
   openLink: (url) => ipcRenderer.invoke('link:open', url),

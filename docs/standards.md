@@ -617,7 +617,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   - **Ellipsis** only when more input follows (a dialog or a picker).
   - **Menus** group by job (Import ▸, Export ▸, Copy ▸, Display ▸, Zoom ▸, the
     Tools panel's groups); a shortcut never needs its submenu opened.
-    `tests/menuMap.fixture.js` holds both menus, native and in-app, to one map.
+    `tests/menuMap.fixture.ts` holds both menus, native and in-app, to one map.
 
   `npm run check:i18n` fails on a `menu.*` label that is not Title Case and on
   wording the guide retired (`scripts/lib/labelRules.mjs`).

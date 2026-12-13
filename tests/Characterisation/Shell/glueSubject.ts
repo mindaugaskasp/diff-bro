@@ -61,6 +61,10 @@ vi.mock('os', async (importOriginal) => {
   const original = await importOriginal<{ readonly default: object }>()
   return { ...original, default: { ...original.default, homedir }, homedir }
 })
+vi.mock('node:os', async (importOriginal) => {
+  const original = await importOriginal<{ readonly default: object }>()
+  return { ...original, default: { ...original.default, homedir }, homedir }
+})
 
 interface Setup {
   readonly devUrl?: string | undefined
@@ -243,7 +247,25 @@ interface MenuGlue {
   readonly registerMenuIpc: () => void
 }
 
-const loadMenu = async (): Promise<MenuGlue> => await import('../../../src/main/menu.js')
+// The menu's channels as main registers them, on this case's ipcMain.
+async function loadMenu(): Promise<MenuGlue> {
+  const { installMenu } = await import('../../../src/App/Main/installMenu')
+  const { appMenuPortsOf } = await import('../../../src/App/Main/appMenuPortsOf')
+  const { appMenuRoutes } = await import('../../../src/Modules/AppMenu/index')
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const ipc = held.electron.ipcMain
+  const host = {
+    listen: (name: string, listener: unknown): void => {
+      ipc.handle(name, listener as never)
+    }
+  }
+  return {
+    installMenu,
+    registerMenuIpc: (): void => {
+      registerChannels(host, appMenuRoutes(appMenuPortsOf()), () => undefined)
+    }
+  }
+}
 
 interface MenuRow {
   readonly label?: string
@@ -284,6 +306,10 @@ export async function openIssueRoutes(): Promise<IssueRoutes> {
     },
     reportFromMenu: async (clickedFrom): Promise<void> => {
       await reportRow?.click?.({}, clickedFrom)
+      // The click no longer hands back the report's work: Electron ignores it.
+      await new Promise((resolve) => {
+        setImmediate(resolve)
+      })
     }
   }
 }

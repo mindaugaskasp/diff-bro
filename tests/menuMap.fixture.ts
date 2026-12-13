@@ -60,17 +60,30 @@ export const MENU_MAP = [
   'Help ▸ Report an Issue…'
 ]
 
-/**
- * Leaf paths of a menu tree. `children` names the submenu key; `skip` drops
- * rows that are not commands (separators, roles, the version line, dev-only).
- */
-export function menuPaths(tree, children, skip, prefix = []) {
-  const out = []
-  for (const item of tree) {
-    if (skip(item)) continue
-    const path = [...prefix, item.label]
-    if (item[children]) out.push(...menuPaths(item[children], children, skip, path))
-    else out.push(path.join(' ▸ '))
-  }
-  return out
+type MenuNode = Readonly<Record<string, unknown>>
+
+const isNodeList = (nested: unknown): nested is readonly MenuNode[] => Array.isArray(nested)
+
+const labelOf = (node: MenuNode): string => {
+  const label = node['label']
+  return typeof label === 'string' ? label : ''
+}
+
+// Leaf paths of a menu tree. `children` names the submenu key; `skip` drops
+// rows that are not commands (separators, roles, the version line, dev-only).
+export function menuPaths(
+  ...[tree, children, skip, prefix = []]: [
+    tree: readonly MenuNode[],
+    children: string,
+    skip: (node: MenuNode) => boolean,
+    prefix?: readonly string[]
+  ]
+): string[] {
+  return tree
+    .filter((node) => !skip(node))
+    .flatMap((node) => {
+      const path = [...prefix, labelOf(node)]
+      const nested = node[children]
+      return isNodeList(nested) ? menuPaths(nested, children, skip, path) : [path.join(' ▸ ')]
+    })
 }

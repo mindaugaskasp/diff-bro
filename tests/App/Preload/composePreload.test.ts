@@ -122,7 +122,12 @@ describe('composePreload', () => {
       'quickLookToggle',
       'quickLookSetShortcut',
       'quickLookHide',
-      'quickLookOpen'
+      'quickLookOpen',
+      'toggleDevTools',
+      'isPackaged',
+      'quit',
+      'reportIssue',
+      'setLocale'
     ])
   })
 
