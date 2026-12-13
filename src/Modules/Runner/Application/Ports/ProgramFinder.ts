@@ -1,5 +1,5 @@
-import type { Language } from '../../Domain/Language'
-import type { Program } from '../../Domain/Program'
+import type { Language } from '../../Domain/Language/Language'
+import type { Program } from '../../Domain/Program/Program'
 
 export type PathRefusal = 'not-absolute' | 'not-a-program'
 

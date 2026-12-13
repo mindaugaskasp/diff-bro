@@ -3,10 +3,10 @@ import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
-import { isRunnableLanguage } from '../Domain/isRunnableLanguage'
-import { LANGUAGE_LABEL_KEYS } from '../Domain/languageLabelKeys'
-import { runDetails } from '../Domain/runDetails'
-import type { RunState } from '../Domain/RunState'
+import { isRunnableLanguage } from '../Domain/Language/isRunnableLanguage'
+import { LANGUAGE_LABEL_KEYS } from '../Domain/Language/languageLabelKeys'
+import { runDetails } from '../Domain/Report/runDetails'
+import type { RunState } from '../Domain/Report/RunState'
 import type { SnippetRun } from './useSnippetRun'
 
 const props = defineProps<{ tabKey: string; snippetRun: SnippetRun }>()

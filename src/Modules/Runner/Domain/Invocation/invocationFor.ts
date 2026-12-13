@@ -1,7 +1,7 @@
-import { curlArgs } from './curlArgs'
-import type { CurlRefusal } from './CurlRefusal'
+import { curlArgs } from '../Curl/curlArgs'
+import type { CurlRefusal } from '../Curl/CurlRefusal'
 import type { Invocation } from './Invocation'
-import type { Language } from './Language'
+import type { Language } from '../Language/Language'
 
 const CURL_ARGS = ['--no-progress-meter']
 // Unbuffered, and the program read from stdin.

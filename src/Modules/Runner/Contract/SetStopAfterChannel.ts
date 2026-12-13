@@ -1,7 +1,7 @@
 import { defineChannel } from '../../../Shared/Ipc/defineChannel'
 import { resultSchema } from '../../../Shared/Ipc/resultSchema'
 import { z } from '../../../Shared/Kernel/z'
-import { STOP_AFTER_MINUTES } from '../Domain/stopAfterMinutes'
+import { STOP_AFTER_MINUTES } from '../Domain/Setting/stopAfterMinutes'
 import { ChoiceAnswerSchema } from './ChoiceAnswerSchema'
 import { ChoiceErrorSchema } from './ChoiceErrorSchema'
 import { LanguageSchema } from './LanguageSchema'

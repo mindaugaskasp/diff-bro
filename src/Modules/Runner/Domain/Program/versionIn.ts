@@ -1,4 +1,4 @@
-import { isRunnableLanguage } from './isRunnableLanguage'
+import { isRunnableLanguage } from '../Language/isRunnableLanguage'
 
 const VERSIONS = {
   php: /^PHP (\d+\.\d+\.\d+)/m,

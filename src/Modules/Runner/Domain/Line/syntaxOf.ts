@@ -1,5 +1,5 @@
-import { isRunnableLanguage } from './isRunnableLanguage'
-import type { Language } from './Language'
+import { isRunnableLanguage } from '../Language/isRunnableLanguage'
+import type { Language } from '../Language/Language'
 
 export interface Syntax {
   readonly comments: readonly string[]

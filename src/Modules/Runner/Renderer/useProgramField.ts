@@ -1,11 +1,11 @@
 import { type ComputedRef, type Ref, computed, ref, watch } from 'vue'
 import { type Popover, usePopover } from '../../../Shared/Ui/Menu/usePopover'
-import { type FoundProgram, foundPrograms } from '../Domain/foundPrograms'
-import { hasProgramMenu } from '../Domain/hasProgramMenu'
-import type { Language } from '../Domain/Language'
-import type { LanguageStatus } from '../Domain/RunnerStatus'
-import { shownVersion } from '../Domain/shownVersion'
-import { typedPathToUse } from '../Domain/typedPathToUse'
+import { type FoundProgram, foundPrograms } from '../Domain/Program/foundPrograms'
+import { hasProgramMenu } from '../Domain/Program/hasProgramMenu'
+import type { Language } from '../Domain/Language/Language'
+import type { LanguageStatus } from '../Domain/Program/RunnerStatus'
+import { shownVersion } from '../Domain/Program/shownVersion'
+import { typedPathToUse } from '../Domain/Program/typedPathToUse'
 import type { RunnerStore } from './RunnerStore'
 
 interface Asks {

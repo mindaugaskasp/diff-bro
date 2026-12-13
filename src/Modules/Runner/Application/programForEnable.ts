@@ -1,4 +1,4 @@
-import type { Program } from '../Domain/Program'
+import type { Program } from '../Domain/Program/Program'
 
 export interface EnableAsked {
   // The program the language last ran with, if any.

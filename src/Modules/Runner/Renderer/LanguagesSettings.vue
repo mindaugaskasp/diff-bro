@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import { LANGUAGE_ROWS } from '../Domain/languageRows'
+import { LANGUAGE_ROWS } from '../Domain/Language/languageRows'
 import LanguageRow from './LanguageRow.vue'
 import type { RunnerStore } from './RunnerStore'
 

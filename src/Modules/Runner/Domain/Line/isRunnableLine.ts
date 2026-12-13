@@ -1,4 +1,4 @@
-import type { Language } from './Language'
+import type { Language } from '../Language/Language'
 import { isContinuedLine } from './isContinuedLine'
 import type { LineScan } from './LineScan'
 

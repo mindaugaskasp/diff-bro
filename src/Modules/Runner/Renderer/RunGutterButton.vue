@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import { runButtonLabel } from '../Domain/runButtonLabel'
+import { runButtonLabel } from '../Domain/Report/runButtonLabel'
 import type { GutterSpot } from './gutterSpot'
 
 const props = defineProps<{ spot?: GutterSpot | null }>()

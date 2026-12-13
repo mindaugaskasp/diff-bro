@@ -1,6 +1,6 @@
-import type { Language } from './Language'
+import type { Language } from '../Language/Language'
 import type { Program } from './Program'
-import type { RunnerSettings } from './RunnerSettings'
+import type { RunnerSettings } from '../Setting/RunnerSettings'
 import type { RunnerStatus } from './RunnerStatus'
 
 export type Found = Readonly<Partial<Record<Language, readonly Program[]>>>

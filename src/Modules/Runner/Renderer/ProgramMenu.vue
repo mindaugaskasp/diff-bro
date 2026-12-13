@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import type { FoundProgram } from '../Domain/foundPrograms'
+import type { FoundProgram } from '../Domain/Program/foundPrograms'
 
 defineProps<{ programs: readonly FoundProgram[]; canFindAgain?: boolean }>()
 defineEmits<{ choose: [index: number]; findAgain: [] }>()

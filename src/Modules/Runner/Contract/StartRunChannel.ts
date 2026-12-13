@@ -1,7 +1,7 @@
 import { defineChannel } from '../../../Shared/Ipc/defineChannel'
 import { resultSchema } from '../../../Shared/Ipc/resultSchema'
 import { z } from '../../../Shared/Kernel/z'
-import { MAX_CODE_CHARS } from '../Domain/maxCodeChars'
+import { MAX_CODE_CHARS } from '../Domain/Invocation/maxCodeChars'
 import { LanguageSchema } from './LanguageSchema'
 
 // A language and code, never a path, an argument or a command. Main looks the

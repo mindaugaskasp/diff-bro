@@ -1,4 +1,4 @@
-import type { Language } from '../../Domain/Language'
+import type { Language } from '../../Domain/Language/Language'
 
 // Questions asked in main, of the user, in a native dialog over the window the
 // request came from. Code in the window can neither skip nor answer them.

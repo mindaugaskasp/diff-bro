@@ -1,4 +1,4 @@
-import { isRunnableLanguage } from './isRunnableLanguage'
+import { isRunnableLanguage } from '../Language/isRunnableLanguage'
 import type { Lines } from './isRunnableLine'
 import { lineScansFor } from './lineScansFor'
 import { syntaxOf } from './syntaxOf'

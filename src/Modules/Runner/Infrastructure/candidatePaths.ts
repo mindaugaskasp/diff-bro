@@ -1,5 +1,5 @@
 import { posix, win32 } from 'node:path'
-import type { Language } from '../Domain/Language'
+import type { Language } from '../Domain/Language/Language'
 import type { Files } from './Files'
 import type { Machine } from './Machine'
 import { searchFolders } from './searchFolders'

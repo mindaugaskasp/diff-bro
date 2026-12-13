@@ -6,8 +6,8 @@ import type {
   Spawning
 } from '../../../src/Modules/Runner/Application/Ports/ProgramRunner'
 import type { SettingsStore } from '../../../src/Modules/Runner/Application/Ports/SettingsStore'
-import type { RunnerSettings } from '../../../src/Modules/Runner/Domain/RunnerSettings'
-import { settingsFrom } from '../../../src/Modules/Runner/Domain/settingsFrom'
+import type { RunnerSettings } from '../../../src/Modules/Runner/Domain/Setting/RunnerSettings'
+import { settingsFrom } from '../../../src/Modules/Runner/Domain/Setting/settingsFrom'
 
 export interface Fakes {
   readonly store: SettingsStore & { held: RunnerSettings }

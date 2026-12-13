@@ -1,8 +1,8 @@
 import type { StoreDefinition } from 'pinia'
 import type { RunnerClient } from '../Contract/RunnerClient'
-import type { Language } from '../Domain/Language'
-import type { RunnerStatus } from '../Domain/RunnerStatus'
-import type { RunState } from '../Domain/RunState'
+import type { Language } from '../Domain/Language/Language'
+import type { RunnerStatus } from '../Domain/Program/RunnerStatus'
+import type { RunState } from '../Domain/Report/RunState'
 import type { ExitReport, OutputReport, RunReports } from './RunReports'
 
 export interface RunnerStorePorts {

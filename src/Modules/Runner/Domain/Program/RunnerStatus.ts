@@ -1,6 +1,6 @@
-import type { Language } from './Language'
+import type { Language } from '../Language/Language'
 import type { Program } from './Program'
-import type { LanguageSettings } from './RunnerSettings'
+import type { LanguageSettings } from '../Setting/RunnerSettings'
 
 export interface LanguageStatus extends LanguageSettings {
   // What main found. The window names one only by its row.

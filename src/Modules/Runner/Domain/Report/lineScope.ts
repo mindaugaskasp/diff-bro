@@ -1,5 +1,5 @@
 import type { Detail } from './Detail'
-import type { LineRange } from './LineRange'
+import type { LineRange } from '../Line/LineRange'
 
 export interface ScopeKeys {
   readonly one: string

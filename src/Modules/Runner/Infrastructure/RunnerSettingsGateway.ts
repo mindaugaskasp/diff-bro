@@ -1,8 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { SettingsStore } from '../Application/Ports/SettingsStore'
-import { fileFormOf } from '../Domain/fileFormOf'
-import type { RunnerSettings } from '../Domain/RunnerSettings'
-import { settingsFrom } from '../Domain/settingsFrom'
+import { fileFormOf } from '../Domain/Setting/fileFormOf'
+import type { RunnerSettings } from '../Domain/Setting/RunnerSettings'
+import { settingsFrom } from '../Domain/Setting/settingsFrom'
 
 // The runners file: outside the stores the window can save, so the window
 // cannot point a language at a program.

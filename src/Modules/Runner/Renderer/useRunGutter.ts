@@ -1,5 +1,5 @@
 import { type Ref, onBeforeUnmount, ref, watch } from 'vue'
-import type { LineRange } from '../Domain/LineRange'
+import type { LineRange } from '../Domain/Line/LineRange'
 import { type GutterEditor, type GutterSpot, type Hover, gutterSpot } from './gutterSpot'
 
 const LEAVE_GRACE_MS = 120

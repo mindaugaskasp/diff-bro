@@ -1,6 +1,6 @@
 import { invocationFor } from './invocationFor'
-import type { Language } from './Language'
-import type { RunnerSettings } from './RunnerSettings'
+import type { Language } from '../Language/Language'
+import type { RunnerSettings } from '../Setting/RunnerSettings'
 
 export type RunRefusal = 'not-enabled' | 'secret' | 'bad-command'
 

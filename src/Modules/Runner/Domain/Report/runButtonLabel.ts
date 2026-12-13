@@ -1,5 +1,5 @@
 import type { Detail } from './Detail'
-import type { LineRange } from './LineRange'
+import type { LineRange } from '../Line/LineRange'
 import { lineScope } from './lineScope'
 
 const KEYS = { one: 'runner.runLine', upTo: 'runner.runUpToLine', span: 'runner.runLines' }

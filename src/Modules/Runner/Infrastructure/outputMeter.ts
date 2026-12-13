@@ -1,5 +1,5 @@
 import type { Chunk } from '../Application/Ports/ProgramRunner'
-import { withoutAnsi } from '../Domain/withoutAnsi'
+import { withoutAnsi } from '../Domain/Report/withoutAnsi'
 
 export interface Metering {
   readonly maxOutputBytes: number

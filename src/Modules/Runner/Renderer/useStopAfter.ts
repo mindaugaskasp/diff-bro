@@ -1,5 +1,5 @@
 import { type ComputedRef, computed } from 'vue'
-import { stopAfterFrom } from '../Domain/stopAfterFrom'
+import { stopAfterFrom } from '../Domain/Setting/stopAfterFrom'
 import type { FieldOf } from './useProgramField'
 
 export interface StopAfter {

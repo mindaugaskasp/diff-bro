@@ -1,4 +1,4 @@
-import type { LineRange } from '../Domain/LineRange'
+import type { LineRange } from '../Domain/Line/LineRange'
 
 interface Disposable {
   dispose(): void

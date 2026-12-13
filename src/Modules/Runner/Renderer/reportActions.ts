@@ -1,5 +1,5 @@
-import { exitState } from '../Domain/exitState'
-import type { RunState } from '../Domain/RunState'
+import { exitState } from '../Domain/Report/exitState'
+import type { RunState } from '../Domain/Report/RunState'
 import type { ExitReport, RunReports } from './RunReports'
 import type { RunActions, Self } from './RunnerStore'
 

@@ -1,4 +1,4 @@
-import type { Language } from '../Domain/Language'
+import type { Language } from '../Domain/Language/Language'
 
 // Where a program is looked for.
 export interface Machine {

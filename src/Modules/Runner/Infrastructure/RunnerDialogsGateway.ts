@@ -1,6 +1,6 @@
 import type { Asking } from '../Application/Ports/Asking'
-import type { Language } from '../Domain/Language'
-import { LANGUAGE_LABEL_KEYS } from '../Domain/languageLabelKeys'
+import type { Language } from '../Domain/Language/Language'
+import { LANGUAGE_LABEL_KEYS } from '../Domain/Language/languageLabelKeys'
 import type { NativeDialogs } from './NativeDialogs'
 
 type Translate = (key: string, named?: Readonly<Record<string, string>>) => string
