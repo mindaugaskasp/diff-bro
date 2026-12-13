@@ -9,20 +9,23 @@ import { vi } from 'vitest'
 import type { ComputedRef, Ref, WritableComputedRef } from 'vue'
 import type { NameComplete } from '../../../src/Modules/Cli/Renderer/useNameComplete'
 import type { SavedDiff } from '../../../src/Modules/Vault/Domain/SavedDiff'
-import * as copyAsFile from '../../../src/renderer/src/composables/useCopyAsFile'
-import * as diffRows from '../../../src/renderer/src/composables/useDiffRows'
-import * as fileDrop from '../../../src/renderer/src/composables/useFileDrop'
-import * as firstRun from '../../../src/renderer/src/composables/useFirstRunExamples'
-import * as homeActions from '../../../src/renderer/src/composables/useHomeActions'
-import * as presentationKeys from '../../../src/renderer/src/composables/usePresentationKeys'
-import * as rowTags from '../../../src/renderer/src/composables/useRowTags'
-import * as saveDiffTarget from '../../../src/renderer/src/composables/useSaveDiffTarget'
-import * as snippetDocMenu from '../../../src/renderer/src/composables/useSnippetDocMenu'
-import * as snippetFileDrop from '../../../src/renderer/src/composables/useSnippetFileDrop'
-import * as snippetFormat from '../../../src/renderer/src/composables/useSnippetFormat'
-import * as nameComplete from '../../../src/renderer/src/composables/useSnippetNameComplete'
-import * as focusRefresh from '../../../src/renderer/src/composables/useWindowFocusRefresh'
-import * as fileSave from '../../../src/renderer/src/utils/snippetFileSave'
+import * as typedCopyAsFile from '../../../src/App/Renderer/useCopyAsFile'
+import { DIFF_GROUPS } from '../../../src/App/Renderer/diffGroups'
+import * as diffRows from '../../../src/App/Renderer/useDiffRows'
+import { useFileTextDrop as typedFileTextDrop } from '../../../src/App/Renderer/useFileTextDrop'
+import { useWindowFileDrop as typedWindowFileDrop } from '../../../src/App/Renderer/useWindowFileDrop'
+import * as firstRun from '../../../src/App/Renderer/seedFirstRunExamples'
+import * as homeActions from '../../../src/App/Renderer/useHomeActions'
+import { presentationKeydown as typedKeydown } from '../../../src/App/Renderer/presentationKeydown'
+import { usePresentationKeys as typedPresentationKeys } from '../../../src/App/Renderer/usePresentationKeys'
+import * as rowTags from '../../../src/App/Renderer/useRowTags'
+import * as saveDiffTarget from '../../../src/App/Renderer/useSaveDiffTarget'
+import * as snippetDocMenu from '../../../src/App/Renderer/useSnippetDocMenu'
+import * as snippetFileDrop from '../../../src/App/Renderer/useSnippetFileDrop'
+import * as snippetFormat from '../../../src/App/Renderer/useSnippetFormat'
+import * as nameComplete from '../../../src/App/Renderer/useSnippetNameComplete'
+import * as focusRefresh from '../../../src/App/Renderer/useWindowFocusRefresh'
+import * as fileSave from '../../../src/App/Renderer/saveTabAsFile'
 
 // ── the copy as a file ───────────────────────────────────────────────────────
 
@@ -33,14 +36,20 @@ export interface CopyAsFile {
   copyFile: (file: FileToCopy) => Promise<boolean>
 }
 
-export const useCopyAsFile = (): CopyAsFile => copyAsFile.useCopyAsFile()
+// The copy answers 'copied' or 'refused'; the suite asks whether it landed.
+const booleanCopy = (typed: ReturnType<typeof typedCopyAsFile.useCopyAsFile>): CopyAsFile => ({
+  supported: typed.supported,
+  ['copyFile']: async (file) => (await typed.copyFile(file)) === 'copied'
+})
+
+export const useCopyAsFile = (): CopyAsFile => booleanCopy(typedCopyAsFile.useCopyAsFile())
 
 // A fresh window: whether a file can be copied is asked of main once per
 // process, so each case loads its own copy and is handed its composable.
 export const loadCopyAsFile = async (): Promise<() => CopyAsFile> => {
   vi.resetModules()
-  const own = await import('../../../src/renderer/src/composables/useCopyAsFile')
-  return (): CopyAsFile => own.useCopyAsFile()
+  const own = await import('../../../src/App/Renderer/useCopyAsFile')
+  return (): CopyAsFile => booleanCopy(own.useCopyAsFile())
 }
 
 // ── the rows of the saved diffs ──────────────────────────────────────────────
@@ -62,11 +71,11 @@ export interface RowFilter {
   tags: string[]
 }
 
-export const OWN_GROUPS: readonly string[] = diffRows.OWN_GROUPS
-export const RECEIVED_GROUPS: readonly string[] = diffRows.RECEIVED_GROUPS
+export const OWN_GROUPS: readonly string[] = DIFF_GROUPS.own
+export const RECEIVED_GROUPS: readonly string[] = DIFF_GROUPS.received
 
 export const useDiffRows = (filter: () => RowFilter, groups: readonly string[]): DiffRows =>
-  diffRows.useDiffRows(filter, [...groups])
+  diffRows.useDiffRows(filter, groups as unknown as Parameters<typeof diffRows.useDiffRows>[1])
 
 // ── the drops ────────────────────────────────────────────────────────────────
 
@@ -109,18 +118,23 @@ export interface WindowDrop {
 }
 
 export const useWindowFileDrop = (store: DropComparison, suppressed: Ref<boolean>): WindowDrop =>
-  fileDrop.useWindowFileDrop(store, suppressed)
+  typedWindowFileDrop(store as never, suppressed) as unknown as WindowDrop
 
 export type ApplyText = (content: string, name: string, path: string) => void
 
 export const useFileTextDrop = (
   apply: ApplyText
-): { onDropFile: (pressed: DragPress) => Promise<void> } => fileDrop.useFileTextDrop(apply)
+): { onDropFile: (pressed: DragPress) => Promise<void> } =>
+  typedFileTextDrop(apply as never) as unknown as {
+    onDropFile: (pressed: DragPress) => Promise<void>
+  }
 
 export const useSnippetFileDrop = (tabs: {
   openSnippet: (draft: object, title: string) => void
 }): { onDropFile: (pressed: DragPress) => Promise<void> } =>
-  snippetFileDrop.useSnippetFileDrop(tabs)
+  snippetFileDrop.useSnippetFileDrop(tabs) as unknown as {
+    onDropFile: (pressed: DragPress) => Promise<void>
+  }
 
 // ── the library's first run, and Home's rows ─────────────────────────────────
 
@@ -152,11 +166,11 @@ export const presentationKeydown = (
   pressed: KeyPress,
   mode: { presenting: Ref<boolean>; exit: () => void }
 ): void => {
-  presentationKeys.presentationKeydown(pressed as unknown as KeyboardEvent, mode)
+  typedKeydown(pressed, { isPresenting: () => mode.presenting.value, exit: mode.exit })
 }
 
 export const usePresentationKeys = (): void => {
-  presentationKeys.usePresentationKeys()
+  typedPresentationKeys()
 }
 
 // ── a row's tag word, and where a save lands ─────────────────────────────────
@@ -189,8 +203,7 @@ export interface SaveDiffTarget {
   commit: (draft: SaveDraft) => Promise<string | null>
 }
 
-export const useSaveDiffTarget = (): SaveDiffTarget =>
-  saveDiffTarget.useSaveDiffTarget() as unknown as SaveDiffTarget
+export const useSaveDiffTarget = (): SaveDiffTarget => saveDiffTarget.useSaveDiffTarget()
 
 // ── the snippet's document ───────────────────────────────────────────────────
 
@@ -226,7 +239,7 @@ export const useSnippetDocMenu: DocMenuOf = (props, emit) =>
 // A fresh window, for a menu over a platform asked anew whether it copies files.
 export const loadSnippetDocMenu = async (): Promise<DocMenuOf> => {
   vi.resetModules()
-  const own = await import('../../../src/renderer/src/composables/useSnippetDocMenu')
+  const own = await import('../../../src/App/Renderer/useSnippetDocMenu')
   return (props, emit) => own.useSnippetDocMenu(props, emit)
 }
 
@@ -246,7 +259,7 @@ export const useSnippetFormat = (opts: {
 export type { NameComplete }
 
 export const useSnippetNameComplete = (name: Ref<string>, readonly?: Ref<boolean>): NameComplete =>
-  nameComplete.useSnippetNameComplete(name, readonly) as unknown as NameComplete
+  nameComplete.useSnippetNameComplete(name, readonly)
 
 // ── the window ───────────────────────────────────────────────────────────────
 

@@ -1,7 +1,8 @@
 <script setup>
 // The "External diffs" section: diffs shared by others, each signed by its sender.
 import { computed } from 'vue'
-import { useDiffRows, RECEIVED_GROUPS } from '../composables/useDiffRows'
+import { useDiffRows } from '../../../App/Renderer/useDiffRows'
+import { DIFF_GROUPS } from '../../../App/Renderer/diffGroups'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import SavedDiffRow from './SavedDiffRow.vue'
 import { provideRowReorder } from '../../../Shared/Ui/provideRowReorder'
@@ -21,7 +22,7 @@ const props = defineProps({
 })
 
 const vault = useVaultStore()
-const { rows } = useDiffRows(() => props, RECEIVED_GROUPS)
+const { rows } = useDiffRows(() => props, DIFF_GROUPS.received)
 const ui = useUiStore()
 const share = useShareStore()
 

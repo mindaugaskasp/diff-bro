@@ -2,7 +2,8 @@
 // The "Saved diffs" group: your own encrypted, auto-expiring (or kept) diffs.
 import { tabsFullText } from '../../../Modules/Tabs/renderer'
 import { computed } from 'vue'
-import { useDiffRows, OWN_GROUPS } from '../composables/useDiffRows'
+import { useDiffRows } from '../../../App/Renderer/useDiffRows'
+import { DIFF_GROUPS } from '../../../App/Renderer/diffGroups'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import SavedDiffRow from './SavedDiffRow.vue'
 import TagTree from './TagTree.vue'
@@ -26,11 +27,11 @@ defineEmits(['manageTag'])
 const tabs = useTabsStore()
 const vault = useVaultStore()
 const snippets = useSnippetStore()
-const { rows, items, filtering } = useDiffRows(() => props, OWN_GROUPS)
+const { rows, items, filtering } = useDiffRows(() => props, DIFF_GROUPS.own)
 const ui = useUiStore()
 
 // The section in the group key confines a drag to it; the store group is the order.
-const storeGroup = (entry) => OWN_GROUPS[entry.favorite ? 0 : 1]
+const storeGroup = (entry) => DIFF_GROUPS.own[entry.favorite ? 0 : 1]
 const groupOf = (entry, section) => `${storeGroup(entry)}|${section}`
 const indexOf = (entry) => vault[storeGroup(entry)]().findIndex((row) => row.id === entry.id)
 const reorder = provideRowReorder((group, from, to) =>

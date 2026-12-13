@@ -66,15 +66,11 @@ describe('Save Snippet as File', () => {
     )
   })
 
-  // The secret test reads a `secret` field; a mounted tab says `isSecret`, so
-  // the tab's own flag is overwritten with false and the text is written.
-  it('writes a tab mounted as secret, all the same', async () => {
+  // Corrected with the conversion: the legacy code read a field a mounted
+  // tab does not have, and wrote a secret snippet's text to disk.
+  it('refuses a tab mounted as secret, and writes nothing', async () => {
     mountTab({ name: 'Keys', content: 'hunter2', language: 'plaintext', isSecret: true })
-    await saveTabAsFile('tab-1')
-    expect(main.exportDiffFile).toHaveBeenCalledWith({
-      text: 'hunter2',
-      name: 'Keys.txt',
-      format: 'text'
-    })
+    expect(await saveTabAsFile('tab-1')).toEqual({ error: 'secret' })
+    expect(main.exportDiffFile).not.toHaveBeenCalled()
   })
 })

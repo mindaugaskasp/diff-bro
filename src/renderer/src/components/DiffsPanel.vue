@@ -3,7 +3,8 @@ import { ref, watch } from 'vue'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useUiStore } from '../stores/uiStore'
 import DiffsWhoseSwitch from './DiffsWhoseSwitch.vue'
-import { useDiffRows, OWN_GROUPS, RECEIVED_GROUPS } from '../composables/useDiffRows'
+import { useDiffRows } from '../../../App/Renderer/useDiffRows'
+import { DIFF_GROUPS } from '../../../App/Renderer/diffGroups'
 import SavedDiffsSection from './SavedDiffsSection.vue'
 import ExternalDiffsSection from './ExternalDiffsSection.vue'
 import { ProposalsGroup } from '../../../App/Renderer/claudeViews'
@@ -26,8 +27,8 @@ watch(
   },
   { immediate: true }
 )
-const mine = useDiffRows(() => props, OWN_GROUPS).rows
-const received = useDiffRows(() => props, RECEIVED_GROUPS).rows
+const mine = useDiffRows(() => props, DIFF_GROUPS.own).rows
+const received = useDiffRows(() => props, DIFF_GROUPS.received).rows
 </script>
 
 <template>

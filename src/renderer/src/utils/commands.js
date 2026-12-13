@@ -4,7 +4,7 @@
 // into a feature to satisfy a menu item.
 
 import { MAX_TABS, blankSnapshot, isSnippetTab } from '../../../Modules/Tabs/renderer'
-import { saveTabAsFile } from './snippetFileSave'
+import { saveTabAsFile } from '../../../App/Renderer/saveTabAsFile'
 import { TOOLS } from '../../../Modules/TextTools/renderer'
 import { canIgnoreWhitespace, canSplitView } from '../../../Modules/Comparison/renderer'
 import { tabsFullMessage } from '../../../Modules/Cli/renderer'

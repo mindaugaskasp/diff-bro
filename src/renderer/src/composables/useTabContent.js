@@ -1,7 +1,7 @@
 import { tabContents } from '../../../Modules/Tabs/renderer'
 import { onBeforeUnmount } from 'vue'
 import { useTabsStore } from '../../../App/Renderer/useTabsStore'
-import { saveTabAsFile } from '../utils/snippetFileSave'
+import { saveTabAsFile } from '../../../App/Renderer/saveTabAsFile'
 
 /**
  * Registers a mounted snippet document for as long as it lives. The snippet id

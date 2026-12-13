@@ -11,7 +11,7 @@ import { RowMeta } from '../../../Modules/Snippets/renderer'
 import { useSnippetDrag } from '../../../Modules/Snippets/renderer'
 import { injectRowReorder } from '../../../Shared/Ui/injectRowReorder'
 import { useUiStore } from '../stores/uiStore'
-import { useRowTags } from '../composables/useRowTags'
+import { useRowTags } from '../../../App/Renderer/useRowTags'
 import { useSnippetRowActions } from '../../../App/Renderer/snippetComposables'
 import { rowColorHex, rowColorId } from '../../../Modules/Snippets/renderer'
 

@@ -3,7 +3,7 @@
 // WRAPPER carries the visible box and the input inside is bare — an input with
 // its own background paints over the ghost behind it, which is what shipped.
 import { toRef } from 'vue'
-import { useSnippetNameComplete } from '../composables/useSnippetNameComplete'
+import { useSnippetNameComplete } from '../../../App/Renderer/useSnippetNameComplete'
 
 const props = defineProps({
   placeholder: { type: String, default: '' },

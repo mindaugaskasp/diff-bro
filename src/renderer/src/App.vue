@@ -22,7 +22,7 @@ import { usePasteToCompareStore } from '../../App/Renderer/usePasteToCompareStor
 import { useCommands } from './composables/useCommands'
 import { useTabCycleKeys } from '../../Shared/Ui/useTabCycleKeys'
 import { useSettingsStore } from '../../App/Renderer/useSettingsStore'
-import { useWindowFileDrop } from './composables/useFileDrop'
+import { useWindowFileDrop } from '../../App/Renderer/useWindowFileDrop'
 import { useSnippetDiffSync } from '../../App/Renderer/snippetComposables'
 import { usePasteShortcut } from '../../Shared/Ui/usePasteShortcut'
 import { useSessionPersistence } from '../../Modules/Tabs/renderer'
@@ -48,11 +48,11 @@ import { isMac } from './keys'
 import { ProposalBar, ProposalUndoNotice } from '../../App/Renderer/claudeViews'
 import { ReceivedBar } from '../../App/Renderer/lanViews'
 import { useTabsStore } from '../../App/Renderer/useTabsStore'
-import { seedFirstRunExamples } from './composables/useFirstRunExamples'
+import { seedFirstRunExamples } from '../../App/Renderer/seedFirstRunExamples'
 import { useDiagramWarmup } from '../../App/Renderer/snippetComposables'
 import { useUiStore } from './stores/uiStore'
-import { usePresentationKeys } from './composables/usePresentationKeys'
-import { useWindowFocusRefresh } from './composables/useWindowFocusRefresh'
+import { usePresentationKeys } from '../../App/Renderer/usePresentationKeys'
+import { useWindowFocusRefresh } from '../../App/Renderer/useWindowFocusRefresh'
 
 const store = useDiffStore()
 const merge = useMergeStore()

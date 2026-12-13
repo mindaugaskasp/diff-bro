@@ -1511,7 +1511,8 @@
   "copyAsFile": {
     "nothing": "Nothing to copy.",
     "secret": "Secret snippets can't be copied as a file — use Copy content.",
-    "empty": "That snippet is empty — nothing to copy."
+    "empty": "That snippet is empty — nothing to copy.",
+    "copied": "{name} copied as a file — paste it where you need it."
   },
   "diffNotices": {
     "couldNotCopyThatAs": "Could not copy that as a file.",

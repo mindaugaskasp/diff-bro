@@ -17,7 +17,7 @@ import ActionMenu from './ActionMenu.vue'
 import { RowMeta } from '../../../Modules/Snippets/renderer'
 import { useShareStore } from '../../../App/Renderer/useShareStore'
 import { useUiStore } from '../stores/uiStore'
-import { useRowTags } from '../composables/useRowTags'
+import { useRowTags } from '../../../App/Renderer/useRowTags'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 
 const props = defineProps({
