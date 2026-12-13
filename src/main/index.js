@@ -8,7 +8,7 @@ import { registerPresentationIpc } from './presentation'
 import { installMenu, registerMenuIpc } from './menu'
 import { vault } from './vault'
 import { comparison } from './files'
-import { registerDiffImageIpc } from './diffImage'
+import { imageExport } from './diffImage'
 import { batchOpenFiles, hashBuffer, hashFile } from '../Modules/Comparison/index'
 import { startModules } from '../App/Main/startModules'
 import { readSettings, readSnippetStore, setBackupHook } from './appData'
@@ -134,6 +134,7 @@ const LENT = {
   merge,
   snippets,
   comparison,
+  imageExport,
   dialog,
   clipboard,
   app
@@ -158,7 +159,6 @@ const EARLY_IPC_STEPS = named([registerDemoIpc, registerQuickLookFocusIpc, regis
 
 const IPC_STEPS = named([
   registerMenuIpc,
-  registerDiffImageIpc,
   registerLoggerIpc,
   registerLinkIpc,
   registerCliIpc,

@@ -37,6 +37,7 @@ export function idleLegacyMain(): LegacyMain {
     merge: { routes: [] },
     snippets: { routes: [] },
     comparison: { routes: [] },
+    imageExport: { routes: [] },
     vault: {
       routes: [],
       syncRoutes: [],

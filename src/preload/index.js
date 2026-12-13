@@ -3,6 +3,7 @@ import { composePreload } from '../App/Preload/composePreload'
 import { legacyTextToolsApi } from '../App/Preload/legacyTextToolsApi'
 import { legacyClipboardApi } from '../App/Preload/legacyClipboardApi'
 import { legacyComparisonApi } from '../App/Preload/legacyComparisonApi'
+import { legacyImageApi } from '../App/Preload/legacyImageApi'
 import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
@@ -34,14 +35,7 @@ contextBridge.exposeInMainWorld('api', {
   // Diff image export (saved diffs only): main screenshots the diff view itself,
   // so the picture carries the live theme and Monaco's highlighting. The bitmap
   // stays in main — the renderer only sends a rect and receives a preview URL.
-  captureDiffImage: (rect) => ipcRenderer.invoke('image:capture', rect),
-  // A diff taller than its pane is photographed a viewport at a time and joined
-  // in main; the strips never come back across the boundary.
-  appendDiffImageSlice: (rect, reset) => ipcRenderer.invoke('image:appendSlice', rect, reset),
-  stitchDiffImage: () => ipcRenderer.invoke('image:stitch'),
-  copyDiffImage: () => ipcRenderer.invoke('image:copy'),
-  saveDiffImage: (name) => ipcRenderer.invoke('image:save', name),
-  forgetDiffImage: () => ipcRenderer.invoke('image:forget'),
+  ...legacyImageApi(modules),
   // Electron >= 32: File objects in the renderer no longer expose .path,
   // so drag & drop must resolve paths through webUtils in the preload.
   // Resolving here also registers the path with main as a genuine drop, so

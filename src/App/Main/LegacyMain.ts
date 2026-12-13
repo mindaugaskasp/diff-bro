@@ -110,6 +110,7 @@ export interface LegacyMain {
   readonly snippets: { readonly routes: Route[] }
   // Started by src/main/files.js, which lends it the dialogs and the clipboard.
   readonly comparison: { readonly routes: Route[] }
+  readonly imageExport: { readonly routes: Route[] }
   readonly runner: LegacyRunner
   readonly claude: LegacyClaude
   readonly lan: LegacyLan

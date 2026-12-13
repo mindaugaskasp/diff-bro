@@ -102,7 +102,13 @@ describe('composePreload', () => {
       'openStream',
       'pickComparedFile',
       'readComparedFile',
-      'streamedLines'
+      'streamedLines',
+      'captureImage',
+      'appendImageSlice',
+      'stitchImage',
+      'copyImage',
+      'saveImage',
+      'forgetImage'
     ])
   })
 

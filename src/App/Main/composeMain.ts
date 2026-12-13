@@ -33,6 +33,7 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   readonly merge: { readonly routes: Route[] }
   readonly snippets: { readonly routes: Route[] }
   readonly comparison: { readonly routes: Route[] }
+  readonly imageExport: { readonly routes: Route[] }
   readonly host: ChannelHost & SyncChannelHost
   readonly reportFault: ReportFault
 }
@@ -47,7 +48,14 @@ export interface MainModules {
 
 // The routes of modules a lender in legacy main started before this ran.
 function lentRoutes(ports: MainPorts): Route[] {
-  const lent = [ports.vault, ports.sharing, ports.merge, ports.snippets, ports.comparison]
+  const lent = [
+    ports.vault,
+    ports.sharing,
+    ports.merge,
+    ports.snippets,
+    ports.comparison,
+    ports.imageExport
+  ]
   return lent.flatMap((module) => module.routes)
 }
 
