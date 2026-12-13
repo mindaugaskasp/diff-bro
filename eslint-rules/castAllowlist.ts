@@ -156,5 +156,9 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/Shell/*Subject.ts',
     reason: 'The frozen suites cast the answers of the shell of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/RendererShell/*Subject.ts',
+    reason: "The frozen suites cast the answers of the renderer's shell of two eras."
   }
 ]
