@@ -9,7 +9,7 @@ import { securityMenu } from '../App/Main/securityMenu'
 import { toolsMenu } from '../App/Main/toolsMenu'
 import { MAIN_LOCALE } from '../App/Main/mainLocale'
 import { t } from '../App/Main/t'
-import { refreshTrayMenu } from './tray'
+import { APP_TRAY } from '../App/Main/appTray'
 
 // Leaves the offline sandbox, so confirm first — showing the prefill, since
 // this is the moment that text stops being local.
@@ -232,6 +232,6 @@ export function registerMenuIpc() {
   ipcMain.handle('app:setLocale', (_e, id) => {
     MAIN_LOCALE.set(id)
     installMenu()
-    refreshTrayMenu()
+    APP_TRAY.refreshMenu()
   })
 }

@@ -9,6 +9,7 @@ import { type MainModules, type MainPorts, composeMain } from './composeMain'
 import type { LegacyMain } from './LegacyMain'
 import { mailPortsOf } from './mailPortsOf'
 import { runnerPortsOf } from './runnerPortsOf'
+import { trayPortsOf } from './trayPortsOf'
 
 export type { LegacyMain } from './LegacyMain'
 
@@ -79,6 +80,11 @@ function hostOf(legacy: LegacyMain): MainPorts['host'] {
   }
 }
 
+// The App shell's own modules: the platform is the shell's to lend.
+function shellPortsOf(legacy: LegacyMain): Pick<MainPorts, 'links' | 'errorLog' | 'tray'> {
+  return { links: linkPortsOf(legacy), errorLog: errorLogPortsOf(), tray: trayPortsOf() }
+}
+
 // Until each module owns its own infrastructure, the legacy main process lends
 // its implementations here, and this adapts them to the ports composeMain takes.
 export function startModules(legacy: LegacyMain): MainModules {
@@ -89,8 +95,7 @@ export function startModules(legacy: LegacyMain): MainModules {
     runner: runnerPortsOf(legacy),
     claude: claudePortsOf(legacy),
     lan: lanPortsOf(legacy),
-    links: linkPortsOf(legacy),
-    errorLog: errorLogPortsOf(),
+    ...shellPortsOf(legacy),
     appDirectory: () => legacy.vault.folder(),
     storeFilePath: (fileName) => legacy.vault.fileAt(fileName),
     backupSettings: () => legacy.vault.settings(),

@@ -115,7 +115,10 @@ describe('composePreload', () => {
       'revealLog',
       'logFolder',
       'chooseLogFolder',
-      'resetLogFolder'
+      'resetLogFolder',
+      'traySupported',
+      'startAtLogin',
+      'setStartAtLogin'
     ])
   })
 

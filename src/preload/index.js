@@ -7,6 +7,7 @@ import { legacyMailApi } from '../App/Preload/legacyMailApi'
 import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
 import { legacyErrorLogApi } from '../App/Preload/legacyErrorLogApi'
+import { legacyTrayApi } from '../App/Preload/legacyTrayApi'
 import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
@@ -181,9 +182,7 @@ contextBridge.exposeInMainWorld('api', {
   quickLookHide: () => ipcRenderer.invoke('quicklook:hide'),
   // Windows tray + login item. Booleans only — main owns the executable path
   // that gets registered, and there is no handler that would take one.
-  traySupported: () => ipcRenderer.invoke('tray:supported'),
-  startAtLogin: () => ipcRenderer.invoke('app:startAtLogin'),
-  setStartAtLogin: (on) => ipcRenderer.invoke('app:setStartAtLogin', on === true),
+  ...legacyTrayApi(modules),
   quickLookOpen: (payload) => ipcRenderer.invoke('quicklook:open', payload),
   // Launcher window: main signals a fresh summon so the list refreshes + the
   // input refocuses.

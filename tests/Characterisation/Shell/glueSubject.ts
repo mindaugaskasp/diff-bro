@@ -53,7 +53,9 @@ vi.mock('../../../src/App/Main/t', () => ({
 }))
 vi.mock('../../../src/main/appData', () => ({ ['readSettings']: (): object => ({}) }))
 vi.mock('../../../src/App/Main/appendLog', () => ({ appendLog: (): void => undefined }))
-vi.mock('../../../src/main/tray', () => ({ refreshTrayMenu: (): void => undefined }))
+vi.mock('../../../src/App/Main/appTray', () => ({
+  APP_TRAY: { refreshMenu: (): void => undefined }
+}))
 // A named import of a Node built-in may be read off its default export.
 vi.mock('os', async (importOriginal) => {
   const original = await importOriginal<{ readonly default: object }>()

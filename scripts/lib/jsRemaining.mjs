@@ -19,7 +19,6 @@ export const JS_REMAINING = [
   'src/main/share.js',
   'src/main/smoke.js',
   'src/main/snippets.js',
-  'src/main/tray.js',
   'src/main/vault.js',
   'src/main/window.js',
   'src/preload/index.js',

@@ -142,24 +142,33 @@ interface Glue {
 
 type Listen = (event: unknown, request: unknown) => Promise<unknown>
 
-type Legacy = (answered: unknown, isOk: boolean) => unknown
+interface Settled {
+  readonly ok: boolean
+  readonly ['value']?: unknown
+  readonly error?: unknown
+}
+
+type Legacy = (settled: Settled) => unknown
+
+const withOk = (settled: Settled): unknown => ({ ok: true, ...(settled.value as object) })
+
+const loginAnswerOf = (settled: Settled): unknown =>
+  settled.ok ? { ok: true, openAtLogin: settled.value } : settled
 
 // The channels answer a Result now; the suite reads each answer as it was.
 const LEGACY_ANSWERS = new Map<string, Legacy>([
   ['log:error', (): unknown => true],
   ['log:clear', (): unknown => true],
   ['log:reveal', (): unknown => undefined],
-  [
-    'log:chooseDir',
-    (answered, isOk): unknown => (isOk ? { ok: true, ...(answered as object) } : { ok: false })
-  ],
-  ['log:resetDir', (answered): unknown => ({ ok: true, ...(answered as object) })]
+  ['log:chooseDir', (settled): unknown => (settled.ok ? withOk(settled) : { ok: false })],
+  ['log:resetDir', withOk],
+  ['app:setStartAtLogin', loginAnswerOf]
 ])
 
 function legacyAnswerOf(name: string, answer: unknown): unknown {
-  const settled = answer as { ok: boolean; ['value']?: unknown }
+  const settled = answer as Settled
   const legacy = LEGACY_ANSWERS.get(name)
-  return legacy ? legacy(settled.value, settled.ok) : settled.value
+  return legacy ? legacy(settled) : settled.value
 }
 
 type Registrar = typeof registerChannelsType
@@ -196,11 +205,36 @@ async function loadLogger(): Promise<LoggerGlue> {
   }
 }
 
+const closeToTrayOf = (): unknown =>
+  (held.settings as { readonly ['closeToTray']?: unknown }).closeToTray
+
+async function loadTray(): Promise<TrayGlue> {
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const appTray = (await import('../../../src/App/Main/appTray')).APP_TRAY
+  const { isStartingAtLogin } = await import('../../../src/App/Main/isStartingAtLogin')
+  const login = await import('../../../src/App/Main/setStartAtLogin')
+  const { trayPortsOf } = await import('../../../src/App/Main/trayPortsOf')
+  const { trayRoutes } = await import('../../../src/Modules/Tray/index')
+  return {
+    markQuitting: appTray.markQuitting,
+    attachCloseToTray: (window): void => {
+      appTray.attachCloseToTray(window as never, closeToTrayOf)
+    },
+    installTray: (handlers) => appTray.install(handlers) as TrayFake | null,
+    refreshTrayMenu: appTray.refreshMenu,
+    setStartAtLogin: (isOn) => loginAnswerOf(login.setStartAtLogin(isOn === true)),
+    ['startAtLogin']: isStartingAtLogin,
+    registerTrayIpc: (): void => {
+      registerRoutes(registerChannels, trayRoutes(trayPortsOf()))
+    }
+  }
+}
+
 async function loadGlue(): Promise<Glue> {
   const window = (await import('../../../src/main/window.js')) as unknown as WindowGlue
   const menu = await import('../../../src/main/menu.js')
   const quickLook = (await import('../../../src/main/quickLook.js')) as unknown as QuickLookGlue
-  const tray = (await import('../../../src/main/tray.js')) as unknown as TrayGlue
+  const tray = await loadTray()
   const logger = await loadLogger()
   return { window, menu, quickLook, tray, logger }
 }

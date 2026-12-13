@@ -22,7 +22,7 @@ import {
   registerQuickLookFocusIpc,
   toggleQuickLook
 } from './quickLook'
-import { attachCloseToTray, installTray, markQuitting, registerTrayIpc } from './tray'
+import { APP_TRAY } from '../App/Main/appTray'
 import { shouldStartHidden } from '../App/Main/shouldStartHidden'
 import { appendLog } from '../App/Main/appendLog'
 import { installCrashHooks } from '../App/Main/installCrashHooks'
@@ -164,13 +164,13 @@ const registerModules = () => {
 }
 const EARLY_IPC_STEPS = named([registerDemoIpc, registerQuickLookFocusIpc, registerPresentationIpc])
 
-const IPC_STEPS = named([registerMenuIpc, registerCliIpc, registerTrayIpc, registerModules])
+const IPC_STEPS = named([registerMenuIpc, registerCliIpc, registerModules])
 
 // Every main window, not just the first: without this the hidden launcher
 // keeps a window alive and blocks quit.
 function openMainWindow(opts) {
   const w = createWindow(opts)
-  attachCloseToTray(w)
+  APP_TRAY.attachCloseToTray(w, () => readSettings().closeToTray)
   w.on('closed', destroyQuickLook)
   return w
 }
@@ -185,7 +185,7 @@ function windowSteps(draftPath) {
     // build one — the tray's Open would otherwise have nothing to call in the
     // moment between.
     ['quickLook', () => registerQuickLook(openMainWindow)],
-    ['tray', () => installTray({ openMainWindow: () => ensureMainWindow(), toggleQuickLook })],
+    ['tray', () => APP_TRAY.install({ openMainWindow: () => ensureMainWindow(), toggleQuickLook })],
     ['lan', () => startLanSharing()],
     // We WON the lock, so the draft never left this process — the file written
     // for the losing case is ours to remove. The sweep is for crash leftovers,
@@ -236,7 +236,7 @@ else boot()
 
 // Every route out of the app passes through here first, so the close handler
 // knows this one is a real quit and lets the window go (see trayCore).
-app.on('before-quit', markQuitting)
+app.on('before-quit', APP_TRAY.markQuitting)
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
