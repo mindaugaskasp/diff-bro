@@ -276,8 +276,12 @@ describe('the global shortcut at start', () => {
     ])
   })
 
-  it('is not bound at all on Windows, whose default the shortcut check refuses', async () => {
-    expect((await quickLookShell({ platform: 'win32' })).electron.shortcuts.asked).toEqual([])
+  // Corrected with the fix: the check refused Control, so the Windows
+  // default was never bound and Windows had no summons at all.
+  it('is bound on Windows to its own default, Control+Alt+Space', async () => {
+    expect((await quickLookShell({ platform: 'win32' })).electron.shortcuts.asked).toEqual([
+      'register Control+Alt+Space'
+    ])
     const chosen = await quickLookShell({
       platform: 'win32',
       settings: { quickLookShortcut: 'Alt+K' }

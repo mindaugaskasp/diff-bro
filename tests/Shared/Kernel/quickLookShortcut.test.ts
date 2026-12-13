@@ -1,3 +1,4 @@
+import { isValidAccelerator } from '../../../src/Shared/Kernel/isValidAccelerator'
 import { describe, expect, it } from 'vitest'
 import { defaultQuickLookShortcut } from '../../../src/Shared/Kernel/defaultQuickLookShortcut'
 import { storedQuickLookShortcut } from '../../../src/Shared/Kernel/storedQuickLookShortcut'
@@ -21,5 +22,13 @@ describe('the binding the settings file holds', () => {
     expect(
       ['Alt+K', '  ', '', null, 7].map((stored) => storedQuickLookShortcut(stored, 'Alt+Space'))
     ).toEqual(['Alt+K', 'Alt+Space', 'Alt+Space', 'Alt+Space', 'Alt+Space'])
+  })
+})
+
+describe('the default binding on every platform', () => {
+  it('is one the shortcut check lets main register', () => {
+    for (const platform of ['win32', 'darwin', 'linux']) {
+      expect(isValidAccelerator(defaultQuickLookShortcut(platform)), platform).toBe(true)
+    }
   })
 })
