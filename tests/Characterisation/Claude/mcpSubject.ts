@@ -111,17 +111,21 @@ vi.mock('../../../src/App/Main/vault', () => ({
   }
 }))
 
+// A launch that ends at once, answering its callback as Node's does.
 const launcher = vi.hoisted(() => ({
   execFile: (file: unknown, args: unknown, callback: unknown): void => {
     world.launches.push({ file, args, hasCallback: typeof callback === 'function' })
+    if (typeof callback === 'function') Reflect.apply(callback, undefined, [null, '', ''])
   }
 }))
 vi.mock('child_process', () => ({ ...launcher, default: launcher }))
 vi.mock('node:child_process', () => ({ ...launcher, default: launcher }))
 
+// Main now names no path beside the descriptor, where it passed null; Node
+// reads the two alike, and the suite reads it as it was.
 const reading = vi.hoisted(() => ({
-  createReadStream: (...given: unknown[]): unknown => {
-    world.opened.push(given)
+  createReadStream: (...[path, ...rest]: unknown[]): unknown => {
+    world.opened.push([path === '' ? null : path, ...rest])
     return world.input
   }
 }))
@@ -211,7 +215,7 @@ export async function startMcp(start: Start = {}): Promise<Launched> {
   stubOn(process, 'stdin', world.input)
   keepConsole()
   captureStdout()
-  const { startMcp: launch } = await import('../../../src/main/mcp.js')
+  const { startMcp: launch } = await import('../../../src/App/Main/startMcp')
   launch()
   return { written: held.written, logged: held.stderr, stderr: held.stderr }
 }
