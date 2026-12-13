@@ -1,3 +1,5 @@
+type CoachSide = 'bottom' | 'right' | 'top' | 'inside' | 'zone'
+
 export interface TourStep {
   readonly id: string
   // The event that completes it.
@@ -7,7 +9,7 @@ export interface TourStep {
   readonly target: string
   // More controls ringed beside the target.
   readonly also?: readonly string[]
-  readonly side?: 'bottom' | 'right' | 'top' | 'inside' | 'zone'
+  readonly side?: CoachSide
   // Drawn by its own surface, not as a coach mark.
   readonly ['inline']?: boolean
   // Shown only while the tour's tab is on screen; closing it skips.
@@ -24,7 +26,7 @@ export interface TourStep {
   // Where the mark moves, with other words, while that target shows.
   readonly alt?: {
     readonly target: string
-    readonly side?: string
+    readonly side?: CoachSide
     readonly titleKey: string
     readonly bodyKey: string
   }

@@ -138,3 +138,4 @@ export type OnboardingStoreDefinition = StoreDefinition<
   OnboardingGetters,
   OnboardingActions
 >
+export type OnboardingStore = ReturnType<OnboardingStoreDefinition>

@@ -8,6 +8,9 @@ export interface OnboardingShell {
   sidebarTags: string[]
   ['prefillFillDates']: boolean
   settingsTab: string | null
+  readonly hasOpenDialog: boolean
+  // The last Fill in, by the snippet it filled.
+  readonly lastSnippetFill: { readonly snippetId: string | null } | null
 }
 
 export function onboardingShell(): OnboardingShell {

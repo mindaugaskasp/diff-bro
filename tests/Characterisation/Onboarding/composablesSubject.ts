@@ -6,10 +6,11 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { Tip } from '../../../src/Modules/Onboarding/Domain/Tip'
 import type { Tour, TourStep } from '../../../src/Modules/Onboarding/Domain/Tour'
-import * as daily from '../../../src/renderer/src/features/onboarding/useDailyTip.js'
-import * as releases from '../../../src/renderer/src/features/onboarding/useReleaseOffer.js'
-import * as showMe from '../../../src/renderer/src/features/onboarding/useTipShowMe.js'
-import * as tourStep from '../../../src/renderer/src/features/onboarding/useTourStep.js'
+import * as daily from '../../../src/App/Renderer/useDailyTip'
+import * as releases from '../../../src/App/Renderer/useReleaseOffer'
+import * as showMe from '../../../src/App/Renderer/useTipShowMe'
+import * as tourStep from '../../../src/App/Renderer/useTourStep'
+import * as own from '../../../src/Modules/Onboarding/renderer'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
 
 export type { Tour }
@@ -30,7 +31,7 @@ export interface Ring {
 export interface TourStepView {
   step: ComputedRef<TourStep | null>
   rect: ComputedRef<Box | null>
-  rings: ComputedRef<Ring[]>
+  rings: ComputedRef<readonly Ring[]>
   visible: ComputedRef<boolean>
   remeasure: () => void
 }
@@ -38,12 +39,12 @@ export interface TourStepView {
 export const useTourStep = (opts?: { measure?: Measure }): TourStepView =>
   tourStep.useTourStep(opts)
 
-export const measureTarget = (selector: string): Box | null => tourStep.measureTarget(selector)
+export const measureTarget = (selector: string): Box | null => own.measureTarget(selector)
 
 export const resolveSelector = (
   selector: string,
   examples: { example: string; v2: string } | null
-): string => tourStep.resolveSelector(selector, examples) as string
+): string => own.resolveSelector(selector, examples)
 
 export interface DailyTipView {
   tip: ComputedRef<Tip | null>
@@ -60,8 +61,7 @@ export interface ReleaseOfferView {
   visible: ComputedRef<boolean>
 }
 
-export const useReleaseOffer = (): ReleaseOfferView =>
-  releases.useReleaseOffer() as unknown as ReleaseOfferView
+export const useReleaseOffer = (): ReleaseOfferView => releases.useReleaseOffer()
 
 export interface TipShowMeView {
   tip: ComputedRef<Tip | null>

@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
-import { useTourStep } from '../useTourStep'
-import { useTipShowMe } from '../useTipShowMe'
+import { useTourStep } from '../../../../../App/Renderer/useTourStep'
+import { useTipShowMe } from '../../../../../App/Renderer/useTipShowMe'
 import { useSettingsStore } from '../../../../../App/Renderer/useSettingsStore'
 import { acceleratorKeys } from '../../../../../Shared/Kernel/acceleratorKeys'
 import { MOD, isMac } from '../../../keys'

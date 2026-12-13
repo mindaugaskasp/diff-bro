@@ -1,7 +1,7 @@
 <script setup>
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
-import { useDailyTip } from '../useDailyTip'
+import { useDailyTip } from '../../../../../App/Renderer/useDailyTip'
 import TipCopy from './TipCopy.vue'
 
 defineProps({ canShow: { type: Boolean, default: false } })
