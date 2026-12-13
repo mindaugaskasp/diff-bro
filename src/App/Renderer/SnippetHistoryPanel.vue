@@ -1,46 +1,55 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { languageOf } from '../../../Modules/Snippets/renderer'
-import { isSecret, versionRows } from '../../../Modules/Snippets/renderer'
-import { useVersionPair } from '../../../Modules/Snippets/renderer'
-import { useMonacoDiffPane } from '../../../App/Renderer/useMonacoDiffPane'
-import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
-import { ageOf } from '../../../Shared/Ui/ageOf'
-import { useHistoryResize } from '../../../App/Renderer/useHistoryResize'
-import { SnippetSecretMask } from '../../../Modules/Snippets/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import {
+  SnippetSecretMask,
+  isSecret,
+  languageOf,
+  useVersionPair,
+  versionRows
+} from '../../Modules/Snippets/renderer'
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
+import { ageOf } from '../../Shared/Ui/ageOf'
+import { t } from '../../Shared/Ui/t'
+import { useCopyFeedback } from '../../Shared/Ui/useCopyFeedback'
+import { copyText } from './copyText'
+import { useHistoryResize } from './useHistoryResize'
+import { useMonacoDiffPane } from './useMonacoDiffPane'
+import { useSnippetStore } from './useSnippetStore'
 
-const props = defineProps({ snippetId: { type: String, required: true } })
-const emit = defineEmits(['close'])
+type VersionRow = ReturnType<typeof versionRows>[number]
+
+const props = defineProps<{ snippetId: string }>()
+const emit = defineEmits<{ close: [] }>()
 const store = useSnippetStore()
-const entry = computed(() => store.entries.find((e) => e.id === props.snippetId))
+const entry = computed(() => store.entries.find((candidate) => candidate.id === props.snippetId))
 const rows = computed(() => versionRows(entry.value))
 const hasEarlier = computed(() => rows.value.length > 1)
 const language = computed(() => languageOf(entry.value))
 
 // A secret's history opens masked, like its editor; reveal is per-open.
-const revealed = ref(false)
-const masked = computed(() => isSecret(entry.value) && !revealed.value)
+const isRevealed = ref(false)
+const isMasked = computed(() => isSecret(entry.value) && !isRevealed.value)
 
-const textAt = async (index) =>
-  index === -1
-    ? ((await store.load(entry.value.id)) ?? '')
-    : ((await store.loadVersion(entry.value.id, index)) ?? '')
+const textAt = async (index: number): Promise<string> => {
+  const id = entry.value?.id ?? null
+  const text = index === -1 ? await store.load(id) : await store.loadVersion(id, index)
+  return text ?? ''
+}
 const { selected, pair, select: selectPair } = useVersionPair(textAt)
 
-// index -1 is current, whose predecessor is the newest stored version; the
-// oldest version diffs against nothing — its whole content is the change.
-function select(index) {
+// -1 is current, whose predecessor is the newest stored version; the oldest
+// version diffs against nothing, so its whole content is the change.
+async function select(index: number): Promise<void> {
   if (!entry.value) return
-  const prev = index === -1 ? (entry.value.history?.length ?? 0) - 1 : index - 1
-  return selectPair(index, prev)
+  const previous = index === -1 ? entry.value.history.length - 1 : index - 1
+  await selectPair(index, previous)
 }
-select(-1)
-watch(entry, (e) => e || emit('close'))
+void select(-1)
+watch(entry, (shown) => {
+  if (!shown) emit('close')
+})
 
-const container = ref(null)
+const container = ref<HTMLElement | null>(null)
 const { stats } = useMonacoDiffPane({
   container,
   original: computed(() => pair.value.before),
@@ -49,19 +58,19 @@ const { stats } = useMonacoDiffPane({
 })
 
 const { copied, flash } = useCopyFeedback()
-async function copyVersion() {
+async function copyVersion(): Promise<void> {
   if (!pair.value.after) return
-  const res = await window.api.copyText(pair.value.after)
-  if (res?.ok) flash()
+  const copiedText = await copyText(pair.value.after)
+  if (copiedText.ok) flash()
 }
 
-const stamp = (at) =>
-  new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
-const t = useI18n().t
-const rowLabel = (row) => (row.index === -1 ? t('snippetHistoryDialog.current') : ageOf(row.at))
-const selectedRow = computed(() => rows.value.find((r) => r.index === selected.value))
+const stamp = (savedAt: number): string =>
+  new Date(savedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+const rowLabel = (row: VersionRow): string =>
+  row.index === -1 ? t('snippetHistoryDialog.current') : ageOf(row.at)
+const selectedRow = computed(() => rows.value.find((row) => row.index === selected.value))
 
-const panel = ref(null)
+const panel = ref<HTMLElement | null>(null)
 const { width, start, reset } = useHistoryResize(
   () => panel.value?.parentElement?.clientWidth ?? window.innerWidth
 )
@@ -110,7 +119,7 @@ const { width, start, reset } = useHistoryResize(
         <strong>{{ selectedRow && rowLabel(selectedRow) }}</strong>
         <span class="hb-meta">{{ $t('snippetHistoryDialog.toCurrent') }}</span>
       </span>
-      <span v-if="stats && !masked && hasEarlier" class="hb-stats">
+      <span v-if="stats && !isMasked && hasEarlier" class="hb-stats">
         <span class="add">{{ $t('snippetHistoryDialog.added', { n: stats.additions }) }}</span>
         <span class="del">{{ $t('snippetHistoryDialog.removed', { n: stats.deletions }) }}</span>
       </span>
@@ -118,14 +127,14 @@ const { width, start, reset } = useHistoryResize(
         v-if="isSecret(entry)"
         class="btn btn-sm"
         :data-tip="
-          masked
+          isMasked
             ? $t('snippetEditorActions.showTheContents')
             : $t('snippetEditorActions.hideTheContentsAgain')
         "
-        @click="revealed = !revealed"
+        @click="isRevealed = !isRevealed"
       >
-        <AppIcon :name="masked ? 'eye' : 'eye-off'" />
-        {{ masked ? $t('snippetEditorActions.show') : $t('snippetEditorActions.hide') }}
+        <AppIcon :name="isMasked ? 'eye' : 'eye-off'" />
+        {{ isMasked ? $t('snippetEditorActions.show') : $t('snippetEditorActions.hide') }}
       </button>
       <!-- Works while masked: copying without revealing is what a secret is for. -->
       <button
@@ -138,9 +147,9 @@ const { width, start, reset } = useHistoryResize(
         {{ copied ? $t('common.copied') : $t('snippetHistoryDialog.copyVersion') }}
       </button>
     </div>
-    <div v-if="!masked" ref="container" class="hist-diff"></div>
+    <div v-if="!isMasked" ref="container" class="hist-diff"></div>
     <div v-else class="hist-diff hist-masked"><SnippetSecretMask is-compact /></div>
   </aside>
 </template>
 
-<style scoped src="./styles/SnippetHistoryPanel.css"></style>
+<style scoped src="./Styles/SnippetHistoryPanel.css"></style>

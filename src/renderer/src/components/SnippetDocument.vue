@@ -12,7 +12,7 @@ import { useSnippetInlineEdit } from '../../../App/Renderer/useSnippetInlineEdit
 import SnippetDocumentHead from '../../../App/Renderer/SnippetDocumentHead.vue'
 import SnippetEditorActions from './SnippetEditorActions.vue'
 import { SnippetSecretMask } from '../../../Modules/Snippets/renderer'
-import SnippetHistoryPanel from './SnippetHistoryPanel.vue'
+import SnippetHistoryPanel from '../../../App/Renderer/SnippetHistoryPanel.vue'
 import SnippetStatusBar from '../../../App/Renderer/SnippetStatusBar.vue'
 import { SnippetFormatConfirm } from '../../../Modules/Snippets/renderer'
 import { useFormatConfirm } from '../../../Modules/Snippets/renderer'
