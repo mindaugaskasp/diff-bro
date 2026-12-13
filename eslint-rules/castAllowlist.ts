@@ -27,23 +27,19 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/TextTools/rendererSubject.ts',
-    reason:
-      'The frozen suites hand the surface faked events and elements on purpose; they are cast in here.'
+    reason: 'The frozen suites hand the surface faked events and elements on purpose; cast here.'
   },
   {
     file: 'tests/Characterisation/Clipboard/subject.ts',
-    reason:
-      'The frozen suite sends requests of the wrong shape on purpose and reads answers of two eras; both are cast in here.'
+    reason: 'The frozen suite sends wrong-shaped requests and reads answers of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/Mail/subject.ts',
-    reason:
-      'The frozen suite reads answers of two eras and fakes the legacy modules around the hand-off; both are cast in here.'
+    reason: 'The frozen suite reads answers of two eras and fakes the modules round the hand-off.'
   },
   {
     file: 'tests/Characterisation/Mail/rendererSubject.ts',
-    reason:
-      'The frozen suite reads a store of two eras through one facade and installs a fake window.api; both are cast in here.'
+    reason: 'The frozen suite reads a store of two eras and installs a fake window.api; cast here.'
   },
   {
     file: 'tests/Characterisation/Backup/subject.ts',
@@ -192,6 +188,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/Tabs/*Subject.ts',
     reason: 'The frozen suites cast the answers of Tabs of two eras, and loosely shaped tabs.'
+  },
+  {
+    file: 'tests/Characterisation/Settings/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Settings of two eras, and files edited by hand.'
   },
   {
     file: 'tests/Characterisation/ImageExport/*Subject.ts',
