@@ -673,12 +673,10 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
 
 ## Testing rules
 
-- Coverage has a floor (`vitest.config.mjs`: 93% statements / 86% branches /
-  92% functions / 95% lines over the main-process cores, stores, feature slices,
-  utils and adapters) and `npm run check` enforces it. It is a ratchet: raise it as
-  coverage rises, never lower it to make a red run green. Electron glue and
-  `.vue` files are deliberately outside the measured set — they are verified
-  in the Docker env.
+- Coverage has a floor per glob over every `.ts` and `.vue` file under `src/`
+  (`vitest.config.mjs`), and `npm run check` enforces it. It is a ratchet: raise
+  a floor as coverage rises, never lower one to make a red run green. A
+  component is mounted with `tests/Shared/Ui/mountComponent.ts`.
 - **A fallback no input reaches is restructured, never excused.** `.at(-1) ?? ''`,
   `codePointAt(0) ?? 0` and `bytes[i] ?? 0` leave a branch arm no test can take,
   and there is no `v8 ignore`. Change the code until the type proves presence:

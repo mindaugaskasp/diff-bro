@@ -1,5 +1,4 @@
 import { defineConfig } from 'vitest/config'
-// Tests mount components; .vue files stay outside the coverage set.
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
@@ -43,16 +42,14 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'text'],
-      // Every TypeScript file under src/, Electron glue and Infrastructure
-      // included; .vue files are not measured. A ratchet: raise a floor when
-      // coverage rises, never lower one to make a red run green.
+      // A ratchet: raise a floor when coverage rises, never lower one to make a
+      // red run green. Vitest checks each glob on its own files and the global
+      // floor on every file, so there is no global floor to drag a glob down.
       thresholds: {
-        statements: 97,
-        branches: 96,
-        functions: 96,
-        lines: 97
+        'src/**/*.ts': { statements: 97, branches: 96, functions: 96, lines: 97 },
+        'src/**/*.vue': { statements: 12, branches: 1, functions: 0, lines: 13 }
       },
-      include: ['src/**/*.ts']
+      include: ['src/**/*.{ts,vue}']
     }
   }
 })
