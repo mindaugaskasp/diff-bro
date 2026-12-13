@@ -1,22 +1,17 @@
-// The size ratchet: legacy-size entries that have gone stale. The core is pure,
-// so it is driven with literals rather than by walking the real tree — a guard
-// tested against the source it guards passes for as long as the source is clean.
 import { describe, expect, it } from 'vitest'
 import { repoRelative, staleEntries } from '../../scripts/lib/structure.mjs'
 
-// The key ESLint's absolute path has to become. A backslash key matches nothing
-// in LEGACY_SIZE, which is how the Windows release build crashed on an
-// undefined lookup while macOS stayed green.
+// A backslash key matches nothing in LEGACY_SIZE: the Windows release once crashed on it.
 describe('repoRelative', () => {
   it('keys a Windows lint result the way LEGACY_SIZE is written', () => {
     expect(
-      repoRelative('D:\\a\\diff-bro\\diff-bro\\', 'D:\\a\\diff-bro\\diff-bro\\src\\main\\share.js')
-    ).toBe('src/main/share.js')
+      repoRelative('D:\\a\\diff-bro\\diff-bro\\', 'D:\\a\\diff-bro\\diff-bro\\src\\sized\\probe.js')
+    ).toBe('src/sized/probe.js')
   })
 
   it('keys a POSIX lint result the same way', () => {
-    expect(repoRelative('/home/x/diff-bro/', '/home/x/diff-bro/src/main/share.js')).toBe(
-      'src/main/share.js'
+    expect(repoRelative('/home/x/diff-bro/', '/home/x/diff-bro/src/sized/probe.js')).toBe(
+      'src/sized/probe.js'
     )
   })
 
@@ -26,8 +21,7 @@ describe('repoRelative', () => {
     )
   })
 
-  // A repo checked out at a path that repeats — replace() would cut the FIRST
-  // occurrence and key the file 'diff-bro/src/a.js'.
+  // replace() would cut the first occurrence and key the file 'diff-bro/src/a.js'.
   it('strips the root prefix, not a later repeat of it', () => {
     expect(repoRelative('/w/diff-bro/', '/w/diff-bro/src/diff-bro/a.js')).toBe('src/diff-bro/a.js')
   })
@@ -40,8 +34,7 @@ describe('staleEntries', () => {
     expect(staleEntries(legacy, { 'src/big.js': { fn: 100, file: 300 } })).toEqual([])
   })
 
-  // Beating a cap and leaving the entry behind is how a ratchet rots into
-  // permanent permission: the number stops describing anything.
+  // An entry left behind once its cap is beaten rots into permanent permission.
   it('flags an entry the file has beaten', () => {
     const stale = staleEntries(legacy, { 'src/big.js': { fn: 100, file: 240 } })
     expect(stale).toHaveLength(1)
