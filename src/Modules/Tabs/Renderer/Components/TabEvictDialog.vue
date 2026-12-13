@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 import { tabLabel } from '../../Domain/Name/tabLabel'
-import type { TabsStore } from '../TabsStore'
+import type { TabsStore } from '../Store/TabsStore'
 
 // Room is made by closing the oldest tab only where the reader asked for
 // that, and its work is not always to spare: this is where they say so.

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import type { TabsStore } from '../TabsStore'
-import { useAppUpdated } from '../useAppUpdated'
+import type { TabsStore } from '../Store/TabsStore'
+import { useAppUpdated } from '../Update/useAppUpdated'
 
 const props = defineProps<{ store: TabsStore; relaunch: () => Promise<unknown> }>()
 const { version, isBlocked, restart, dismiss } = useAppUpdated(props.store, props.relaunch)

@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 import { closePromptKeys } from '../../Domain/Closing/closePromptKeys'
 import { tabLabel } from '../../Domain/Name/tabLabel'
-import type { TabsStore } from '../TabsStore'
+import type { TabsStore } from '../Store/TabsStore'
 
 // Closing a tab is the one way pasted text is lost, so unsaved work is
 // asked about before it goes. A whole set is asked about once, counted.
