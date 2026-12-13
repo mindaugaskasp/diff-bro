@@ -6,7 +6,6 @@ export const JS_REMAINING = [
   'src/main/lan/lanIpc.js',
   'src/main/mail.js',
   'src/main/mcp.js',
-  'src/main/share.js',
   'src/main/snippets.js',
   'src/preload/index.js',
   'src/renderer/src/composables/useCommands.js',

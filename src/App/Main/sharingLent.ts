@@ -1,0 +1,47 @@
+import { keyFileName } from '../../Modules/Sharing/index'
+import { SHARING } from './sharing'
+
+type Sharing = typeof SHARING
+type Sealable = Parameters<Sharing['sealAndWrite']>[0]
+
+export interface Sealing {
+  readonly entry: Sealable['entry']
+  readonly recipientFps: Sealable['fingerprints']
+  readonly identity: Sealable['identity']
+}
+
+export type Removed =
+  { readonly ok: true } | { readonly ok: false; readonly error: 'unknown-recipient' }
+
+// Sharing under the names the rest of legacy main calls it by.
+export const SHARING_LENT = {
+  ['getIdentity']: async (): ReturnType<Sharing['identity']> => SHARING.identity(),
+  decryptionIdentities: async (): ReturnType<Sharing['openingIdentities']> =>
+    SHARING.openingIdentities(),
+  pubWithLabel: async (label: unknown): ReturnType<Sharing['namedPublicKey']> =>
+    SHARING.namedPublicKey(label),
+  keyFileBasename: keyFileName,
+  ['readTrusted']: async (): ReturnType<Sharing['trustedKeys']> => SHARING.trustedKeys(),
+  // A key handed no name is kept under its fingerprint.
+  storeTrusted: async (
+    ...[key, fingerprint, label]: Parameters<Sharing['storeTrusted']>
+  ): Promise<void> => SHARING.storeTrusted(key, fingerprint, label || fingerprint),
+  checkedTrustedName: async (
+    ...[fingerprint, label]: Parameters<Sharing['checkedTrustedName']>
+  ): ReturnType<Sharing['checkedTrustedName']> => SHARING.checkedTrustedName(fingerprint, label),
+  addressesFor: async (fingerprints: unknown): ReturnType<Sharing['addressesFor']> =>
+    SHARING.addressesFor(fingerprints),
+  onIdentityPersisted: (listener: () => void): void => {
+    SHARING.onIdentityChanged(listener)
+  },
+  removeTrusted: async (fingerprint: unknown): Promise<Removed> =>
+    (await SHARING.isTrustRemoved(fingerprint))
+      ? { ok: true }
+      : { ok: false, error: 'unknown-recipient' },
+  sealAndWrite: async ({
+    entry,
+    recipientFps,
+    identity
+  }: Sealing): ReturnType<Sharing['sealAndWrite']> =>
+    SHARING.sealAndWrite({ entry, fingerprints: recipientFps, identity })
+}

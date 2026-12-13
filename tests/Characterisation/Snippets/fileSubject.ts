@@ -74,14 +74,16 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/main/share.js', () => ({
-  // The class is loaded with the process, so it is the one the glue tests for.
-  ['getIdentity']: async (): Promise<Signer> => {
-    if (!world.script.isIdentityLocked) return world.signer
-    const sharing = await import('../../../src/Modules/Sharing/Domain/IdentityUnavailableError')
-    throw new sharing.IdentityUnavailableError()
-  },
-  ['readTrusted']: (): Promise<Fields[]> => Promise.resolve(world.script.trusted)
+vi.mock('../../../src/App/Main/sharingLent', () => ({
+  SHARING_LENT: {
+    // The class is loaded with the process, so it is the one the glue tests for.
+    ['getIdentity']: async (): Promise<Signer> => {
+      if (!world.script.isIdentityLocked) return world.signer
+      const sharing = await import('../../../src/Modules/Sharing/Domain/IdentityUnavailableError')
+      throw new sharing.IdentityUnavailableError()
+    },
+    ['readTrusted']: (): Promise<Fields[]> => Promise.resolve(world.script.trusted)
+  }
 }))
 
 // A channel's answer, read by meaning: what it told, why it refused, or that the

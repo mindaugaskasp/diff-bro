@@ -5,15 +5,7 @@ import { execFile } from 'child_process'
 import { hostname } from 'os'
 import { join } from 'path'
 import { promisify } from 'util'
-import {
-  checkedTrustedName,
-  decryptionIdentities,
-  getIdentity,
-  onIdentityPersisted,
-  readTrusted,
-  removeTrusted,
-  storeTrusted
-} from '../share'
+import { SHARING_LENT } from '../../App/Main/sharingLent'
 import {
   openSealedWith,
   pairingKeyText,
@@ -26,12 +18,12 @@ import { entriesOf, isSecretEntry, parsedStore as parseStore } from '../../Modul
 import { appendLog } from '../../App/Main/appendLog'
 
 export const lanLent = {
-  getIdentity,
-  decryptionIdentities,
-  readTrusted,
-  storeTrusted,
-  removeTrusted,
-  checkedTrustedName,
+  getIdentity: SHARING_LENT.getIdentity,
+  decryptionIdentities: SHARING_LENT.decryptionIdentities,
+  readTrusted: SHARING_LENT.readTrusted,
+  storeTrusted: SHARING_LENT.storeTrusted,
+  removeTrusted: SHARING_LENT.removeTrusted,
+  checkedTrustedName: SHARING_LENT.checkedTrustedName,
   pairingKeyText,
   parsePairingKey,
   sealEntry,
@@ -49,5 +41,5 @@ export const lanLent = {
     for (const w of BrowserWindow.getAllWindows()) w.webContents.send(channel, payload)
   },
   appendLog,
-  onIdentityPersisted
+  onIdentityPersisted: SHARING_LENT.onIdentityPersisted
 }

@@ -5,7 +5,6 @@ export const NAMING_DEBT = {
   'src/main/cliRoute.js': 10,
   'src/main/index.js': 3,
   'src/main/lan/lanIpc.js': 2,
-  'src/main/share.js': 4,
   'src/preload/index.js': 10,
   'src/renderer/src/App.vue': 1,
   'src/renderer/src/components/AppDialogs.vue': 1,

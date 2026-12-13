@@ -106,7 +106,9 @@ export async function openLender(profile: string): Promise<Opened> {
   world.dialogs.length = 0
   world.readable.clear()
   world.handlers.clear()
-  const share = (await import('../../../src/main/share.js')) as unknown as Lender & {
+  const { SHARING: sharing } = await import('../../../src/App/Main/sharing')
+  const { SHARING_LENT: sharingLent } = await import('../../../src/App/Main/sharingLent')
+  const share = { ...sharingLent, sharing } as unknown as Lender & {
     sharing: { routes: Route[] }
   }
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')

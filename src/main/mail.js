@@ -4,14 +4,14 @@
 import { BrowserWindow, dialog, shell } from 'electron'
 import { isSafeMailtoUrl } from '../App/Main/isSafeMailtoUrl'
 import { encodePublicKey, guardedByIdentity as guardIdentity } from '../Modules/Sharing/index'
-import { addressesFor, getIdentity, keyFileBasename, pubWithLabel, sealAndWrite } from './share'
+import { SHARING_LENT } from '../App/Main/sharingLent'
 
 export const mailLent = {
-  addressesFor,
-  sealAndWrite,
-  getIdentity,
-  pubWithLabel,
-  keyFileBasename,
+  addressesFor: SHARING_LENT.addressesFor,
+  sealAndWrite: SHARING_LENT.sealAndWrite,
+  getIdentity: SHARING_LENT.getIdentity,
+  pubWithLabel: SHARING_LENT.pubWithLabel,
+  keyFileBasename: SHARING_LENT.keyFileBasename,
   encodePublicKey,
   guardIdentity,
   isSafeMailtoUrl,

@@ -229,7 +229,15 @@ async function refusalOr<TTold>(asked: Promise<TTold>): Promise<TTold | { refusa
 export async function openSharing(profile: string, kept?: Script): Promise<Sharing> {
   vi.resetModules()
   Object.assign(world, { profile, script: kept ?? newScript(), handlers: new Map() })
-  const share = (await import('../../../src/main/share.js')) as unknown as Legacy
+  const { SHARING: sharingModule } = await import('../../../src/App/Main/sharing')
+  const { SHARING_LENT: sharingLent } = await import('../../../src/App/Main/sharingLent')
+  const { BACKUP_ARCHIVE: backupArchive } = await import('../../../src/App/Main/backupArchive')
+  // Main now reaches Sharing, its legacy names and the archive's lending apart.
+  const share = {
+    ...sharingLent,
+    sharing: sharingModule,
+    lendBackup: backupArchive.lend
+  } as unknown as Legacy
   const { VAULT: vault } = await import('../../../src/App/Main/vault')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const sharing = share['sharing'] as unknown as {

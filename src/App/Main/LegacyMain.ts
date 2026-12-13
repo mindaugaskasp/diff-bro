@@ -104,7 +104,7 @@ export interface LegacyMain {
   // Started by src/main/vault.js, which both processes load: it arrives here
   // already running.
   readonly vault: Pick<VaultModule, 'routes' | 'syncRoutes' | 'folder' | 'fileAt' | 'settings'>
-  // Started by src/main/share.js, which the rest of legacy main reaches it
+  // Started by App/Main's SHARING, which the rest of legacy main reaches it
   // through: only its channels are left to register.
   readonly sharing: { readonly routes: Route[] }
   // Started by src/main/cliRoute.js, which routes a mergetool launch to it.

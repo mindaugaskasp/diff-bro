@@ -122,32 +122,35 @@ const ranProgram = (
 vi.mock('child_process', () => ({ execFile: ranProgram, default: { execFile: ranProgram } }))
 vi.mock('node:child_process', () => ({ execFile: ranProgram, default: { execFile: ranProgram } }))
 
-vi.mock('../../../src/main/share.js', () => ({
-  ['getIdentity']: (): Promise<Identity> => Promise.resolve(world.identity),
-  decryptionIdentities: (): Promise<Identity[]> => Promise.resolve([world.identity]),
-  onIdentityPersisted: (listener: () => void): void => {
-    world.identityChanged = listener
-  },
-  ['readTrusted']: (): Promise<TrustedKey[]> => Promise.resolve([...world.trusted]),
-  storeTrusted: (key: Fields, fingerprint: string, label: string): Promise<void> => {
-    const others = world.trusted.filter((known) => known.fingerprint !== fingerprint)
-    world.trusted = [
-      ...others,
-      {
-        fingerprint,
-        label,
-        sign: String(key['sign']),
-        box: String(key['box']),
-        addedAt: Date.now()
-      }
-    ]
-    return Promise.resolve()
-  },
-  checkedTrustedName: (_fingerprint: string, label: string): Promise<Fields> =>
-    Promise.resolve(world.takenNames.includes(label) ? { error: 'name-taken' } : { label }),
-  removeTrusted: (fingerprint: string): Promise<Fields> => {
-    world.trusted = world.trusted.filter((known) => known.fingerprint !== fingerprint)
-    return Promise.resolve({ ok: true })
+// Sharing's trust store and identity, as main lends them under their legacy names.
+vi.mock('../../../src/App/Main/sharingLent', () => ({
+  SHARING_LENT: {
+    ['getIdentity']: (): Promise<Identity> => Promise.resolve(world.identity),
+    decryptionIdentities: (): Promise<Identity[]> => Promise.resolve([world.identity]),
+    onIdentityPersisted: (listener: () => void): void => {
+      world.identityChanged = listener
+    },
+    ['readTrusted']: (): Promise<TrustedKey[]> => Promise.resolve([...world.trusted]),
+    storeTrusted: (key: Fields, fingerprint: string, label: string): Promise<void> => {
+      const others = world.trusted.filter((known) => known.fingerprint !== fingerprint)
+      world.trusted = [
+        ...others,
+        {
+          fingerprint,
+          label,
+          sign: String(key['sign']),
+          box: String(key['box']),
+          addedAt: Date.now()
+        }
+      ]
+      return Promise.resolve()
+    },
+    checkedTrustedName: (_fingerprint: string, label: string): Promise<Fields> =>
+      Promise.resolve(world.takenNames.includes(label) ? { error: 'name-taken' } : { label }),
+    removeTrusted: (fingerprint: string): Promise<Fields> => {
+      world.trusted = world.trusted.filter((known) => known.fingerprint !== fingerprint)
+      return Promise.resolve({ ok: true })
+    }
   }
 }))
 

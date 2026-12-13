@@ -10,7 +10,8 @@ import { COMPARISON } from '../App/Main/comparison'
 import { IMAGE_EXPORT } from '../App/Main/imageExport'
 import { batchOpenFiles, hashBuffer, hashFile } from '../Modules/Comparison/index'
 import { startModules } from '../App/Main/startModules'
-import { lendBackup, sharing } from './share'
+import { SHARING } from '../App/Main/sharing'
+import { BACKUP_ARCHIVE } from '../App/Main/backupArchive'
 import { mailLent } from './mail'
 import { snippets } from './snippets'
 import { LAUNCHER } from '../App/Main/launcher'
@@ -130,7 +131,7 @@ const LENT = {
   hashFile,
   stat,
   vault: VAULT,
-  sharing,
+  sharing: SHARING,
   merge,
   snippets,
   comparison: COMPARISON,
@@ -152,7 +153,7 @@ const registerModules = () => {
     translate: t
   })
   startLanSharing = lan.start
-  lendBackup(backup)
+  BACKUP_ARCHIVE.lend(backup)
   BACKUP_OFFER.lend(() => backup.backupIfDue())
 }
 const IPC_STEPS = named([registerCliIpc, registerModules])
