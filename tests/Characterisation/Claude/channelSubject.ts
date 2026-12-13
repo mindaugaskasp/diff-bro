@@ -63,9 +63,11 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/main/vault.js', () => ({
-  ['getVaultKey']: (): Promise<Buffer> =>
-    world.key ? Promise.resolve(world.key) : Promise.reject(new Error('locked'))
+vi.mock('../../../src/App/Main/vault', () => ({
+  VAULT: {
+    key: (): Promise<Buffer> =>
+      world.key ? Promise.resolve(world.key) : Promise.reject(new Error('locked'))
+  }
 }))
 
 type Answered = (error: Error | null, stdout: string, stderr: string) => void

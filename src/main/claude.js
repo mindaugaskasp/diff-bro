@@ -4,11 +4,11 @@ import { execFile } from 'node:child_process'
 import { mkdirSync, watch } from 'fs'
 import { homedir } from 'os'
 import { promisify } from 'util'
-import { getVaultKey } from './vault'
+import { VAULT } from '../App/Main/vault'
 
 export const claudeLent = {
   profile: () => app.getPath('userData'),
-  vaultKey: () => getVaultKey().catch(() => null),
+  vaultKey: () => VAULT.key().catch(() => null),
   showMessageBox: (event, options) =>
     dialog.showMessageBox(BrowserWindow.fromWebContents(event.sender) ?? undefined, options),
   launch: () => ({

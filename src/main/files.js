@@ -2,7 +2,7 @@
 // profile folder, the person's size limits, the Spreadsheet module's reader
 // and the export target. The rest of legacy main reaches the read gate here.
 import { app, BrowserWindow, clipboard, dialog } from 'electron'
-import { readSettings } from './appData'
+import { VAULT } from '../App/Main/vault'
 import { parseXlsx } from '../Modules/Spreadsheet/index'
 import { clipboardFilePaths } from '../Modules/Clipboard/index'
 import { startComparison } from '../Modules/Comparison/index'
@@ -47,7 +47,7 @@ export const comparison = startComparison({
         textOf: (format) => clipboard.read(format),
         bytesOf: (format) => clipboard.readBuffer(format)
       }),
-    sizeLimitMb: (fileType) => readSettings().fileSizeLimitsMb?.[fileType],
+    sizeLimitMb: (fileType) => VAULT.settings().fileSizeLimitsMb?.[fileType],
     exportTarget
   }
 })

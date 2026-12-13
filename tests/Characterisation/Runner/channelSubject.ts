@@ -59,8 +59,8 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/main/appData.js', () => ({
-  ['readSnippetStore']: (): string | null => storeText
+vi.mock('../../../src/App/Main/vault', () => ({
+  VAULT: { storeText: (): string | null => storeText }
 }))
 
 // The module as the app starts it: the legacy main process lends Electron's

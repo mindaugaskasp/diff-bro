@@ -21,7 +21,7 @@ import {
   sealEntry,
   ttlRefusal as ttlError
 } from '../../Modules/Sharing/index'
-import { readSnippetStore } from '../appData'
+import { VAULT } from '../../App/Main/vault'
 import { entriesOf, isSecretEntry, parsedStore as parseStore } from '../../Modules/Vault/index'
 import { appendLog } from '../../App/Main/appendLog'
 
@@ -38,7 +38,7 @@ export const lanLent = {
   openSealedWith,
   ttlError,
   isSecretSnippet: (id) =>
-    entriesOf(parseStore(readSnippetStore())).some((e) => e.id === id && isSecretEntry(e)),
+    entriesOf(parseStore(VAULT.storeText('snippets'))).some((e) => e.id === id && isSecretEntry(e)),
   profileFile: (name) => join(app.getPath('userData'), name),
   platform: process.platform,
   env: process.env,

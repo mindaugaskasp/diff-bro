@@ -80,8 +80,8 @@ vi.mock('electron', () => ({
   }
 }))
 
-vi.mock('../../../src/main/appData.js', () => ({
-  ['readSettings']: (): Fields => ({ fileSizeLimitsMb: world.script.sizeLimitsMb })
+vi.mock('../../../src/App/Main/vault', () => ({
+  VAULT: { settings: (): Fields => ({ fileSizeLimitsMb: world.script.sizeLimitsMb }) }
 }))
 
 vi.mock('../../../src/Modules/Clipboard/index', async (original) => ({

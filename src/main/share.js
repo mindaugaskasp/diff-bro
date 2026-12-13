@@ -2,7 +2,7 @@
 // the storage folder, the read gate, the Mail module's rules for an address and
 // the Backup module's archive. The rest of legacy main reaches Sharing here.
 import { clipboard, dialog, safeStorage } from 'electron'
-import { dataFile } from './appData'
+import { VAULT } from '../App/Main/vault'
 import { isValidEmail, normalizeEmail } from '../Modules/Mail/index'
 import { keyFileName, startSharing } from '../Modules/Sharing/index'
 import { mayReadPath } from './files'
@@ -15,7 +15,7 @@ export const lendBackup = (lent) => Object.assign(backup, lent)
 const filtersOf = (kind) => [{ name: kind.filterName, extensions: [kind.extension] }]
 
 export const sharing = startSharing({
-  fileAt: dataFile,
+  fileAt: (name) => VAULT.fileAt(name),
   keychain: {
     isAvailable: () => safeStorage.isEncryptionAvailable(),
     wrap: (text) => safeStorage.encryptString(text),

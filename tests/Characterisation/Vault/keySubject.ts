@@ -1,7 +1,7 @@
 // The one file that knows where the vault key lives: how it is made, kept and
 // read, and the two channels that seal and open with it. The suite beside it
 // was frozen through the conversion; only these bindings moved. The module is
-// reached the way the app reaches it: through src/main/vault.js, over Electron.
+// reached the way the app reaches it: through src/App/Main/vault.ts, over Electron.
 //
 // The OS keychain is a stand-in that wraps a text reversibly, so a wrapped key
 // file can be told from a plain one.
@@ -112,10 +112,10 @@ export async function openVault(folder: string): Promise<Vault> {
   vi.resetModules()
   world.profile = folder
   world.handlers = new Map()
-  const lender = (await import('../../../src/main/vault.js')) as Record<string, unknown>
+  const { VAULT: vault } = await import('../../../src/App/Main/vault')
   // Loaded with the lender, so both hold the same error classes.
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
-  const { routes } = lender['vault'] as { routes: Route[] }
+  const routes: Route[] = vault.routes
   const host = {
     listen: (name: string, listener: Listener): void => void world.handlers.set(name, listener)
   }
@@ -126,8 +126,8 @@ export async function openVault(folder: string): Promise<Vault> {
     folder,
     keyFile: join(folder, 'vault.key'),
     keychain: world.keychain,
-    key: () => keyOr(lender['getVaultKey']),
-    existingKey: () => keyOr(lender['readExistingVaultKey']),
+    key: () => keyOr(() => vault.key()),
+    existingKey: () => keyOr(() => vault.existingKey()),
     seal: async (plaintext, bound): Promise<Box | Refusal> => {
       const sealed = await answerOf('vault:encrypt', { plaintext, aad: bound })
       return (isRefusal(sealed) ? sealed : boxOf(sealed)) as Box | Refusal

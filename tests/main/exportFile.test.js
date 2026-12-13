@@ -28,7 +28,7 @@ vi.mock('node:fs/promises', () => {
   }
   return { ...fns, default: fns }
 })
-vi.mock('../../src/main/appData', () => ({ readSettings: () => ({}) }))
+vi.mock('../../src/App/Main/vault', () => ({ VAULT: { settings: () => ({}) } }))
 
 const { comparison } = await import('../../src/main/files')
 const route = comparison.routes.find((entry) => entry.channel.name === 'diff:exportFile')

@@ -228,7 +228,7 @@ export async function openSharing(profile: string, kept?: Script): Promise<Shari
   vi.resetModules()
   Object.assign(world, { profile, script: kept ?? newScript(), handlers: new Map() })
   const share = (await import('../../../src/main/share.js')) as unknown as Legacy
-  const storage = (await import('../../../src/main/appData.js')) as Legacy
+  const { VAULT: vault } = await import('../../../src/App/Main/vault')
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const sharing = share['sharing'] as unknown as {
     routes: Route[]
@@ -249,7 +249,7 @@ export async function openSharing(profile: string, kept?: Script): Promise<Shari
   return {
     profile,
     script: world.script,
-    fileAt: (name) => storage['dataFile']?.(name) as string,
+    fileAt: (name) => vault.fileAt(name),
     identity: () => refusalOr(share['getIdentity']?.() as Promise<Identity>),
     decryptionIdentities: () => share['decryptionIdentities']?.() as Promise<Identity[]>,
     fingerprint: () => raw('share:myFingerprint'),

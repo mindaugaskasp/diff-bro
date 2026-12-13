@@ -1,17 +1,15 @@
 // The one file that knows where this install's storage folder lives: where it
 // is, the named stores a window reads and writes, and moving it. The suite
 // beside it was frozen through the conversion; only these bindings moved. The
-// module is reached the way the app reaches it: through src/main/vault.js and
-// src/main/appData.js, over Electron.
+// module is reached the way the app reaches it: through src/App/Main/vault.ts,
+// over Electron.
 //
 // Electron's dialogs and shell are stand-ins that record what they were asked.
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { vi } from 'vitest'
-import type { Route } from '../../../src/Shared/Ipc/route'
 import type { Result } from '../../../src/Shared/Kernel/Result'
-import type { SyncRoute } from '../../../src/Shared/Ipc/syncRoute'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
@@ -142,16 +140,12 @@ export async function openStorage(profile: string): Promise<Storage> {
     handlers: new Map(),
     syncHandlers: new Map()
   })
-  const lender = (await import('../../../src/main/appData.js')) as Record<string, unknown>
-  const { vault } = (await import('../../../src/main/vault.js')) as {
-    vault: { routes: Route[]; syncRoutes: SyncRoute[] }
-  }
+  const { VAULT: vault } = await import('../../../src/App/Main/vault')
+  const { BACKUP_OFFER: backupOffer } = await import('../../../src/App/Main/backupOffer')
   // Loaded with the lenders, so both hold the same error classes.
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const { registerSyncChannels } = await import('../../../src/Shared/Ipc/registerSyncChannels')
-  const run = (name: string, ...given: readonly unknown[]): unknown =>
-    (lender[name] as (...passed: readonly unknown[]) => unknown)(...given)
-  run('setBackupHook', () => {
+  backupOffer.lend(() => {
     world.script.backupOffers += 1
   })
   const host = {
@@ -167,8 +161,8 @@ export async function openStorage(profile: string): Promise<Storage> {
     profile,
     pointerFile: join(profile, 'data-location.json'),
     script: world.script,
-    folder: () => run('getDataDir') as string,
-    fileAt: (name) => run('dataFile', name) as string,
+    folder: () => vault.folder(),
+    fileAt: (name) => vault.fileAt(name),
     storedText: (name): unknown => {
       const answer = world.syncHandlers.get('store:load')?.({ name }) as Result<
         unknown,
@@ -177,9 +171,9 @@ export async function openStorage(profile: string): Promise<Storage> {
       return answer?.ok === true ? answer.value : null
     },
     save: (name, contents) => answerOf('store:save', { name, contents }),
-    settings: () => run('readSettings'),
-    snippetStoreText: () => run('readSnippetStore') as string | null,
-    vaultStoreText: () => run('readVaultStore') as string | null,
+    settings: () => vault.settings(),
+    snippetStoreText: () => vault.storeText('snippets'),
+    vaultStoreText: () => vault.storeText('vault'),
     location: () => answerOf('datadir:get'),
     choose: () => answerOf('datadir:choose'),
     reset: () => answerOf('datadir:reset'),

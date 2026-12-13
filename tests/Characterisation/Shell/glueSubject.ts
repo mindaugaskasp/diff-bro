@@ -51,7 +51,6 @@ vi.mock('../../../src/App/Main/t', () => ({
   t: (key: string, args?: unknown): string =>
     args === undefined ? key : `${key} ${JSON.stringify(args)}`
 }))
-vi.mock('../../../src/main/appData', () => ({ ['readSettings']: (): object => ({}) }))
 vi.mock('../../../src/App/Main/appendLog', () => ({ appendLog: (): void => undefined }))
 vi.mock('../../../src/App/Main/appTray', () => ({
   APP_TRAY: { refreshMenu: (): void => undefined }

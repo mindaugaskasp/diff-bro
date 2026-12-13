@@ -60,7 +60,6 @@ vi.mock(
       }
     )
 )
-vi.mock('../../../src/main/appData', () => ({ ['readSettings']: (): unknown => held.settings }))
 vi.mock('../../../resources/tray.png?asset', () => ({ default: TRAY_ICON }))
 vi.mock('os', async (importOriginal) => {
   const original = await importOriginal<{ readonly default: object }>()

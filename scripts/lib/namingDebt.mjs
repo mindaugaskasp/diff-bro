@@ -2,14 +2,12 @@
 // `node scripts/check-naming-debt.mjs --retighten` lowers numbers and drops cleared files.
 /** @type {Record<string, number>} */
 export const NAMING_DEBT = {
-  'src/main/appData.js': 7,
   'src/main/bundleUpdate.js': 1,
   'src/main/claude.js': 1,
   'src/main/cliRoute.js': 10,
   'src/main/index.js': 3,
   'src/main/lan/lanIpc.js': 2,
   'src/main/share.js': 4,
-  'src/main/vault.js': 2,
   'src/preload/index.js': 10,
   'src/renderer/src/App.vue': 1,
   'src/renderer/src/components/AppDialogs.vue': 1,
@@ -56,7 +54,7 @@ export const NAMING_DEBT = {
   'src/renderer/src/utils/commandPalette.js': 1,
   'src/renderer/src/utils/commands.js': 13,
   'src/renderer/src/utils/props.js': 4,
-  'tests/main/exportFile.test.js': 5,
+  'tests/main/exportFile.test.js': 4,
   'tests/renderer/composables/useDataDirMove.test.js': 1,
   'tests/renderer/composables/useSettingsDraft.test.js': 1,
   'tests/renderer/menuMap.test.js': 2,

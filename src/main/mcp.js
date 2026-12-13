@@ -8,16 +8,15 @@ import { claudeServerOf } from '../App/Main/claudeServerOf'
 import { forwardLaunches } from '../Modules/Claude/index'
 import { EXPLICIT_LANGUAGES, MAX_TAG_DEPTH, isTagTooDeep } from '../Modules/Snippets/index'
 import { installNetworkKillSwitch } from '../App/Main/installNetworkKillSwitch'
-import { readSnippetStore, readVaultStore } from './appData'
-import { readExistingVaultKey } from './vault'
+import { VAULT } from '../App/Main/vault'
 import { batchOpenFiles } from '../Modules/Comparison/index'
 
 const sessionFor = (keyOf) =>
   claudeServerOf({
     profile: () => app.getPath('userData'),
     key: keyOf,
-    snippetsText: readSnippetStore,
-    vaultText: readVaultStore,
+    snippetsText: () => VAULT.storeText('snippets'),
+    vaultText: () => VAULT.storeText('vault'),
     languages: EXPLICIT_LANGUAGES,
     maxTagDepth: MAX_TAG_DEPTH,
     isTagTooDeep,
@@ -37,7 +36,7 @@ async function serve() {
   const session = sessionFor(() => key)
   const lines = createInterface({ input, crlfDelay: Infinity })
   for await (const line of lines) {
-    key ??= await readExistingVaultKey().catch(() => null)
+    key ??= await VAULT.existingKey().catch(() => null)
     const response = await session.answerLine(line)
     if (response) process.stdout.write(`${JSON.stringify(response)}\n`)
   }

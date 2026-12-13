@@ -151,8 +151,8 @@ vi.mock('../../../src/main/share.js', () => ({
   }
 }))
 
-vi.mock('../../../src/main/appData.js', () => ({
-  ['readSnippetStore']: (): string | null => world.snippetStore
+vi.mock('../../../src/App/Main/vault', () => ({
+  VAULT: { storeText: (): string | null => world.snippetStore }
 }))
 
 vi.mock('../../../src/App/Main/appendLog', () => ({

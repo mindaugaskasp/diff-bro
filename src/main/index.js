@@ -6,12 +6,12 @@ import { createWindow } from '../App/Main/createWindow'
 import { registerDemoIpc } from './demoFiles'
 import { registerPresentationIpc } from './presentation'
 import { installMenu } from '../App/Main/installMenu'
-import { vault } from './vault'
+import { VAULT } from '../App/Main/vault'
+import { BACKUP_OFFER } from '../App/Main/backupOffer'
 import { comparison } from './files'
 import { imageExport } from './diffImage'
 import { batchOpenFiles, hashBuffer, hashFile } from '../Modules/Comparison/index'
 import { startModules } from '../App/Main/startModules'
-import { readSettings, readSnippetStore, setBackupHook } from './appData'
 import { lendBackup, sharing } from './share'
 import { mailLent } from './mail'
 import { snippets } from './snippets'
@@ -74,7 +74,7 @@ if (cold.command?.name === 'help') {
 // while the reader is being asked anything.
 async function askForDraft() {
   if (cold.command?.name !== 'new-snippet') return null
-  cold.command.draft = await cli.askForDraft(cold.command.flags, readSnippetStore)
+  cold.command.draft = await cli.askForDraft(cold.command.flags, () => VAULT.storeText('snippets'))
   if (!cold.command.draft) {
     process.stderr.write(`${t('cliPrompt.nothingToSave')}\n`)
     app.exit(1)
@@ -133,7 +133,7 @@ const LENT = {
   hashBuffer,
   hashFile,
   stat,
-  vault,
+  vault: VAULT,
   sharing,
   merge,
   snippets,
@@ -157,7 +157,7 @@ const registerModules = () => {
   })
   startLanSharing = lan.start
   lendBackup(backup)
-  setBackupHook(() => backup.backupIfDue())
+  BACKUP_OFFER.lend(() => backup.backupIfDue())
 }
 const EARLY_IPC_STEPS = named([registerDemoIpc, registerPresentationIpc])
 
@@ -167,7 +167,7 @@ const IPC_STEPS = named([registerCliIpc, registerModules])
 // keeps a window alive and blocks quit.
 function openMainWindow(opts) {
   const w = createWindow(opts)
-  APP_TRAY.attachCloseToTray(w, () => readSettings().closeToTray)
+  APP_TRAY.attachCloseToTray(w, () => VAULT.settings().closeToTray)
   w.on('closed', LAUNCHER.destroy)
   return w
 }
@@ -181,7 +181,7 @@ function windowSteps(draftPath) {
     // After startQuickLook, which is what hands ensureMainWindow the way to
     // build one — the tray's Open would otherwise have nothing to call in the
     // moment between.
-    ['quickLook', () => startQuickLook(openMainWindow, readSettings()?.quickLookShortcut)],
+    ['quickLook', () => startQuickLook(openMainWindow, VAULT.settings()?.quickLookShortcut)],
     ['tray', () => APP_TRAY.install({ openMainWindow: () => ensureMainWindow(), toggleQuickLook })],
     ['lan', () => startLanSharing()],
     // We WON the lock, so the draft never left this process — the file written
@@ -216,7 +216,7 @@ function startApp(draftPath) {
   runSteps(
     [
       ...EARLY_IPC_STEPS,
-      ['locale', () => MAIN_LOCALE.chosen(readSettings().locale)], // before installMenu: it builds from this
+      ['locale', () => MAIN_LOCALE.chosen(VAULT.settings().locale)], // before installMenu: it builds from this
       ['menu', installMenu],
       ...IPC_STEPS,
       ['bundleUpdate', watchForBundleUpdate],
