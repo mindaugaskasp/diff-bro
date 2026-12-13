@@ -10,10 +10,10 @@ import { keyReadRefusal as moduleKeyReadRefusal } from '../../../src/Modules/Sha
 import { MAX_KEY_NAME as MODULE_MAX_KEY_NAME } from '../../../src/Modules/Sharing/Domain/KeyName/maxKeyName'
 import { nameHolder } from '../../../src/Modules/Sharing/Domain/KeyName/nameHolder'
 import { normalizeKeyName as moduleNormalizeKeyName } from '../../../src/Modules/Sharing/Domain/KeyName/normalizeKeyName'
-import { MAX_KEY_TEXT_BYTES as MODULE_MAX_KEY_TEXT_BYTES } from '../../../src/Modules/Sharing/Infrastructure/maxKeyTextBytes'
-import { pairingKeyText as modulePairingKeyText } from '../../../src/Modules/Sharing/Infrastructure/pairingKeyText'
-import { parseKeyText } from '../../../src/Modules/Sharing/Infrastructure/parseKeyText'
-import { parsePairingKey } from '../../../src/Modules/Sharing/Infrastructure/parsePairingKey'
+import { MAX_KEY_TEXT_BYTES as MODULE_MAX_KEY_TEXT_BYTES } from '../../../src/Modules/Sharing/Infrastructure/PublicKey/maxKeyTextBytes'
+import { pairingKeyText as modulePairingKeyText } from '../../../src/Modules/Sharing/Infrastructure/PublicKey/pairingKeyText'
+import { parseKeyText } from '../../../src/Modules/Sharing/Infrastructure/PublicKey/parseKeyText'
+import { parsePairingKey } from '../../../src/Modules/Sharing/Infrastructure/PublicKey/parsePairingKey'
 
 type Fields = Readonly<Record<string, unknown>>
 

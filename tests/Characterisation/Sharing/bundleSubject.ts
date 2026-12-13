@@ -8,9 +8,9 @@ import { IdentityUnavailableError } from '../../../src/Modules/Sharing/Domain/Id
 import { SNIPPET_FORMAT as MODULE_SNIPPET_FORMAT } from '../../../src/Modules/Sharing/Domain/SnippetBundle/snippetFormat'
 import { SNIPPET_LIMITS as MODULE_SNIPPET_LIMITS } from '../../../src/Modules/Sharing/Domain/SnippetBundle/snippetLimits'
 import { VAULT_LIMITS as MODULE_VAULT_LIMITS } from '../../../src/Modules/Sharing/Domain/Archive/vaultLimits'
-import { openSnippets } from '../../../src/Modules/Sharing/Infrastructure/openSnippets'
-import { sealSnippets } from '../../../src/Modules/Sharing/Infrastructure/sealSnippets'
-import { vettedConfig as moduleVettedConfig } from '../../../src/Modules/Sharing/Infrastructure/vettedConfig'
+import { openSnippets } from '../../../src/Modules/Sharing/Infrastructure/SnippetBundle/openSnippets'
+import { sealSnippets } from '../../../src/Modules/Sharing/Infrastructure/SnippetBundle/sealSnippets'
+import { vettedConfig as moduleVettedConfig } from '../../../src/Modules/Sharing/Infrastructure/Archive/vettedConfig'
 import { scryptDeriver } from '../../../src/Modules/Vault/Infrastructure/scryptDeriver'
 import type { Identity } from './sealingSubject'
 
