@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { type AppConfig, type VNode, getCurrentInstance, h } from 'vue'
-import { useErrorStore } from '../../../src/App/RendererProcess/useErrorStore'
+import { useErrorStore } from '../../../src/App/RendererProcess/ErrorLog/useErrorStore'
 
 interface BootWorld {
   readonly order: string[]
@@ -18,12 +18,12 @@ const world = vi.hoisted((): BootWorld => ({
   errors: null
 }))
 
-vi.mock('../../../src/App/RendererProcess/monacoSetup', () => {
+vi.mock('../../../src/App/RendererProcess/Editor/monacoSetup', () => {
   world.order.push('monaco')
   return {}
 })
 
-vi.mock('../../../src/App/RendererProcess/installUpdateRecovery', () => ({
+vi.mock('../../../src/App/RendererProcess/BundleUpdate/installUpdateRecovery', () => ({
   installUpdateRecovery: (): void => {
     world.order.push('update recovery')
   }

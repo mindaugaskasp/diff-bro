@@ -8,7 +8,7 @@ interface LauncherWorld {
 
 const world = vi.hoisted((): LauncherWorld => ({ summons: [], mounted: [] }))
 
-vi.mock('../../../src/App/RendererProcess/QuickLook.vue', () => ({
+vi.mock('../../../src/App/RendererProcess/QuickLook/QuickLook.vue', () => ({
   default: {
     setup: (): (() => VNode) => {
       world.mounted.push('launcher')

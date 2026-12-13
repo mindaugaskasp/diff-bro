@@ -10,7 +10,7 @@ interface ImportBans {
 
 const RENDERER_FILES = [
   'src/App/RendererProcess/App.vue',
-  'src/App/RendererProcess/AppDialogs.vue',
+  'src/App/RendererProcess/Window/AppDialogs.vue',
   'src/App/RendererProcess/main.ts',
   'src/Modules/Vault/renderer.ts',
   'src/Modules/Vault/Renderer/vaultStore.ts',
