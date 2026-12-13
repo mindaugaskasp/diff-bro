@@ -3,7 +3,7 @@
 |              |                                                                                                                                                                                                                          |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Status**   | approved 2026-12-10 — Iterations 0 to 18 done; checkpoint held 2026-12-11; Iteration 18 (`Shared/Ui` and remaining composables) is on `refactor/ts-shared-ui`, stacked on `refactor/ts-quicklook-onboarding`, local only |
-| **Progress** | 19 / 22 iterations — next is Iteration 19, the `App` shell, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                                                 |
+| **Progress** | 20 / 22 iterations — Iteration 19 closed 2026-12-13 (`make e2e` 834 passed, 4 skipped; theme sweep clean); next is Iteration 20. e2e and the theme sweep run once per iteration, at its end                              |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                            |
 | **Started**  | 2026-12-10                                                                                                                                                                                                               |
 | **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                 |
@@ -2939,7 +2939,10 @@ across 20 themes.
     host sweep (538 of 838) left `sharing.spec.mjs:178` and
     `sidebar-collapse.spec.mjs:22` and `:64` unclassified, for the Docker
     run to settle.
-11. **Left for Iteration 20**: `eslint.config.mjs`'s blocks for the old
+11. **Closed in Docker**: `make e2e` 834 passed and 4 skipped, none
+    failed, so the three host failures above were the hidden host
+    windows'; `make theme-sweep` clean, 6040 measurements across 20 themes.
+12. **Left for Iteration 20**: `eslint.config.mjs`'s blocks for the old
     `src/renderer` folders and `FEATURES_DIR`, the dead `src/main` and
     `src/shared-legacy` coverage globs and tsconfig include, and
     `tests/renderer/sfcTemplates.test.ts`'s location.
