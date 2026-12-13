@@ -5,10 +5,10 @@ import { join } from 'node:path'
 const STYLES = 'src/Shared/Ui/GlobalStyles'
 const COMPONENT_STYLES = [
   'src/Modules/Settings/Renderer/Styles/SidebarNav.css',
-  'src/Modules/Snippets/Renderer/Styles/SidebarSearch.css',
+  'src/Modules/Snippets/Renderer/Filter/Styles/SidebarSearch.css',
   'src/Shared/Ui/Sidebar/Styles/SectionHeader.css',
   'src/App/RendererProcess/Snippets/Styles/SnippetRow.css',
-  'src/Modules/Snippets/Renderer/Styles/RowMeta.css',
+  'src/Modules/Snippets/Renderer/Row/Styles/RowMeta.css',
   'src/Modules/Tabs/Renderer/Styles/DiffTabBar.css'
 ]
 const OUT = 'design/components/app.css'
