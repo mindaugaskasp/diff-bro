@@ -7,7 +7,21 @@ import vue from '@vitejs/plugin-vue'
 export default defineConfig({
   plugins: [vue()],
   resolve: {
-    alias: { 'monaco-editor': new URL('tests/stubs/monaco-editor.js', import.meta.url).pathname }
+    // Monaco's workers and grammars are bundler-only imports; a test is handed a stand-in.
+    alias: [
+      {
+        find: /^monaco-editor\/.*\/(\w+)\.worker\?worker$/,
+        replacement: `${new URL('tests/MonacoWorkerStub.ts', import.meta.url).pathname}?worker=$1`
+      },
+      {
+        find: /^monaco-editor\/languages\/definitions\/.+$/,
+        replacement: new URL('tests/monacoGrammarStub.ts', import.meta.url).pathname
+      },
+      {
+        find: 'monaco-editor',
+        replacement: new URL('tests/stubs/monaco-editor.js', import.meta.url).pathname
+      }
+    ]
   },
   test: {
     // jsdom gives the store tests localStorage/document; the crypto tests
