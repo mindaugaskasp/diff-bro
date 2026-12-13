@@ -3,7 +3,7 @@ import { OfferReceiverService } from '../../../../src/Modules/LAN/Application/Of
 import { TrustedSendersService } from '../../../../src/Modules/LAN/Application/TrustedSendersService'
 import type { OfferSummary } from '../../../../src/Modules/LAN/Domain/Offer/Offer'
 import { RateLimit } from '../../../../src/Modules/LAN/Domain/Throttle/RateLimit'
-import { frameCrypto } from '../../../../src/Modules/LAN/Infrastructure/frameCrypto'
+import { frameCrypto } from '../../../../src/Modules/LAN/Infrastructure/FrameCrypto/frameCrypto'
 import { ANA, NOW, comparison, inboxOf, newKeys, newWorld, sharingOver, wire } from '../fakes'
 
 const own = newKeys()

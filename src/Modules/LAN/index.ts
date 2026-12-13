@@ -1,14 +1,14 @@
 import type { Route } from '../../Shared/Ipc/route'
 import { TrustedSendersService } from './Application/TrustedSendersService'
-import { burstRunner } from './Infrastructure/burstRunner'
-import type { LanPorts } from './Infrastructure/LanPorts'
-import { lanRoutes } from './Infrastructure/lanRoutes'
-import { newSharingService } from './Infrastructure/newSharingService'
+import { burstRunner } from './Infrastructure/Discovery/burstRunner'
+import type { LanPorts } from './Infrastructure/Runtime/LanPorts'
+import { lanRoutes } from './Infrastructure/Runtime/lanRoutes'
+import { newSharingService } from './Infrastructure/Runtime/newSharingService'
 
 export type { Identity, Sharing } from './Application/Ports/Sharing'
 export type { TrustedKey } from './Domain/Delivery/TrustedKey'
-export type { LanPorts } from './Infrastructure/LanPorts'
-export { lanSession } from './Infrastructure/lanSession'
+export type { LanPorts } from './Infrastructure/Runtime/LanPorts'
+export { lanSession } from './Infrastructure/Runtime/lanSession'
 
 const CHANGE_SETTLE_MS = 100
 const TRUST_REFRESH_MS = 30_000

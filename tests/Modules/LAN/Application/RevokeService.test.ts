@@ -5,7 +5,7 @@ import type {
 } from '../../../../src/Modules/LAN/Application/Ports/Connection'
 import { RevokeService } from '../../../../src/Modules/LAN/Application/RevokeService'
 import type { Header } from '../../../../src/Modules/LAN/Domain/Frame/Header'
-import { frameCrypto } from '../../../../src/Modules/LAN/Infrastructure/frameCrypto'
+import { frameCrypto } from '../../../../src/Modules/LAN/Infrastructure/FrameCrypto/frameCrypto'
 import { ANA, NOW, SELF, newKeys, newWorld, sharingOver, wire } from '../fakes'
 
 const own = newKeys()

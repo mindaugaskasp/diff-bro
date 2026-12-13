@@ -4,7 +4,7 @@ import type {
   Connection,
   ConnectionHandlers
 } from '../../../../src/Modules/LAN/Application/Ports/Connection'
-import { frameCrypto } from '../../../../src/Modules/LAN/Infrastructure/frameCrypto'
+import { frameCrypto } from '../../../../src/Modules/LAN/Infrastructure/FrameCrypto/frameCrypto'
 import { ANA, BEN, NOW, comparison, inboxOf, newKeys, newWorld, sharingOver, wire } from '../fakes'
 
 const own = newKeys()
