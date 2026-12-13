@@ -890,12 +890,12 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
 
 ### Iteration 19 — `App` shell
 
-- [ ] `App/Main`: `index`, window, menu, tray, `security` (kill switch, CSP,
+- [x] `App/Main`: `index`, window, menu, tray, `security` (kill switch, CSP,
       permission handler, `will-navigate`), `links`/`linkPolicy`. Characterise
       every fence in hard rules 1 and 7 before moving it: a request is blocked,
       a permission is denied, a navigation is refused, each `openExternal`
       route confirms first.
-- [ ] `App/Preload`: `window.api` is now built entirely from module contracts;
+- [x] `App/Preload`: `window.api` is now built entirely from module contracts;
       the hand-written preload is deleted. An e2e asserts the set of
       `window.api` keys equals the set before the migration.
 - [ ] `App/Renderer`: `main.ts`, `quicklook.ts`, `App.vue`, command registry
@@ -2798,3 +2798,55 @@ across 20 themes.
    components, and main and the preload.
 10. **Iteration 21 was added at the maintainer's request**: coverage to
     100% across the whole project.
+
+### Iteration 19 — 2026-12-13 (`App` shell), main and the preload
+
+1. **Every main-side file was frozen before it moved**, at 80% of mutants
+   killed or more on the legacy file alone: the fences (security 100%,
+   links 97.8%), window, menu, quick look, tray and the error log (95.9 to
+   100%), each module's lender (97 to 100%), the command line's routing
+   (99.4%), the MCP process (97.4%) and the boot (90.5%). `src/main` and
+   `src/preload` are gone.
+2. **Five small modules were added where the map gave the shell
+   channels**: `Links`, `ErrorLog`, `Tray`, `AppMenu` and `Presentation`.
+   The lint rules allow no raw `ipcMain`, and the preload may import only
+   module contracts, so a channel the preload exposes needs a module's
+   contract.
+3. **Every converted channel answers a Result**; a `legacy*Api` adapter in
+   `App/Preload` maps each back to the shape the renderer read, so no
+   renderer caller changed. The one e2e that asserted a wire shape,
+   `url-snippet`'s refusal, asserts the Result.
+4. **The preload's surface is frozen in an e2e**: 148 keys in the main
+   window and the quick look window, the same before and after, and no
+   `require`, `process` or `module` in either page.
+5. **The preload's entry is its process's one IPC adapter**, beside
+   `startModules.ts` in `channel-requires-schema`'s list, by D43. Pushed
+   events and one-way sends stay plain channel names through a
+   `PreloadPorts` interface, the pattern LAN and Runner already used;
+   Shared/Ipc gained no new form. Payloads are forwarded, by D42.
+6. **`LegacyMain` stays as the seam into `startModules`**, now assembled
+   in typed code (`mainModules.ts`): seven frozen subjects drive the
+   modules through it, and would skip the adapters they pin without it.
+7. **Two bugs fixed, failing test first**: Windows bound no quick look
+   shortcut, as the shortcut check did not know `Control` and refused the
+   `Control+Alt+Space` default; and the launcher's `acceptsFirstMouse`
+   misspelt Electron's `acceptFirstMouse`, so macOS dropped the first click
+   on a launcher summoned over another app.
+8. **Narrowings at typed seams**: a decrypted config whose plaintext is
+   JSON `null` is refused as `not-a-config-file`; a non-string restore
+   passphrase is `wrong-passphrase` without deriving; Sharing seals only
+   with an identity it keeps and trusts only a key with both public
+   halves; a runner request with no page is refused by name.
+9. **Characterised, not changed** (reported to the maintainer, awaiting a
+   decision): the link checks judge a trimmed or parsed URL and pass the
+   raw one; zero-width characters slip the issue redaction; a URL with no
+   path keeps its query in redaction and IPv6 is not redacted;
+   `isSafeMailtoUrl` throws on a bad escape in the fragment and lets
+   `?attachments=` pass; the update check reports downgrades; any
+   non-empty `DIFFBRO_DOCKER` turns the sandbox off; the dev-mode origin
+   check matches by prefix; there is no permission-check handler; only
+   `will-navigate` is blocked; `webviewTag` and `webSecurity` are left
+   implicit; Report an Issue does not await `openExternal`.
+10. **Intermittents seen, all predating this work**: `cli.spec.mjs:300`
+    (`create snippet -i`), `snippet-file.spec.mjs:53` with its file, and
+    the clipboard staging unit test once.
