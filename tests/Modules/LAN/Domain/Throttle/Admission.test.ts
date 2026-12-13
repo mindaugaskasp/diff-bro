@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { Admission } from '../../../../src/Modules/LAN/Domain/Admission'
+import { Admission } from '../../../../../src/Modules/LAN/Domain/Throttle/Admission'
 
 describe('Admission', () => {
   it('admits four from one address, and frees a place when one goes', () => {

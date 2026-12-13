@@ -1,5 +1,5 @@
 import { createPublicKey, verify } from 'node:crypto'
-import type { TrustedKey } from '../Domain/TrustedKey'
+import type { TrustedKey } from '../Domain/Delivery/TrustedKey'
 import { revokeMessage } from './revokeMessage'
 import { REVOKE_TTL_MS } from './revokeTtlMs'
 

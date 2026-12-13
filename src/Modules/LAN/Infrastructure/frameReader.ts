@@ -1,7 +1,7 @@
 import type { Frame } from '../Application/Ports/Connection'
-import { FRAME_LIMITS } from '../Domain/frameLimits'
-import type { Header } from '../Domain/Header'
-import { isValidHeader } from '../Domain/isValidHeader'
+import { FRAME_LIMITS } from '../Domain/Frame/frameLimits'
+import type { Header } from '../Domain/Frame/Header'
+import { isValidHeader } from '../Domain/Frame/isValidHeader'
 
 interface Pending {
   readonly header: Header

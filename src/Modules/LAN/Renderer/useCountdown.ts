@@ -1,5 +1,5 @@
 import { type ComputedRef, computed, onBeforeUnmount, ref } from 'vue'
-import { countdownText } from '../Domain/countdownText'
+import { countdownText } from '../Domain/Pairing/countdownText'
 
 const TICK_MS = 250
 

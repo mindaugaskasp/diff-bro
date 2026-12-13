@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
-import { normalizeCode } from '../Domain/normalizeCode'
+import { normalizeCode } from '../Domain/Pairing/normalizeCode'
 import type { LanStore, PairingShown } from './LanStore'
 
 const props = defineProps<{ store: LanStore; pairing: PairingShown }>()

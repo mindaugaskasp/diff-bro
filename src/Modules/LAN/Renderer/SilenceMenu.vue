@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import { SILENCE_ROWS } from '../Domain/silenceRows'
+import { SILENCE_ROWS } from '../Domain/Notification/silenceRows'
 import type { LanStore } from './LanStore'
 
 const props = defineProps<{ store: LanStore }>()

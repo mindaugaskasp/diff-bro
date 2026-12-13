@@ -1,4 +1,4 @@
-import { LAN_PROTOCOL_VERSION } from '../Domain/lanProtocolVersion'
+import { LAN_PROTOCOL_VERSION } from '../Domain/Peer/lanProtocolVersion'
 import { dnsBytes } from './dnsBytes'
 import { IPV4 } from './ipv4'
 import { MDNS } from './mdns'

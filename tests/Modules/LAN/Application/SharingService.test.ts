@@ -4,8 +4,8 @@ import {
   SharingService,
   type Started
 } from '../../../../src/Modules/LAN/Application/SharingService'
-import { defaultSettings } from '../../../../src/Modules/LAN/Domain/defaultSettings'
-import type { LanSettings } from '../../../../src/Modules/LAN/Domain/LanSettings'
+import { defaultSettings } from '../../../../src/Modules/LAN/Domain/Setting/defaultSettings'
+import type { LanSettings } from '../../../../src/Modules/LAN/Domain/Setting/LanSettings'
 import { ANA, NOW, newKeys, newWorld, sharingOver } from '../fakes'
 
 interface Seen {

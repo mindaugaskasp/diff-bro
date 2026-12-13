@@ -1,5 +1,5 @@
 export type { LanClient } from './Contract/LanClient'
-export { isUpdateNeeded } from './Domain/isUpdateNeeded'
+export { isUpdateNeeded } from './Domain/Peer/isUpdateNeeded'
 export { createLanStore } from './Renderer/createLanStore'
 export type { LanDesk, LanEvents } from './Renderer/LanStore'
 export { default as NetworkSettings } from './Renderer/NetworkSettings.vue'

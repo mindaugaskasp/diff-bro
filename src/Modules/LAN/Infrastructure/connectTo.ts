@@ -1,6 +1,6 @@
 import { connect } from 'node:net'
 import type { Connection, ConnectionHandlers } from '../Application/Ports/Connection'
-import type { Endpoint } from '../Domain/Peer'
+import type { Endpoint } from '../Domain/Peer/Peer'
 import { connectionOver } from './connectionOver'
 import { isPrivateAddress } from './isPrivateAddress'
 

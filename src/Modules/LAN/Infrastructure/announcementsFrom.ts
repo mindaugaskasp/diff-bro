@@ -1,4 +1,4 @@
-import { cleanPeerName } from '../Domain/cleanPeerName'
+import { cleanPeerName } from '../Domain/Peer/cleanPeerName'
 import type { DnsRecord, Packet } from './decodePacket'
 import { IPV4 } from './ipv4'
 import { MDNS } from './mdns'

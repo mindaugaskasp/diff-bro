@@ -1,4 +1,4 @@
-import type { Header } from '../Domain/Header'
+import type { Header } from '../Domain/Frame/Header'
 import type { Connection } from './Ports/Connection'
 import type { Network } from './Ports/Network'
 

@@ -1,7 +1,7 @@
 import { t } from '../../../Shared/Ui/Locale/t'
 import { LanStateSchema } from '../Contract/LanStateSchema'
-import { isPopupShown } from '../Domain/isPopupShown'
-import { silenceLabelKey } from '../Domain/silenceLabelKey'
+import { isPopupShown } from '../Domain/Notification/isPopupShown'
+import { silenceLabelKey } from '../Domain/Notification/silenceLabelKey'
 import { clockTime } from './clockTime'
 import type { LanStorePorts, Peer, Self, StateActions } from './LanStore'
 

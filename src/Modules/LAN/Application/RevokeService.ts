@@ -1,7 +1,7 @@
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
-import type { Header } from '../Domain/Header'
+import type { Header } from '../Domain/Frame/Header'
 import { askPeer } from './askPeer'
 import type { Connection, Frame } from './Ports/Connection'
 import type { FrameCrypto } from './Ports/FrameCrypto'

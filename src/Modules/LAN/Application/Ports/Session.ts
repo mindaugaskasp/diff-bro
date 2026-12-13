@@ -1,5 +1,5 @@
-import type { LanSettings } from '../../Domain/LanSettings'
-import type { Endpoint, PeerRow } from '../../Domain/Peer'
+import type { LanSettings } from '../../Domain/Setting/LanSettings'
+import type { Endpoint, PeerRow } from '../../Domain/Peer/Peer'
 
 // The sharing session, as the services above it use it.
 export interface Session {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RateLimit } from '../../../../src/Modules/LAN/Domain/RateLimit'
+import { RateLimit } from '../../../../../src/Modules/LAN/Domain/Throttle/RateLimit'
 
 describe('RateLimit', () => {
   it('lets a few through per key in a window, and counts nothing it turned away', () => {

@@ -6,7 +6,7 @@ import { lanRoutes } from './Infrastructure/lanRoutes'
 import { newSharingService } from './Infrastructure/newSharingService'
 
 export type { Identity, Sharing } from './Application/Ports/Sharing'
-export type { TrustedKey } from './Domain/TrustedKey'
+export type { TrustedKey } from './Domain/Delivery/TrustedKey'
 export type { LanPorts } from './Infrastructure/LanPorts'
 export { lanSession } from './Infrastructure/lanSession'
 

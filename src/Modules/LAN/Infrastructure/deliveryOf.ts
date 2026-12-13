@@ -1,4 +1,4 @@
-import type { Delivery } from '../Domain/Delivery'
+import type { Delivery } from '../Domain/Delivery/Delivery'
 import { isAckValid } from './isAckValid'
 
 function fieldOf(header: unknown, name: string): unknown {

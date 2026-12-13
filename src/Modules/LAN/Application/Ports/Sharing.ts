@@ -1,5 +1,5 @@
-import type { SharedEntry } from '../../Domain/SharedEntry'
-import type { TrustedKey } from '../../Domain/TrustedKey'
+import type { SharedEntry } from '../../Domain/Offer/SharedEntry'
+import type { TrustedKey } from '../../Domain/Delivery/TrustedKey'
 
 export interface Identity {
   readonly priv: { readonly sign: string }

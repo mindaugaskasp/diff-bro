@@ -1,4 +1,4 @@
-import type { LanSettings } from './LanSettings'
+import type { LanSettings } from '../Setting/LanSettings'
 
 // Turning notifications back on ends any silence that was running.
 export function withPopups(settings: LanSettings, hasPopups: boolean): LanSettings {

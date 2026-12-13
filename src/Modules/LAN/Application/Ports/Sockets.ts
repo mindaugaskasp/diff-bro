@@ -1,4 +1,4 @@
-import type { Sighting } from '../../Domain/Peer'
+import type { Sighting } from '../../Domain/Peer/Peer'
 import type { ConnectionHandlers } from './Connection'
 
 // What this computer says of itself, or null while it is hidden.

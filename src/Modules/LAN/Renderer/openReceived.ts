@@ -1,4 +1,4 @@
-import { receivedTag } from '../Domain/receivedTag'
+import { receivedTag } from '../Domain/Offer/receivedTag'
 import type { LanDesk } from './LanStore'
 
 type Fields = Readonly<Record<string, unknown>>

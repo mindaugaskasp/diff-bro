@@ -1,8 +1,8 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { Codes, Exchange } from '../Application/Ports/Codes'
-import { CODE_ALPHABET } from '../Domain/codeAlphabet'
-import { CODE_LENGTH } from '../Domain/codeLength'
-import { normalizeCode } from '../Domain/normalizeCode'
+import { CODE_ALPHABET } from '../Domain/Pairing/codeAlphabet'
+import { CODE_LENGTH } from '../Domain/Pairing/codeLength'
+import { normalizeCode } from '../Domain/Pairing/normalizeCode'
 
 const NONCE_BYTES = 32
 const CONFIRM_LENGTH = 4

@@ -1,4 +1,4 @@
-import { PeerTable } from '../Domain/PeerTable'
+import { PeerTable } from '../Domain/Peer/PeerTable'
 import type { FrameRouterService } from './FrameRouterService'
 import type { ConnectionHandlers } from './Ports/Connection'
 import type { Discovery, Heard, Listener, Presence, Sockets } from './Ports/Sockets'

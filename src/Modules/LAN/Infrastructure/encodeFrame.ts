@@ -1,5 +1,5 @@
-import { FRAME_LIMITS } from '../Domain/frameLimits'
-import { isValidHeader } from '../Domain/isValidHeader'
+import { FRAME_LIMITS } from '../Domain/Frame/frameLimits'
+import { isValidHeader } from '../Domain/Frame/isValidHeader'
 
 const NO_BODY = new Uint8Array(0)
 

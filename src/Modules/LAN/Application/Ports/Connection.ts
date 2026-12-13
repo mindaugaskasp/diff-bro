@@ -1,4 +1,4 @@
-import type { Header } from '../../Domain/Header'
+import type { Header } from '../../Domain/Frame/Header'
 
 export interface Frame {
   readonly header: Header

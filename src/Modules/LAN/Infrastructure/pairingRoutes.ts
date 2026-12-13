@@ -7,7 +7,7 @@ import { cancelPairingChannel } from '../Contract/CancelPairingChannel'
 import { confirmPairingChannel } from '../Contract/ConfirmPairingChannel'
 import { pastePairingCodeChannel } from '../Contract/PastePairingCodeChannel'
 import { submitPairingCodeChannel } from '../Contract/SubmitPairingCodeChannel'
-import { normalizeCode } from '../Domain/normalizeCode'
+import { normalizeCode } from '../Domain/Pairing/normalizeCode'
 
 const FINGERPRINT = /^[0-9a-f]{32}$/
 

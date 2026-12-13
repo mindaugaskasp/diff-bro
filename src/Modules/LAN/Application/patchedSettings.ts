@@ -1,7 +1,7 @@
-import type { LanSettings } from '../Domain/LanSettings'
-import { normalizedSettings } from '../Domain/normalizedSettings'
-import { settingsFileForm } from '../Domain/settingsFileForm'
-import { withPopups } from '../Domain/withPopups'
+import type { LanSettings } from '../Domain/Setting/LanSettings'
+import { normalizedSettings } from '../Domain/Setting/normalizedSettings'
+import { settingsFileForm } from '../Domain/Setting/settingsFileForm'
+import { withPopups } from '../Domain/Notification/withPopups'
 import type { SettingsPatch } from './SettingsPatch'
 
 // Only what was given changes. A name is trimmed and cut like any saved one,

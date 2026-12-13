@@ -1,7 +1,7 @@
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
-import type { Header } from '../Domain/Header'
+import type { Header } from '../Domain/Frame/Header'
 import type { PairingBookService } from './PairingBookService'
 import type { PairingRequest, Stage } from './PairingRequest'
 import { pairingViewOf } from './pairingViewOf'

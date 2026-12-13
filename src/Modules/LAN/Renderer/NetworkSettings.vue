@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import SettingToggle from '../../../Shared/Ui/Control/SettingToggle.vue'
-import { isUpdateNeeded } from '../Domain/isUpdateNeeded'
+import { isUpdateNeeded } from '../Domain/Peer/isUpdateNeeded'
 import type { LanStore } from './LanStore'
 
 const props = defineProps<{ store: LanStore }>()

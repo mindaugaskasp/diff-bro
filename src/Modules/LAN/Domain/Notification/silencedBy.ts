@@ -1,4 +1,4 @@
-import type { LanSettings } from './LanSettings'
+import type { LanSettings } from '../Setting/LanSettings'
 import { SILENCE_CHOICES } from './silenceChoices'
 
 const MINUTE_MS = 60_000

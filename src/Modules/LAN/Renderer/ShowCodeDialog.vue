@@ -4,7 +4,7 @@ import type { CopyText } from '../../../Shared/Ports/CopyText'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
-import { formatCode } from '../Domain/formatCode'
+import { formatCode } from '../Domain/Pairing/formatCode'
 import type { LanStore, PairingShown } from './LanStore'
 import { useCountdown } from './useCountdown'
 

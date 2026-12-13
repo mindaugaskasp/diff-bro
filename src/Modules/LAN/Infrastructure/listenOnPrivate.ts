@@ -1,7 +1,7 @@
 import { type Server, type Socket, createServer } from 'node:net'
 import type { ConnectionHandlers } from '../Application/Ports/Connection'
 import type { Listener } from '../Application/Ports/Sockets'
-import { Admission } from '../Domain/Admission'
+import { Admission } from '../Domain/Throttle/Admission'
 import { connectionOver } from './connectionOver'
 import { isPrivateAddress } from './isPrivateAddress'
 import { SOCKET_LIMITS } from './socketLimits'

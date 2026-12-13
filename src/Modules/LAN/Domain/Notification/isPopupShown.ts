@@ -1,4 +1,4 @@
-import type { LanSettings } from './LanSettings'
+import type { LanSettings } from '../Setting/LanSettings'
 
 export function isPopupShown(settings: LanSettings, now: number): boolean {
   return settings.hasPopups && settings.silencedUntil <= now

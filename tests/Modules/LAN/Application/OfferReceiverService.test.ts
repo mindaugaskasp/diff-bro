@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { OfferReceiverService } from '../../../../src/Modules/LAN/Application/OfferReceiverService'
 import { TrustedSendersService } from '../../../../src/Modules/LAN/Application/TrustedSendersService'
-import type { OfferSummary } from '../../../../src/Modules/LAN/Domain/Offer'
-import { RateLimit } from '../../../../src/Modules/LAN/Domain/RateLimit'
+import type { OfferSummary } from '../../../../src/Modules/LAN/Domain/Offer/Offer'
+import { RateLimit } from '../../../../src/Modules/LAN/Domain/Throttle/RateLimit'
 import { frameCrypto } from '../../../../src/Modules/LAN/Infrastructure/frameCrypto'
 import { ANA, NOW, comparison, inboxOf, newKeys, newWorld, sharingOver, wire } from '../fakes'
 

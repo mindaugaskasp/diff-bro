@@ -1,5 +1,5 @@
-import type { Delivery } from '../../Domain/Delivery'
-import type { TrustedKey } from '../../Domain/TrustedKey'
+import type { Delivery } from '../../Domain/Delivery/Delivery'
+import type { TrustedKey } from '../../Domain/Delivery/TrustedKey'
 
 interface Acked {
   readonly kind: string

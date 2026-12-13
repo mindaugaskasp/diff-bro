@@ -1,4 +1,4 @@
-import type { Header } from '../Domain/Header'
+import type { Header } from '../Domain/Frame/Header'
 import type { Connection, Frame } from './Ports/Connection'
 
 type Handler = (frame: Frame, connection: Connection) => void
