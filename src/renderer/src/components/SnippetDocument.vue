@@ -14,11 +14,11 @@ import SnippetEditorActions from './SnippetEditorActions.vue'
 import { SnippetSecretMask } from '../../../Modules/Snippets/renderer'
 import SnippetHistoryPanel from './SnippetHistoryPanel.vue'
 import SnippetStatusBar from './SnippetStatusBar.vue'
-import SnippetFormatConfirm from './SnippetFormatConfirm.vue'
+import { SnippetFormatConfirm } from '../../../Modules/Snippets/renderer'
 import { useFormatConfirm } from '../../../Modules/Snippets/renderer'
 import { MermaidPreview } from '../../../Modules/Comparison/renderer'
 import { diagramDesk } from '../../../App/Renderer/diagramDesk'
-import FormatToolbar from './FormatToolbar.vue'
+import FormatToolbar from '../../../Shared/Ui/FormatToolbar.vue'
 import { JiraRendered, MarkdownRendered, RenderedEditor } from '../../../Modules/TextTools/renderer'
 import { useTabContent } from '../../../App/Renderer/useTabContent'
 import { t } from '../../../Shared/Ui/t'
@@ -151,7 +151,7 @@ const compareWith = () =>
         <FormatToolbar
           v-if="hasPreview"
           :actions="toolbarActions"
-          :disabled="!editMode"
+          :is-disabled="!editMode"
           @action="applyAction"
         />
         <div

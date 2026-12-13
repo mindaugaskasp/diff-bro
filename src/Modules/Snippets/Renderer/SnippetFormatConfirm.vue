@@ -1,9 +1,9 @@
-<script setup>
+<script setup lang="ts">
 import DialogShell from '../../../Shared/Ui/DialogShell.vue'
 import { MOD } from '../../../Shared/Ui/mod'
 
-defineProps({ name: { type: String, default: '' } })
-const emit = defineEmits(['confirm', 'cancel'])
+withDefaults(defineProps<{ name?: string }>(), { name: '' })
+const emit = defineEmits<{ confirm: []; cancel: [] }>()
 </script>
 
 <template>
