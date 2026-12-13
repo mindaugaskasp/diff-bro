@@ -3,7 +3,6 @@ import pluginVue from 'eslint-plugin-vue'
 import prettier from 'eslint-config-prettier'
 import sonarjs from 'eslint-plugin-sonarjs'
 import globals from 'globals'
-import { legacyConfigBlocks } from './scripts/lib/legacySize.mjs'
 import { featureNames } from './scripts/lib/featureDirs.mjs'
 import { typescriptConfig } from './eslint.typescript.mjs'
 
@@ -158,18 +157,6 @@ export default [
     }
   },
 
-  // Size caps for shipped .js, matching the 250 components already live under.
-  // Files over them today carry an exact entry in LEGACY_SIZE — permission for
-  // what exists, not one line more. Beat a cap and delete the entry;
-  // check-structure.mjs fails on one left behind.
-  {
-    files: ['src/**/*.js'],
-    rules: {
-      'max-lines-per-function': ['error', { max: 60, skipBlankLines: false, skipComments: false }],
-      'max-lines': ['error', { max: 250, skipBlankLines: false, skipComments: false }]
-    }
-  },
-  ...legacyConfigBlocks(),
   // Shipped code only. Tests reach into store internals (`store._shoot`) and
   // e2e namespaces its page-evaluated probes on `window.__…`; both are correct
   // where they are, and neither is naming this app's own surface. A Pinia
@@ -400,6 +387,18 @@ export default [
     rules: { 'no-empty-pattern': 'off' }
   },
 
-  // Last, so a legacy block above cannot loosen a TypeScript file.
-  ...typescriptConfig
+  // Last, so a block above cannot loosen a TypeScript file.
+  ...typescriptConfig,
+
+  // src/ and tests/ are TypeScript. No inline comment can switch this off.
+  {
+    files: ['{src,tests}/**/*.{js,mjs,cjs,jsx}'],
+    linterOptions: { noInlineConfig: true },
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'Program', message: 'src/ and tests/ are TypeScript: write this file as .ts.' }
+      ]
+    }
+  }
 ]

@@ -5,8 +5,13 @@ const stepNamed = (staged: string[], name: string): string[] | undefined =>
   preCommitSteps(staged).find((step) => step.name === name)?.args
 
 describe('preCommitSteps', () => {
-  it('always checks that no JavaScript file was added', () => {
-    expect(preCommitSteps([]).map((step) => step.name)).toEqual(['js remaining'])
+  it('runs nothing when nothing is staged', () => {
+    expect(preCommitSteps([])).toEqual([])
+  })
+
+  it('sends JavaScript under src/ and tests/ to ESLint, which refuses it', () => {
+    const staged = ['src/App/Renderer/probe.js', 'tests/probe.jsx']
+    expect(stepNamed(staged, 'eslint')).toEqual(expect.arrayContaining(staged))
   })
 
   it('sends TypeScript to oxlint, ESLint and Prettier', () => {
@@ -16,16 +21,8 @@ describe('preCommitSteps', () => {
     expect(stepNamed(staged, 'prettier')).toContain('eslint-rules/plugin.ts')
   })
 
-  it('keeps legacy JavaScript away from oxlint, which holds no rule for it', () => {
-    expect(stepNamed(['src/main/kdf.js'], 'oxlint')).toBeUndefined()
-  })
-
-  it('measures naming debt on legacy JavaScript and legacy components only', () => {
-    const staged = ['src/main/kdf.js', 'src/renderer/src/App.vue', 'eslint-rules/plugin.ts']
-    expect(stepNamed(staged, 'naming debt')).toEqual([
-      'src/main/kdf.js',
-      'src/renderer/src/App.vue'
-    ])
+  it('keeps JavaScript away from oxlint, which holds no rule for it', () => {
+    expect(stepNamed(['scripts/check-unused.mjs'], 'oxlint')).toBeUndefined()
   })
 
   it('sends a component under the new layout to oxlint', () => {
@@ -45,9 +42,7 @@ describe('preCommitSteps', () => {
   })
 
   it('never passes a build artefact to a linter', () => {
-    expect(preCommitSteps(['build/main/index.js']).map((step) => step.name)).toEqual([
-      'js remaining'
-    ])
+    expect(preCommitSteps(['build/main/index.js'])).toEqual([])
   })
 })
 

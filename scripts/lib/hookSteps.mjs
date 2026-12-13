@@ -1,8 +1,7 @@
 // What the hooks run, kept apart from running it so the file selection is tested.
 
-const LINTABLE = /\.(js|mjs|cjs|ts|vue)$/
+const LINTABLE = /\.(js|mjs|cjs|jsx|ts|vue)$/
 const TYPESCRIPT = /\.ts$|^src\/(Modules|Shared|App)\/.*\.vue$/
-const LEGACY = /^(src|tests)\/.*\.(js|vue)$/
 // The scope of `npm run format`; anything else has never been held to Prettier.
 const FORMATTED = /^(src\/.*\.(js|ts|vue|css)|tests\/.*\.(js|ts)|eslint-rules\/.*\.ts|[^/]+\.mjs)$/
 const IGNORED = /^(build|dist|node_modules|\.claude|test-results|playwright-report|e2e-failures)\//
@@ -35,15 +34,11 @@ export function preCommitSteps(staged) {
       args: ['--max-warnings', '0', '--no-warn-ignored'],
       files: pick(LINTABLE)
     },
-    { name: 'prettier', bin: ['prettier'], args: ['--check'], files: pick(FORMATTED) },
-    { name: 'naming debt', script: 'scripts/check-naming-debt.mjs', args: [], files: pick(LEGACY) }
+    { name: 'prettier', bin: ['prettier'], args: ['--check'], files: pick(FORMATTED) }
   ]
-  return [
-    ...steps
-      .filter((step) => step.files.length > 0)
-      .map(({ files: targets, ...step }) => ({ ...step, args: [...step.args, ...targets] })),
-    { name: 'js remaining', script: 'scripts/check-js-remaining.mjs', args: [] }
-  ]
+  return steps
+    .filter((step) => step.files.length > 0)
+    .map(({ files: targets, ...step }) => ({ ...step, args: [...step.args, ...targets] }))
 }
 
 export const PRE_PUSH_STEPS = [

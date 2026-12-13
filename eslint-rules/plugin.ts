@@ -22,7 +22,7 @@ import { noNewInApplication } from './rules/noNewInApplication.ts'
 import { noPublicMutableField } from './rules/noPublicMutableField.ts'
 import { preferGuardClause } from './rules/preferGuardClause.ts'
 
-export const NAMING_RULES = {
+const NAMING_RULES = {
   'naming/banned-vocabulary': bannedVocabulary,
   'naming/get-is-allowlisted': getIsAllowlisted,
   'naming/io-verb-is-async': ioVerbIsAsync,
@@ -32,7 +32,7 @@ export const NAMING_RULES = {
   'naming/reader-does-not-mutate': readerDoesNotMutate
 }
 
-// Rules that read the src/Modules layout, so they say nothing about legacy JavaScript.
+// Rules that read the src/Modules layout.
 const LAYOUT_RULES = {
   'naming/class-role-suffix': classRoleSuffix,
   'naming/domain-term-in-glossary': domainTermInGlossary,
