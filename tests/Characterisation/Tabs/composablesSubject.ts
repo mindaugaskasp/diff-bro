@@ -119,7 +119,7 @@ export interface AppUpdate {
 const bridge = (): {
   onAppUpdated: (listener: (version: string) => void) => void
   relaunch: () => Promise<unknown>
-} => Reflect.get(window, 'api') as never
+} => Reflect.get(window, 'api')
 
 // Main's word of a newer build is listened for from here on.
 export const listenForUpdate = (): void => {

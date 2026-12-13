@@ -1,12 +1,12 @@
 import { createPinia } from 'pinia'
-import { afterEach, describe, expect, it } from 'vitest'
-import { type App, type VNode, createApp, h, nextTick } from 'vue'
+import { describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 import type { RunnerClient } from '../../../../src/Modules/Runner/Contract/RunnerClient'
 import type { Language } from '../../../../src/Modules/Runner/Domain/Language/Language'
 import type { RunnerStatus } from '../../../../src/Modules/Runner/Domain/Program/RunnerStatus'
 import { createRunnerStore } from '../../../../src/Modules/Runner/Renderer/createRunnerStore'
 import LanguageRow from '../../../../src/Modules/Runner/Renderer/LanguageRow.vue'
-import { i18n } from '../../../../src/Shared/Ui/Locale/i18n'
+import { mountComponent } from '../../../Shared/Ui/mountComponent'
 
 const OFF = { isEnabled: false, path: null, version: null, stopAfterMinutes: 2, candidates: [] }
 const PYTHON = {
@@ -22,7 +22,6 @@ const PYTHON = {
 
 type Changed = Extract<Awaited<ReturnType<RunnerClient['enableLanguage']>>, { ok: true }>
 
-let app: App | null = null
 let root: HTMLElement = document.createElement('div')
 let asked: unknown[][] = []
 
@@ -54,11 +53,7 @@ async function mountRow(language: Language, changes: Partial<RunnerStatus> = {})
     reports: { onOutput: (): void => undefined, onExit: (): void => undefined }
   })(pinia)
   store.status = status
-  app = createApp({ render: (): VNode => h(LanguageRow, { store, language }) })
-  app.use(pinia).use(i18n)
-  root = document.createElement('div')
-  document.body.append(root)
-  app.mount(root)
+  root = mountComponent(LanguageRow, { store, language }, { pinia }).root
   await nextTick()
 }
 
@@ -77,11 +72,6 @@ async function openMenu(): Promise<void> {
   chevron()?.click()
   await nextTick()
 }
-
-afterEach(() => {
-  app?.unmount()
-  root.remove()
-})
 
 describe('LanguageRow', () => {
   it('shows the program in use in a field, with its version', async () => {
@@ -136,7 +126,6 @@ describe('LanguageRow', () => {
     expect(field().placeholder).toBe('Found when you turn it on')
     expect(field().disabled).toBe(false)
     expect(chevron()).toBeNull()
-    app?.unmount()
     await mountRow('php', { php: { ...OFF, path: '/bin/php', version: '8.3.6' } })
     expect(field().value).toBe('/bin/php')
   })

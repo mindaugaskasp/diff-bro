@@ -40,13 +40,7 @@ withDefaults(defineProps<{ name: string; title?: string }>(), { title: '' })
         :fill="shape.isSolid ? 'currentColor' : undefined"
         :stroke="shape.isSolid ? 'none' : undefined"
       />
-      <line
-        v-else-if="shape.t === 'line'"
-        :x1="shape.x1"
-        :y1="shape.y1"
-        :x2="shape.x2"
-        :y2="shape.y2"
-      />
+      <line v-else :x1="shape.x1" :y1="shape.y1" :x2="shape.x2" :y2="shape.y2" />
     </template>
   </svg>
 </template>

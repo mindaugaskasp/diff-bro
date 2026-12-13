@@ -146,7 +146,7 @@ export interface Handoff {
 const main = (): {
   copyText: (text: string) => Promise<{ ok: boolean }>
   quickLookHide: () => void
-} => Reflect.get(window, 'api') as never
+} => Reflect.get(window, 'api')
 
 export const handoff = (
   library: { load: (id: string) => Promise<string | null> },

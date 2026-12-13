@@ -10,7 +10,11 @@
     "checkJs": false
   },
   "files": [],
-  "include": ["tests/**/*.ts", "scripts/lib/**/*.mjs"],
+  "include": [
+    "tests/**/*.ts",
+    "scripts/lib/**/*.mjs",
+    "src/App/RendererProcess/WindowApi/bridge.d.ts"
+  ],
   "references": [
     {
       "path": "./tsconfig.domain.json"
