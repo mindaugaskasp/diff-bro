@@ -15,7 +15,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/LogSettings.vue': 3,
   'src/renderer/src/components/MenuBar.vue': 2,
   'src/renderer/src/components/QuickLookCompose.vue': 2,
-  'src/renderer/src/components/RetagDiffDialog.vue': 1,
   'src/renderer/src/components/SavedDiffRow.vue': 7,
   'src/renderer/src/components/SavedDiffs.vue': 1,
   'src/renderer/src/components/SavedDiffsSection.vue': 6,

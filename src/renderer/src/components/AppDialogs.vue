@@ -30,7 +30,7 @@ import {
 } from '../../../Modules/Snippets/renderer'
 import SnippetPassphraseDialog from './SnippetPassphraseDialog.vue'
 import { DeleteDiffDialog } from '../../../App/Renderer/vaultViews'
-import RetagDiffDialog from './RetagDiffDialog.vue'
+import RetagDiffDialog from '../../../App/Renderer/SnippetsRetagDiffDialog.vue'
 import { TabCloseDialog, TabEvictDialog } from '../../../Modules/Tabs/renderer'
 import { ConfigBackupDialog } from '../../../Modules/Backup/renderer'
 import { useConfigBackupStore } from '../../../App/Renderer/useConfigBackupStore'
