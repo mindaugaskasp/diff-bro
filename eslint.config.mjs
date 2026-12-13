@@ -3,7 +3,7 @@ import pluginVue from 'eslint-plugin-vue'
 import prettier from 'eslint-config-prettier'
 import sonarjs from 'eslint-plugin-sonarjs'
 import globals from 'globals'
-import { SIZE_EXEMPT, legacyConfigBlocks } from './scripts/lib/legacySize.mjs'
+import { legacyConfigBlocks } from './scripts/lib/legacySize.mjs'
 import { featureNames } from './scripts/lib/featureDirs.mjs'
 import { typescriptConfig } from './eslint.typescript.mjs'
 
@@ -170,10 +170,6 @@ export default [
     }
   },
   ...legacyConfigBlocks(),
-  // A cap on a declaration list fires when you add an icon or a typedef, and
-  // neither file has logic to separate.
-  { files: SIZE_EXEMPT, rules: { 'max-lines': 'off' } },
-
   // Shipped code only. Tests reach into store internals (`store._shoot`) and
   // e2e namespaces its page-evaluated probes on `window.__…`; both are correct
   // where they are, and neither is naming this app's own surface. A Pinia

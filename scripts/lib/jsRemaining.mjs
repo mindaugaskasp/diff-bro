@@ -1,16 +1,10 @@
 // Generated once from the tree on 2026-12-10, then only ever shortened.
 // `node scripts/check-js-remaining.mjs --prune` drops entries whose file is gone.
 export const JS_REMAINING = [
-  'src/renderer/src/composables/useDataDirMove.js',
-  'src/renderer/src/composables/useSettingsDraft.js',
-  'src/renderer/src/composables/useSettingsNav.js',
   'src/renderer/src/main.js',
   'src/renderer/src/monaco-mermaid.js',
   'src/renderer/src/monaco-setup.js',
   'src/renderer/src/quicklook.js',
-  'src/renderer/src/types.js',
-  'tests/renderer/composables/useDataDirMove.test.js',
-  'tests/renderer/composables/useSettingsDraft.test.js',
   'tests/renderer/sfcTemplates.test.js',
   'tests/renderer/styles/tokens.test.js',
   'tests/scripts/checkStructure.test.js',

@@ -15,8 +15,8 @@ import { useRunnerStore } from '../../../App/Renderer/useRunnerStore'
 import ToursSettings from '../../../App/Renderer/OnboardingToursSettings.vue'
 import { useOnboardingStore } from '../../../App/Renderer/useOnboardingStore'
 import { useUiStore } from '../../../App/Renderer/useUiStore'
-import { useSettingsDraft } from '../composables/useSettingsDraft'
-import { useSettingsNav } from '../composables/useSettingsNav'
+import { useSettingsDraft } from '../../../App/Renderer/useSettingsDraft'
+import { useSettingsNav } from '../../../App/Renderer/useSettingsNav'
 import {
   DesktopSettings,
   EditorTextSetting,

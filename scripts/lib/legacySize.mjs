@@ -8,9 +8,6 @@ export const LEGACY_SIZE = {
   'src/renderer/src/monaco-mermaid.js': { fn: 94 }
 }
 
-/** Files whose length is a declaration list, where a cap fires on adding a row. */
-export const SIZE_EXEMPT = ['src/renderer/src/types.js']
-
 export const legacyConfigBlocks = () =>
   Object.entries(LEGACY_SIZE).map(([file, caps]) => ({
     files: [file],

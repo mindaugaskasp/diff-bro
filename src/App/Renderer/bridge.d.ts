@@ -56,6 +56,9 @@ interface Bridge
     readonly { readonly name: string; readonly content: string }[] | null
   >
   readonly relaunch: () => Promise<unknown>
+  // Settings ▸ Storage: main picks the folder and confirms, or says why not.
+  readonly ['dataDirChoose']: () => Promise<LegacyAnswer>
+  readonly ['dataDirReset']: () => Promise<LegacyAnswer>
   // What the in-app menu bar asks of main directly, past the registry.
   readonly quickLookToggle: () => Promise<void>
   readonly toggleDevTools: () => Promise<void>

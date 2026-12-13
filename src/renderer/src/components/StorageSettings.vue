@@ -4,7 +4,7 @@ import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 import BackupSettings from './BackupSettings.vue'
-import { useDataDirMove } from '../composables/useDataDirMove'
+import { useStorageFolderMove } from '../../../App/Renderer/useStorageFolderMove'
 
 // The "Storage" settings pane: where this install's data lives, and what comes
 // back the next time the app opens.
@@ -22,7 +22,7 @@ async function refresh() {
 onMounted(refresh)
 
 // Moving the data folder restarts so key caches rebuild from the new location.
-const move = useDataDirMove()
+const move = useStorageFolderMove()
 async function run(action) {
   busy.value = true
   try {
