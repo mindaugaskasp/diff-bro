@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useImageExportStore } from '../../../App/Renderer/useImageExportStore'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { openSavedDiff } from '../composables/useSavedDiffOpen'
+import { hasOpenedSavedDiff } from '../../../App/Renderer/hasOpenedSavedDiff'
 import { useStorageFolder } from '../../../App/Renderer/useStorageFolder'
 import { rowKind } from '../../../Shared/Ui/rowKind'
 import { DIFF_DRAG_TYPE, setRowDragPayload } from '../../../Modules/Snippets/renderer'
@@ -62,7 +62,7 @@ const state = computed(() => {
 })
 
 async function open() {
-  const ok = await openSavedDiff(props.entry.id)
+  const ok = await hasOpenedSavedDiff(props.entry.id)
   if (!ok) diff.showNotice(t('savedDiffRow.expiredOrUndecryptable'))
 }
 

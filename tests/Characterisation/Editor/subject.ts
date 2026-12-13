@@ -7,15 +7,16 @@ import { vi } from 'vitest'
 import type { ComputedRef, Ref } from 'vue'
 import type { DiffTab } from '../../../src/Modules/Tabs/Domain/DiffTab'
 import { monacoModule } from './fakeMonaco'
-import * as editorText from '../../../src/renderer/src/composables/useEditorText'
-import * as monacoInput from '../../../src/renderer/src/composables/useMonacoInput'
-import * as diffPane from '../../../src/renderer/src/composables/useMonacoDiffPane'
-import * as monacoTheme from '../../../src/renderer/src/composables/useMonacoTheme'
-import * as savedDiffOpen from '../../../src/renderer/src/composables/useSavedDiffOpen'
-import * as tabContent from '../../../src/renderer/src/composables/useTabContent'
-import * as snippetTabs from '../../../src/renderer/src/composables/useSnippetTabs'
-import * as inlineEdit from '../../../src/renderer/src/composables/useSnippetInlineEdit'
-import * as snippetDraft from '../../../src/renderer/src/composables/useSnippetDraft'
+import * as editorText from '../../../src/App/Renderer/useEditorText'
+import * as monacoInput from '../../../src/App/Renderer/useMonacoInput'
+import * as diffPane from '../../../src/App/Renderer/useMonacoDiffPane'
+import { applyMonacoTheme as typedApplyTheme } from '../../../src/App/Renderer/applyMonacoTheme'
+import { MONACO_THEME as TYPED_THEME } from '../../../src/App/Renderer/monacoTheme'
+import { hasOpenedSavedDiff as typedOpened } from '../../../src/App/Renderer/hasOpenedSavedDiff'
+import * as tabContent from '../../../src/App/Renderer/useTabContent'
+import * as snippetTabs from '../../../src/App/Renderer/useSnippetTabs'
+import * as inlineEdit from '../../../src/App/Renderer/useSnippetInlineEdit'
+import * as snippetDraft from '../../../src/App/Renderer/useSnippetDraft'
 
 vi.mock('monaco-editor', async (importOriginal) => monacoModule(await importOriginal()))
 
@@ -39,8 +40,16 @@ export interface EditorText {
   detach: () => void
 }
 
+// The editor's text measures its resting size where no source is named.
+const textOf = (typed: ReturnType<typeof editorText.useEditorText>): EditorText => ({
+  attach: (editor, fontSource): void => {
+    typed.attach(editor, (fontSource ?? editor) as never)
+  },
+  detach: typed.detach
+})
+
 export const useEditorText = (opts?: { ['basePx']?: number }): EditorText =>
-  editorText.useEditorText(opts)
+  textOf(editorText.useEditorText(opts?.basePx === undefined ? {} : { restingPx: opts.basePx }))
 
 // ── the Monaco input ─────────────────────────────────────────────────────────
 
@@ -69,7 +78,7 @@ export interface MonacoInput {
 }
 
 export const useMonacoInput = (args: MonacoInputArgs): MonacoInput =>
-  monacoInput.useMonacoInput(args as never)
+  monacoInput.useMonacoInput(args)
 
 // ── the diff pane and the editor's theme ─────────────────────────────────────
 
@@ -83,19 +92,18 @@ export interface DiffPaneArgs {
 export type LineStats = { additions: number; deletions: number } | null
 
 export const useMonacoDiffPane = (args: DiffPaneArgs): { stats: Ref<LineStats> } =>
-  diffPane.useMonacoDiffPane(args as never)
+  diffPane.useMonacoDiffPane(args)
 
-export const MONACO_THEME: string = monacoTheme.MONACO_THEME
+export const MONACO_THEME: string = TYPED_THEME
 
 export const applyMonacoTheme = (theme: string): void => {
-  monacoTheme.applyMonacoTheme(theme)
+  typedApplyTheme(theme)
 }
 
 // ── a saved diff, and the snippet document's tab ─────────────────────────────
 
 // Renamed for the rule that a boolean answer asks a question.
-export const hasOpenedSavedDiff = async (entryId: string): Promise<boolean> =>
-  savedDiffOpen.openSavedDiff(entryId)
+export const hasOpenedSavedDiff = async (entryId: string): Promise<boolean> => typedOpened(entryId)
 
 export interface TabFields {
   name: Ref<string>
@@ -172,8 +180,14 @@ export interface SnippetDraft {
   expandDiagram: (theme?: string) => void
 }
 
+// The copy answers whether it copied, under its question's name.
+const draftOf = (typed: ReturnType<typeof snippetDraft.useSnippetDraft>): SnippetDraft => ({
+  ...typed,
+  copyContent: typed.hasCopiedContent
+})
+
 export const useSnippetDraft = (host: SnippetHost): SnippetDraft =>
-  snippetDraft.useSnippetDraft(host)
+  draftOf(snippetDraft.useSnippetDraft(host as never))
 
 // ── the snippet document's ways into editing ─────────────────────────────────
 

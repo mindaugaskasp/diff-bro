@@ -37,7 +37,8 @@ interface Editing {
 
 // A copy waiting on its blanks.
 interface PendingFill {
-  readonly name: string
+  // None for a draft with no name yet: the dialog falls back to its own.
+  readonly name?: string | undefined
   readonly content: string
   readonly snippetId?: string | null
 }

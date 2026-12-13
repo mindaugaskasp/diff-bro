@@ -7,7 +7,7 @@ import {
 } from '../../Modules/Snippets/renderer'
 import { isSnippetTab, tabContents } from '../../Modules/Tabs/renderer'
 import { useCommands } from '../../renderer/src/composables/useCommands.js'
-import { openSavedDiff } from '../../renderer/src/composables/useSavedDiffOpen.js'
+import { hasOpenedSavedDiff } from './hasOpenedSavedDiff'
 import { t } from '../../Shared/Ui/t'
 import { dropSide } from './dropSide'
 import { isInDiffRegion } from './isInDiffRegion'
@@ -70,7 +70,8 @@ async function hasDroppedTab(dropped: WindowDrop, comparison: Comparison): Promi
 async function dropDiff(dropped: WindowDrop, comparison: Comparison, id: string): Promise<void> {
   if (!isInDiffRegion(dropped)) return
   // The same act by another gesture, so it cannot fail in silence.
-  if (!(await openSavedDiff(id))) comparison.showNotice(t('savedDiffRow.expiredOrUndecryptable'))
+  if (!(await hasOpenedSavedDiff(id)))
+    comparison.showNotice(t('savedDiffRow.expiredOrUndecryptable'))
 }
 
 async function hasDroppedRow(dropped: WindowDrop, comparison: Comparison): Promise<boolean> {

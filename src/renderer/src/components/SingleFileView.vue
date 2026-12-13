@@ -1,6 +1,6 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { useMonacoInput } from '../composables/useMonacoInput'
+import { useMonacoInput } from '../../../App/Renderer/useMonacoInput'
 import { shaped } from '../utils/props'
 
 const props = defineProps({

@@ -1,6 +1,7 @@
 import * as monaco from 'monaco-editor'
 import type { MergeEditor, Workbench } from '../../Modules/Merge/renderer'
-import { MONACO_THEME, applyMonacoTheme } from '../../renderer/src/composables/useMonacoTheme.js'
+import { applyMonacoTheme } from './applyMonacoTheme'
+import { MONACO_THEME } from './monacoTheme'
 import { useSettingsStore } from './useSettingsStore'
 import { MERGE_EDITOR_OPTIONS } from './mergeEditorOptions'
 

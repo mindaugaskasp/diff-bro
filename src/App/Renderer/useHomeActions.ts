@@ -1,5 +1,5 @@
 import { useCommands } from '../../renderer/src/composables/useCommands.js'
-import { openSavedDiff } from '../../renderer/src/composables/useSavedDiffOpen.js'
+import { hasOpenedSavedDiff } from './hasOpenedSavedDiff'
 import { t } from '../../Shared/Ui/t'
 import { useDiffStore } from './useDiffStore'
 import { useSnippetStore } from './useSnippetStore'
@@ -27,7 +27,7 @@ export function useHomeActions(): {
       return
     }
     if (row.kind === 'snippet') snippets.editingSnippet = { id: row.id }
-    else if (!(await openSavedDiff(row.id)))
+    else if (!(await hasOpenedSavedDiff(row.id)))
       comparison.showNotice(t('savedDiffRow.expiredOrUndecryptable'))
   }
   const deleteItem = (row: HomeRow): void => {

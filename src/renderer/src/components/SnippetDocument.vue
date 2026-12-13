@@ -2,13 +2,13 @@
 import { reactive, ref, computed, watch } from 'vue'
 import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useSnippetDraft } from '../composables/useSnippetDraft'
+import { useSnippetDraft } from '../../../App/Renderer/useSnippetDraft'
 import { useFormatToolbar } from '../../../Modules/TextTools/renderer'
 import { useSnippetEditorView } from '../../../Modules/Snippets/renderer'
-import { useMonacoInput } from '../composables/useMonacoInput'
+import { useMonacoInput } from '../../../App/Renderer/useMonacoInput'
 import { useSnippetFileDrop } from '../../../App/Renderer/useSnippetFileDrop'
 import { useSnippetFindKeys } from '../../../Modules/Snippets/renderer'
-import { useSnippetInlineEdit } from '../composables/useSnippetInlineEdit'
+import { useSnippetInlineEdit } from '../../../App/Renderer/useSnippetInlineEdit'
 import SnippetDocumentHead from './SnippetDocumentHead.vue'
 import SnippetEditorActions from './SnippetEditorActions.vue'
 import { SnippetSecretMask } from '../../../Modules/Snippets/renderer'
@@ -20,7 +20,7 @@ import { MermaidPreview } from '../../../Modules/Comparison/renderer'
 import { diagramDesk } from '../../../App/Renderer/diagramDesk'
 import FormatToolbar from './FormatToolbar.vue'
 import { JiraRendered, MarkdownRendered, RenderedEditor } from '../../../Modules/TextTools/renderer'
-import { useTabContent } from '../composables/useTabContent'
+import { useTabContent } from '../../../App/Renderer/useTabContent'
 import { t } from '../i18n'
 import { docTitleKey } from '../../../Modules/Snippets/renderer'
 import { RunButton, RunGutterButton, RunPane } from '../../../Modules/Runner/renderer'
@@ -77,7 +77,7 @@ const { actions: toolbarActions, applyAction } = useFormatToolbar({
 
 const actions = ref(null)
 async function copyAndFlash() {
-  if (await draft.copyContent()) actions.value?.flash()
+  if (await draft.hasCopiedContent()) actions.value?.flash()
 }
 const { onDropFile } = useSnippetFileDrop(tabs)
 const saveSnippet = () => draft.save(head.value.tagValues())

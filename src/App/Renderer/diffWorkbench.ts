@@ -5,8 +5,9 @@ import {
   type DiffWorkbench,
   diffEditorOptions
 } from '../../Modules/Comparison/renderer'
-import { useEditorText } from '../../renderer/src/composables/useEditorText.js'
-import { MONACO_THEME, applyMonacoTheme } from '../../renderer/src/composables/useMonacoTheme.js'
+import { useEditorText } from './useEditorText'
+import { applyMonacoTheme } from './applyMonacoTheme'
+import { MONACO_THEME } from './monacoTheme'
 import { useTabScroll } from '../../Modules/Tabs/renderer'
 import { useTabsStore } from './useTabsStore'
 import { useSettingsStore } from './useSettingsStore'
@@ -20,7 +21,7 @@ type EditorView = Parameters<DiffEditor['setView']>[0]
 
 interface Following {
   // Keeps the editor on the app's zoom and typeface.
-  readonly text: { attach: (editor: object, fontSource?: object) => void }
+  readonly text: Pick<ReturnType<typeof useEditorText>, 'attach'>
   // Puts a tab back where it was scrolled to, once the diff has laid out.
   readonly restoreScroll: (pane: { setScrollTop: (top: number) => void }) => void
 }

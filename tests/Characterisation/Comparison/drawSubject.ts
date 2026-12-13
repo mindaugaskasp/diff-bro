@@ -4,7 +4,7 @@
 import { renderMermaid as appRender } from '../../../src/App/Renderer/renderMermaid'
 import { warmMermaid as appWarm } from '../../../src/App/Renderer/warmMermaid'
 import { diffEditorOptions } from '../../../src/Modules/Comparison/Domain/diffEditorOptions'
-import { MONACO_THEME } from '../../../src/renderer/src/composables/useMonacoTheme.js'
+import { MONACO_THEME } from '../../../src/App/Renderer/monacoTheme'
 
 // The name the app's own editor theme goes by.
 export const EDITOR_THEME: string = MONACO_THEME
