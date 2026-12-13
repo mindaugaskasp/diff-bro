@@ -1,7 +1,6 @@
 // Generated once from the tree on 2026-12-10, then only ever shortened.
 // `node scripts/check-js-remaining.mjs --prune` drops entries whose file is gone.
 export const JS_REMAINING = [
-  'src/main/bundleUpdate.js',
   'src/main/claude.js',
   'src/main/cliRoute.js',
   'src/main/diffImage.js',
@@ -12,7 +11,6 @@ export const JS_REMAINING = [
   'src/main/mcp.js',
   'src/main/runner.js',
   'src/main/share.js',
-  'src/main/smoke.js',
   'src/main/snippets.js',
   'src/preload/index.js',
   'src/renderer/src/composables/useCommands.js',

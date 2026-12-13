@@ -83,12 +83,14 @@ interface LegacyRunner {
 }
 
 type SyncListen = (name: string, listener: (event: object, request: unknown) => void) => void
+type ListenOnce = (name: string, listener: () => void) => void
 
 export interface LegacyMain {
   // Electron's ipcMain, by the two methods used: nothing here imports Electron.
   // A test that opens no window lends no `on`: nothing waits on a sync channel.
   readonly ipcMain: Readonly<Record<'handle', ChannelHost['listen']>> &
-    Partial<Record<'on', SyncListen>>
+    Partial<Record<'on', SyncListen>> &
+    Partial<Record<'once', ListenOnce>>
   readonly appendLog: (entry: LogRecord) => void
   readonly hashBuffer: (bytes: Uint8Array) => Record<string, string>
   readonly hashFile: (path: string) => Promise<Record<string, string>>

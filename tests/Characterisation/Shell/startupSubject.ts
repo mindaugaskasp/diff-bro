@@ -122,8 +122,9 @@ async function loadGlue(): Promise<Glue> {
   const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
   const demoRoutes = onboardingRoutes()
   const fullScreenRoutes = presentationRoutes(presentationPortsOf())
-  const bundle = (await import('../../../src/main/bundleUpdate.js')) as unknown as Glue
-  const smoke = (await import('../../../src/main/smoke.js')) as unknown as Glue
+  const { watchForBundleUpdate } = await import('../../../src/App/Main/watchForBundleUpdate')
+  const smoke = await import('../../../src/App/Main/reportWhenSmokeTested')
+  const { invokeHandlerNames } = await import('../../../src/App/Main/invokeHandlerNames')
   return {
     // Main now registers the channels with every other module's.
     registerDemoIpc: (): void => {
@@ -132,8 +133,16 @@ async function loadGlue(): Promise<Glue> {
     registerPresentationIpc: (): void => {
       registerRoutes(registerChannels, fullScreenRoutes)
     },
-    watchForBundleUpdate: bundle.watchForBundleUpdate,
-    reportWhenSmokeTested: smoke.reportWhenSmokeTested
+    watchForBundleUpdate,
+    // Main's IPC adapter now lends the renderer's first word and the handlers.
+    reportWhenSmokeTested: (): void => {
+      smoke.reportWhenSmokeTested(
+        (listener) => {
+          held.ipc.once('cli:ready', listener)
+        },
+        () => invokeHandlerNames(held.ipc)
+      )
+    }
   }
 }
 

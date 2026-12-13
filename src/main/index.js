@@ -29,9 +29,8 @@ import { claudeLent } from './claude'
 import { lanLent } from './lan/lanIpc'
 import { runSteps } from '../App/Main/runSteps'
 import { isDebugLaunch } from '../App/Main/isDebugLaunch'
-import { reportWhenSmokeTested } from './smoke'
 import { runnerLent } from './runner'
-import { watchForBundleUpdate } from './bundleUpdate'
+import { watchForBundleUpdate } from '../App/Main/watchForBundleUpdate'
 
 const OPEN_FILE_BATCH_MS = 150
 
@@ -103,7 +102,6 @@ async function boot() {
     setTimeout(() => app.quit(), 150)
     return
   }
-  reportWhenSmokeTested()
   // A `diffbro …` launch is a second instance: the lock hands us its argv and
   // cwd, so the command runs here rather than starting a second app.
   app.on('second-instance', (_event, argv, cwd, additionalData) => {

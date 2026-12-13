@@ -14,6 +14,8 @@ import { quickLookPortsOf } from './quickLookPortsOf'
 import { armShortcutCapture } from './armShortcutCapture'
 import { appMenuPortsOf } from './appMenuPortsOf'
 import { presentationPortsOf } from './presentationPortsOf'
+import { invokeHandlerNames } from './invokeHandlerNames'
+import { reportWhenSmokeTested } from './reportWhenSmokeTested'
 
 export type { LegacyMain } from './LegacyMain'
 
@@ -104,10 +106,23 @@ function listenShortcutCapture(legacy: LegacyMain): void {
   legacy.ipcMain.on?.('quicklook:capturing-shortcut', armShortcutCapture)
 }
 
+// The packaged smoke script's report waits on the renderer's first word.
+function listenSmokeTest(legacy: LegacyMain): void {
+  reportWhenSmokeTested(
+    (listener) => legacy.ipcMain.once?.('cli:ready', listener),
+    () => invokeHandlerNames(legacy.ipcMain)
+  )
+}
+
+function listenOneWay(legacy: LegacyMain): void {
+  listenSmokeTest(legacy)
+  listenShortcutCapture(legacy)
+}
+
 // Until each module owns its own infrastructure, the legacy main process lends
 // its implementations here, and this adapts them to the ports composeMain takes.
 export function startModules(legacy: LegacyMain): MainModules {
-  listenShortcutCapture(legacy)
+  listenOneWay(legacy)
   return composeMain({
     ...textToolsPortsOf(legacy),
     ...clipboardPortsOf(legacy),
