@@ -28,11 +28,14 @@ interface TallShot {
   readonly scroller: Scroller
 }
 
-// The first strip carries the strip over the scrolling part with it; the
-// rest are cut from the scrolling part alone.
+// The first strip carries the strip over the scrolling part with it,
+// where it starts at the pane's top: the two are one box then. Where the
+// scroll stopped short of the lines wanted they sit further down the
+// pane, and the strip is cut from there alone, like every strip after.
 function stripRect(region: CaptureRegion, slice: CaptureSlice, isFirst: boolean): object {
   const { x, y, width } = region.content
-  if (isFirst) return { x, y, width, height: region.editorY - y + slice.height }
+  const hasHeader = isFirst && slice.offsetY === 0
+  if (hasHeader) return { x, y, width, height: region.editorY - y + slice.height }
   return { x, y: region.editorY + slice.offsetY, width, height: slice.height }
 }
 

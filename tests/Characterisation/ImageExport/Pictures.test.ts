@@ -299,7 +299,7 @@ describe('a picture of what is on screen', () => {
     showFiles(studio)
     await studio.exportCurrent()
     expect(studio.camera.slices).toEqual([
-      { rect: { x: 260, y: 88, width: 900, height: HEADER + 200 }, isFirst: true, scrolledTo: 3412 }
+      { rect: { x: 260, y: 140 + 388, width: 900, height: 200 }, isFirst: true, scrolledTo: 3412 }
     ])
     expect(scroller.scrollTop()).toBe(0)
   })
