@@ -12,5 +12,6 @@ declare module 'vue' {
   interface ComponentCustomProps {
     readonly ['dataTour']?: string | undefined
     readonly ['dataTip']?: string | undefined
+    readonly ['dataSection']?: string | undefined
   }
 }

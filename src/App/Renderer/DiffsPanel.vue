@@ -1,28 +1,27 @@
-<script setup>
+<script setup lang="ts">
 import { ref, watch } from 'vue'
-import { useVaultStore } from '../../../App/Renderer/useVaultStore'
-import { useUiStore } from '../../../App/Renderer/useUiStore'
-import DiffsWhoseSwitch from '../../../Shared/Ui/DiffsWhoseSwitch.vue'
-import { useDiffRows } from '../../../App/Renderer/useDiffRows'
-import { DIFF_GROUPS } from '../../../App/Renderer/diffGroups'
-import SavedDiffsSection from '../../../App/Renderer/SavedDiffsSection.vue'
-import ExternalDiffsSection from '../../../App/Renderer/ExternalDiffsSection.vue'
-import { ProposalsGroup } from '../../../App/Renderer/claudeViews'
+import DiffsWhoseSwitch from '../../Shared/Ui/DiffsWhoseSwitch.vue'
+import { ProposalsGroup } from './claudeViews'
+import { DIFF_GROUPS } from './diffGroups'
+import ExternalDiffsSection from './ExternalDiffsSection.vue'
+import SavedDiffsSection from './SavedDiffsSection.vue'
+import { useDiffRows } from './useDiffRows'
+import { useUiStore } from './useUiStore'
+import { useVaultStore } from './useVaultStore'
 
-defineEmits(['manageTag'])
-const props = defineProps({
-  search: { type: String, default: '' },
-  /** @type {import('vue').PropType<string[]>} */
-  tags: { type: Array, default: () => [] }
+defineEmits<{ manageTag: [path: string] }>()
+const props = withDefaults(defineProps<{ search?: string; tags?: readonly string[] }>(), {
+  search: '',
+  tags: () => []
 })
 
 const vault = useVaultStore()
-const ui = useUiStore()
+const shell = useUiStore()
 const whose = ref('mine')
 watch(
-  () => ui.lastCreatedRowId,
+  () => shell.lastCreatedRowId,
   (id) => {
-    const entry = vault.entries.find((e) => e.id === id)
+    const entry = vault.entries.find((saved) => saved.id === id)
     if (entry) whose.value = entry.from ? 'received' : 'mine'
   },
   { immediate: true }
@@ -53,4 +52,4 @@ const received = useDiffRows(() => props, DIFF_GROUPS.received).rows
   </div>
 </template>
 
-<style scoped src="./styles/DiffsPanel.css"></style>
+<style scoped src="./Styles/DiffsPanel.css"></style>
