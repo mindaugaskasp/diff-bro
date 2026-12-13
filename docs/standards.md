@@ -679,6 +679,13 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   coverage rises, never lower it to make a red run green. Electron glue and
   `.vue` files are deliberately outside the measured set — they are verified
   in the Docker env.
+- **A fallback no input reaches is restructured, never excused.** `.at(-1) ?? ''`,
+  `codePointAt(0) ?? 0` and `bytes[i] ?? 0` leave a branch arm no test can take,
+  and there is no `v8 ignore`. Change the code until the type proves presence:
+  iterate instead of indexing, slice by `lastIndexOf` instead of picking from a
+  `split` (`fileNameOf` in `Shared/Kernel`), read `charCodeAt` from a string
+  known to be bytes, end a `v-else-if` chain over a closed union with `v-else`,
+  or return early from a guard that a test does reach.
 - Vitest, jsdom environment (`tests/setup.ts` provides localStorage — Node's
   built-in one is broken in workers). The tree under `tests/` mirrors `src/`:
   `tests/main/`, `tests/renderer/{stores,utils,adapters,composables}/`. A new

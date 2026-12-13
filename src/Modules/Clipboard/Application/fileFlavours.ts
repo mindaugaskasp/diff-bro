@@ -1,3 +1,4 @@
+import { fileNameOf } from '../../../Shared/Kernel/fileNameOf'
 import { fileGroupDescriptor } from './fileGroupDescriptor'
 import { filenamesPlist } from './filenamesPlist'
 import { fileUrl } from './fileUrl'
@@ -29,7 +30,7 @@ function macFlavours(paths: readonly string[]): Flavour[] {
 // Electron cannot put these on the clipboard (see windowsFileDropListCommand).
 // The copy effect is never a move, so the staged file is left to expire.
 function windowsFlavours(paths: readonly string[], bytes: Buffer): Flavour[] {
-  const name = (paths[0] ?? '').split(/[\\/]/).at(-1) ?? ''
+  const name = fileNameOf(paths[0] ?? '')
   return [
     { format: 'FileGroupDescriptorW', buffer: fileGroupDescriptor(name, bytes.length) },
     { format: 'FileContents', buffer: bytes },

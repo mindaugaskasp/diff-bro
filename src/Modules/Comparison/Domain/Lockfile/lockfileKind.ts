@@ -1,4 +1,4 @@
-import { fileNameOf } from '../Opening/fileNameOf'
+import { fileNameOf } from '../../../../Shared/Kernel/fileNameOf'
 import { LOCKFILE_KINDS, type LockfileKind } from './lockfileKinds'
 
 // Whether a file is a lockfile this module reads, by its name alone,

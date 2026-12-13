@@ -1,4 +1,5 @@
 import { err } from '../../../Shared/Kernel/err'
+import { fileNameOf } from '../../../Shared/Kernel/fileNameOf'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import { fileFlavours } from './fileFlavours'
@@ -50,7 +51,7 @@ export class FileCopyService {
     const staged = await this.ports.stage.stage(name, bytes)
     if (!staged.ok) return staged
     const copied = await this.copyPath(staged.value)
-    return copied.ok ? ok(staged.value.split(/[\\/]/).at(-1) ?? '') : copied
+    return copied.ok ? ok(fileNameOf(staged.value)) : copied
   }
 
   // The path is passed by environment and never on the command line, so nothing

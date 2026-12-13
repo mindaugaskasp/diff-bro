@@ -1,4 +1,4 @@
-import { fileNameOf } from '../../Domain/Opening/fileNameOf'
+import { fileNameOf } from '../../../../Shared/Kernel/fileNameOf'
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { openedFileDraft } from '../../Domain/Opening/openedFileDraft'
 import { openWithTarget } from '../../Domain/Opening/openWithTarget'

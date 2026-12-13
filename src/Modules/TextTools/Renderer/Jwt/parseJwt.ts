@@ -6,7 +6,7 @@ const QUAD = 4
 function jsonOf(part: string): unknown {
   const base64 = part.replaceAll('-', '+').replaceAll('_', '/')
   const padded = base64.padEnd(base64.length + ((QUAD - (base64.length % QUAD)) % QUAD), '=')
-  const bytes = Uint8Array.from(atob(padded), (character) => character.codePointAt(0) ?? 0)
+  const bytes = Uint8Array.from(atob(padded), (character) => character.charCodeAt(0))
   return JSON.parse(new TextDecoder().decode(bytes))
 }
 
