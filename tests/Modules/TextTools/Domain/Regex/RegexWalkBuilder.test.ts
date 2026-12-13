@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RegexWalkBuilder } from '../../../../src/Modules/TextTools/Domain/RegexWalkBuilder'
+import { RegexWalkBuilder } from '../../../../../src/Modules/TextTools/Domain/Regex/RegexWalkBuilder'
 
 function matchesIn(pattern: RegExp, subject: string): RegExpExecArray[] {
   return [...subject.matchAll(pattern)]

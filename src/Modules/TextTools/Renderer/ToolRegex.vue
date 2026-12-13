@@ -4,9 +4,9 @@
 import { computed, ref } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import { REGEX_FLAGS } from '../Domain/regexFlags'
-import { replaceAll } from '../Domain/replaceAll'
-import { runRegex } from '../Domain/runRegex'
+import { REGEX_FLAGS } from '../Domain/Regex/regexFlags'
+import { replaceAll } from '../Domain/Regex/replaceAll'
+import { runRegex } from '../Domain/Regex/runRegex'
 import { useCopy } from './useCopy'
 import { useToolDraft } from './useToolDraft'
 

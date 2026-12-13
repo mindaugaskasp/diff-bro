@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Cells interpolate through JiraInline, never v-html (hard rule 8).
 import type { StyleValue } from 'vue'
-import type { Block } from '../Domain/Block'
+import type { Block } from '../Domain/Markup/Block'
 import JiraInline from './JiraInline.vue'
 
 const props = defineProps<{ block: Extract<Block, { type: 'table' }> }>()

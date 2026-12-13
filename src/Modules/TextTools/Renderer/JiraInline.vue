@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Inline runs as real elements, recursing for nested emphasis. All text is
 // interpolated: nothing here is parsed as HTML (hard rule 8).
-import type { Inline } from '../Domain/Inline'
+import type { Inline } from '../Domain/Markup/Inline'
 
 defineProps<{ nodes: readonly Inline[] }>()
 </script>

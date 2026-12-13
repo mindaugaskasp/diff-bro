@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Block } from '../../../../src/Modules/TextTools/Domain/Block'
-import { BlockParser } from '../../../../src/Modules/TextTools/Domain/BlockParser'
+import type { Block } from '../../../../../src/Modules/TextTools/Domain/Markup/Block'
+import { BlockParser } from '../../../../../src/Modules/TextTools/Domain/Markup/BlockParser'
 
 const code = (body: string): Block => ({ type: 'code', code: body })
 

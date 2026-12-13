@@ -1,5 +1,5 @@
 import type { TextCryptEnvelope } from '../Contract/TextCryptEnvelopeSchema'
-import { TextCryptError, type TextCryptErrorCode } from '../Domain/TextCryptError'
+import { TextCryptError, type TextCryptErrorCode } from '../Domain/TextCrypt/TextCryptError'
 import { envelopeOf } from './envelopeOf'
 import { keyMaterialBytes } from './keyMaterialBytes'
 import type { KeyDeriver } from '../../../Shared/Ports/KeyDeriver'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import { FORMAT_TYPES } from '../Domain/formatTypes'
+import { FORMAT_TYPES } from '../Domain/TextFormat/formatTypes'
 
 withDefaults(defineProps<{ isDisabled?: boolean }>(), { isDisabled: false })
 const type = defineModel<string>('type', { required: true })

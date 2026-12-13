@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MarkdownParser } from '../../../../src/Modules/TextTools/Domain/MarkdownParser'
+import { MarkdownParser } from '../../../../../src/Modules/TextTools/Domain/Markup/MarkdownParser'
 
 const parse = (source: string): unknown => new MarkdownParser(source).parse()
 const text = (content: string): unknown => ({ type: 'text', text: content })

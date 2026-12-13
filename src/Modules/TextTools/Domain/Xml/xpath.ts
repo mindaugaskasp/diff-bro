@@ -1,4 +1,4 @@
-import type { PathOutcome } from './PathOutcome'
+import type { PathOutcome } from '../Json/PathOutcome'
 import type { XmlNode } from './XmlNode'
 
 type Found = XmlNode | string

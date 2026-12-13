@@ -1,6 +1,6 @@
-import { faultMessage } from './faultMessage'
-import { type Position, positionAt } from './positionAt'
-import type { Validity } from './Validity'
+import { faultMessage } from '../Regex/faultMessage'
+import { type Position, positionAt } from '../TextFormat/positionAt'
+import type { Validity } from '../TextFormat/Validity'
 
 // V8 names the offset; the line and column are worked out from it.
 function positionIn(message: string, content: string): Partial<Position> {

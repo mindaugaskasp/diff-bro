@@ -1,5 +1,5 @@
 import { maskSql } from './maskSql'
-import type { Validity } from './Validity'
+import type { Validity } from '../TextFormat/Validity'
 
 const STATEMENT_START =
   /^(WITH|SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|TRUNCATE|MERGE|EXPLAIN|BEGIN|COMMIT|ROLLBACK)\b/i

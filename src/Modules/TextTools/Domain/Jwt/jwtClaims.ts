@@ -1,5 +1,5 @@
-import { mediumDateTime } from './mediumDateTime'
-import { relativeTime } from './relativeTime'
+import { mediumDateTime } from '../Epoch/mediumDateTime'
+import { relativeTime } from '../Epoch/relativeTime'
 
 interface TimeClaim {
   readonly key: string

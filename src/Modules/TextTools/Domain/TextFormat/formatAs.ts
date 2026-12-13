@@ -1,8 +1,8 @@
-import { formatJson } from './formatJson'
-import { formatSql } from './formatSql'
-import { formatXml } from './formatXml'
-import { validateSql } from './validateSql'
-import { XmlValidator } from './XmlValidator'
+import { formatJson } from '../Json/formatJson'
+import { formatSql } from '../Sql/formatSql'
+import { formatXml } from '../Xml/formatXml'
+import { validateSql } from '../Sql/validateSql'
+import { XmlValidator } from '../Xml/XmlValidator'
 
 export type Formatted = { readonly ok: true; readonly text: string } | { readonly ok: false }
 

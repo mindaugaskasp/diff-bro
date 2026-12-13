@@ -1,6 +1,6 @@
-import { validateJson } from './validateJson'
+import { validateJson } from '../Json/validateJson'
 import type { Validity } from './Validity'
-import { XmlValidator } from './XmlValidator'
+import { XmlValidator } from '../Xml/XmlValidator'
 
 export type DetectedFormat = Validity & { readonly kind: 'json' | 'xml' }
 

@@ -1,8 +1,8 @@
 import { type StoreDefinition, defineStore } from 'pinia'
 import type { Persistence } from '../../../Shared/Ports/Persistence'
-import { toolById } from '../Domain/toolById'
-import { type ToolRow, toolRows } from '../Domain/toolRows'
-import { TOOLS } from '../Domain/tools'
+import { toolById } from '../Domain/ToolRegistry/toolById'
+import { type ToolRow, toolRows } from '../Domain/ToolRegistry/toolRows'
+import { TOOLS } from '../Domain/ToolRegistry/tools'
 
 interface ToolsState {
   pinned: string[]

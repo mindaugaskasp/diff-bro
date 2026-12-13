@@ -1,4 +1,4 @@
-import { uuidV6From } from '../Domain/uuidV6From'
+import { uuidV6From } from '../Domain/Uuid/uuidV6From'
 import { randomBytes } from './randomBytes'
 
 export function uuidV6(now = Date.now()): string {

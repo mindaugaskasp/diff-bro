@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toCanonicalUuid } from '../../../../src/Modules/TextTools/Domain/toCanonicalUuid'
+import { toCanonicalUuid } from '../../../../../src/Modules/TextTools/Domain/Uuid/toCanonicalUuid'
 
 const HEX = '886313e13b8a53729b900c9aee199e5d'
 const CANONICAL = '886313e1-3b8a-5372-9b90-0c9aee199e5d'

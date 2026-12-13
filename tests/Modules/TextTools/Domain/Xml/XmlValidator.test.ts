@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { XmlValidator } from '../../../../src/Modules/TextTools/Domain/XmlValidator'
+import { XmlValidator } from '../../../../../src/Modules/TextTools/Domain/Xml/XmlValidator'
 
 describe('XmlValidator', () => {
   it('accepts balanced tags', () => {

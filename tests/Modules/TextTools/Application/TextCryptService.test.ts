@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { TextCryptService } from '../../../../src/Modules/TextTools/Application/TextCryptService'
-import { TextCryptError } from '../../../../src/Modules/TextTools/Domain/TextCryptError'
+import { TextCryptError } from '../../../../src/Modules/TextTools/Domain/TextCrypt/TextCryptError'
 import { FakeCipher } from '../FakeCipher'
 import { FAKE_COST, FakeKeyDeriver } from '../FakeKeyDeriver'
 

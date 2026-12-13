@@ -1,10 +1,10 @@
 import { type ComputedRef, type Ref, computed } from 'vue'
-import { applyJiraAction } from '../Domain/applyJiraAction'
-import { applyMarkdownAction } from '../Domain/applyMarkdownAction'
-import { JIRA_ACTIONS } from '../Domain/jiraActions'
-import { MARKDOWN_ACTIONS } from '../Domain/markdownActions'
-import type { SelectionRange } from '../Domain/TextSelection'
-import type { ToolbarAction } from '../Domain/ToolbarAction'
+import { applyJiraAction } from '../Domain/Toolbar/applyJiraAction'
+import { applyMarkdownAction } from '../Domain/Toolbar/applyMarkdownAction'
+import { JIRA_ACTIONS } from '../Domain/Toolbar/jiraActions'
+import { MARKDOWN_ACTIONS } from '../Domain/Toolbar/markdownActions'
+import type { SelectionRange } from '../Domain/Toolbar/TextSelection'
+import type { ToolbarAction } from '../Domain/Toolbar/ToolbarAction'
 
 type SourceEdit = (selection: SelectionRange) => SelectionRange | null
 

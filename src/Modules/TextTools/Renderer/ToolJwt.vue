@@ -4,7 +4,7 @@
 import { computed } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import { jwtClaims } from '../Domain/jwtClaims'
+import { jwtClaims } from '../Domain/Jwt/jwtClaims'
 import { offerToolOutput } from './offerToolOutput'
 import { parseJwt } from './parseJwt'
 import { useCopy } from './useCopy'

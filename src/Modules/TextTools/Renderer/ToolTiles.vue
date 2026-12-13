@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import type { NamedTool } from '../Domain/namedTools'
-import { toolHue } from '../Domain/toolHue'
-import type { ToolRow } from '../Domain/toolRows'
-import { toolTileGroups } from '../Domain/toolTileGroups'
+import type { NamedTool } from '../Domain/ToolRegistry/namedTools'
+import { toolHue } from '../Domain/ToolRegistry/toolHue'
+import type { ToolRow } from '../Domain/ToolRegistry/toolRows'
+import { toolTileGroups } from '../Domain/ToolRegistry/toolTileGroups'
 import type { ToolsStore } from './createToolsStore'
 
 const props = defineProps<{

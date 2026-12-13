@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TextSelection } from '../../../../src/Modules/TextTools/Domain/TextSelection'
+import { TextSelection } from '../../../../../src/Modules/TextTools/Domain/Toolbar/TextSelection'
 
 const rangeOf = (selection: TextSelection): [string, number, number] => [
   selection.text,

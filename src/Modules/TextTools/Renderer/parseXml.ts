@@ -1,6 +1,6 @@
-import type { Validity } from '../Domain/Validity'
-import type { XmlNode } from '../Domain/XmlNode'
-import { XmlValidator } from '../Domain/XmlValidator'
+import type { Validity } from '../Domain/TextFormat/Validity'
+import type { XmlNode } from '../Domain/Xml/XmlNode'
+import { XmlValidator } from '../Domain/Xml/XmlValidator'
 
 export type ParsedXml =
   | { readonly root: XmlNode }

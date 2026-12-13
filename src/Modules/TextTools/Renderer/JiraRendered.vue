@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // A block tree as real elements. All text is interpolated (hard rule 8).
 import { type StyleValue, computed } from 'vue'
-import type { Block } from '../Domain/Block'
-import { parseJira } from '../Domain/parseJira'
+import type { Block } from '../Domain/Markup/Block'
+import { parseJira } from '../Domain/Markup/parseJira'
 import JiraInline from './JiraInline.vue'
 import JiraTable from './JiraTable.vue'
 

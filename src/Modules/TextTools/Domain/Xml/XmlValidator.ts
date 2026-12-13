@@ -1,5 +1,5 @@
-import { type Position, positionAt } from './positionAt'
-import type { Validity } from './Validity'
+import { type Position, positionAt } from '../TextFormat/positionAt'
+import type { Validity } from '../TextFormat/Validity'
 
 // Taken out before the scan, so tag-like text inside them is not read as markup.
 const NOT_MARKUP = [

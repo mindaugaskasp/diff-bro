@@ -1,5 +1,5 @@
-import { stampUuid } from '../Domain/stampUuid'
-import { uuidBytes } from '../Domain/uuidBytes'
+import { stampUuid } from '../Domain/Uuid/stampUuid'
+import { uuidBytes } from '../Domain/Uuid/uuidBytes'
 
 const UUID_BYTES = 16
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { JiraParser } from '../../../../src/Modules/TextTools/Domain/JiraParser'
+import { JiraParser } from '../../../../../src/Modules/TextTools/Domain/Markup/JiraParser'
 
 const parse = (source: string): unknown => new JiraParser(source).parse()
 const text = (content: string): unknown => ({ type: 'text', text: content })

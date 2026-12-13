@@ -1,4 +1,4 @@
-import { DomainError } from '../../../Shared/Kernel/DomainError'
+import { DomainError } from '../../../../Shared/Kernel/DomainError'
 
 export type TextCryptErrorCode =
   'invalid-blob' | 'wrong-passphrase' | 'bad-key' | 'bad-iv' | 'bad-ciphertext' | 'decrypt-failed'

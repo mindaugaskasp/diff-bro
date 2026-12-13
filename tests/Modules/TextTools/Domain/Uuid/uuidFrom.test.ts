@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { clockAndNode } from '../../../../src/Modules/TextTools/Domain/clockAndNode'
-import { gregorianTicks } from '../../../../src/Modules/TextTools/Domain/gregorianTicks'
-import { stampUuid } from '../../../../src/Modules/TextTools/Domain/stampUuid'
-import { uuidBytes } from '../../../../src/Modules/TextTools/Domain/uuidBytes'
-import { uuidText } from '../../../../src/Modules/TextTools/Domain/uuidText'
-import { uuidV1From } from '../../../../src/Modules/TextTools/Domain/uuidV1From'
-import { uuidV6From } from '../../../../src/Modules/TextTools/Domain/uuidV6From'
-import { uuidV7From } from '../../../../src/Modules/TextTools/Domain/uuidV7From'
+import { clockAndNode } from '../../../../../src/Modules/TextTools/Domain/Uuid/clockAndNode'
+import { gregorianTicks } from '../../../../../src/Modules/TextTools/Domain/Uuid/gregorianTicks'
+import { stampUuid } from '../../../../../src/Modules/TextTools/Domain/Uuid/stampUuid'
+import { uuidBytes } from '../../../../../src/Modules/TextTools/Domain/Uuid/uuidBytes'
+import { uuidText } from '../../../../../src/Modules/TextTools/Domain/Uuid/uuidText'
+import { uuidV1From } from '../../../../../src/Modules/TextTools/Domain/Uuid/uuidV1From'
+import { uuidV6From } from '../../../../../src/Modules/TextTools/Domain/Uuid/uuidV6From'
+import { uuidV7From } from '../../../../../src/Modules/TextTools/Domain/Uuid/uuidV7From'
 
 const ALL_ONES = new Uint8Array(16).fill(0xff)
 const ALL_ZEROS = new Uint8Array(16)

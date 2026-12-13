@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { parseMarkdown } from '../Domain/parseMarkdown'
+import { parseMarkdown } from '../Domain/Markup/parseMarkdown'
 import JiraRendered from './JiraRendered.vue'
 
 const props = withDefaults(defineProps<{ content?: string; isTickable?: boolean }>(), {
