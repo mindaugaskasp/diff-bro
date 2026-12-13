@@ -1,7 +1,7 @@
 import { computed, onScopeDispose, ref, watch, watchEffect } from 'vue'
 import { useUiStore } from '../../stores/uiStore'
 import { useOnboardingStore } from './onboardingStore'
-import { isTipQuiet } from './tipSchedule'
+import { isTipQuiet } from '../../../../Modules/Onboarding/renderer'
 
 const INSET = 16
 
@@ -46,12 +46,12 @@ export function useDailyTip() {
   watchEffect(() => {
     if (!tour.tipDue) return
     const quiet = isTipQuiet({
-      running: tour.isRunning,
-      doneCard: !!tour.doneCard,
-      releaseCard: !!tour.releaseCard || tour.pendingReleases.length > 0,
-      dialogOpen: ui.hasOpenDialog,
-      offering: tour.isOffering,
-      firstDay: tour.tips.since === tour.tipDue
+      isRunning: tour.isRunning,
+      hasDoneCard: !!tour.doneCard,
+      hasReleaseCard: !!tour.releaseCard || tour.pendingReleases.length > 0,
+      isDialogOpen: ui.hasOpenDialog,
+      isOffering: tour.isOffering,
+      isFirstDay: tour.tips.since === tour.tipDue
     })
     if (quiet) tour.presentTip()
   })

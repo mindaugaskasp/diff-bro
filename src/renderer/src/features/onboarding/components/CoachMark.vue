@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { shaped } from '../../../utils/props'
-import { COACH_W, coachPlacement } from '../coachPlacement'
+import { COACH_WIDTH as COACH_W, coachPlacement } from '../../../../../Modules/Onboarding/renderer'
 
 const props = defineProps({
   /** @type {import('vue').PropType<import('../../../types').TourStep>} */

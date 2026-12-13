@@ -2,21 +2,26 @@ import { tabContents } from '../../../../Modules/Tabs/renderer'
 import { defineStore } from 'pinia'
 import { useTabsStore } from '../../../../App/Renderer/useTabsStore'
 import { useUiStore } from '../../stores/uiStore'
-import { SAMPLE_LINE, TOURS } from './tourRegistry'
-import { endedTours, isOfferOpen, pendingReleases, settledReleases, tourRows } from './tourPlan'
 import { appVersion, readProgress, saveProgress } from './onboardingPersist'
 import { openSample } from './tourSample'
 import { prepareTour } from './tourPrep'
-import { TIPS } from './tips'
 import { prepareTip } from './tipPrep'
 import {
+  SAMPLE_LINE,
+  TIPS,
+  TOURS,
   broughtBackTips,
+  endedTours,
+  isOfferOpen,
   isTipDue,
   knewTip,
   localDay,
+  pendingReleases,
   presentedTips,
-  tipQueue
-} from './tipSchedule'
+  settledReleases,
+  tipQueue,
+  tourRows
+} from '../../../../Modules/Onboarding/renderer'
 
 export const useOnboardingStore = defineStore('onboarding', {
   state: () => ({

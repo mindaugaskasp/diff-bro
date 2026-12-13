@@ -3,11 +3,33 @@
 // is kept, the releases a profile has yet to be offered, and the queue
 // of tips. The suites beside it are frozen through the conversion; only
 // these bindings move.
-import * as placement from '../../../src/renderer/src/features/onboarding/coachPlacement.js'
-import * as schedule from '../../../src/renderer/src/features/onboarding/tipSchedule.js'
-import { TIPS as LEGACY_TIPS } from '../../../src/renderer/src/features/onboarding/tips.js'
-import * as plan from '../../../src/renderer/src/features/onboarding/tourPlan.js'
-import * as registry from '../../../src/renderer/src/features/onboarding/tourRegistry.js'
+import * as own from '../../../src/Modules/Onboarding/renderer'
+
+const placement = { COACH_W: own.COACH_WIDTH, coachPlacement: own.coachPlacement }
+const schedule = {
+  localDay: own.localDay,
+  tipsOf: (stored: unknown, since?: { since: string | null }): unknown =>
+    own.tipsOf(stored, since?.since ?? null),
+  isTipDue: own.isTipDue,
+  isTipQuiet: own.isTipQuiet,
+  tipQueue: own.tipQueue,
+  presentedTips: own.presentedTips,
+  knewTip: own.knewTip,
+  broughtBackTips: own.broughtBackTips
+}
+const LEGACY_TIPS = own.TIPS
+const withExamples = (library: unknown): unknown => ({
+  ...(library as object),
+  exampleTag: 'example'
+})
+const plan = {
+  ...own,
+  isFreshProfile: (stored: unknown, library: unknown): unknown =>
+    own.isFreshProfile(stored, withExamples(library) as never),
+  onboardingOf: (stored: unknown, library: unknown): unknown =>
+    own.onboardingOf(stored, withExamples(library) as never)
+}
+const registry = own
 
 type Loose = (...given: readonly unknown[]) => unknown
 const run = (rule: unknown, ...given: readonly unknown[]): never =>
@@ -39,7 +61,7 @@ export interface Tour extends Fields {
   readonly steps: readonly Fields[]
 }
 
-export const TOURS = registry.TOURS as readonly Tour[]
+export const TOURS = registry.TOURS as unknown as readonly Tour[]
 export const SAMPLE_LINE: string = registry.SAMPLE_LINE
 export const tourById = (id: unknown): Tour | null => run(registry.tourById, id)
 export const SCHEMA: number = plan.SCHEMA
@@ -81,7 +103,7 @@ export const isFreshProfile = (stored: unknown, library: Library): boolean =>
   run(plan.isFreshProfile, stored, library)
 // The progress a file holds, read back into range.
 export const onboardingOf = (stored: unknown, library: Library): Fields =>
-  askedFlags(run(plan.readOnboarding, stored, library))
+  askedFlags(run(plan.onboardingOf, stored, library))
 // What of the progress is written to the file, under the file's names.
 export const storedOnboarding = (state: Fields): Fields => run(plan.storedOnboarding, bare(state))
 export const tourStatus = (tours: Fields, id: string): string => run(plan.tourStatus, tours, id)
@@ -106,12 +128,7 @@ export const pendingReleases = (
 export const releaseOffer = (
   pending: readonly string[],
   busy: { isRunning: boolean; isDialogOpen: boolean; hasDoneCard: boolean }
-): string[] =>
-  run(plan.releaseOffer, pending, {
-    running: busy.isRunning,
-    dialogOpen: busy.isDialogOpen,
-    doneCard: busy.hasDoneCard
-  })
+): string[] => run(plan.releaseOffer, pending, busy)
 export const isNewTour = (state: Fields, tour: Tour, appVersion: string): boolean =>
   run(plan.isNewTour, bare(state), tour, appVersion)
 
@@ -129,8 +146,7 @@ export const tourRows = (
     tours: Record<string, unknown>[]
     releases: { version: string; rows: Record<string, unknown>[] }[]
   }
-  const typedRow = ({ done, ...rest }: Record<string, unknown>): TourRow =>
-    ({ ...rest, isDone: done }) as TourRow
+  const typedRow = (row: Record<string, unknown>): TourRow => row as TourRow
   return {
     tours: rows.tours.map(typedRow),
     releases: rows.releases.map((release) => ({ ...release, rows: release.rows.map(typedRow) }))
@@ -152,11 +168,11 @@ const typedTips = (held: Record<string, unknown>): TipState => {
 }
 const legacyTips = ({ isOn, ...rest }: TipState): Fields => ({ ...rest, on: isOn })
 
-export const TIPS = LEGACY_TIPS as readonly (Fields & { id: string })[]
+export const TIPS = LEGACY_TIPS as unknown as readonly (Fields & { id: string })[]
 export const localDay = (day: Date): string => run(schedule.localDay, day)
 export const tipsOf = (stored: unknown, since?: string | null): TipState =>
   typedTips(
-    since === undefined ? run(schedule.readTips, stored) : run(schedule.readTips, stored, { since })
+    since === undefined ? run(schedule.tipsOf, stored) : run(schedule.tipsOf, stored, { since })
   )
 export const isTipDue = (tips: TipState, today: string): boolean =>
   run(schedule.isTipDue, legacyTips(tips), today)
@@ -167,15 +183,7 @@ export const isTipQuiet = (busy: {
   isDialogOpen: boolean
   isOffering: boolean
   isFirstDay: boolean
-}): boolean =>
-  run(schedule.isTipQuiet, {
-    running: busy.isRunning,
-    doneCard: busy.hasDoneCard,
-    releaseCard: busy.hasReleaseCard,
-    dialogOpen: busy.isDialogOpen,
-    offering: busy.isOffering,
-    firstDay: busy.isFirstDay
-  })
+}): boolean => run(schedule.isTipQuiet, busy)
 export const tipQueue = (
   tips: TipState,
   tipRegistry: readonly Fields[],

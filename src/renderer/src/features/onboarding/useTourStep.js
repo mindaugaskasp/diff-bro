@@ -5,7 +5,7 @@ import { useTabsStore } from '../../../../App/Renderer/useTabsStore'
 import { useUiStore } from '../../stores/uiStore'
 import { useVaultStore } from '../../../../App/Renderer/useVaultStore'
 import { useOnboardingStore } from './onboardingStore'
-import { isSampleFound } from './tourPlan'
+import { isSampleFound } from '../../../../Modules/Onboarding/renderer'
 import { isSampleOnScreen } from './tourSample'
 import { watchDiagramsTour, watchSnippetsTour, watchTourTab } from './tourWatchers'
 

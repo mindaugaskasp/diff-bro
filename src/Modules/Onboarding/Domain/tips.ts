@@ -1,7 +1,8 @@
+import type { Tip } from './Tip'
+
 // Shown in this order; a release's own tips (`release`, `introducedIn`) go first while it runs.
 
-/** @type {import('../../types').Tip[]} */
-export const TIPS = [
+export const TIPS: readonly Tip[] = [
   {
     id: 'hash-scope-search',
     titleKey: 'tips.hashScope.title',

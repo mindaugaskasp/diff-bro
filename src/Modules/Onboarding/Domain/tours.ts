@@ -1,9 +1,8 @@
+import type { Tour } from './Tour'
+
 // Literal copy keys, so check:i18n sees them; `{example}` and `{v2}` stand for the Diagrams snippets.
 
-/** What *Use a sample* puts in the Snippets tour's editor. */
-export const SAMPLE_LINE = 'Deploying {{service}} to staging on {{today}}'
-
-const CORE = {
+const CORE: Tour = {
   id: 'core',
   introducedIn: '0.16.0',
   nameKey: 'onboarding.core.name',
@@ -45,7 +44,7 @@ const CORE = {
   ]
 }
 
-const SNIPPETS = {
+const SNIPPETS: Tour = {
   id: 'snippets',
   introducedIn: '0.16.0',
   nameKey: 'onboarding.snippets.name',
@@ -102,7 +101,7 @@ const SNIPPETS = {
   ]
 }
 
-const DIAGRAMS = {
+const DIAGRAMS: Tour = {
   id: 'diagrams',
   introducedIn: '0.16.0',
   nameKey: 'onboarding.diagrams.name',
@@ -147,8 +146,4 @@ const DIAGRAMS = {
   ]
 }
 
-/** @type {import('../../types').Tour[]} */
-export const TOURS = [CORE, SNIPPETS, DIAGRAMS]
-
-/** @returns {import('../../types').Tour|null} */
-export const tourById = (id) => TOURS.find((tour) => tour.id === id) ?? null
+export const TOURS: readonly Tour[] = [CORE, SNIPPETS, DIAGRAMS]

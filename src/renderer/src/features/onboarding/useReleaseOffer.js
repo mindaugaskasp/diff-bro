@@ -1,7 +1,7 @@
 import { computed, watchEffect } from 'vue'
 import { useUiStore } from '../../stores/uiStore'
 import { useOnboardingStore } from './onboardingStore'
-import { compareVersions, releaseOffer } from './tourPlan'
+import { compareVersions, releaseOffer } from '../../../../Modules/Onboarding/renderer'
 
 /** The card after an update: it waits for a quiet moment, then shows once. */
 export function useReleaseOffer() {
@@ -11,9 +11,9 @@ export function useReleaseOffer() {
   watchEffect(() => {
     if (tour.releaseCard) return
     const ids = releaseOffer(tour.pendingReleases, {
-      running: tour.isRunning,
-      dialogOpen: ui.hasOpenDialog,
-      doneCard: !!tour.doneCard
+      isRunning: tour.isRunning,
+      isDialogOpen: ui.hasOpenDialog,
+      hasDoneCard: !!tour.doneCard
     })
     if (ids.length) tour.presentReleases(ids)
   })

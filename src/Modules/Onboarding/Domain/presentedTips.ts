@@ -1,0 +1,6 @@
+import type { TipState } from './Tip'
+
+// The tips once one was shown today.
+export function presentedTips(tips: TipState, id: string, today: string): TipState {
+  return { ...tips, seen: [...new Set([...tips.seen, id])], shownOn: today }
+}

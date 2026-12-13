@@ -18,9 +18,9 @@ defineEmits(['take'])
       <span class="tr-summary">{{ $t(row.summaryKey, { count: row.steps }) }}</span>
     </span>
     <span v-if="row.isNew" class="new-badge">{{ $t('settingsTours.new') }}</span>
-    <span v-else-if="row.done" class="tr-state">{{ $t('settingsTours.done') }}</span>
+    <span v-else-if="row.isDone" class="tr-state">{{ $t('settingsTours.done') }}</span>
     <button type="button" class="btn btn-sm" :disabled="disabled" @click="$emit('take', row.id)">
-      {{ row.done ? $t('settingsTours.replay') : $t('settingsTours.start') }}
+      {{ row.isDone ? $t('settingsTours.replay') : $t('settingsTours.start') }}
     </button>
   </div>
 </template>
