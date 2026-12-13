@@ -58,6 +58,8 @@ interface Bridge
   // told to be silent while a new one is captured.
   readonly quickLookSetShortcut: (accelerator: string) => Promise<LegacyAnswer>
   readonly quickLookCapturingShortcut: (isCapturing: boolean) => void
+  // The launcher asks main to hide it once a copy has been taken.
+  readonly quickLookHide: () => Promise<unknown>
   // Main says each time the window enters or leaves full screen.
   readonly onFullScreenChange: (listener: (isFullScreen: boolean) => void) => void
   // A file the person picks, read by legacy main: its name and text, or null

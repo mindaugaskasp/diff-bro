@@ -1,9 +1,9 @@
 import type { QuickLookRow } from './QuickLookRow'
 
 interface SnippetEntry {
-  readonly id: string
+  readonly id?: string | undefined
   readonly name: string
-  readonly createdAt: number
+  readonly createdAt?: number | undefined
   readonly tags?: readonly string[] | undefined
   readonly color?: string | null | undefined
   readonly ['favorite']?: boolean | undefined
@@ -23,12 +23,12 @@ export function snippetRows<TEntry extends SnippetEntry>(
   library: Library<TEntry>
 ): QuickLookRow[] {
   return entries
-    .toSorted((first, second) => second.createdAt - first.createdAt)
+    .toSorted((first, second) => (second.createdAt ?? 0) - (first.createdAt ?? 0))
     .map((entry) => {
       const shown = library.languageOf(entry)
       return {
         kind: 'snippet',
-        id: entry.id,
+        id: entry.id ?? '',
         name: entry.name,
         tags: entry.tags ?? [],
         isSecret: library.isSecret(entry),

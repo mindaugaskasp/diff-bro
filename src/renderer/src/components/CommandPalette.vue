@@ -1,7 +1,7 @@
 <script setup>
 // A ⌘K-style palette over every menu command. The command list comes from the
 // same buildMenus() the menu bar uses (flattened, no duplication); matching is
-// the shared rank(), and the keyboard driver is useQuickLookKeys with its
+// the shared rank(), and the keyboard driver is useRowKeys with its
 // list-only defaults — so all the event logic stays in tested composables.
 import { computed, onMounted, ref, watch } from 'vue'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
@@ -11,7 +11,7 @@ import { flattenCommands } from '../utils/commandPalette'
 import { TOOLS, namedTools, toolPaletteItems } from '../../../Modules/TextTools/renderer'
 import { t } from '../i18n'
 import { rankedMatches as rank } from '../../../Shared/Ui/rankedMatches'
-import { useQuickLookKeys } from '../composables/useQuickLookKeys'
+import { useRowKeys } from '../../../Shared/Ui/useRowKeys'
 import { useBackdropClose } from '../../../Shared/Ui/useBackdropClose'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import { useUiStore } from '../stores/uiStore'
@@ -54,7 +54,7 @@ function choose(i) {
   else cmd.run()
 }
 
-const { onKeydown } = useQuickLookKeys({
+const { onKeydown } = useRowKeys({
   count: () => results.value.length,
   selected,
   onChoose: choose,

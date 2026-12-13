@@ -34,14 +34,14 @@ const {
   compose
 } = useQuickLook()
 const {
-  composing,
+  isComposing: composing,
   name: composeName,
   body: composeBody,
   language: composeLanguage,
   resolvedLanguage: composeResolved,
   canSave: composeCanSave,
-  dirty: composeDirty,
-  saving: composeSaving,
+  isDirty: composeDirty,
+  isSaving: composeSaving,
   open: openCompose,
   cancel: cancelCompose,
   save: saveCompose

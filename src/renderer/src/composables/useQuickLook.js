@@ -1,10 +1,17 @@
 import { ref } from 'vue'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { isSelectableRow } from '../../../Modules/QuickLook/renderer'
-import { useQuickLookResults } from './useQuickLookResults'
-import { useQuickLookKeys } from './useQuickLookKeys'
-import { useQuickLookCompose } from './useQuickLookCompose'
-import { useQuickLookHandoff } from './useQuickLookHandoff'
+import {
+  isSelectableRow,
+  useComposeSheet,
+  useLauncherHandoff,
+  useLauncherRows
+} from '../../../Modules/QuickLook/renderer'
+import { useRowKeys } from '../../../Shared/Ui/useRowKeys'
+import {
+  composeLanguages,
+  handoffPorts,
+  launcherSources
+} from '../../../App/Renderer/launcherPorts'
 
 // State for the floating quick look-up. The launcher stays lightweight (no
 // Monaco/Mermaid) so a summon is instant — it lists snippets and the inline
@@ -12,7 +19,7 @@ import { useQuickLookHandoff } from './useQuickLookHandoff'
 
 // → drills into the tools section, or into a tool; ← closes the section again.
 function toolsDrill({ current, selected, toolsOpen, toggleTools, choose }) {
-  function onExpand() {
+  function hasExpanded() {
     const it = current.value
     if (it?.kind === 'tools') {
       toolsOpen.value = true
@@ -25,12 +32,12 @@ function toolsDrill({ current, selected, toolsOpen, toggleTools, choose }) {
     }
     return false
   }
-  function onCollapse() {
+  function hasCollapsed() {
     if (!toolsOpen.value) return false
     toggleTools()
     return true
   }
-  return { onExpand, onCollapse }
+  return { hasExpanded, hasCollapsed }
 }
 
 export function useQuickLook() {
@@ -38,11 +45,13 @@ export function useQuickLook() {
   const query = ref('')
   const selected = ref(0)
 
-  const { results, current, toolsOpen, toggleTools, reset } = useQuickLookResults({
-    snippets,
-    query,
-    selected
-  })
+  const {
+    results,
+    current,
+    isToolsOpen: toolsOpen,
+    toggleTools,
+    reset
+  } = useLauncherRows(launcherSources(snippets), query, selected)
   // A convert tool opens the inline panel; a snippet/diff opens in the main
   // window. Convert never raises the app — the whole point of doing it here.
   const convertTool = ref(null) // { id, name, panel } | null
@@ -52,9 +61,7 @@ export function useQuickLook() {
     convertTool.value = null
   }
 
-  // add() pushes onto this window's own entries, so the list updates without a
-  // reload; the main window picks it up on its next reload().
-  const compose = useQuickLookCompose({ snippets, current })
+  const compose = useComposeSheet({ library: snippets, languages: composeLanguages, current })
   const startCompose = () => compose.open({ name: query.value.trim() })
 
   const openInApp = (it) => window.api.quickLookOpen({ kind: it.kind, id: it.id })
@@ -75,7 +82,7 @@ export function useQuickLook() {
   }
 
   async function openFromSheet() {
-    const unsaved = compose.dirty.value || !compose.editing.value
+    const unsaved = compose.isDirty.value || !compose.isEditing.value
     const id = unsaved ? await compose.save() : compose.editingId.value
     if (id) openInApp({ kind: 'snippet', id })
   }
@@ -85,8 +92,8 @@ export function useQuickLook() {
     if (it && (it.kind === 'snippet' || it.kind === 'diff')) openInApp(it)
   }
 
-  const handoff = useQuickLookHandoff({ snippets, results })
-  const { closing, copied, copiedName, copiedIndex, copy } = handoff
+  const handoff = useLauncherHandoff(handoffPorts(snippets), results)
+  const { isClosing: closing, isCopied: copied, copiedName, copiedIndex, copy } = handoff
   const dismiss = () => handoff.animateOut()
 
   // Separate Pinia instance from the main window — re-read the snippet library on
@@ -98,7 +105,7 @@ export function useQuickLook() {
   // throw both away.
   function refresh() {
     snippets.reload()
-    if (compose.dirty.value || convertTool.value) return
+    if (compose.isDirty.value || convertTool.value) return
     query.value = ''
     reset()
     handoff.reset()
@@ -106,7 +113,7 @@ export function useQuickLook() {
     compose.cancel()
   }
 
-  const { onKeydown } = useQuickLookKeys({
+  const { onKeydown } = useRowKeys({
     count: () => results.value.length,
     selected,
     onChoose: choose,

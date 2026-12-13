@@ -3,11 +3,18 @@
 // snippet, the copy that hands one over and hides the card, and the
 // launcher that ties them together. The suite beside it is frozen
 // through the conversion; only these bindings move.
-import type { Ref } from 'vue'
-import { useQuickLookCompose } from '../../../src/renderer/src/composables/useQuickLookCompose.js'
-import { useQuickLookHandoff } from '../../../src/renderer/src/composables/useQuickLookHandoff.js'
-import { useQuickLookKeys } from '../../../src/renderer/src/composables/useQuickLookKeys.js'
-import { useQuickLookResults } from '../../../src/renderer/src/composables/useQuickLookResults.js'
+import { type Ref, ref } from 'vue'
+import { detectSnippetLanguage } from '../../../src/App/Renderer/detectSnippetLanguage'
+import { convertRows } from '../../../src/Modules/QuickLook/Domain/convertRows'
+import { snippetRows } from '../../../src/Modules/QuickLook/Domain/snippetRows'
+import { useComposeSheet } from '../../../src/Modules/QuickLook/Renderer/useComposeSheet'
+import { useLauncherHandoff } from '../../../src/Modules/QuickLook/Renderer/useLauncherHandoff'
+import { useLauncherRows } from '../../../src/Modules/QuickLook/Renderer/useLauncherRows'
+import { effectiveLanguage, isSecret, languageOf } from '../../../src/Modules/Snippets/renderer'
+import { toolById } from '../../../src/Modules/TextTools/renderer'
+import { loadPersistedJson } from '../../../src/renderer/src/persist.js'
+import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
+import { useRowKeys } from '../../../src/Shared/Ui/useRowKeys'
 
 type Row = Readonly<Record<string, unknown>>
 
@@ -38,12 +45,12 @@ export interface KeyWiring {
 }
 
 export const launcherKeys = (wiring: KeyWiring): { onKeydown: (pressed: KeyPress) => void } => {
-  const { hasExpanded, hasCollapsed, ...rest } = wiring
-  return useQuickLookKeys({
-    ...rest,
-    ...(hasExpanded ? { onExpand: hasExpanded } : {}),
-    ...(hasCollapsed ? { onCollapse: hasCollapsed } : {})
-  }) as never
+  const { onKeydown } = useRowKeys(wiring)
+  return {
+    onKeydown: (pressed): void => {
+      onKeydown(pressed as never)
+    }
+  }
 }
 
 // ── the rows ─────────────────────────────────────────────────────────────────
@@ -59,17 +66,26 @@ export interface LauncherRows {
 
 // The rows of a library, with the tools last used as the main window
 // stored them.
+const recentTools = (): readonly string[] => {
+  const ids: unknown = Reflect.get(loadPersistedJson('settings'), 'recentTools')
+  return Array.isArray(ids) ? (ids as string[]) : []
+}
+
 export const launcherRows = (
   library: { entries: readonly object[] },
   query: Ref<string>,
   selected: Ref<number>
 ): LauncherRows => {
-  const legacy = useQuickLookResults({
-    snippets: library,
+  const translate = createTranslator('en')
+  return useLauncherRows(
+    {
+      snippetRows: () => snippetRows(library.entries as never[], { languageOf, isSecret }),
+      toolRows: () => convertRows({ translate, toolOf: toolById }),
+      recentTools
+    },
     query,
     selected
-  } as never) as unknown as Omit<LauncherRows, 'isToolsOpen'> & { toolsOpen: Ref<boolean> }
-  return { ...legacy, isToolsOpen: legacy.toolsOpen }
+  ) as unknown as LauncherRows
 }
 
 // ── the sheet ────────────────────────────────────────────────────────────────
@@ -101,19 +117,17 @@ export interface ComposeSheet {
 export const composeSheet = (
   library: Library,
   wiring: { current?: Ref<Row | null>; onSaved?: (name: string) => void } = {}
-): ComposeSheet => {
-  const legacy = useQuickLookCompose({
-    snippets: library,
-    ...wiring
-  } as never) as unknown as Record<string, unknown>
-  return {
-    ...(legacy as unknown as ComposeSheet),
-    isComposing: legacy['composing'] as Ref<boolean>,
-    isEditing: legacy['editing'] as Ref<boolean>,
-    isDirty: legacy['dirty'] as Ref<boolean>,
-    isSaving: legacy['saving'] as Ref<boolean>
-  }
-}
+): ComposeSheet =>
+  useComposeSheet({
+    library: {
+      create: library.create,
+      update: library.update,
+      load: library.load ?? (async (): Promise<null> => Promise.resolve(null))
+    },
+    languages: { detect: detectSnippetLanguage, resolve: effectiveLanguage },
+    current: (wiring.current ?? ref(null)) as never,
+    ...(wiring.onSaved ? { onSaved: wiring.onSaved } : {})
+  })
 
 // ── the hand-off ─────────────────────────────────────────────────────────────
 
@@ -128,17 +142,23 @@ export interface Handoff {
   reset: () => void
 }
 
+// Main, as the window reaches it while a copy is under way.
+const main = (): {
+  copyText: (text: string) => Promise<{ ok: boolean }>
+  quickLookHide: () => void
+} => Reflect.get(window, 'api') as never
+
 export const handoff = (
   library: { load: (id: string) => Promise<string | null> },
   results: { ['value']: readonly Row[] }
-): Handoff => {
-  const legacy = useQuickLookHandoff({ snippets: library, results } as never) as unknown as Record<
-    string,
-    unknown
-  >
-  return {
-    ...(legacy as unknown as Handoff),
-    isClosing: legacy['closing'] as Ref<boolean>,
-    isCopied: legacy['copied'] as Ref<boolean>
-  }
-}
+): Handoff =>
+  useLauncherHandoff(
+    {
+      load: library.load,
+      copyText: async (text) => main().copyText(text),
+      hide: (): void => {
+        main().quickLookHide()
+      }
+    },
+    results as never
+  )
