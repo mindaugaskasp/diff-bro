@@ -89,8 +89,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Claude/channelSubject.ts',
-    reason:
-      'The frozen suite installs a fake Electron and reads channel answers of two eras by the members it uses; both are cast in here.'
+    reason: 'The suite installs a fake Electron and reads channel answers of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/Claude/rendererSubject.ts',
@@ -99,13 +98,11 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/LAN/subject.ts',
-    reason:
-      'The frozen suite reads the address, frame, mDNS and peer rules of two eras by the members it uses; they are cast in here.'
+    reason: 'The suite reads the address, frame, mDNS and peer rules of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/LAN/socketSubject.ts',
-    reason:
-      'The frozen suite reads the listener and its connections of two eras by the members it uses; they are cast in here.'
+    reason: 'The suite reads the listener and its connections of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/LAN/discoverySubject.ts',
@@ -114,8 +111,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/LAN/sessionSubject.ts',
-    reason:
-      'The frozen suite installs stand-in sockets and reads the session of two eras by the members it uses; both are cast in here.'
+    reason: 'The suite installs stand-in sockets and reads the session of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/LAN/rulesSubject.ts',
@@ -184,6 +180,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/Tabs/*Subject.ts',
     reason: 'The frozen suites cast the answers of Tabs of two eras, and loosely shaped tabs.'
+  },
+  {
+    file: 'tests/Characterisation/Onboarding/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Onboarding of two eras.'
   },
   {
     file: 'tests/Characterisation/QuickLook/*Subject.ts',
