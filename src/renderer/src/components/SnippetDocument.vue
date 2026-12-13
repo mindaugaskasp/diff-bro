@@ -10,7 +10,7 @@ import { useSnippetFileDrop } from '../../../App/Renderer/useSnippetFileDrop'
 import { useSnippetFindKeys } from '../../../Modules/Snippets/renderer'
 import { useSnippetInlineEdit } from '../../../App/Renderer/useSnippetInlineEdit'
 import SnippetDocumentHead from '../../../App/Renderer/SnippetDocumentHead.vue'
-import SnippetEditorActions from './SnippetEditorActions.vue'
+import SnippetEditorActions from '../../../App/Renderer/SnippetEditorActions.vue'
 import { SnippetSecretMask } from '../../../Modules/Snippets/renderer'
 import SnippetHistoryPanel from '../../../App/Renderer/SnippetHistoryPanel.vue'
 import SnippetStatusBar from '../../../App/Renderer/SnippetStatusBar.vue'
@@ -124,14 +124,14 @@ const compareWith = () =>
       <RunButton :snippet-run="snippetRun" />
       <SnippetEditorActions
         ref="actions"
-        :edit-mode="editMode"
+        :is-editing="editMode"
         :name="name"
         :content="content"
         :language="language"
         :has-content="!!content"
         :can-save="inline.canSave.value"
-        :secret="draft.secret.value"
-        :masked="masked"
+        :is-secret="draft.secret.value"
+        :is-masked="masked"
         :snippet-id="editing.id"
         :can-compare="!!(editing.id || editing.openedPath) && !draft.secret.value"
         :can-repair="draft.canRepair.value"

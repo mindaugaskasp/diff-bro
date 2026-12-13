@@ -17,7 +17,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/SavedDiffsSection.vue': 6,
   'src/renderer/src/components/SettingsDialog.vue': 1,
   'src/renderer/src/components/SnippetDocument.vue': 3,
-  'src/renderer/src/components/SnippetEditorActions.vue': 1,
   'src/renderer/src/components/SnippetPassphraseDialog.vue': 2,
   'src/renderer/src/components/SnippetRow.vue': 3,
   'src/renderer/src/components/SnippetsPanel.vue': 8,
