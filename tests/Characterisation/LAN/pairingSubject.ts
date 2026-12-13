@@ -5,8 +5,8 @@
 import { randomUUID } from 'node:crypto'
 import type { Result } from '../../../src/Shared/Kernel/Result'
 import type { PairingPorts } from '../../../src/Modules/LAN/Application/Ports/PairingPorts'
-import { newPairing } from '../../../src/Modules/LAN/Infrastructure/newPairing'
-import { pairingCodes } from '../../../src/Modules/LAN/Infrastructure/pairingCodes'
+import { newPairing } from '../../../src/Modules/LAN/Infrastructure/Pairing/newPairing'
+import { pairingCodes } from '../../../src/Modules/LAN/Infrastructure/Pairing/pairingCodes'
 
 type Fields = Readonly<Record<string, unknown>>
 

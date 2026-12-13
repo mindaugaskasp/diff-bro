@@ -113,7 +113,7 @@ if (!vi.isMockFunction(dgramByName.createSocket)) {
 }
 
 const { openDiscovery: moduleOpenDiscovery } =
-  await import('../../../src/Modules/LAN/Infrastructure/openDiscovery')
+  await import('../../../src/Modules/LAN/Infrastructure/Discovery/openDiscovery')
 
 export interface Peer {
   readonly fp: string

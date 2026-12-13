@@ -8,25 +8,25 @@ import { isValidHeader as moduleIsValidHeader } from '../../../src/Modules/LAN/D
 import { PeerTable as ModulePeerTable } from '../../../src/Modules/LAN/Domain/Peer/PeerTable'
 import { RateLimit as ModuleRateLimit } from '../../../src/Modules/LAN/Domain/Throttle/RateLimit'
 import { shownPeers as moduleShownPeers } from '../../../src/Modules/LAN/Domain/Peer/shownPeers'
-import { announcementsFrom as moduleAnnouncementsFrom } from '../../../src/Modules/LAN/Infrastructure/announcementsFrom'
-import { burstRunner as moduleBurstRunner } from '../../../src/Modules/LAN/Infrastructure/burstRunner'
+import { announcementsFrom as moduleAnnouncementsFrom } from '../../../src/Modules/LAN/Infrastructure/Discovery/announcementsFrom'
+import { burstRunner as moduleBurstRunner } from '../../../src/Modules/LAN/Infrastructure/Discovery/burstRunner'
 import {
   type Packet,
   decodePacket as moduleDecodePacket
-} from '../../../src/Modules/LAN/Infrastructure/decodePacket'
-import { encodeAnnouncement as moduleEncodeAnnouncement } from '../../../src/Modules/LAN/Infrastructure/encodeAnnouncement'
-import { encodeFrame as moduleEncodeFrame } from '../../../src/Modules/LAN/Infrastructure/encodeFrame'
-import { encodeQuery as moduleEncodeQuery } from '../../../src/Modules/LAN/Infrastructure/encodeQuery'
-import { frameReader as moduleFrameReader } from '../../../src/Modules/LAN/Infrastructure/frameReader'
-import { isPrivateAddress as moduleIsPrivateAddress } from '../../../src/Modules/LAN/Infrastructure/isPrivateAddress'
-import { isServiceQuestion as moduleIsServiceQuestion } from '../../../src/Modules/LAN/Infrastructure/isServiceQuestion'
-import { MDNS } from '../../../src/Modules/LAN/Infrastructure/mdns'
+} from '../../../src/Modules/LAN/Infrastructure/Discovery/decodePacket'
+import { encodeAnnouncement as moduleEncodeAnnouncement } from '../../../src/Modules/LAN/Infrastructure/Discovery/encodeAnnouncement'
+import { encodeFrame as moduleEncodeFrame } from '../../../src/Modules/LAN/Infrastructure/Connection/encodeFrame'
+import { encodeQuery as moduleEncodeQuery } from '../../../src/Modules/LAN/Infrastructure/Discovery/encodeQuery'
+import { frameReader as moduleFrameReader } from '../../../src/Modules/LAN/Infrastructure/Connection/frameReader'
+import { isPrivateAddress as moduleIsPrivateAddress } from '../../../src/Modules/LAN/Infrastructure/PrivateAddress/isPrivateAddress'
+import { isServiceQuestion as moduleIsServiceQuestion } from '../../../src/Modules/LAN/Infrastructure/Discovery/isServiceQuestion'
+import { MDNS } from '../../../src/Modules/LAN/Infrastructure/Discovery/mdns'
 import {
   type InterfaceTable,
   privateInterfaceAddresses as modulePrivateAddresses
-} from '../../../src/Modules/LAN/Infrastructure/privateInterfaceAddresses'
-import { reachableAt as moduleReachableAt } from '../../../src/Modules/LAN/Infrastructure/reachableAt'
-import { readComputerName } from '../../../src/Modules/LAN/Infrastructure/readComputerName'
+} from '../../../src/Modules/LAN/Infrastructure/PrivateAddress/privateInterfaceAddresses'
+import { reachableAt as moduleReachableAt } from '../../../src/Modules/LAN/Infrastructure/Discovery/reachableAt'
+import { readComputerName } from '../../../src/Modules/LAN/Infrastructure/Runtime/readComputerName'
 
 type Fields = Readonly<Record<string, unknown>>
 

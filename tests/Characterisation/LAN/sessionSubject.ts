@@ -5,8 +5,8 @@
 // No socket is opened here: the listener and the multicast socket are
 // recording stand-ins, and the machine's interfaces are what the suite says.
 import { lanSession } from '../../../src/Modules/LAN/index'
-import { ipv4AddressesOf } from '../../../src/Modules/LAN/Infrastructure/ipv4AddressesOf'
-import { sessionDiscovery } from '../../../src/Modules/LAN/Infrastructure/sessionDiscovery'
+import { ipv4AddressesOf } from '../../../src/Modules/LAN/Infrastructure/PrivateAddress/ipv4AddressesOf'
+import { sessionDiscovery } from '../../../src/Modules/LAN/Infrastructure/Discovery/sessionDiscovery'
 import { announcementsFrom, decodePacket } from './subject'
 
 type Fields = Readonly<Record<string, unknown>>

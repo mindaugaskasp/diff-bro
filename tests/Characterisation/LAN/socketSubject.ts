@@ -1,10 +1,10 @@
 // The one file that knows where the TCP side of sharing on the local network
 // lives. The suite beside it was frozen through the conversion; only these
 // bindings moved. Every real socket here is on the loopback.
-import { connectTo as moduleConnectTo } from '../../../src/Modules/LAN/Infrastructure/connectTo'
-import { connectionOver as moduleConnectionOver } from '../../../src/Modules/LAN/Infrastructure/connectionOver'
-import { listenOnPrivate as moduleListen } from '../../../src/Modules/LAN/Infrastructure/listenOnPrivate'
-import { SOCKET_LIMITS } from '../../../src/Modules/LAN/Infrastructure/socketLimits'
+import { connectTo as moduleConnectTo } from '../../../src/Modules/LAN/Infrastructure/Connection/connectTo'
+import { connectionOver as moduleConnectionOver } from '../../../src/Modules/LAN/Infrastructure/Connection/connectionOver'
+import { listenOnPrivate as moduleListen } from '../../../src/Modules/LAN/Infrastructure/Connection/listenOnPrivate'
+import { SOCKET_LIMITS } from '../../../src/Modules/LAN/Infrastructure/Connection/socketLimits'
 
 type Fields = Readonly<Record<string, unknown>>
 
