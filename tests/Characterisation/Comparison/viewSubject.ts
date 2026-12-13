@@ -13,7 +13,7 @@ import {
   type LineChange,
   diffLineStats as moduleLineStats
 } from '../../../src/Modules/Comparison/Domain/Toolbar/diffLineStats'
-import { GRID_ROW_HEIGHT } from '../../../src/Modules/Spreadsheet/Domain/gridRowHeight'
+import { GRID_ROW_HEIGHT } from '../../../src/Modules/Spreadsheet/Domain/Sheet/gridRowHeight'
 import { lineSpanOf as moduleSpan } from '../../../src/Modules/Comparison/Domain/RowPlan/lineSpanOf'
 import { naturalWidthOf as moduleWidth } from '../../../src/Modules/Comparison/Domain/Diagram/naturalWidthOf'
 import { PREVIEW_HEIGHT } from '../../../src/Modules/Comparison/Domain/Resize/previewHeight'

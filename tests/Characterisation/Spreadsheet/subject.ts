@@ -1,9 +1,9 @@
 // The one file that knows where the Spreadsheet module's code lives. The suites
 // beside it were frozen through the conversion; only these bindings moved.
-import { changeRegister as moduleRegister } from '../../../src/Modules/Spreadsheet/Domain/changeRegister'
-import { toCsv } from '../../../src/Modules/Spreadsheet/Domain/toCsv'
-import { DelimitedParser } from '../../../src/Modules/Spreadsheet/Domain/DelimitedParser'
-import { sniffDelimiter as moduleSniffDelimiter } from '../../../src/Modules/Spreadsheet/Domain/sniffDelimiter'
+import { changeRegister as moduleRegister } from '../../../src/Modules/Spreadsheet/Domain/ChangeRegister/changeRegister'
+import { toCsv } from '../../../src/Modules/Spreadsheet/Domain/Delimited/toCsv'
+import { DelimitedParser } from '../../../src/Modules/Spreadsheet/Domain/Delimited/DelimitedParser'
+import { sniffDelimiter as moduleSniffDelimiter } from '../../../src/Modules/Spreadsheet/Domain/Delimited/sniffDelimiter'
 import { parseXlsx } from '../../../src/Modules/Spreadsheet/index'
 import {
   alignRows as moduleAlignRows,
