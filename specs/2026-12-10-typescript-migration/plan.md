@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 18 done; checkpoint held 2026-12-11; Iteration 18 (`Shared/Ui` and remaining composables) is on `refactor/ts-shared-ui`, stacked on `refactor/ts-quicklook-onboarding`, local only |
-| **Progress** | 20 / 22 iterations — Iteration 19 closed 2026-12-13 (`make e2e` 834 passed, 4 skipped; theme sweep clean); next is Iteration 20. e2e and the theme sweep run once per iteration, at its end                              |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                            |
-| **Started**  | 2026-12-10                                                                                                                                                                                                               |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                 |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                             |
+|              |                                                                                                                                                                                                                                                                      |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 18 done; checkpoint held 2026-12-11; Iteration 18 (`Shared/Ui` and remaining composables) is on `refactor/ts-shared-ui`, stacked on `refactor/ts-quicklook-onboarding`, local only                                             |
+| **Progress** | 20 / 22 iterations — Iteration 19 closed 2026-12-13 (`make e2e` 834 passed, 4 skipped; theme sweep clean); next is Iteration 20's mechanical close-out, then 22, then 21, then the final close-out (D64). e2e and the theme sweep run once per iteration, at its end |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                                                                        |
+| **Started**  | 2026-12-10                                                                                                                                                                                                                                                           |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                                                             |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                                                                         |
 
 ## How an agent uses this file
 
@@ -125,6 +125,7 @@ maintainer's sign-off and an edit to this table.
 | D61 | `App/Preload` is renamed `App/WindowApi`, after the `window.api` it builds; the renderer's `Bridge` type becomes `WindowApi`. "Preload" stays only where Electron names it (`webPreferences.preload`, `tsconfig.preload.json`, the build entry). Done in Iteration 22. Settled 2026-12-13 by the maintainer.                                                                                                                                                                                                                                                                                                                 |
 | D62 | `App/Main` is renamed `App/MainProcess`, after Electron's main process. Done in Iteration 22. Settled 2026-12-13 by the maintainer.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | D63 | `App/Renderer` is renamed `App/RendererProcess`, symmetric with `App/MainProcess`: the two Electron processes named plainly, `App/WindowApi` between them. Not `Ui`: `Shared/Ui` is the design system, the folder holds stores, the command registry and persistence as well as components, and each module's `Renderer/` layer and `renderer.ts` surface keep pairing with it by name. Done in Iteration 22. Settled 2026-12-13 by the maintainer.                                                                                                                                                                          |
+| D64 | Iteration 20 is split. Its mechanical close-out runs now (`allowJs` off, the empty ratchets and dead lint branches gone, knip and dependency-cruiser clean); Iteration 22 follows, then 21; the docs rewrite, full verification, `/audit` and the single release run once, last, after both. Settled 2026-12-13 by the maintainer.                                                                                                                                                                                                                                                                                           |
 
 ## Target architecture
 
@@ -909,6 +910,9 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
 **Exit:** `jsRemaining.mjs` lists nothing under `src/` or `tests/`.
 
 ### Iteration 20 — Close-out
+
+Split by D64: the first four items run now, as Iteration 20; the rest run
+last, after Iterations 22 and 21, as the final close-out.
 
 - [ ] `allowJs` removed. `jsRemaining.mjs`, `namingDebt.mjs`,
       `legacySize.mjs` and `types.js` deleted; `shaped()` and
