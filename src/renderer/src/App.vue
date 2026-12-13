@@ -25,7 +25,7 @@ import { useSettingsStore } from './stores/settingsStore'
 import { useWindowFileDrop } from './composables/useFileDrop'
 import { useSnippetDiffSync } from '../../App/Renderer/snippetComposables'
 import { usePasteShortcut } from './composables/usePasteShortcut'
-import { useSessionPersistence } from './composables/useSessionPersistence'
+import { useSessionPersistence } from '../../Modules/Tabs/renderer'
 import { SpreadsheetDiffViewer } from '../../Modules/Spreadsheet/renderer'
 import { gridViewerDesk } from '../../App/Renderer/gridViewerDesk'
 import { MergeView } from '../../App/Renderer/mergeViews'
@@ -74,7 +74,7 @@ window.api.onQuickLookOpen((payload) => store.openFromQuickLook(payload))
 window.api.onCliCommand((command) => runCli(command))
 usePasteShortcut(() => usePasteToCompareStore().request())
 // Writes only after the session is read back, so a blank window cannot overwrite it.
-useSessionPersistence()
+useSessionPersistence(useTabsStore())
 // Mermaid's renderer, pulled in at idle so no first render stops the app.
 useDiagramWarmup()
 // Restore last session, then let main release a `diffbro` command held for this window.

@@ -11,18 +11,19 @@ import {
   hasContent,
   isSnippetTab,
   stripTabs,
+  startTabDrag,
   tabLabel,
-  tabsFullText
+  tabsFullText,
+  useTabContextMenu,
+  useTabOverflow
 } from '../../../Modules/Tabs/renderer'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import TabContextMenu from './TabContextMenu.vue'
-import { useTabContextMenu } from '../composables/useTabContextMenu'
-import { useTabOverflow } from '../composables/useTabOverflow'
+import { TAB_DRAG_TYPE } from '../../../Modules/Snippets/renderer'
 import { MOD } from '../keys'
-import { startTabDrag } from '../composables/useTabContent'
 
 const tabs = useTabsStore()
 const diff = useDiffStore()
@@ -100,7 +101,7 @@ function onTabKey(e, tab) {
 <template>
   <div v-if="tabs.isVisible" class="diff-tabs band">
     <button
-      v-if="overflow.overflowing.value"
+      v-if="overflow.isOverflowing.value"
       class="scroll scroll-left"
       :disabled="!canStep(-1)"
       :data-tip="$t('diffTabBar.previousComparison')"
@@ -124,7 +125,7 @@ function onTabKey(e, tab) {
         :class="{ active: tab.id === tabs.activeId }"
         :data-active="tab.id === tabs.activeId"
         :draggable="isSnippetTab(tab)"
-        @dragstart="startTabDrag($event, tab.id)"
+        @dragstart="startTabDrag($event, tab.id, TAB_DRAG_TYPE)"
         @contextmenu.prevent="menu.show(tab.id, { x: $event.clientX, y: $event.clientY })"
       >
         <input
@@ -167,7 +168,7 @@ function onTabKey(e, tab) {
     </div>
 
     <button
-      v-if="overflow.overflowing.value"
+      v-if="overflow.isOverflowing.value"
       class="scroll scroll-right"
       :disabled="!canStep(1)"
       :data-tip="$t('diffTabBar.nextComparison')"
@@ -188,8 +189,8 @@ function onTabKey(e, tab) {
     </button>
 
     <TabContextMenu
-      v-if="menu.open.value"
-      :at="menu.at.value"
+      v-if="menu.isOpen.value"
+      :at="menu.place.value"
       :items="menu.items.value"
       :cursor="menu.cursor.value"
       @pick="pick"

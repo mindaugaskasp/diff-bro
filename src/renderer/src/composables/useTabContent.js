@@ -1,21 +1,7 @@
 import { tabContents } from '../../../Modules/Tabs/renderer'
 import { onBeforeUnmount } from 'vue'
-import { TAB_DRAG_TYPE } from '../../../Modules/Snippets/renderer'
 import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { saveTabAsFile } from '../utils/snippetFileSave'
-
-/**
- * Drag start for a snippet tab: the id only, and never for a secret one.
- * @param {DragEvent} e
- * @param {string} tabId
- */
-export function startTabDrag(e, tabId) {
-  if (!tabContents.snippetSource(tabId)) {
-    e.preventDefault()
-    return
-  }
-  e.dataTransfer.setData(TAB_DRAG_TYPE, tabId)
-}
 
 /**
  * Registers a mounted snippet document for as long as it lives. The snippet id

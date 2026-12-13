@@ -7,7 +7,8 @@ import {
 } from '../../Modules/Comparison/renderer'
 import { useEditorText } from '../../renderer/src/composables/useEditorText.js'
 import { MONACO_THEME, applyMonacoTheme } from '../../renderer/src/composables/useMonacoTheme.js'
-import { useTabScroll } from '../../renderer/src/composables/useTabScroll.js'
+import { useTabScroll } from '../../Modules/Tabs/renderer'
+import { useTabsStore } from './useTabsStore'
 import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
 import { cameraScroller, diffPaneScroller } from '../../Modules/ImageExport/renderer'
 import { editorPane } from './editorPane'
@@ -21,7 +22,7 @@ interface Following {
   // Keeps the editor on the app's zoom and typeface.
   readonly text: { attach: (editor: object, fontSource?: object) => void }
   // Puts a tab back where it was scrolled to, once the diff has laid out.
-  readonly restoreScroll: (pane: unknown) => void
+  readonly restoreScroll: (pane: { setScrollTop: (top: number) => void }) => void
 }
 
 // The settings store, by the one field read: its type is inferred from
@@ -72,7 +73,10 @@ function diffEditor(editor: Editor, following: Following): DiffEditor {
 // Makes the diff editor for a viewer. It is called in the viewer's setup:
 // the editor follows the zoom, the typeface, the theme and the tab.
 export function diffWorkbench(): DiffWorkbench {
-  const following: Following = { text: useEditorText(), restoreScroll: useTabScroll() }
+  const following: Following = {
+    text: useEditorText(),
+    restoreScroll: useTabScroll(useTabsStore())
+  }
   // After the theme is stamped on the document: the palette is read live.
   watch(themeName, applyMonacoTheme, { flush: 'post' })
   return {

@@ -23,8 +23,7 @@ export function sessionWrites(ports: TabsPorts): Writes & ThisType<TabsSelf> {
       // Nothing is written before the stored session has been read back:
       // a file dropped in that moment once replaced every other tab.
       if (!ports.settings.shouldRestoreSession() || !this.isSessionRead) return
-      const live = { snapshot: ports.document.snapshot(), diffSaved: ports.document.isSaved() }
-      const packed = packSession(this.tabs, this.activeId, live)
+      const packed = packSession(this.tabs, this.activeId, this.liveDocument)
       if (!packed) {
         ports.storage.store(EMPTY_ENVELOPE)
         return

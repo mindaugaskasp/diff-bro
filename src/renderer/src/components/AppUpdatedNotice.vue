@@ -1,9 +1,15 @@
 <script setup>
-import { listenForAppUpdate, useAppUpdated } from '../composables/useAppUpdated'
+import { appUpdateNews, useAppUpdated } from '../../../Modules/Tabs/renderer'
+import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
-listenForAppUpdate()
-const { version, blocked, restart, dismiss } = useAppUpdated()
+appUpdateNews.listen((listener) => window.api.onAppUpdated(listener))
+const {
+  version,
+  isBlocked: blocked,
+  restart,
+  dismiss
+} = useAppUpdated(useTabsStore(), () => window.api.relaunch())
 </script>
 
 <template>

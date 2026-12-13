@@ -1,5 +1,6 @@
 import type { StoreDefinition } from 'pinia'
 import type { DiffTab } from '../Domain/DiffTab'
+import type { LiveDocument } from '../Domain/packedTab'
 import type { SnippetDraft } from '../Domain/SnippetDraft'
 import type { TabSnapshot } from '../Domain/TabSnapshot'
 
@@ -41,6 +42,8 @@ interface TabsReaders {
   // Shown from the first tab on: hidden at one, the + was out of reach.
   isVisible: boolean
   isUnsaved: (tab: DiffTab | null | undefined) => boolean
+  // The comparison on screen, as the tab in front will hold it.
+  liveDocument: LiveDocument
 }
 
 export interface SwitchActions {

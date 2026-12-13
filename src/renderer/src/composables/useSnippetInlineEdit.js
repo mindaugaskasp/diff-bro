@@ -1,8 +1,7 @@
 import { computed, nextTick, onMounted, watch } from 'vue'
 import { useTabsStore } from '../../../App/Renderer/useTabsStore'
 import { useUiStore } from '../stores/uiStore'
-import { useInlineEdit } from './useInlineEdit'
-import { useSnippetAutosave } from './useSnippetAutosave'
+import { useInlineEdit, useSnippetAutosave } from '../../../Modules/Tabs/renderer'
 
 /**
  * The snippet document's ways into editing (content, name, tags, Format,

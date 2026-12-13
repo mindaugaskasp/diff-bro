@@ -11,6 +11,10 @@ export function tabReaders(ports: TabsPorts): TabsGetters {
     canHost: (state) => (isTransient) =>
       canAddTab(state.tabs) || (isTransient && recyclableTab(state.tabs, state.activeId) !== null),
     isVisible: (state) => state.tabs.length > 0,
-    isUnsaved: (state) => (tab) => isTabUnsaved(tab, state.activeId, ports.document)
+    isUnsaved: (state) => (tab) => isTabUnsaved(tab, state.activeId, ports.document),
+    liveDocument: () => ({
+      snapshot: ports.document.snapshot(),
+      diffSaved: ports.document.isSaved()
+    })
   }
 }
