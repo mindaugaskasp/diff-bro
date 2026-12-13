@@ -24,9 +24,8 @@
     "*.mjs"
   ],
   // Vite's root-relative script tags in the two renderer HTML files. knip resolves
-  // them on Linux and macOS and not on Windows, and cannot follow the /App/ alias;
-  // both scripts are entries above.
-  "ignoreUnresolved": ["/App/Renderer/main.ts", "/App/Renderer/quicklook.ts"],
+  // them on Linux and macOS and not on Windows; both scripts are entries above.
+  "ignoreUnresolved": ["/main.ts", "/quicklook.ts"],
   "ignoreDependencies": [
     // Spawned by scripts/check-architecture.mjs through its bin path, which no import shows.
     "dependency-cruiser",

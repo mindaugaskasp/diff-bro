@@ -17,7 +17,7 @@ export default [
   ...vueI18n.configs['flat/base'],
   { files: TYPED_VUE, languageOptions: { parserOptions: { parser: tseslint.parser } } },
   {
-    files: [...TYPED_VUE, 'src/renderer/src/**/*.vue'],
+    files: TYPED_VUE,
     settings: { 'vue-i18n': { localeDir: './src/Shared/I18n/*.json' } },
     rules: {
       '@intlify/vue-i18n/no-raw-text': [

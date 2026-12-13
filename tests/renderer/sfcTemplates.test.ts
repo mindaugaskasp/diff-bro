@@ -5,7 +5,7 @@ import { compileTemplate, parse } from 'vue/compiler-sfc'
 
 const SRC = join(__dirname, '../../src')
 // Every folder a component can live in: a move out of one must not drop it from this check.
-const ROOTS = ['renderer/src', 'Modules', 'App', 'Shared'].map((folder) => join(SRC, folder))
+const ROOTS = ['Modules', 'App', 'Shared'].map((folder) => join(SRC, folder))
 
 function vueFiles(folder: string): string[] {
   return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {

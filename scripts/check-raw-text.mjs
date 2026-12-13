@@ -18,9 +18,9 @@ import { eslintJsonCommand } from './lib/eslintRun.mjs'
 const BASELINE = fileURLToPath(new URL('./lib/rawTextBaseline.json', import.meta.url))
 const root = fileURLToPath(new URL('..', import.meta.url))
 
-// Everywhere a component can live: a move out of the legacy tree stays guarded.
+// Everywhere a component can live.
 // ESLint refuses a root that holds no component yet, so those are left out until one arrives.
-const COPY_ROOTS = ['src/renderer/src', 'src/Modules', 'src/Shared', 'src/App'].filter(
+const COPY_ROOTS = ['src/Modules', 'src/Shared', 'src/App'].filter(
   (dir) => vueFiles(join(root, dir)).length > 0
 )
 
@@ -129,7 +129,7 @@ if (process.argv.includes('--retighten')) {
 
 if (count > max) {
   console.error(`raw text: ${count} hardcoded strings, baseline is ${max} — extract, don't add.`)
-  console.error('  Offenders: npx eslint --no-config-lookup -c eslint.i18n.mjs src/renderer/src')
+  console.error('  Offenders: npx eslint --no-config-lookup -c eslint.i18n.mjs src')
   process.exit(1)
 }
 if (count < max) {

@@ -9,7 +9,7 @@ where the concept lives in this repo.
 - **Main process** — the trusted Node.js process. Has `fs`, `crypto`, dialogs,
   and the OS keychain. All privileged work happens here (`src/main/`).
 - **Renderer process** — the sandboxed UI process (Chromium + Vue). No Node, no
-  `fs`, no network. Treated as untrusted (`src/renderer/`).
+  `fs`, no network. Treated as untrusted (`src/App/Renderer/`, `src/Modules/*/Renderer/`).
 - **Preload** — a small script that runs in the renderer with limited bridge
   access and exposes `window.api`, the _only_ channel to main
   (`src/preload/index.js`).

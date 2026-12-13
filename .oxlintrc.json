@@ -6,7 +6,6 @@
     "**/*.js",
     "**/*.mjs",
     "**/*.cjs",
-    "src/renderer/**",
     "src/shared-legacy/**",
     "build/**",
     "dist/**",

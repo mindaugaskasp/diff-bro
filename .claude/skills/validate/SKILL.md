@@ -96,7 +96,7 @@ Read the source at each call site; never infer from filenames.
    `contextIsolation`, deny-all permissions, `will-navigate` intact in **both**
    windows (`security.js`, `window.js`, `quickLook.js`)
 2. **Dependencies** — network audit + `npm audit` + pinned `allowScripts` entry
-3. **Renderer/main** — no Node/Electron import in `src/renderer/`
+3. **Renderer/main** — no Node/Electron import in `src/App/Renderer/`, `src/Modules/*/Renderer/` or `src/Shared/Ui/`
 4. **Keys never cross IPC**
 5. **Crypto** — audience bound in the signature _and_ both AAD layers;
    per-recipient wrap bound by `format ‖ fp ‖ audience`; retired keys
@@ -109,7 +109,7 @@ Read the source at each call site; never infer from filenames.
 
 ```sh
 grep -rnE "v-html|innerHTML|new Function|eval\(|openExternal|fetch\(|XMLHttpRequest" src/
-grep -rnE "from '(electron|node:|fs|path|crypto|child_process)'" src/renderer/
+grep -rnE "from '(electron|node:|fs|path|crypto|child_process)'" src/App/Renderer/ src/Modules/*/Renderer/ src/Shared/Ui/
 ```
 
 Grep starts the check, it doesn't finish it. Rules found sound go in **Verified
