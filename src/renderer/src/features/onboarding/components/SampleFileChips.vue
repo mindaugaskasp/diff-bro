@@ -1,6 +1,6 @@
 <script setup>
-import { useOnboardingStore } from '../onboardingStore'
-import { SAMPLE_NAMES } from '../tourSample'
+import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
+import { SAMPLE_NAMES } from '../../../../../Modules/Onboarding/renderer'
 import { setSampleDragPayload } from '../../../../../Modules/Snippets/renderer'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
 

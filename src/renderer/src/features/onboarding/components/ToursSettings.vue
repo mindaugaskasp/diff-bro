@@ -1,7 +1,7 @@
 <script setup>
 import { onBeforeUnmount, ref } from 'vue'
 import SettingToggle from '../../../../../Shared/Ui/SettingToggle.vue'
-import { useOnboardingStore } from '../onboardingStore'
+import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
 import TourRow from './TourRow.vue'
 
 const tour = useOnboardingStore()

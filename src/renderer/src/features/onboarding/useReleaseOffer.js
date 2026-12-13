@@ -1,6 +1,6 @@
 import { computed, watchEffect } from 'vue'
 import { useUiStore } from '../../stores/uiStore'
-import { useOnboardingStore } from './onboardingStore'
+import { useOnboardingStore } from '../../../../App/Renderer/useOnboardingStore'
 import { compareVersions, releaseOffer } from '../../../../Modules/Onboarding/renderer'
 
 /** The card after an update: it waits for a quiet moment, then shows once. */

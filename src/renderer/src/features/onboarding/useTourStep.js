@@ -4,9 +4,8 @@ import { useSettingsStore } from '../../../../App/Renderer/useSettingsStore'
 import { useTabsStore } from '../../../../App/Renderer/useTabsStore'
 import { useUiStore } from '../../stores/uiStore'
 import { useVaultStore } from '../../../../App/Renderer/useVaultStore'
-import { useOnboardingStore } from './onboardingStore'
-import { isSampleFound } from '../../../../Modules/Onboarding/renderer'
-import { isSampleOnScreen } from './tourSample'
+import { useOnboardingStore } from '../../../../App/Renderer/useOnboardingStore'
+import { isSampleFound, isSampleOnScreen } from '../../../../Modules/Onboarding/renderer'
 import { watchDiagramsTour, watchSnippetsTour, watchTourTab } from './tourWatchers'
 
 const isOnScreen = (r) =>

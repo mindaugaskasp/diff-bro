@@ -6,12 +6,12 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useDiffStore } from '../../../src/App/Renderer/useDiffStore'
 import { tabContents } from '../../../src/Modules/Tabs/renderer'
 import { useTabsStore } from '../../../src/App/Renderer/useTabsStore'
-import { useOnboardingStore } from '../../../src/renderer/src/features/onboarding/index.js'
+import { useOnboardingStore } from '../../../src/App/Renderer/useOnboardingStore'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore.js'
 
 type Fields = Readonly<Record<string, unknown>>
 
-export interface TourStore {
+interface TourStore {
   running: { id: string; index: number; tabId: string | null } | null
   sample: { tabId: string; files: { name: string; content: string }[] } | null
   sampleEntryId: string | null
@@ -82,7 +82,7 @@ interface StoredProgress {
   readonly tips?: Fields
 }
 
-export const SAMPLE = [
+const SAMPLE = [
   { name: 'config-v1.json', path: null, content: '{"replicas":2}' },
   { name: 'config-v2.json', path: null, content: '{"replicas":3}' }
 ]

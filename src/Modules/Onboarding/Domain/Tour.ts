@@ -1,4 +1,4 @@
-interface TourStep {
+export interface TourStep {
   readonly id: string
   // The event that completes it.
   readonly advanceOn: string

@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref, watch, watchEffect } from 'vue'
 import { useUiStore } from '../../stores/uiStore'
-import { useOnboardingStore } from './onboardingStore'
+import { useOnboardingStore } from '../../../../App/Renderer/useOnboardingStore'
 import { isTipQuiet } from '../../../../Modules/Onboarding/renderer'
 
 const INSET = 16

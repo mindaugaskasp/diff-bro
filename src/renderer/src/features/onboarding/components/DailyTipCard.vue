@@ -1,6 +1,6 @@
 <script setup>
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
-import { useOnboardingStore } from '../onboardingStore'
+import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
 import { useDailyTip } from '../useDailyTip'
 import TipCopy from './TipCopy.vue'
 

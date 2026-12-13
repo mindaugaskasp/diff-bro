@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { useSnippetStore } from '../../../../App/Renderer/useSnippetStore'
-import { useOnboardingStore } from './onboardingStore'
+import { useOnboardingStore } from '../../../../App/Renderer/useOnboardingStore'
 import { measureTarget } from './useTourStep'
 
 function followTarget(selector, measure) {

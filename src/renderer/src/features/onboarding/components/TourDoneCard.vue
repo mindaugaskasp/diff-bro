@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
-import { useOnboardingStore } from '../onboardingStore'
+import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
 
 const props = defineProps({
   tourId: { type: String, required: true }

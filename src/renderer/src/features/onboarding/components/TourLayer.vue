@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useOnboardingStore } from '../onboardingStore'
+import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
 import { useTourStep } from '../useTourStep'
 import { useTipShowMe } from '../useTipShowMe'
 import { useSettingsStore } from '../../../../../App/Renderer/useSettingsStore'

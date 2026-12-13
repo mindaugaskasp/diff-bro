@@ -50,6 +50,11 @@ interface Bridge
   readonly copyText: CopyText
   // Main says when a newer build replaced the bundle under the running app.
   readonly onAppUpdated: (listener: (version: string) => void) => void
+  readonly appVersion: string
+  // The tour's sample pair, contents and all; null where main has none.
+  readonly demoFiles: () => Promise<
+    readonly { readonly name: string; readonly content: string }[] | null
+  >
   readonly relaunch: () => Promise<unknown>
   // The login item is the system's to hold: main asks it and sets it.
   readonly startAtLogin: () => Promise<unknown>

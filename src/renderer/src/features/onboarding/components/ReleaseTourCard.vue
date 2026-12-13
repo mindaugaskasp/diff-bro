@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
-import { useOnboardingStore } from '../onboardingStore'
+import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
 import { useReleaseOffer } from '../useReleaseOffer'
 
 const tour = useOnboardingStore()
