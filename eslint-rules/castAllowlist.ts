@@ -48,8 +48,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Backup/rendererSubject.ts',
-    reason:
-      'The frozen suite reads legacy stores by the members it uses and installs a fake window.api; both are cast in here.'
+    reason: 'The suite reads legacy stores and installs a fake window.api; cast here.'
   },
   {
     file: 'tests/Characterisation/Cli/subject.ts',
@@ -63,8 +62,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Cli/rendererSubject.ts',
-    reason:
-      'The frozen suite reads the name completion of two eras by the members it uses; they are cast in here.'
+    reason: 'The suite reads the name completion of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/Runner/subject.ts',
@@ -73,8 +71,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Runner/channelSubject.ts',
-    reason:
-      'The frozen suite installs a fake Electron and reads channel answers of two eras by the members it uses; both are cast in here.'
+    reason: 'The suite installs a fake Electron and reads channel answers of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/Runner/rendererSubject.ts',
@@ -88,8 +85,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Claude/connectSubject.ts',
-    reason:
-      'The frozen suite reads the setup, config and hand-over answers of two eras by the members it uses; they are cast in here.'
+    reason: 'The suite reads the setup, config and hand-over answers of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/Claude/channelSubject.ts',
@@ -188,6 +184,10 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/Tabs/*Subject.ts',
     reason: 'The frozen suites cast the answers of Tabs of two eras, and loosely shaped tabs.'
+  },
+  {
+    file: 'tests/Characterisation/QuickLook/*Subject.ts',
+    reason: 'The frozen suites cast the answers of QuickLook of two eras, and loosely shaped rows.'
   },
   {
     file: 'tests/Characterisation/Settings/*Subject.ts',
