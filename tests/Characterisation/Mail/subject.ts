@@ -2,7 +2,7 @@
 // suites beside it were frozen through the conversion; only these bindings moved.
 import { mailPortsOf } from '../../../src/App/MainProcess/Mail/mailPortsOf'
 import { composePreload } from '../../../src/App/WindowApi/composePreload'
-import { legacyMailApi } from '../../../src/App/WindowApi/legacyMailApi'
+import { legacyMailApi } from '../../../src/App/WindowApi/Mail/legacyMailApi'
 import * as legacyPolicy from '../../../src/App/MainProcess/Mail/isSafeMailtoUrl'
 import { guardedByIdentity } from '../../../src/Modules/Sharing/Application/guardedByIdentity'
 import { IdentityUnavailableError } from '../../../src/Modules/Sharing/Domain/IdentityUnavailableError'

@@ -8,7 +8,7 @@
 // made for each case.
 import { vi } from 'vitest'
 import { composePreload } from '../../../src/App/WindowApi/composePreload'
-import { legacyComparisonApi } from '../../../src/App/WindowApi/legacyComparisonApi'
+import { legacyComparisonApi } from '../../../src/App/WindowApi/Comparison/legacyComparisonApi'
 import { type Run, runsOf } from './coreSubject'
 
 type Fields = Readonly<Record<string, unknown>>

@@ -8,7 +8,7 @@
 // OS's temporary directory.
 import { vi } from 'vitest'
 import { composePreload } from '../../../src/App/WindowApi/composePreload'
-import { legacyComparisonApi } from '../../../src/App/WindowApi/legacyComparisonApi'
+import { legacyComparisonApi } from '../../../src/App/WindowApi/Comparison/legacyComparisonApi'
 
 type Fields = Readonly<Record<string, unknown>>
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
