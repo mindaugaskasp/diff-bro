@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                                                                                                                                                               |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 18 done; checkpoint held 2026-12-11; Iteration 18 (`Shared/Ui` and remaining composables) is on `refactor/ts-shared-ui`, stacked on `refactor/ts-quicklook-onboarding`, local only                                                                                      |
-| **Progress** | 20 / 22 iterations — Iteration 19 closed 2026-12-13 (`make e2e` 834 passed, 4 skipped; theme sweep clean); Iteration 20's mechanical half closed 2026-12-13; next is Iteration 22 (tree signed off, D72), then 21, then the final close-out (D64). e2e and the theme sweep run once per iteration, at its end |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                                                                                                                 |
-| **Started**  | 2026-12-10                                                                                                                                                                                                                                                                                                    |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                                                                                                      |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                                                                                                                  |
+|              |                                                                                                                                                                                                                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 18 done; checkpoint held 2026-12-11; Iteration 18 (`Shared/Ui` and remaining composables) is on `refactor/ts-shared-ui`, stacked on `refactor/ts-quicklook-onboarding`, local only                                                                                                               |
+| **Progress** | 20 / 22 iterations — Iteration 19 closed 2026-12-13 (`make e2e` 834 passed, 4 skipped; theme sweep clean); Iteration 22 closed 2026-12-14 (make e2e 834 passed; theme sweep clean); next is Iteration 21, then the final close-out (D64), then the merge and v0.23.0 (D73). e2e and the theme sweep run once per iteration, at its end |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                                                                                                                                          |
+| **Started**  | 2026-12-10                                                                                                                                                                                                                                                                                                                             |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                                                                                                                               |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                                                                                                                                           |
 
 ## How an agent uses this file
 
@@ -134,6 +134,7 @@ maintainer's sign-off and an edit to this table.
 | D70 | `npm run check` fails when a folder under `src/` holds more than 40 files directly, or when an `App/*` root holds a file beyond the ones the sign-off names. No import rules between concern folders inside one process. Settled 2026-12-13 by the maintainer.                                                                                                                                                                                                                                                                                                                                                                |
 | D71 | A concern folder with components keeps its own `Styles/`; the style and theme guards find them at any depth, shown to read the same stylesheets before and after. Settled 2026-12-13 by the maintainer.                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | D72 | The regrouped tree is signed off (review page https://claude.ai/artifact/TodnmEmW1XLSgcduo6Rexm): `App/MainProcess`'s root keeps `main.ts`, `composeMain.ts` and `startModules.ts`, the legacy lender going to `Legacy/`; `App/WindowApi` gets a folder per module plus `Channel/`, its root keeping `index.ts`, `composeWindowApi.ts` and `composePreload.ts`; `App/RendererProcess`'s root keeps the two pages, their two entries, `App.vue` and its stylesheet; TextTools has one concern per tool in Domain and Renderer alike; `Onboarding/Domain`, at exactly 40, is grouped too. Settled 2026-12-13 by the maintainer. |
+| D73 | The migration reaches `main` once, after Iterations 22 and 21 and the final close-out: `origin/main` merged in, the branch pushed, one PR into `main` merged on green CI (ubuntu and windows), its merge commit tagged `v0.23.0`, which starts the release workflow; then a new issue to convert `e2e/` and `scripts/` (D1's follow-up). Replaces D28's merge wording and keeps D27's single release. Settled 2026-12-14 by the maintainer.                                                                                                                                                                                   |
 
 ## Target architecture
 
@@ -984,7 +985,7 @@ in a subfolder; `App/Renderer` 338, of which 30 sit in a subfolder.
       or files are imported by path; and how the new boundaries are
       enforced (dependency-cruiser rules between groups, a cap on files
       per folder, or convention only).
-- [ ] Rename `App/Preload` to `App/WindowApi` (D61) and `App/Main` to
+- [x] Rename `App/Preload` to `App/WindowApi` (D61) and `App/Main` to
       `App/MainProcess` (D62), and `App/Renderer` to `App/RendererProcess`
       (D63).
       Re-point the build inputs, the tsconfig includes, the
@@ -993,13 +994,13 @@ in a subfolder; `App/Renderer` 338, of which 30 sit in a subfolder.
       glossary.
 - [x] Draw the proposed tree for each of `App/Main`, `App/Preload` and
       `App/Renderer` and have it signed off before the move.
-- [ ] Move files with `git mv` so history follows them, one group per
+- [x] Move files with `git mv` so history follows them, one group per
       commit; behaviour unchanged, tests mirrored to the new paths
       (`check:mirror`), every path-anchored guard re-pointed and shown
       to check the same files as before.
-- [ ] The enforcement agreed above lands in `npm run check`, so a new
+- [x] The enforcement agreed above lands in `npm run check`, so a new
       file cannot be dropped back into the flat root.
-- [ ] `npm run check`, `make e2e`, the macOS host e2e and
+- [x] `npm run check`, `make e2e`, the macOS host e2e and
       `make theme-sweep` green at the close.
 
 **Exit:** no flat root in `App/Main`, `App/Preload` or `App/Renderer`
@@ -2989,3 +2990,33 @@ across 20 themes.
    the skills still name the removed checks (`check:js`, `check:naming`,
    `check-structure` and their lists); `e2e/toolbar-width.spec.mjs` cites a
    zoom cap in `src/main/menu.js`, which has no single successor.
+
+### Iteration 22 — 2026-12-14 (the source grouped by concern)
+
+1. **The tree is the signed-off one (D72)**, with no deviation: 1,793
+   sources and 182 tests moved by `git mv` into concern folders, plus
+   `Onboarding/Domain`'s 40 files into `Tip`, `Tour`, `Release`, `Progress`,
+   `CoachMark` and `Sample`. `src/App` holds `MainProcess`, `WindowApi` and
+   `RendererProcess` (D61–D63); the renderer's `Bridge` type is `WindowApi`.
+2. **Each area moved in two commits**, the move and then the frozen suites'
+   path rewrites alone, so every freeze stays reviewable; no assertion
+   changed.
+3. **The guards read the same files throughout.** Style discovery finds a
+   `Styles/` folder at any depth, shown identical before the move (170 and
+   174 stylesheets from 20 folders) and after each of the 24 stages through
+   the mapping; the theme-depth report stayed identical line for line, the
+   sweep's 66 surfaces unchanged, the coverage set 2,517 files with the
+   same totals, and the built entries and both pages' CSP byte-identical.
+4. **`check:folders` holds the shape (D70)**: no folder under `src/` over
+   40 files directly, no file in an `App/*` root beyond the sign-off. Probes
+   failed it; 40 exactly passes. The largest folder is
+   `Modules/Sharing/Renderer` at 37, not regrouped under D67.
+5. **Paths follow**: every config, the guards' scripts, the seed scripts,
+   five e2e specs, hard rules 1 and 7, CLAUDE.md's red→green recipe, the
+   skills and the docs. The LAN socket allowance still holds at the new
+   depth, under `LAN/Infrastructure/{Connection,PrivateAddress}`.
+6. **Closed in Docker**: `make e2e` 834 passed, 4 skipped; theme sweep
+   clean, 6040 measurements; `mcp-smoke` passed.
+7. **A pre-existing bug surfaced**: `scripts/seed-local.mjs` stops with
+   "shareFilename is not a function", as `seed-worker.cjs` reads it from a
+   `sealing` object that never carries it; already broken at `2e9ac1d8`.
