@@ -678,7 +678,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   coverage rises, never lower it to make a red run green. Electron glue and
   `.vue` files are deliberately outside the measured set — they are verified
   in the Docker env.
-- Vitest, jsdom environment (`tests/setup.js` provides localStorage — Node's
+- Vitest, jsdom environment (`tests/setup.ts` provides localStorage — Node's
   built-in one is broken in workers). The tree under `tests/` mirrors `src/`:
   `tests/main/`, `tests/renderer/{stores,utils,adapters,composables}/`. A new
   test goes in the directory matching its subject's source path. Fixtures live
