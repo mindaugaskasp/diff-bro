@@ -1,0 +1,106 @@
+<script setup lang="ts">
+// A ⌘K-style palette over every menu command, drawn from the same buildMenus()
+// as the menu bar. What it lists is paletteRows; the keys are useRowKeys.
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
+import { t } from '../../Shared/Ui/t'
+import { useBackdropClose } from '../../Shared/Ui/useBackdropClose'
+import { useRowKeys } from '../../Shared/Ui/useRowKeys'
+import { buildMenus } from './buildMenus'
+import { flattenCommands } from './flattenCommands'
+import { paletteRows } from './paletteRows'
+import { useCommands } from './useCommands'
+import { useSettingsStore } from './useSettingsStore'
+import { useUiStore } from './useUiStore'
+
+const shell = useUiStore()
+const settings = useSettingsStore()
+const { runFromMenu } = useCommands()
+const commands = flattenCommands(buildMenus(runFromMenu))
+const query = ref('')
+const selected = ref(0)
+const input = useTemplateRef<HTMLInputElement>('input')
+const rowList = useTemplateRef<HTMLElement>('rowList')
+
+const isTools = computed(() => shell.paletteScope === 'tools')
+const rows = computed(() =>
+  paletteRows(query.value, {
+    isTools: isTools.value,
+    commands,
+    recentTools: settings.recentTools,
+    translate: t,
+    dispatch: runFromMenu
+  })
+)
+watch(rows, () => {
+  selected.value = 0
+})
+watch(selected, (place) => {
+  rowList.value?.children.item(place)?.scrollIntoView({ block: 'nearest' })
+})
+
+function close(): void {
+  shell.showCommandPalette = false
+}
+function choose(place: number): void {
+  const row = rows.value[place]
+  if (!row) return
+  close()
+  row.choose()
+}
+
+const { onKeydown } = useRowKeys({
+  count: () => rows.value.length,
+  selected,
+  onChoose: choose,
+  onDismiss: close
+})
+const { onPointerDown, onClick } = useBackdropClose(close)
+
+onMounted(() => {
+  input.value?.focus()
+})
+</script>
+
+<template>
+  <div class="cp-backdrop" @pointerdown="onPointerDown" @click="onClick" @keydown.tab.prevent>
+    <div class="cp" role="dialog" :aria-label="$t('commandPalette.commandPalette')">
+      <div class="cp-search">
+        <AppIcon name="search" class="cp-ico" />
+        <input
+          ref="input"
+          v-model="query"
+          class="cp-input"
+          type="text"
+          :placeholder="isTools ? $t('palette.searchTools') : $t('palette.searchCommands')"
+          autocomplete="off"
+          spellcheck="false"
+          @keydown="onKeydown"
+        />
+        <span class="cp-kbd">{{ $t('commandPalette.esc') }}</span>
+      </div>
+      <ul ref="rowList" class="cp-list" @mousedown.prevent>
+        <li v-if="!rows.length" class="cp-empty">
+          {{ isTools ? $t('palette.noTool') : $t('palette.noCommand') }}
+        </li>
+        <li
+          v-for="(row, place) in rows"
+          :key="row.key"
+          class="cp-row"
+          :class="{ sel: place === selected, tool: isTools }"
+          :data-section="row.section || undefined"
+          @mouseenter="selected = place"
+          @click="choose(place)"
+        >
+          <AppIcon v-if="isTools" :name="row.icon" class="cp-tool-ico" />
+          <span v-else class="cp-group">{{ row.group }}</span>
+          <span class="cp-name">{{ row.name }}</span>
+          <span v-if="row.keys" class="cp-keys">{{ row.keys }}</span>
+          <span v-else-if="isTools" class="cp-kind">{{ row.kind }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</template>
+
+<style scoped src="./Styles/CommandPalette.css"></style>

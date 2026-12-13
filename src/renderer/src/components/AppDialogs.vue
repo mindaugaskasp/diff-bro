@@ -38,7 +38,7 @@ import SettingsDialog from '../../../App/Renderer/SettingsDialog.vue'
 import { KeyboardShortcutsDialog } from '../../../Modules/Settings/renderer'
 import { MOD } from '../../../Shared/Ui/mod'
 import { isMac } from '../../../Shared/Ui/isMac'
-import CommandPalette from './CommandPalette.vue'
+import CommandPalette from '../../../App/Renderer/CommandPalette.vue'
 import {
   AddTrustedKeyDialog,
   RemoveTrustedKeyDialog,
