@@ -21,7 +21,7 @@ import {
   ReplaceDiffDialog
 } from '../../../Modules/Comparison/renderer'
 import SaveDiffDialog from '../../../App/Renderer/SaveDiffDialog.vue'
-import TextToolDialog from './TextToolDialog.vue'
+import TextToolDialog from '../../../App/Renderer/TextToolDialog.vue'
 import EncryptDecryptDialog from './EncryptDecryptDialog.vue'
 import {
   SnippetColorMenu,
