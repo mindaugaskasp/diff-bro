@@ -18,7 +18,7 @@ import type {
 } from '../../../src/Modules/Comparison/Domain/Structure/TreeRow'
 import { visibleStructureRows } from '../../../src/Modules/Comparison/Domain/Structure/visibleStructureRows'
 import { detectTextFormat } from '../../../src/Modules/TextTools/Domain/TextFormat/detectTextFormat'
-import { parseXml } from '../../../src/Modules/TextTools/Renderer/parseXml'
+import { parseXml } from '../../../src/Modules/TextTools/Renderer/Xml/parseXml'
 
 export type { StructureDiff, TreeRow }
 
