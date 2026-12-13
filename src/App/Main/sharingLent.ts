@@ -1,5 +1,6 @@
 import { keyFileName } from '../../Modules/Sharing/index'
 import { isKeptIdentity } from './isKeptIdentity'
+import { isPublicKey } from './isPublicKey'
 import { SHARING } from './sharing'
 
 type Sharing = typeof SHARING
@@ -25,9 +26,10 @@ export const SHARING_LENT = {
   keyFileBasename: keyFileName,
   ['readTrusted']: async (): ReturnType<Sharing['trustedKeys']> => SHARING.trustedKeys(),
   // A key handed no name is kept under its fingerprint.
-  storeTrusted: async (
-    ...[key, fingerprint, label]: Parameters<Sharing['storeTrusted']>
-  ): Promise<void> => SHARING.storeTrusted(key, fingerprint, label || fingerprint),
+  storeTrusted: async (key: unknown, fingerprint: string, label: string): Promise<void> => {
+    if (!isPublicKey(key)) throw new Error('not a public key')
+    return SHARING.storeTrusted(key, fingerprint, label || fingerprint)
+  },
   checkedTrustedName: async (
     ...[fingerprint, label]: Parameters<Sharing['checkedTrustedName']>
   ): ReturnType<Sharing['checkedTrustedName']> => SHARING.checkedTrustedName(fingerprint, label),

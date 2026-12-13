@@ -221,9 +221,9 @@ const standInConnect = (endpoint: { address: string }, handlers: Handlers): Prom
     : Promise.reject(new Error('ECONNREFUSED'))
 
 // The module as the app starts it: the legacy main process lends Sharing,
-// Electron's windows and the clipboard through src/main/lan/lanIpc.js. The
+// Electron's windows and the clipboard through App/Main's lanLent. The
 // sockets and the connector are named here outright.
-const { lanLent } = await import('../../../src/main/lan/lanIpc.js')
+const { lanLent } = await import('../../../src/App/Main/lanLent')
 const { startModules } = await import('../../../src/App/Main/startModules')
 const { idleLegacyMain } = await import('../../App/Main/idleLegacyMain')
 
@@ -235,7 +235,7 @@ const modules = startModules({
     }
   },
   lan: {
-    ...(lanLent as unknown as ReturnType<typeof idleLegacyMain>['lan']),
+    ...lanLent,
     sockets: standInSockets as never,
     connect: standInConnect as never
   }

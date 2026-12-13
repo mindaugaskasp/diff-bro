@@ -3,7 +3,7 @@ import type { LanPorts } from '../../Modules/LAN/index'
 // An answer of the legacy main process, whose shape is its own.
 type LegacyAnswer = unknown
 
-// What src/main/lan/lanIpc.js lends: Sharing's identity, trust store and
+// What App/Main's lanLent lends: Sharing's identity, trust store and
 // sealing under their own names, and Electron's windows and clipboard.
 export interface LegacyLan {
   readonly ['getIdentity']: () => Promise<LegacyAnswer>

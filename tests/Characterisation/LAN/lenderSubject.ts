@@ -96,10 +96,8 @@ export async function loadLender(): Promise<LanLender> {
   world.stores.clear()
   world.clipboardText = ''
   world.ran = { stdout: '' }
-  const { lanLent } = (await import('../../../src/main/lan/lanIpc.js')) as unknown as {
-    lanLent: LanLender
-  }
-  return lanLent
+  const { lanLent } = await import('../../../src/App/Main/lanLent')
+  return { ...lanLent }
 }
 
 // Calls one of the lender's functions by name.

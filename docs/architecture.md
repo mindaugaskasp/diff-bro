@@ -88,8 +88,8 @@ flowchart TB
     sending and receiving, and the signed stopped-sharing notice;
   - `Infrastructure`: the only sockets (`listenOnPrivate.ts`, `connectTo.ts`,
     `openDiscovery.ts`), the DNS-SD codec, the pairing codes and the files;
-  - `src/main/lan/lanIpc.js` only lends Sharing's identity, trust store and
-    sealing until Sharing converts.
+  - `src/App/Main/lanLent.ts` only lends Sharing's identity, trust store and
+    sealing.
 - `src/preload` — the `contextBridge` `window.api`.
 - `src/renderer` — the Vue app. `stores/` is the CORE (the live comparison, the
   vault, snippets, settings, tabs, and `uiStore` for dialog chrome);

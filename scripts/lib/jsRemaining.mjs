@@ -3,7 +3,6 @@
 export const JS_REMAINING = [
   'src/main/cliRoute.js',
   'src/main/index.js',
-  'src/main/lan/lanIpc.js',
   'src/main/mcp.js',
   'src/preload/index.js',
   'src/renderer/src/composables/useCommands.js',
