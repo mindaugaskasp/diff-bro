@@ -56,6 +56,8 @@ interface Bridge
     readonly { readonly name: string; readonly content: string }[] | null
   >
   readonly relaunch: () => Promise<unknown>
+  // Show in folder: the window names a store, main finds its file.
+  readonly storeReveal: (name: 'vault' | 'snippets') => Promise<LegacyAnswer>
   // Settings ▸ Storage: main picks the folder and confirms, or says why not.
   readonly ['dataDirChoose']: () => Promise<LegacyAnswer>
   readonly ['dataDirReset']: () => Promise<LegacyAnswer>

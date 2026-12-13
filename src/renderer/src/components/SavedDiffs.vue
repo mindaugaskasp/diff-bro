@@ -13,7 +13,7 @@ import { KeysPanel } from '../../../App/Renderer/sharingViews'
 import { SidebarSearch, TagManagePopover } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import SidebarNav from './SidebarNav.vue'
-import SidebarNotice from './SidebarNotice.vue'
+import SidebarNotice from '../../../Shared/Ui/SidebarNotice.vue'
 import SidebarEdge from './SidebarEdge.vue'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useUiStore } from '../../../App/Renderer/useUiStore'
@@ -117,7 +117,7 @@ const snippetStore = useSnippetStore()
       <div class="usb-scroll">
         <component :is="PANEL_VIEW[panel]" v-bind="panelProps" @manage-tag="managing = $event" />
       </div>
-      <SidebarNotice />
+      <SidebarNotice :notice="ui.sidebarNotice" />
       <SidebarEdge @resize="size.start" />
     </div>
   </aside>

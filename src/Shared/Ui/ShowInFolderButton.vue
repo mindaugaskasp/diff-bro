@@ -1,7 +1,7 @@
-<script setup>
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+<script setup lang="ts">
+import AppIcon from './AppIcon.vue'
 
-const reveal = () => window.api.storeReveal('snippets')
+const emit = defineEmits<{ reveal: [] }>()
 </script>
 
 <template>
@@ -9,7 +9,7 @@ const reveal = () => window.api.storeReveal('snippets')
     class="row-btn"
     :data-tip="$t('showInFolder.tip')"
     :aria-label="$t('showInFolder.label')"
-    @click="reveal"
+    @click="emit('reveal')"
   >
     <AppIcon name="folder" />
   </button>

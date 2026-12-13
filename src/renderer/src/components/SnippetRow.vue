@@ -6,7 +6,8 @@ import { rowKind } from '../../../Shared/Ui/rowKind'
 import { isSecret, ownTags } from '../../../Modules/Snippets/renderer'
 import { shapeCheck } from '../../../Shared/Ui/shapeCheck'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import ShowInFolderButton from './ShowInFolderButton.vue'
+import ShowInFolderButton from '../../../Shared/Ui/ShowInFolderButton.vue'
+import { revealStore } from '../../../App/Renderer/revealStore'
 import { RowMeta } from '../../../Modules/Snippets/renderer'
 import { useSnippetDrag } from '../../../Modules/Snippets/renderer'
 import { injectRowReorder } from '../../../Shared/Ui/injectRowReorder'
@@ -143,7 +144,7 @@ function onDragStart(e) {
       >
         <AppIcon name="copy" />
       </button>
-      <ShowInFolderButton />
+      <ShowInFolderButton @reveal="revealStore('snippets')" />
       <button
         class="row-btn delete"
         :data-tip="$t('snippetRow.delete')"
