@@ -6,7 +6,7 @@ import { useDiffRows } from '../../../App/Renderer/useDiffRows'
 import { DIFF_GROUPS } from '../../../App/Renderer/diffGroups'
 import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import SavedDiffRow from '../../../App/Renderer/SavedDiffRow.vue'
-import TagTree from './TagTree.vue'
+import TagTree from '../../../App/Renderer/TagTree.vue'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { provideRowReorder } from '../../../Shared/Ui/provideRowReorder'
 import SectionHeader from '../../../Shared/Ui/SectionHeader.vue'
@@ -95,8 +95,8 @@ useNewRowMarker({
       <TagTree
         v-else
         :items="items"
-        list="diffs"
-        :searching="filtering"
+        panel="diffs"
+        :is-searching="filtering"
         :scope="tags[0] ?? ''"
         :color-of="snippets.colorOf"
         :class="{ reordering: reorder.isReordering.value }"

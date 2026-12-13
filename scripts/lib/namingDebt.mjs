@@ -18,10 +18,7 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/SettingsDialog.vue': 1,
   'src/renderer/src/components/SnippetDocument.vue': 3,
   'src/renderer/src/components/SnippetPassphraseDialog.vue': 2,
-  'src/renderer/src/components/SnippetRow.vue': 3,
-  'src/renderer/src/components/SnippetsPanel.vue': 8,
   'src/renderer/src/components/StorageSettings.vue': 1,
-  'src/renderer/src/components/TagTree.vue': 3,
   'src/renderer/src/components/TextToolDialog.vue': 2,
   'src/renderer/src/components/ToolbarOverflow.vue': 4,
   'tests/setup.js': 5

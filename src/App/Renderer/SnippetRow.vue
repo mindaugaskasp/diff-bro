@@ -1,41 +1,49 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { languageOf } from '../../../Modules/Snippets/renderer'
-import { rowKind } from '../../../Shared/Ui/rowKind'
-import { isSecret, ownTags } from '../../../Modules/Snippets/renderer'
-import { shapeCheck } from '../../../Shared/Ui/shapeCheck'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import ShowInFolderButton from '../../../Shared/Ui/ShowInFolderButton.vue'
-import { revealStore } from '../../../App/Renderer/revealStore'
-import { RowMeta } from '../../../Modules/Snippets/renderer'
-import { useSnippetDrag } from '../../../Modules/Snippets/renderer'
-import { injectRowReorder } from '../../../Shared/Ui/injectRowReorder'
-import { useUiStore } from '../../../App/Renderer/useUiStore'
-import { useRowTags } from '../../../App/Renderer/useRowTags'
-import { useSnippetRowActions } from '../../../App/Renderer/snippetComposables'
-import { rowColorHex, rowColorId } from '../../../Modules/Snippets/renderer'
+import {
+  RowMeta,
+  isSecret,
+  languageOf,
+  ownTags,
+  rowColorHex,
+  rowColorId,
+  useSnippetDrag
+} from '../../Modules/Snippets/renderer'
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
+import { injectRowReorder } from '../../Shared/Ui/injectRowReorder'
+import { rowKind } from '../../Shared/Ui/rowKind'
+import ShowInFolderButton from '../../Shared/Ui/ShowInFolderButton.vue'
+import { revealStore } from './revealStore'
+import { useSnippetRowActions } from './snippetComposables'
+import { useRowTags } from './useRowTags'
+import { useSnippetStore } from './useSnippetStore'
+import { useUiStore } from './useUiStore'
 
-const props = defineProps({
-  entry: { type: Object, required: true, validator: shapeCheck('id', 'name', 'tags', 'createdAt') },
-  favorite: { type: Boolean, default: false },
-  /** Which reorderable list this row is in, and where in the FULL group. */
-  group: { type: String, default: '' },
-  index: { type: Number, default: -1 }
-})
+type SnippetEntry = ReturnType<typeof useSnippetStore>['entries'][number]
+
+const props = withDefaults(
+  defineProps<{
+    entry: SnippetEntry
+    isFavorite?: boolean
+    // Which reorderable group this row is in, and where in the full group.
+    group?: string
+    index?: number
+  }>(),
+  { isFavorite: false, group: '', index: -1 }
+)
 
 const store = useSnippetStore()
-const ui = useUiStore()
+const shell = useUiStore()
 const { copySnippet, viewDiagram, openUrl, openLink } = useSnippetRowActions(() => props.entry)
 const { startDrag } = useSnippetDrag()
 const reorder = injectRowReorder()
+const isNew = computed(() => shell.lastCreatedRowId === props.entry.id)
 const rowState = computed(() => ({
-  favorite: props.favorite,
+  favorite: props.isFavorite,
   'is-new': isNew.value,
-  'is-moved': ui.lastMovedRowId === props.entry.id
+  'is-moved': shell.lastMovedRowId === props.entry.id
 }))
 
-const isNew = computed(() => ui.lastCreatedRowId === props.entry.id)
 const lang = computed(() => languageOf(props.entry))
 const kind = computed(() => rowKind(lang.value))
 const isDiagram = computed(() => lang.value === 'mermaid')
@@ -43,13 +51,15 @@ const isClaude = computed(() => lang.value === 'claude')
 const isUrl = computed(() => lang.value === 'url')
 const { shown: shownTags } = useRowTags(() => ownTags(props.entry))
 const colorHex = computed(() => rowColorHex(props.entry.color))
-const openColorMenu = (e) => (ui.rowColorMenu = { id: props.entry.id, x: e.clientX, y: e.clientY })
+const openColorMenu = (pressed: MouseEvent): void => {
+  shell.rowColorMenu = { id: props.entry.id ?? '', x: pressed.clientX, y: pressed.clientY }
+}
 
 // Both payloads on one drag: the pane reads the compare type, a sibling row
 // reads the reorder one. Which gesture it was is decided by where it lands.
-function onDragStart(e) {
-  startDrag(e, props.entry)
-  reorder.onDragStart(e, { group: props.group, index: props.index })
+function onDragStart(dragged: DragEvent): void {
+  startDrag(dragged, props.entry)
+  reorder.onDragStart(dragged, { group: props.group, index: props.index })
 }
 </script>
 
@@ -69,8 +79,8 @@ function onDragStart(e) {
     <button
       class="entry"
       draggable="false"
-      @pointerdown="ui.clearNewRow(entry.id)"
-      @click="store.editingSnippet = { id: entry.id }"
+      @pointerdown="shell.clearNewRow(entry.id ?? '')"
+      @click="store.editingSnippet = { id: entry.id ?? null }"
     >
       <span
         class="glyph-well row-well"
@@ -101,12 +111,12 @@ function onDragStart(e) {
     <button
       class="star"
       draggable="false"
-      :class="{ on: favorite }"
-      :data-tip="favorite ? $t('snippetRow.unfavorite') : $t('snippetRow.favorite')"
-      :aria-label="favorite ? $t('snippetRow.unfavorite') : $t('snippetRow.favoritePinToTop')"
-      @click="store.toggleFavorite(entry.id)"
+      :class="{ on: isFavorite }"
+      :data-tip="isFavorite ? $t('snippetRow.unfavorite') : $t('snippetRow.favorite')"
+      :aria-label="isFavorite ? $t('snippetRow.unfavorite') : $t('snippetRow.favoritePinToTop')"
+      @click="store.toggleFavorite(entry.id ?? null)"
     >
-      <AppIcon :name="favorite ? 'star-filled' : 'star'" />
+      <AppIcon :name="isFavorite ? 'star-filled' : 'star'" />
     </button>
     <span class="rowacts" draggable="false">
       <button
@@ -149,7 +159,7 @@ function onDragStart(e) {
         class="row-btn delete"
         :data-tip="$t('snippetRow.delete')"
         :aria-label="$t('snippetRow.delete')"
-        @click="store.requestDelete('snippet', entry.id, entry.name)"
+        @click="store.requestDelete('snippet', entry.id ?? '', entry.name)"
       >
         <AppIcon name="trash" />
       </button>
@@ -157,4 +167,4 @@ function onDragStart(e) {
   </li>
 </template>
 
-<style scoped src="./styles/SnippetRow.css"></style>
+<style scoped src="./Styles/SnippetRow.css"></style>

@@ -1,0 +1,133 @@
+<script setup lang="ts">
+// The Snippets sidebar section; filtering is useSnippetFilters, rows SnippetRow.
+import { computed, watch } from 'vue'
+import { hasMatchingTag, ownTags } from '../../Modules/Snippets/renderer'
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
+import { provideRowReorder } from '../../Shared/Ui/provideRowReorder'
+import SectionHeader from '../../Shared/Ui/SectionHeader.vue'
+import { t } from '../../Shared/Ui/t'
+import { useNewRowMarker } from '../../Shared/Ui/useNewRowMarker'
+import { ProposalsGroup } from './claudeViews'
+import { useSnippetFilters } from './snippetComposables'
+import SnippetRow from './SnippetRow.vue'
+import SnippetsMoreMenu from './SnippetsMoreMenu.vue'
+import TagTree from './TagTree.vue'
+import { useDiffStore } from './useDiffStore'
+import { useSnippetStore } from './useSnippetStore'
+import { useUiStore } from './useUiStore'
+
+type SnippetEntry = ReturnType<typeof useSnippetStore>['entries'][number]
+
+const props = withDefaults(defineProps<{ search?: string; tags?: readonly string[] }>(), {
+  search: '',
+  tags: () => []
+})
+defineEmits<{ manageTag: [path: string] }>()
+const store = useSnippetStore()
+const shell = useUiStore()
+
+// Tag filtering and search live in the shell; this mirrors the query.
+const { query, visibleFavorites, visibleOthers } = useSnippetFilters()
+watch(
+  () => props.search,
+  (typed) => {
+    query.value = typed
+  },
+  { immediate: true }
+)
+const byTag = (entries: SnippetEntry[]): SnippetEntry[] =>
+  entries.filter((entry) => hasMatchingTag(entry.tags, props.tags))
+// Favorites first; TagTree sorts them into sections.
+const items = computed(() => [...byTag(visibleFavorites.value), ...byTag(visibleOthers.value)])
+// A row's place is in the full store group, so a drop means the same thing
+// whatever a filter hides; the section in the group key confines the drag to it.
+const storeGroup = (entry: SnippetEntry): string => (entry.favorite ? 'favorites' : 'listed')
+const groupOf = (...[entry, section]: [SnippetEntry, string]): string =>
+  `${storeGroup(entry)}|${section}`
+const indexOf = (entry: SnippetEntry): number =>
+  (entry.favorite ? store.favorites() : store.others()).indexOf(entry)
+
+const reorder = provideRowReorder((group, from, onto) => {
+  shell.markMovedRow(store.reorder(group.split('|')[0] ?? '', from, onto) ?? '')
+})
+
+// A per-section count is worth the space only while a search or a tag filters.
+const isFiltering = computed(() => Boolean(props.search.trim()) || props.tags.length > 0)
+
+// Snippets have one section, so a row the store marks and this list does not
+// show is filtered out.
+function whereIs(id: string): 'visible' | 'filtered' | 'elsewhere' {
+  if (items.value.some((entry) => entry.id === id)) return 'visible'
+  return store.entries.some((entry) => entry.id === id) ? 'filtered' : 'elsewhere'
+}
+useNewRowMarker({
+  markedId: () => shell.lastCreatedRowId,
+  locate: whereIs,
+  retire: () => {
+    shell.clearNewRow(shell.lastCreatedRowId ?? '')
+  },
+  onHidden: (id) => {
+    const name = store.entries.find((entry) => entry.id === id)?.name ?? ''
+    useDiffStore().showNotice(t('newRow.hiddenByFilter', { name }))
+  }
+})
+
+function newSnippet(): void {
+  store.editingSnippet = { id: null }
+}
+</script>
+
+<template>
+  <section class="snippets-section sidebar-section" data-tour="snippets">
+    <SectionHeader :title="$t('snippetsPanel.snippets')" :count="items.length">
+      <template #actions>
+        <button
+          class="btn btn-icon"
+          :data-tip="$t('snippetsPanel.new')"
+          :aria-label="$t('snippetsPanel.newSnippet')"
+          data-tour="snippet-new"
+          @click.stop="newSnippet"
+        >
+          <AppIcon name="plus" />
+        </button>
+        <span class="more-wrap" @click.stop><SnippetsMoreMenu /></span>
+      </template>
+    </SectionHeader>
+
+    <div class="section-body">
+      <ProposalsGroup kind="snippet" />
+      <div v-if="!store.entries.length" class="empty empty-cta">
+        <p><AppIcon name="inbox" /> {{ $t('snippetsPanel.empty') }}</p>
+        <button class="btn btn-primary btn-sm" @click.stop="newSnippet">
+          <AppIcon name="plus" /> {{ $t('snippetsPanel.newSnippetCta') }}
+        </button>
+      </div>
+
+      <p v-if="store.entries.length && !items.length" class="empty small">
+        {{ $t('snippetsPanel.noSnippetsMatchTryRemoving') }}
+      </p>
+      <TagTree
+        v-if="items.length"
+        :items="items"
+        panel="snippets"
+        :is-searching="isFiltering"
+        :scope="tags[0] ?? ''"
+        :color-of="store.colorOf"
+        :tags-of="ownTags"
+        :class="{ reordering: reorder.isReordering.value }"
+        @manage="$emit('manageTag', $event)"
+      >
+        <template #row="{ item: entry, section }">
+          <SnippetRow
+            :entry="entry"
+            :is-favorite="entry.favorite === true"
+            :group="groupOf(entry, section)"
+            :index="indexOf(entry)"
+          />
+        </template>
+      </TagTree>
+    </div>
+  </section>
+</template>
+
+<style scoped src="./Styles/SnippetsPanel.css"></style>

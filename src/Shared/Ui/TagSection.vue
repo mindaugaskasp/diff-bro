@@ -1,13 +1,13 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="TEntry extends TagEntry">
 // One tag section of the tree, and everything nested under it (#121).
 import { computed } from 'vue'
 import AppIcon from './AppIcon.vue'
-import type { TagNode } from './TagNode'
+import type { TagEntry, TagNode } from './TagNode'
 
 defineOptions({ name: 'TagSection' })
 const props = withDefaults(
   defineProps<{
-    node: TagNode
+    node: TagNode<TEntry>
     depth?: number
     sections: { isOpen: (path: string) => boolean; toggle: (path: string) => void }
     // The branch's colour, set once at its top.
@@ -17,7 +17,7 @@ const props = withDefaults(
   { depth: 0, inherited: '', isStarred: false }
 )
 defineEmits<{ manage: [path: string] }>()
-defineSlots<{ row: (scope: { ['item']: { readonly id: string }; section: string }) => unknown }>()
+defineSlots<{ row: (scope: { ['item']: TEntry; section: string }) => unknown }>()
 
 const isOpen = computed(() => props.sections.isOpen(props.node.path))
 const children = computed(() => props.node.children ?? [])
