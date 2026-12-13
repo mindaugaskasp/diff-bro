@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { Comparable } from '../../Domain/ComparisonAdapter'
 import { diffLineStats } from '../../Domain/diffLineStats'
 import type { DiffEditor, EditorSide, EditorView } from '../DiffEditor'

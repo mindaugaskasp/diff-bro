@@ -1,4 +1,4 @@
-import { MOD } from '../../../Shared/Ui/mod'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import type { AppMenuEntry, Dispatch } from './AppMenuEntry'
 import { menuEntry } from './menuEntry'
 

@@ -1,5 +1,5 @@
-import { activeLocale } from '../../../Shared/Ui/activeLocale'
-import { setLocale } from '../../../Shared/Ui/setLocale'
+import { activeLocale } from '../../../Shared/Ui/Locale/activeLocale'
+import { setLocale } from '../../../Shared/Ui/Locale/setLocale'
 import { bridgeFunction } from '../WindowApi/bridgeFunction'
 import type { DraftSnapshot } from './DraftSnapshot'
 import type { DraftStores } from './draftStores'

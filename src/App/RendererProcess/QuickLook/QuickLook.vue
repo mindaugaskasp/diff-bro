@@ -10,8 +10,8 @@ import {
   useLauncherFocus
 } from '../../../Modules/QuickLook/renderer'
 import { QuickLookConvert } from '../../../Modules/TextTools/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { isMac } from '../../../Shared/Ui/isMac'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { isMac } from '../../../Shared/Ui/Keyboard/isMac'
 import { copyText } from '../Clipboard/copyText'
 import { hashFile } from '../TextTools/hashFile'
 import { hashText } from '../TextTools/hashText'

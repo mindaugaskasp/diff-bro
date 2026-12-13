@@ -1,7 +1,7 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { cleanTag } from '../Domain/cleanTag'
 import { EXAMPLE_SNIPPETS } from '../Domain/exampleSnippets'
 import { parseSnippetImport } from '../Domain/parseSnippetImport'

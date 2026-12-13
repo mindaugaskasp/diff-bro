@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { MailClient } from '../Contract/MailClient'
 import { HANDOFF_ERROR_KEYS } from '../Domain/handoffErrorKeys'
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { Theme } from '../../Domain/Theme'
 
 // One theme in the picker, as a specimen: a ground, an accent, two rules

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { t } from '../../../Shared/Ui/t'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { SnippetStore } from './SnippetStore'
 
 // Confirms deleting a snippet, or a tag and, when asked, all it holds.

@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 
 // Keys, resolved at each use: a sentence resolved once would freeze the locale.
 const NAMED: ReadonlyMap<string, string> = new Map([

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { Nearby, NearbyPeer } from './Nearby'
 import NearbyPeople from './NearbyPeople.vue'
 import type { Recipient } from './Recipient'

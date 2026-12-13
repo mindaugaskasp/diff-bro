@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { Row } from './ConflictsStore'
 
 const props = withDefaults(defineProps<{ row: Row; isSelected?: boolean; isBusy?: boolean }>(), {

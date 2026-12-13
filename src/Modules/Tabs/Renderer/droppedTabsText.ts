@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 
 // What is said of comparisons too large to come back at the next launch:
 // saving one is the way to keep it.

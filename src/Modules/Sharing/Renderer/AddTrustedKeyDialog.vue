@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { distinctKeyName } from '../Domain/distinctKeyName'
 import { nameHolder } from '../Domain/nameHolder'
 import { normalizeKeyName } from '../Domain/normalizeKeyName'

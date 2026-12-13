@@ -15,10 +15,10 @@ import {
   rowColorHex,
   rowColorId
 } from '../../../Modules/Snippets/renderer'
-import { rowKind } from '../../../Shared/Ui/rowKind'
+import { rowKind } from '../../../Shared/Ui/Row/rowKind'
 import { toolById } from '../../../Modules/TextTools/renderer'
 import { storedSetting } from '../Persistence/storedSetting'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { detectSnippetLanguage } from '../Snippets/detectSnippetLanguage'
 import type { useSnippetStore } from '../Snippets/useSnippetStore'
 

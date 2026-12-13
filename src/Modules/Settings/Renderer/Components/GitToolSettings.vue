@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SettingToggle from '../../../../Shared/Ui/SettingToggle.vue'
+import SettingToggle from '../../../../Shared/Ui/Control/SettingToggle.vue'
 import type { GitTool } from '../GitTool'
 import { useGitToolSwitch } from '../useGitToolSwitch'
 

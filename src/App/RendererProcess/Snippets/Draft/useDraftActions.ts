@@ -1,6 +1,6 @@
 import { type ComputedRef, type Ref, computed } from 'vue'
 import { repairMermaid } from '../../../../Modules/Comparison/renderer'
-import { t } from '../../../../Shared/Ui/t'
+import { t } from '../../../../Shared/Ui/Locale/t'
 import { useUiStore } from '../../Window/useUiStore'
 import { hasCopiedContent } from './hasCopiedContent'
 import type { SnippetEditing } from './SnippetEditing'

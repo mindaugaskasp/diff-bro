@@ -1,4 +1,4 @@
-import { movedRows } from '../../../Shared/Ui/movedRows'
+import { movedRows } from '../../../Shared/Ui/Row/movedRows'
 import { DIFF_GROUPS } from '../Domain/diffGroups'
 import type { EditActions, Group, Self, VaultStorePorts } from './VaultStore'
 

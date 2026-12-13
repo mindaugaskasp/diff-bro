@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DialogShell from '../../../../Shared/Ui/DialogShell.vue'
+import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 
 // Closing the settings with edits not yet saved: save them, drop them,
 // or go on editing.

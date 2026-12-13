@@ -16,8 +16,8 @@ import {
   SnippetFillDialog
 } from '../../../Modules/Snippets/renderer'
 import { TabCloseDialog, TabEvictDialog } from '../../../Modules/Tabs/renderer'
-import { isMac } from '../../../Shared/Ui/isMac'
-import { MOD } from '../../../Shared/Ui/mod'
+import { isMac } from '../../../Shared/Ui/Keyboard/isMac'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import CommandPalette from '../Command/CommandPalette.vue'
 import { diagramDesk } from '../Comparison/diagramDesk'
 import EncryptDecryptDialog from '../TextTools/EncryptDecryptDialog.vue'

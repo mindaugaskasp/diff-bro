@@ -1,5 +1,5 @@
 import { type Ref, ref } from 'vue'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { useDiffStore } from '../Comparison/useDiffStore'
 
 type CopyFile = { readonly name: string; readonly content: string } | { readonly error: string }

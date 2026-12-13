@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { LanStorePorts, Offer, OfferActions, Self } from './LanStore'
 import { openReceived } from './openReceived'
 

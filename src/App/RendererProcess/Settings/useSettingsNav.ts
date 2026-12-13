@@ -1,6 +1,6 @@
 import { type Ref, ref, watch } from 'vue'
 import { navAfterGroupClick, navForPage, settingsGroups } from '../../../Modules/Settings/renderer'
-import { isWindows } from '../../../Shared/Ui/isWindows'
+import { isWindows } from '../../../Shared/Ui/Keyboard/isWindows'
 import { useUiStore } from '../Window/useUiStore'
 
 type SettingsNav = ReturnType<typeof navForPage>

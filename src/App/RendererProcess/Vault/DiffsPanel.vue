@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import DiffsWhoseSwitch from '../../../Shared/Ui/DiffsWhoseSwitch.vue'
+import DiffsWhoseSwitch from '../../../Shared/Ui/Sidebar/DiffsWhoseSwitch.vue'
 import { ProposalsGroup } from '../Claude/claudeViews'
 import { DIFF_GROUPS } from './diffGroups'
 import ExternalDiffsSection from './ExternalDiffsSection.vue'

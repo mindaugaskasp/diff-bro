@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { type Comparable, PaneLabels } from '../../../Modules/Comparison/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import SingleFileView from './SingleFileView.vue'
 import { useDiffStore } from './useDiffStore'
 

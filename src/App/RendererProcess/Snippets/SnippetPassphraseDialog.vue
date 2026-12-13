@@ -2,8 +2,8 @@
 import { computed, ref } from 'vue'
 import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
 import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { t } from '../../../Shared/Ui/t'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSnippetStore } from './useSnippetStore'
 

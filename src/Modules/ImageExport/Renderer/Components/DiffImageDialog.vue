@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
-import DialogShell from '../../../../Shared/Ui/DialogShell.vue'
-import { t } from '../../../../Shared/Ui/t'
-import { useCopyFeedback } from '../../../../Shared/Ui/useCopyFeedback'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
+import { t } from '../../../../Shared/Ui/Locale/t'
+import { useCopyFeedback } from '../../../../Shared/Ui/Control/useCopyFeedback'
 import type { ImageExportStore, Picture } from '../ImageExportStore'
 
 // The preview of a picture, and the two things done with one: it is

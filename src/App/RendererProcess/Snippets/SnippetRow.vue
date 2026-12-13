@@ -9,10 +9,10 @@ import {
   rowColorId,
   useSnippetDrag
 } from '../../../Modules/Snippets/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { injectRowReorder } from '../../../Shared/Ui/injectRowReorder'
-import { rowKind } from '../../../Shared/Ui/rowKind'
-import ShowInFolderButton from '../../../Shared/Ui/ShowInFolderButton.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { injectRowReorder } from '../../../Shared/Ui/Row/injectRowReorder'
+import { rowKind } from '../../../Shared/Ui/Row/rowKind'
+import ShowInFolderButton from '../../../Shared/Ui/Control/ShowInFolderButton.vue'
 import { revealStore } from '../Vault/revealStore'
 import { useSnippetRowActions } from './snippetComposables'
 import { useRowTags } from '../Sidebar/useRowTags'

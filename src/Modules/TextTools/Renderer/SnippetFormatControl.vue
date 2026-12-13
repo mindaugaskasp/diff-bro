@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { FORMAT_TYPES } from '../Domain/formatTypes'
 
 withDefaults(defineProps<{ isDisabled?: boolean }>(), { isDisabled: false })

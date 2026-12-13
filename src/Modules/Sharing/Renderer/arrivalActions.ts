@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { refusalKey } from '../Domain/refusalKey'
 import type { Self, ShareActions, SharingStorePorts } from './SharingStore'
 import type { ArrivalOutcome } from './StorePorts'

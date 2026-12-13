@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ageOf } from '../../../../Shared/Ui/ageOf'
-import SegmentedControl from '../../../../Shared/Ui/SegmentedControl.vue'
-import SettingToggle from '../../../../Shared/Ui/SettingToggle.vue'
+import { ageOf } from '../../../../Shared/Ui/Row/ageOf'
+import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
+import SettingToggle from '../../../../Shared/Ui/Control/SettingToggle.vue'
 import { BACKUP_HOURS } from '../../Domain/backupHours'
 import { backupHoursKey } from '../../Domain/backupHoursKey'
 import { byteSize } from '../../Domain/byteSize'

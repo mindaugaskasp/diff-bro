@@ -2,7 +2,7 @@
 // The one row above the comparison (#144): the tabs, then the actions.
 import { TAB_DRAG_TYPE } from '../../../Modules/Snippets/renderer'
 import { TabBar, startTabDrag } from '../../../Modules/Tabs/renderer'
-import { MOD } from '../../../Shared/Ui/mod'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import AppToolbar from './AppToolbar.vue'
 import { useTabsStore } from '../Tabs/useTabsStore'
 

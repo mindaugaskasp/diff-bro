@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { usePopover } from '../../../Shared/Ui/usePopover'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { usePopover } from '../../../Shared/Ui/Menu/usePopover'
 
 withDefaults(
   defineProps<{

@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { TabLike } from '../Domain/DiffTab'
 import { tabsFullNotice } from '../Domain/tabsFullNotice'
 

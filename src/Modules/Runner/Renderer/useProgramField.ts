@@ -1,5 +1,5 @@
 import { type ComputedRef, type Ref, computed, ref, watch } from 'vue'
-import { type Popover, usePopover } from '../../../Shared/Ui/usePopover'
+import { type Popover, usePopover } from '../../../Shared/Ui/Menu/usePopover'
 import { type FoundProgram, foundPrograms } from '../Domain/foundPrograms'
 import { hasProgramMenu } from '../Domain/hasProgramMenu'
 import type { Language } from '../Domain/Language'

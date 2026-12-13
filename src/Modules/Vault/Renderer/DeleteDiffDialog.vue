@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { VaultStore } from './VaultStore'
 
 const props = defineProps<{ store: VaultStore }>()

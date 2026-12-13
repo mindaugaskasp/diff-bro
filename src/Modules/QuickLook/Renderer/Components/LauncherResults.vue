@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { dotTags } from '../../Domain/dotTags'
 import { enterHintKey } from '../../Domain/enterHintKey'
 import type { QuickLookRow } from '../../Domain/QuickLookRow'

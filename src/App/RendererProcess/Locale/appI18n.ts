@@ -1,5 +1,5 @@
 import { preferredLocale } from '../../../Shared/I18n/preferredLocale'
-import { i18n } from '../../../Shared/Ui/i18n'
+import { i18n } from '../../../Shared/Ui/Locale/i18n'
 import { storedSetting } from '../Persistence/storedSetting'
 
 function startedI18n(): typeof i18n {

@@ -4,8 +4,8 @@ import {
   TOOL_DIALOG_SIZE,
   useToolDraft
 } from '../../../Modules/TextTools/renderer'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { t } from '../../../Shared/Ui/t'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useFileTextDrop } from '../Drop/useFileTextDrop'
 import { useSettingsStore } from '../Settings/useSettingsStore'

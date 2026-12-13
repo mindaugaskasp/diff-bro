@@ -1,6 +1,6 @@
 import { type ComputedRef, type Ref, type WritableComputedRef, computed, ref } from 'vue'
 import { FORMAT_TYPES, formatAs, suggestedFormatType } from '../../../Modules/TextTools/renderer'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { useDiffStore } from '../Comparison/useDiffStore'
 
 interface FormatWiring {

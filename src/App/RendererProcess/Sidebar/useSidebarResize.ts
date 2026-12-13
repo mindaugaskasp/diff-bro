@@ -1,6 +1,6 @@
 import { type Ref, ref } from 'vue'
-import { clampSidebarWidth } from '../../../Shared/Ui/clampSidebarWidth'
-import { sidebarWidthOf } from '../../../Shared/Ui/sidebarWidthOf'
+import { clampSidebarWidth } from '../../../Shared/Ui/Sidebar/clampSidebarWidth'
+import { sidebarWidthOf } from '../../../Shared/Ui/Sidebar/sidebarWidthOf'
 import { storeText } from '../Persistence/storeText'
 import { storedText } from '../Persistence/storedText'
 import { type EdgeDragging, useEdgeDrag } from './useEdgeDrag'

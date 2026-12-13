@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
 import { stringifyXml } from '../Domain/stringifyXml'
 import type { XmlNode } from '../Domain/XmlNode'
 import { xpath } from '../Domain/xpath'

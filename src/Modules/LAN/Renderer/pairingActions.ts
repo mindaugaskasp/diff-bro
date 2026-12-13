@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { LanDesk, LanStorePorts, PairingActions, PairingShown, Self } from './LanStore'
 
 type Shown = Pick<PairingActions, 'showPairing' | 'showRequest' | 'declineRequest' | 'liveRequests'>

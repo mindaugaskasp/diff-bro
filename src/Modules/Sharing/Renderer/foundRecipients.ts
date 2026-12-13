@@ -1,4 +1,4 @@
-import { rankedMatches } from '../../../Shared/Ui/rankedMatches'
+import { rankedMatches } from '../../../Shared/Ui/Search/rankedMatches'
 import { sortedRecipients } from './sortedRecipients'
 
 interface Findable {

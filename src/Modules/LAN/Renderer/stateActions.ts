@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { LanStateSchema } from '../Contract/LanStateSchema'
 import { isPopupShown } from '../Domain/isPopupShown'
 import { silenceLabelKey } from '../Domain/silenceLabelKey'

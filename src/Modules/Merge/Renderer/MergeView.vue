@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import type { Persistence } from '../../../Shared/Ports/Persistence'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { ConflictsStore } from './ConflictsStore'
 import MergeActions from './MergeActions.vue'
 import type { MergeStore } from './MergeStore'

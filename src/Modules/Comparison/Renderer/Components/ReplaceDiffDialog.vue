@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import DialogShell from '../../../../Shared/Ui/DialogShell.vue'
-import { t } from '../../../../Shared/Ui/t'
+import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
+import { t } from '../../../../Shared/Ui/Locale/t'
 import type { ComparisonStore } from '../ComparisonStore'
 
 // Asks before a comparison that is not saved is replaced; a saved one is

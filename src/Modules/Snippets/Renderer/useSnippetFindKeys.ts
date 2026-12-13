@@ -1,5 +1,5 @@
 import { type Ref, getCurrentInstance, onBeforeUnmount } from 'vue'
-import { findKeyAction } from '../../../Shared/Ui/findKeyAction'
+import { findKeyAction } from '../../../Shared/Ui/Keyboard/findKeyAction'
 
 interface FindKeys {
   // The snippet document.

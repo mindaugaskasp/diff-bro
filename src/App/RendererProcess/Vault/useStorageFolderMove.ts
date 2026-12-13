@@ -1,5 +1,5 @@
 import { isSnippetTab } from '../../../Modules/Tabs/renderer'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { fieldOf } from '../WindowApi/fieldOf'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useTabsStore } from '../Tabs/useTabsStore'

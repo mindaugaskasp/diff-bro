@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { t } from '../../../../src/Shared/Ui/t'
+import { t } from '../../../../src/Shared/Ui/Locale/t'
 import { openWorld } from './storeWorld'
 
 const ANA = { fingerprint: 'fp-ana', label: 'Ana', email: null }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { TakeButton } from '../Domain/takeButtons'
 
 // One button for each region a side holds, on the pane's inner edge: against

@@ -1,4 +1,4 @@
-import { activeLocale } from '../../../Shared/Ui/activeLocale'
+import { activeLocale } from '../../../Shared/Ui/Locale/activeLocale'
 import { FILE_TYPE_LIMITS } from '../Domain/fileTypeLimits'
 import type { SettingsState } from '../Domain/SettingsState'
 import type { SettingsGetters } from './SettingsStore'

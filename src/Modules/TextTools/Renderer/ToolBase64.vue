@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
-import { t } from '../../../Shared/Ui/t'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { base64DecodeParts } from './base64DecodeParts'
 import { base64Encode } from './base64Encode'
 import { byteLength } from './byteLength'

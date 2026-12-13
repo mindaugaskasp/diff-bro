@@ -2,9 +2,9 @@
 // Encode and decode, plus a query table that rebuilds the URL as it is edited.
 import { computed, ref, watch } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
-import { t } from '../../../Shared/Ui/t'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { buildQuery } from '../Domain/buildQuery'
 import { decodeUrl } from '../Domain/decodeUrl'
 import { encodeUrl } from '../Domain/encodeUrl'

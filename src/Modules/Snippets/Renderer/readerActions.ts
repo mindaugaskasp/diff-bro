@@ -1,4 +1,4 @@
-import { orderedRows } from '../../../Shared/Ui/orderedRows'
+import { orderedRows } from '../../../Shared/Ui/Row/orderedRows'
 import { cleanTag } from '../Domain/cleanTag'
 import { languageOf } from '../Domain/languageOf'
 import type { SnippetEntry } from '../Domain/SnippetEntry'

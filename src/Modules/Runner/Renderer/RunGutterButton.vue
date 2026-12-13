@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { runButtonLabel } from '../Domain/runButtonLabel'
 import type { GutterSpot } from './gutterSpot'
 

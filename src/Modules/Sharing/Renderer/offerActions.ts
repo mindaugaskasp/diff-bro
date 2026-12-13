@@ -1,5 +1,5 @@
 import { toRaw } from 'vue'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { keyNameNotice } from '../Domain/keyNameNotice'
 import type { KeyActions, PendingKey, Self, SharingStorePorts } from './SharingStore'
 

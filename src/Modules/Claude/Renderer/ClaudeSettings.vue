@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
+import SettingToggle from '../../../Shared/Ui/Control/SettingToggle.vue'
 import type { Scope } from '../Domain/Grant'
 import { SCOPES } from '../Domain/scopes'
 import ClaudeActivity from './ClaudeActivity.vue'

@@ -1,6 +1,6 @@
 import { useCommands } from '../Command/useCommands'
 import { hasOpenedSavedDiff } from '../Vault/hasOpenedSavedDiff'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useVaultStore } from '../Vault/useVaultStore'

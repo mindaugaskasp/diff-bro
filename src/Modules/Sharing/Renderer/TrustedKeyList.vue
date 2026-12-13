@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { foundRecipients } from './foundRecipients'
 import type { SharingStore } from './SharingStore'
 import TrustedKeyRow from './TrustedKeyRow.vue'

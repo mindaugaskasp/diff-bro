@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { acceleratorLabel } from '../../../../Shared/Kernel/acceleratorLabel'
-import DialogShell from '../../../../Shared/Ui/DialogShell.vue'
+import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 import { shortcutGroups } from '../../Domain/shortcutGroups'
 import type { SettingsStore } from '../SettingsStore'
 

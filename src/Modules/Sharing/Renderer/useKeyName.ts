@@ -1,5 +1,5 @@
 import { type ComputedRef, type Ref, computed } from 'vue'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { keyNameLength } from '../Domain/keyNameLength'
 import { keyNameProblem } from '../Domain/keyNameProblem'
 import { MAX_KEY_NAME } from '../Domain/maxKeyName'

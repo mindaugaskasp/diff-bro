@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { fontStack } from '../../Domain/fontStack'
 import { installedFonts } from '../../Domain/installedFonts'
 import type { EditorFontStore } from '../createEditorFontStore'

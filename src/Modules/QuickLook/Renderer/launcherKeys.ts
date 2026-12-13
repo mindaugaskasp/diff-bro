@@ -1,5 +1,5 @@
 import type { ComputedRef, Ref } from 'vue'
-import { useRowKeys } from '../../../Shared/Ui/useRowKeys'
+import { useRowKeys } from '../../../Shared/Ui/Keyboard/useRowKeys'
 import { isSelectableRow } from '../Domain/isSelectableRow'
 import type { QuickLookRow } from '../Domain/QuickLookRow'
 import { toolsDrill } from './toolsDrill'

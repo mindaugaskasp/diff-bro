@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { LOCALES } from '../../../../Shared/I18n/locales'
-import SettingToggle from '../../../../Shared/Ui/SettingToggle.vue'
-import { t } from '../../../../Shared/Ui/t'
+import SettingToggle from '../../../../Shared/Ui/Control/SettingToggle.vue'
+import { t } from '../../../../Shared/Ui/Locale/t'
 import { SYSTEM_TILE } from '../../Domain/systemTile'
 import { THEMES } from '../../Domain/themes'
 import type { SettingsStore } from '../SettingsStore'

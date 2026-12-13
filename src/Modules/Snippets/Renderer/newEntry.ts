@@ -1,4 +1,4 @@
-import { NEW_ROW_ORDER } from '../../../Shared/Ui/newRowOrder'
+import { NEW_ROW_ORDER } from '../../../Shared/Ui/Row/newRowOrder'
 import { effectiveLanguage } from '../Domain/effectiveLanguage'
 import { promptVars } from '../Domain/promptVars'
 import type { SnippetEntry } from '../Domain/SnippetEntry'

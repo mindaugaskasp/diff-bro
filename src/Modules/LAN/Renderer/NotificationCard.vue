@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { relativeAge } from '../Domain/relativeAge'
 import type { LanStore, Offer, PairingShown } from './LanStore'
 import { useCountdown } from './useCountdown'

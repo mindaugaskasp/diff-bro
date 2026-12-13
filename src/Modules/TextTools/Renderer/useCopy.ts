@@ -1,5 +1,5 @@
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import { type CopyFeedback, useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
+import { type CopyFeedback, useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
 
 export interface Copy {
   readonly copied: CopyFeedback['copied']

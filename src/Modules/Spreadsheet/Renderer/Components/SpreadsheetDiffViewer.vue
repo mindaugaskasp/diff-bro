@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { zoomedPx } from '../../../../Shared/Kernel/zoomedPx'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
-import SegmentedControl from '../../../../Shared/Ui/SegmentedControl.vue'
-import { useVirtualRows } from '../../../../Shared/Ui/useVirtualRows'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
+import { useVirtualRows } from '../../../../Shared/Ui/Row/useVirtualRows'
 import { changeRegister } from '../../Domain/changeRegister'
 import { GRID_ROW_HEIGHT } from '../../Domain/gridRowHeight'
 import { toCsv } from '../../Domain/toCsv'

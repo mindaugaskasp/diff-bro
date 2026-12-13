@@ -1,5 +1,5 @@
 import { type Ref, ref } from 'vue'
-import { activeLocale } from '../../../Shared/Ui/activeLocale'
+import { activeLocale } from '../../../Shared/Ui/Locale/activeLocale'
 import { DRAFTED_KEYS } from './draftedKeys'
 import type { DraftSnapshot } from './DraftSnapshot'
 import { draftSnapshotOf } from './draftSnapshotOf'

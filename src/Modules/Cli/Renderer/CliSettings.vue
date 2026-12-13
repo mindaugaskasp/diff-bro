@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { ShimClient } from '../Contract/ShimClient'
 import { COMMANDS } from '../Domain/commands'
 

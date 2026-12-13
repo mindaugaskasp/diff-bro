@@ -16,8 +16,8 @@ import {
   ShortcutCapture,
   StorageSettings
 } from '../../../Modules/Settings/renderer'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { MOD } from '../../../Shared/Ui/mod'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import { backupShelf } from '../Backup/backupShelf'
 import { ClaudeSettings } from '../Claude/claudeViews'
 import { gitTool } from '../Merge/gitTool'

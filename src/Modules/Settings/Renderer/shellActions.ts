@@ -1,6 +1,6 @@
 import { normalizeLocale } from '../../../Shared/I18n/normalizeLocale'
 import { isValidAccelerator } from '../../../Shared/Kernel/isValidAccelerator'
-import { setLocale } from '../../../Shared/Ui/setLocale'
+import { setLocale } from '../../../Shared/Ui/Locale/setLocale'
 import type { SettingsPorts } from './SettingsPorts'
 import type { SettingsSelf, ShellActions } from './SettingsStore'
 

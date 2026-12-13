@@ -2,7 +2,7 @@ import { carriedReason } from './carriedReason'
 import type { ErrorRecord } from './ErrorRecord'
 import { fieldOf } from '../WindowApi/fieldOf'
 import { stringOf } from './stringOf'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 
 function messageOf(reason: unknown): string {
   const message = fieldOf(reason, 'message')

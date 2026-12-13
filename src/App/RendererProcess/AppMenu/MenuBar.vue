@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import MenuList from '../../../Shared/Ui/MenuList.vue'
-import type { MenuRow } from '../../../Shared/Ui/MenuRow'
+import MenuList from '../../../Shared/Ui/Menu/MenuList.vue'
+import type { MenuRow } from '../../../Shared/Ui/Menu/MenuRow'
 import { buildMenus } from './buildMenus'
 import { useCommands } from '../Command/useCommands'
 

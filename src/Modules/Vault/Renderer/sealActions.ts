@@ -1,4 +1,4 @@
-import { NEW_ROW_ORDER } from '../../../Shared/Ui/newRowOrder'
+import { NEW_ROW_ORDER } from '../../../Shared/Ui/Row/newRowOrder'
 import type { Box } from '../Domain/Box'
 import { diffBinding } from '../Domain/diffBinding'
 import { diffFormatTag } from '../Domain/diffFormatTag'

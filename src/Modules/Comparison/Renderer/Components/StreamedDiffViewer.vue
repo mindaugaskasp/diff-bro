@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
-import { t } from '../../../../Shared/Ui/t'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import { t } from '../../../../Shared/Ui/Locale/t'
 import type { StreamRow } from '../../Domain/RowPlan'
 import { useStreamedDiff } from '../useStreamedDiff'
 import type { ViewerDesk } from '../ViewerDesk'

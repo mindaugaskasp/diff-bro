@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import type { Persistence } from '../../../Shared/Ports/Persistence'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { MailClient } from '../Contract/MailClient'
 import { DEFAULT_NOTE } from '../Domain/defaultNote'
 import { DEFAULT_SUBJECT } from '../Domain/defaultSubject'

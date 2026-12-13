@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { MOD } from '../../../Shared/Ui/mod'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 
 withDefaults(defineProps<{ name?: string }>(), { name: '' })
 const emit = defineEmits<{ confirm: []; cancel: [] }>()

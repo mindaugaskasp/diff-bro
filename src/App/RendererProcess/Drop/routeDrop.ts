@@ -8,7 +8,7 @@ import {
 import { isSnippetTab, tabContents } from '../../../Modules/Tabs/renderer'
 import { useCommands } from '../Command/useCommands'
 import { hasOpenedSavedDiff } from '../Vault/hasOpenedSavedDiff'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { dropSide } from './dropSide'
 import { isInDiffRegion } from './isInDiffRegion'
 import type { useDiffStore } from '../Comparison/useDiffStore'

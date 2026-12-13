@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { cameraScroller } from './cameraScroller'
 import type { ImageExportPorts } from './ImageExportPorts'
 import type { ImageExportActions, ImageExportSelf } from './ImageExportStore'

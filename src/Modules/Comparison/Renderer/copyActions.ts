@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { copyableSide } from '../Domain/copyableSide'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { ComparisonSelf, OutletActions } from './ComparisonStore'

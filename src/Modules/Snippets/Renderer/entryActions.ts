@@ -1,4 +1,4 @@
-import { movedRows } from '../../../Shared/Ui/movedRows'
+import { movedRows } from '../../../Shared/Ui/Row/movedRows'
 import { derivedFrom } from '../Domain/derivedFrom'
 import { formatTagFor } from '../Domain/formatTagFor'
 import type { SnippetEntry } from '../Domain/SnippetEntry'

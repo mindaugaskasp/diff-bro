@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { type KeptLibrary, libraryFrom } from '../Domain/libraryFrom'
 import { KEPT_AS } from './keptAs'
 import type { SnippetStorePorts } from './SnippetStore'

@@ -1,5 +1,5 @@
 import { TOOLS, toolPaletteItems } from '../../../Modules/TextTools/renderer'
-import { rankedMatches } from '../../../Shared/Ui/rankedMatches'
+import { rankedMatches } from '../../../Shared/Ui/Search/rankedMatches'
 import type { PaletteCommand } from './flattenCommands'
 
 type Tool = (typeof TOOLS)[number]

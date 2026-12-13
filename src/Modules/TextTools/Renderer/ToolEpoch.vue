@@ -2,8 +2,8 @@
 // Both ways: pick a date for its epoch, or read an epoch as ISO, relative and local.
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
 import { epochRows } from '../Domain/epochRows'
 import type { EpochUnit } from '../Domain/EpochUnit'
 import { nowEpoch } from '../Domain/nowEpoch'

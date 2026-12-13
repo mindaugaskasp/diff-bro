@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
-import SegmentedControl from '../../../../Shared/Ui/SegmentedControl.vue'
-import { t } from '../../../../Shared/Ui/t'
-import { useBackdropClose } from '../../../../Shared/Ui/useBackdropClose'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
+import { t } from '../../../../Shared/Ui/Locale/t'
+import { useBackdropClose } from '../../../../Shared/Ui/Dialog/useBackdropClose'
 import { DIAGRAM_THEME_OPTIONS } from '../../Domain/diagramThemeOptions'
 import type { DiagramDesk } from '../DiagramDesk'
 import { useResizable } from '../useResizable'

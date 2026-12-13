@@ -5,10 +5,10 @@
 // only the primary draws its word, and the label is always the name and the tip.
 import { computed, useTemplateRef, watch } from 'vue'
 import { FOLD_ORDER, toolbarActions } from '../../../Modules/Comparison/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { MOD } from '../../../Shared/Ui/mod'
-import { usePopover } from '../../../Shared/Ui/usePopover'
-import { useToolbarOverflow } from '../../../Shared/Ui/useToolbarOverflow'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
+import { usePopover } from '../../../Shared/Ui/Menu/usePopover'
+import { useToolbarOverflow } from '../../../Shared/Ui/Toolbar/useToolbarOverflow'
 import { useCommands } from '../Command/useCommands'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 

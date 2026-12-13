@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
-import SegmentedControl from '../../../../Shared/Ui/SegmentedControl.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
 import { DIAGRAM_THEME_OPTIONS } from '../../Domain/diagramThemeOptions'
 import type { DiagramDesk } from '../DiagramDesk'
 import { usePreviewResize } from '../usePreviewResize'

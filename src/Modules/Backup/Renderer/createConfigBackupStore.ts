@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
 import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type {
   ConfigBackupActions,
   ConfigBackupPorts,

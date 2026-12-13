@@ -2,8 +2,8 @@
 import { computed } from 'vue'
 import { contentStats, zoomLabel } from '../../../Modules/Comparison/renderer'
 import { LanguageSelect, TemplateTagsPopover, fillVars } from '../../../Modules/Snippets/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { MOD } from '../../../Shared/Ui/mod'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useUiStore } from '../Window/useUiStore'
 

@@ -1,5 +1,5 @@
-import { isMac } from '../../../Shared/Ui/isMac'
-import { platformId } from '../../../Shared/Ui/platformId'
+import { isMac } from '../../../Shared/Ui/Keyboard/isMac'
+import { platformId } from '../../../Shared/Ui/Keyboard/platformId'
 import { defaultQuickLookShortcut } from '../../../Shared/Kernel/defaultQuickLookShortcut'
 
 // Main, by what two panes of the settings ask of it. The shapes are

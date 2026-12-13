@@ -1,5 +1,5 @@
 import { languageOf } from '../../../Modules/Snippets/renderer'
-import { rowKind } from '../../../Shared/Ui/rowKind'
+import { rowKind } from '../../../Shared/Ui/Row/rowKind'
 import type { HomeEntryKind, HomeTile } from './HomeTile'
 
 export interface HomeEntry {

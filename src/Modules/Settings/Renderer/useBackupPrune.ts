@@ -1,5 +1,5 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { BackupCopy } from '../Domain/BackupCopy'
 import { backupBytes } from '../Domain/backupBytes'
 import { byteSize } from '../Domain/byteSize'

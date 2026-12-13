@@ -1,4 +1,4 @@
-import { orderedRows } from '../../../Shared/Ui/orderedRows'
+import { orderedRows } from '../../../Shared/Ui/Row/orderedRows'
 import { isLive } from '../Domain/isLive'
 import type { SavedDiff } from '../Domain/SavedDiff'
 import { savedDiffsFrom } from '../Domain/savedDiffsFrom'

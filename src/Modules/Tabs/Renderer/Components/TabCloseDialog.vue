@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import DialogShell from '../../../../Shared/Ui/DialogShell.vue'
+import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 import { closePromptKeys } from '../../Domain/closePromptKeys'
 import { tabLabel } from '../../Domain/tabLabel'
 import type { TabsStore } from '../TabsStore'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
-import { usePopover } from '../../../../Shared/Ui/usePopover'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import { usePopover } from '../../../../Shared/Ui/Menu/usePopover'
 import { columnName } from '../../Domain/columnName'
 import type { AlignedColumn, PairedColumn } from '../../Domain/SheetDiff'
 

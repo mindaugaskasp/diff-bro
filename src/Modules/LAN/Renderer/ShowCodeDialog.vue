@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
 import { formatCode } from '../Domain/formatCode'
 import type { LanStore, PairingShown } from './LanStore'
 import { useCountdown } from './useCountdown'

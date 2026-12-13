@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { fillVars } from '../Domain/fillVars'
 import { languageOf } from '../Domain/languageOf'
 import type { SnippetEntry } from '../Domain/SnippetEntry'

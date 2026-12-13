@@ -1,4 +1,4 @@
-import { isStepBack } from '../../../Shared/Ui/isStepBack'
+import { isStepBack } from '../../../Shared/Ui/Keyboard/isStepBack'
 
 // Swallowed: the save chord, kept from the page while there is nothing to save.
 export type ComposeKeyAction = 'dismiss' | 'back' | 'open' | 'save' | 'swallowed' | 'none'

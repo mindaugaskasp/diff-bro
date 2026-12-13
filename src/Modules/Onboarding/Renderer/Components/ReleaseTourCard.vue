@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { activeLocale } from '../../../../Shared/Ui/activeLocale'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
-import { t } from '../../../../Shared/Ui/t'
+import { activeLocale } from '../../../../Shared/Ui/Locale/activeLocale'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import { t } from '../../../../Shared/Ui/Locale/t'
 import type { OnboardingStore } from '../OnboardingStore'
 import type { ReleaseCardView } from '../useReleaseCard'
 

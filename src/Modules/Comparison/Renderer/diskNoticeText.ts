@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { Moved } from './reloadedSlot'
 
 function partText(names: readonly string[], keys: readonly [one: string, many: string]): string {

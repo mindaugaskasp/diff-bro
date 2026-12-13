@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { sideName } from '../Domain/sideName'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { LoadedSide, SideName } from './ComparisonState'

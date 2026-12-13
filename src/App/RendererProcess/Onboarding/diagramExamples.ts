@@ -4,7 +4,7 @@ import {
   MERMAID_EXAMPLE_V2
 } from '../../../Modules/Snippets/renderer'
 import type { DiagramExamples } from '../../../Modules/Onboarding/renderer'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 
 const exampleId = async (seed: typeof MERMAID_EXAMPLE): Promise<string | null> => {

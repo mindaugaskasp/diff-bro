@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { t } from '../../../../Shared/Ui/t'
+import { t } from '../../../../Shared/Ui/Locale/t'
 import type { EdgeRow, NodeRow } from '../../Domain/Graph'
 
 // What changed between two diagrams, as a list beside the drawing.

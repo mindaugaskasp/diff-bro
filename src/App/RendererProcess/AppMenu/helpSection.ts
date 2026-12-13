@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { AppMenuSection, Dispatch } from './AppMenuEntry'
 import { menuEntry } from './menuEntry'
 import { SEPARATOR } from './separator'

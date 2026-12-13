@@ -1,5 +1,5 @@
 import { toRaw } from 'vue'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { recipientPrints } from './recipientPrints'
 import type { Fields, Self, SendFailure, ShareActions, SharingStorePorts } from './SharingStore'
 

@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 
 // What a saved diff with no name is called.
 export function untitledDiff(): string {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
-import DialogShell from '../../../../Shared/Ui/DialogShell.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { OpenChoice, OpenPrompt } from '../createOpenPromptStore'
 
 // Asks whether a file opened beside another still open is compared with

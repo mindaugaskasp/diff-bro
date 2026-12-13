@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { daysLeft } from '../Domain/daysLeft'
 import type { LanStore, Offer } from './LanStore'
 import SilenceMenu from './SilenceMenu.vue'

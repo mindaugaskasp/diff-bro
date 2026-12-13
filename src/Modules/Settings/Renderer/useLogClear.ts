@@ -1,6 +1,6 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
-import { t } from '../../../Shared/Ui/t'
-import { useArmedAction } from '../../../Shared/Ui/useArmedAction'
+import { t } from '../../../Shared/Ui/Locale/t'
+import { useArmedAction } from '../../../Shared/Ui/Control/useArmedAction'
 
 const CLEARED_MS = 1500
 

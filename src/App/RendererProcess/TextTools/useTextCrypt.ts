@@ -2,7 +2,7 @@ import { type Ref, ref } from 'vue'
 import { TEXT_CRYPT_ERROR_KEYS } from '../../../Modules/TextTools/renderer'
 import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
 import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 
 type Decrypted =
   | { readonly ok: true; readonly plaintext: string }

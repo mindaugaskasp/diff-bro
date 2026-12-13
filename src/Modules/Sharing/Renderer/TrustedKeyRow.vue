@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { Recipient } from './Recipient'
 
 const props = withDefaults(defineProps<{ entry: Recipient; isJustAdded?: boolean }>(), {

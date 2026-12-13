@@ -1,5 +1,5 @@
-import { MOD } from '../../../Shared/Ui/mod'
-import { t } from '../../../Shared/Ui/t'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { AppMenuEntry, AppMenuSection, Dispatch } from './AppMenuEntry'
 import { displayEntries } from './displayEntries'
 import { menuEntry } from './menuEntry'

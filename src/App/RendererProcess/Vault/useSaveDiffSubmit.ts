@@ -1,5 +1,5 @@
 import { type ComputedRef, computed } from 'vue'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSaveDiffTarget } from './useSaveDiffTarget'
 import { useShareStore } from '../Sharing/useShareStore'

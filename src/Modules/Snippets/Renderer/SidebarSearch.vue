@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { useTagScopeSearch } from './useTagScopeSearch'
 
 // The sidebar's one search box, with the tag scopes its # lists.

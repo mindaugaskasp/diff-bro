@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // The "External diffs" section: diffs shared by others, each signed by its sender.
 import { computed } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { MOD } from '../../../Shared/Ui/mod'
-import { provideRowReorder } from '../../../Shared/Ui/provideRowReorder'
-import SectionHeader from '../../../Shared/Ui/SectionHeader.vue'
-import { t } from '../../../Shared/Ui/t'
-import { useNewRowMarker } from '../../../Shared/Ui/useNewRowMarker'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
+import { provideRowReorder } from '../../../Shared/Ui/Row/provideRowReorder'
+import SectionHeader from '../../../Shared/Ui/Sidebar/SectionHeader.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
+import { useNewRowMarker } from '../../../Shared/Ui/Row/useNewRowMarker'
 import { DIFF_GROUPS } from './diffGroups'
 import SavedDiffRow from './SavedDiffRow.vue'
 import { useDiffRows } from './useDiffRows'

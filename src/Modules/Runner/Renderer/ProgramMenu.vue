@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { FoundProgram } from '../Domain/foundPrograms'
 
 defineProps<{ programs: readonly FoundProgram[]; canFindAgain?: boolean }>()

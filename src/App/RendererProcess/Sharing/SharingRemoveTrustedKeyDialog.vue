@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RemoveTrustedKeyDialog } from '../../../Modules/Sharing/renderer'
-import { ageOf } from '../../../Shared/Ui/ageOf'
+import { ageOf } from '../../../Shared/Ui/Row/ageOf'
 import { useShareStore } from './useShareStore'
 import { useVaultStore } from '../Vault/useVaultStore'
 

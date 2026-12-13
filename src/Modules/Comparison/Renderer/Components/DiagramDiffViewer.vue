@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { GraphStatus } from '../../Domain/Graph'
 import { naturalWidthOf } from '../../Domain/naturalWidthOf'
 import { useDiagramDiff } from '../useDiagramDiff'

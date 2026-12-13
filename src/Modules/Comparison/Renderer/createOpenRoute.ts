@@ -1,5 +1,5 @@
 import { fileNameOf } from '../Domain/fileNameOf'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { openedFileDraft } from '../Domain/openedFileDraft'
 import { openWithTarget } from '../Domain/openWithTarget'
 import type { LoadedSide } from './ComparisonState'

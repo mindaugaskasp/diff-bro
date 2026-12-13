@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { clampMenu } from '../../../Shared/Ui/clampMenu'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { clampMenu } from '../../../Shared/Ui/Menu/clampMenu'
 import { isSecret } from '../Domain/isSecret'
 import type { SnippetStore } from './SnippetStore'
 import { useRowColorMenu } from './useRowColorMenu'

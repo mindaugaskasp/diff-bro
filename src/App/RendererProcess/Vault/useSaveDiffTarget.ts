@@ -1,6 +1,6 @@
 import { type ComputedRef, computed } from 'vue'
 import { EXAMPLE_TAG } from '../../../Modules/Snippets/renderer'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { DEFAULT_TTL_HOURS } from '../Sharing/sharingViews'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useTabsStore } from '../Tabs/useTabsStore'

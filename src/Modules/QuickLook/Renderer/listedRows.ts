@@ -1,4 +1,4 @@
-import { rankedMatches } from '../../../Shared/Ui/rankedMatches'
+import { rankedMatches } from '../../../Shared/Ui/Search/rankedMatches'
 import type { Listing } from '../Domain/Listing'
 import type { QuickLookRow } from '../Domain/QuickLookRow'
 import { shelfRows } from '../Domain/shelfRows'

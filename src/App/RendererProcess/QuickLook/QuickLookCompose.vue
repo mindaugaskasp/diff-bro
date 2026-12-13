@@ -8,10 +8,10 @@ import {
   MarkdownRendered,
   useFormatToolbar
 } from '../../../Modules/TextTools/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import FormatToolbar from '../../../Shared/Ui/FormatToolbar.vue'
-import { useHighlightedInput } from '../../../Shared/Ui/useHighlightedInput'
-import { useTextareaMarkup } from '../../../Shared/Ui/useTextareaMarkup'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import FormatToolbar from '../../../Shared/Ui/Markup/FormatToolbar.vue'
+import { useHighlightedInput } from '../../../Shared/Ui/Highlight/useHighlightedInput'
+import { useTextareaMarkup } from '../../../Shared/Ui/Markup/useTextareaMarkup'
 import SnippetNameField from '../Snippets/SnippetNameField.vue'
 
 const props = withDefaults(

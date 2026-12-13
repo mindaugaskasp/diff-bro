@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { t } from '../../../../Shared/Ui/t'
+import { t } from '../../../../Shared/Ui/Locale/t'
 import { diagramFault } from '../../Domain/diagramFault'
 import { diagramPaperFor } from '../../Domain/diagramPaperFor'
 import { effectiveDiagramMode } from '../../Domain/effectiveDiagramMode'

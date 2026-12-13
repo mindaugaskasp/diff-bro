@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
 import type { FindMode } from '../Domain/replaceText'
 import { transformLines } from '../Domain/transformLines'
 import { offerToolOutput } from './offerToolOutput'

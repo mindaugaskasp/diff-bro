@@ -1,5 +1,5 @@
 import { type Ref, ref } from 'vue'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { fillTemplate } from '../Domain/fillTemplate'
 import { parseTemplateVars } from '../Domain/parseTemplateVars'
 import { presetFills } from '../Domain/presetFills'

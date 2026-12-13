@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { t } from '../../../Shared/Ui/t'
-import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
+import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
 import { isRunnableLanguage } from '../Domain/isRunnableLanguage'
 import { LANGUAGE_LABEL_KEYS } from '../Domain/languageLabelKeys'
 import { runDetails } from '../Domain/runDetails'

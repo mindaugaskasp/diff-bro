@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { toRef } from 'vue'
-import { useHighlightedInput } from '../../../Shared/Ui/useHighlightedInput'
+import { useHighlightedInput } from '../../../Shared/Ui/Highlight/useHighlightedInput'
 
 const props = withDefaults(
   defineProps<{ language: string; placeholder?: string; label: string }>(),

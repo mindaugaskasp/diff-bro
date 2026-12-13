@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { steppedZoom } from '../../../Modules/Comparison/renderer'
-import { OPEN_DIALOG_COUNT } from '../../../Shared/Ui/openDialogCount'
+import { OPEN_DIALOG_COUNT } from '../../../Shared/Ui/Dialog/openDialogCount'
 import { bridgeFunction } from '../WindowApi/bridgeFunction'
 import { MOVED_ROW_MS } from './movedRowMs'
 import { RowTimers } from './RowTimers'

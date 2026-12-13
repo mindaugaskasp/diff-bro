@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { XmlNode } from '../Domain/XmlNode'
 
 const props = withDefaults(defineProps<{ node: XmlNode; depth?: number }>(), { depth: 0 })

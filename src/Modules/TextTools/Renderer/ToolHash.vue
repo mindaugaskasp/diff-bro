@@ -4,8 +4,8 @@
 // is streamed there and never read here.
 import { computed, ref, watch } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
 import type { HashClient } from '../Contract/HashClient'
 import { fileSize } from '../Domain/fileSize'
 import { HASH_LABELS } from '../Domain/hashLabels'

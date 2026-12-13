@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { namedTools } from '../../../Modules/TextTools/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { ageOf } from '../../../Shared/Ui/ageOf'
-import { t } from '../../../Shared/Ui/t'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { ageOf } from '../../../Shared/Ui/Row/ageOf'
+import { t } from '../../../Shared/Ui/Locale/t'
 import HomeDeleteButton from './HomeDeleteButton.vue'
 import { homePins } from './homePins'
 import { type RecentTile, homeRecent } from './homeRecent'

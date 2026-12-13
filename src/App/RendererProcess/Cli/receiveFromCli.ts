@@ -1,5 +1,5 @@
 import type { SideName } from '../Comparison/SideName'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { CliComparison } from './CliComparing'
 import { isLoadedSide } from './isLoadedSide'
 import { sideOf } from '../Comparison/sideOf'

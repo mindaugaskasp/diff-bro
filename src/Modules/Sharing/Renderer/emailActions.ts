@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { recipientPrints } from './recipientPrints'
 import type { Fields, Self, ShareActions, SharingStorePorts } from './SharingStore'
 

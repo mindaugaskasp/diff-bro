@@ -1,5 +1,5 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
-import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
+import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
 import type { QuickLookRow } from '../Domain/QuickLookRow'
 import type { HandoffPorts } from './HandoffPorts'
 import { useFadeOut } from './useFadeOut'

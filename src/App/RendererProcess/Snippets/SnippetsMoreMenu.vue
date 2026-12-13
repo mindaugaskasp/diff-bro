@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import ActionMenu from '../../../Shared/Ui/ActionMenu.vue'
-import { MOD } from '../../../Shared/Ui/mod'
-import { t } from '../../../Shared/Ui/t'
+import ActionMenu from '../../../Shared/Ui/Menu/ActionMenu.vue'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { useCommands } from '../Command/useCommands'
 import { useSnippetStore } from './useSnippetStore'
 

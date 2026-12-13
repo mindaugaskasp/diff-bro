@@ -19,7 +19,7 @@ import type { StreamClient } from '../Contract/StreamClient'
 import type { LoadedSide, SideName } from './ComparisonState'
 import { type LineCache, createLineCache } from './createLineCache'
 import type { StreamedDiffPorts } from './StreamedDiffPorts'
-import { useVirtualRows } from '../../../Shared/Ui/useVirtualRows'
+import { useVirtualRows } from '../../../Shared/Ui/Row/useVirtualRows'
 
 // Main refuses a wider request rather than clamping it: see maxWindowRows.
 const MAX_REQUEST_ROWS = 400

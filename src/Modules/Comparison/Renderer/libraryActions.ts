@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { recordOf } from '../Domain/recordOf'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { LoadedSide } from './ComparisonState'

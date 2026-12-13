@@ -2,10 +2,10 @@
 // A ⌘K-style palette over every menu command, drawn from the same buildMenus()
 // as the menu bar. What it lists is paletteRows; the keys are useRowKeys.
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { t } from '../../../Shared/Ui/t'
-import { useBackdropClose } from '../../../Shared/Ui/useBackdropClose'
-import { useRowKeys } from '../../../Shared/Ui/useRowKeys'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
+import { useBackdropClose } from '../../../Shared/Ui/Dialog/useBackdropClose'
+import { useRowKeys } from '../../../Shared/Ui/Keyboard/useRowKeys'
 import { buildMenus } from '../AppMenu/buildMenus'
 import { flattenCommands } from './flattenCommands'
 import { paletteRows } from './paletteRows'

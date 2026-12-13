@@ -1,7 +1,7 @@
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { STREAMED_LIMITS } from '../Domain/streamedLimits'
 import { toUnifiedDiff } from '../Domain/toUnifiedDiff'
 import type { ComparisonStorePorts } from './ComparisonPorts'

@@ -1,5 +1,5 @@
 import { type Ref, type ShallowRef, ref, shallowRef, watch } from 'vue'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { type DiagramDiff, diffDiagrams } from '../Domain/diffDiagrams'
 import { focusDiff } from '../Domain/focusDiff'
 import type { Graph, GraphDiff, GraphStatus } from '../Domain/Graph'

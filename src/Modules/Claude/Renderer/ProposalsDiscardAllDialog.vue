@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 
 defineProps<{ count: number }>()
 const emit = defineEmits<{ confirm: []; cancel: [] }>()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { NamedTool } from '../Domain/namedTools'
 import { toolHue } from '../Domain/toolHue'
 import type { ToolRow } from '../Domain/toolRows'

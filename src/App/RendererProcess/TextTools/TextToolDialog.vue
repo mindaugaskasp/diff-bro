@@ -19,8 +19,8 @@ import {
   toolById,
   toolOutput
 } from '../../../Modules/TextTools/renderer'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { t } from '../../../Shared/Ui/t'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { copyText } from '../Clipboard/copyText'
 import { hashFile } from './hashFile'
 import { hashText } from './hashText'

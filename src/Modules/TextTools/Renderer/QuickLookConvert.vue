@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { isStepBack } from '../../../Shared/Ui/isStepBack'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { isStepBack } from '../../../Shared/Ui/Keyboard/isStepBack'
 import type { HashClient } from '../Contract/HashClient'
 import ToolBase64 from './ToolBase64.vue'
 import ToolEpoch from './ToolEpoch.vue'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The Tools panel: every registered tool, narrowed by the sidebar search.
 import { computed } from 'vue'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { namedTools } from '../Domain/namedTools'
 import type { ToolsStore } from './createToolsStore'
 import ToolTiles from './ToolTiles.vue'

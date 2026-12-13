@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import SettingToggle from '../../../../Shared/Ui/SettingToggle.vue'
+import SettingToggle from '../../../../Shared/Ui/Control/SettingToggle.vue'
 import type { LoginItem } from '../LoginItem'
 import type { SettingsStore } from '../SettingsStore'
 

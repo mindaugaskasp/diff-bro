@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 
 withDefaults(defineProps<{ remaining: number; isDisabled?: boolean }>(), { isDisabled: false })
 defineEmits<{ step: [delta: number]; take: [choice: string]; all: [choice: string] }>()

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { STRUCTURE_ROW_HEIGHT } from '../../Domain/structureRowHeight'
 import type { TreeRow } from '../../Domain/TreeRow'
 import { visibleStructureRows } from '../../Domain/visibleStructureRows'
 import { zoomedPx } from '../../../../Shared/Kernel/zoomedPx'
-import { useVirtualRows } from '../../../../Shared/Ui/useVirtualRows'
+import { useVirtualRows } from '../../../../Shared/Ui/Row/useVirtualRows'
 import type { ViewerDesk } from '../ViewerDesk'
 import PaneLabels from './PaneLabels.vue'
 

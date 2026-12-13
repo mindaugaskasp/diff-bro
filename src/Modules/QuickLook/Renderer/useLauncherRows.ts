@@ -1,5 +1,5 @@
 import { type ComputedRef, type Ref, computed, ref, watch } from 'vue'
-import { rankedMatches } from '../../../Shared/Ui/rankedMatches'
+import { rankedMatches } from '../../../Shared/Ui/Search/rankedMatches'
 import type { QuickLookRow } from '../Domain/QuickLookRow'
 import { selectableIndex } from '../Domain/selectableIndex'
 import type { LauncherSources } from './LauncherSources'

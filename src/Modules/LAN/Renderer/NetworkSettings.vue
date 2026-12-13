@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
+import SettingToggle from '../../../Shared/Ui/Control/SettingToggle.vue'
 import { isUpdateNeeded } from '../Domain/isUpdateNeeded'
 import type { LanStore } from './LanStore'
 

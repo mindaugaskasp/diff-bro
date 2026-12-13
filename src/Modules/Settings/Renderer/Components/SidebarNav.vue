@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // The sidebar's five places as one segmented control (#144, #263), in a fixed order.
 import { computed, nextTick, useTemplateRef } from 'vue'
-import SegmentedControl from '../../../../Shared/Ui/SegmentedControl.vue'
-import { t } from '../../../../Shared/Ui/t'
-import { useSidebarNavKeys } from '../../../../Shared/Ui/useSidebarNavKeys'
+import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
+import { t } from '../../../../Shared/Ui/Locale/t'
+import { useSidebarNavKeys } from '../../../../Shared/Ui/Keyboard/useSidebarNavKeys'
 import type { SettingsStore } from '../SettingsStore'
 
 // How many wait in a place, such as proposals in Snippets and Diffs.

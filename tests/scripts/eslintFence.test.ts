@@ -14,7 +14,7 @@ const RENDERER_FILES = [
   'src/App/RendererProcess/main.ts',
   'src/Modules/Vault/renderer.ts',
   'src/Modules/Vault/Renderer/vaultStore.ts',
-  'src/Shared/Ui/AppIcon.vue'
+  'src/Shared/Ui/Icons/AppIcon.vue'
 ]
 
 const MAIN_FILES = [

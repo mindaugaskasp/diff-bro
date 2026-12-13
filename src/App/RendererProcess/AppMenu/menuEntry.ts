@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { AppMenuEntry, Dispatch } from './AppMenuEntry'
 
 interface Asked {

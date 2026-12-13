@@ -1,5 +1,5 @@
 import { refusalKey } from '../../../Modules/Sharing/renderer'
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 
 // What a refusal of sealing or opening says, for the parts of the renderer
 // that are still legacy.

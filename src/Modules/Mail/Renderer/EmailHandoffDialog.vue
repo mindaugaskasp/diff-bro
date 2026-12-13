@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { EmailStore } from './EmailStore'
 
 const props = defineProps<{ store: EmailStore }>()

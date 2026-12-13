@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { adjacentTabId } from '../../Domain/adjacentTabId'
 import { hasContent } from '../../Domain/hasContent'
 import { MAX_TAB_NAME } from '../../Domain/maxTabName'

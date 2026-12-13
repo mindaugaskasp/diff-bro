@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SettingToggle from '../../../../Shared/Ui/SettingToggle.vue'
+import SettingToggle from '../../../../Shared/Ui/Control/SettingToggle.vue'
 import type { BackupShelf } from '../BackupShelf'
 import type { SettingsStore } from '../SettingsStore'
 import type { StorageFolder } from '../StorageFolder'

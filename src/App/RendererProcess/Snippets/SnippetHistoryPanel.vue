@@ -7,10 +7,10 @@ import {
   useVersionPair,
   versionRows
 } from '../../../Modules/Snippets/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import { ageOf } from '../../../Shared/Ui/ageOf'
-import { t } from '../../../Shared/Ui/t'
-import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { ageOf } from '../../../Shared/Ui/Row/ageOf'
+import { t } from '../../../Shared/Ui/Locale/t'
+import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
 import { copyText } from '../Clipboard/copyText'
 import { useHistoryResize } from './useHistoryResize'
 import { useMonacoDiffPane } from '../Editor/useMonacoDiffPane'

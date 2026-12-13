@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BACKUP_HOURS } from '../../../../src/Modules/Settings/Domain/backupHours'
 import { backupHoursKey } from '../../../../src/Modules/Settings/Domain/backupHoursKey'
-import { t } from '../../../../src/Shared/Ui/t'
+import { t } from '../../../../src/Shared/Ui/Locale/t'
 
 describe('how often a backup may be taken, in words', () => {
   it('names an hour and a day, and counts the rest', () => {

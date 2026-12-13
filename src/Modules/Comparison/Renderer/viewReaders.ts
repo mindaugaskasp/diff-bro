@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { Comparable } from '../Domain/ComparisonAdapter'
 import type { ComparisonView } from '../Domain/ComparisonView'
 import { isMermaid } from '../Domain/isMermaid'

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { TourLayer } from '../../../Modules/Onboarding/renderer'
 import { acceleratorKeys } from '../../../Shared/Kernel/acceleratorKeys'
-import { MOD } from '../../../Shared/Ui/mod'
-import { isMac } from '../../../Shared/Ui/isMac'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
+import { isMac } from '../../../Shared/Ui/Keyboard/isMac'
 import { computed } from 'vue'
 import { useDailyTip } from './useDailyTip'
 import { useOnboardingStore } from './useOnboardingStore'

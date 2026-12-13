@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, useTemplateRef } from 'vue'
 import { TagChipsField } from '../../../Modules/Snippets/renderer'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
+import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { useSaveDiffSubmit } from './useSaveDiffSubmit'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { TTL_OPTIONS } from './vaultViews'

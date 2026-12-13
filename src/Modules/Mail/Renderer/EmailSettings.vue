@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import SettingToggle from '../../../Shared/Ui/Control/SettingToggle.vue'
 import type { EmailStore } from './EmailStore'
 
 const props = defineProps<{ store: EmailStore }>()

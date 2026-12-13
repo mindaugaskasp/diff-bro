@@ -3,8 +3,8 @@
 // inspect a pasted UUID and copy it in any case and form.
 import { computed, ref, watch } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
-import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
 import { describeUuid } from '../Domain/describeUuid'
 import { type UuidChoices, formatUuid } from '../Domain/formatUuid'
 import { toCanonicalUuid } from '../Domain/toCanonicalUuid'

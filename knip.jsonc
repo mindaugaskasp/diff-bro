@@ -12,7 +12,7 @@
     "design/render/**/*.mjs",
     "eslint.i18n.mjs",
     // Ambient: read by the compiler for every typed template, imported by nothing.
-    "src/Shared/Ui/CustomAttributes.d.ts"
+    "src/Shared/Ui/Prop/CustomAttributes.d.ts"
   ],
   "project": [
     "src/**/*.{ts,vue}",

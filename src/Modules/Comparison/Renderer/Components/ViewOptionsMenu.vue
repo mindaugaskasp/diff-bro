@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
-import { usePopover } from '../../../../Shared/Ui/usePopover'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import { usePopover } from '../../../../Shared/Ui/Menu/usePopover'
 import { canIgnoreWhitespace } from '../../Domain/canIgnoreWhitespace'
 import { canSplitView } from '../../Domain/canSplitView'
 import type { ComparisonStore, ViewOption } from '../ComparisonStore'

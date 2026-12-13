@@ -3,7 +3,7 @@
 // spans: building markup from a user's own subject is what hard rule 8 forbids.
 import { computed, ref } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { REGEX_FLAGS } from '../Domain/regexFlags'
 import { replaceAll } from '../Domain/replaceAll'
 import { runRegex } from '../Domain/runRegex'

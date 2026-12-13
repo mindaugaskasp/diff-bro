@@ -3,7 +3,7 @@
 // independently. Each pane captures its own drop.
 import { onMounted, ref } from 'vue'
 import { MAX_SIDE_NAME } from '../../../Modules/Comparison/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { useDiffStore } from './useDiffStore'
 import { useFileTextDrop } from '../Drop/useFileTextDrop'
 

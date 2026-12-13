@@ -3,7 +3,7 @@
 // the signature is never verified.
 import { computed } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { jwtClaims } from '../Domain/jwtClaims'
 import { offerToolOutput } from './offerToolOutput'
 import { parseJwt } from './parseJwt'

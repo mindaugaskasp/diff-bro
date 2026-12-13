@@ -6,7 +6,7 @@ import type { Language } from '../../../../src/Modules/Runner/Domain/Language'
 import type { RunnerStatus } from '../../../../src/Modules/Runner/Domain/RunnerStatus'
 import { createRunnerStore } from '../../../../src/Modules/Runner/Renderer/createRunnerStore'
 import LanguageRow from '../../../../src/Modules/Runner/Renderer/LanguageRow.vue'
-import { i18n } from '../../../../src/Shared/Ui/i18n'
+import { i18n } from '../../../../src/Shared/Ui/Locale/i18n'
 
 const OFF = { isEnabled: false, path: null, version: null, stopAfterMinutes: 2, candidates: [] }
 const PYTHON = {

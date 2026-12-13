@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { SettingsGroup } from '../../Domain/SettingsGroup'
 
 defineProps<{ groups: readonly SettingsGroup[]; page: string; open: string | null }>()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useHoverReveal } from '../../../Shared/Ui/useHoverReveal'
+import { useHoverReveal } from '../../../Shared/Ui/Menu/useHoverReveal'
 import { expandTemplates } from '../Domain/expandTemplates'
 import { TEMPLATE_TOKENS } from '../Domain/templateTokens'
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { TAGS_BEFORE_MORE } from '../Domain/tagsBeforeMore'
 import type { SnippetStore } from './SnippetStore'
 

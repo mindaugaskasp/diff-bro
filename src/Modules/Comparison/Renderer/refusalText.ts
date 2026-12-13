@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { LoadedSide } from './ComparisonState'
 
 const REFUSALS: ReadonlyMap<string, string> = new Map([

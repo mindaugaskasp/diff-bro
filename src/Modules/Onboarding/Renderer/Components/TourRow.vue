@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { TourRow } from '../../Domain/tourRows'
 
 withDefaults(defineProps<{ row: TourRow; isDisabled?: boolean }>(), { isDisabled: false })

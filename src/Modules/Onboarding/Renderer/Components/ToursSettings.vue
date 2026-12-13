@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
-import SettingToggle from '../../../../Shared/Ui/SettingToggle.vue'
+import SettingToggle from '../../../../Shared/Ui/Control/SettingToggle.vue'
 import type { OnboardingStore } from '../OnboardingStore'
 import TourRow from './TourRow.vue'
 

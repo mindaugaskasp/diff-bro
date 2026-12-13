@@ -1,4 +1,4 @@
-import { sidebarRecent } from '../../../Shared/Ui/sidebarRecent'
+import { sidebarRecent } from '../../../Shared/Ui/Sidebar/sidebarRecent'
 import { type HomeEntry, homeEntryTile } from './homeEntryTile'
 import type { HomeEntryKind, HomeTile } from './HomeTile'
 import { isHomeMatch } from './isHomeMatch'

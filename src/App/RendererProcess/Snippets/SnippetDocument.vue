@@ -16,8 +16,8 @@ import {
   RenderedEditor,
   useFormatToolbar
 } from '../../../Modules/TextTools/renderer'
-import FormatToolbar from '../../../Shared/Ui/FormatToolbar.vue'
-import { t } from '../../../Shared/Ui/t'
+import FormatToolbar from '../../../Shared/Ui/Markup/FormatToolbar.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { diagramDesk } from '../Comparison/diagramDesk'
 import SnippetDocumentHead from './SnippetDocumentHead.vue'
 import SnippetEditorActions from './SnippetEditorActions.vue'

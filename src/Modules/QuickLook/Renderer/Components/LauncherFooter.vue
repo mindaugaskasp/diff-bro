@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { t } from '../../../../Shared/Ui/t'
+import { t } from '../../../../Shared/Ui/Locale/t'
 
 // The keys of the launcher, with what Enter does on the selected row
 // as a key of the catalogue, or none.

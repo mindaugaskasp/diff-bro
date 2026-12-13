@@ -1,9 +1,9 @@
 <script setup lang="ts" generic="TEntry extends TagEntry">
 import { computed, toRef } from 'vue'
 import { buildTagTree } from '../../../Modules/Snippets/renderer'
-import type { TagEntry, TagNode } from '../../../Shared/Ui/TagNode'
-import TagSection from '../../../Shared/Ui/TagSection.vue'
-import { t } from '../../../Shared/Ui/t'
+import type { TagEntry, TagNode } from '../../../Shared/Ui/Sidebar/TagNode'
+import TagSection from '../../../Shared/Ui/Sidebar/TagSection.vue'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useTagSections } from './useTagSections'
 

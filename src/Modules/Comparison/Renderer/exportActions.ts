@@ -1,4 +1,4 @@
-import { t } from '../../../Shared/Ui/t'
+import { t } from '../../../Shared/Ui/Locale/t'
 import { comparedSides } from '../Domain/comparedSides'
 import { diffToHtml } from '../Domain/diffToHtml'
 import { STREAMED_LIMITS } from '../Domain/streamedLimits'

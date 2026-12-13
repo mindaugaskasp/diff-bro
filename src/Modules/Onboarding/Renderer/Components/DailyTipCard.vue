@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { OnboardingStore } from '../OnboardingStore'
 import type { DailyTipView } from '../useDailyTipCard'
 import TipCopy from './TipCopy.vue'

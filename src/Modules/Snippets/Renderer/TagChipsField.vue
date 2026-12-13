@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive } from 'vue'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { MAX_TAGS } from '../Domain/maxTags'
 import type { SnippetStore } from './SnippetStore'
 import TagGlyph from './TagGlyph.vue'
