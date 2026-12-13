@@ -3,7 +3,7 @@
 |              |                                                                                                                                                                                                                 |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Status**   | approved 2026-12-10 — Iterations 0 to 17 done; checkpoint held 2026-12-11; Iteration 17 (`QuickLook`, `Onboarding`) is on `refactor/ts-quicklook-onboarding`, stacked on `refactor/ts-shell-stores`, local only |
-| **Progress** | 18 / 20 iterations — next is Iteration 18, `Shared/Ui` and remaining composables, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                  |
+| **Progress** | 18 / 21 iterations — next is Iteration 18, `Shared/Ui` and remaining composables, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                  |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                   |
 | **Started**  | 2026-12-10                                                                                                                                                                                                      |
 | **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                        |
@@ -928,6 +928,30 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
 - [ ] `/audit`, then the single release (D27).
 - [ ] Open the follow-up issue: convert `e2e/` and `scripts/` (D1).
 
+### Iteration 21 — Coverage to 100%
+
+Added 2026-12-13 at the maintainer's request: what the migration left
+uncovered is covered, across the whole project.
+
+- [ ] Measure the whole of `src/`, not the slices: every TypeScript file and
+      every `.vue` component, Electron glue and Infrastructure behind ports
+      included. List each file with a gap in statements, branches, functions
+      or lines.
+- [ ] Close each gap with a test that drives behaviour. A branch that no test
+      can reach is restructured away, never excused; there is no
+      `/* v8 ignore */` and no exclusion added to make a number.
+- [ ] Glue that only a live app exercises (window, menu, tray, the network
+      kill switch) is covered by e2e where a unit cannot reach it, and that
+      coverage is counted.
+- [ ] Coverage floors in `vitest.config.mjs` raised to 100% statements,
+      branches, functions and lines over the whole measured set, enforced by
+      `npm run check` on ubuntu.
+- [ ] `npm run check`, `make e2e`, the macOS host e2e and `make theme-sweep`
+      green at the close.
+
+**Exit:** `npm run test:coverage` reports 100% on all four measures for
+every file under `src/`.
+
 ## Done criteria
 
 1. No `.js` file under `src/` or `tests/`; `allowJs` is off.
@@ -941,6 +965,8 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
 6. A pre-migration user profile opens unchanged; files seal and open in both
    directions against the last pre-migration release.
 7. `standards.md` and `CLAUDE.md` describe the code as it now is.
+8. Coverage is 100% on statements, branches, functions and lines for every
+   file under `src/`, and the floors say so (Iteration 21).
 
 ## Risks
 
