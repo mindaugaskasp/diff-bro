@@ -8,4 +8,6 @@ export interface SnippetDraft {
   readonly initialTags?: readonly string[] | undefined
   // The file it was opened from.
   readonly openedPath?: string | undefined
+  // That file's folder.
+  readonly openedFrom?: string | undefined
 }

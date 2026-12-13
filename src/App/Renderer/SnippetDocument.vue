@@ -1,73 +1,71 @@
-<script setup>
-import { reactive, ref, computed, watch } from 'vue'
-import { useTabsStore } from '../../../App/Renderer/useTabsStore'
-import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useSnippetDraft } from '../../../App/Renderer/useSnippetDraft'
-import { useFormatToolbar } from '../../../Modules/TextTools/renderer'
-import { useSnippetEditorView } from '../../../Modules/Snippets/renderer'
-import { useMonacoInput } from '../../../App/Renderer/useMonacoInput'
-import { useSnippetFileDrop } from '../../../App/Renderer/useSnippetFileDrop'
-import { useSnippetFindKeys } from '../../../Modules/Snippets/renderer'
-import { useSnippetInlineEdit } from '../../../App/Renderer/useSnippetInlineEdit'
-import SnippetDocumentHead from '../../../App/Renderer/SnippetDocumentHead.vue'
-import SnippetEditorActions from '../../../App/Renderer/SnippetEditorActions.vue'
-import { SnippetSecretMask } from '../../../Modules/Snippets/renderer'
-import SnippetHistoryPanel from '../../../App/Renderer/SnippetHistoryPanel.vue'
-import SnippetStatusBar from '../../../App/Renderer/SnippetStatusBar.vue'
-import { SnippetFormatConfirm } from '../../../Modules/Snippets/renderer'
-import { useFormatConfirm } from '../../../Modules/Snippets/renderer'
-import { MermaidPreview } from '../../../Modules/Comparison/renderer'
-import { diagramDesk } from '../../../App/Renderer/diagramDesk'
-import FormatToolbar from '../../../Shared/Ui/FormatToolbar.vue'
-import { JiraRendered, MarkdownRendered, RenderedEditor } from '../../../Modules/TextTools/renderer'
-import { useTabContent } from '../../../App/Renderer/useTabContent'
-import { t } from '../../../Shared/Ui/t'
-import { docTitleKey } from '../../../Modules/Snippets/renderer'
-import { RunButton, RunGutterButton, RunPane } from '../../../Modules/Runner/renderer'
-import { useTabRun } from '../../../App/Renderer/useTabRun'
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { MermaidPreview } from '../../Modules/Comparison/renderer'
+import { RunButton, RunGutterButton, RunPane } from '../../Modules/Runner/renderer'
+import {
+  SnippetFormatConfirm,
+  SnippetSecretMask,
+  docTitleKey,
+  useFormatConfirm,
+  useSnippetEditorView,
+  useSnippetFindKeys
+} from '../../Modules/Snippets/renderer'
+import {
+  JiraRendered,
+  MarkdownRendered,
+  RenderedEditor,
+  useFormatToolbar
+} from '../../Modules/TextTools/renderer'
+import FormatToolbar from '../../Shared/Ui/FormatToolbar.vue'
+import { t } from '../../Shared/Ui/t'
+import { diagramDesk } from './diagramDesk'
+import SnippetDocumentHead from './SnippetDocumentHead.vue'
+import SnippetEditorActions from './SnippetEditorActions.vue'
+import SnippetHistoryPanel from './SnippetHistoryPanel.vue'
+import SnippetStatusBar from './SnippetStatusBar.vue'
+import { useMonacoInput } from './useMonacoInput'
+import { useSnippetCompare } from './useSnippetCompare'
+import { useSnippetFileDrop } from './useSnippetFileDrop'
+import { useSnippetInlineEdit } from './useSnippetInlineEdit'
+import { useSnippetTabDraft } from './useSnippetTabDraft'
+import { useTabContent } from './useTabContent'
+import { useTabRun } from './useTabRun'
+import { useTabsStore } from './useTabsStore'
 
-const props = defineProps({ tab: { type: Object, required: true } })
+type Tab = NonNullable<ReturnType<typeof useTabsStore>['activeTab']>
+interface Head {
+  tagValues: () => { tags: string[]; tagColors: Record<string, string> } | null
+  focusName: () => void
+  focusTags: () => void
+}
+
+const props = defineProps<{ tab: Tab }>()
 const tabs = useTabsStore()
-const inFront = computed(() => tabs.activeId === props.tab.id)
-const editing = reactive({ ...(props.tab.snippet.initial ?? {}), id: props.tab.snippet.id })
-const draft = useSnippetDraft({
-  editing,
-  onClose: () => {
-    tabs.setSnippetMeta(props.tab.id, { dirty: false })
-    tabs.requestClose(props.tab.id)
-  },
-  onSaved: (id) => {
-    tabs.setSnippetMeta(props.tab.id, { snippetId: id })
-    draft.editMode.value = false
-    // Saved, it reads as an existing snippet opened fresh: masked, and rendered.
-    draft.revealed.value = false
-    plain.value = false
-  }
+const isInFront = computed(() => tabs.activeId === props.tab.id)
+const { editing, draft } = useSnippetTabDraft(props.tab, () => {
+  plain.value = false
 })
 const { name, content, masked, language, isMermaid, isJira, isMarkdown, editMode } = draft
 const { saveAsFile } = useTabContent(props.tab, draft, editing)
 
-watch(name, (n) => tabs.setSnippetMeta(props.tab.id, { title: n.trim() }), { immediate: true })
-watch(draft.isDirty, (d) => tabs.setSnippetMeta(props.tab.id, { dirty: d }), { immediate: true })
-
-const container = ref(null)
-const head = ref(null)
-const readOnly = computed(() => !editMode.value)
+const container = ref<HTMLElement | null>(null)
+const head = ref<Head | null>(null)
+const isReadOnly = computed(() => !editMode.value)
 const { applySelectionEdit, layout, openFind, cursor, ready, editorInstance } = useMonacoInput({
   container,
   content,
   language,
-  readOnly,
+  readOnly: isReadOnly,
   options: { lineNumbersMinChars: 2, lineDecorationsWidth: 22, folding: false }
 })
-const docRoot = ref(null)
+const docRoot = ref<HTMLElement | null>(null)
 useSnippetFindKeys({ root: docRoot, editing: editMode, openFind })
 const hasPreview = computed(() => isJira.value || isMarkdown.value)
 const { plain, revealAndLayout } = useSnippetEditorView({
   layout,
   toggleReveal: draft.toggleReveal
 })
-const renderedEditor = ref(null)
+const renderedEditor = ref<{ applyFormat: (id: string) => void } | null>(null)
 const { actions: toolbarActions, applyAction } = useFormatToolbar({
   isMarkdown,
   applySelectionEdit,
@@ -75,29 +73,27 @@ const { actions: toolbarActions, applyAction } = useFormatToolbar({
   rendered: renderedEditor
 })
 
-const actions = ref(null)
-async function copyAndFlash() {
+const actions = ref<{ flash: () => void } | null>(null)
+async function copyAndFlash(): Promise<void> {
   if (await draft.hasCopiedContent()) actions.value?.flash()
 }
 const { onDropFile } = useSnippetFileDrop(tabs)
-const saveSnippet = () => draft.save(head.value.tagValues())
-
+const requestSave = (): void => {
+  void draft.save(head.value?.tagValues() ?? null)
+}
 const docLabel = computed(() =>
   t(docTitleKey({ isNew: draft.isNew.value, isEditing: editMode.value }))
 )
 
-const inline = useSnippetInlineEdit({ draft, tab: props.tab, head, save: saveSnippet, onDropFile })
+const inline = useSnippetInlineEdit({ draft, tab: props.tab, head, save: requestSave, onDropFile })
 const formatting = useFormatConfirm({
   isSaved: computed(() => !draft.isNew.value),
   run: inline.repair
 })
 
 const snippetRun = useTabRun({ tab: props.tab, draft, editing, editorInstance, ready })
-const showHistory = ref(false)
-const compareWith = () =>
-  editing.id
-    ? useDiffStore().dropSnippets([editing.id], 'left')
-    : useDiffStore().drop('left', editing.openedPath)
+const isHistoryShown = ref(false)
+const { canCompare, compareWith } = useSnippetCompare(editing, draft.secret)
 </script>
 
 <template>
@@ -115,12 +111,12 @@ const compareWith = () =>
       :initial-tags="draft.initialTags"
       :is-editing="editMode"
       :is-name-needed="editMode && !!content.trim() && !name.trim()"
-      :is-read-only="readOnly"
+      :is-read-only="isReadOnly"
       @edit-tags="inline.editTags"
       @edit-name="inline.editName"
       @tags-change="draft.setTags"
     />
-    <Teleport v-if="inFront" to="#toolbar-doc-actions" defer>
+    <Teleport v-if="isInFront" to="#toolbar-doc-actions" defer>
       <RunButton :snippet-run="snippetRun" />
       <SnippetEditorActions
         ref="actions"
@@ -133,7 +129,7 @@ const compareWith = () =>
         :is-secret="draft.secret.value"
         :is-masked="masked"
         :snippet-id="editing.id"
-        :can-compare="!!(editing.id || editing.openedPath) && !draft.secret.value"
+        :can-compare="canCompare"
         :can-repair="draft.canRepair.value"
         @replace-content="draft.replaceContent"
         @repair="formatting.request"
@@ -141,8 +137,8 @@ const compareWith = () =>
         @copy="copyAndFlash"
         @capture="draft.captureImage"
         @reveal="revealAndLayout"
-        @save="saveSnippet"
-        @history="showHistory = !showHistory"
+        @save="requestSave"
+        @history="isHistoryShown = !isHistoryShown"
         @save-as-file="saveAsFile"
       />
     </Teleport>
@@ -209,9 +205,9 @@ const compareWith = () =>
         />
       </div>
       <SnippetHistoryPanel
-        v-if="showHistory && editing.id"
+        v-if="isHistoryShown && editing.id"
         :snippet-id="editing.id"
-        @close="showHistory = false"
+        @close="isHistoryShown = false"
       />
     </div>
     <SnippetFormatConfirm
@@ -223,5 +219,5 @@ const compareWith = () =>
   </section>
 </template>
 
-<style scoped src="../../../App/Renderer/Styles/SnippetEditor.css"></style>
-<style scoped src="../../../App/Renderer/Styles/SnippetDocument.css"></style>
+<style scoped src="./Styles/SnippetEditor.css"></style>
+<style scoped src="./Styles/SnippetDocument.css"></style>

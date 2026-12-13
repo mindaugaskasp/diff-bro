@@ -2,10 +2,10 @@
 // fields a new one starts from.
 export interface SnippetEditing {
   id: string | null
-  readonly initialName?: string
-  readonly initialContent?: string
-  readonly initialTags?: string[]
-  readonly initialLanguage?: string
+  readonly initialName?: string | undefined
+  readonly initialContent?: string | undefined
+  readonly initialTags?: readonly string[] | undefined
+  readonly initialLanguage?: string | undefined
 }
 
 export interface DraftFields {

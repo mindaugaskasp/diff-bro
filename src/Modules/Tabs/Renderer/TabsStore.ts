@@ -60,7 +60,7 @@ export interface SwitchActions {
 export interface SnippetMeta {
   readonly title?: string
   readonly ['dirty']?: boolean
-  readonly snippetId?: string
+  readonly snippetId?: string | null
 }
 
 export interface OpenActions {

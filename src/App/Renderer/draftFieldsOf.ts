@@ -9,7 +9,7 @@ type Entry = ReturnType<typeof useSnippetStore>['entries'][number]
 const blankFieldsOf = (editing: SnippetEditing): DraftFields => ({
   name: editing.initialName ?? '',
   content: editing.initialContent ?? '',
-  tags: editing.initialTags ?? [],
+  tags: [...(editing.initialTags ?? [])],
   language: editing.initialLanguage ?? 'auto'
 })
 
