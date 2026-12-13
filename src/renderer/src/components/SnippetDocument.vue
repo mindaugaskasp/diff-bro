@@ -13,7 +13,7 @@ import SnippetDocumentHead from '../../../App/Renderer/SnippetDocumentHead.vue'
 import SnippetEditorActions from './SnippetEditorActions.vue'
 import { SnippetSecretMask } from '../../../Modules/Snippets/renderer'
 import SnippetHistoryPanel from './SnippetHistoryPanel.vue'
-import SnippetStatusBar from './SnippetStatusBar.vue'
+import SnippetStatusBar from '../../../App/Renderer/SnippetStatusBar.vue'
 import { SnippetFormatConfirm } from '../../../Modules/Snippets/renderer'
 import { useFormatConfirm } from '../../../Modules/Snippets/renderer'
 import { MermaidPreview } from '../../../Modules/Comparison/renderer'
@@ -197,13 +197,13 @@ const compareWith = () =>
         />
         <SnippetStatusBar
           v-if="!masked"
-          v-model:plain="plain"
+          v-model:is-plain="plain"
           :content="content"
           :language="language"
           :cursor="cursor"
           :has-preview="hasPreview"
           :chosen-language="draft.chosenLanguage.value"
-          :editing="editMode"
+          :is-editing="editMode"
           :opened-from="editing.id ? '' : (editing.openedFrom ?? '')"
           @update:chosen-language="inline.setLanguage"
         />

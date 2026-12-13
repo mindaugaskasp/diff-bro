@@ -1,16 +1,17 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useHoverReveal } from '../../../Shared/Ui/useHoverReveal'
-import { TEMPLATE_TOKENS, expandTemplates } from '../../../Modules/Snippets/renderer'
+import { expandTemplates } from '../Domain/expandTemplates'
+import { TEMPLATE_TOKENS } from '../Domain/templateTokens'
 
-const props = defineProps({ fills: { type: Array, default: () => [] } })
+const props = withDefaults(defineProps<{ fills?: readonly string[]; locale: string }>(), {
+  fills: () => []
+})
 
-const settings = useSettingsStore()
-const { open, enter, leave, onKeydown } = useHoverReveal()
-// Re-read on every opening, so a value never goes stale while the panel is shown.
+const { open: isOpen, enter, leave, onKeydown } = useHoverReveal()
+// Re-read on every opening, so a token's reading never goes stale while shown.
 const now = ref(new Date())
-function show() {
+function show(): void {
   now.value = new Date()
   enter()
 }
@@ -19,7 +20,7 @@ const builtins = computed(() =>
   TEMPLATE_TOKENS.map((spec) => ({
     tag: `{{${spec.token}}}`,
     labelKey: spec.labelKey,
-    value: expandTemplates(`{{${spec.token}}}`, { now: now.value, locale: settings.activeLocale })
+    reading: expandTemplates(`{{${spec.token}}}`, { now: now.value, locale: props.locale })
   }))
 )
 const EXAMPLE = '{{name}}'
@@ -38,8 +39,8 @@ const fillTags = computed(() => props.fills.map((name) => `{{${name}}}`))
     <button
       type="button"
       class="tt-trigger"
-      :class="{ on: open }"
-      :aria-expanded="open"
+      :class="{ on: isOpen }"
+      :aria-expanded="isOpen"
       data-tour="template-tags"
       @click="show"
     >
@@ -48,7 +49,7 @@ const fillTags = computed(() => props.fills.map((name) => `{{${name}}}`))
         fills.length ? $t('statusBar.templateTags', fills.length) : $t('snippetTemplates.tokens')
       }}
     </button>
-    <div v-if="open" class="tt-pop" role="dialog" :aria-label="$t('snippetTemplates.tokens')">
+    <div v-if="isOpen" class="tt-pop" role="dialog" :aria-label="$t('snippetTemplates.tokens')">
       <section>
         <strong>{{ $t('statusBar.inThisSnippet') }}</strong>
         <p class="tt-hint">{{ $t('statusBar.fillsHint', { example: EXAMPLE }) }}</p>
@@ -62,7 +63,7 @@ const fillTags = computed(() => props.fills.map((name) => `{{${name}}}`))
         <div class="tt-grid">
           <span v-for="row in builtins" :key="row.tag" class="tt-row" :data-tip="$t(row.labelKey)">
             <span class="tt-tag">{{ row.tag }}</span>
-            <span class="tt-value">{{ row.value }}</span>
+            <span class="tt-value">{{ row.reading }}</span>
           </span>
         </div>
       </section>
@@ -70,4 +71,4 @@ const fillTags = computed(() => props.fills.map((name) => `{{${name}}}`))
   </span>
 </template>
 
-<style scoped src="./styles/TemplateTagsPopover.css"></style>
+<style scoped src="./Styles/TemplateTagsPopover.css"></style>
