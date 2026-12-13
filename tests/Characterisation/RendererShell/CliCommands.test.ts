@@ -253,7 +253,13 @@ describe('each launch, on stand-ins', () => {
 
   it('a merge starts the conflict walk, then the merge view', () => {
     const order: string[] = []
-    const command = { name: 'merge', files: ['/repo/a.txt'] }
+    const command = {
+      name: 'merge',
+      fileName: 'a.txt',
+      content: '<<<<<<< ours\na\n=======\nb\n>>>>>>> theirs\n',
+      conflicts: [],
+      at: -1
+    }
     Reflect.set(stores['conflicts'] ?? {}, 'begin', (given: unknown) => {
       order.push('conflicts')
       expect(given).toBe(command)
