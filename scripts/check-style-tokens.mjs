@@ -16,9 +16,9 @@ import { dirname, join, relative } from 'path'
 import { fileURLToPath } from 'url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-// A slice keeps its CSS beside its components; without this line that CSS
-// leaves the guard silently.
-const STYLE_DIRS = ['src/renderer/src/components/styles', ...discoveredStyleDirs()]
+// Discovered, not listed: a module keeps its CSS beside its components, and a
+// hardcoded list is how a move leaves that CSS outside the guard.
+const STYLE_DIRS = discoveredStyleDirs()
 // tokens.css defines the palette, so it is the one place literals belong.
 // base.css and ui.css are the system itself.
 const EXEMPT_FILES = new Set(['DiffViewer.global.css'])

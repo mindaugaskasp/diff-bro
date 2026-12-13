@@ -17,7 +17,7 @@ const FENCED = [
   'src/renderer/src/stores/uiStore.js',
   'src/renderer/src/composables/useCommands.js',
   'src/App/Renderer/AppDialogs.vue',
-  'src/renderer/src/App.vue'
+  'src/App/Renderer/App.vue'
 ]
 
 const fieldOf = (source: unknown, field: string): unknown =>

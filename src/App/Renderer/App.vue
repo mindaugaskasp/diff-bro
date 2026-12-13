@@ -1,0 +1,210 @@
+<script setup lang="ts">
+import { computed, onMounted } from 'vue'
+import {
+  DepsDiffViewer,
+  DiagramDiffViewer,
+  DiffViewer,
+  DiskChangeNotice,
+  FormatHintBanner,
+  MermaidDiagram,
+  PaneLabels,
+  StreamedDiffViewer,
+  StructureDiffViewer
+} from '../../Modules/Comparison/renderer'
+import { SnippetShot } from '../../Modules/ImageExport/renderer'
+import { SpreadsheetDiffViewer } from '../../Modules/Spreadsheet/renderer'
+import { useSessionPersistence } from '../../Modules/Tabs/renderer'
+import { isMac } from '../../Shared/Ui/isMac'
+import MatrixRain from '../../Shared/Ui/MatrixRain.vue'
+import NyanLane from '../../Shared/Ui/NyanLane.vue'
+import { usePasteShortcut } from '../../Shared/Ui/usePasteShortcut'
+import { useTabCycleKeys } from '../../Shared/Ui/useTabCycleKeys'
+import AppDialogs from './AppDialogs.vue'
+import { ProposalBar, ProposalUndoNotice } from './claudeViews'
+import { codeTokenizer } from './codeTokenizer'
+import StartSurface from './ComparisonStartSurface.vue'
+import { comparisonViewerDesk as viewerDesk } from './comparisonViewerDesk'
+import { diagramDesk } from './diagramDesk'
+import { gridViewerDesk } from './gridViewerDesk'
+import { ReceivedBar } from './lanViews'
+import { listenToMain } from './listenToMain'
+import MenuBar from './MenuBar.vue'
+import { MergeView } from './mergeViews'
+import TourLayer from './OnboardingTourLayer.vue'
+import PasteInput from './PasteInput.vue'
+import SavedDiffs from './SavedDiffs.vue'
+import { seedFirstRunExamples } from './seedFirstRunExamples'
+import { useDiagramWarmup, useSnippetDiffSync } from './snippetComposables'
+import SnippetDocument from './SnippetDocument.vue'
+import TopBar from './TopBar.vue'
+import AppUpdatedNotice from './UpdatedNotice.vue'
+import { useCommands } from './useCommands'
+import { useDiffStore } from './useDiffStore'
+import { useImageExportStore } from './useImageExportStore'
+import { useMergeStore } from './useMergeStore'
+import { usePasteToCompareStore } from './usePasteToCompareStore'
+import { usePresentationKeys } from './usePresentationKeys'
+import { useSettingsStore } from './useSettingsStore'
+import { useSnippetTabs } from './useSnippetTabs'
+import { useTabsStore } from './useTabsStore'
+import { useUiStore } from './useUiStore'
+import { useWindowFileDrop } from './useWindowFileDrop'
+import { useWindowFocusRefresh } from './useWindowFocusRefresh'
+import WaitingForSecond from './WaitingForSecond.vue'
+import AppTooltip from './WindowTooltip.vue'
+
+const store = useDiffStore()
+const merge = useMergeStore()
+const shell = useUiStore()
+const imageExport = useImageExportStore()
+const tabs = useTabsStore()
+tabs.init()
+const settings = useSettingsStore()
+
+const missingSide = computed(() => (store.left ? 'right' : 'left'))
+const loadedName = computed(() => (store.left ?? store.right)?.name ?? '')
+const { runFromMenu, runCli } = useCommands()
+useTabCycleKeys(runFromMenu)
+
+settings.initTheme()
+listenToMain({ comparison: store, runFromMenu, runCli })
+usePasteShortcut(() => {
+  void usePasteToCompareStore().request()
+})
+// Writes only after the session is read back, so a blank window cannot overwrite it.
+useSessionPersistence(useTabsStore())
+useDiagramWarmup()
+// Main holds a diffbro command until the restored session is in place.
+onMounted(async () => {
+  await tabs.restoreSession()
+  window.api.cliReady()
+})
+onMounted(seedFirstRunExamples)
+
+const { activeSnippetTab, snippetTabs } = useSnippetTabs()
+// Window-level file drops stand down while a document or pane handles its own.
+const isDropSuppressed = computed(
+  () =>
+    !!activeSnippetTab.value || !!shell.textTool || shell.showCryptDialog || store.mode === 'paste'
+)
+const {
+  active: isDragActive,
+  needsDiffRegion: isDiffRegionNeeded,
+  dragKind,
+  handlers: dropHandlers
+} = useWindowFileDrop(store, isDropSuppressed)
+useSnippetDiffSync()
+usePresentationKeys()
+useWindowFocusRefresh()
+</script>
+
+<template>
+  <div class="app" :class="{ presenting: shell.presenting }" v-on="dropHandlers">
+    <NyanLane v-if="settings.theme === 'nyan'" />
+    <MenuBar v-if="!isMac && !shell.presenting" />
+
+    <div class="body">
+      <SavedDiffs />
+      <!-- The tab strip sits outside .content, which is what the image export photographs. -->
+      <div class="pane" data-drop-region="diff">
+        <transition name="fade">
+          <div v-if="isDragActive && isDiffRegionNeeded" class="drop-overlay in-pane">
+            <div class="drop-card">
+              {{ dragKind === 'diff' ? $t('app.dropADiffTo') : $t('app.dropASnippetTo') }}
+            </div>
+          </div>
+        </transition>
+        <TopBar />
+        <ProposalBar />
+        <ReceivedBar />
+        <!-- A class, not a v-if: a leaving toast would fade into the shot. -->
+        <main
+          class="content"
+          data-tour="pane"
+          :class="{
+            capturing: imageExport.isCapturing,
+            'capturing-tail': imageExport.isCapturingTail
+          }"
+          :data-drop-halves="store.isReady() || undefined"
+          :style="{ '--diff-zoom': shell.diffZoom }"
+        >
+          <MatrixRain
+            v-if="settings.theme === 'matrix' && !store.isReady() && store.mode !== 'paste'"
+            is-filling
+          />
+          <SnippetDocument
+            v-for="tab in snippetTabs"
+            v-show="tab.id === tabs.activeId"
+            :key="tab.id"
+            :tab="tab"
+          />
+
+          <template v-if="activeSnippetTab"></template>
+          <!-- Keyed by file: a second launch must re-seed, not keep stale decorations. -->
+          <MergeView v-else-if="merge.isOpen" :key="merge.fileName" />
+          <PasteInput v-else-if="store.mode === 'paste'" />
+          <template v-else-if="store.isReady()">
+            <template v-if="store.comparableKind() === 'text'">
+              <FormatHintBanner :store="store" />
+              <DiffViewer :desk="viewerDesk" />
+            </template>
+            <DiagramDiffViewer
+              v-else-if="store.comparableKind() === 'diagram'"
+              :desk="viewerDesk"
+            />
+            <DepsDiffViewer v-else-if="store.comparableKind() === 'deps'" :desk="viewerDesk" />
+            <StructureDiffViewer v-else-if="store.comparableKind() === 'tree'" :desk="viewerDesk" />
+            <StreamedDiffViewer
+              v-else-if="store.comparableKind() === 'streamed'"
+              :desk="viewerDesk"
+            />
+            <SpreadsheetDiffViewer v-else :desk="gridViewerDesk">
+              <template #labels>
+                <PaneLabels class="grid-labels" :store="store" />
+              </template>
+            </SpreadsheetDiffViewer>
+          </template>
+          <WaitingForSecond
+            v-else-if="store.left || store.right"
+            :name="loadedName"
+            :missing="missingSide"
+            :comparable="store.leftComparable() || store.rightComparable()"
+            @pick="store.pick(missingSide)"
+          />
+          <StartSurface v-else />
+
+          <transition name="fade">
+            <div v-if="store.notice" class="notice">{{ store.notice }}</div>
+          </transition>
+          <ProposalUndoNotice />
+
+          <DiskChangeNotice :store="store" />
+          <AppUpdatedNotice />
+
+          <SnippetShot
+            v-if="imageExport.snippetStage"
+            :store="imageExport"
+            :stage="imageExport.snippetStage"
+            :tokenizer="codeTokenizer"
+          >
+            <template #diagram="drawing">
+              <MermaidDiagram :desk="diagramDesk" :debounce="0" v-bind="drawing" />
+            </template>
+          </SnippetShot>
+        </main>
+      </div>
+    </div>
+
+    <AppDialogs />
+    <AppTooltip />
+    <TourLayer />
+
+    <transition name="fade">
+      <div v-if="isDragActive && !isDiffRegionNeeded" class="drop-overlay">
+        <div class="drop-card">{{ $t('app.dropUpToTwo') }}</div>
+      </div>
+    </transition>
+  </div>
+</template>
+
+<style scoped src="./Styles/App.css"></style>

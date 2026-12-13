@@ -485,11 +485,7 @@ function rulesIn(name, css) {
 const isAudited = (name) => name.endsWith('.css') && name !== 'tokens.css' && name !== 'themes.css'
 
 function componentRules() {
-  const dirs = [
-    'src/renderer/src/components/styles',
-    'src/renderer/src/styles',
-    ...discoveredStyleDirs()
-  ]
+  const dirs = ['src/renderer/src/styles', ...discoveredStyleDirs()]
   const out = []
   for (const dir of dirs) {
     let names

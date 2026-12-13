@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-import App from './App.vue'
+import App from '../../App/Renderer/App.vue'
 import { vueErrorHandler } from '../../App/Renderer/vueErrorHandler'
 import { installWindowErrorHandlers } from '../../App/Renderer/installWindowErrorHandlers'
 import { installUpdateRecovery } from '../../App/Renderer/installUpdateRecovery'
