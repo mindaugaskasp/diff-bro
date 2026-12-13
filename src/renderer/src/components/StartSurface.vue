@@ -2,7 +2,7 @@
 // A blank comparison, drawn as a place to start rather than a tab of work.
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { SampleFileChips } from '../features/onboarding'
+import SampleFileChips from '../../../App/Renderer/OnboardingSampleChips.vue'
 
 const store = useDiffStore()
 const snippets = useSnippetStore()

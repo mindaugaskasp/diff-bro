@@ -1,10 +1,10 @@
-<script setup>
-import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
-import { SAMPLE_NAMES } from '../../../../../Modules/Onboarding/renderer'
-import { setSampleDragPayload } from '../../../../../Modules/Snippets/renderer'
-import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
+<script setup lang="ts">
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import { SAMPLE_NAMES } from '../../Domain/sampleNames'
+import type { OnboardingStore } from '../OnboardingStore'
 
-const tour = useOnboardingStore()
+defineProps<{ tour: OnboardingStore }>()
+defineEmits<{ drag: [transfer: DataTransfer | null] }>()
 </script>
 
 <template>
@@ -17,7 +17,7 @@ const tour = useOnboardingStore()
         :key="name"
         class="so-chip"
         draggable="true"
-        @dragstart="setSampleDragPayload($event.dataTransfer)"
+        @dragstart="$emit('drag', $event.dataTransfer)"
       >
         <AppIcon name="file" />
         <span>{{ name }}</span>
@@ -34,4 +34,4 @@ const tour = useOnboardingStore()
   </section>
 </template>
 
-<style scoped src="./styles/SampleFileChips.css"></style>
+<style scoped src="../Styles/SampleFileChips.css"></style>

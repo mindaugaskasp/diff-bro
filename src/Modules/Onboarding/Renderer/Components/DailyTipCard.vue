@@ -1,20 +1,25 @@
-<script setup>
-import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
-import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
-import { useDailyTip } from '../../../../../App/Renderer/useDailyTip'
+<script setup lang="ts">
+import { computed } from 'vue'
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import type { OnboardingStore } from '../OnboardingStore'
+import type { DailyTipView } from '../useDailyTipCard'
 import TipCopy from './TipCopy.vue'
 
-defineProps({ canShow: { type: Boolean, default: false } })
-const tour = useOnboardingStore()
-const { tip, visible, top } = useDailyTip()
+const props = defineProps<{
+  tour: OnboardingStore
+  card: DailyTipView
+  canShow: boolean
+  keys: readonly string[]
+}>()
+const tip = computed(() => (props.card.visible.value ? props.card.tip.value : null))
 </script>
 
 <template>
   <div
-    v-if="visible"
+    v-if="tip"
     class="daily-tip"
     role="status"
-    :style="{ top: `${top}px` }"
+    :style="{ top: `${card.top.value}px` }"
     :data-daily-tip="tip.id"
   >
     <div class="dt-head">
@@ -30,7 +35,7 @@ const { tip, visible, top } = useDailyTip()
       </button>
     </div>
     <p class="dt-title">{{ $t(tip.titleKey) }}</p>
-    <TipCopy :tip="tip" class="dt-body" />
+    <TipCopy :tip="tip" :keys="keys" class="dt-body" />
     <div class="dt-foot">
       <button type="button" class="link-btn dt-off" @click="tour.setShowTips(false)">
         {{ $t('tips.off') }}
@@ -47,4 +52,4 @@ const { tip, visible, top } = useDailyTip()
   </div>
 </template>
 
-<style scoped src="./styles/DailyTipCard.css"></style>
+<style scoped src="../Styles/DailyTipCard.css"></style>

@@ -1,40 +1,43 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
-import { shaped } from '../../../utils/props'
-import { COACH_WIDTH as COACH_W, coachPlacement } from '../../../../../Modules/Onboarding/renderer'
+import { coachPlacement } from '../../Domain/coachPlacement'
+import { COACH_WIDTH } from '../../Domain/coachWidth'
+import type { ScreenRect } from '../../Domain/ScreenRect'
+import type { TourStep } from '../../Domain/Tour'
+import { heightOf } from '../heightOf'
+import { pixels } from '../pixels'
 
-const props = defineProps({
-  /** @type {import('vue').PropType<import('../../../types').TourStep>} */
-  step: { type: Object, required: true, validator: shaped('id', 'titleKey', 'bodyKey') },
-  labelKey: { type: String, required: true },
-  number: { type: Number, required: true },
-  count: { type: Number, required: true },
-  /** @type {import('vue').PropType<import('../../../types').ScreenRect>} */
-  rect: { type: Object, required: true, validator: shaped('x', 'y', 'w', 'h') },
-  keys: { type: Array, default: () => [] }
-})
-defineEmits(['skip', 'action'])
+const props = defineProps<{
+  step: TourStep
+  labelKey: string
+  stepNumber: number
+  stepCount: number
+  rect: ScreenRect
+  keys: readonly string[]
+}>()
+defineEmits<{ skip: []; action: [] }>()
 
-const root = ref(null)
-const FALLBACK_H = 140
+const root = ref<HTMLElement | null>(null)
+const EXPECTED_HEIGHT = 140
 const place = computed(() =>
   coachPlacement({
     rect: props.rect,
     side: props.step.side,
-    height: root.value?.offsetHeight || FALLBACK_H,
+    height: heightOf(root.value, EXPECTED_HEIGHT),
     stage: { w: window.innerWidth, h: window.innerHeight }
   })
 )
-const px = (n) => `${Math.round(n)}px`
 const style = computed(() => ({
-  left: px(place.value.left),
-  top: px(place.value.top),
-  width: px(COACH_W)
+  left: pixels(place.value.left),
+  top: pixels(place.value.top),
+  width: pixels(COACH_WIDTH)
 }))
 const pointerStyle = computed(() =>
-  place.value.pointer === 'up' ? { left: px(place.value.offset) } : { top: px(place.value.offset) }
+  place.value.pointer === 'up'
+    ? { left: pixels(place.value.offset) }
+    : { top: pixels(place.value.offset) }
 )
-const braced = (token) => `{{${token}}}`
+const placeholderOf = (token: string): string => `{{${token}}}`
 </script>
 
 <template>
@@ -53,20 +56,20 @@ const braced = (token) => `{{${token}}}`
       aria-hidden="true"
     ></span>
     <div class="cm-head">
-      <p class="cm-label">{{ $t(labelKey, { step: number, count }) }}</p>
+      <p class="cm-label">{{ $t(labelKey, { step: stepNumber, count: stepCount }) }}</p>
       <button type="button" class="btn btn-sm btn-ghost cm-skip" @click="$emit('skip')">
         {{ $t('onboarding.skip') }}
       </button>
     </div>
     <p class="cm-title">{{ $t(step.titleKey) }}</p>
-    <i18n-t :keypath="step.bodyKey" tag="p" class="cm-body">
+    <i18n-t :keypath="step.bodyKey ?? ''" tag="p" class="cm-body">
       <template #keys>
         <span class="cm-keys">
           <kbd v-for="key in keys" :key="key" class="ql-kbd">{{ key }}</kbd>
         </span>
       </template>
       <template v-for="token in step.tokens ?? []" #[token] :key="token">
-        <kbd class="ql-kbd cm-token">{{ braced(token) }}</kbd>
+        <kbd class="ql-kbd cm-token">{{ placeholderOf(token) }}</kbd>
       </template>
       <template v-if="step.nameKey" #name>
         <strong class="cm-name">{{ $t(step.nameKey) }}</strong>
@@ -80,4 +83,4 @@ const braced = (token) => `{{${token}}}`
   </div>
 </template>
 
-<style scoped src="./styles/CoachMark.css"></style>
+<style scoped src="../Styles/CoachMark.css"></style>

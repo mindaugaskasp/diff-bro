@@ -10,7 +10,7 @@ interface CoachWiring {
   readonly activeTabId: () => string | null
 }
 
-export interface CoachMark {
+export interface CoachMarkView {
   readonly step: ComputedRef<TourStep | null>
   readonly rect: ComputedRef<ScreenRect | null>
   readonly rings: ComputedRef<readonly Ring[]>
@@ -20,7 +20,7 @@ export interface CoachMark {
 
 // The coach mark of the running step: it follows its target and hides
 // while the target is off screen, or the step's tab is not in front.
-export function useCoachMark(tour: OnboardingStore, wiring: CoachWiring): CoachMark {
+export function useCoachMark(tour: OnboardingStore, wiring: CoachWiring): CoachMarkView {
   const current = computed(() => (tour.step && tour.step.inline !== true ? tour.step : null))
   const place = ref<Placement | null>(null)
   const isOnItsTab = (step: TourStep): boolean =>

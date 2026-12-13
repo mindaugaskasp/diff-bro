@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useSettingsDraft } from '../../../src/renderer/src/composables/useSettingsDraft'
 import { useSettingsStore } from '../../../src/App/Renderer/useSettingsStore'
 import { useUiStore } from '../../../src/renderer/src/stores/uiStore'
-import { useOnboardingStore } from '../../../src/renderer/src/features/onboarding'
+import { useOnboardingStore } from '../../../src/App/Renderer/useOnboardingStore'
 
 let files
 let pinia

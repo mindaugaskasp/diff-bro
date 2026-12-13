@@ -9,7 +9,7 @@ interface TipWiring {
   readonly snippetCount: () => number
 }
 
-interface TipRing {
+export interface TipRingView {
   readonly tip: ComputedRef<Tip | null>
   readonly rect: Ref<ScreenRect | null>
   readonly canShow: ComputedRef<boolean>
@@ -38,7 +38,7 @@ const canShowOf = (tip: Tip | null, rect: ScreenRect | null, snippetCount: numbe
 
 // A tip's Show me: offered while its control can be shown, then rings it
 // until the next press anywhere.
-export function useTipRing(tour: OnboardingStore, wiring: TipWiring): TipRing {
+export function useTipRing(tour: OnboardingStore, wiring: TipWiring): TipRingView {
   const cardTip = computed(() => tour.tipOf(tour.tipCard))
   const shown = computed(() => tour.tipOf(tour.tipShowMe))
   const rect = ref<ScreenRect | null>(null)

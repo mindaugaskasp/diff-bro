@@ -86,7 +86,6 @@ export const JS_REMAINING = [
   'src/renderer/src/composables/useVersionPair.js',
   'src/renderer/src/composables/useWindowFocusRefresh.js',
   'src/renderer/src/errorHandlers.js',
-  'src/renderer/src/features/onboarding/index.js',
   'src/renderer/src/i18n/index.js',
   'src/renderer/src/keys.js',
   'src/renderer/src/main.js',

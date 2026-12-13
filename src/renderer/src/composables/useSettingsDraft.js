@@ -4,7 +4,7 @@ import { activeLocale, setLocale as applyLocale } from '../i18n'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { useEditorFontStore } from '../../../App/Renderer/useEditorFontStore'
 import { useUiStore } from '../stores/uiStore'
-import { useOnboardingStore } from '../features/onboarding'
+import { useOnboardingStore } from '../../../App/Renderer/useOnboardingStore'
 import { useEmailStore } from '../../../App/Renderer/useEmailStore'
 
 // Every key a Settings control writes. Operations that act outside the app

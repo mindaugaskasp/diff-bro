@@ -1,16 +1,15 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
-import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import type { OnboardingStore } from '../OnboardingStore'
 
-const props = defineProps({
-  tourId: { type: String, required: true }
-})
-defineEmits(['close', 'start'])
+const props = defineProps<{ tour: OnboardingStore; tourId: string }>()
+defineEmits<{ close: []; start: [id: string] }>()
 
-const tour = useOnboardingStore()
-const card = computed(() => tour.tourOf(props.tourId)?.doneCard ?? null)
-const nextTours = computed(() => (card.value?.next ?? []).map(tour.tourOf).filter(Boolean))
+const card = computed(() => props.tour.tourOf(props.tourId)?.doneCard ?? null)
+const nextTours = computed(() =>
+  (card.value?.next ?? []).map((id) => props.tour.tourOf(id)).filter((next) => next !== null)
+)
 </script>
 
 <template>
@@ -43,4 +42,4 @@ const nextTours = computed(() => (card.value?.next ?? []).map(tour.tourOf).filte
   </div>
 </template>
 
-<style scoped src="./styles/TourDoneCard.css"></style>
+<style scoped src="../Styles/TourDoneCard.css"></style>

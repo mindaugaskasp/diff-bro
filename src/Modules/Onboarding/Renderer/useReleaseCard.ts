@@ -5,7 +5,7 @@ import type { Tour } from '../Domain/Tour'
 import type { DialogDesk } from './DialogDesk'
 import type { OnboardingStore } from './OnboardingStore'
 
-interface ReleaseCard {
+export interface ReleaseCardView {
   readonly cardTours: ComputedRef<Tour[]>
   // The tour of a card offering one.
   readonly single: ComputedRef<Tour | null>
@@ -15,7 +15,7 @@ interface ReleaseCard {
 }
 
 // The card after an update: it waits for a quiet moment, then shows once.
-export function useReleaseCard(tour: OnboardingStore, desk: DialogDesk): ReleaseCard {
+export function useReleaseCard(tour: OnboardingStore, desk: DialogDesk): ReleaseCardView {
   watchEffect(() => {
     if (tour.releaseCard !== null) return
     const ids = releaseOffer(tour.pendingReleases, {

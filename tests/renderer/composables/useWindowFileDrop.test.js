@@ -15,7 +15,7 @@ vi.mock('../../../src/renderer/src/composables/useSavedDiffOpen', () => ({
 }))
 vi.mock('../../../src/renderer/src/i18n', () => ({ t: (k) => k }))
 const tour = vi.hoisted(() => ({ loadSample: vi.fn() }))
-vi.mock('../../../src/renderer/src/features/onboarding', () => ({ useOnboardingStore: () => tour }))
+vi.mock('../../../src/App/Renderer/useOnboardingStore', () => ({ useOnboardingStore: () => tour }))
 
 const store = () => ({ dropSnippets: vi.fn(), dropFiles: vi.fn() })
 

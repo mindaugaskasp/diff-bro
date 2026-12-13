@@ -1,13 +1,9 @@
-<script setup>
-import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
-import { shaped } from '../../../utils/props'
+<script setup lang="ts">
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import type { TourRow } from '../../Domain/tourRows'
 
-defineProps({
-  /** @type {import('vue').PropType<import('../../../types').TourRow>} */
-  row: { type: Object, required: true, validator: shaped('id', 'nameKey', 'summaryKey') },
-  disabled: { type: Boolean, default: false }
-})
-defineEmits(['take'])
+withDefaults(defineProps<{ row: TourRow; isDisabled?: boolean }>(), { isDisabled: false })
+defineEmits<{ take: [id: string] }>()
 </script>
 
 <template>
@@ -19,10 +15,10 @@ defineEmits(['take'])
     </span>
     <span v-if="row.isNew" class="new-badge">{{ $t('settingsTours.new') }}</span>
     <span v-else-if="row.isDone" class="tr-state">{{ $t('settingsTours.done') }}</span>
-    <button type="button" class="btn btn-sm" :disabled="disabled" @click="$emit('take', row.id)">
+    <button type="button" class="btn btn-sm" :disabled="isDisabled" @click="$emit('take', row.id)">
       {{ row.isDone ? $t('settingsTours.replay') : $t('settingsTours.start') }}
     </button>
   </div>
 </template>
 
-<style scoped src="./styles/TourRow.css"></style>
+<style scoped src="../Styles/TourRow.css"></style>

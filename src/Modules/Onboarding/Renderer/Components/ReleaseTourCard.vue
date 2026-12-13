@@ -1,26 +1,29 @@
-<script setup>
+<script setup lang="ts">
 import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
-import { useOnboardingStore } from '../../../../../App/Renderer/useOnboardingStore'
-import { useReleaseOffer } from '../../../../../App/Renderer/useReleaseOffer'
+import { activeLocale } from '../../../../Shared/Ui/activeLocale'
+import AppIcon from '../../../../Shared/Ui/AppIcon.vue'
+import { t } from '../../../../Shared/Ui/t'
+import type { OnboardingStore } from '../OnboardingStore'
+import type { ReleaseCardView } from '../useReleaseCard'
 
-const tour = useOnboardingStore()
-const { locale, t } = useI18n()
-const { cardTours, single, version, visible } = useReleaseOffer()
+const props = defineProps<{ tour: OnboardingStore; card: ReleaseCardView }>()
 
+const cardTours = computed(() => props.card.cardTours.value)
+const single = computed(() => props.card.single.value)
 const names = computed(() =>
-  new Intl.ListFormat(locale.value, { type: 'conjunction' }).format(
+  new Intl.ListFormat(activeLocale(), { type: 'conjunction' }).format(
     cardTours.value.map((entry) => t(entry.nameKey))
   )
 )
 </script>
 
 <template>
-  <div v-if="visible" class="release-card" role="status" data-release-card>
+  <div v-if="card.visible.value" class="release-card" role="status" data-release-card>
     <div class="rc-head">
       <span class="rc-kicker">
-        <AppIcon name="sparkle" />{{ $t('onboarding.release.newIn', { version }) }}
+        <AppIcon name="sparkle" />{{
+          $t('onboarding.release.newIn', { version: card.version.value })
+        }}
       </span>
       <button
         type="button"
@@ -59,4 +62,4 @@ const names = computed(() =>
   </div>
 </template>
 
-<style scoped src="./styles/ReleaseTourCard.css"></style>
+<style scoped src="../Styles/ReleaseTourCard.css"></style>
