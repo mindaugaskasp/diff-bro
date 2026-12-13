@@ -1,102 +1,34 @@
-<script setup>
-import {
-  TEXT_CRYPT_ERROR_KEYS,
-  TOOL_DIALOG_KEY,
-  TOOL_DIALOG_SIZE
-} from '../../../Modules/TextTools/renderer'
-import { useToolDraft } from '../../../Modules/TextTools/renderer'
-import { ref } from 'vue'
-import { useDiffStore } from '../../../App/Renderer/useDiffStore'
-import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
-import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
-import { useFileTextDrop } from '../../../App/Renderer/useFileTextDrop'
-import DialogShell from '../../../Shared/Ui/DialogShell.vue'
-import { useUiStore } from '../../../App/Renderer/useUiStore'
-import { t } from '../../../Shared/Ui/t'
+<script setup lang="ts">
+import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, useToolDraft } from '../../Modules/TextTools/renderer'
+import DialogShell from '../../Shared/Ui/DialogShell.vue'
+import { t } from '../../Shared/Ui/t'
+import { useDiffStore } from './useDiffStore'
+import { useFileTextDrop } from './useFileTextDrop'
+import { useSettingsStore } from './useSettingsStore'
+import { useTextCrypt } from './useTextCrypt'
+import { useUiStore } from './useUiStore'
 
 const store = useDiffStore()
-
-const ui = useUiStore()
+const shell = useUiStore()
 const settings = useSettingsStore()
 const input = useToolDraft('crypt.input')
 const { onDropFile } = useFileTextDrop((text) => {
   input.value = text
 })
-const output = ref('')
-const passphrase = ref('')
-// 'passphrase' (GCM, encrypt+decrypt) | 'rawkey' (AES-256-CBC, decrypt-only interop).
-const keyMode = ref('passphrase')
-const rawKey = ref('')
-const rawIv = ref('')
-const error = ref(null)
-const busy = ref(false)
+const { output, passphrase, keyMode, rawKey, rawIv, error, isBusy, encrypt, decrypt, takeOutput } =
+  useTextCrypt(window.api, input)
 
-async function encrypt() {
-  error.value = null
-  if (!passphrase.value) {
-    error.value = t('encryptDecryptDialog.passphraseFirst')
-    return
-  }
-  if (isPassphraseTooShort(passphrase.value)) {
-    error.value = t('passphrase.tooShort', { count: MIN_PASSPHRASE_LENGTH })
-    return
-  }
-  busy.value = true
-  try {
-    output.value = await window.api.encryptText(input.value, passphrase.value)
-  } finally {
-    busy.value = false
-  }
-}
+const startEncrypt = (): void => void encrypt()
+const startDecrypt = (): void => void decrypt()
 
-async function decrypt() {
-  error.value = null
-  if (keyMode.value === 'rawkey') return decryptRaw()
-  if (!passphrase.value) {
-    error.value = t('encryptDecryptDialog.passphraseFirst')
-    return
-  }
-  await run(() => window.api.decryptText(input.value, passphrase.value))
-}
-
-async function decryptRaw() {
-  if (!rawKey.value || !rawIv.value) {
-    error.value = t('encryptDecryptDialog.keyAndIvNeeded')
-    return
-  }
-  await run(() =>
-    window.api.decryptTextRaw({ ciphertext: input.value, key: rawKey.value, iv: rawIv.value })
-  )
-}
-
-async function run(op) {
-  busy.value = true
-  try {
-    const res = await op()
-    if (res.ok) output.value = res.plaintext
-    else {
-      output.value = ''
-      error.value = t(TEXT_CRYPT_ERROR_KEYS[res.error])
-    }
-  } finally {
-    busy.value = false
-  }
-}
-
-function useOutputAsInput() {
-  input.value = output.value
-  output.value = ''
-  error.value = null
-}
-
-async function copyOutput() {
+async function copyOutput(): Promise<void> {
   await window.api.copyText(output.value)
   store.showNotice(t('encryptDecryptDialog.copied'))
 }
+const startCopy = (): void => void copyOutput()
 
-function close() {
-  ui.showCryptDialog = false
+function close(): void {
+  shell.showCryptDialog = false
 }
 </script>
 
@@ -108,7 +40,7 @@ function close() {
     :initial-size="settings.dialogSize(TOOL_DIALOG_KEY) ?? TOOL_DIALOG_SIZE"
     :title="$t('encryptDecryptDialog.encryptDecryptText')"
     @close="close"
-    @resize="(s) => settings.setDialogSize(TOOL_DIALOG_KEY, s)"
+    @resize="(size) => settings.setDialogSize(TOOL_DIALOG_KEY, size)"
   >
     <p class="dialog-note">
       {{ $t('encryptDecryptDialog.localOnlyThePassphraseAnd') }}
@@ -177,12 +109,12 @@ function close() {
       <button
         v-if="keyMode === 'passphrase'"
         class="btn btn-primary"
-        :disabled="busy || !input"
-        @click="encrypt"
+        :disabled="isBusy || !input"
+        @click="startEncrypt"
       >
         {{ $t('encryptDecryptDialog.encrypt') }}
       </button>
-      <button class="btn btn-primary" :disabled="busy || !input" @click="decrypt">
+      <button class="btn btn-primary" :disabled="isBusy || !input" @click="startDecrypt">
         {{ $t('encryptDecryptDialog.decrypt') }}
       </button>
     </div>
@@ -192,10 +124,10 @@ function close() {
     </label>
     <p v-if="error" class="error">{{ error }}</p>
     <template #actions>
-      <button class="btn" :disabled="!output" @click="useOutputAsInput">
+      <button class="btn" :disabled="!output" @click="takeOutput">
         {{ $t('encryptDecryptDialog.useOutputAsInput') }}
       </button>
-      <button class="btn" :disabled="!output" @click="copyOutput">
+      <button class="btn" :disabled="!output" @click="startCopy">
         {{ $t('encryptDecryptDialog.copyOutput') }}
       </button>
       <button class="btn btn-ghost" @click="close">{{ $t('common.close') }}</button>
@@ -203,4 +135,4 @@ function close() {
   </DialogShell>
 </template>
 
-<style scoped src="./styles/EncryptDecryptDialog.css"></style>
+<style scoped src="./Styles/EncryptDecryptDialog.css"></style>

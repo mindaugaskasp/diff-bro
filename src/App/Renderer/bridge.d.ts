@@ -11,6 +11,7 @@ import type { HashClient } from '../../Modules/TextTools/renderer'
 import type { ImageExportPorts } from '../../Modules/ImageExport/renderer'
 import type { VaultClient } from '../../Modules/Vault/renderer'
 import type { CopyText } from '../../Shared/Ports/CopyText'
+import type { TextCryptClient } from './useTextCrypt'
 
 // The image channels, as the picture store calls them.
 type ImageClient = ImageExportPorts['camera']
@@ -83,6 +84,10 @@ interface Bridge
   readonly reportIssue: (title?: unknown) => Promise<void>
   // DevTools is offered only to a build that is not packaged.
   readonly ['isPackaged']: () => Promise<boolean>
+  // Text encryption: main holds the keys, the window hands it text.
+  readonly encryptText: TextCryptClient['encryptText']
+  readonly decryptText: TextCryptClient['decryptText']
+  readonly decryptTextRaw: TextCryptClient['decryptTextRaw']
   // The login item is the system's to hold: main asks it and sets it.
   readonly startAtLogin: () => Promise<unknown>
   readonly setStartAtLogin: (isOn: boolean) => Promise<LegacyAnswer>

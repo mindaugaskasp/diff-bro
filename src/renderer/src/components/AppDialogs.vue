@@ -22,7 +22,7 @@ import {
 } from '../../../Modules/Comparison/renderer'
 import SaveDiffDialog from '../../../App/Renderer/SaveDiffDialog.vue'
 import TextToolDialog from '../../../App/Renderer/TextToolDialog.vue'
-import EncryptDecryptDialog from './EncryptDecryptDialog.vue'
+import EncryptDecryptDialog from '../../../App/Renderer/EncryptDecryptDialog.vue'
 import {
   SnippetColorMenu,
   SnippetDeleteDialog,
