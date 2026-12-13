@@ -80,32 +80,9 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
     reason: 'The suite reads the address, frame, mDNS and peer rules of two eras; cast here.'
   },
   {
-    file: 'tests/Characterisation/LAN/socketSubject.ts',
-    reason: 'The suite reads the listener and its connections of two eras; cast here.'
-  },
-  {
-    file: 'tests/Characterisation/LAN/discoverySubject.ts',
-    reason: 'The suite puts in a recording socket and reads discovery of two eras; cast here.'
-  },
-  {
-    file: 'tests/Characterisation/LAN/sessionSubject.ts',
-    reason: 'The suite installs stand-in sockets and reads the session of two eras; cast here.'
-  },
-  {
-    file: 'tests/Characterisation/LAN/rulesSubject.ts',
-    reason: 'The frozen suite reads the codes, notices, settings and inbox of two eras; cast here.'
-  },
-  {
-    file: 'tests/Characterisation/LAN/pairingSubject.ts',
-    reason: 'The frozen suite joins two parties by a two-halved connection; cast here.'
-  },
-  {
-    file: 'tests/Characterisation/LAN/lanChannelSubject.ts',
-    reason: 'The frozen suite installs a fake Electron, Sharing and sockets; cast here.'
-  },
-  {
-    file: 'tests/Characterisation/LAN/rendererSubject.ts',
-    reason: 'The frozen suite reads the store of two eras and scripts main; cast here.'
+    file: 'tests/Characterisation/LAN/*Subject.ts',
+    reason:
+      'The suites drive sockets, frames, sessions and lenders of two eras with fakes; cast here.'
   },
   {
     file: 'tests/Characterisation/Vault/cryptSubject.ts',
