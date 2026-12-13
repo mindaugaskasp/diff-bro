@@ -1,5 +1,5 @@
 import { HARDENING } from './hardening'
-import { isSafeRevision } from './isSafeRevision'
+import { isSafeRevision } from '../Revision/isSafeRevision'
 import { repositoryPath } from './repositoryPath'
 import { UnsafeGitArgumentError } from './UnsafeGitArgumentError'
 

@@ -1,7 +1,7 @@
 import { lstatSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
-import { LEFTOVER_PREFIX } from '../Domain/leftoverPrefix'
-import { LEFTOVER_TTL_MS } from '../Domain/leftoverTtlMs'
+import { LEFTOVER_PREFIX } from '../Domain/GitTool/leftoverPrefix'
+import { LEFTOVER_TTL_MS } from '../Domain/GitTool/leftoverTtlMs'
 
 function namesIn(folder: string): string[] {
   try {

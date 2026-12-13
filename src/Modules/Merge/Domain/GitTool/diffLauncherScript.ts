@@ -1,4 +1,4 @@
-import { shQuote } from '../../../Shared/Kernel/shQuote'
+import { shQuote } from '../../../../Shared/Kernel/shQuote'
 import { LAUNCHER_MARK } from './launcherMark'
 import { LEFTOVER_PREFIX } from './leftoverPrefix'
 

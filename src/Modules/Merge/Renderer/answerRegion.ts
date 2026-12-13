@@ -1,4 +1,4 @@
-import { linesFor } from '../Domain/linesFor'
+import { linesFor } from '../Domain/Region/linesFor'
 import { anchorRange } from './anchorRange'
 import type { EditorRange } from './EditorRange'
 import { isPointRange } from './isPointRange'

@@ -1,4 +1,4 @@
-import { DomainError } from '../../../Shared/Kernel/DomainError'
+import { DomainError } from '../../../../Shared/Kernel/DomainError'
 
 type Unsafe = 'revision' | 'path' | 'stage' | 'ref'
 

@@ -1,8 +1,8 @@
 import { type ComputedRef, type Ref, computed, onBeforeUnmount, ref } from 'vue'
 import type { Persistence } from '../../../Shared/Ports/Persistence'
-import { dividerAt } from '../Domain/dividerAt'
-import { gridColumns } from '../Domain/gridColumns'
-import { readableSplit } from '../Domain/readableSplit'
+import { dividerAt } from '../Domain/Pane/dividerAt'
+import { gridColumns } from '../Domain/Pane/gridColumns'
+import { readableSplit } from '../Domain/Pane/readableSplit'
 
 // Kept under a name of its own, as two fractions; the result's is kept under
 // the word it always was.

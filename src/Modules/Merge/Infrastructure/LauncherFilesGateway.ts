@@ -1,7 +1,7 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import type { LauncherFiles } from '../Application/Ports/LauncherFiles'
-import { LAUNCHER_MARK } from '../Domain/launcherMark'
+import { LAUNCHER_MARK } from '../Domain/GitTool/launcherMark'
 
 const EXECUTABLE = 0o755
 

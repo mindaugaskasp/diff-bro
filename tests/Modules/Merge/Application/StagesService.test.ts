@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_MERGE_BYTES } from '../../../../src/Modules/Merge/Domain/maxMergeBytes'
+import { MAX_MERGE_BYTES } from '../../../../src/Modules/Merge/Domain/ConflictEntry/maxMergeBytes'
 import { ROOT, bytesOf, conflictedWorld, servicesOver } from './mergeWorld'
 
 describe('StagesService', () => {

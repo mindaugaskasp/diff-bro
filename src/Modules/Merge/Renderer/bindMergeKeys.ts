@@ -1,4 +1,4 @@
-import { stepOfKey } from '../Domain/stepOfKey'
+import { stepOfKey } from '../Domain/Region/stepOfKey'
 
 const isInDialog = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest('[role="dialog"]') !== null

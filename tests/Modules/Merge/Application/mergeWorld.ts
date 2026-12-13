@@ -5,7 +5,7 @@ import { MergeRunService } from '../../../../src/Modules/Merge/Application/Merge
 import type { Git, Ran } from '../../../../src/Modules/Merge/Application/Ports/Git'
 import type { MergeFiles } from '../../../../src/Modules/Merge/Application/Ports/MergeFiles'
 import { StagesService } from '../../../../src/Modules/Merge/Application/StagesService'
-import { HARDENING } from '../../../../src/Modules/Merge/Domain/hardening'
+import { HARDENING } from '../../../../src/Modules/Merge/Domain/Git/hardening'
 
 export const ROOT = '/repo'
 export const CONFLICT = 'top\n<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> feature\nbottom\n'

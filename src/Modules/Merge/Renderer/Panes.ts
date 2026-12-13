@@ -1,4 +1,4 @@
-import type { Span } from '../Domain/Span'
+import type { Span } from '../Domain/Pane/Span'
 import type { MergeEditor } from './MergeEditor'
 import type { MergeStore } from './MergeStore'
 

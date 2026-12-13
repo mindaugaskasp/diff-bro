@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { blobVector } from '../../../../src/Modules/Merge/Domain/blobVector'
-import { repositoryRootVector } from '../../../../src/Modules/Merge/Domain/repositoryRootVector'
+import { blobVector } from '../../../../src/Modules/Merge/Domain/Git/blobVector'
+import { repositoryRootVector } from '../../../../src/Modules/Merge/Domain/Git/repositoryRootVector'
 import { GitGateway } from '../../../../src/Modules/Merge/Infrastructure/GitGateway'
 
 const world = { folder: '' }

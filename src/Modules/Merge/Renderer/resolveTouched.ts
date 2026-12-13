@@ -1,4 +1,4 @@
-import { touchedRegions } from '../Domain/touchedRegions'
+import { touchedRegions } from '../Domain/Region/touchedRegions'
 import type { Panes } from './Panes'
 import { regionText } from './regionText'
 import { rememberSettled } from './rememberSettled'

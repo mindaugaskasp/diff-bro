@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GitToolService } from '../../../../src/Modules/Merge/Application/GitToolService'
-import { diffLauncherScript } from '../../../../src/Modules/Merge/Domain/diffLauncherScript'
-import { mergeLauncherScript } from '../../../../src/Modules/Merge/Domain/mergeLauncherScript'
+import { diffLauncherScript } from '../../../../src/Modules/Merge/Domain/GitTool/diffLauncherScript'
+import { mergeLauncherScript } from '../../../../src/Modules/Merge/Domain/GitTool/mergeLauncherScript'
 
 const PLACE = {
   diffLauncher: '/bin/diffbro-git',

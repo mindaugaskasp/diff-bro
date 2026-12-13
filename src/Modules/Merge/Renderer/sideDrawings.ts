@@ -1,6 +1,6 @@
-import type { Region } from '../Domain/Region'
-import type { Span } from '../Domain/Span'
-import { wordTints } from '../Domain/wordTints'
+import type { Region } from '../Domain/Region/Region'
+import type { Span } from '../Domain/Pane/Span'
+import { wordTints } from '../Domain/Region/wordTints'
 import type { Decoration } from './Decoration'
 import type { RulerColors } from './rulerColors'
 

@@ -1,4 +1,4 @@
-import type { WorkingCopy } from '../../Domain/WorkingCopy'
+import type { WorkingCopy } from '../../Domain/ConflictEntry/WorkingCopy'
 
 // The files a merge touches. Their paths are computed in main: from the
 // launch git made, or from a repository root and a path git named in it.

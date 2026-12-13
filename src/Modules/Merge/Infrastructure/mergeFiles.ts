@@ -1,8 +1,8 @@
 import { readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
 import type { MergeFiles } from '../Application/Ports/MergeFiles'
-import { MAX_MERGE_BYTES } from '../Domain/maxMergeBytes'
-import type { WorkingCopy } from '../Domain/WorkingCopy'
+import { MAX_MERGE_BYTES } from '../Domain/ConflictEntry/maxMergeBytes'
+import type { WorkingCopy } from '../Domain/ConflictEntry/WorkingCopy'
 
 // On macOS a repository under /var is reported by git as /private/var, and a
 // relative path between the two forms is full of `..`.

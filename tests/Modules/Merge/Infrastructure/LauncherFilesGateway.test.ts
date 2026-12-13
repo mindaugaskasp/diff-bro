@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { LAUNCHER_MARK } from '../../../../src/Modules/Merge/Domain/launcherMark'
+import { LAUNCHER_MARK } from '../../../../src/Modules/Merge/Domain/GitTool/launcherMark'
 import { LauncherFilesGateway } from '../../../../src/Modules/Merge/Infrastructure/LauncherFilesGateway'
 
 const world = { folder: '' }

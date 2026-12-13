@@ -1,5 +1,5 @@
 import { type Ref, onBeforeUnmount, ref, watch } from 'vue'
-import type { TakeButton } from '../Domain/takeButtons'
+import type { TakeButton } from '../Domain/Pane/takeButtons'
 import { answerRegion } from './answerRegion'
 import type { MergeStore } from './MergeStore'
 import type { Panes, Side } from './Panes'

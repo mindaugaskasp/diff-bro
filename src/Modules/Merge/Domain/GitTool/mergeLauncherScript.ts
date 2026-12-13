@@ -1,4 +1,4 @@
-import { shQuote } from '../../../Shared/Kernel/shQuote'
+import { shQuote } from '../../../../Shared/Kernel/shQuote'
 import { LAUNCHER_MARK } from './launcherMark'
 
 // Two hours: longer than any real conflict takes, short enough that a window

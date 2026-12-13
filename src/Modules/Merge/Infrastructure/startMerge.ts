@@ -1,7 +1,7 @@
 import type { Route } from '../../../Shared/Ipc/route'
 import type { Launched } from '../Application/Launched'
 import type { RevisionFile } from '../Application/RevisionFileService'
-import type { Revision } from '../Domain/Revision'
+import type { Revision } from '../Domain/Revision/Revision'
 import type { MergePorts } from './MergePorts'
 import { mergeRoutes } from './mergeRoutes'
 import { newMergeServices } from './newMergeServices'

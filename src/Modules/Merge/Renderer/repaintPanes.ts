@@ -1,4 +1,4 @@
-import { sideSpans } from '../Domain/sideSpans'
+import { sideSpans } from '../Domain/Pane/sideSpans'
 import type { Panes } from './Panes'
 import { regionDrawing } from './regionDrawing'
 import { rulerColors } from './rulerColors'

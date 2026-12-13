@@ -1,5 +1,5 @@
 import { HARDENING } from './hardening'
-import { isSafeRevision } from './isSafeRevision'
+import { isSafeRevision } from '../Revision/isSafeRevision'
 import { UnsafeGitArgumentError } from './UnsafeGitArgumentError'
 
 // Resolves a revision to the commit it names, or fails.

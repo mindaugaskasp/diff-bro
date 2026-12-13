@@ -1,7 +1,7 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
-import { doneSentinel } from '../Domain/doneSentinel'
+import { doneSentinel } from '../Domain/GitTool/doneSentinel'
 import type { MergeFiles } from './Ports/MergeFiles'
 
 type Verdict = 'written' | 'cancelled'

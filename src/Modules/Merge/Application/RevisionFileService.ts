@@ -1,7 +1,7 @@
-import { blobVector } from '../Domain/blobVector'
-import { repositoryRootVector } from '../Domain/repositoryRootVector'
-import { resolveRevisionVector } from '../Domain/resolveRevisionVector'
-import type { Revision } from '../Domain/Revision'
+import { blobVector } from '../Domain/Git/blobVector'
+import { repositoryRootVector } from '../Domain/Git/repositoryRootVector'
+import { resolveRevisionVector } from '../Domain/Git/resolveRevisionVector'
+import type { Revision } from '../Domain/Revision/Revision'
 import type { Git } from './Ports/Git'
 
 // A file handed over loaded, not staged on disk: a staged copy would have to

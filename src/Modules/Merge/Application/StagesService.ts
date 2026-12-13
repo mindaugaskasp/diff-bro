@@ -1,7 +1,7 @@
-import { branchNameVector } from '../Domain/branchNameVector'
-import { isBinary } from '../Domain/isBinary'
-import { MAX_MERGE_BYTES } from '../Domain/maxMergeBytes'
-import { stageVector } from '../Domain/stageVector'
+import { branchNameVector } from '../Domain/Git/branchNameVector'
+import { isBinary } from '../Domain/ConflictEntry/isBinary'
+import { MAX_MERGE_BYTES } from '../Domain/ConflictEntry/maxMergeBytes'
+import { stageVector } from '../Domain/Git/stageVector'
 import type { Git, Ran } from './Ports/Git'
 import type { Stages } from './Stages'
 

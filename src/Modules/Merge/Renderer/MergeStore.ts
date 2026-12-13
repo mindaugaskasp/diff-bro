@@ -1,7 +1,7 @@
 import type { StoreDefinition } from 'pinia'
 import type { MergeClient } from '../Contract/MergeClient'
-import type { Region } from '../Domain/Region'
-import type { Span } from '../Domain/Span'
+import type { Region } from '../Domain/Region/Region'
+import type { Span } from '../Domain/Pane/Span'
 
 // What main delivers for a merge: the conflicted text, and the sides, the
 // names and the place in the walk when git has them.

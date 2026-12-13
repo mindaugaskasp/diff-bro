@@ -1,8 +1,8 @@
-import { hasMixedEndings } from '../Domain/hasMixedEndings'
-import { openingSpans } from '../Domain/openingSpans'
-import { parsedConflicts } from '../Domain/parsedConflicts'
-import { sidesFromConflicts } from '../Domain/sidesFromConflicts'
-import { withoutProseConflicts } from '../Domain/withoutProseConflicts'
+import { hasMixedEndings } from '../Domain/ConflictText/hasMixedEndings'
+import { openingSpans } from '../Domain/ConflictText/openingSpans'
+import { parsedConflicts } from '../Domain/ConflictText/parsedConflicts'
+import { sidesFromConflicts } from '../Domain/ConflictText/sidesFromConflicts'
+import { withoutProseConflicts } from '../Domain/ConflictText/withoutProseConflicts'
 import type { MergeShown, MergeState } from './MergeStore'
 
 type Opened = Omit<MergeState, 'isOpen' | 'isSaved' | 'at'>
