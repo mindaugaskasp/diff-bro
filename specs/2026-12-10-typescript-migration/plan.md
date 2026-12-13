@@ -3,7 +3,7 @@
 |              |                                                                                                                                                                                                                          |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Status**   | approved 2026-12-10 — Iterations 0 to 18 done; checkpoint held 2026-12-11; Iteration 18 (`Shared/Ui` and remaining composables) is on `refactor/ts-shared-ui`, stacked on `refactor/ts-quicklook-onboarding`, local only |
-| **Progress** | 19 / 21 iterations — next is Iteration 19, the `App` shell, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                                                 |
+| **Progress** | 19 / 22 iterations — next is Iteration 19, the `App` shell, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                                                 |
 | **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                            |
 | **Started**  | 2026-12-10                                                                                                                                                                                                               |
 | **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                 |
@@ -122,6 +122,9 @@ maintainer's sign-off and an edit to this table.
 | D58 | A module's store is created once, by the composition root, from the module's factory (`createToolsStore(storage)`). Hosts pass the store instance to the module's components as a prop; nothing inside a module holds a singleton. Settled 2026-12-11.                                                                                                                                                                                                                                                                                                                                                                       |
 | D59 | The renderer's composition root is TypeScript under `src/App/Renderer`. It builds each composed piece once at import and exports it; legacy hosts import from it and pass props down. It is the one place that may hold these singletons and import legacy code, until Iteration 19 types the shell. Settled 2026-12-11.                                                                                                                                                                                                                                                                                                     |
 | D60 | The dialog shell (`BaseDialog`, renamed `DialogShell`), `SettingToggle` and the dialog-resize helpers move to `src/Shared/Ui` in Iteration 5, ahead of Shared's own iteration: a module dialog may import nothing legacy, and every later module with a dialog needs the shell. "Maximized" is an explicit prop on the two resizable callers; the only shared state is a count of open dialogs, which the UI store reads. Chosen by the maintainer over the shell as a prop, a body-only module component, and leaving dialogs legacy. Settled 2026-12-11.                                                                   |
+| D61 | `App/Preload` is renamed `App/WindowApi`, after the `window.api` it builds; the renderer's `Bridge` type becomes `WindowApi`. "Preload" stays only where Electron names it (`webPreferences.preload`, `tsconfig.preload.json`, the build entry). Done in Iteration 22. Settled 2026-12-13 by the maintainer.                                                                                                                                                                                                                                                                                                                 |
+| D62 | `App/Main` is renamed `App/MainProcess`, after Electron's main process. Done in Iteration 22. Settled 2026-12-13 by the maintainer.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| D63 | `App/Renderer` is renamed `App/RendererProcess`, symmetric with `App/MainProcess`: the two Electron processes named plainly, `App/WindowApi` between them. Not `Ui`: `Shared/Ui` is the design system, the folder holds stores, the command registry and persistence as well as components, and each module's `Renderer/` layer and `renderer.ts` surface keep pairing with it by name. Done in Iteration 22. Settled 2026-12-13 by the maintainer.                                                                                                                                                                          |
 
 ## Target architecture
 
@@ -898,9 +901,9 @@ four that reach it indirectly (`commands`, `quickLookCommands`,
 - [x] `App/Preload`: `window.api` is now built entirely from module contracts;
       the hand-written preload is deleted. An e2e asserts the set of
       `window.api` keys equals the set before the migration.
-- [ ] `App/Renderer`: `main.ts`, `quicklook.ts`, `App.vue`, command registry
+- [x] `App/Renderer`: `main.ts`, `quicklook.ts`, `App.vue`, command registry
       assembled from modules, `menus`.
-- [ ] Old `src/main`, `src/preload`, `src/renderer`, `src/shared` directories
+- [x] Old `src/main`, `src/preload`, `src/renderer`, `src/shared` directories
       are gone.
 
 **Exit:** `jsRemaining.mjs` lists nothing under `src/` or `tests/`.
@@ -951,6 +954,45 @@ uncovered is covered, across the whole project.
 
 **Exit:** `npm run test:coverage` reports 100% on all four measures for
 every file under `src/`.
+
+### Iteration 22 — The App shell grouped by domain
+
+Added 2026-12-13 at the maintainer's request: the App shell's TypeScript
+files are grouped into folders by what they are about, not left flat.
+Measured at the request: `App/Main` 141 files and `App/Preload` 24, none
+in a subfolder; `App/Renderer` 338, of which 30 sit in a subfolder.
+
+- [ ] Grill the maintainer on the grouping before any file moves, and
+      record each answer as a Decision. Open questions: which folders
+      (by module served, by feature, by kind such as windows, menus,
+      composables), and whether the three processes share one vocabulary;
+      whether a folder may hold a single file; whether `Modules/*` are
+      also in scope where a layer has grown flat; how a folder is named
+      (casing, singular or plural); whether a folder gets an `index.ts`
+      or files are imported by path; and how the new boundaries are
+      enforced (dependency-cruiser rules between groups, a cap on files
+      per folder, or convention only).
+- [ ] Rename `App/Preload` to `App/WindowApi` (D61) and `App/Main` to
+      `App/MainProcess` (D62), and `App/Renderer` to `App/RendererProcess`
+      (D63).
+      Re-point the build inputs, the tsconfig includes, the
+      dependency-cruiser rules, the IPC-adapter list in
+      `eslint.typescript.mjs`, the mirrored tests, the docs and the
+      glossary.
+- [ ] Draw the proposed tree for each of `App/Main`, `App/Preload` and
+      `App/Renderer` and have it signed off before the move.
+- [ ] Move files with `git mv` so history follows them, one group per
+      commit; behaviour unchanged, tests mirrored to the new paths
+      (`check:mirror`), every path-anchored guard re-pointed and shown
+      to check the same files as before.
+- [ ] The enforcement agreed above lands in `npm run check`, so a new
+      file cannot be dropped back into the flat root.
+- [ ] `npm run check`, `make e2e`, the macOS host e2e and
+      `make theme-sweep` green at the close.
+
+**Exit:** no flat root in `App/Main`, `App/Preload` or `App/Renderer`
+beyond the entries and composition roots the sign-off names, and the
+build fails on a file placed outside its group.
 
 ## Done criteria
 
@@ -2850,3 +2892,54 @@ across 20 themes.
 10. **Intermittents seen, all predating this work**: `cli.spec.mjs:300`
     (`create snippet -i`), `snippet-file.spec.mjs:53` with its file, and
     the clipboard staging unit test once.
+
+### Iteration 19 — 2026-12-13 (`App` shell), the renderer
+
+1. **No JavaScript is left under `src/` or `tests/`**; `src/` holds only
+   `App`, `Modules` and `Shared`. `jsRemaining` and `namingDebt` are empty
+   and stay as ratchets until Iteration 20; a probe `.js` in `src/` and in
+   `tests/` failed `check:js`.
+2. **The renderer core was frozen before it moved**: stores, the command
+   registry, the palette, menus, persistence, the settings composables and
+   Monaco's setup, 88.6 to 100% on the legacy file alone. `types.js` is
+   gone, and `legacySize` is empty.
+3. **Command rows live in `App/Renderer`, grouped by area**, not exported
+   from each module's `renderer.ts` as this plan sketched: each row is
+   handed the composition root's stores, which modules cannot name. The
+   guard that every menu, tool and palette action resolves is kept.
+4. **Placements that differ from the map, by D46**: the settings nav, git
+   and log panes went to the Settings module (they render its own types and
+   share its stylesheet), as did the storage and backup panes; the error
+   report dialog went to the shell (it shows the App's error store and
+   joins three modules' channels); `ShowInFolderButton` is `Shared/Ui` and
+   emits `reveal`, the shell passing main only a store name.
+5. **The pages sit beside their entries** in `src/App/Renderer`, the
+   renderer's Vite root; both still build to `build/renderer/index.html`
+   and `quicklook.html` with byte-identical CSP. The global stylesheets are
+   `Shared/Ui/GlobalStyles`, beside the component sheets so the token guard
+   reads exactly what it read before (170 stylesheets; the theme-depth
+   report identical line for line; the design kit byte-identical). Two
+   guards that would have skipped a missing folder now fail loudly.
+6. **A `.vue` root is mounted through `createApp({ render: () => h(…) })`**:
+   typescript-eslint cannot type a `.vue` import in a `.ts` file.
+7. **Bugs fixed, failing test first**: the backup prune button read
+   "Delete 2 backups ()", as vue-i18n took the size for options; the design
+   kit script named stylesheets that had moved; `ToolbarOverflow`'s old
+   validator checked a `ready` field the toolbar never sent.
+8. **Text left source for the catalogue**: a pasted diff's name, the empty
+   log's note, the saved diff's countdown words, Save and Update, and the
+   backup panel's ages. English reads as before.
+9. **Small narrowings**: launches forwarded from main with malformed
+   payloads are dropped; a reorder that moves nothing no longer clears
+   another row's mark; Home dates a snippet with no creation time by its
+   last edit; the keys panel lost a stray empty `tags` attribute.
+10. **Host e2e runs hidden, never visibly** (maintainer, 2026-12-13): a
+    dev-server check opened a window against the real profile once; it
+    changed only `window-state.json`. `CLAUDE.md` now says so. A partial
+    host sweep (538 of 838) left `sharing.spec.mjs:178` and
+    `sidebar-collapse.spec.mjs:22` and `:64` unclassified, for the Docker
+    run to settle.
+11. **Left for Iteration 20**: `eslint.config.mjs`'s blocks for the old
+    `src/renderer` folders and `FEATURES_DIR`, the dead `src/main` and
+    `src/shared-legacy` coverage globs and tsconfig include, and
+    `tests/renderer/sfcTemplates.test.ts`'s location.
