@@ -16,9 +16,9 @@ import {
   useSnippetAutosave,
   useTabScroll
 } from '../../../src/Modules/Tabs/renderer'
-import { useAppUpdated } from '../../../src/Modules/Tabs/Renderer/useAppUpdated'
-import { useTabContextMenu } from '../../../src/Modules/Tabs/Renderer/useTabContextMenu'
-import { useTabOverflow } from '../../../src/Modules/Tabs/Renderer/useTabOverflow'
+import { useAppUpdated } from '../../../src/Modules/Tabs/Renderer/Update/useAppUpdated'
+import { useTabContextMenu } from '../../../src/Modules/Tabs/Renderer/Menu/useTabContextMenu'
+import { useTabOverflow } from '../../../src/Modules/Tabs/Renderer/Strip/useTabOverflow'
 
 export { useDiffStore, useTabsStore }
 export const DRAG_TYPE: string = TAB_DRAG_TYPE
