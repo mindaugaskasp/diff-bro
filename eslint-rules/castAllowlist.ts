@@ -71,13 +71,11 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Runner/rendererSubject.ts',
-    reason:
-      'The frozen suite reads the store and composables of two eras by the members it uses and installs a scripted main; both are cast in here.'
+    reason: 'The suite reads a store and composables of two eras and scripts main; cast here.'
   },
   {
     file: 'tests/Characterisation/Claude/subject.ts',
-    reason:
-      'The frozen suite composes an MCP session over a profile on disk and reads grants, replies and proposals of two eras; they are cast in here.'
+    reason: 'The suite runs an MCP session on disk and reads its answers of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/Claude/connectSubject.ts',
@@ -89,8 +87,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/Claude/rendererSubject.ts',
-    reason:
-      'The frozen suite reads the store of two eras by the members it uses and installs a scripted main, library and tabs; they are cast in here.'
+    reason: 'The suite reads the store of two eras and scripts main, library and tabs; cast here.'
   },
   {
     file: 'tests/Characterisation/LAN/subject.ts',
@@ -102,8 +99,7 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/LAN/discoverySubject.ts',
-    reason:
-      'The frozen suite puts a recording socket in place of the multicast one and reads discovery of two eras; both are cast in here.'
+    reason: 'The suite puts in a recording socket and reads discovery of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/LAN/sessionSubject.ts',
@@ -196,5 +192,9 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/SharedUi/subject.ts',
     reason: 'The frozen suite casts the answers of the generic composables of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/AppComposables/subject.ts',
+    reason: 'The frozen suite casts the answers of the store-bound composables of two eras.'
   }
 ]
