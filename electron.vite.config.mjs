@@ -28,7 +28,7 @@ export default defineConfig({
     build: {
       outDir: 'build/renderer',
       // Two renderer entries: the main app and the floating quick look-up
-      // launcher (its own hardened BrowserWindow — see src/App/MainProcess/buildLauncher.ts).
+      // launcher (its own hardened BrowserWindow — see src/App/MainProcess/QuickLook/buildLauncher.ts).
       rollupOptions: {
         input: {
           index: resolve('src/App/RendererProcess/index.html'),

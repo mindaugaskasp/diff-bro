@@ -1,11 +1,11 @@
 import { app } from 'electron'
-import { answerInTerminal } from './answerInTerminal'
-import { APP_TRAY } from './appTray'
-import { applyHeadlessSwitches } from './applyHeadlessSwitches'
-import { chooseLaunch } from './chooseLaunch'
-import { CLI } from './cli'
-import { installCrashHooks } from './installCrashHooks'
-import { OPEN_WITH_QUEUE } from './openWithQueue'
+import { answerInTerminal } from './Cli/answerInTerminal'
+import { APP_TRAY } from './Tray/appTray'
+import { applyHeadlessSwitches } from './Boot/applyHeadlessSwitches'
+import { chooseLaunch } from './Boot/chooseLaunch'
+import { CLI } from './Cli/cli'
+import { installCrashHooks } from './ErrorLog/installCrashHooks'
+import { OPEN_WITH_QUEUE } from './Cli/openWithQueue'
 
 // Before app ready, while the command line is mutable.
 applyHeadlessSwitches()

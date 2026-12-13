@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { idleLegacyMain } from './idleLegacyMain'
+import { idleLegacyMain } from './Legacy/idleLegacyMain'
 
 type Ready = (listener: () => void) => void
 
@@ -8,7 +8,7 @@ const armed: { onceReady: Ready | null; handlerNames: (() => unknown) | null } =
   handlerNames: null
 }
 
-vi.mock('../../../src/App/MainProcess/reportWhenSmokeTested', () => ({
+vi.mock('../../../src/App/MainProcess/Boot/reportWhenSmokeTested', () => ({
   reportWhenSmokeTested: (onceReady: Ready, handlerNames: () => unknown): void => {
     Object.assign(armed, { onceReady, handlerNames })
   }

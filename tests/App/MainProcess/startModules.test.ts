@@ -7,7 +7,7 @@ import { resultSchema } from '../../../src/Shared/Ipc/resultSchema'
 import { syncRoute } from '../../../src/Shared/Ipc/syncRoute'
 import { ok } from '../../../src/Shared/Kernel/ok'
 import { z } from '../../../src/Shared/Kernel/z'
-import { idleLegacyMain } from './idleLegacyMain'
+import { idleLegacyMain } from './Legacy/idleLegacyMain'
 
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
 
