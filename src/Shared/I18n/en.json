@@ -1591,7 +1591,8 @@
     "nothingToExportYet": "Nothing to export yet.",
     "diffImageCopiedToClipboard": "Diff image copied to clipboard.",
     "couldNotCopyTheImage": "Could not copy the image.",
-    "couldNotSaveTheImage": "Could not save the image."
+    "couldNotSaveTheImage": "Could not save the image.",
+    "savedTo": "Saved diff image to {path}"
   },
   "shareNotices": {
     "keyNameTooLong": "That key's name is longer than {max} characters, so it wasn't added.",

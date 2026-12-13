@@ -13,7 +13,7 @@ import {
   recyclableTab,
   tabTitle
 } from '../utils/tabs'
-import { getDiffScroller } from '../utils/diffScroller'
+import { cameraScroller } from '../../../Modules/ImageExport/renderer'
 import { closingActions } from './tabClosing'
 import { evictionActions } from './tabEviction'
 import { sessionActions } from './tabSession'
@@ -89,7 +89,7 @@ export const useTabsStore = defineStore('tabs', {
       const diff = useDiffStore()
       tab.snapshot = diff.snapshot()
       if (isSnippetTab(tab)) return
-      tab.scrollTop = getDiffScroller()?.scrollTop() ?? 0
+      tab.scrollTop = cameraScroller.current()?.scrollTop() ?? 0
       tab.diffSaved = diff.diffSaved
       tab.title = tabTitle(tab.snapshot)
     },

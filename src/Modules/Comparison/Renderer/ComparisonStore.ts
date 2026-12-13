@@ -96,6 +96,7 @@ export interface DiskActions {
 
 export interface KeepActions {
   markSaved: () => void
+  markUnsaved: () => void
   finishSave: (isPasted: boolean, ttlHours?: number | null) => Promise<void>
   swap: () => void
   snapshot: () => ComparisonSnapshot

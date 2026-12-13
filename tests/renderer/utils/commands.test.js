@@ -97,7 +97,7 @@ const stores = () => ({
     openKeyDialog: spy(),
     openRotate: spy()
   },
-  imageExport: { exportCurrentImage: spy() },
+  imageExport: { exportCurrent: spy() },
   configBackup: { open: spy(), pendingPath: null }
 })
 

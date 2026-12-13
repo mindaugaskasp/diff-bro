@@ -51,7 +51,7 @@ export const COMMANDS = {
   'open-file-as-snippet': ({ diff, tabs, openWith }) =>
     openRouteFor({ diff, tabs, openWith }).openFileAsSnippet(),
   'export-html': ({ diff }) => diff.exportDiff(),
-  'export-image': ({ imageExport }) => imageExport.exportCurrentImage(),
+  'export-image': ({ imageExport }) => imageExport.exportCurrent(),
   'tab-new': ({ tabs }) => tabs.newUntitledTab(),
   'open-new-snippet': ({ snippets }) => (snippets.editingSnippet = { id: null }),
   'tab-next': ({ tabs }) => tabs.step(1),

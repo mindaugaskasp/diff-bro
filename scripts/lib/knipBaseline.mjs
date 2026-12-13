@@ -16,7 +16,6 @@ export const KNIP_BASELINE = [
   'exports src/renderer/src/composables/useSettingsDraft.js DRAFTED_SETTINGS',
   'exports src/renderer/src/features/onboarding/tourPlan.js SCHEMA',
   'exports src/renderer/src/features/onboarding/useTourStep.js resolveSelector',
-  'exports src/renderer/src/utils/captureTarget.js STAGE_SELECTOR',
   'exports src/renderer/src/utils/settingsDefaults.js DEFAULT_MAX_SNIPPET_SIZE_KB',
   'exports src/renderer/src/utils/settingsDefaults.js DEFAULT_SNIPPET_DIALOG_SIZE',
   'exports src/renderer/src/utils/settingsDefaults.js DIALOG_SIZE_MAX',

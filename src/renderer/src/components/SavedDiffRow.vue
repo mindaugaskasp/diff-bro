@@ -81,7 +81,7 @@ const moreItems = computed(() => [
   { action: 'reveal', label: t('showInFolder.label'), icon: 'folder' }
 ])
 function onMore(action) {
-  if (action === 'export') imageExport.exportImage(props.entry.id)
+  if (action === 'export') imageExport.exportSaved(props.entry.id)
   else window.api.storeReveal('vault')
 }
 const snippetStore = useSnippetStore()
@@ -155,7 +155,7 @@ const snippetStore = useSnippetStore()
         class="row-btn"
         :data-tip="$t('savedDiffRow.exportThisDiffAsA')"
         :aria-label="$t('savedDiffRow.exportAsImage')"
-        @click="imageExport.exportImage(entry.id)"
+        @click="imageExport.exportSaved(entry.id)"
       >
         <AppIcon name="image" />
       </button>

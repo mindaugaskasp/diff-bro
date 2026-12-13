@@ -4,7 +4,7 @@ import type { ComparisonSnapshot } from './ComparisonState'
 import type { ComparisonSelf, KeepActions } from './ComparisonStore'
 import { restoredState } from './restoredState'
 
-type Marking = Pick<KeepActions, 'markSaved' | 'swap' | 'clear'>
+type Marking = Pick<KeepActions, 'markSaved' | 'markUnsaved' | 'swap' | 'clear'>
 type Finishing = Pick<KeepActions, 'finishSave'>
 type Keeping = Pick<KeepActions, 'snapshot' | 'restore'>
 
@@ -14,6 +14,10 @@ function marking(): Marking & ThisType<ComparisonSelf> {
     // loses nothing until it is next edited.
     markSaved(): void {
       this.diffSaved = true
+    },
+    // What is on screen no longer matches an entry of the vault.
+    markUnsaved(): void {
+      this.diffSaved = false
     },
     // Swapped sides are no longer in the order the saved copy holds.
     swap(): void {

@@ -9,7 +9,8 @@ import { useEditorText } from '../../renderer/src/composables/useEditorText.js'
 import { MONACO_THEME, applyMonacoTheme } from '../../renderer/src/composables/useMonacoTheme.js'
 import { useTabScroll } from '../../renderer/src/composables/useTabScroll.js'
 import { useSettingsStore } from '../../renderer/src/stores/settingsStore.js'
-import { monacoDiffScroller, setDiffScroller } from '../../renderer/src/utils/diffScroller.js'
+import { cameraScroller, diffPaneScroller } from '../../Modules/ImageExport/renderer'
+import { editorPane } from './editorPane'
 
 type Editor = monaco.editor.IStandaloneDiffEditor
 type Model = monaco.editor.ITextModel
@@ -60,7 +61,7 @@ function diffEditor(editor: Editor, following: Following): DiffEditor {
       })
     },
     dispose(): void {
-      setDiffScroller(null)
+      cameraScroller.register(null)
       // The editor first, which lets go of its models.
       editor.dispose()
       for (const model of models) model.dispose()
@@ -82,7 +83,11 @@ export function diffWorkbench(): DiffWorkbench {
       const options = diffEditorOptions({ theme: MONACO_THEME, ...view })
       const editor = monaco.editor.createDiffEditor(host, options)
       following.text.attach(editor, editor.getModifiedEditor())
-      setDiffScroller(monacoDiffScroller(() => editor))
+      const panes = {
+        modified: editorPane(editor.getModifiedEditor()),
+        original: editorPane(editor.getOriginalEditor())
+      }
+      cameraScroller.register(diffPaneScroller(panes))
       return diffEditor(editor, following)
     }
   }

@@ -159,12 +159,12 @@ describe('the start surface', () => {
 
 describe('the place in a comparison', () => {
   it('is kept on the tab when another is opened in front of it', async () => {
-    const { setDiffScroller } = await import('../../../src/renderer/src/utils/diffScroller')
-    setDiffScroller({ scrollTop: () => 640 })
+    const { cameraScroller } = await import('../../../src/Modules/ImageExport/renderer')
+    cameraScroller.register({ scrollTop: () => 640 })
     const tabs = withTabs(comparison('a', 'b'))
     const first = tabs.activeId
     tabs.openSnippet({ id: 's1' })
-    setDiffScroller(null)
+    cameraScroller.register(null)
     expect(tabs.tabs.find((t) => t.id === first).scrollTop).toBe(640)
   })
 })

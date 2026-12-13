@@ -77,7 +77,7 @@ const openWith = useOpenWithStore()
   <ShareDiffDialog v-if="share.entryId || share.draft || share.snippet" />
   <SendFailedDialog v-if="share.sendFailure" />
   <EmailHandoffDialog v-if="email.draft" :store="email" />
-  <DiffImageDialog v-if="imageExport.imageEntry" />
+  <DiffImageDialog v-if="imageExport.picture" />
   <TrustedKeysDialog v-if="share.isTrustedOpen" />
   <RemoveTrustedKeyDialog v-if="share.pendingRemoval" />
   <ShareKeyDialog v-if="share.isKeyDialogOpen" />

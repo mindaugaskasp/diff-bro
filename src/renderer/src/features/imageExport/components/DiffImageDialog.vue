@@ -4,7 +4,7 @@
 // main process (src/main/diffImage.js) and still lives there — this dialog only
 // shows the preview it was handed.
 import { computed, ref } from 'vue'
-import { useImageExportStore } from '../imageExportStore'
+import { useImageExportStore } from '../../../../../App/Renderer/useImageExportStore'
 import { useCopyFeedback } from '../../../../../Shared/Ui/useCopyFeedback'
 import DialogShell from '../../../../../Shared/Ui/DialogShell.vue'
 import AppIcon from '../../../../../Shared/Ui/AppIcon.vue'
@@ -15,12 +15,12 @@ const { copied, flash } = useCopyFeedback()
 const busy = ref(false)
 
 // The same preview serves a diff, a snippet and a diagram; only the noun moves.
-const noun = computed(() => imageExport.imageEntry.subject ?? 'diff')
+const noun = computed(() => imageExport.picture.subject ?? 'diff')
 const isDiff = computed(() => noun.value === 'diff')
 const alt = computed(() =>
   isDiff.value
-    ? t('diffImageDialog.diffViewOf', { name: imageExport.imageEntry.name })
-    : `${noun.value === 'diagram' ? 'Diagram' : 'Snippet'}: ${imageExport.imageEntry.name}`
+    ? t('diffImageDialog.diffViewOf', { name: imageExport.picture.name })
+    : `${noun.value === 'diagram' ? 'Diagram' : 'Snippet'}: ${imageExport.picture.name}`
 )
 const of = computed(() =>
   isDiff.value ? 'the diff view as it is right now' : `this ${noun.value}`
@@ -28,13 +28,14 @@ const of = computed(() =>
 
 async function copy() {
   busy.value = true
-  if (await imageExport.copyImage()) flash()
+  await imageExport.copy()
+  if (imageExport.isCopied) flash()
   busy.value = false
 }
 
 async function save() {
   busy.value = true
-  await imageExport.saveImage()
+  await imageExport.save()
   busy.value = false
 }
 </script>
@@ -43,24 +44,24 @@ async function save() {
   <DialogShell
     width="720px"
     :title="$t('imageExport.diffImageDialog.exportAsImage')"
-    @close="imageExport.closeImageExport()"
+    @close="imageExport.close()"
   >
     <div class="shot">
-      <img :src="imageExport.imageEntry.dataUrl" :alt="alt" />
+      <img :src="imageExport.picture.previewUrl" :alt="alt" />
     </div>
     <p class="dialog-note">
       {{
         $t('imageExport.diffImageDialog.shotOf', {
-          w: imageExport.imageEntry.width,
-          h: imageExport.imageEntry.height,
+          w: imageExport.picture.width,
+          h: imageExport.picture.height,
           of
         })
       }}
     </p>
-    <p v-if="imageExport.imageEntry.hiddenColumns" class="dialog-note warn">
-      {{ $t('imageExport.diffImageDialog.hiddenColumns', imageExport.imageEntry.hiddenColumns) }}
+    <p v-if="imageExport.picture.hiddenColumns" class="dialog-note warn">
+      {{ $t('imageExport.diffImageDialog.hiddenColumns', imageExport.picture.hiddenColumns) }}
     </p>
-    <p v-if="imageExport.imageEntry.truncated" class="dialog-note warn">
+    <p v-if="imageExport.picture.isTruncated" class="dialog-note warn">
       <i18n-t keypath="imageExport.diffImageDialog.truncated" tag="span" :plural="1">
         <template #noun>{{ noun }}</template>
         <template #setting>
@@ -78,7 +79,7 @@ async function save() {
         <button type="button" class="btn" :disabled="busy" @click="save">
           {{ $t('imageExport.diffImageDialog.savePNG') }}
         </button>
-        <button type="button" class="btn btn-ghost" @click="imageExport.closeImageExport()">
+        <button type="button" class="btn btn-ghost" @click="imageExport.close()">
           {{ $t('common.close') }}
         </button>
       </div>

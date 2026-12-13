@@ -46,7 +46,7 @@ const actionState = computed(() => ({
   comparableKind: store.comparableKind(),
   isSavedDiff: store.isSavedDiff(),
   isPaste: store.mode === 'paste',
-  canExportImage: imageExport.canExportImage,
+  canExportImage: imageExport.canExport(),
   isSpreadsheet: store.isSpreadsheet(),
   isProposal: !!claude.reviewing[tabs.activeId]
 }))

@@ -8,8 +8,12 @@ import type { MergeClient } from '../../Modules/Merge/renderer'
 import type { ArchiveClient, SharingClient, SharingNetwork } from '../../Modules/Sharing/renderer'
 import type { SnippetsClient } from '../../Modules/Snippets/renderer'
 import type { HashClient } from '../../Modules/TextTools/renderer'
+import type { ImageExportPorts } from '../../Modules/ImageExport/renderer'
 import type { VaultClient } from '../../Modules/Vault/renderer'
 import type { CopyText } from '../../Shared/Ports/CopyText'
+
+// The image channels, as the picture store calls them.
+type ImageClient = ImageExportPorts['camera']
 
 // The stream channels, as the streamed view calls them.
 type StreamClient = ViewerDesk['streams']
@@ -31,6 +35,7 @@ interface Bridge
     SnippetsClient,
     ArchiveClient,
     StreamClient,
+    ImageClient,
     Pick<MailClient, 'mailHandoff'> {
   readonly onInboxChanged: ClaudeStorePorts['onInboxChanged']
   // What main says of sharing on the local network without being asked.

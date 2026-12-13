@@ -127,8 +127,8 @@ useWindowFocusRefresh()
           class="content"
           data-tour="pane"
           :class="{
-            capturing: imageExport.imageCapturing,
-            'capturing-tail': imageExport.captureTail
+            capturing: imageExport.isCapturing,
+            'capturing-tail': imageExport.isCapturingTail
           }"
           :data-drop-halves="store.isReady() || undefined"
           :style="{ '--diff-zoom': ui.diffZoom }"
@@ -192,7 +192,7 @@ useWindowFocusRefresh()
           <AppUpdatedNotice />
 
           <!-- The photo studio: covers this column while a snippet is shot. -->
-          <SnippetShot v-if="imageExport.snippetShot" :shot="imageExport.snippetShot" />
+          <SnippetShot v-if="imageExport.snippetStage" :shot="imageExport.snippetStage" />
         </main>
       </div>
     </div>

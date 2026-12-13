@@ -21,7 +21,7 @@ let timer = null
 // own tip, but a menu or palette export never touches the pointer.
 const imageExport = useImageExportStore()
 watch(
-  () => imageExport.imageCapturing,
+  () => imageExport.isCapturing,
   (capturing) => capturing && hide()
 )
 
@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
        had a box and passed a visibility check while never being painted. -->
   <Teleport to="body">
     <div
-      v-if="text && !imageExport.imageCapturing"
+      v-if="text && !imageExport.isCapturing"
       ref="bubble"
       class="tip-bubble"
       :style="style"

@@ -182,7 +182,7 @@ test('closing the preview makes main drop the captured bitmap', async ({ page })
   await expect(dialog).toHaveCount(0)
 
   // Nothing is held any more, so a copy has nothing to put on the clipboard.
-  const res = await page.evaluate(() => window.api.copyDiffImage())
+  const res = await page.evaluate(() => window.api.copyImage({}))
   expect(res).toEqual({ ok: false, error: 'nothing-captured' })
 })
 

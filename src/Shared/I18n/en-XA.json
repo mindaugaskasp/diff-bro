@@ -1591,7 +1591,8 @@
     "nothingToExportYet": "[Ńōţĥĩńğ ţō éẋƥōřţ ŷéţ. ·øé·øé·ø]",
     "diffImageCopiedToClipboard": "[Đĩƒƒ ĩɱàğé çōƥĩéđ ţō çłĩƥƀōàřđ. ·øé·øé·øé·ø]",
     "couldNotCopyTheImage": "[Çōūłđ ńōţ çōƥŷ ţĥé ĩɱàğé. ·øé·øé·ø]",
-    "couldNotSaveTheImage": "[Çōūłđ ńōţ şàṽé ţĥé ĩɱàğé. ·øé·øé·ø]"
+    "couldNotSaveTheImage": "[Çōūłđ ńōţ şàṽé ţĥé ĩɱàğé. ·øé·øé·ø]",
+    "savedTo": "[Šàṽéđ đĩƒƒ ĩɱàğé ţō {path} ·øé·øé·ø]"
   },
   "shareNotices": {
     "keyNameTooLong": "[Ţĥàţ ķéŷ'ş ńàɱé ĩş łōńğéř ţĥàń {max} çĥàřàçţéřş, şō ĩţ ŵàşń'ţ àđđéđ. ·øé·øé·øé·øé·øé·øé·øé]",

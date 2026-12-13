@@ -5,7 +5,8 @@
 // through the conversion; only these bindings move.
 import { type ComputedRef, type Ref, createApp, h } from 'vue'
 import { useDiffStore as appUseDiffStore } from '../../../src/App/Renderer/useDiffStore'
-import { useCaptureRegion as legacyCaptureRegion } from '../../../src/renderer/src/composables/useCaptureRegion.js'
+import { cameraScroller } from '../../../src/Modules/ImageExport/Renderer/cameraScroller'
+import { useCaptureRegion as moduleCaptureRegion } from '../../../src/Modules/ImageExport/Renderer/useCaptureRegion'
 import { useKeyColumns as legacyKeyColumns } from '../../../src/Modules/Spreadsheet/Renderer/useKeyColumns'
 import { usePreviewResize as legacyPreviewResize } from '../../../src/App/Renderer/usePreviewResize'
 import { useResizable as legacyResizable } from '../../../src/Modules/Comparison/Renderer/useResizable'
@@ -14,7 +15,6 @@ import { TOLERANCE_UNITS as legacyUnits } from '../../../src/Modules/Spreadsheet
 import { useSpreadsheetDiff as moduleSpreadsheetDiff } from '../../../src/Modules/Spreadsheet/Renderer/useSpreadsheetDiff'
 import { useVirtualRows as legacyVirtualRows } from '../../../src/Shared/Ui/useVirtualRows'
 import { useZoomPan as moduleZoomPan } from '../../../src/Modules/Comparison/Renderer/useZoomPan'
-import * as scrolling from '../../../src/renderer/src/utils/diffScroller.js'
 
 type Loose = (...given: readonly unknown[]) => unknown
 
@@ -125,11 +125,26 @@ export interface Scroller {
 }
 
 export const useCaptureRegion = (element: Ref<Element | null>): void => {
-  run(legacyCaptureRegion, element)
+  moduleCaptureRegion(element)
 }
-export const diffScroller = (): Scroller | null => run(scrolling.getDiffScroller)
-export const registerDiffScroller = (scroller: Scroller | null): void => {
-  run(scrolling.setDiffScroller, scroller)
+
+// The scroller a case registered, by the one the module holds for it.
+const registered = new WeakMap<object, Scroller>()
+
+export function diffScroller(): Scroller | null {
+  const held = cameraScroller.current()
+  if (!held) return null
+  return registered.get(held) ?? ({ ...held, viewportEl: () => held.viewportElement() } as Scroller)
+}
+
+export function registerDiffScroller(scroller: Scroller | null): void {
+  if (!scroller) {
+    cameraScroller.register(null)
+    return
+  }
+  const own = { ...scroller, viewportElement: (): Element | null => scroller.viewportEl() }
+  registered.set(own, scroller)
+  cameraScroller.register(own)
 }
 
 // ── what the cases stand on ──────────────────────────────────────────────────

@@ -193,7 +193,7 @@ export function useSnippetDraft({ editing, onClose, onSaved }) {
   const copyContent = () => copyOrAskToFill(name.value, content.value, language.value, editing.id)
 
   function captureImage() {
-    if (editing.id) useImageExportStore().exportSnippetImage(editing.id)
+    if (editing.id) useImageExportStore().exportSnippet(editing.id)
   }
 
   function expandDiagram(theme = '') {

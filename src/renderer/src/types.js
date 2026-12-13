@@ -202,7 +202,7 @@
 
 /**
  * A rectangle of the renderer's page, in CSS pixels, handed to main so it can
- * screenshot that region (see utils/captureTarget.js).
+ * screenshot that region (see captureRectOf in the ImageExport module).
  * @typedef {object} CaptureRect
  * @property {number} x
  * @property {number} y
