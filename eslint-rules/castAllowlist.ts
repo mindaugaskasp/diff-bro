@@ -107,23 +107,19 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   },
   {
     file: 'tests/Characterisation/LAN/rulesSubject.ts',
-    reason:
-      'The frozen suite reads the codes, notices, settings and inbox of two eras by the members it uses; they are cast in here.'
+    reason: 'The frozen suite reads the codes, notices, settings and inbox of two eras; cast here.'
   },
   {
     file: 'tests/Characterisation/LAN/pairingSubject.ts',
-    reason:
-      'The frozen suite joins two parties by a connection of two halves and reads pairing of two eras; both are cast in here.'
+    reason: 'The frozen suite joins two parties by a two-halved connection; cast here.'
   },
   {
     file: 'tests/Characterisation/LAN/lanChannelSubject.ts',
-    reason:
-      'The frozen suite installs a fake Electron, Sharing and sockets and reads channel answers of two eras; they are cast in here.'
+    reason: 'The frozen suite installs a fake Electron, Sharing and sockets; cast here.'
   },
   {
     file: 'tests/Characterisation/LAN/rendererSubject.ts',
-    reason:
-      'The frozen suite reads the store of two eras by the members it uses and installs a scripted main, notices and tabs; they are cast in here.'
+    reason: 'The frozen suite reads the store of two eras and scripts main; cast here.'
   },
   {
     file: 'tests/Characterisation/Vault/cryptSubject.ts',
@@ -196,5 +192,9 @@ export const CAST_ALLOWLIST: readonly CastAllowance[] = [
   {
     file: 'tests/Characterisation/AppComposables/subject.ts',
     reason: 'The frozen suite casts the answers of the store-bound composables of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Editor/subject.ts',
+    reason: 'The frozen suite casts the answers of the editor composables of two eras.'
   }
 ]
