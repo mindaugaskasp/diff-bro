@@ -22,7 +22,9 @@ import { APP_TRAY } from '../App/Main/appTray'
 import { shouldStartHidden } from '../App/Main/shouldStartHidden'
 import { appendLog } from '../App/Main/appendLog'
 import { installCrashHooks } from '../App/Main/installCrashHooks'
-import { cli, merge, registerCliIpc, routeCliArgv, routeOpenWith } from './cliRoute'
+import { CLI } from '../App/Main/cli'
+import { MERGE } from '../App/Main/merge'
+import { CLI_ROUTE } from '../App/Main/cliRoute'
 import { MAIN_LOCALE } from '../App/Main/mainLocale'
 import { t } from '../App/Main/t'
 import { startMcp } from '../App/Main/startMcp'
@@ -41,7 +43,7 @@ installCrashHooks()
 // `diffbro help` and a malformed command answer in the TERMINAL: they print and
 // exit before any window is made and before the single-instance lock is touched,
 // so asking what a command does never raises the app over what you were doing.
-const cold = cli.parse(process.argv)
+const cold = CLI.parse(process.argv)
 // `open-file` fires BEFORE whenReady on the launch it caused, so a handler
 // installed in startApp misses exactly that launch. Bound here, buffered.
 const openedBeforeReady = []
@@ -54,15 +56,15 @@ app.on('open-file', (event, path) => {
 // Paths with no verb are an "Open with", not a broken command: reported as an
 // error this exits(1) before a window exists.
 const coldOpenWith = cold.error
-  ? cli.openWith(process.argv, app.isPackaged ? null : process.argv[1])
+  ? CLI.openWith(process.argv, app.isPackaged ? null : process.argv[1])
   : null
 
 if (cold.command?.name === 'help') {
-  const { text, isKnown } = cli.help(cold.command.topic)
+  const { text, isKnown } = CLI.help(cold.command.topic)
   process.stdout.write(`${text}\n`)
   app.exit(isKnown ? 0 : 1)
 } else if (cold.error && !coldOpenWith) {
-  process.stderr.write(`${cold.error}\n\n${cli.usage()}\n`)
+  process.stderr.write(`${cold.error}\n\n${CLI.usage()}\n`)
   app.exit(1)
 }
 
@@ -72,7 +74,7 @@ if (cold.command?.name === 'help') {
 // while the reader is being asked anything.
 async function askForDraft() {
   if (cold.command?.name !== 'new-snippet') return null
-  cold.command.draft = await cli.askForDraft(cold.command.flags, () => VAULT.storeText('snippets'))
+  cold.command.draft = await CLI.askForDraft(cold.command.flags, () => VAULT.storeText('snippets'))
   if (!cold.command.draft) {
     process.stderr.write(`${t('cliPrompt.nothingToSave')}\n`)
     app.exit(1)
@@ -81,9 +83,9 @@ async function askForDraft() {
   // Via a FILE, never the single-instance payload: Chromium's POSIX singleton
   // mis-sizes that buffer, and a body with whitespace and any character above
   // U+00FF killed the app it was handed to. Only the path travels.
-  const path = cli.stageDraft(cold.command.draft)
+  const path = CLI.stageDraft(cold.command.draft)
   // The confirmation is the OUTPUT, so it is the one thing on stdout.
-  process.stdout.write(`${cli.handoffLine(cold.command.draft)}\n`)
+  process.stdout.write(`${CLI.handoffLine(cold.command.draft)}\n`)
   return path
 }
 
@@ -115,8 +117,8 @@ async function boot() {
     ensureMainWindow()
     // The draft was typed in the OTHER process and cannot be re-parsed out of a
     // command line it was never on, so it arrives as a file beside argv.
-    const draft = cli.takeDraft(additionalData?.draftPath)
-    routeCliArgv(argv, cwd, draft ? { name: 'new-snippet', draft } : null)
+    const draft = CLI.takeDraft(additionalData?.draftPath)
+    CLI_ROUTE.routeCliArgv(argv, cwd, draft ? { name: 'new-snippet', draft } : null)
   })
 
   app.whenReady().then(() => startApp(draftPath))
@@ -132,7 +134,7 @@ const LENT = {
   stat,
   vault: VAULT,
   sharing: SHARING,
-  merge,
+  merge: MERGE,
   snippets: SNIPPETS,
   comparison: COMPARISON,
   imageExport: IMAGE_EXPORT,
@@ -145,7 +147,8 @@ let startLanSharing = () => {}
 const registerModules = () => {
   const { backup, lan } = startModules({
     ...LENT,
-    cli,
+    cli: CLI,
+    cliReady: CLI_ROUTE.rendererReady,
     runner: runnerLent,
     claude: claudeLent,
     lan: lanLent,
@@ -156,7 +159,9 @@ const registerModules = () => {
   BACKUP_ARCHIVE.lend(backup)
   BACKUP_OFFER.lend(() => backup.backupIfDue())
 }
-const IPC_STEPS = named([registerCliIpc, registerModules])
+// git's leftovers are swept as main starts listening, and again on quit.
+const sweepGitLeftovers = () => CLI_ROUTE.keepLeftoversSwept()
+const IPC_STEPS = named([sweepGitLeftovers, registerModules])
 
 // Every main window, not just the first: without this the hidden launcher
 // keeps a window alive and blocks quit.
@@ -182,11 +187,11 @@ function windowSteps(draftPath) {
     // We WON the lock, so the draft never left this process — the file written
     // for the losing case is ours to remove. The sweep is for crash leftovers,
     // and only takes what is old enough not to belong to a live CLI.
-    ['draft', () => cli.discardDraft(draftPath)],
-    ['draftSweep', () => cli.sweepDrafts()],
+    ['draft', () => CLI.discardDraft(draftPath)],
+    ['draftSweep', () => CLI.sweepDrafts()],
     // A cold `diffbro …`: this process IS the launch, so its own argv carries
     // the command. It waits for the renderer to announce itself.
-    ['cli', () => routeCliArgv(process.argv, process.cwd(), cold.command)],
+    ['cli', () => CLI_ROUTE.routeCliArgv(process.argv, process.cwd(), cold.command)],
     // Drain what arrived early; deliver() still queues until the renderer is up.
     ['openWith', drainOpenWith],
     ['activate', () => app.on('activate', ensureMainWindow)]
@@ -194,8 +199,8 @@ function windowSteps(draftPath) {
 }
 
 function drainOpenWith() {
-  handOverFile = batchOpenFiles(routeOpenWith, OPEN_FILE_BATCH_MS)
-  if (openedBeforeReady.length) routeOpenWith(openedBeforeReady.splice(0))
+  handOverFile = batchOpenFiles(CLI_ROUTE.routeOpenWith, OPEN_FILE_BATCH_MS)
+  if (openedBeforeReady.length) CLI_ROUTE.routeOpenWith(openedBeforeReady.splice(0))
 }
 
 const logStepFailure = (name, err) =>

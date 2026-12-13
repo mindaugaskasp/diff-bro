@@ -2,7 +2,6 @@
 // `node scripts/check-naming-debt.mjs --retighten` lowers numbers and drops cleared files.
 /** @type {Record<string, number>} */
 export const NAMING_DEBT = {
-  'src/main/cliRoute.js': 10,
   'src/main/index.js': 3,
   'src/preload/index.js': 10,
   'src/renderer/src/App.vue': 1,

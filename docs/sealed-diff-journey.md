@@ -4,7 +4,8 @@ What actually happens between "Share as sealed file" and "opened, from Ada" —
 and which step catches which kind of tampering.
 
 Source of truth: `src/Modules/Sharing/Infrastructure` (`sealEntry`, `openSealed`),
-`src/main/shareExport.js` (the write), `src/main/share.js` (`openSharedFileAt`).
+`src/Modules/Sharing/Application/DiffShareService.ts` (the write and the open), lent
+Electron by `src/App/Main/sharing.ts`.
 The invariants below are hard rule 5 in [standards.md](standards.md#hard-security-rules-non-negotiable).
 
 ## The exchange

@@ -39,3 +39,20 @@ describe('startModules and the packaged smoke report', () => {
     expect(() => armed.onceReady?.(() => undefined)).not.toThrow()
   })
 })
+
+describe('startModules and the renderer’s first word', () => {
+  it('hands the page that says it is listening to the terminal command', () => {
+    type Heard = (event: object, request: unknown) => void
+    const listeners = new Map<string, Heard>()
+    const ipcMain = {
+      handle: (): void => undefined,
+      on: (name: string, heard: Heard): void => void listeners.set(name, heard)
+    }
+    const pages: unknown[] = []
+    startModules({ ...idleLegacyMain(), ipcMain, cliReady: (page) => void pages.push(page) })
+    listeners.get('cli:ready')?.({ sender: 'page' }, undefined)
+    expect(pages).toEqual(['page'])
+    startModules({ ...idleLegacyMain(), ipcMain })
+    expect(() => listeners.get('cli:ready')?.({ sender: 'page' }, undefined)).not.toThrow()
+  })
+})

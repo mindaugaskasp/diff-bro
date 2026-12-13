@@ -107,7 +107,7 @@ export interface LegacyMain {
   // Started by App/Main's SHARING, which the rest of legacy main reaches it
   // through: only its channels are left to register.
   readonly sharing: { readonly routes: Route[] }
-  // Started by src/main/cliRoute.js, which routes a mergetool launch to it.
+  // Started by App/Main's MERGE, which the CLI route sends a mergetool launch to.
   readonly merge: { readonly routes: Route[] }
   // Started by src/main/snippets.js, which lends it the Sharing module's sealing.
   readonly snippets: { readonly routes: Route[] }
@@ -120,4 +120,6 @@ export interface LegacyMain {
   // The terminal command is started before the app is ready, so it arrives
   // here already running and only its channels are left to register.
   readonly cli: { readonly routes: Route[] }
+  // The renderer says it is listening for terminal commands: one-way, never answered.
+  readonly cliReady?: (sender: unknown) => void
 }

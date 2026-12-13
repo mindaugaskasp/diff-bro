@@ -214,7 +214,18 @@ export async function startRouting(start: Start = {}): Promise<Routing> {
   stubArgv(start.argv ?? ['/opt/diffbro/diffbro'])
   captureStderr()
   fakeHome()
-  return (await import('../../../src/main/cliRoute.js')) as unknown as Routing
+  const { CLI_ROUTE: route } = await import('../../../src/App/Main/cliRoute')
+  // Main's IPC adapter now hands the renderer's first word to the route.
+  return {
+    routeOpenWith: route.routeOpenWith,
+    routeCliArgv: route.routeCliArgv,
+    registerCliIpc: (): void => {
+      listen('cli:ready', (event: unknown) => {
+        route.rendererReady((event as { readonly sender: unknown }).sender)
+      })
+      route.keepLeftoversSwept()
+    }
+  }
 }
 
 export function closeRouting(): void {

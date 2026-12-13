@@ -16,6 +16,7 @@ import { appMenuPortsOf } from './appMenuPortsOf'
 import { presentationPortsOf } from './presentationPortsOf'
 import { invokeHandlerNames } from './invokeHandlerNames'
 import { reportWhenSmokeTested } from './reportWhenSmokeTested'
+import { fieldOf } from './fieldOf'
 
 export type { LegacyMain } from './LegacyMain'
 
@@ -117,6 +118,9 @@ function listenSmokeTest(legacy: LegacyMain): void {
 function listenOneWay(legacy: LegacyMain): void {
   listenSmokeTest(legacy)
   listenShortcutCapture(legacy)
+  legacy.ipcMain.on?.('cli:ready', (event) => {
+    legacy.cliReady?.(fieldOf(event, 'sender'))
+  })
 }
 
 // Until each module owns its own infrastructure, the legacy main process lends
