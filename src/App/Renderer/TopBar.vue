@@ -1,10 +1,10 @@
-<script setup>
+<script setup lang="ts">
 // The one row above the comparison (#144): the tabs, then the actions.
+import { TAB_DRAG_TYPE } from '../../Modules/Snippets/renderer'
+import { TabBar, startTabDrag } from '../../Modules/Tabs/renderer'
+import { MOD } from '../../Shared/Ui/mod'
 import AppToolbar from './AppToolbar.vue'
-import { TabBar, startTabDrag } from '../../../Modules/Tabs/renderer'
-import { TAB_DRAG_TYPE } from '../../../Modules/Snippets/renderer'
-import { useTabsStore } from '../../../App/Renderer/useTabsStore'
-import { MOD } from '../../../Shared/Ui/mod'
+import { useTabsStore } from './useTabsStore'
 
 const tabs = useTabsStore()
 </script>
@@ -20,4 +20,4 @@ const tabs = useTabsStore()
   </div>
 </template>
 
-<style scoped src="./styles/TopBar.css"></style>
+<style scoped src="./Styles/TopBar.css"></style>
