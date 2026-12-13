@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { KeyOfferService } from '../../../../src/Modules/Sharing/Application/KeyOfferService'
 import type { KeptIdentity } from '../../../../src/Modules/Sharing/Domain/Identity/KeptIdentity'
 import { KEY_FORMAT } from '../../../../src/Modules/Sharing/Domain/PublicKey/keyFormat'
-import { encodePublicKey } from '../../../../src/Modules/Sharing/Infrastructure/encodePublicKey'
-import { keyReader } from '../../../../src/Modules/Sharing/Infrastructure/keyReader'
-import { newIdentityKeys } from '../../../../src/Modules/Sharing/Infrastructure/newIdentityKeys'
-import { signRotation } from '../../../../src/Modules/Sharing/Infrastructure/signRotation'
+import { encodePublicKey } from '../../../../src/Modules/Sharing/Infrastructure/PublicKey/encodePublicKey'
+import { keyReader } from '../../../../src/Modules/Sharing/Infrastructure/PublicKey/keyReader'
+import { newIdentityKeys } from '../../../../src/Modules/Sharing/Infrastructure/Identity/newIdentityKeys'
+import { signRotation } from '../../../../src/Modules/Sharing/Infrastructure/Rotation/signRotation'
 import {
   type World,
   desktopOver,

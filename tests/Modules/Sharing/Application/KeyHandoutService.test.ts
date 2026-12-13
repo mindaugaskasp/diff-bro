@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { KeyHandoutService } from '../../../../src/Modules/Sharing/Application/KeyHandoutService'
 import { KeyNameError } from '../../../../src/Modules/Sharing/Domain/KeyName/KeyNameError'
-import { decodePublicKey } from '../../../../src/Modules/Sharing/Infrastructure/decodePublicKey'
-import { encodePublicKey } from '../../../../src/Modules/Sharing/Infrastructure/encodePublicKey'
+import { decodePublicKey } from '../../../../src/Modules/Sharing/Infrastructure/PublicKey/decodePublicKey'
+import { encodePublicKey } from '../../../../src/Modules/Sharing/Infrastructure/PublicKey/encodePublicKey'
 import {
   type World,
   desktopOver,

@@ -7,8 +7,8 @@ import { RotationService } from '../../../../src/Modules/Sharing/Application/Rot
 import { TrustStoreService } from '../../../../src/Modules/Sharing/Application/TrustStoreService'
 import type { KeptIdentity } from '../../../../src/Modules/Sharing/Domain/Identity/KeptIdentity'
 import type { TrustedKey } from '../../../../src/Modules/Sharing/Domain/Trust/TrustedKey'
-import { identityCrypto } from '../../../../src/Modules/Sharing/Infrastructure/identityCrypto'
-import { newIdentityKeys } from '../../../../src/Modules/Sharing/Infrastructure/newIdentityKeys'
+import { identityCrypto } from '../../../../src/Modules/Sharing/Infrastructure/Identity/identityCrypto'
+import { newIdentityKeys } from '../../../../src/Modules/Sharing/Infrastructure/Identity/newIdentityKeys'
 
 export const WRAPPED = 'keychain:'
 export const NOW = 1_700_000_000_000

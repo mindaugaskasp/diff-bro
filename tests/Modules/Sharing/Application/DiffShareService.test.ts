@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DiffShareService } from '../../../../src/Modules/Sharing/Application/DiffShareService'
-import { sealing } from '../../../../src/Modules/Sharing/Infrastructure/sealing'
+import { sealing } from '../../../../src/Modules/Sharing/Infrastructure/Sealing/sealing'
 import {
   type World,
   desktopOver,

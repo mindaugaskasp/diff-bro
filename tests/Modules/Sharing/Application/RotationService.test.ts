@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { isRotationValid } from '../../../../src/Modules/Sharing/Infrastructure/isRotationValid'
-import { newIdentityKeys } from '../../../../src/Modules/Sharing/Infrastructure/newIdentityKeys'
+import { isRotationValid } from '../../../../src/Modules/Sharing/Infrastructure/Rotation/isRotationValid'
+import { newIdentityKeys } from '../../../../src/Modules/Sharing/Infrastructure/Identity/newIdentityKeys'
 import { newWorld, rotationOver, storeOver } from './sharingWorld'
 
 describe('RotationService', () => {

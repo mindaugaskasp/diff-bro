@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { makeXlsx } from './lib/makeXlsx.mjs'
-import { newIdentityKeys as createIdentityKeys } from '../src/Modules/Sharing/Infrastructure/newIdentityKeys.ts'
+import { newIdentityKeys as createIdentityKeys } from '../src/Modules/Sharing/Infrastructure/Identity/newIdentityKeys.ts'
 import { SEED_TAG, localDiffs, localSnippets } from './lib/seedLocal.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))

@@ -280,9 +280,9 @@ async function run() {
   const located = await import(join(src, 'Modules/Vault/Infrastructure/recordedFolder.ts'))
   const { sealText } = await import(join(src, 'Modules/Vault/Infrastructure/sealText.ts'))
   const { openText } = await import(join(src, 'Modules/Vault/Infrastructure/openText.ts'))
-  const keys = await import(join(src, 'Modules/Sharing/Infrastructure/newIdentityKeys.ts'))
-  const prints = await import(join(src, 'Modules/Sharing/Infrastructure/fingerprintOf.ts'))
-  const seals = await import(join(src, 'Modules/Sharing/Infrastructure/sealEntry.ts'))
+  const keys = await import(join(src, 'Modules/Sharing/Infrastructure/Identity/newIdentityKeys.ts'))
+  const prints = await import(join(src, 'Modules/Sharing/Infrastructure/PublicKey/fingerprintOf.ts'))
+  const seals = await import(join(src, 'Modules/Sharing/Infrastructure/Sealing/sealEntry.ts'))
   const sealing = {
     createIdentityKeys: keys.newIdentityKeys,
     fingerprint: prints.fingerprintOf,
