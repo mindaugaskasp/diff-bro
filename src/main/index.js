@@ -12,7 +12,7 @@ import { batchOpenFiles, hashBuffer, hashFile } from '../Modules/Comparison/inde
 import { startModules } from '../App/Main/startModules'
 import { SHARING } from '../App/Main/sharing'
 import { BACKUP_ARCHIVE } from '../App/Main/backupArchive'
-import { mailLent } from './mail'
+import { mailLent } from '../App/Main/mailLent'
 import { SNIPPETS } from '../App/Main/snippets'
 import { LAUNCHER } from '../App/Main/launcher'
 import { ensureMainWindow } from '../App/Main/ensureMainWindow'

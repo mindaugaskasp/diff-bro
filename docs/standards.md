@@ -186,7 +186,7 @@ regression test from decoration.
    snippet's link against an http(s)-only scheme check (`linkPolicy.js`). The
    scheme check is the fence: openExternal will otherwise open a local file, run
    a script handler, or launch another application. Adding a fourth call site
-   needs the same treatment. The third is `src/main/mail.js`, which lends the
+   needs the same treatment. The third is `src/App/Main/mailLent.ts`, which lends the
    call to the mail hand-off (`src/Modules/Mail`, `MailHandoffService`):
    the `mailto:` is BUILT in main from validated parts (`buildMailto`, addresses
    resolved from the trust store, never from the renderer) and checked on the way
@@ -200,15 +200,15 @@ regression test from decoration.
 
    Four sibling surfaces hand a PATH to the OS rather than a URL, and are
    fenced the same way. `shell.showItemInFolder` has three call sites —
-   `mail.js`, which reveals the sealed file it just wrote; `logger.js`
-   (`log:reveal`, which also uses `shell.openPath`); and `vault.js`, which
+   `mailLent.ts`, which reveals the sealed file it just wrote; `logger.js`
+   (`log:reveal`, which also uses `shell.openPath`); and `App/Main/vault.ts`, which
    lends it to the Vault module (`store:reveal`, Show in folder on a saved
-   diff or snippet row). `shell.openPath` has one more at `vault.js`
+   diff or snippet row). `shell.openPath` has one more at `vault.ts`
    (`datadir:reveal`). In all of them the path is COMPUTED IN MAIN and the
    renderer names no file: `store:reveal` takes a store NAME, and
    `revealableStoreFile` (`src/Modules/Vault/Domain`)
    allows only `vault` and `snippets`, so a traversing or absolute name, or any
-   other store, is refused before a path exists. `mail.js` reveals the sealed file it just wrote — the path is the one main computed, never round-tripped through
+   other store, is refused before a path exists. `mailLent.ts` reveals the sealed file it just wrote — the path is the one main computed, never round-tripped through
    the renderer, and there is no handler that reveals an arbitrary one.
    **Copy as file** (`src/Modules/Clipboard`) stages bytes and puts the staged path on
    the clipboard; `clipboard:writeFile` takes **bytes and a display name, never a

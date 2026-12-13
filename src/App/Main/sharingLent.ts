@@ -1,13 +1,15 @@
 import { keyFileName } from '../../Modules/Sharing/index'
+import { isKeptIdentity } from './isKeptIdentity'
 import { SHARING } from './sharing'
 
 type Sharing = typeof SHARING
 type Sealable = Parameters<Sharing['sealAndWrite']>[0]
 
+// The identity is whatever legacy main handed over; Sharing seals only with one it keeps.
 export interface Sealing {
   readonly entry: Sealable['entry']
   readonly recipientFps: Sealable['fingerprints']
-  readonly identity: Sealable['identity']
+  readonly identity: unknown
 }
 
 export type Removed =
@@ -42,6 +44,8 @@ export const SHARING_LENT = {
     entry,
     recipientFps,
     identity
-  }: Sealing): ReturnType<Sharing['sealAndWrite']> =>
-    SHARING.sealAndWrite({ entry, fingerprints: recipientFps, identity })
+  }: Sealing): ReturnType<Sharing['sealAndWrite']> => {
+    if (!isKeptIdentity(identity)) throw new Error('not an identity Sharing keeps')
+    return SHARING.sealAndWrite({ entry, fingerprints: recipientFps, identity })
+  }
 }

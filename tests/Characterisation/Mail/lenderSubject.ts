@@ -78,10 +78,8 @@ export async function loadLender(): Promise<MailLender> {
   vi.resetModules()
   world.asked.length = 0
   world.windows.length = 0
-  const { mailLent } = (await import('../../../src/main/mail.js')) as unknown as {
-    mailLent: MailLender
-  }
-  return mailLent
+  const { mailLent } = await import('../../../src/App/Main/mailLent')
+  return mailLent as unknown as MailLender
 }
 
 export function openWindow(name: string): ShownWindow {

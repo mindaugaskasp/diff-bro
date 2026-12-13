@@ -38,9 +38,9 @@ interface LegacyApp {
 // An answer of the legacy main process, whose shape is its own.
 type LegacyAnswer = unknown
 
-// What src/main/mail.js lends: Sharing's trust store, sealer and identity key,
-// the App shell's link policy, and Electron's dialog and shell.
-interface LegacyMail {
+// What App/Main's mailLent lends: Sharing's trust store, sealer and identity
+// key, the App shell's link policy, and Electron's dialog and shell.
+export interface LegacyMail {
   readonly addressesFor: (fingerprints: readonly string[]) => Promise<LegacyAnswer>
   readonly sealAndWrite: (request: {
     readonly entry: unknown
@@ -59,7 +59,7 @@ interface LegacyMail {
   ) => boolean
   // The window a request came from, or none.
   readonly windowOf: (sender: unknown) => unknown
-  readonly showMessageBox: (parent: unknown, options: object) => Promise<LegacyAnswer>
+  readonly showMessageBox: (parent: unknown, options: MessageBoxOptions) => Promise<LegacyAnswer>
   readonly openExternal: (url: string) => Promise<void>
   readonly showItemInFolder: (path: string) => void
 }
