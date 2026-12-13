@@ -15,13 +15,10 @@ import { readSettings, readSnippetStore, setBackupHook } from './appData'
 import { lendBackup, sharing } from './share'
 import { mailLent } from './mail'
 import { snippets } from './snippets'
-import {
-  destroyQuickLook,
-  ensureMainWindow,
-  registerQuickLook,
-  registerQuickLookFocusIpc,
-  toggleQuickLook
-} from './quickLook'
+import { LAUNCHER } from '../App/Main/launcher'
+import { ensureMainWindow } from '../App/Main/ensureMainWindow'
+import { startQuickLook } from '../App/Main/startQuickLook'
+import { toggleQuickLook } from '../App/Main/toggleQuickLook'
 import { APP_TRAY } from '../App/Main/appTray'
 import { shouldStartHidden } from '../App/Main/shouldStartHidden'
 import { appendLog } from '../App/Main/appendLog'
@@ -162,7 +159,7 @@ const registerModules = () => {
   lendBackup(backup)
   setBackupHook(() => backup.backupIfDue())
 }
-const EARLY_IPC_STEPS = named([registerDemoIpc, registerQuickLookFocusIpc, registerPresentationIpc])
+const EARLY_IPC_STEPS = named([registerDemoIpc, registerPresentationIpc])
 
 const IPC_STEPS = named([registerMenuIpc, registerCliIpc, registerModules])
 
@@ -171,7 +168,7 @@ const IPC_STEPS = named([registerMenuIpc, registerCliIpc, registerModules])
 function openMainWindow(opts) {
   const w = createWindow(opts)
   APP_TRAY.attachCloseToTray(w, () => readSettings().closeToTray)
-  w.on('closed', destroyQuickLook)
+  w.on('closed', LAUNCHER.destroy)
   return w
 }
 
@@ -181,10 +178,10 @@ function windowSteps(draftPath) {
     // not throw a window at you. It is still BUILT, so the shortcut and the CLI
     // have something to raise.
     ['window', () => openMainWindow({ show: !shouldStartHidden(process.argv) })],
-    // After registerQuickLook, which is what hands ensureMainWindow the way to
+    // After startQuickLook, which is what hands ensureMainWindow the way to
     // build one — the tray's Open would otherwise have nothing to call in the
     // moment between.
-    ['quickLook', () => registerQuickLook(openMainWindow)],
+    ['quickLook', () => startQuickLook(openMainWindow, readSettings()?.quickLookShortcut)],
     ['tray', () => APP_TRAY.install({ openMainWindow: () => ensureMainWindow(), toggleQuickLook })],
     ['lan', () => startLanSharing()],
     // We WON the lock, so the draft never left this process — the file written

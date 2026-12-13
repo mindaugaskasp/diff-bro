@@ -10,6 +10,8 @@ import type { LegacyMain } from './LegacyMain'
 import { mailPortsOf } from './mailPortsOf'
 import { runnerPortsOf } from './runnerPortsOf'
 import { trayPortsOf } from './trayPortsOf'
+import { quickLookPortsOf } from './quickLookPortsOf'
+import { armShortcutCapture } from './armShortcutCapture'
 
 export type { LegacyMain } from './LegacyMain'
 
@@ -81,13 +83,27 @@ function hostOf(legacy: LegacyMain): MainPorts['host'] {
 }
 
 // The App shell's own modules: the platform is the shell's to lend.
-function shellPortsOf(legacy: LegacyMain): Pick<MainPorts, 'links' | 'errorLog' | 'tray'> {
-  return { links: linkPortsOf(legacy), errorLog: errorLogPortsOf(), tray: trayPortsOf() }
+function shellPortsOf(
+  legacy: LegacyMain
+): Pick<MainPorts, 'links' | 'errorLog' | 'tray' | 'quickLook'> {
+  return {
+    links: linkPortsOf(legacy),
+    errorLog: errorLogPortsOf(),
+    tray: trayPortsOf(),
+    quickLook: quickLookPortsOf()
+  }
+}
+
+// The one message main takes and never answers: Shared/Ipc has no form for
+// it, so it is wired here, in the adapter, and nowhere else.
+function listenShortcutCapture(legacy: LegacyMain): void {
+  legacy.ipcMain.on?.('quicklook:capturing-shortcut', armShortcutCapture)
 }
 
 // Until each module owns its own infrastructure, the legacy main process lends
 // its implementations here, and this adapts them to the ports composeMain takes.
 export function startModules(legacy: LegacyMain): MainModules {
+  listenShortcutCapture(legacy)
   return composeMain({
     ...textToolsPortsOf(legacy),
     ...clipboardPortsOf(legacy),

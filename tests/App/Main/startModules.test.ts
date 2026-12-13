@@ -1,6 +1,12 @@
 import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { type LegacyMain, startModules } from '../../../src/App/Main/startModules'
+import { launcherFocus } from '../../../src/Modules/QuickLook/index'
+import { defineChannel } from '../../../src/Shared/Ipc/defineChannel'
+import { resultSchema } from '../../../src/Shared/Ipc/resultSchema'
+import { syncRoute } from '../../../src/Shared/Ipc/syncRoute'
+import { ok } from '../../../src/Shared/Kernel/ok'
+import { z } from '../../../src/Shared/Kernel/z'
 import { idleLegacyMain } from './idleLegacyMain'
 
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
@@ -68,6 +74,10 @@ describe('startModules', () => {
       'tray:supported',
       'app:startAtLogin',
       'app:setStartAtLogin',
+      'quicklook:toggle',
+      'quicklook:setShortcut',
+      'quicklook:hide',
+      'quicklook:open',
       'backup:list',
       'backup:prune',
       'backup:restore',
@@ -167,5 +177,51 @@ describe('startModules', () => {
     startModules(legacy)
     await expect(listeners.get('hash:text')?.({}, { text: 7 })).rejects.toThrow('bad-request')
     expect(logged).toEqual([])
+  })
+
+  // Shared/Ipc has no form for a message main never answers; the one there is
+  // is wired in this adapter.
+  it('listens for the settings saying a new shortcut is being captured', () => {
+    const { legacy } = legacyMain(sha256Only)
+    const messages = new Map<string, (event: object, request: unknown) => void>()
+    startModules({
+      ...legacy,
+      ipcMain: {
+        ...legacy.ipcMain,
+        on: (name, listener): void => {
+          messages.set(name, listener)
+        }
+      }
+    })
+    const gone: (() => void)[] = []
+    const page = { once: (_event: string, forget: () => void): number => gone.push(forget) }
+    messages.get('quicklook:capturing-shortcut')?.({ sender: page }, true)
+    expect(launcherFocus.isCapturing()).toBe(true)
+    for (const forget of gone) forget()
+    expect(launcherFocus.isCapturing()).toBe(false)
+  })
+
+  it('answers a channel a window waits on through the event it was sent with', () => {
+    const { legacy } = legacyMain(sha256Only)
+    const listeners = new Map<string, (event: object, request: unknown) => void>()
+    const waited = defineChannel({
+      name: 'test:waited',
+      method: 'waited',
+      request: z.string(),
+      response: resultSchema(z.string(), z.never())
+    })
+    startModules({
+      ...legacy,
+      ipcMain: {
+        ...legacy.ipcMain,
+        on: (name, listener): void => {
+          listeners.set(name, listener)
+        }
+      },
+      vault: { ...legacy.vault, syncRoutes: [syncRoute(waited, (asked) => ok(`${asked}!`))] }
+    })
+    const event: { returnValue?: unknown } = {}
+    listeners.get('test:waited')?.(event, 'hi')
+    expect(event.returnValue).toEqual({ ok: true, value: 'hi!' })
   })
 })

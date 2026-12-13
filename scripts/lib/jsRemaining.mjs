@@ -14,7 +14,6 @@ export const JS_REMAINING = [
   'src/main/mcp.js',
   'src/main/menu.js',
   'src/main/presentation.js',
-  'src/main/quickLook.js',
   'src/main/runner.js',
   'src/main/share.js',
   'src/main/smoke.js',

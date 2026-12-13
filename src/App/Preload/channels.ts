@@ -92,6 +92,7 @@ import { takeConflictSideChannel } from '../../Modules/Merge/Contract/TakeConfli
 import { unregisterGitToolChannel } from '../../Modules/Merge/Contract/UnregisterGitToolChannel'
 import { ERROR_LOG_CHANNELS } from '../../Modules/ErrorLog/Contract/errorLogChannels'
 import { TRAY_CHANNELS } from '../../Modules/Tray/Contract/trayChannels'
+import { QUICK_LOOK_CHANNELS } from '../../Modules/QuickLook/Contract/quickLookChannels'
 
 export const CHANNELS = [
   hashTextChannel,
@@ -187,5 +188,6 @@ export const CHANNELS = [
   ...COMPARISON_CHANNELS,
   ...IMAGE_CHANNELS,
   ...ERROR_LOG_CHANNELS,
-  ...TRAY_CHANNELS
+  ...TRAY_CHANNELS,
+  ...QUICK_LOOK_CHANNELS
 ] as const

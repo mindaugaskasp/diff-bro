@@ -2,7 +2,8 @@ import { BrowserWindow, Menu, app, dialog, ipcMain, shell, systemPreferences } f
 import { homedir } from 'os'
 import { ISSUE_ENDPOINT } from '../App/Main/issueEndpoint'
 import { buildIssueUrl } from '../App/Main/buildIssueUrl'
-import { isLauncher, toggleQuickLook } from './quickLook'
+import { LAUNCHER } from '../App/Main/launcher'
+import { toggleQuickLook } from '../App/Main/toggleQuickLook'
 import { editMenu } from '../App/Main/editMenu'
 import { helpMenu } from '../App/Main/helpMenu'
 import { securityMenu } from '../App/Main/securityMenu'
@@ -54,8 +55,8 @@ function focusedWindow() {
 // that has no handler for them and silently do nothing.
 function documentWindow() {
   const focused = focusedWindow()
-  if (!isLauncher(focused)) return focused
-  return BrowserWindow.getAllWindows().find((w) => !isLauncher(w)) ?? null
+  if (!LAUNCHER.isLauncher(focused)) return focused
+  return BrowserWindow.getAllWindows().find((w) => !LAUNCHER.isLauncher(w)) ?? null
 }
 
 function sendToFocused(action) {

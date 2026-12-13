@@ -9,7 +9,6 @@ export const NAMING_DEBT = {
   'src/main/index.js': 3,
   'src/main/lan/lanIpc.js': 2,
   'src/main/menu.js': 6,
-  'src/main/quickLook.js': 11,
   'src/main/share.js': 4,
   'src/main/vault.js': 2,
   'src/preload/index.js': 10,

@@ -162,7 +162,8 @@ const LEGACY_ANSWERS = new Map<string, Legacy>([
   ['log:reveal', (): unknown => undefined],
   ['log:chooseDir', (settled): unknown => (settled.ok ? withOk(settled) : { ok: false })],
   ['log:resetDir', withOk],
-  ['app:setStartAtLogin', loginAnswerOf]
+  ['app:setStartAtLogin', loginAnswerOf],
+  ['quicklook:setShortcut', (settled): unknown => (settled.ok ? { ok: true } : settled)]
 ])
 
 function legacyAnswerOf(name: string, answer: unknown): unknown {
@@ -244,10 +245,39 @@ async function loadWindow(): Promise<WindowGlue> {
   }
 }
 
+const storedShortcutOf = (): unknown =>
+  (held.settings as { readonly quickLookShortcut?: unknown } | null)?.quickLookShortcut
+
+async function loadQuickLook(): Promise<QuickLookGlue> {
+  const { registerChannels } = await import('../../../src/Shared/Ipc/registerChannels')
+  const launcher = (await import('../../../src/App/Main/launcher')).LAUNCHER
+  const { ensureMainWindow } = await import('../../../src/App/Main/ensureMainWindow')
+  const { toggleQuickLook } = await import('../../../src/App/Main/toggleQuickLook')
+  const { startQuickLook } = await import('../../../src/App/Main/startQuickLook')
+  const { quickLookPortsOf } = await import('../../../src/App/Main/quickLookPortsOf')
+  const { armShortcutCapture } = await import('../../../src/App/Main/armShortcutCapture')
+  const { quickLookRoutes } = await import('../../../src/Modules/QuickLook/index')
+  const ipc = held.electron.ipcMain
+  return {
+    isLauncher: launcher.isLauncher,
+    ensureMainWindow: () => ensureMainWindow() as WindowFake | null,
+    toggleQuickLook,
+    // Main now registers the channels with every other module's; one call did both.
+    registerQuickLook: (openMainWindow): void => {
+      startQuickLook(openMainWindow as never, storedShortcutOf())
+      registerRoutes(registerChannels, quickLookRoutes(quickLookPortsOf()))
+    },
+    destroyQuickLook: launcher.destroy,
+    registerQuickLookFocusIpc: (): void => {
+      ipc.on('quicklook:capturing-shortcut', armShortcutCapture)
+    }
+  }
+}
+
 async function loadGlue(): Promise<Glue> {
   const window = await loadWindow()
   const menu = await import('../../../src/main/menu.js')
-  const quickLook = (await import('../../../src/main/quickLook.js')) as unknown as QuickLookGlue
+  const quickLook = await loadQuickLook()
   const tray = await loadTray()
   const logger = await loadLogger()
   return { window, menu, quickLook, tray, logger }

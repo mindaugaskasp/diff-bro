@@ -38,7 +38,7 @@ describe('the quick look window', () => {
       height: 480,
       show: false,
       frame: false,
-      acceptsFirstMouse: true,
+      acceptFirstMouse: true,
       transparent: true,
       backgroundColor: '#00000000',
       resizable: false,

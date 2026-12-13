@@ -8,6 +8,7 @@ import { legacyBackupApi } from '../App/Preload/legacyBackupApi'
 import { legacyVaultApi } from '../App/Preload/legacyVaultApi'
 import { legacyErrorLogApi } from '../App/Preload/legacyErrorLogApi'
 import { legacyTrayApi } from '../App/Preload/legacyTrayApi'
+import { legacyQuickLookApi } from '../App/Preload/legacyQuickLookApi'
 import { lanApi } from '../App/Preload/lanApi'
 
 const modules = composePreload((name, request) => ipcRenderer.invoke(name, request))
@@ -163,27 +164,18 @@ contextBridge.exposeInMainWorld('api', {
   onFullScreenChange: (handler) => {
     ipcRenderer.on('window:fullscreen', (_e, value) => handler(value))
   },
-  // Quick look-up (the floating launcher window). The launcher renderer hides
-  // itself (Esc) and hands a chosen result to the main window; the main-window
-  // renderer receives that pick. Shared preload → both windows see these, but
-  // each only wires the half it uses.
-  quickLookToggle: () => ipcRenderer.invoke('quicklook:toggle'),
   // No argument reads the state; a boolean sets it and returns what took effect.
   isFullScreen: () => ipcRenderer.invoke('window:fullscreen-state'),
   setFullScreen: (flag) => ipcRenderer.invoke('window:fullscreen-state', flag === true),
+  // Quick look-up, the floating launcher window: both windows share this
+  // preload, and each wires only the half it uses.
+  ...legacyQuickLookApi(modules),
   // Settings → Shortcuts, while its capture field is armed: the chord being
   // typed is the input, so the shortcut must not answer it.
   quickLookCapturingShortcut: (on) => ipcRenderer.send('quicklook:capturing-shortcut', on === true),
-  // Launcher window: which job the card is doing, so main can size it. A NAME,
-  // never dimensions — the renderer does not get to decide how big a window is.
-  // Settings → Shortcuts: apply a new summon accelerator live. Resolves to
-  // { ok } or { ok:false, error } ('unavailable' / 'invalid').
-  quickLookSetShortcut: (accel) => ipcRenderer.invoke('quicklook:setShortcut', accel),
-  quickLookHide: () => ipcRenderer.invoke('quicklook:hide'),
   // Windows tray + login item. Booleans only — main owns the executable path
   // that gets registered, and there is no handler that would take one.
   ...legacyTrayApi(modules),
-  quickLookOpen: (payload) => ipcRenderer.invoke('quicklook:open', payload),
   // Launcher window: main signals a fresh summon so the list refreshes + the
   // input refocuses.
   onQuickLookShow: (handler) => {

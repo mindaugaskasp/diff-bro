@@ -9,6 +9,7 @@ import { type ErrorLogPorts, errorLogRoutes } from '../../Modules/ErrorLog/index
 import { type LanModule, type LanPorts, startLan } from '../../Modules/LAN/index'
 import { type LinkPorts, linkRoutes } from '../../Modules/Links/index'
 import { type HandoffPorts, mailRoutes } from '../../Modules/Mail/index'
+import { type QuickLookWindowPorts, quickLookRoutes } from '../../Modules/QuickLook/index'
 import { type TrayPorts, trayRoutes } from '../../Modules/Tray/index'
 import { type RunnerPorts, startRunner } from '../../Modules/Runner/index'
 import { type TextToolsPorts, textToolsRoutes } from '../../Modules/TextTools/index'
@@ -30,6 +31,7 @@ export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   readonly links: LinkPorts
   readonly errorLog: ErrorLogPorts
   readonly tray: TrayPorts
+  readonly quickLook: QuickLookWindowPorts
   // The terminal command's channels: it was started before the app was ready.
   readonly cliRoutes: Route[]
   // The vault was started before the app was ready too: its key and folder
@@ -67,7 +69,12 @@ function lentRoutes(ports: MainPorts): Route[] {
 
 // The routes of the App shell's own modules, which start nothing.
 function shellRoutes(ports: MainPorts): Route[] {
-  return [...linkRoutes(ports.links), ...errorLogRoutes(ports.errorLog), ...trayRoutes(ports.tray)]
+  return [
+    ...linkRoutes(ports.links),
+    ...errorLogRoutes(ports.errorLog),
+    ...trayRoutes(ports.tray),
+    ...quickLookRoutes(ports.quickLook)
+  ]
 }
 
 // The main process's composition root: the one place that knows every module.

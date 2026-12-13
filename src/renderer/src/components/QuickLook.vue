@@ -1,5 +1,5 @@
 <script setup>
-// Root of the quick look-up window (src/main/quickLook.js); its logic is the QuickLook module's.
+// Root of the quick look-up window (src/App/Main/buildLauncher.ts); its logic is the QuickLook module's.
 import { computed, onMounted, ref } from 'vue'
 import {
   LauncherFooter,

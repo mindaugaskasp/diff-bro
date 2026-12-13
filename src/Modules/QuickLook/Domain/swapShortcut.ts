@@ -8,11 +8,13 @@ interface Swap {
   unregister: (accelerator: string) => void
 }
 
-interface Swapped {
-  readonly ok: boolean
-  readonly current: string | null
-  readonly error?: 'invalid' | 'unavailable'
-}
+type Swapped =
+  | { readonly ok: true; readonly current: string | null }
+  | {
+      readonly ok: false
+      readonly current: string | null
+      readonly error: 'invalid' | 'unavailable'
+    }
 
 function isTaken(swap: Swap, accelerator: string): boolean {
   try {

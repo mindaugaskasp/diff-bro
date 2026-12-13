@@ -169,10 +169,8 @@ export async function openMainWindow(devUrl?: string): Promise<WindowProbe> {
 // The quick look window, summoned for the first time.
 export async function openQuickLook(devUrl?: string): Promise<WindowProbe> {
   freshElectron({ devUrl })
-  const glue = (await import('../../../src/main/quickLook.js')) as unknown as {
-    toggleQuickLook: () => void
-  }
-  glue.toggleQuickLook()
+  const { toggleQuickLook } = await import('../../../src/App/Main/toggleQuickLook')
+  toggleQuickLook()
   return probeOf(openedWindows()[0])
 }
 

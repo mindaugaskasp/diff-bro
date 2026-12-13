@@ -118,7 +118,11 @@ describe('composePreload', () => {
       'resetLogFolder',
       'traySupported',
       'startAtLogin',
-      'setStartAtLogin'
+      'setStartAtLogin',
+      'quickLookToggle',
+      'quickLookSetShortcut',
+      'quickLookHide',
+      'quickLookOpen'
     ])
   })
 

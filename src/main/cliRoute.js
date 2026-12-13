@@ -12,7 +12,7 @@ import {
   revisionArgument,
   startMerge
 } from '../Modules/Merge/index'
-import { ensureMainWindow } from './quickLook'
+import { ensureMainWindow } from '../App/Main/ensureMainWindow'
 import { allowCliPath } from './files'
 import { t } from '../App/Main/t'
 import { appendLog } from '../App/Main/appendLog'
