@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                                                                 |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 17 done; checkpoint held 2026-12-11; Iteration 17 (`QuickLook`, `Onboarding`) is on `refactor/ts-quicklook-onboarding`, stacked on `refactor/ts-shell-stores`, local only |
-| **Progress** | 18 / 21 iterations — next is Iteration 18, `Shared/Ui` and remaining composables, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                  |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                   |
-| **Started**  | 2026-12-10                                                                                                                                                                                                      |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                        |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                    |
+|              |                                                                                                                                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 18 done; checkpoint held 2026-12-11; Iteration 18 (`Shared/Ui` and remaining composables) is on `refactor/ts-shared-ui`, stacked on `refactor/ts-quicklook-onboarding`, local only |
+| **Progress** | 19 / 21 iterations — next is Iteration 19, the `App` shell, from loop step 1. e2e and the theme sweep run once per iteration, at its end                                                                                 |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                            |
+| **Started**  | 2026-12-10                                                                                                                                                                                                               |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                 |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                             |
 
 ## How an agent uses this file
 
@@ -782,7 +782,7 @@ Each follows the module loop. Notes are what is specific to the module.
 - [x] **17 — `QuickLook`, `Onboarding`.** `QuickLook` has the macOS-only spec:
       run `e2e/quick-look-window-recovery.spec.mjs` on the host, red→green by
       hand as `standards.md` describes.
-- [ ] **18 — `Shared/Ui` and remaining composables.** Design-system components
+- [x] **18 — `Shared/Ui` and remaining composables.** Design-system components
       and generic composables convert in place. No visual change is intended;
       run `make theme-sweep` across all 20 themes and the pseudolocale spec to
       prove it.
@@ -2740,3 +2740,61 @@ across 20 themes.
     until the Docker disk filled; it is ignored now.
 14. **One host-only e2e failure on macOS, passing in Docker**:
     `onboarding-core`'s `Ctrl` key chip, as in Iteration 16.
+
+### Iteration 18 — 2026-12-13 (`Shared/Ui` and remaining composables)
+
+| gate            | result                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| `npm run check` | green at every commit; 8,282 unit tests at the close                                                          |
+| frozen suites   | SharedUi 207 cases, AppComposables 112, Editor 151; each scored on the legacy code alone, the lowest at 88.2% |
+| coverage        | every file the iteration wrote, with no gap in statements, branches, functions or lines, `.vue` files apart   |
+| `make e2e`      | 831 passed, 4 skipped, after one regression found and fixed (finding 3)                                       |
+| theme sweep     | 6,040 measurements across 20 themes, all above their floors                                                   |
+| JavaScript left | 104 files                                                                                                     |
+
+1. **Where each composable went decides itself by what it imports.** One
+   that needs only Vue is `Shared/Ui`'s; the snippet document's four that
+   need nothing else are Snippets'; one that binds a store, reaches
+   several modules or touches Monaco is the composition root's, since
+   Monaco is imported nowhere else.
+2. **The typed code takes the narrow shapes it reads.** The legacy code
+   duck-typed its events (a target with `closest`, a row with a bounding
+   box, a window without `matchMedia`), and the frozen suites drive it
+   with plain objects, so the typed signatures name the few fields used
+   rather than whole DOM events.
+3. **A fake can be too forgiving.** The window's drop handed
+   `dragIdsFrom` the transfer's `getData` on its own; the browser's
+   throws without its object, and no row dropped on the comparison
+   opened. Ten e2e specs and the theme sweep caught it, the frozen
+   suite's fake transfer did not. A test with a transfer whose method
+   needs its object failed first (`9b37871f`). A fake of a browser
+   object holds `this` as the browser's does.
+4. **Save Snippet as File wrote a secret snippet's text to disk** when
+   run from its shortcut: the legacy code asked a field a mounted tab
+   does not have whether it was secret. Fixed with a failing test first;
+   the frozen case that pinned it was corrected with the fix.
+5. **Six sentences left source for the catalogue**: the copy-as-file
+   notice, and the snippet draft's size refusal, its two repair notices
+   and the name of an untitled diagram.
+6. **Names now say what they answer**: `openSavedDiff` is
+   `hasOpenedSavedDiff`, a draft's `copyContent` is `hasCopiedContent`,
+   `ago` is `ageOf`, `readSidebarWidth` is `sidebarWidthOf`, and
+   `useDataDir` is `useStorageFolder`. `copyFile` answers `'copied'` or
+   `'refused'`, `presentationKeydown` takes an `isPresenting` question,
+   and three component flags ask theirs: `isFlyout`, `isFilling`,
+   `isStarred`.
+7. **A pending fill's name is optional**, as a draft with no name has
+   always sent it; the fill dialog falls back to its own.
+8. **Characterised, not changed**: an age of 360 to 364 days reads `0y`;
+   an armed button stays armed when it unmounts; the data folder is never
+   asked again after a first miss; the history's diff pane keeps a
+   language change until its text changes; the snippet's autosave drops
+   tag colours; and the document menu's copy shows two notices in turn.
+9. **The snippet document's composables came forward from Iteration 19**:
+   they are composables, and this iteration's title is the rest of them.
+   What is left is the shell's: `useCommands`, `useDataDirMove`,
+   `useSettingsDraft`, `useSettingsNav`, the command registry, the palette
+   and `props.js`, `uiStore` and `errorStore`, about fifty legacy
+   components, and main and the preload.
+10. **Iteration 21 was added at the maintainer's request**: coverage to
+    100% across the whole project.
