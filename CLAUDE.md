@@ -64,7 +64,7 @@ file below is imported into context automatically.
   app on Linux, so "alive with no main window" is unreachable there and
   `e2e/quick-look-window-recovery.spec.mjs` guards itself with
   `test.skip(process.platform !== 'darwin', …)`. Verify those red→green by hand:
-  `git stash push -- src/main/ && npm run build`, run, restore.
+  `git stash push -- src/App/MainProcess/ && npm run build`, run, restore.
 
 ## Agent skills
 

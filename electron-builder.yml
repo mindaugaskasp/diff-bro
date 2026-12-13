@@ -109,7 +109,7 @@ mac:
   # identity and fails outright on CI instead of producing an unsigned DMG.
   identity: null
   # Keep AppKit from injecting its Dictation / Emoji & Symbols items into the
-  # Edit menu (see disableInjectedMacRows in src/App/Main/installMenu.ts) — in the
+  # Edit menu (see disableInjectedMacRows in src/App/MainProcess/AppMenu/installMenu.ts) — in the
   # bundle this takes effect on first launch, before any user default is set.
   extendInfo:
     NSDisabledDictationMenuItem: true

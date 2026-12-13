@@ -177,7 +177,7 @@ Tick each step, update **Progress**, append decisions as they are made.
 - `utils/` stays pure; event logic → `composables/`, never inline in the SFC
 - `<AppIcon>`, the control-height scale, `.band` on strips
 - new format → adapter; modal → `DialogShell`; tool → registry; shortcut → both
-  `src/main/index.js` and `MenuBar.vue`
+  `src/App/MainProcess/AppMenu/installMenu.ts` and `MenuBar.vue`
 - `npx prettier --write` on touched files only
 
 Docs steps run after the UI settles, before validation. Check regenerated PNGs —

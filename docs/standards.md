@@ -57,7 +57,7 @@ regression test from decoration.
 1. **Offline guarantee.** The app never makes network requests. Never weaken
    the session-level kill switch, the CSP, `sandbox: true`,
    `contextIsolation`, the deny-all permission handler, or the
-   `will-navigate` block in `src/main/index.js`. No telemetry, no
+   `will-navigate` block in `src/App/MainProcess/Security/`. No telemetry, no
    auto-update, no CDN assets — ever.
 
    **Emailing a diff does not break this, because the app does not send.** It
@@ -177,21 +177,21 @@ regression test from decoration.
    `.diffbrokey`) get size caps, shape validation, and recomputed
    fingerprints before use. Keep it that way for any new import surface.
 7. **Leaving the sandbox is fenced in main.** `shell.openExternal` has exactly
-   three call sites, all of which confirm with the user first: `src/main/menu.js`
-   (Report an Issue — `issueUrl.js` owns the origin and path; the renderer may
+   three call sites, all of which confirm with the user first: `src/App/MainProcess/AppMenu/reportIssue.ts`
+   (Report an Issue — `buildIssueUrl.ts` owns the origin and path; the renderer may
    pass an error message for the prefilled title, never a URL, and that message
    is anonymised, capped and `URLSearchParams`-encoded so it cannot add a
    parameter or a fragment) and
-   `src/main/links.js`, which validates a renderer-supplied URL in the MAIN
+   `src/Modules/Links`, which validates a renderer-supplied URL in the MAIN
    process — Claude links against the strict claude.ai allowlist, a URL
-   snippet's link against an http(s)-only scheme check (`linkPolicy.js`). The
+   snippet's link against an http(s)-only scheme check (`isSafeExternalUrl.ts`). The
    scheme check is the fence: openExternal will otherwise open a local file, run
    a script handler, or launch another application. Adding a fourth call site
-   needs the same treatment. The third is `src/App/Main/mailLent.ts`, which lends the
+   needs the same treatment. The third is `src/App/MainProcess/Mail/mailLent.ts`, which lends the
    call to the mail hand-off (`src/Modules/Mail`, `MailHandoffService`):
    the `mailto:` is BUILT in main from validated parts (`buildMailto`, addresses
    resolved from the trust store, never from the renderer) and checked on the way
-   out by `linkPolicy.isSafeMailtoUrl` — `mailto:` scheme only, and an
+   out by `isSafeMailtoUrl` (`src/App/MainProcess/Mail/`) — `mailto:` scheme only, and an
    `attach`/`attachment` parameter is REFUSED rather than ignored, because some
    clients once honoured it and it turns a mailto: into "read this local file and
    send it". The renderer supplies fingerprints and text; it never supplies a URL.
@@ -201,8 +201,8 @@ regression test from decoration.
 
    Four sibling surfaces hand a PATH to the OS rather than a URL, and are
    fenced the same way. `shell.showItemInFolder` has three call sites —
-   `mailLent.ts`, which reveals the sealed file it just wrote; `logger.js`
-   (`log:reveal`, which also uses `shell.openPath`); and `App/Main/vault.ts`, which
+   `mailLent.ts`, which reveals the sealed file it just wrote; `src/App/MainProcess/ErrorLog/revealLog.ts`
+   (`log:reveal`, which also uses `shell.openPath`); and `src/App/MainProcess/Vault/vault.ts`, which
    lends it to the Vault module (`store:reveal`, Show in folder on a saved
    diff or snippet row). `shell.openPath` has one more at `vault.ts`
    (`datadir:reveal`). In all of them the path is COMPUTED IN MAIN and the
@@ -410,8 +410,8 @@ the theme — is **core** (`stores/uiStore.js`, `stores/settingsStore.js`), not 
 slice.
 
 Adding a slice needs no build wiring: the style and theme guards discover
-`features/*/components/styles` themselves (and, under the new layout,
-`src/Shared/Ui/Styles` and `src/Modules/*/Renderer/Styles`), and the coverage set includes
+`features/*/components/styles` themselves (and, under the new layout, every
+`Styles/` folder under `src/` at any depth), and the coverage set includes
 `features/**/*.js`. That discovery is deliberate — a hardcoded list is how a
 directory move passes CI while silently removing enforcement.
 
@@ -564,7 +564,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   band row must be equal-height flex-centred boxes.
 - **Icons are SVG, never Unicode glyphs.** A symbol like ◈ / ⧉ / 🔒 tofus into a
   `[]` box on any font that lacks it, which kept happening. Every icon comes
-  from `<AppIcon name="…" />` (`src/Shared/Ui/AppIcon.vue`), whose geometry lives
+  from `<AppIcon name="…" />` (`src/Shared/Ui/Icons/AppIcon.vue`), whose geometry lives
   in `src/Shared/Ui/Icons/` (Feather/Lucide-style 24×24, sizes to 1em, inherits
   `currentColor`). Add a new icon by adding an entry to the group file it belongs
   to there (`icons.ts` merges them into `ICONS`) — never reach for a glyph
@@ -575,7 +575,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   focus trap). Its panel is DialogShell's, so a dialog sizes itself with the
   `width` prop — scoped CSS cannot reach into a child. `:should-close-on-escape="false"`
   for dialogs holding unsaved input. A new tool is an entry in the registry
-  (`src/Modules/TextTools/Domain/tools.ts`), a `Tool*.vue` panel, and a case in `TextToolDialog` /
+  (`src/Modules/TextTools/Domain/ToolRegistry/tools.ts`), a `Tool*.vue` panel, and a case in `TextToolDialog` /
   `QuickLookConvert` — never another dialog component. Every tool is a panel:
   there is no text-buffer/validate path left to fall back on.
 - **A dialog is a sheet whose body scrolls, never the dialog** (#144, Q8). The
@@ -668,7 +668,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   (`src/renderer/src/adapters/`) returning a `{ kind, ... }` comparable —
   never special-case a format inside `DiffViewer`.
 - Keyboard shortcuts: add to BOTH the hidden application menu
-  (`src/main/index.js`) and the custom `MenuBar.vue`, use `CmdOrCtrl` in
+  (`src/App/MainProcess/AppMenu/installMenu.ts`) and the custom `MenuBar.vue`, use `CmdOrCtrl` in
   accelerators and the `MOD` constant (`keys.js`) in labels.
 
 ## Testing rules
@@ -788,7 +788,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   the View ▸ Quick Look-up menu item (with no window there is no renderer to call
   `window.api`), then emits `activate` the way a Dock click does. A skipped spec
   proves nothing, so verify a macOS-gated test red→green by hand:
-  `git stash push -- src/main/ && npm run build`, run it, restore.
+  `git stash push -- src/App/MainProcess/ && npm run build`, run it, restore.
 
 ## Workflow
 

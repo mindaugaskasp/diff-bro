@@ -5,7 +5,7 @@ and which step catches which kind of tampering.
 
 Source of truth: `src/Modules/Sharing/Infrastructure` (`sealEntry`, `openSealed`),
 `src/Modules/Sharing/Application/DiffShareService.ts` (the write and the open), lent
-Electron by `src/App/Main/sharing.ts`.
+Electron by `src/App/MainProcess/Sharing/sharing.ts`.
 The invariants below are hard rule 5 in [standards.md](standards.md#hard-security-rules-non-negotiable).
 
 ## The exchange

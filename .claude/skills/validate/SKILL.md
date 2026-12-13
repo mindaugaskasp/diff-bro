@@ -56,10 +56,10 @@ violated.
 - `utils/` imports no Vue/stores/components; `composables/` imports no component
 - `complexity` ≤ 10, `max-depth` ≤ 3, `max-params` ≤ 4
 - new format → `adapters/`, never a special case in `DiffViewer`
-- new modal → `DialogShell` + `width` prop; new tool → `src/Modules/TextTools/Domain/tools.ts` +
+- new modal → `DialogShell` + `width` prop; new tool → `src/Modules/TextTools/Domain/ToolRegistry/tools.ts` +
   `Tool*.vue`
 - boundary objects → typedef in `types.js` + `shaped()` validator
-- new shortcut → **both** `src/main/index.js` and `MenuBar.vue`; `CmdOrCtrl` in
+- new shortcut → **both** `src/App/MainProcess/AppMenu/installMenu.ts` and `MenuBar.vue`; `CmdOrCtrl` in
   accelerators, `MOD` in labels
 - main-process logic split so the testable core has no Electron import
 
@@ -94,9 +94,9 @@ Read the source at each call site; never infer from filenames.
 
 1. **Offline** — no network call; kill switch, CSP, `sandbox`,
    `contextIsolation`, deny-all permissions, `will-navigate` intact in **both**
-   windows (`security.js`, `window.js`, `quickLook.js`)
+   windows (`src/App/MainProcess/Security/`, `src/App/MainProcess/Window/`, `src/App/MainProcess/QuickLook/`)
 2. **Dependencies** — network audit + `npm audit` + pinned `allowScripts` entry
-3. **Renderer/main** — no Node/Electron import in `src/App/Renderer/`, `src/Modules/*/Renderer/` or `src/Shared/Ui/`
+3. **Renderer/main** — no Node/Electron import in `src/App/RendererProcess/`, `src/Modules/*/Renderer/` or `src/Shared/Ui/`
 4. **Keys never cross IPC**
 5. **Crypto** — audience bound in the signature _and_ both AAD layers;
    per-recipient wrap bound by `format ‖ fp ‖ audience`; retired keys
@@ -104,12 +104,12 @@ Read the source at each call site; never infer from filenames.
    TTL ≤ 1 week both sides (`MAX_TTL_MS` / `MAX_KEEP_HOURS` in step)
 6. **Untrusted input** — size caps, shape validation, recomputed fingerprints
 7. **`shell.openExternal`** — still two call sites, both confirming, both
-   validated in main (`linkPolicy.js`); URL snippets still dropped from bundles
+   validated in main (`isSafeExternalUrl.ts`); URL snippets still dropped from bundles
 8. **No injection sinks** — no `v-html` / `eval` / `new Function` / `innerHTML`
 
 ```sh
 grep -rnE "v-html|innerHTML|new Function|eval\(|openExternal|fetch\(|XMLHttpRequest" src/
-grep -rnE "from '(electron|node:|fs|path|crypto|child_process)'" src/App/Renderer/ src/Modules/*/Renderer/ src/Shared/Ui/
+grep -rnE "from '(electron|node:|fs|path|crypto|child_process)'" src/App/RendererProcess/ src/Modules/*/Renderer/ src/Shared/Ui/
 ```
 
 Grep starts the check, it doesn't finish it. Rules found sound go in **Verified

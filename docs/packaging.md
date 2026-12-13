@@ -169,7 +169,7 @@ makes `brew upgrade` quit Diff Bro before it swaps the bundle. Homebrew runs the
 uninstall stanza of the cask that is _already installed_, so the stanza first
 takes effect on the upgrade after the one that delivers it. For that upgrade,
 and for any swap the quit did not catch, the app checks its own `Info.plist` on
-window focus (`src/App/Main/watchForBundleUpdate.ts`). When the version on disk differs from
+window focus (`src/App/MainProcess/BundleUpdate/watchForBundleUpdate.ts`). When the version on disk differs from
 the running build, it offers a Restart. Restart waits while a snippet has
 unsaved changes.
 

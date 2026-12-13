@@ -81,8 +81,8 @@ other is still running, and never predict what it will say.**
 > - feature slices import only another slice's `index.js`; core imports no slice
 > - anything triggerable is a row in `utils/commands.js`, not a core action
 > - new format → `adapters/`; new modal → `DialogShell` + `width`; new tool →
->   `src/Modules/TextTools/Domain/tools.ts` + `Tool*.vue`
-> - new shortcut → **both** `src/main/index.js` and `MenuBar.vue`
+>   `src/Modules/TextTools/Domain/ToolRegistry/tools.ts` + `Tool*.vue`
+> - new shortcut → **both** `src/App/MainProcess/AppMenu/installMenu.ts` and `MenuBar.vue`
 > - icons from `<AppIcon>`; a standalone Unicode glyph is a finding
 > - control heights from `.btn` / `.btn-sm` / `.btn-icon` / `.ql-kbd`, never
 >   padding + font-size; strips carry `.band`

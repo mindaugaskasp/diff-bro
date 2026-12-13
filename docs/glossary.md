@@ -9,7 +9,7 @@ where the concept lives in this repo.
 - **Main process** — the trusted Node.js process. Has `fs`, `crypto`, dialogs,
   and the OS keychain. All privileged work happens here (`src/main/`).
 - **Renderer process** — the sandboxed UI process (Chromium + Vue). No Node, no
-  `fs`, no network. Treated as untrusted (`src/App/Renderer/`, `src/Modules/*/Renderer/`).
+  `fs`, no network. Treated as untrusted (`src/App/RendererProcess/`, `src/Modules/*/Renderer/`).
 - **Preload** — a small script that runs in the renderer with limited bridge
   access and exposes `window.api`, the _only_ channel to main
   (`src/preload/index.js`).
@@ -38,7 +38,7 @@ where the concept lives in this repo.
 
 - **Text selection** — a whole text with the start and end of what is selected
   in it. Every formatting-toolbar action takes one and answers a new one
-  (`src/Modules/TextTools/Domain/TextSelection.ts`).
+  (`src/Modules/TextTools/Domain/Toolbar/TextSelection.ts`).
 
 ## Security
 
@@ -64,7 +64,7 @@ where the concept lives in this repo.
   The `.xlsx` reader caps input, per-entry, total, and ratio.
 - **Provenance allowlist** — main only reads a file path the user actually
   chose (dialog or real drop); a path the renderer invents is refused
-  (`src/App/Main/comparison.ts`).
+  (`src/App/MainProcess/Comparison/comparison.ts`).
 
 ## Cryptography (sharing & vault)
 
