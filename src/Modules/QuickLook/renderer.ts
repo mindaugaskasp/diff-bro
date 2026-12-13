@@ -18,3 +18,4 @@ export { default as LauncherFooter } from './Renderer/Components/LauncherFooter.
 export { default as LauncherResults } from './Renderer/Components/LauncherResults.vue'
 export { default as LauncherSearch } from './Renderer/Components/LauncherSearch.vue'
 export type { RowPaint } from './Renderer/RowPaint'
+export { composeKeyAction } from './Renderer/composeKeyAction'

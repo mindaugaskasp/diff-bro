@@ -1,53 +1,64 @@
-<script setup>
+<script setup lang="ts">
 // Highlighted textarea (useHighlightedInput), never Monaco: it would cost the instant summon.
 import { computed, nextTick, toRef } from 'vue'
-import { useHighlightedInput } from '../../../Shared/Ui/useHighlightedInput'
-import { useFormatToolbar } from '../../../Modules/TextTools/renderer'
-import { isStepBack } from '../../../Shared/Ui/isStepBack'
-import { useTextareaMarkup } from '../../../Shared/Ui/useTextareaMarkup'
-import FormatToolbar from '../../../Shared/Ui/FormatToolbar.vue'
-import { JiraRendered, MarkdownRendered } from '../../../Modules/TextTools/renderer'
-import SnippetNameField from '../../../App/Renderer/SnippetNameField.vue'
-import { LanguageSelect } from '../../../Modules/Snippets/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+import { composeKeyAction } from '../../Modules/QuickLook/renderer'
+import { LanguageSelect } from '../../Modules/Snippets/renderer'
+import { JiraRendered, MarkdownRendered, useFormatToolbar } from '../../Modules/TextTools/renderer'
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
+import FormatToolbar from '../../Shared/Ui/FormatToolbar.vue'
+import { useHighlightedInput } from '../../Shared/Ui/useHighlightedInput'
+import { useTextareaMarkup } from '../../Shared/Ui/useTextareaMarkup'
+import SnippetNameField from './SnippetNameField.vue'
 
-const props = defineProps({
-  canSave: { type: Boolean, default: false },
-  saving: { type: Boolean, default: false },
-  canStepBack: { type: Boolean, default: false },
-  resolvedLanguage: { type: String, default: 'plaintext' }
-})
-const name = defineModel('name', { type: String, required: true })
-const body = defineModel('body', { type: String, required: true })
-const language = defineModel('language', { type: String, required: true })
-const emit = defineEmits(['save', 'back', 'dismiss', 'open'])
+const props = withDefaults(
+  defineProps<{
+    canSave?: boolean
+    isSaving?: boolean
+    canStepBack?: boolean
+    resolvedLanguage?: string
+  }>(),
+  { canSave: false, isSaving: false, canStepBack: false, resolvedLanguage: 'plaintext' }
+)
+const name = defineModel<string>('name', { required: true })
+const body = defineModel<string>('body', { required: true })
+const language = defineModel<string>('language', { required: true })
+const emit = defineEmits<{ save: []; back: []; dismiss: []; open: [] }>()
 
 const { textareaEl, overlayEl, lines, isPlain, onScroll, onCompositionStart, onCompositionEnd } =
   useHighlightedInput({ text: body, language: toRef(props, 'resolvedLanguage') })
+function keepOverlay(element: unknown): void {
+  overlayEl.value = element instanceof HTMLElement ? element : null
+}
 
-// The two languages that are written IN markup get the same row of buttons the
-// main editor gives them. Driven off the RESOLVED language, so a body detected
-// as Markdown on Auto gets it without anyone naming the language.
+// The two languages written IN markup get the main editor's row of buttons, off the RESOLVED
+// language, so a body detected as Markdown on Auto gets it without anyone naming the language.
 const isMarkdown = computed(() => props.resolvedLanguage === 'markdown')
 const hasMarkup = computed(() => isMarkdown.value || props.resolvedLanguage === 'jira')
 const { applySelectionEdit } = useTextareaMarkup(textareaEl, body)
 const { actions: markupActions, applyAction } = useFormatToolbar({ isMarkdown, applySelectionEdit })
 
-const chord = (e) => (e.metaKey || e.ctrlKey) && !e.altKey
-function onKeydown(e) {
-  if (e.key === 'Escape') return emit('dismiss')
-  if (props.canStepBack && isStepBack(e)) {
-    e.preventDefault()
-    return emit('back')
+const EMITTED = {
+  dismiss: (): void => {
+    emit('dismiss')
+  },
+  back: (): void => {
+    emit('back')
+  },
+  open: (): void => {
+    emit('open')
+  },
+  ['save']: (): void => {
+    emit('save')
   }
-  if (chord(e) && e.key === 'Enter') {
-    e.preventDefault()
-    return emit('open')
-  }
-  if (chord(e) && e.key.toLowerCase() === 's') {
-    e.preventDefault()
-    if (props.canSave) emit('save')
-  }
+}
+function onKeydown(pressed: KeyboardEvent): void {
+  const action = composeKeyAction(pressed, {
+    canStepBack: props.canStepBack,
+    canSave: props.canSave
+  })
+  if (action === 'none') return
+  if (action !== 'dismiss') pressed.preventDefault()
+  if (action !== 'swallowed') EMITTED[action]()
 }
 
 // The body is what makes a snippet and the name is optional, so typing starts
@@ -74,7 +85,7 @@ defineExpose({ focus: () => nextTick(() => textareaEl.value?.focus()) })
         :placeholder="$t('quickLookCompose.nameOptional')"
       />
       <button class="btn btn-primary btn-sm" :disabled="!canSave" @click="emit('save')">
-        <AppIcon name="check" /> {{ saving ? $t('quickLookCompose.saving') : $t('common.save') }}
+        <AppIcon name="check" /> {{ isSaving ? $t('quickLookCompose.saving') : $t('common.save') }}
       </button>
     </div>
 
@@ -84,13 +95,13 @@ defineExpose({ focus: () => nextTick(() => textareaEl.value?.focus()) })
       <div class="ql-compose-split" :class="{ previewing: hasMarkup }">
         <div class="ql-compose-field">
           <!-- Whitespace between these tags RENDERS and shifts every line. -->
-          <pre ref="overlayEl" class="ql-compose-hl" aria-hidden="true"><div
-            v-for="(spans, i) in lines"
-            :key="i"
+          <pre :ref="keepOverlay" class="ql-compose-hl" aria-hidden="true"><div
+            v-for="(spans, row) in lines"
+            :key="row"
             class="ql-compose-line"
           ><span
-            v-for="(span, j) in spans"
-            :key="j"
+            v-for="(span, column) in spans"
+            :key="column"
             :class="span.role && `syn-${span.role}`"
           >{{ span.text }}</span></div></pre>
           <textarea
@@ -125,4 +136,4 @@ defineExpose({ focus: () => nextTick(() => textareaEl.value?.focus()) })
   </div>
 </template>
 
-<style scoped src="../../../Modules/QuickLook/Renderer/Styles/LauncherCompose.css"></style>
+<style scoped src="../../Modules/QuickLook/Renderer/Styles/LauncherCompose.css"></style>

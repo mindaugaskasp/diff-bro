@@ -23,15 +23,18 @@ export default defineConfig({
   },
   renderer: {
     resolve: {
-      alias: {
-        '@': resolve('src/renderer/src')
-      }
+      alias: [
+        { find: '@', replacement: resolve('src/renderer/src') },
+        // The pages sit at the renderer root, which is still src/renderer, and their typed
+        // entries in src/App: a page names one as /App/…, in dev and in the build alike.
+        { find: /^\/App\//, replacement: `${resolve('src/App')}/` }
+      ]
     },
     plugins: [vue()],
     build: {
       outDir: 'build/renderer',
       // Two renderer entries: the main app and the floating quick look-up
-      // launcher (its own hardened BrowserWindow — see src/main/quickLook.js).
+      // launcher (its own hardened BrowserWindow — see src/App/Main/buildLauncher.ts).
       rollupOptions: {
         input: {
           index: resolve('src/renderer/index.html'),

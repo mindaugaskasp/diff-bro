@@ -2,7 +2,7 @@
   "$schema": "./node_modules/knip/schema-jsonc.json",
   "entry": [
     "src/renderer/src/main.js",
-    "src/renderer/src/quicklook.js",
+    "src/App/Renderer/quicklook.ts",
     "scripts/*.{mjs,cjs}",
     "scripts/hooks/pre-*.mjs",
     "tests/**/*.test.{js,ts}",
@@ -24,8 +24,9 @@
     "*.mjs"
   ],
   // Vite's root-relative script tags in the two renderer HTML files. knip resolves
-  // them on Linux and macOS and not on Windows; both scripts are entries above.
-  "ignoreUnresolved": ["/src/main.js", "/src/quicklook.js"],
+  // them on Linux and macOS and not on Windows, and cannot follow the /App/ alias;
+  // both scripts are entries above.
+  "ignoreUnresolved": ["/src/main.js", "/App/Renderer/quicklook.ts"],
   "ignoreDependencies": [
     // Spawned by scripts/check-architecture.mjs through its bin path, which no import shows.
     "dependency-cruiser",

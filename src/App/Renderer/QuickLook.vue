@@ -1,6 +1,6 @@
-<script setup>
+<script setup lang="ts">
 // Root of the quick look-up window (src/App/Main/buildLauncher.ts); its logic is the QuickLook module's.
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
 import {
   LauncherFooter,
   LauncherResults,
@@ -8,48 +8,52 @@ import {
   enterHintKey,
   useLauncher,
   useLauncherFocus
-} from '../../../Modules/QuickLook/renderer'
-import AppIcon from '../../../Shared/Ui/AppIcon.vue'
+} from '../../Modules/QuickLook/renderer'
+import { QuickLookConvert } from '../../Modules/TextTools/renderer'
+import AppIcon from '../../Shared/Ui/AppIcon.vue'
+import { isMac } from '../../Shared/Ui/isMac'
+import { copyText } from './copyText'
+import { hashFile } from './hashFile'
+import { hashText } from './hashText'
+import { launcherPortsOf, rowPaintOf } from './launcherPorts'
 import QuickLookCompose from './QuickLookCompose.vue'
-import { QuickLookConvert } from '../../../Modules/TextTools/renderer'
-import { copyText } from '../../../App/Renderer/copyText'
-import { hashFile } from '../../../App/Renderer/hashFile'
-import { hashText } from '../../../App/Renderer/hashText'
-import { launcherPortsOf, rowPaintOf } from '../../../App/Renderer/launcherPorts'
-import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
-import { isMac } from '../../../Shared/Ui/isMac'
+import { useSnippetStore } from './useSnippetStore'
 
 const snippets = useSnippetStore()
 const launcher = useLauncher(launcherPortsOf(snippets))
 const { query, selected, results, convertTool, lastTool, copiedName, copiedIndex } = launcher
 const { onKeydown, choose, openFromSheet, dismiss, exitConvert, compose } = launcher
-const { isToolsOpen: toolsOpen, isCopied: copied, isClosing: closing } = launcher
+const { isToolsOpen, isCopied, isClosing } = launcher
 const {
-  isComposing: composing,
+  isComposing,
   name: composeName,
   body: composeBody,
   language: composeLanguage,
   resolvedLanguage: composeResolved,
-  canSave: composeCanSave,
-  isDirty: composeDirty,
-  isSaving: composeSaving,
+  canSave: canSaveCompose,
+  isDirty: isComposeDirty,
+  isSaving: isComposeSaving,
   open: openCompose,
   cancel: cancelCompose,
   save: saveCompose
 } = compose
 const newKey = isMac ? '⌘N' : 'Ctrl+N'
 const paint = rowPaintOf((tag) => snippets.colorOf(tag))
-const input = ref(null)
-const composeEl = ref(null)
-const enterKey = computed(() => enterHintKey(results.value[selected.value], toolsOpen.value) ?? '')
+const input = useTemplateRef('input')
+const composeEl = useTemplateRef('composeEl')
+const enterKey = computed(
+  () => enterHintKey(results.value[selected.value], isToolsOpen.value) ?? ''
+)
 const { focusInput, reclaimKeyboard } = useLauncherFocus({
   input,
   composeEl,
-  isComposing: composing,
+  isComposing,
   convertTool
 })
 // The + and Cmd+N are the same action: whatever was typed becomes the name.
-const addSnippet = () => openCompose({ name: query.value.trim() })
+const addSnippet = (): void => {
+  openCompose({ name: query.value.trim() })
+}
 
 onMounted(() => {
   focusInput()
@@ -61,7 +65,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="ql" :class="{ closing }" @click="reclaimKeyboard">
+  <div class="ql" :class="{ closing: isClosing }" @click="reclaimKeyboard">
     <!-- Mounted once and hidden, never destroyed: backing out to the list must
          not discard what you typed into a tool. -->
     <transition name="ql-panel">
@@ -79,15 +83,15 @@ onMounted(() => {
     </transition>
     <template v-if="!convertTool">
       <QuickLookCompose
-        v-if="composing"
+        v-if="isComposing"
         ref="composeEl"
         v-model:name="composeName"
         v-model:body="composeBody"
         v-model:language="composeLanguage"
         :resolved-language="composeResolved"
-        :can-save="composeCanSave"
-        :can-step-back="!composeDirty"
-        :saving="composeSaving"
+        :can-save="canSaveCompose"
+        :can-step-back="!isComposeDirty"
+        :is-saving="isComposeSaving"
         @save="saveCompose"
         @back="cancelCompose"
         @dismiss="dismiss"
@@ -104,9 +108,9 @@ onMounted(() => {
         <LauncherResults
           v-model:selected="selected"
           :results="results"
-          :is-copied="copied"
+          :is-copied="isCopied"
           :copied-index="copiedIndex"
-          :is-tools-open="toolsOpen"
+          :is-tools-open="isToolsOpen"
           :new-key="newKey"
           :paint="paint"
           @choose="choose"
@@ -116,7 +120,7 @@ onMounted(() => {
     </template>
 
     <transition name="ql-toast">
-      <div v-if="copied" class="ql-toast" role="status">
+      <div v-if="isCopied" class="ql-toast" role="status">
         <AppIcon name="check" class="ok" /> {{ $t('common.copied') }}
         <strong>{{ copiedName }}</strong>
       </div>
@@ -124,4 +128,4 @@ onMounted(() => {
   </div>
 </template>
 
-<style scoped src="../../../Modules/QuickLook/Renderer/Styles/QuickLook.css"></style>
+<style scoped src="../../Modules/QuickLook/Renderer/Styles/QuickLook.css"></style>

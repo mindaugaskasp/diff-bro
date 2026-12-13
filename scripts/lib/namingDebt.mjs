@@ -9,7 +9,6 @@ export const NAMING_DEBT = {
   'src/renderer/src/components/DiffsPanel.vue': 2,
   'src/renderer/src/components/EncryptDecryptDialog.vue': 3,
   'src/renderer/src/components/MenuBar.vue': 2,
-  'src/renderer/src/components/QuickLookCompose.vue': 2,
   'src/renderer/src/components/SavedDiffs.vue': 1,
   'src/renderer/src/components/SavedDiffsSection.vue': 6,
   'src/renderer/src/components/TextToolDialog.vue': 2,
