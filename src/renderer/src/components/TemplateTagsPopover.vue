@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import { useHoverReveal } from '../composables/useHoverReveal'
+import { useHoverReveal } from '../../../Shared/Ui/useHoverReveal'
 import { TEMPLATE_TOKENS, expandTemplates } from '../../../Modules/Snippets/renderer'
 
 const props = defineProps({ fills: { type: Array, default: () => [] } })

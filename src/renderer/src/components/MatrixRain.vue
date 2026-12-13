@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue'
-import { useMatrixRain } from '../composables/useMatrixRain'
+import { useMatrixRain } from '../../../Shared/Ui/useMatrixRain'
 
 const props = defineProps({ fill: { type: Boolean, default: false } })
 const canvas = ref(null)

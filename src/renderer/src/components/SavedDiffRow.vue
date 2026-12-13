@@ -5,10 +5,10 @@ import { useVaultStore } from '../../../App/Renderer/useVaultStore'
 import { useImageExportStore } from '../../../App/Renderer/useImageExportStore'
 import { useDiffStore } from '../../../App/Renderer/useDiffStore'
 import { openSavedDiff } from '../composables/useSavedDiffOpen'
-import { useDataDir } from '../composables/useDataDir'
-import { rowKind } from '../utils/rowKind'
+import { useStorageFolder } from '../../../App/Renderer/useStorageFolder'
+import { rowKind } from '../../../Shared/Ui/rowKind'
 import { DIFF_DRAG_TYPE, setRowDragPayload } from '../../../Modules/Snippets/renderer'
-import { injectRowReorder } from '../composables/useRowReorder'
+import { injectRowReorder } from '../../../Shared/Ui/injectRowReorder'
 import { t } from '../i18n'
 import { rowFormatKey, rowTags } from '../../../Modules/Comparison/renderer'
 import { shaped } from '../utils/props'
@@ -34,7 +34,7 @@ const ui = useUiStore()
 const share = useShareStore()
 const imageExport = useImageExportStore()
 const diff = useDiffStore()
-const dataDir = useDataDir()
+const dataDir = useStorageFolder()
 
 const SOON_MS = 15 * 60_000
 const isNew = computed(() => ui.lastCreatedRowId === props.entry.id)

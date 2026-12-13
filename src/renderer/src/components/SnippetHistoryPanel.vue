@@ -4,11 +4,11 @@ import { useI18n } from 'vue-i18n'
 import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { languageOf } from '../../../Modules/Snippets/renderer'
 import { isSecret, versionRows } from '../../../Modules/Snippets/renderer'
-import { useVersionPair } from '../composables/useVersionPair'
+import { useVersionPair } from '../../../Modules/Snippets/renderer'
 import { useMonacoDiffPane } from '../composables/useMonacoDiffPane'
 import { useCopyFeedback } from '../../../Shared/Ui/useCopyFeedback'
-import { ago } from '../utils/relativeTime'
-import { useHistoryResize } from '../composables/useHistoryResize'
+import { ageOf } from '../../../Shared/Ui/ageOf'
+import { useHistoryResize } from '../../../App/Renderer/useHistoryResize'
 import { SnippetSecretMask } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 
@@ -58,7 +58,7 @@ async function copyVersion() {
 const stamp = (at) =>
   new Date(at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 const t = useI18n().t
-const rowLabel = (row) => (row.index === -1 ? t('snippetHistoryDialog.current') : ago(row.at))
+const rowLabel = (row) => (row.index === -1 ? t('snippetHistoryDialog.current') : ageOf(row.at))
 const selectedRow = computed(() => rows.value.find((r) => r.index === selected.value))
 
 const panel = ref(null)

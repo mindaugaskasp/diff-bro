@@ -15,7 +15,7 @@ import {
   rowColorHex,
   rowColorId
 } from '../../Modules/Snippets/renderer'
-import { rowKind } from '../../renderer/src/utils/rowKind.js'
+import { rowKind } from '../../Shared/Ui/rowKind'
 import { toolById } from '../../Modules/TextTools/renderer'
 import { loadPersistedJson } from '../../renderer/src/persist.js'
 import { t } from '../../Shared/Ui/t'

@@ -12,31 +12,63 @@ import {
   HISTORY_WIDTH as OWN_HISTORY_WIDTH
 } from '../../../src/Modules/Snippets/renderer'
 import { applyMarkdownAction as ownMarkdown } from '../../../src/Modules/TextTools/renderer'
-import * as armedAction from '../../../src/renderer/src/composables/useArmedAction'
-import * as formatConfirm from '../../../src/renderer/src/composables/useFormatConfirm'
-import * as historyResize from '../../../src/renderer/src/composables/useHistoryResize'
-import * as hoverReveal from '../../../src/renderer/src/composables/useHoverReveal'
-import * as matrixRain from '../../../src/renderer/src/composables/useMatrixRain'
-import * as newRowMarker from '../../../src/renderer/src/composables/useNewRowMarker'
-import * as pasteShortcut from '../../../src/renderer/src/composables/usePasteShortcut'
-import * as rowReorder from '../../../src/renderer/src/composables/useRowReorder'
-import * as sidebarNavKeys from '../../../src/renderer/src/composables/useSidebarNavKeys'
-import * as sidebarResize from '../../../src/renderer/src/composables/useSidebarResize'
-import * as snippetEditorView from '../../../src/renderer/src/composables/useSnippetEditorView'
-import * as snippetFindKeys from '../../../src/renderer/src/composables/useSnippetFindKeys'
-import * as tabCycleKeys from '../../../src/renderer/src/composables/useTabCycleKeys'
-import * as tagSections from '../../../src/renderer/src/composables/useTagSections'
-import * as textareaMarkup from '../../../src/renderer/src/composables/useTextareaMarkup'
-import * as toolbarOverflow from '../../../src/renderer/src/composables/useToolbarOverflow'
-import * as versionPair from '../../../src/renderer/src/composables/useVersionPair'
-import * as barFit from '../../../src/renderer/src/utils/barFit'
-import * as findKeys from '../../../src/renderer/src/utils/findKeys'
-import * as relativeTime from '../../../src/renderer/src/utils/relativeTime'
-import * as ownRowKind from '../../../src/renderer/src/utils/rowKind'
-import * as ownRecent from '../../../src/renderer/src/utils/sidebarRecent'
-import * as sidebarWidth from '../../../src/renderer/src/utils/sidebarWidth'
+import * as historyResize from '../../../src/App/Renderer/useHistoryResize'
+import * as sidebarResize from '../../../src/App/Renderer/useSidebarResize'
+import * as tagSections from '../../../src/App/Renderer/useTagSections'
+import * as formatConfirm from '../../../src/Modules/Snippets/Renderer/useFormatConfirm'
+import * as snippetEditorView from '../../../src/Modules/Snippets/Renderer/useSnippetEditorView'
+import * as snippetFindKeys from '../../../src/Modules/Snippets/Renderer/useSnippetFindKeys'
+import * as versionPair from '../../../src/Modules/Snippets/Renderer/useVersionPair'
+import { ageOf as typedAgeOf } from '../../../src/Shared/Ui/ageOf'
+import { clampSidebarWidth as typedClamp } from '../../../src/Shared/Ui/clampSidebarWidth'
+import * as findKeys from '../../../src/Shared/Ui/findKeyAction'
+import { foldedIds as typedFolded } from '../../../src/Shared/Ui/foldedIds'
+import { iconBarWidths as typedIconBar } from '../../../src/Shared/Ui/iconBarWidths'
+import { injectRowReorder as typedInject } from '../../../src/Shared/Ui/injectRowReorder'
+import { isEditableTarget as typedEditable } from '../../../src/Shared/Ui/isEditableTarget'
+import { isPasteChord as typedChord } from '../../../src/Shared/Ui/isPasteChord'
+import { NEW_ROW_TTL_MS as TYPED_TTL } from '../../../src/Shared/Ui/newRowTtlMs'
+import { provideRowReorder as typedProvide } from '../../../src/Shared/Ui/provideRowReorder'
+import { REORDER_DRAG_TYPE as TYPED_DRAG_TYPE } from '../../../src/Shared/Ui/reorderDragType'
+import * as ownRowKind from '../../../src/Shared/Ui/rowKind'
+import * as ownRecent from '../../../src/Shared/Ui/sidebarRecent'
+import { sidebarWidthOf as typedWidthOf } from '../../../src/Shared/Ui/sidebarWidthOf'
+import { SIDEBAR_WIDTH_RANGE } from '../../../src/Shared/Ui/sidebarWidthRange'
+import { tabCycleAction as typedCycle } from '../../../src/Shared/Ui/tabCycleAction'
+import * as armedAction from '../../../src/Shared/Ui/useArmedAction'
+import * as hoverReveal from '../../../src/Shared/Ui/useHoverReveal'
+import * as matrixRain from '../../../src/Shared/Ui/useMatrixRain'
+import { useNewRowMarker as typedMarker } from '../../../src/Shared/Ui/useNewRowMarker'
+import { usePasteShortcut as typedPaste } from '../../../src/Shared/Ui/usePasteShortcut'
+import { useRowReorder as typedReorder } from '../../../src/Shared/Ui/useRowReorder'
+import * as sidebarNavKeys from '../../../src/Shared/Ui/useSidebarNavKeys'
+import { useTabCycleKeys as typedCycleKeys } from '../../../src/Shared/Ui/useTabCycleKeys'
+import * as textareaMarkup from '../../../src/Shared/Ui/useTextareaMarkup'
+import * as toolbarOverflow from '../../../src/Shared/Ui/useToolbarOverflow'
 import { allMessages } from '../../../src/Shared/I18n/allMessages'
 import { ICONS } from '../../../src/Shared/Ui/Icons/icons'
+
+const newRowMarker = { NEW_ROW_TTL_MS: TYPED_TTL, useNewRowMarker: typedMarker }
+const pasteShortcut = {
+  isEditableTarget: typedEditable,
+  isPasteChord: typedChord,
+  usePasteShortcut: typedPaste
+}
+const rowReorder = {
+  REORDER_DRAG_TYPE: TYPED_DRAG_TYPE,
+  useRowReorder: typedReorder,
+  provideRowReorder: typedProvide,
+  injectRowReorder: typedInject
+}
+const tabCycleKeys = { tabCycleAction: typedCycle, useTabCycleKeys: typedCycleKeys }
+const barFit = { foldedIds: typedFolded, iconBarWidths: typedIconBar }
+const relativeTime = { ago: typedAgeOf }
+const sidebarWidth = {
+  SIDEBAR_W: SIDEBAR_WIDTH_RANGE.least,
+  SIDEBAR_MAX: SIDEBAR_WIDTH_RANGE.most,
+  clampSidebarWidth: typedClamp,
+  readSidebarWidth: typedWidthOf
+}
 
 // ── the two-step confirm and the data folder ─────────────────────────────────
 
@@ -52,8 +84,8 @@ export const useArmedAction = (run: () => void, windowMs?: number): ArmedAction 
 // loads its own copy of the module and is handed its composable.
 export const loadStorageFolder = async (): Promise<() => Ref<string>> => {
   vi.resetModules()
-  const own = await import('../../../src/renderer/src/composables/useDataDir')
-  return own.useDataDir
+  const own = await import('../../../src/App/Renderer/useStorageFolder')
+  return own.useStorageFolder
 }
 
 // ── confirms, popovers and the editor's views ────────────────────────────────
@@ -126,8 +158,7 @@ export interface ChordPress {
   ['shiftKey']: boolean
 }
 
-export const isPasteChord = (pressed: ChordPress): boolean =>
-  pasteShortcut.isPasteChord(pressed) === true
+export const isPasteChord = (pressed: ChordPress): boolean => pasteShortcut.isPasteChord(pressed)
 
 export interface EditableLike {
   tagName: string
@@ -178,8 +209,7 @@ export interface FindPress {
 export const findKeyAction = (
   pressed: FindPress,
   platform: { isMac: boolean }
-): 'find' | 'replace' | null =>
-  findKeys.findKeyAction(pressed as unknown as KeyboardEvent, platform)
+): 'find' | 'replace' | null => findKeys.findKeyAction(pressed, platform)
 
 export const useSnippetFindKeys = (args: {
   root: Ref<HTMLElement | null>
@@ -232,10 +262,10 @@ type Commit = (group: string, from: number, to: number) => void
 export const REORDER_DRAG_TYPE: string = rowReorder.REORDER_DRAG_TYPE
 
 export const useRowReorder = (args: { commit: Commit }): RowReorder =>
-  rowReorder.useRowReorder(args) as unknown as RowReorder
+  rowReorder.useRowReorder(args)
 
 export const provideRowReorder = (commit: Commit): RowReorder =>
-  rowReorder.provideRowReorder(commit) as unknown as RowReorder
+  rowReorder.provideRowReorder(commit)
 
 export const injectRowReorder = (): RowDrag => rowReorder.injectRowReorder()
 
@@ -261,7 +291,7 @@ export const useTextareaMarkup = (
   node: Ref<TextareaLike | null>,
   text: Ref<string>
 ): { applySelectionEdit: (transform: (marked: Marked) => Marked | null) => void } =>
-  textareaMarkup.useTextareaMarkup(node as unknown as Ref<HTMLTextAreaElement | null>, text)
+  textareaMarkup.useTextareaMarkup(node, text)
 
 export interface VersionPair {
   selected: Ref<number>
@@ -330,8 +360,7 @@ export interface GripDrag {
 export const SIDEBAR_W: number = sidebarWidth.SIDEBAR_W
 export const SIDEBAR_MAX: number = sidebarWidth.SIDEBAR_MAX
 
-export const clampSidebarWidth = (width: unknown): number =>
-  sidebarWidth.clampSidebarWidth(width as number)
+export const clampSidebarWidth = (width: unknown): number => sidebarWidth.clampSidebarWidth(width)
 
 // The width a kept file holds, clamped, or the designed one.
 export const sidebarWidthOf = (raw: string | null): number => sidebarWidth.readSidebarWidth(raw)

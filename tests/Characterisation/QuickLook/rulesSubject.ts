@@ -6,7 +6,7 @@
 import * as own from '../../../src/Modules/QuickLook/renderer'
 import { TAGS_BEFORE_MORE, isSecret } from '../../../src/Modules/Snippets/renderer'
 import { toolById } from '../../../src/Modules/TextTools/renderer'
-import { rowKind } from '../../../src/renderer/src/utils/rowKind.js'
+import { rowKind } from '../../../src/Shared/Ui/rowKind'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 import { rankedMatches } from '../../../src/Shared/Ui/rankedMatches'
 

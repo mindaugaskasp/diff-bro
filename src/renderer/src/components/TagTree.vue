@@ -5,7 +5,7 @@ import { computed, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { buildTagTree } from '../../../Modules/Snippets/renderer'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import { useTagSections } from '../composables/useTagSections'
+import { useTagSections } from '../../../App/Renderer/useTagSections'
 import TagSection from './TagSection.vue'
 
 const props = defineProps({

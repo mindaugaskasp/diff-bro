@@ -3,7 +3,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
-import { useSidebarNavKeys } from '../composables/useSidebarNavKeys'
+import { useSidebarNavKeys } from '../../../Shared/Ui/useSidebarNavKeys'
 import { useClaudeStore } from '../../../App/Renderer/useClaudeStore'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
 

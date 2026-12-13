@@ -1,7 +1,7 @@
 <script setup>
 import { t } from '../i18n'
 import { computed, onMounted, ref } from 'vue'
-import { useArmedAction } from '../composables/useArmedAction'
+import { useArmedAction } from '../../../Shared/Ui/useArmedAction'
 
 // The "Logs" settings pane (fs work is in main via window.api.log*).
 const dir = ref('')

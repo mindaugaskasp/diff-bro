@@ -5,10 +5,10 @@ import { useSnippetStore } from '../../../App/Renderer/useSnippetStore'
 import { languageOf } from '../../../Modules/Snippets/renderer'
 import { useToolsStore } from '../../../App/Renderer/useToolsStore'
 import { useHomeActions } from '../composables/useHomeActions'
-import { sidebarRecent } from '../utils/sidebarRecent'
-import { rowKind } from '../utils/rowKind'
+import { sidebarRecent } from '../../../Shared/Ui/sidebarRecent'
+import { rowKind } from '../../../Shared/Ui/rowKind'
 import { namedTools, toolHue } from '../../../Modules/TextTools/renderer'
-import { ago } from '../utils/relativeTime'
+import { ageOf } from '../../../Shared/Ui/ageOf'
 import { t } from '../i18n'
 import AppIcon from '../../../Shared/Ui/AppIcon.vue'
 import HomeDeleteButton from './HomeDeleteButton.vue'
@@ -105,7 +105,7 @@ const isEmpty = computed(() => !pinned.value.length && !recent.value.length && !
               <span class="row-2-name">{{ item.name }}</span>
               <span class="row-2-meta">{{ metaOf(item) }}</span>
             </span>
-            <span class="home-age">{{ ago(item.at) }}</span>
+            <span class="home-age">{{ ageOf(item.at) }}</span>
           </button>
           <HomeDeleteButton :item="item" />
         </div>

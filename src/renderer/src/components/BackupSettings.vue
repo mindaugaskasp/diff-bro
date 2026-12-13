@@ -4,7 +4,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useSettingsStore } from '../../../App/Renderer/useSettingsStore'
 import { BACKUP_HOURS } from '../../../Modules/Settings/renderer'
-import { ago } from '../utils/relativeTime'
+import { ageOf } from '../../../Shared/Ui/ageOf'
 import { byteSize } from '../../../Modules/Settings/renderer'
 import SettingToggle from '../../../Shared/Ui/SettingToggle.vue'
 import SegmentedControl from '../../../Shared/Ui/SegmentedControl.vue'
@@ -80,7 +80,7 @@ const hoursLabel = (h) => (h === 1 ? 'hour' : h === 24 ? 'day' : `${h} hours`)
     <p v-if="latest" class="hint">
       {{
         $t('backupSettings.lastBackup', {
-          when: ago(latest.at),
+          when: ageOf(latest.at),
           kept: backups.length,
           size: byteSize(used)
         })
@@ -113,7 +113,7 @@ const hoursLabel = (h) => (h === 1 ? 'hour' : h === 24 ? 'day' : `${h} hours`)
         :disabled="busy"
         @click="confirming = b.name"
       >
-        {{ $t('backupSettings.restoreFrom', { when: ago(b.at) }) }}
+        {{ $t('backupSettings.restoreFrom', { when: ageOf(b.at) }) }}
       </button>
     </div>
 
