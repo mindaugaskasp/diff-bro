@@ -11,14 +11,16 @@ const pending = computed(() => props.store.pendingDelete)
 const isTag = computed(() => pending.value?.type === 'tag')
 const label = computed(() => (isTag.value ? 'tag' : 'snippet'))
 const held = computed(() =>
-  isTag.value && pending.value ? props.store.taggedCount(pending.value.id) : null
+  isTag.value && pending.value
+    ? props.store.taggedCount(pending.value.id)
+    : { snippets: 0, diffs: 0 }
 )
-const total = computed(() => (held.value?.snippets ?? 0) + (held.value?.diffs ?? 0))
+const total = computed(() => held.value.snippets + held.value.diffs)
 // What the tag holds, in words: only the counts that are not zero.
 const carrying = computed(() =>
   [
-    { key: 'snippetDeleteDialog.snippetCount', count: held.value?.snippets ?? 0 },
-    { key: 'snippetDeleteDialog.diffCount', count: held.value?.diffs ?? 0 }
+    { key: 'snippetDeleteDialog.snippetCount', count: held.value.snippets },
+    { key: 'snippetDeleteDialog.diffCount', count: held.value.diffs }
   ]
     .filter((part) => part.count > 0)
     .map((part) => t(part.key, { n: part.count }, part.count))
@@ -47,7 +49,7 @@ const isDestructive = computed(() => !isTag.value || (shouldDeleteEntries.value 
         >
       </i18n-t>
       {{ ' ' }}
-      <template v-if="isTag && total">
+      <template v-if="total">
         {{ $t('snippetDeleteDialog.itsOn', { carrying }) }}
         <template v-if="!shouldDeleteEntries">{{
           $t('snippetDeleteDialog.theyKeepTheRestOf')
@@ -57,7 +59,7 @@ const isDestructive = computed(() => !isTag.value || (shouldDeleteEntries.value 
       <template v-else> {{ $t('snippetDeleteDialog.thisCanTBeUndone') }} </template>
     </p>
 
-    <label v-if="isTag && total" class="also">
+    <label v-if="total" class="also">
       <input v-model="shouldDeleteEntries" type="checkbox" />
       <span>{{ $t('snippetDeleteDialog.deleteCarryingToo', { carrying }) }}</span>
     </label>

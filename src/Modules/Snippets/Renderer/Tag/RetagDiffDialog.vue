@@ -2,6 +2,7 @@
 // Retag a saved diff. Tags are plaintext metadata beside the ciphertext, so this
 // rewrites them in place — the snapshot is never decrypted or re-encrypted.
 import { useTemplateRef } from 'vue'
+import { presentOf } from '../../../../Shared/Kernel/presentOf'
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { SnippetStore } from '../Library/SnippetStore'
 import TagChipsField from './TagChipsField.vue'
@@ -20,8 +21,7 @@ interface TagChips {
 const tagField = useTemplateRef<TagChips>('tagField')
 
 function submit(): void {
-  const field = tagField.value
-  if (!field) return
+  const field = presentOf(tagField.value, 'the tag field')
   emit('save', [...field.tags], field.newColors())
 }
 </script>

@@ -23,8 +23,8 @@ const isDetectionAsked = (entry: Deriving): boolean =>
 export function derivedFrom(
   ...[entry, content, detect]: [Deriving, string, (content: string) => string]
 ): Derived {
-  const isAsked = isDetectionAsked(entry) || entry.detected === undefined
-  const detected = isAsked ? detect(content) : (entry.detected ?? '')
+  const detected =
+    entry.detected === undefined || isDetectionAsked(entry) ? detect(content) : entry.detected
   const kept = detected === entry.detected ? entry.vars : undefined
   return {
     detected,

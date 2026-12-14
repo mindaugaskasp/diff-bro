@@ -7,12 +7,11 @@ export interface Growing<TEntry> {
 }
 
 function nodeIn<TEntry>(
-  ...[nodes, parts, depth]: [Map<string, Growing<TEntry>>, readonly string[], number]
+  ...[nodes, path, label]: [Map<string, Growing<TEntry>>, string, string]
 ): Growing<TEntry> {
-  const path = parts.slice(0, depth + 1).join('/')
   const fresh = {
     path,
-    label: parts[depth] ?? '',
+    label,
     items: [],
     children: new Map(),
     all: new Set<TEntry>()
@@ -29,8 +28,8 @@ export function isPlaced<TEntry>(
 ): boolean {
   let nodes = roots
   let leaf: Growing<TEntry> | null = null
-  for (const depth of parts.keys()) {
-    leaf = nodeIn(nodes, parts, depth)
+  for (const [depth, label] of parts.entries()) {
+    leaf = nodeIn(nodes, parts.slice(0, depth + 1).join('/'), label)
     leaf.all.add(entry)
     nodes = leaf.children
   }

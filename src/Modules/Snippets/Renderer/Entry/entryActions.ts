@@ -2,8 +2,8 @@ import { movedRows } from '../../../../Shared/Ui/Row/movedRows'
 import { derivedFrom } from '../../Domain/Language/derivedFrom'
 import { formatTagFor } from '../../Domain/Tag/formatTagFor'
 import type { SnippetEntry } from '../../Domain/Library/SnippetEntry'
+import { createEntry } from './createEntry'
 import { editedFields } from './editedFields'
-import { newEntry } from './newEntry'
 import type { Box } from '../Library/SnippetDesk'
 import type { EntryActions, SnippetSelf, SnippetStorePorts } from '../Library/SnippetStore'
 
@@ -22,28 +22,22 @@ const boxOf = (kept: { iv?: string; ['data']?: string }): Box => ({
   ['data']: kept.data ?? ''
 })
 
-function bindingFor({ desk }: SnippetStorePorts, entry: SnippetEntry): string {
-  return desk.bindingOf(entry.id ?? '', entry.aadSalt ?? '', entry.createdAt ?? 0)
+type Identified = SnippetEntry & { readonly id: string }
+
+const entryById = (entries: readonly SnippetEntry[], id: string | null): Identified | undefined =>
+  entries.find((kept): kept is Identified => kept.id === id)
+
+function bindingFor({ desk }: SnippetStorePorts, entry: Identified): string {
+  return desk.bindingOf(entry.id, entry.aadSalt ?? '', entry.createdAt ?? 0)
 }
 
 function creating(ports: SnippetStorePorts): Pick<EntryActions, 'create'> & ThisType<SnippetSelf> {
-  const { cipher, desk } = ports
   return {
     async create(draft): Promise<string | null> {
-      const bound = { id: crypto.randomUUID(), aadSalt: crypto.randomUUID(), createdAt: Date.now() }
-      const binding = desk.bindingOf(bound.id, bound.aadSalt, bound.createdAt)
-      const sealed = await cipher.seal(draft.content, binding)
-      if (!sealed.ok) {
-        this.keyError = sealed.error
-        return null
-      }
-      const format = formatTagFor(draft.language, draft.content, desk.detect)
-      const tags = this.registerTags([...(draft.tags ?? []), format], draft.tagColors)
-      const detected = desk.detect(draft.content)
-      this.entries.push(newEntry(draft, { bound, box: sealed.value, detected, tags }))
-      if (draft.shouldMark !== false) desk.markNewRow(bound.id)
-      this.persist()
-      return bound.id
+      const created = await createEntry(this, ports, draft)
+      if (created.ok) return created.value
+      this.keyError = created.error
+      return null
     }
   }
 }
@@ -52,7 +46,7 @@ function editing(ports: SnippetStorePorts): Pick<EntryActions, 'update'> & ThisT
   const { cipher, desk } = ports
   return {
     async update(id, change): Promise<void> {
-      const entry = this.entries.find((kept) => kept.id === id)
+      const entry = entryById(this.entries, id)
       if (!entry) return
       const sealed = await cipher.seal(change.content, bindingFor(ports, entry))
       if (!sealed.ok) {
@@ -77,18 +71,18 @@ function opening(ports: SnippetStorePorts): Opening & ThisType<SnippetSelf> {
   const { cipher, desk } = ports
   return {
     async load(id): Promise<string | null> {
-      const entry = this.entries.find((kept) => kept.id === id)
+      const entry = entryById(this.entries, id)
       if (!entry) return null
       const opened = await cipher.open(boxOf(entry), bindingFor(ports, entry))
       this.keyError = opened.ok ? null : opened.error
       if (!opened.ok) return null
       // It does not open under a key that works: tampered or corrupted.
-      if (opened.value === null) this.remove(entry.id ?? '')
+      if (opened.value === null) this.remove(entry.id)
       else keepDerived(this, entry, derivedFrom(entry, opened.value, desk.detect))
       return opened.value
     },
     async loadVersion(id, index): Promise<string | null> {
-      const entry = this.entries.find((kept) => kept.id === id)
+      const entry = entryById(this.entries, id)
       const version = entry?.history[index]
       if (!entry || !version) return null
       const opened = await cipher.open(boxOf(version), bindingFor(ports, entry))

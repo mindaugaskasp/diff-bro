@@ -4,6 +4,7 @@ import { ok } from '../../../../Shared/Kernel/ok'
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { cleanTag } from '../../Domain/Tag/cleanTag'
 import { EXAMPLE_SNIPPETS } from '../../Domain/Example/exampleSnippets'
+import { createEntry } from '../Entry/createEntry'
 import { parseSnippetImport } from '../../Domain/SnippetFile/parseSnippetImport'
 import type { SnippetBundle } from '../../Domain/SnippetFile/SnippetBundle'
 import { bundleOf } from './bundleOf'
@@ -34,18 +35,22 @@ function bundling(): Bundling & ThisType<SnippetSelf> {
   }
 }
 
-function seeding({ desk }: SnippetStorePorts): Seeding & ThisType<SnippetSelf> {
+function seeding(ports: SnippetStorePorts): Seeding & ThisType<SnippetSelf> {
   return {
     // Never marked: a seeded row is not one the person made.
     async seedExamples(): Promise<Result<null, string>> {
       for (const { nameKey, tags, ...seed } of EXAMPLE_SNIPPETS) {
         const draft = { ...seed, tags: [...tags], name: t(nameKey), shouldMark: false }
-        if ((await this.create(draft)) === null) return err(this.keyError ?? 'key-unavailable')
+        const created = await createEntry(this, ports, draft)
+        if (!created.ok) {
+          this.keyError = created.error
+          return created
+        }
       }
       return ok(null)
     },
     async importFromFile(): Promise<Result<number, string>> {
-      const file = await desk.pickTextFile()
+      const file = await ports.desk.pickTextFile()
       if (file === null) return err('cancelled')
       if (typeof file.content !== 'string') return ok(0)
       const parsed = parseSnippetImport(

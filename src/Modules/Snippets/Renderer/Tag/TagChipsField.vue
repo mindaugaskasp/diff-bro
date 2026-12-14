@@ -79,7 +79,7 @@ defineExpose(field)
         :key="suggested"
         type="button"
         class="tag-chip sugg"
-        :style="{ '--tc': store.colorOf(suggested) ?? undefined }"
+        :style="{ '--tc': field.colorFor(suggested) }"
         @mousedown.prevent
         @click="field.add(suggested)"
       >

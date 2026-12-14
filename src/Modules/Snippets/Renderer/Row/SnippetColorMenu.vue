@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { type Directive, computed, ref } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { clampMenu } from '../../../../Shared/Ui/Menu/clampMenu'
 import { isSecret } from '../../Domain/Secret/isSecret'
@@ -14,7 +14,6 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: [] }>()
 
-const panel = ref<HTMLElement | null>(null)
 const entry = computed(() => props.store.entries.find((kept) => kept.id === props.anchor.id))
 const isSecretEntry = computed(() => isSecret(entry.value))
 
@@ -38,10 +37,9 @@ const menu = useRowColorMenu({
 })
 
 const where = ref({ left: `${props.anchor.x.toString()}px`, top: `${props.anchor.y.toString()}px` })
-onMounted(() => {
-  if (!panel.value) return
-  panel.value.focus()
-  const box = panel.value.getBoundingClientRect()
+function placeAtAnchor(panel: HTMLElement): void {
+  panel.focus()
+  const box = panel.getBoundingClientRect()
   const spot = clampMenu({
     x: props.anchor.x,
     y: props.anchor.y,
@@ -49,13 +47,14 @@ onMounted(() => {
     view: { w: window.innerWidth, h: window.innerHeight }
   })
   where.value = { left: `${spot.x.toString()}px`, top: `${spot.y.toString()}px` }
-})
+}
+const vPlaced: Directive<HTMLElement> = { mounted: placeAtAnchor }
 </script>
 
 <template>
   <div class="rcm-backdrop" @pointerdown="close" @contextmenu.prevent="close">
     <div
-      ref="panel"
+      v-placed
       class="rcm"
       role="menu"
       tabindex="-1"

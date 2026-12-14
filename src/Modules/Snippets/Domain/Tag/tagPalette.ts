@@ -1,6 +1,6 @@
 // Twenty colours, evenly spaced around the OKLCH hue wheel at one lightness
 // and chroma, interleaved so two tags made in a row land on opposite sides.
-export const TAG_PALETTE: readonly string[] = [
+export const TAG_PALETTE: readonly [string, ...string[]] = [
   '#e9687e',
   '#c18f00',
   '#18b46d',
