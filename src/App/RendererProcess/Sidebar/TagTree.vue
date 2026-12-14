@@ -49,10 +49,14 @@ const special = (...[path, labelKey, entries]: [string, string, TEntry[]]): TagN
 const favorites = computed(() => special('★', 'tagTree.favorites', tree.value.favorites))
 const untagged = computed(() => special('∅', 'tagTree.untagged', tree.value.untagged))
 // A branch takes one colour: its top tag's, else the first tag under it with one.
-function branchColor(node: TagNode<TEntry>): string {
+interface Branch {
+  readonly path: string
+  readonly children: readonly Branch[]
+}
+function branchColor(node: Branch): string {
   const own = props.colorOf(node.path)
   if (own) return own
-  for (const child of node.children ?? []) {
+  for (const child of node.children) {
     const found = branchColor(child)
     if (found) return found
   }

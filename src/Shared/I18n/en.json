@@ -974,7 +974,6 @@
     "hideTheContentsAgain": "Hide the contents again",
     "show": "Show",
     "hide": "Hide",
-    "copiedToClipboard": "Copied to clipboard",
     "copyTheContents": "Copy the contents to the clipboard",
     "history": "History",
     "historyTip": "Every past edit, each diffed against the one before it",
@@ -1869,7 +1868,6 @@
     "pinned": "Pinned",
     "recent": "Recent",
     "quickTools": "Quick tools",
-    "nothingMatches": "Nothing here yet — save a diff or a snippet and it shows up.",
     "noSearchResults": "Nothing matches that search.",
     "day": {
       "today": "Today",

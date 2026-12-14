@@ -55,6 +55,30 @@ export default defineConfig({
           functions: 100,
           lines: 100
         },
+        'src/App/RendererProcess/Home/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Sidebar/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Snippets/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Vault/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
         'src/App/WindowApi/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Backup/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Clipboard/**': { statements: 100, branches: 100, functions: 100, lines: 100 },

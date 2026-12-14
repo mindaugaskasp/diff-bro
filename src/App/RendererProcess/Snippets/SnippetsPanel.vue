@@ -48,7 +48,8 @@ const indexOf = (entry: SnippetEntry): number =>
   (entry.favorite ? store.favorites() : store.others()).indexOf(entry)
 
 const reorder = provideRowReorder((group, from, onto) => {
-  shell.markMovedRow(store.reorder(group.split('|')[0] ?? '', from, onto) ?? '')
+  const moved = store.reorder(group.replace(/\|.*/su, ''), from, onto)
+  if (moved !== null) shell.markMovedRow(moved)
 })
 
 // A per-section count is worth the space only while a search or a tag filters.
@@ -64,11 +65,11 @@ useNewRowMarker({
   markedId: () => shell.lastCreatedRowId,
   locate: whereIs,
   retire: () => {
-    shell.clearNewRow(shell.lastCreatedRowId ?? '')
+    shell.lastCreatedRowId = null
   },
   onHidden: (id) => {
-    const name = store.entries.find((entry) => entry.id === id)?.name ?? ''
-    useDiffStore().showNotice(t('newRow.hiddenByFilter', { name }))
+    for (const { name } of store.entries.filter((entry) => entry.id === id))
+      useDiffStore().showNotice(t('newRow.hiddenByFilter', { name }))
   }
 })
 

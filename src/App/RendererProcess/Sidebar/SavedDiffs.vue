@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { SidebarEdge } from '../../../Modules/Settings/renderer'
 import { SidebarSearch, TagManagePopover } from '../../../Modules/Snippets/renderer'
 import { ToolsSection } from '../../../Modules/TextTools/renderer'
@@ -26,22 +26,19 @@ const shell = useUiStore()
 const tags = useSidebarTags()
 const size = useSidebarResize()
 
-const aside = useTemplateRef<HTMLElement>('aside')
 // Published so the toolbar's key buttons can centre on this column.
-let observer: ResizeObserver | null = null
-onMounted(() => {
-  observer = new ResizeObserver(([entry]) => {
-    if (entry) {
-      document.documentElement.style.setProperty(
-        '--sidebar-w',
-        `${String(entry.contentRect.width)}px`
-      )
-    }
-  })
-  if (aside.value) observer.observe(aside.value)
+const observer = new ResizeObserver((entries) => {
+  for (const entry of entries)
+    document.documentElement.style.setProperty(
+      '--sidebar-w',
+      `${String(entry.contentRect.width)}px`
+    )
 })
+function observeWidth(aside: unknown): void {
+  if (aside instanceof Element) observer.observe(aside)
+}
 onBeforeUnmount(() => {
-  observer?.disconnect()
+  observer.disconnect()
 })
 
 let timer: ReturnType<typeof setInterval> | undefined
@@ -75,7 +72,7 @@ const snippetStore = useSnippetStore()
 
 <template>
   <aside
-    ref="aside"
+    :ref="observeWidth"
     class="saved"
     :class="{ collapsed: settings.sidebarCollapsed, resizing: size.resizing.value }"
     :style="settings.sidebarCollapsed ? undefined : { width: `${size.width.value}px` }"
@@ -129,7 +126,7 @@ const snippetStore = useSnippetStore()
           :store="toolsStore"
           :run-command="run"
         />
-        <KeysPanel v-else-if="panel === 'keys'" :search="search" />
+        <KeysPanel v-else :search="search" />
       </div>
       <SidebarNotice :notice="shell.sidebarNotice" />
       <SidebarEdge :store="settings" @resize="size.start" />

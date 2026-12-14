@@ -32,12 +32,12 @@ onMounted(async () => {
 })
 
 async function onSubmit(): Promise<void> {
-  const field = tagField.value
+  const fields = [tagField.value].filter((field) => field !== null)
   await submit({
     name: name.value.trim(),
     ttlHours: isSecure.value ? ttl.value : null,
-    tags: field ? [...field.tags] : [],
-    colors: field ? field.newColors() : {}
+    tags: fields.flatMap((field) => [...field.tags]),
+    colors: Object.fromEntries(fields.flatMap((field) => Object.entries(field.newColors())))
   })
 }
 </script>

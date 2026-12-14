@@ -21,16 +21,10 @@ const choices = computed(() => [
   { action: 'import', label: t('snippetsPanel.importSnippetsFromAFile'), icon: 'arrow-down' }
 ])
 
-const ACTIONS: Readonly<Record<string, () => void>> = {
-  open: (): void => {
-    run('open-file-as-snippet')
-  },
-  export: (): void => {
-    store.askExport({ all: true })
-  },
-  import: (): void => {
-    store.isImportPending = true
-  }
+function pick(action: string): void {
+  if (action === 'open') run('open-file-as-snippet')
+  else if (action === 'export') store.askExport({ all: true })
+  else store.isImportPending = true
 }
 </script>
 
@@ -39,6 +33,6 @@ const ACTIONS: Readonly<Record<string, () => void>> = {
     :label="$t('snippetsPanel.moreActions')"
     :items="choices"
     trigger-class="btn btn-icon"
-    @pick="ACTIONS[$event]?.()"
+    @pick="pick"
   />
 </template>

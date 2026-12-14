@@ -79,9 +79,7 @@ const hasHistory = computed(
 // A picture of a diagram IS the diagram; a picture of text is a worse copy.
 const isMermaid = computed(() => props.language === 'mermaid')
 const copyTip = computed(() =>
-  isTextCopied.value
-    ? t('snippetEditorActions.copiedToClipboard')
-    : t('snippetEditorActions.copyTheContents')
+  isTextCopied.value ? t('common.copied') : t('snippetEditorActions.copyTheContents')
 )
 
 const formatControl = useSnippetFormat({
@@ -149,7 +147,7 @@ defineExpose({
     :class="{ copied: isTextCopied }"
     data-tour="snippet-copy"
     :disabled="!hasContent"
-    :data-tip="isTextCopied ? $t('common.copied') : copyTip"
+    :data-tip="copyTip"
     :aria-label="$t('common.copy')"
     @click="emit('copy')"
   >

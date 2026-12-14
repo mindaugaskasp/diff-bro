@@ -102,9 +102,8 @@ const isEmpty = computed(
       </div>
     </section>
 
-    <p v-if="isEmpty" class="home-empty">
-      {{ query ? $t('homePanel.noSearchResults') : $t('homePanel.nothingMatches') }}
-    </p>
+    <!-- Only a search empties Home: without one the quick tools are always there. -->
+    <p v-if="isEmpty" class="home-empty">{{ $t('homePanel.noSearchResults') }}</p>
   </div>
 </template>
 

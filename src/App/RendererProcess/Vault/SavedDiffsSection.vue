@@ -40,7 +40,7 @@ const groupOf = (...[entry, section]: [SavedEntry, string]): string =>
 const indexOf = (entry: SavedEntry): number =>
   vault[storeGroup(entry)]().findIndex((row) => row.id === entry.id)
 const reorder = provideRowReorder((group, from, onto) => {
-  const moved = vault.reorder(group.split('|')[0] ?? '', from, onto)
+  const moved = vault.reorder(group.replace(/\|.*/su, ''), from, onto)
   if (moved !== null) shell.markMovedRow(moved)
 })
 const hasOwn = computed(() => vault.activeDiffs().some((entry) => !entry.from))
@@ -55,12 +55,13 @@ useNewRowMarker({
       ? 'filtered'
       : 'elsewhere'
   },
+  // The marker cancels this timer whenever the mark changes, so it is still ours.
   retire: () => {
-    shell.clearNewRow(shell.lastCreatedRowId ?? '')
+    shell.lastCreatedRowId = null
   },
   onHidden: (id) => {
-    const name = vault.activeDiffs().find((entry) => entry.id === id)?.name ?? ''
-    useDiffStore().showNotice(t('newRow.hiddenByFilter', { name }))
+    for (const { name } of vault.activeDiffs().filter((entry) => entry.id === id))
+      useDiffStore().showNotice(t('newRow.hiddenByFilter', { name }))
   }
 })
 

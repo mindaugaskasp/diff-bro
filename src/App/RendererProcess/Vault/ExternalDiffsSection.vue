@@ -40,12 +40,13 @@ useNewRowMarker({
     if (rows.value.some((row) => row.entry.id === id)) return 'visible'
     return vault.receivedDiffs().some((entry) => entry.id === id) ? 'filtered' : 'elsewhere'
   },
+  // The marker cancels this timer whenever the mark changes, so it is still ours.
   retire: () => {
-    shell.clearNewRow(shell.lastCreatedRowId ?? '')
+    shell.lastCreatedRowId = null
   },
   onHidden: (id) => {
-    const name = vault.receivedDiffs().find((entry) => entry.id === id)?.name ?? ''
-    useDiffStore().showNotice(t('newRow.hiddenByFilter', { name }))
+    for (const { name } of vault.receivedDiffs().filter((entry) => entry.id === id))
+      useDiffStore().showNotice(t('newRow.hiddenByFilter', { name }))
   }
 })
 
