@@ -7,16 +7,42 @@ where the concept lives in this repo.
 ## Electron & process model
 
 - **Main process** — the trusted Node.js process. Has `fs`, `crypto`, dialogs,
-  and the OS keychain. All privileged work happens here (`src/main/`).
+  and the OS keychain. All privileged work happens here: the shell in
+  `src/App/MainProcess/` and each module's `Application/` and
+  `Infrastructure/`.
 - **Renderer process** — the sandboxed UI process (Chromium + Vue). No Node, no
-  `fs`, no network. Treated as untrusted (`src/App/RendererProcess/`, `src/Modules/*/Renderer/`).
-- **Preload** — a small script that runs in the renderer with limited bridge
-  access and exposes `window.api`, the _only_ channel to main
-  (`src/preload/index.js`).
+  `fs`, no network. Treated as untrusted (`src/App/RendererProcess/`,
+  `src/Modules/*/Renderer/`, `src/Shared/Ui/`).
+- **Preload** — Electron's name for the script that runs in a window before its
+  page, with a bridge to main; here it builds `window.api`, the _only_ channel
+  to main. The code is `src/App/WindowApi/`; "preload" survives only where
+  Electron names it (`webPreferences.preload`, `tsconfig.preload.json`, the build
+  entry).
+- **MainProcess** — `src/App/MainProcess/`: the shell's main-process half.
+  Boots the app, builds every module's routes from the ports it lends them, and
+  holds the windows, menus, tray and security fences.
+- **WindowApi** — `src/App/WindowApi/`, and the type of the `window.api` it
+  builds: one method per channel, plus adapters that keep older shapes.
+- **RendererProcess** — `src/App/RendererProcess/`: the Vue app's shell. Its
+  pages and entries, the command registry, the in-app menu, and the code that
+  creates each module's store once and hands it its ports.
+- **Module** — one feature across every process, in `src/Modules/<Name>/`, in
+  up to five layers (`Domain`, `Contract`, `Application`, `Infrastructure`,
+  `Renderer`). A module never imports another module or `App`.
+- **Surface** — the one file of a module that code outside it may import:
+  `index.ts` for main, `renderer.ts` for the renderer.
+- **Port** — an interface a module needs something outside it to implement,
+  such as `Persistence` (`src/Shared/Ports/`); `App` passes the implementation
+  in.
 - **IPC** — _Inter-Process Communication._ Named message channels the two
-  processes talk over: `ipcMain.handle('channel', …)` in main,
-  `ipcRenderer.invoke('channel', …)` from preload. See
+  processes talk over: `ipcMain.handle` in main (`startModules.ts`),
+  `ipcRenderer.invoke` in the preload (`src/App/WindowApi/index.ts`). See
   [ipc-security.md](ipc-security.md).
+- **Channel** — one IPC request and its answer, defined once with
+  `defineChannel` in a module's `Contract/`: a name, a Zod schema for the
+  request and a `Result` schema for the answer (`src/Shared/Ipc/`).
+- **Result** — what a channel answers: `{ ok: true, value }` or
+  `{ ok: false, error }` (`src/Shared/Kernel/Result.ts`).
 - **contextIsolation** — Electron setting that keeps the preload's and page's
   JavaScript worlds separate, so a page can't reach Electron internals.
 - **sandbox** — OS-level process sandbox for the renderer; blocks direct system
@@ -28,11 +54,11 @@ where the concept lives in this repo.
 
 - **Type icon** — what a saved diff or snippet leads with wherever it is listed:
   one icon per family of language or format, in a hued well
-  (`utils/rowKind.js`).
+  (`src/Shared/Ui/Row/rowKind.ts`).
 - **Kind** — the short word on a row's second line naming its language or
   format ("Claude prompt", "Spreadsheet").
 - **Shelf** — Quick Look with nothing typed: Pinned, Recent, then the tools used
-  last (`utils/quickLook.js`).
+  last (`src/Modules/QuickLook/Domain/shelfRows.ts`).
 
 ## Text tools
 
@@ -46,7 +72,8 @@ where the concept lives in this repo.
 'self'`, `object-src 'none'`) that blocks outbound requests and plugins — the
   second layer behind the network kill switch.
 - **Kill switch** — `webRequest.onBeforeRequest` handler that cancels every
-  network request that isn't `file:`/`blob:`/`data:` (`src/main/security.js`).
+  network request that isn't `file:`/`blob:`/`data:`
+  (`src/App/MainProcess/Security/installNetworkKillSwitch.ts`).
 - **safeStorage** — Electron's OS-backed secret store (Keychain on macOS, DPAPI
   on Windows, libsecret on Linux). Encrypts keys at rest.
 - **DPAPI** — _Data Protection API_, the Windows secret-encryption service
@@ -64,7 +91,7 @@ where the concept lives in this repo.
   The `.xlsx` reader caps input, per-entry, total, and ratio.
 - **Provenance allowlist** — main only reads a file path the user actually
   chose (dialog or real drop); a path the renderer invents is refused
-  (`src/App/MainProcess/Comparison/comparison.ts`).
+  (`ReadGateService` in `src/Modules/Comparison`).
 
 ## Cryptography (sharing & vault)
 
@@ -88,7 +115,9 @@ where the concept lives in this repo.
 ## File formats & parsing
 
 - **Adapter** — a small module turning a raw file into a `{ kind, … }`
-  **comparable** the viewer understands (`src/renderer/src/adapters/`).
+  **comparable** the viewer understands
+  (`src/Modules/Comparison/Domain/Adapter/`, listed in
+  `src/App/RendererProcess/Comparison/adapterFor.ts`).
 - **Comparable** — the normalized shape a viewer renders: `{ kind:'text', … }`
   or `{ kind:'spreadsheet', … }`.
 - **OOXML** — _Office Open XML_, the `.xlsx`/`.docx` format: a ZIP archive of
@@ -103,7 +132,7 @@ where the concept lives in this repo.
 - **Lockfile** — the file a package manager writes to pin the exact version of
   every dependency actually installed (`package-lock.json`, `pnpm-lock.yaml`,
   `yarn.lock`, `go.sum`, `composer.lock`). Diff Bro reads five of them as
-  dependency SETS rather than as text (`utils/lockfile/`).
+  dependency SETS rather than as text (`src/Modules/Comparison/Domain/Lockfile/`).
 - **Direct vs transitive** — a direct (or "asked for") dependency is one the
   project's own manifest names; a transitive one was pulled in by something else.
   Only some lockfile formats record the difference, and the ones that do not say
@@ -114,7 +143,7 @@ where the concept lives in this repo.
   grid's Match-rows panel and applied by `matchRowsByKey` (`src/Modules/Spreadsheet/Domain`). It is what
   lets the same export, sorted differently, read as the figures that moved.
 - **Header row** — the row whose labels name the columns. Found by scanning the
-  first few rows (`headerPairing`), because an exported pack opens with a title
+  first few rows (`headerPairing`, `src/Modules/Spreadsheet/Domain`), because an exported pack opens with a title
   and a date before it; without one, columns pair by position.
 - **Monaco** — the VS Code editor component, used for the text diff view.
 - **Mermaid** — the text-to-diagram library used to render `mermaid` snippets.
@@ -135,9 +164,9 @@ where the concept lives in this repo.
 
 - **Band / band-row** — a full-width horizontal strip that vertically centres
   its content with flexbox and shares a height with its peers, so nothing
-  drifts (`Shared/Ui/GlobalStyles/ui.css`).
+  drifts (`src/Shared/Ui/GlobalStyles/ui.css`).
 - **Token** — a design-system variable (color, radius, type size, spacing) in
-  `Shared/Ui/GlobalStyles/tokens.css` / `themes.css`; hardcoded literals are rejected by
+  `src/Shared/Ui/GlobalStyles/tokens.css` / `themes.css`; hardcoded literals are rejected by
   `scripts/check-style-tokens.mjs`.
 - **Vault** — the encrypted local store of saved diffs.
 - **Sealing** — producing a shareable, signed-and-encrypted `.diffbro` file.
@@ -145,15 +174,16 @@ where the concept lives in this repo.
   viewer from it.
 - **Pane label** — the file name at the top right of each side of a
   comparison; clicking it replaces that side. Split views name each half,
-  single-column views show both names together (`PaneLabels.vue`).
+  single-column views show both names together
+  (`src/Modules/Comparison/Renderer/Components/PaneLabels.vue`).
 - **System theme** — the default theme choice. It shows Light or Dark to match
   the OS and follows it live; a named theme or Toggle Light/Dark replaces it.
   It's a choice, not a palette, so it isn't one of the 20 in `THEMES` and is
-  never a day's rotation (`SYSTEM_TILE` in `utils/themes.js`).
+  never a day's rotation (`SYSTEM_TILE`, `src/Modules/Settings/Domain/Theme/`).
 - **Tour** — a short walk-through the user does on sample content. Each step
   names one action and advances only when it is performed; only Skip ends a
   tour. A tour is data, `{ id, introducedIn, steps }`, with its seen state kept
-  per id (`features/onboarding/tourRegistry.js`).
+  per id (`src/Modules/Onboarding/Domain/Tour/tours.ts`).
 - **Coach mark** — a tour step's card beside the control it rings. It never
   dims or blocks the window, and hides while its target is off screen or
   covered.
@@ -166,7 +196,7 @@ where the concept lives in this repo.
 - **Daily tip** — the "Did you know?" card at the top right, one a day, the
   first time the window comes to the front on a new local date. It waits for
   tours, cards and dialogs. Knew this already drops it for good; **Show me**
-  rings the control it means (`features/onboarding/tips.js`).
+  rings the control it means (`src/Modules/Onboarding/Domain/Tip/tips.ts`).
 
 ## Editing session
 
@@ -248,7 +278,7 @@ literally).
   so a single machine cannot take every slot the listener has.
 - **DNS-SD** — _DNS Service Discovery._ The record layout (PTR, SRV, TXT) mDNS
   uses to say which services a device offers (`encodeAnnouncement.ts`,
-  `decodePacket.ts`).
+  `decodePacket.ts`, `src/Modules/LAN/Infrastructure/Discovery/`).
 - **Pairing code** — the one-time six-character code shown on the screen of the
   person being added and typed by the person adding (`pairingCodes.ts`).
 - **Confirm code** — the four characters both screens show after a correct

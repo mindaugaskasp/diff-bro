@@ -65,7 +65,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\electron-builder\Cache\winCodeSig
 ## Windows: the login item is set at runtime, not by the installer
 
 Settings ▸ Desktop ▸ _Start Diff Bro when I sign in_ calls
-`app.setLoginItemSettings` (`src/main/tray.js`), which writes an
+`app.setLoginItemSettings` (`src/App/MainProcess/Tray/setStartAtLogin.ts`), which writes an
 `HKCU\…\Run` entry pointing at `process.execPath` with a `--hidden` argument.
 The installer does not create one and the setting is **off** by default, so a
 fresh install acquires nothing at sign-in until someone asks for it.

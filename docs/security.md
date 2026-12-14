@@ -54,10 +54,11 @@ leaves through their mail client. It is off until the user turns it on. See
 no socket to do it. The interpreter you pick can, and so can your script. It is
 off until you enable a language. See [Running a snippet](#running-a-snippet).
 
-**Reading a file out of git does not change it either.** `src/main/gitRepo.js`
-spawns `git` to answer two questions — where the repository begins, and what a
-file looked like at a revision — the same way `gitTool.js` already spawns it to
-register the difftool. A subprocess is not a network client, and the vocabulary
+**Reading a file out of git does not change it either.** The Merge module's
+`GitGateway` (`src/Modules/Merge/Infrastructure/`) spawns `git` to answer two
+questions — where the repository begins, and what a file looked like at a
+revision — the same way `gitConfig.ts` beside it spawns it to register the
+difftool. A subprocess is not a network client, and the vocabulary
 is `rev-parse` and `show`: nothing that can fetch, pull, clone or `ls-remote` is
 reachable, so git cannot be asked to open a socket on the app's behalf.
 
@@ -67,10 +68,11 @@ repo-local config has been an execution vector before:
 - `execFile` with a FIXED argv, never a shell.
 - **No renderer reaches git at all.** There is no `git:*` IPC handler: the only
   caller is the CLI, whose arguments main parsed itself, and the file it reads
-  out of a revision is staged and vouched for through `allowCliPath` like any
-  other path. An IPC that took a path from the renderer would be an
+  out of a revision is staged and vouched for (`vouchFor`, in
+  `src/App/MainProcess/Cli/cliRoute.ts`) like any other path. An IPC that took a path from the renderer would be an
   arbitrary-file-read primitive for anything committed in any repository on the
-  machine, which is exactly what `files.js`'s allowlist exists to prevent.
+  machine, which is exactly what the Comparison module's provenance allowlist
+  (`ReadGateService`) exists to prevent.
 - A revision is validated against a narrow pattern, may never begin with `-`,
   and is followed by `--end-of-options`; a path may not be absolute and may not
   contain `..`.
@@ -138,7 +140,7 @@ against and nothing is demoted: guessing would drop a real conflict.
 
 The three inputs are read out of git's index (`:1:`/`:2:`/`:3:`) through the
 same argv fence as any other git call — fixed vectors, `--end-of-options`, the
-path checked as `readBlobArgs` checks it, and the stage one of three integers
+path checked as `blobVector` checks it (`repositoryPath`), and the stage one of three integers
 the app chooses. `name-rev` labels the panes with the branches, and takes only
 `HEAD` or `MERGE_HEAD`: literals, never a string from anywhere. All of it is
 still untrusted input, so the binary refusal applies to each.
@@ -153,8 +155,9 @@ there would tell git the conflict was resolved before anyone had looked at it.
 All filesystem access lives in the main process; the renderer only asks. Because
 the threat model assumes the renderer can be compromised, `file:read` will not
 serve an arbitrary path: a path is readable only after it was returned by the
-open dialog or registered from a **real** OS drag-drop (the preload registers it
-via `webUtils.getPathForFile` before the read is requested). A path the renderer
+open dialog or registered from a **real** OS drag-drop (the preload,
+`src/App/WindowApi/composeWindowApi.ts`, registers it via
+`webUtils.getPathForFile` before the read is requested). A path the renderer
 merely invents is refused, and reads under `userData` are denied outright — so a
 compromised renderer can't turn `file:read` into an arbitrary-file-read primitive
 (SSH keys, tokens, or the key files themselves on installs with no OS keychain).
@@ -171,7 +174,7 @@ nothing. What is selected is the encrypted store file, never a decrypted copy.
 
 An "Open with" launch is a second instance carrying paths and no verb. The paths
 come from the OS, never from the renderer, and they are vouched for in MAIN with
-`allowCliPath` before the command is delivered — the same bounded allow-list
+`vouchFor` before the command is delivered — the same bounded allow-list
 `diffbro compare` already uses, so `file:read` will serve them and nothing else.
 No IPC handler was added for it: the command rides the existing `cli:command`
 channel and its `cli:ready` pending queue.
@@ -548,7 +551,8 @@ is bounded rather than assumed away:
 **Export as file** writes a snippet's plaintext where the user picks, through
 `diff:exportFile`, still the one handler that writes renderer-supplied text.
 Its `text` format takes a display name; main strips path characters and keeps
-the extension only when it is one of the snippet syntaxes' (`exportTarget.js`),
+the extension only when it is one of the snippet syntaxes' (`exportTarget.ts`,
+`src/Modules/ImageExport/Domain/`),
 otherwise `.txt`, so the renderer cannot ask for an executable one. A secret
 snippet refuses it, for the same reason it refuses Copy as file.
 
@@ -624,7 +628,7 @@ category (or the whole library) can be exported as a passphrase-protected,
 **signed** `.diffbrosnip` file — no recipient key exchange needed. On import, a
 decryptable file is still treated as hostile (the passphrase gates
 confidentiality, not the sender's honesty): the main process validates the
-bundle's shape and enforces count/size caps (`validateSnippetBundle`) before the
+bundle's shape and enforces count/size caps (`bundleRefusal`, `SNIPPET_LIMITS`) before the
 renderer touches it, so a malformed-but-decryptable file can't half-write state
 or blow the localStorage quota. The same check guards the config-restore path.
 

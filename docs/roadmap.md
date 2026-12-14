@@ -18,7 +18,7 @@ same grid.
 
 ```mermaid
 flowchart TB
-  subgraph mainp["main — src/main/xlsx/"]
+  subgraph mainp["main — src/Modules/Spreadsheet/"]
     direction TB
     z["unzip.js — bomb caps"]
     p["parse.js · styles.js — sharedStrings · workbook<br>rels · number formats · hidden state"]
@@ -37,7 +37,7 @@ flowchart TB
   end
 ```
 
-- Capture is not evaluation: nothing in `src/main/xlsx/` computes a formula, and
+- Capture is not evaluation: nothing in `src/Modules/Spreadsheet/` computes a formula, and
   the reader still refuses a DOCTYPE and caps every part it inflates
 
 **Reopened.** The track closed against a _model_ diff. Comparing _data_ — a
@@ -60,7 +60,7 @@ flowchart LR
 
 **1 · row identity** and **2 · header row offset** are done.
 
-- `matchRowsByKey.js` pairs rows by one column or several, wherever they sit, so
+- `matchRowsByKey.ts` pairs rows by one column or several, wherever they sit, so
   a re-sorted export reads as the figures that moved. Duplicate keys pair in
   order of occurrence and are COUNTED, never hidden — the panel says so
 - `headerPairing` scans for the first row that reads as a header (capped at 10)
@@ -82,7 +82,7 @@ flowchart LR
   formulas sharing a prefix compare EQUAL; `maxMetaCells` (`sheet.js:137`) drops
   formula and format comparison past 100k cells; `csvAdapter` sets `truncated`
   and nothing renders it. A cap that hides is worse than a cap
-- **Tolerance** takes a threshold of your own now (`useToleranceChoice.js`,
+- **Tolerance** takes a threshold of your own now (`useToleranceChoice.ts`,
   percentage or raw), but it is still global and still `abs` OR `pct`
   (`alignRows.js:39-40`); materiality is "under €100 AND under 0.5%", per
   column. Date serials are now exempt (`meta.dt` — a percentage of 45870 is
@@ -109,7 +109,7 @@ Off the board, unsequenced:
 - **statement mode** — match rows by a date+amount key and show only what is
   unmatched, rather than aligning positionally. It is the bank-statement and
   ledger shape, and the same one a household needs for "what is new since last
-  month" (`alignRows.js`, `opts.keyColumn`)
+  month" (`alignRows.ts`, `opts.keyColumn`)
 - **reconciliation** — many-to-one matching, unmatched on both sides,
   group-by-account rollups. A different engine from row alignment: decide
   whether the track goes there before building toward it
@@ -126,7 +126,7 @@ Off the board, unsequenced:
 ## Diagrams
 
 **Built** — `.mmd` pairs compare as pictures: both sides parse through mermaid's
-own `getData()` (`diagramModel.js`), the graphs diff (`diagramDiff.js`, renames
+own `getData()` (`diagramModel.ts`), the graphs diff (`diagramDiff.js`, renames
 paired on label), and one union source carrying both revisions renders once
 (`diagramUnion.js`) so a single layout means an unchanged node cannot drift.
 Focus keeps the changes plus a ring of context and says what it hid

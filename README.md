@@ -79,12 +79,14 @@ Everything in detail: [features](docs/features.md).
 
 ## Build from source
 
-Needs **Node 22.18+**.
+Needs **Node 22.18+**. The app is strict TypeScript: Electron, Vue 3 and Pinia,
+one folder per feature under `src/Modules/`, the shell in `src/App/` — see
+[Architecture](docs/architecture.md).
 
 ```bash
 npm install
 npm run dev      # run it
-npm run check    # lint + tests
+npm run check    # lint, types, architecture, tests at 100% coverage, build
 ```
 
 No local Node? Run it in Docker instead — see [docker/README.md](docker/README.md).
