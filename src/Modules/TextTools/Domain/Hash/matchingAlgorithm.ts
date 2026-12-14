@@ -6,7 +6,9 @@ export interface DigestMatch {
 
 // A pasted digest arrives with spaces, a file name after it, or in the other case.
 function pastedDigest(pasted: string): string {
-  return pasted.trim().split(/\s+/).at(0)?.toLowerCase() ?? ''
+  const trimmed = pasted.trim()
+  const end = trimmed.search(/\s/)
+  return (end === -1 ? trimmed : trimmed.slice(0, end)).toLowerCase()
 }
 
 export function matchingAlgorithm(

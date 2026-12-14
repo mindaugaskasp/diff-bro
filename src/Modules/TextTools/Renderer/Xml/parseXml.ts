@@ -6,14 +6,11 @@ export type ParsedXml =
   | { readonly root: XmlNode }
   | { readonly error: string; readonly line?: number; readonly column?: number }
 
-function isText(node: ChildNode): boolean {
-  return node.nodeType === Node.TEXT_NODE || node.nodeType === Node.CDATA_SECTION_NODE
-}
-
 function nodeOf(element: Element): XmlNode {
+  // A CDATA section is a Text node too.
   const text = [...element.childNodes]
-    .filter(isText)
-    .map((node) => node.nodeValue ?? '')
+    .filter((node) => node instanceof Text)
+    .map((node) => node.data)
     .join('')
   return {
     name: element.nodeName,

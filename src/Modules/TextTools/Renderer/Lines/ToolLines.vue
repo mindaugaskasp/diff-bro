@@ -4,7 +4,7 @@ import type { CopyText } from '../../../../Shared/Ports/CopyText'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
 import type { FindMode } from '../../Domain/Lines/replaceText'
-import { transformLines } from '../../Domain/Lines/transformLines'
+import { type LinesOutcome, transformLines } from '../../Domain/Lines/transformLines'
 import { offerToolOutput } from '../ToolPanel/offerToolOutput'
 import { useCopy } from '../ToolPanel/useCopy'
 import { useToolDraft } from '../ToolPanel/useToolDraft'
@@ -56,19 +56,18 @@ const transformed = computed(() =>
     separator: joiner.value + (isPerLine.value ? '\n' : '')
   })
 )
-const error = computed(() => ('error' in transformed.value ? transformed.value.error : ''))
 const output = computed(() => ('output' in transformed.value ? transformed.value.output : ''))
 
 const countOf = (count: number, word: string): string =>
   `${String(count)} ${word}${count === 1 ? '' : 's'}`
 
-const summary = computed(() => {
-  if ('error' in transformed.value) return ''
-  const { count } = transformed.value
+type LineCount = Extract<LinesOutcome, { count: unknown }>['count']
+
+const summaryOf = (count: LineCount): string => {
   const dupes = count.dupes > 0 ? ` · ${countOf(count.dupes, 'dup')}` : ''
   const replaced = count.replaced > 0 ? ` · ${String(count.replaced)} replaced` : ''
   return `${String(count.in)} → ${countOf(count.out, 'line')}${dupes}${replaced}`
-})
+}
 
 const { copied, copy } = useCopy((text) => props.copyText(text))
 
@@ -158,11 +157,12 @@ offerToolOutput(
       </div>
     </div>
 
-    <p v-if="error" class="tln-err">{{ error }}</p>
+    <p v-if="'error' in transformed" class="tln-err">{{ transformed.error }}</p>
     <div v-else class="tln-block">
       <div class="tln-bh">
         <span
-          >{{ $t('toolLines.result') }} <span class="tln-count">· {{ summary }}</span></span
+          >{{ $t('toolLines.result') }}
+          <span class="tln-count">· {{ summaryOf(transformed.count) }}</span></span
         >
         <button
           class="tln-copy"

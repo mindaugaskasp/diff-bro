@@ -2,6 +2,7 @@ import type { Align, Block, BulletEntry } from './Block'
 import { BlockParser } from './BlockParser'
 import type { Inline } from './Inline'
 import { parseMarkdownInline } from './parseMarkdownInline'
+import { groupOf } from '../../../../Shared/Kernel/groupOf'
 
 const HEADING = /^(#{1,6})\s+(.*)$/
 const QUOTE_LINE = /^>\s?(.*)$/
@@ -64,7 +65,8 @@ export class MarkdownParser extends BlockParser {
 
   private takeLineBlock(): Block {
     const line = this.line
-    if (HEADING.test(line)) return this.takeHeading()
+    const heading = HEADING.exec(line)
+    if (heading) return this.takeHeading(heading)
     if (QUOTE_LINE.test(line)) return this.takeQuote()
     if (TABLE_ROW.test(line) && TABLE_RULE.test(this.peek(1))) return this.takeTable()
     return this.takeListOrParagraph()
@@ -83,13 +85,17 @@ export class MarkdownParser extends BlockParser {
     return { type: 'code', code: body.join('\n') }
   }
 
-  private takeHeading(): Block {
-    const [, hashes = '', title = ''] = HEADING.exec(this.takeLine()) ?? []
-    return { type: 'heading', level: hashes.length, inlines: parseMarkdownInline(title) }
+  private takeHeading(heading: RegExpExecArray): Block {
+    this.skipLine()
+    return {
+      type: 'heading',
+      level: groupOf(heading, 1).length,
+      inlines: parseMarkdownInline(groupOf(heading, 2))
+    }
   }
 
   private takeQuote(): Block {
-    const quoted = this.takeMatches(QUOTE_LINE).map((match) => match[1] ?? '')
+    const quoted = this.takeMatches(QUOTE_LINE).map((match) => groupOf(match, 1))
     return { type: 'quote', children: new MarkdownParser(quoted.join('\n')).parse() }
   }
 

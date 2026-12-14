@@ -16,8 +16,6 @@ const ALIGNMENTS: ReadonlyMap<string, Align> = new Map<string, Align>([
 const HEADING = /^H([1-6])$/
 const NO_INLINE: ReadonlySet<string> = new Set(['BR', 'INPUT'])
 
-const textOf = (node: Node): string => node.textContent ?? ''
-
 function inlinesOf(parent: Node): Inline[] {
   return [...parent.childNodes].flatMap((child) => inlineOf(child) ?? [])
 }
@@ -25,9 +23,9 @@ function inlinesOf(parent: Node): Inline[] {
 function elementInline(element: Element): Inline | null {
   const emphasis = EMPHASES.get(element.nodeName)
   if (emphasis) return { type: emphasis, inlines: inlinesOf(element) }
-  if (element.nodeName === 'CODE') return { type: 'code', text: textOf(element) }
+  if (element.nodeName === 'CODE') return { type: 'code', text: element.textContent }
   if (!element.classList.contains('ji-link')) return null
-  return { type: 'link', label: textOf(element), href: element.getAttribute('title') ?? '' }
+  return { type: 'link', label: element.textContent, href: element.getAttribute('title') ?? '' }
 }
 
 const textInline = (text: string): Inline | null => (text === '' ? null : { type: 'text', text })
@@ -35,9 +33,9 @@ const textInline = (text: string): Inline | null => (text === '' ? null : { type
 // An element off the whitelist comes back as its text and nothing more, so what
 // reached the DOM can never become markup (hard rule 8).
 function inlineOf(child: Node): Inline | null {
-  if (child.nodeType === Node.TEXT_NODE) return textInline(child.nodeValue ?? '')
+  if (child instanceof Text) return textInline(child.data)
   if (!(child instanceof Element) || NO_INLINE.has(child.nodeName)) return null
-  return elementInline(child) ?? textInline(textOf(child))
+  return elementInline(child) ?? textInline(child.textContent)
 }
 
 // A <br> is a break inside one block, so the children are cut into runs.
@@ -59,8 +57,7 @@ function entryOf(entry: Element): BulletEntry {
   return { depth, inlines: inlinesOf(entry), isTask: true, isChecked: box.checked }
 }
 
-const alignOf = (cell: Element): Align =>
-  cell instanceof HTMLElement ? (ALIGNMENTS.get(cell.style.textAlign) ?? null) : null
+const alignOf = (cell: HTMLElement): Align => ALIGNMENTS.get(cell.style.textAlign) ?? null
 
 function tableBlock(table: Element): Block {
   const head = [...table.querySelectorAll('thead th')]
@@ -69,12 +66,12 @@ function tableBlock(table: Element): Block {
   )
   // Alignment belongs to a column, so it is read off whichever row exists.
   const columns = head.length > 0 ? head : [...table.querySelectorAll('tbody tr:first-child > *')]
-  const align = columns.map(alignOf)
+  const align = columns.filter((cell) => cell instanceof HTMLElement).map(alignOf)
   return { type: 'table', align: align.some(Boolean) ? align : [], head: head.map(inlinesOf), rows }
 }
 
 function containerBlock(element: Element): Block {
-  if (element.nodeName === 'PRE') return { type: 'code', code: textOf(element) }
+  if (element.nodeName === 'PRE') return { type: 'code', code: element.textContent }
   if (element.nodeName === 'BLOCKQUOTE') {
     return {
       type: 'quote',
@@ -99,7 +96,7 @@ function blockOf(element: Element): Block {
   }
 }
 
-const hasInk = (node: Node): boolean => node.nodeName === 'BR' || textOf(node).trim() !== ''
+const hasInk = (node: Node): boolean => node.nodeName === 'BR' || Boolean(node.textContent?.trim())
 
 // Each block element on its own, and each run of loose nodes between them as one group.
 function topLevelGroups(root: Element): (Element | Node[])[] {

@@ -1,4 +1,4 @@
-import { faultMessage } from '../Regex/faultMessage'
+import { faultMessage } from '../../../../Shared/Kernel/faultMessage'
 import { type Position, positionAt } from '../TextFormat/positionAt'
 import type { Validity } from '../TextFormat/Validity'
 

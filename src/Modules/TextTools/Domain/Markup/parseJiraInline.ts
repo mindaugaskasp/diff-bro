@@ -1,5 +1,6 @@
 import type { Emphasis, Inline } from './Inline'
 import { type InlineToken, scanInline } from './scanInline'
+import { groupOf } from '../../../../Shared/Kernel/groupOf'
 
 const EMPHASIS: ReadonlyMap<string, Emphasis> = new Map<string, Emphasis>([
   ['*', 'strong'],
@@ -49,10 +50,10 @@ function tokenAt(text: string, cursor: number): InlineToken | null {
   const rest = text.slice(cursor)
   const monospace = MONOSPACE.exec(rest)
   if (monospace) {
-    return { length: monospace[0].length, node: { type: 'code', text: monospace[1] ?? '' } }
+    return { length: monospace[0].length, node: { type: 'code', text: groupOf(monospace, 1) } }
   }
   const link = LINK.exec(rest)
-  if (link) return { length: link[0].length, node: linkOf(link[1] ?? '') }
+  if (link) return { length: link[0].length, node: linkOf(groupOf(link, 1)) }
   return emphasisAt(text, cursor)
 }
 

@@ -1,5 +1,6 @@
 import type { PathOutcome } from '../Json/PathOutcome'
 import type { XmlNode } from './XmlNode'
+import { groupOf } from '../../../../Shared/Kernel/groupOf'
 
 type Found = XmlNode | string
 
@@ -14,7 +15,7 @@ interface Step {
 const STEP = /(\/\/|\/)(@?[A-Za-z_*][\w:.-]*|\*)(\[(\d+)\])?/y
 
 function stepOf(match: RegExpExecArray): Step {
-  return { isDeep: match[1] === '//', name: match[2] ?? '', index: Number(match[4] ?? 0) }
+  return { isDeep: match[1] === '//', name: groupOf(match, 2), index: Number(match[4] ?? 0) }
 }
 
 function stepsOf(path: string): Step[] | null {

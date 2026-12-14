@@ -1,5 +1,6 @@
 import type { Emphasis, Inline } from './Inline'
 import { type InlineToken, scanInline } from './scanInline'
+import { groupOf } from '../../../../Shared/Kernel/groupOf'
 
 const CODE = /^`([^`]+)`/
 const LINK = /^\[([^\]]*)\]\(([^)\s]*)\)/
@@ -19,7 +20,7 @@ function emphasisAt(rest: string): InlineToken | null {
     if (match) {
       return {
         length: match[0].length,
-        node: { type, inlines: parseMarkdownInline(match[1] ?? '') }
+        node: { type, inlines: parseMarkdownInline(groupOf(match, 1)) }
       }
     }
   }
@@ -29,12 +30,12 @@ function emphasisAt(rest: string): InlineToken | null {
 function tokenAt(text: string, cursor: number): InlineToken | null {
   const rest = text.slice(cursor)
   const code = CODE.exec(rest)
-  if (code) return { length: code[0].length, node: { type: 'code', text: code[1] ?? '' } }
+  if (code) return { length: code[0].length, node: { type: 'code', text: groupOf(code, 1) } }
   const link = LINK.exec(rest)
   if (!link) return emphasisAt(rest)
   return {
     length: link[0].length,
-    node: { type: 'link', label: link[1] ?? '', href: link[2] ?? '' }
+    node: { type: 'link', label: groupOf(link, 1), href: groupOf(link, 2) }
   }
 }
 

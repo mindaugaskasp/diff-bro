@@ -5,7 +5,7 @@ import { computed, ref } from 'vue'
 import type { CopyText } from '../../../../Shared/Ports/CopyText'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { REGEX_FLAGS } from '../../Domain/Regex/regexFlags'
-import { replaceAll } from '../../Domain/Regex/replaceAll'
+import { replacedOutput } from '../../Domain/Regex/replacedOutput'
 import { runRegex } from '../../Domain/Regex/runRegex'
 import { useCopy } from '../ToolPanel/useCopy'
 import { useToolDraft } from '../ToolPanel/useToolDraft'
@@ -28,11 +28,9 @@ const toggleFlag = (flag: string): void => {
 const search = computed(() => ({ pattern: pattern.value, flags: flags.value }))
 const outcome = computed(() => runRegex(search.value, subject.value))
 const current = computed(() => outcome.value.matches[0])
-const replacedText = computed(() => {
-  if (replacement.value === '') return ''
-  const replaced = replaceAll(search.value, subject.value, replacement.value)
-  return 'output' in replaced ? replaced.output : ''
-})
+const replacedText = computed(() =>
+  replacement.value === '' ? '' : replacedOutput(search.value, subject.value, replacement.value)
+)
 
 const { copied, copy } = useCopy((text) => props.copyText(text))
 </script>

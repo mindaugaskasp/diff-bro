@@ -2,6 +2,7 @@ import type { Block } from './Block'
 import { BlockParser } from './BlockParser'
 import type { Inline } from './Inline'
 import { parseJiraInline } from './parseJiraInline'
+import { groupOf } from '../../../../Shared/Kernel/groupOf'
 
 const HEADING = /^h([1-6])\.\s+(.*)$/
 const QUOTE_LINE = /^bq\.\s+(.*)$/
@@ -28,8 +29,8 @@ const isNumbered = (marker = ''): boolean => marker.endsWith('#')
 
 function cellsOf(line: string, separator: string): Inline[][] {
   const trimmed = line.trim()
-  const opened = trimmed.startsWith(separator) ? trimmed.slice(separator.length) : trimmed
-  const body = opened.endsWith(separator) ? opened.slice(0, -separator.length) : opened
+  // A table line opens and closes on its separator: the patterns that took it say so.
+  const body = trimmed.slice(separator.length, -separator.length)
   return body.split(separator).map((cell) => parseJiraInline(cell.trim()))
 }
 
@@ -46,7 +47,8 @@ export class JiraParser extends BlockParser {
 
   private takeLineBlock(): Block {
     const line = this.line
-    if (HEADING.test(line)) return this.takeHeading()
+    const heading = HEADING.exec(line)
+    if (heading) return this.takeHeading(heading)
     if (QUOTE_LINE.test(line)) return this.takeQuoteLines()
     if (BULLETED_LINE.test(line)) return this.takeList()
     return TABLE_ROW.test(line) ? this.takeTable() : this.takeParagraph()
@@ -55,7 +57,7 @@ export class JiraParser extends BlockParser {
   private takeFence(): Block {
     const opener = this.takeLine().trim()
     const oneLine = CODE_ONE_LINE.exec(opener)
-    if (oneLine) return { type: 'code', code: oneLine[1] ?? '' }
+    if (oneLine) return { type: 'code', code: groupOf(oneLine, 1) }
     if (CODE_OPEN.test(opener)) return { type: 'code', code: this.takeFenceBody('{code}', true) }
     return { type: 'quote', children: new JiraParser(this.takeFenceBody('{quote}', false)).parse() }
   }
@@ -74,13 +76,17 @@ export class JiraParser extends BlockParser {
     return body.join('\n')
   }
 
-  private takeHeading(): Block {
-    const [, level, title = ''] = HEADING.exec(this.takeLine()) ?? []
-    return { type: 'heading', level: Number(level), inlines: parseJiraInline(title) }
+  private takeHeading(heading: RegExpExecArray): Block {
+    this.skipLine()
+    return {
+      type: 'heading',
+      level: Number(groupOf(heading, 1)),
+      inlines: parseJiraInline(groupOf(heading, 2))
+    }
   }
 
   private takeQuoteLines(): Block {
-    const quoted = this.takeMatches(QUOTE_LINE).map((match) => match[1] ?? '')
+    const quoted = this.takeMatches(QUOTE_LINE).map((match) => groupOf(match, 1))
     return { type: 'quote', children: new JiraParser(quoted.join('\n')).parse() }
   }
 

@@ -6,6 +6,7 @@ import { computed, ref, watch } from 'vue'
 import type { CopyText } from '../../../../Shared/Ports/CopyText'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
+import { unwrap } from '../../../../Shared/Kernel/unwrap'
 import type { HashClient } from '../../Contract/HashClient'
 import { fileSize } from '../../Domain/Hash/fileSize'
 import { HASH_LABELS } from '../../Domain/Hash/hashLabels'
@@ -35,7 +36,6 @@ const SOURCES = [
   { id: 'text', label: 'Text' },
   { id: 'file', label: 'File' }
 ]
-const LABELS: ReadonlyMap<string, string> = new Map(Object.entries(HASH_LABELS))
 
 const source = ref('text')
 const input = useToolDraft('hash.input')
@@ -47,8 +47,7 @@ const isUpper = ref(false)
 
 async function digestsOf(text: string): Promise<Digests> {
   if (text === '') return {}
-  const answer = await props.hashText({ text })
-  return answer.ok ? answer.value : {}
+  return unwrap(await props.hashText({ text }))
 }
 
 watch([input, source], async () => {
@@ -79,14 +78,14 @@ async function pickFile(): Promise<void> {
 }
 
 const rows = computed(() =>
-  Object.entries(digests.value).map(([algo, digest]) => ({
-    algo,
-    label: LABELS.get(algo) ?? algo,
-    digest: isUpper.value ? digest.toUpperCase() : digest
-  }))
+  Object.entries(HASH_LABELS).flatMap(([algo, label]) => {
+    const digest = digests.value[algo]
+    if (digest === undefined) return []
+    return [{ algo, label, digest: isUpper.value ? digest.toUpperCase() : digest }]
+  })
 )
 const check = computed(() => matchingAlgorithm(expected.value, digests.value))
-const matchedLabel = computed(() => LABELS.get(check.value.algorithm ?? '') ?? '')
+const matched = computed(() => rows.value.find((row) => row.algo === check.value.algorithm))
 
 const { copied: copiedAlgo, copy } = useCopy((text) => props.copyText(text))
 </script>
@@ -126,9 +125,9 @@ const { copied: copiedAlgo, copy } = useCopy((text) => props.copyText(text))
         :placeholder="$t('toolHash.pasteTheDigestYouWere')"
         :aria-label="$t('toolHash.expectedDigest')"
       />
-      <span v-if="check.isChecked" class="th-verdict" :class="{ ok: check.algorithm }">
-        <AppIcon :name="check.algorithm ? 'check' : 'x'" />
-        {{ check.algorithm ? `matches ${matchedLabel}` : $t('toolUuid.noMatch') }}
+      <span v-if="check.isChecked" class="th-verdict" :class="{ ok: matched }">
+        <AppIcon :name="matched ? 'check' : 'x'" />
+        {{ matched ? `matches ${matched.label}` : $t('toolUuid.noMatch') }}
       </span>
     </div>
 

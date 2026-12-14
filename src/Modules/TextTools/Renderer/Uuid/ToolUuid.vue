@@ -22,8 +22,9 @@ const props = withDefaults(defineProps<{ isCompact?: boolean; copyText: CopyText
 })
 
 type Form = NonNullable<UuidChoices['form']>
+type Version = 'v1' | 'v4' | 'v5' | 'v6' | 'v7'
 
-const VERSIONS = ['v1', 'v4', 'v5', 'v6', 'v7'].map((id) => ({ id, label: id }))
+const VERSIONS = (['v1', 'v4', 'v5', 'v6', 'v7'] as const).map((id) => ({ id, label: id }))
 const CASES = [
   { id: 'lower', label: 'lower' },
   { id: 'upper', label: 'UPPER' }
@@ -35,30 +36,27 @@ const FORMS: { id: Form; label: string }[] = [
   { id: 'braced', label: '{ }' }
 ]
 const NAMESPACES = Object.entries(UUID_NAMESPACES).map(([name, uuid]) => ({ name, uuid }))
-const GENERATORS: ReadonlyMap<string, () => string> = new Map([
-  ['v1', uuidV1],
-  ['v4', uuidV4],
-  ['v6', uuidV6],
-  ['v7', uuidV7]
-])
 
-const version = ref('v4')
+const version = ref<Version>('v4')
 const namespace = ref<string>(UUID_NAMESPACES.DNS)
 const name = ref('')
+const GENERATORS: Readonly<Record<Exclude<Version, 'v5'>, () => string>> = {
+  v1: uuidV1,
+  v4: uuidV4,
+  v6: uuidV6,
+  v7: uuidV7
+}
 const uuid = ref('')
 const letterCase = ref('lower')
 const form = ref<Form>('canonical')
 const isV5 = computed(() => version.value === 'v5')
 
 async function generate(): Promise<void> {
-  uuid.value = isV5.value
-    ? await uuidV5(namespace.value, name.value)
-    : (GENERATORS.get(version.value)?.() ?? '')
+  const picked = version.value
+  uuid.value = picked === 'v5' ? await uuidV5(namespace.value, name.value) : GENERATORS[picked]()
 }
-watch(version, () => void generate(), { immediate: true })
-watch([namespace, name], () => {
-  if (isV5.value) void generate()
-})
+// Only v5 shows a namespace and a name, so only v5 is remade as they change.
+watch([version, namespace, name], () => void generate(), { immediate: true })
 
 // Any pasted form is made canonical first, so the output form converts both ways.
 const canonical = computed(() => toCanonicalUuid(uuid.value))

@@ -1,5 +1,5 @@
 import { compileSearch } from './compileSearch'
-import { faultMessage } from './faultMessage'
+import { faultMessage } from '../../../../Shared/Kernel/faultMessage'
 import { REGEX_LIMITS } from './regexLimits'
 import type { RegexSearch } from './RegexSearch'
 import { type RegexWalk, RegexWalkBuilder } from './RegexWalkBuilder'

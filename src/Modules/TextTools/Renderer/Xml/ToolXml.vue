@@ -53,12 +53,8 @@ const filtered = computed<Filtered>(() =>
   root.value && filter.value.trim() !== '' ? filteredOf(root.value, filter.value) : {}
 )
 const shaped = computed(() => (root.value ? stringifyXml(input.value, mode.value) : ''))
-const wholeTree = computed(() => (root.value ? [root.value] : []))
-const treeNodes = computed(
-  () =>
-    filtered.value.matches?.filter((match): match is XmlNode => typeof match !== 'string') ??
-    wholeTree.value
-)
+const treeNodesUnder = (tree: XmlNode): XmlNode[] =>
+  filtered.value.matches?.filter((match): match is XmlNode => typeof match !== 'string') ?? [tree]
 const matchTexts = computed(
   () => filtered.value.matches?.filter((match) => typeof match === 'string') ?? []
 )
@@ -119,8 +115,8 @@ offerToolOutput(
         <ul v-if="matchTexts.length" class="txm-values">
           <li v-for="(v, i) in matchTexts" :key="i">{{ v }}</li>
         </ul>
-        <div v-if="treeNodes.length" class="txm-tree">
-          <XmlTree v-for="(n, i) in treeNodes" :key="i" :node="n" />
+        <div v-if="treeNodesUnder(root).length" class="txm-tree">
+          <XmlTree v-for="(n, i) in treeNodesUnder(root)" :key="i" :node="n" />
         </div>
       </template>
     </template>

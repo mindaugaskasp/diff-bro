@@ -5,7 +5,8 @@ const VARIANT_BYTE = 8
 
 export function stampUuid(bytes: Uint8Array, version: number): string {
   const stamped = Uint8Array.from(bytes)
-  stamped[VERSION_BYTE] = ((stamped[VERSION_BYTE] ?? 0) & 0x0f) | (version << 4)
-  stamped[VARIANT_BYTE] = ((stamped[VARIANT_BYTE] ?? 0) & 0x3f) | 0x80
+  const view = new DataView(stamped.buffer)
+  view.setUint8(VERSION_BYTE, (view.getUint8(VERSION_BYTE) & 0x0f) | (version << 4))
+  view.setUint8(VARIANT_BYTE, (view.getUint8(VARIANT_BYTE) & 0x3f) | 0x80)
   return uuidText(stamped)
 }

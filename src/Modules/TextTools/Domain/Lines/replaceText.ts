@@ -1,4 +1,4 @@
-import { faultMessage } from '../Regex/faultMessage'
+import { faultMessage } from '../../../../Shared/Kernel/faultMessage'
 
 export type FindMode = 'text' | 'word' | 'regex'
 
