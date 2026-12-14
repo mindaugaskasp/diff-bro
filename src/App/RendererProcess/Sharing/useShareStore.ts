@@ -6,6 +6,7 @@ import {
 import { sharingDesk } from './sharingDesk'
 import { sharingMail } from './sharingMail'
 import { sharingVault } from './sharingVault'
+import { sealedDiffChannels } from '../Vault/vaultSharing'
 
 const client: SharingClient = {
   ownFingerprint: (request) => window.api.ownFingerprint(request),
@@ -23,9 +24,7 @@ const client: SharingClient = {
   renameTrusted: (request) => window.api.renameTrusted(request),
   keepTrustedEmail: (request) => window.api.keepTrustedEmail(request),
   removeTrusted: (request) => window.api.removeTrusted(request),
-  exportDiff: (request) => window.api.exportDiff(request),
-  importDiff: (request) => window.api.importDiff(request),
-  importDiffAt: (request) => window.api.importDiffAt(request)
+  ...sealedDiffChannels
 }
 
 // Sending over the local network is the LAN module's channel.

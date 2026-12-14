@@ -49,6 +49,12 @@ export default defineConfig({
         'src/**/*.ts': { statements: 97, branches: 96, functions: 96, lines: 97 },
         'src/**/*.vue': { statements: 12, branches: 1, functions: 0, lines: 13 },
         'src/App/MainProcess/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/App/RendererProcess/**/*.ts': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
         'src/App/WindowApi/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Backup/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Clipboard/**': { statements: 100, branches: 100, functions: 100, lines: 100 },

@@ -1,0 +1,173 @@
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
+import { useTabsStore } from '../../../../src/App/RendererProcess/Tabs/useTabsStore'
+import { cameraScroller } from '../../../../src/Modules/ImageExport/renderer'
+
+interface Made {
+  readonly calls: (readonly unknown[])[]
+  editor: object
+}
+
+const made = vi.hoisted((): Made => ({ calls: [], editor: {} }))
+
+vi.mock('monaco-editor', () => ({
+  editor: {
+    EditorOption: { fontInfo: 'fontInfo' },
+    EditorOptions: { fontFamily: { defaultValue: 'mono' } },
+    remeasureFonts: (): void => undefined,
+    createModel: (text: string, language: string): object => ({
+      text,
+      dispose: (): void => {
+        made.calls.push(['disposeModel', text, language])
+      }
+    }),
+    createDiffEditor: (host: unknown, options: unknown): object => {
+      made.calls.push(['createDiffEditor', host, options])
+      return made.editor
+    },
+    defineTheme: (): void => undefined,
+    setTheme: (name: unknown): void => {
+      made.calls.push(['setTheme', name])
+    }
+  }
+}))
+
+const { diffWorkbench } =
+  await import('../../../../src/App/RendererProcess/Comparison/diffWorkbench')
+
+const VIEW = { isSideBySide: true, shouldIgnoreTrimWhitespace: false }
+const LEFT = { text: 'left', language: 'plaintext' }
+const RIGHT = { text: 'right', language: 'plaintext' }
+
+const recording =
+  (name: string) =>
+  (...given: unknown[]): void => {
+    made.calls.push([name, ...given])
+  }
+
+function codeEditor(side: string): object {
+  return {
+    ['getOption']: () => ({ fontSize: 13 }),
+    updateOptions: recording(`${side}.updateOptions`),
+    setScrollTop: recording(`${side}.setScrollTop`),
+    onDidChangeCursorSelection: recording(`${side}.onDidChangeCursorSelection`)
+  }
+}
+
+function fakeDiffEditor(changes: unknown): { editor: object; compare: () => void } {
+  const heard: (() => void)[] = []
+  const modified = codeEditor('modified')
+  const original = codeEditor('original')
+  const editor = {
+    ['getModifiedEditor']: (): object => modified,
+    ['getOriginalEditor']: (): object => original,
+    setModel: recording('setModel'),
+    updateOptions: recording('updateOptions'),
+    onDidUpdateDiff: (listener: () => void): void => {
+      heard.push(listener)
+    },
+    ['getLineChanges']: (): unknown => changes,
+    dispose: recording('dispose')
+  }
+  const compare = (): void => {
+    for (const listener of heard) listener()
+  }
+  return { editor, compare }
+}
+
+const namesOf = (): unknown[] => made.calls.map((call) => call[0])
+
+beforeEach(() => {
+  setActivePinia(createPinia())
+  made.calls.length = 0
+  cameraScroller.register(null)
+})
+
+describe('diffWorkbench.open', () => {
+  it('makes the editor in the app theme, and the picture follows its panes', () => {
+    made.editor = fakeDiffEditor([]).editor
+    const host = document.createElement('div')
+    diffWorkbench().open(host, VIEW)
+    expect(made.calls).toContainEqual(['setTheme', 'diffbro'])
+    expect(made.calls).toContainEqual([
+      'createDiffEditor',
+      host,
+      expect.objectContaining({ theme: 'diffbro', renderSideBySide: true })
+    ])
+    expect(cameraScroller.current()).not.toBeNull()
+  })
+
+  it('shows new texts, letting go of the old ones only after', () => {
+    made.editor = fakeDiffEditor([]).editor
+    const diff = diffWorkbench().open(document.createElement('div'), VIEW)
+    diff.show(LEFT, RIGHT)
+    made.calls.length = 0
+    diff.show(RIGHT, LEFT)
+    expect(namesOf()).toEqual(['setModel', 'disposeModel', 'disposeModel'])
+  })
+
+  it('changes the view in place', () => {
+    made.editor = fakeDiffEditor([]).editor
+    const diff = diffWorkbench().open(document.createElement('div'), VIEW)
+    diff.setView({ isSideBySide: false, shouldIgnoreTrimWhitespace: true })
+    expect(made.calls.at(-1)).toEqual([
+      'updateOptions',
+      { renderSideBySide: false, ignoreTrimWhitespace: true }
+    ])
+  })
+
+  it('lets go of the editor, then its texts, and of the picture', () => {
+    made.editor = fakeDiffEditor([]).editor
+    const diff = diffWorkbench().open(document.createElement('div'), VIEW)
+    diff.show(LEFT, RIGHT)
+    made.calls.length = 0
+    diff.dispose()
+    expect(namesOf()).toEqual(['dispose', 'disposeModel', 'disposeModel'])
+    expect(cameraScroller.current()).toBeNull()
+  })
+})
+
+describe('diffWorkbench comparing', () => {
+  it('hands on each comparison and puts the tab back where it was scrolled', () => {
+    const tabs = useTabsStore()
+    tabs.init()
+    Object.assign(tabs.activeTab ?? {}, { scrollTop: 120 })
+    const fake = fakeDiffEditor([{ modifiedStartLineNumber: 1 }])
+    made.editor = fake.editor
+    const heard: unknown[] = []
+    diffWorkbench()
+      .open(document.createElement('div'), VIEW)
+      .onDiff((changes) => heard.push(changes))
+    fake.compare()
+    expect(heard).toEqual([[{ modifiedStartLineNumber: 1 }]])
+    expect(made.calls).toContainEqual(['modified.setScrollTop', 120])
+  })
+
+  it('restores nothing before the first comparison has come back', () => {
+    const fake = fakeDiffEditor(null)
+    made.editor = fake.editor
+    diffWorkbench()
+      .open(document.createElement('div'), VIEW)
+      .onDiff(() => undefined)
+    fake.compare()
+    expect(namesOf()).not.toContain('modified.setScrollTop')
+  })
+})
+
+describe('diffWorkbench theme', () => {
+  it('repaints the editors when the app theme changes', async () => {
+    const settings = useSettingsStore()
+    diffWorkbench()
+    made.calls.length = 0
+    Reflect.set(settings, 'theme', 'nord')
+    await nextTick()
+    Reflect.set(settings, 'theme', null)
+    await nextTick()
+    expect(made.calls).toEqual([
+      ['setTheme', 'diffbro'],
+      ['setTheme', 'diffbro']
+    ])
+  })
+})
