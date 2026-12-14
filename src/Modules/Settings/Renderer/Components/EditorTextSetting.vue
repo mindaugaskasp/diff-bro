@@ -37,9 +37,12 @@ onMounted(() => {
 })
 const previewFace = computed(() => fontStack(props.fonts.family) || 'var(--font-mono)')
 
-function pickFamily(changed: Event): void {
-  if (changed.target instanceof HTMLSelectElement) props.fonts.setFamily(changed.target.value)
-}
+const pickedFamily = computed({
+  get: () => props.fonts.family,
+  set: (family: string): void => {
+    props.fonts.setFamily(family)
+  }
+})
 </script>
 
 <template>
@@ -47,7 +50,7 @@ function pickFamily(changed: Event): void {
   <p class="hint">{{ $t('editorText.hint') }}</p>
   <label class="row">
     <span>{{ $t('editorText.font') }}</span>
-    <select :value="fonts.family" :aria-label="$t('editorText.fontLabel')" @change="pickFamily">
+    <select v-model="pickedFamily" :aria-label="$t('editorText.fontLabel')">
       <option value="">{{ $t('editorText.systemDefault') }}</option>
       <option v-for="family in installed" :key="family" :value="family">{{ family }}</option>
     </select>

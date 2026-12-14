@@ -31,9 +31,12 @@ function toggleDailyTheme(isOn: boolean): void {
   props.store.resolveActiveTheme()
 }
 
-function pickLocale(changed: Event): void {
-  if (changed.target instanceof HTMLSelectElement) props.store.setLocale(changed.target.value)
-}
+const pickedLocale = computed({
+  get: () => props.store.activeLocale,
+  set: (id: string): void => {
+    props.store.setLocale(id)
+  }
+})
 </script>
 
 <template>
@@ -66,11 +69,7 @@ function pickLocale(changed: Event): void {
     <h4>{{ $t('settings.language.label') }}</h4>
     <label class="row">
       <span>{{ $t('settingsAppearance.interfaceLanguage') }}</span>
-      <select
-        :value="store.activeLocale"
-        :aria-label="$t('settings.language.label')"
-        @change="pickLocale"
-      >
+      <select v-model="pickedLocale" :aria-label="$t('settings.language.label')">
         <option v-for="locale in LOCALES" :key="locale.id" :value="locale.id">
           {{ locale.name }}
         </option>

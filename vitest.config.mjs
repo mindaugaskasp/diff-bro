@@ -53,6 +53,7 @@ export default defineConfig({
         'src/Modules/Backup/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Clipboard/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Mail/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/Modules/Settings/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Sharing/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Snippets/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Vault/**': { statements: 100, branches: 100, functions: 100, lines: 100 }

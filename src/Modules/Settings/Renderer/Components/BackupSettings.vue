@@ -17,10 +17,12 @@ const { backups, isBusy, restored, confirming, prune, restore } = useBackupShelf
 const { age, ages, usedBytes, stale, pruneLabel } = useBackupPrune(backups)
 const latest = computed(() => backups.value[0] ?? null)
 
-const setHours = (picked: Event): void => {
-  if (picked.target instanceof HTMLSelectElement)
-    props.store.setAutoBackupHours(picked.target.value)
-}
+const everyHours = computed({
+  get: () => props.store.autoBackupHours,
+  set: (hours: number): void => {
+    props.store.setAutoBackupHours(hours)
+  }
+})
 </script>
 
 <template>
@@ -36,7 +38,7 @@ const setHours = (picked: Event): void => {
 
     <label v-if="store.autoBackup" class="every">
       <span>{{ $t('backupSettings.atMostOnceEvery') }}</span>
-      <select :value="store.autoBackupHours" @change="setHours">
+      <select v-model="everyHours">
         <option v-for="hours in BACKUP_HOURS" :key="hours" :value="hours">
           {{ $t(backupHoursKey(hours), { n: hours }) }}
         </option>
