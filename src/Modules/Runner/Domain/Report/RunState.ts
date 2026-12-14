@@ -1,9 +1,11 @@
+import type { Language } from '../Language/Language'
+
 // One tab's run, from Run until its pane is closed.
 export interface RunState {
   // Null until main has answered.
   runId: string | null
   state: 'running' | 'finished' | 'failed' | 'stopped'
-  readonly language: string
+  readonly language: Language
   blocks: { stream: string; text: string }[]
   version: string | null
   // How long main lets it go on; zero is no limit.

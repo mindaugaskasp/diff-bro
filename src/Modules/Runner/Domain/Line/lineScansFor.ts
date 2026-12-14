@@ -1,17 +1,7 @@
 import type { LineScan } from './LineScan'
+import { NO_LINE } from './noLine'
 import { type Carried, scanLine } from './scanLine'
 import type { Syntax } from './syntaxOf'
-
-// Line numbers are 1-based, so the first place holds a line with nothing on it.
-const NO_LINE: LineScan = {
-  text: '',
-  indent: 0,
-  isStartingInside: false,
-  hasCode: false,
-  lastChar: '',
-  depth: 0,
-  isOpenAtEnd: false
-}
 
 function scansOf(text: string, syntax: Syntax): LineScan[] {
   const scans = [NO_LINE]

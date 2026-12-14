@@ -12,7 +12,7 @@ const label = computed(() => (props.spot ? runButtonLabel(props.spot) : null))
 
 <template>
   <button
-    v-if="spot && label"
+    v-if="label && spot"
     type="button"
     class="run-gutter"
     :style="{
@@ -21,8 +21,8 @@ const label = computed(() => (props.spot ? runButtonLabel(props.spot) : null))
       width: `${spot.width}px`,
       height: `${spot.height}px`
     }"
-    :aria-label="$t(label.key, label.params ?? {})"
-    :data-tip="$t(label.key, label.params ?? {})"
+    :aria-label="$t(label.key, label.params)"
+    :data-tip="$t(label.key, label.params)"
     @mouseenter="$emit('enter')"
     @mouseleave="$emit('leave')"
     @click="$emit('run')"

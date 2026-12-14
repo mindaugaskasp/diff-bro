@@ -8,7 +8,7 @@ export interface ScopeKeys {
 }
 
 // One line, everything up to a line, or a span of lines.
-export function lineScope(keys: ScopeKeys, { firstLine, lastLine }: LineRange): Detail {
+export function lineScope(keys: ScopeKeys, { firstLine, lastLine }: LineRange): Required<Detail> {
   if (firstLine === lastLine) return { key: keys.one, params: { n: lastLine } }
   if (firstLine === 1) return { key: keys.upTo, params: { n: lastLine } }
   return { key: keys.span, params: { from: firstLine, to: lastLine } }

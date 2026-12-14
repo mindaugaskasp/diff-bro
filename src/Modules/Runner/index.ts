@@ -43,7 +43,7 @@ function finderOver(runner: ProgramRunnerGateway, home: () => string): ProgramFi
     }),
     files: DISK_FILES,
     versionOf: async (exe, language): Promise<string | null> =>
-      versionIn(language, (await runner.versionOutput(exe)) ?? '')
+      versionIn(language, await runner.versionOutput(exe))
   })
 }
 

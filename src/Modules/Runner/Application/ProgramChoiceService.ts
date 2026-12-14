@@ -116,7 +116,7 @@ export class ProgramChoiceService {
     isTurningOn = false
   ): Promise<Outcome> {
     if (path === null) return CANCELED
-    const version = versionIn(language, (await this.ports.runner.versionOutput(path)) ?? '')
+    const version = versionIn(language, await this.ports.runner.versionOutput(path))
     if (version === null) return err('not-that-language')
     const turnedOn = isTurningOn ? { isEnabled: true } : {}
     return this.keepAndReport(

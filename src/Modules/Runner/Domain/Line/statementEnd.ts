@@ -3,25 +3,25 @@ import type { Lines } from './isRunnableLine'
 import { isContinuedLine } from './isContinuedLine'
 import type { LineScan } from './LineScan'
 import { pythonStatementEnd } from './pythonStatementEnd'
+import { scanAt } from './scanAt'
 
 type Scans = readonly LineScan[]
 
-function isStatementEnd(scan: LineScan | undefined): boolean {
-  return scan?.hasCode === true && (scan.lastChar === ';' || scan.lastChar === '}')
+function isClosed(scan: LineScan): boolean {
+  const isStatementEnd = scan.hasCode && (scan.lastChar === ';' || scan.lastChar === '}')
+  return isStatementEnd && !isOpenLine(scan)
 }
 
 function phpStatementEnd(scans: Scans, line: number): number {
   let last = line
-  while (last < scans.length - 1 && (isOpenLine(scans[last]) || !isStatementEnd(scans[last]))) {
-    last += 1
-  }
+  while (last < scans.length - 1 && !isClosed(scanAt(scans, last))) last += 1
   return last
 }
 
 // Brackets are not counted: an unquoted URL glob like [1-3] is no reason to read on.
 function curlCommandEnd(scans: Scans, line: number): number {
   let last = line
-  while (last < scans.length - 1 && isContinuedLine(scans[last])) last += 1
+  while (last < scans.length - 1 && isContinuedLine(scanAt(scans, last))) last += 1
   return last
 }
 

@@ -4,10 +4,11 @@ function partsOf(version: string): number[] {
   return version.split('.').map(Number)
 }
 
+// A part the other version lacks counts as zero.
 function byVersion(one: Program, other: Program): number {
-  const [left, right] = [partsOf(one.version), partsOf(other.version)]
-  const differing = left.findIndex((part, index) => part !== right[index])
-  return differing === -1 ? 0 : (right[differing] ?? 0) - (left[differing] ?? 0)
+  const theirs = partsOf(other.version)
+  const steps = partsOf(one.version).map((part, index) => (theirs[index] ?? 0) - part)
+  return steps.find((step) => step !== 0) ?? 0
 }
 
 // Each version part compared as a number: 3.12 is newer than 3.9.

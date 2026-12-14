@@ -61,30 +61,49 @@ function pieceAt(text: string, index: number): Step | CurlRefusal {
   return piece(char, index + 1)
 }
 
-// A word ends at a gap, and a command at the end of a line that held one.
-function endWord(commands: string[][], word: string | null, isNewline: boolean): void {
-  const current = commands.at(-1) ?? []
-  if (word !== null) current.push(word)
-  if (isNewline && current.length > 0) commands.push([])
-}
+// The words in order, with null where a line ends.
+type Words = (string | null)[]
 
 function grown(word: string | null, text: string): string {
   return (word ?? '') + text
 }
 
-function commandsIn(text: string): string[][] | CurlRefusal {
-  const commands: string[][] = [[]]
+// A word ends at a gap: the word it ended, then null if it ended a line.
+function endedBy(step: Step, word: string | null): Words {
+  const ended = step.isGap && word !== null ? [word] : []
+  return step.isNewline ? [...ended, null] : ended
+}
+
+function wordsIn(text: string): Words | CurlRefusal {
+  const words: Words = []
   let word: string | null = null
   let index = 0
   while (index < text.length) {
     const step: Step | CurlRefusal = gapAt(text, index, word !== null) ?? pieceAt(text, index)
     if ('error' in step) return step
-    if (step.isGap) endWord(commands, word, step.isNewline)
+    words.push(...endedBy(step, word))
     word = step.isGap ? null : grown(word, step.text)
     index = step.next
   }
-  endWord(commands, word, false)
-  return commands.filter((words) => words.length > 0)
+  return [...words, ...endedBy(gap(text.length), word)]
+}
+
+// A command ends at the end of a line that held one.
+function commandsOf(words: Words): string[][] {
+  const commands: string[][] = []
+  let current: string[] = []
+  for (const word of words) {
+    if (word === null) {
+      commands.push(current)
+      current = []
+    } else current.push(word)
+  }
+  return [...commands, current].filter((command) => command.length > 0)
+}
+
+function commandsIn(text: string): string[][] | CurlRefusal {
+  const words = wordsIn(text)
+  return Array.isArray(words) ? commandsOf(words) : words
 }
 
 function argsOf(words: readonly string[]): string[] | CurlRefusal {

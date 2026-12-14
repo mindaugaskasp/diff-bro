@@ -3,7 +3,6 @@ import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
-import { isRunnableLanguage } from '../Domain/Language/isRunnableLanguage'
 import { LANGUAGE_LABEL_KEYS } from '../Domain/Language/languageLabelKeys'
 import { runDetails } from '../Domain/Report/runDetails'
 import type { RunState } from '../Domain/Report/RunState'
@@ -42,14 +41,12 @@ onBeforeUnmount(() => {
 })
 
 function nameOf({ language, version }: RunState): string {
-  const label = isRunnableLanguage(language) ? t(LANGUAGE_LABEL_KEYS[language]) : language
-  return [label, version].filter(Boolean).join(' ')
+  return [t(LANGUAGE_LABEL_KEYS[language]), version].filter(Boolean).join(' ')
 }
-const details = computed(() => {
-  if (!run.value) return ''
-  const told = runDetails(run.value, elapsed.value).map(({ key, params }) => t(key, params))
-  return [nameOf(run.value), ...told].join(' · ')
-})
+function detailsOf(shown: RunState): string {
+  const told = runDetails(shown, elapsed.value).map(({ key, params }) => t(key, params))
+  return [nameOf(shown), ...told].join(' · ')
+}
 
 const out = shallowRef<HTMLElement | null>(null)
 const keepOut = (element: unknown): void => {
@@ -82,7 +79,7 @@ const keepAsSnippet = (): void => {
         <AppIcon v-else :name="stateIcon" />
         {{ $t(STATE_KEYS[run.state]) }}
       </span>
-      <span class="run-details">{{ details }}</span>
+      <span class="run-details">{{ detailsOf(run) }}</span>
       <span class="run-gap" />
       <template v-if="!isRunning">
         <button type="button" class="btn btn-sm" @click="keepAsSnippet">

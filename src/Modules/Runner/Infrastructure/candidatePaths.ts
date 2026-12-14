@@ -19,10 +19,11 @@ const WINDOWS_NAMES: Readonly<Record<Language, string[]>> = {
 // One `*` segment at most, matched as a prefix: `Python3*`, `Versions/*`.
 function expandedFolder(folder: string, paths: typeof posix, names: Files['names']): string[] {
   const segments = folder.split(paths.sep)
-  const starred = segments.findIndex((segment) => segment.endsWith('*'))
-  if (starred === -1) return [folder]
+  const pattern = segments.find((segment) => segment.endsWith('*'))
+  if (pattern === undefined) return [folder]
+  const starred = segments.indexOf(pattern)
   const parent = segments.slice(0, starred).join(paths.sep) || paths.sep
-  const prefix = (segments[starred] ?? '').slice(0, -1)
+  const prefix = pattern.slice(0, -1)
   return names(parent)
     .filter((name) => name.startsWith(prefix))
     .toSorted()

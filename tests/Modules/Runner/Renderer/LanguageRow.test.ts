@@ -6,7 +6,8 @@ import type { Language } from '../../../../src/Modules/Runner/Domain/Language/La
 import type { RunnerStatus } from '../../../../src/Modules/Runner/Domain/Program/RunnerStatus'
 import { createRunnerStore } from '../../../../src/Modules/Runner/Renderer/createRunnerStore'
 import LanguageRow from '../../../../src/Modules/Runner/Renderer/LanguageRow.vue'
-import { mountComponent } from '../../../Shared/Ui/mountComponent'
+import { type Mounted, type PropsOf, mountComponent } from '../../../Shared/Ui/mountComponent'
+import { type Harness, OFF as NONE, STATUS, runnerHarness } from './runnerHarness'
 
 const OFF = { isEnabled: false, path: null, version: null, stopAfterMinutes: 2, candidates: [] }
 const PYTHON = {
@@ -147,5 +148,101 @@ describe('LanguageRow', () => {
     minutes().value = '0'
     minutes().dispatchEvent(new Event('change'))
     expect(asked).toEqual([['setStopAfter', 'python', 0]])
+  })
+})
+
+type ChoiceReply = Awaited<ReturnType<RunnerClient['enableLanguage']>>
+
+function mountOver(harness: Harness, language: Language): Mounted<PropsOf<typeof LanguageRow>> {
+  return mountComponent(LanguageRow, { store: harness.store, language }, { pinia: harness.pinia })
+}
+
+const answering = (reply: ChoiceReply) => (): Promise<ChoiceReply> => Promise.resolve(reply)
+
+const boxOf = (row: Mounted<PropsOf<typeof LanguageRow>>): HTMLInputElement =>
+  row.find('.lang-row input[type="checkbox"]', HTMLInputElement)
+
+describe('LanguageRow, as main answers', () => {
+  it('asks main to turn a language on, and unticks the box when main did not', async () => {
+    const harness = runnerHarness()
+    harness.store.status = STATUS
+    const row = mountOver(harness, 'php')
+    boxOf(row).click()
+    await row.settle()
+    expect(boxOf(row).checked).toBe(false)
+    expect(harness.asked).toEqual([['enableLanguage', 'php']])
+  })
+
+  it('asks main to turn a language off', async () => {
+    const harness = runnerHarness()
+    harness.store.status = STATUS
+    const row = mountOver(harness, 'python')
+    boxOf(row).click()
+    await row.settle()
+    expect(harness.asked).toEqual([['disableLanguage', 'python']])
+  })
+
+  it('says why main turned a program down', async () => {
+    const refused: ChoiceReply = { ok: false, error: 'not-that-language' }
+    const harness = runnerHarness({ useProgramPath: answering(refused) })
+    harness.store.status = STATUS
+    const row = mountOver(harness, 'python')
+    await harness.store.usePath('python', '/bin/sh')
+    await row.settle()
+    expect(row.find('.lang-message[role="alert"]').textContent.trim()).toBe(
+      "That program isn't Python."
+    )
+  })
+
+  it('says when the program picked before was gone and another was found', async () => {
+    const changed: ChoiceReply = {
+      ok: true,
+      value: { kind: 'changed', status: STATUS, notice: 'redetected' }
+    }
+    const harness = runnerHarness({ enableLanguage: answering(changed) })
+    harness.store.status = STATUS
+    const row = mountOver(harness, 'python')
+    await harness.store.enable('python')
+    await row.settle()
+    expect(row.find('.lang-message[role="status"]').textContent.trim()).toBe(
+      'The program you had picked is gone, so Diff Bro found this one.'
+    )
+  })
+
+  it('closes the found programs on Escape, and on a click beside them', async () => {
+    const harness = runnerHarness()
+    harness.store.status = STATUS
+    const row = mountOver(harness, 'python')
+    row.find('.lang-chevron').click()
+    await row.settle()
+    row.find('.lang-field').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await row.settle()
+    expect(row.root.querySelector('[role="menu"]')).toBeNull()
+    row.find('.lang-chevron').click()
+    await row.settle()
+    row.find('.popover-backdrop').dispatchEvent(new MouseEvent('pointerdown'))
+    row.find('.popover-backdrop').click()
+    await row.settle()
+    expect(row.root.querySelector('[role="menu"]')).toBeNull()
+  })
+
+  it('shows an empty row before main has said what is enabled', async () => {
+    const row = mountOver(runnerHarness(), 'python')
+    const minutesField = row.find('input.lang-minutes', HTMLInputElement)
+    expect(row.find('input.lang-path', HTMLInputElement).value).toBe('')
+    expect(minutesField.value).toBe('')
+    minutesField.value = '1.5'
+    minutesField.dispatchEvent(new Event('change'))
+    await row.settle()
+    expect(minutesField.value).toBe('')
+  })
+
+  it('empties the field when main no longer holds a program', async () => {
+    const harness = runnerHarness()
+    harness.store.status = STATUS
+    const row = mountOver(harness, 'python')
+    harness.store.status = { ...STATUS, python: NONE }
+    await row.settle()
+    expect(row.find('input.lang-path', HTMLInputElement).value).toBe('')
   })
 })

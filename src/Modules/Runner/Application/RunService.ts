@@ -4,7 +4,7 @@ import type { Result } from '../../../Shared/Kernel/Result'
 import { CURL_ERROR_KEYS } from '../Domain/Curl/curlErrorKeys'
 import { invocationFor } from '../Domain/Invocation/invocationFor'
 import type { Language } from '../Domain/Language/Language'
-import { type RunRefusal, runRefusal } from '../Domain/Invocation/runRefusal'
+import { type RunPlan, type RunRefusal, runPlan } from '../Domain/Invocation/runPlan'
 import type { Asking } from './Ports/Asking'
 import type { Audience } from './Ports/Audience'
 import type { SettingsStore } from './Ports/SettingsStore'
@@ -55,14 +55,14 @@ export class RunService {
     request: RunRequest,
     caller: unknown
   ): Promise<Result<RunAnswer, StartRefusal>> {
-    const refusal = this.refusalFor(request)
-    if (refusal !== null) return err(this.refusalOf(refusal, request))
+    const plan = this.planFor(request)
+    if (!plan.ok) return err(this.refusalOf(plan.error, request))
     if (!(await this.isFirstRunConfirmed(caller))) return ok({ kind: 'canceled' })
     // Asked again after the dialog: the language may have been turned off meanwhile.
-    const later = this.refusalFor(request)
-    return later === null
-      ? ok(this.begin(request, this.ports.audienceOf(caller)))
-      : err({ code: later })
+    const later = this.planFor(request)
+    return later.ok
+      ? ok(this.begin(request, later.value, this.ports.audienceOf(caller)))
+      : err({ code: later.error })
   }
 
   public stop(runId: string, caller: unknown): void {
@@ -73,9 +73,10 @@ export class RunService {
     this.runs.stopAll()
   }
 
-  private refusalFor({ language, code, snippetId }: RunRequest): RunRefusal | null {
-    const isSecret = Boolean(snippetId) && this.ports.isSecretSnippet(snippetId ?? '')
-    return runRefusal({ language, code, isSecret, settings: this.ports.store.settings() })
+  private planFor({ language, code, snippetId }: RunRequest): Result<RunPlan, RunRefusal> {
+    const isSecret =
+      typeof snippetId === 'string' && snippetId !== '' && this.ports.isSecretSnippet(snippetId)
+    return runPlan({ language, code, isSecret, settings: this.ports.store.settings() })
   }
 
   private refusalOf(code: RunRefusal, { language, code: snippet }: RunRequest): StartRefusal {
@@ -96,9 +97,8 @@ export class RunService {
     return true
   }
 
-  private begin({ key, language, code }: RunRequest, audience: Audience): RunAnswer {
+  private begin({ key, language }: RunRequest, plan: RunPlan, audience: Audience): RunAnswer {
     const kept = this.ports.store.settings().languages[language]
-    const invocation = invocationFor(language, code)
     const report = (name: 'run:output' | 'run:exit', said: object): void => {
       if (!audience.isGone()) audience.send(name, { key, runId, ...said })
     }
@@ -106,9 +106,9 @@ export class RunService {
     const runId = this.runs.begin({
       owner: audience.id,
       key,
-      exe: kept.path ?? '',
-      args: 'error' in invocation ? [] : invocation.args,
-      stdin: 'error' in invocation ? '' : invocation.stdin,
+      exe: plan.exe,
+      args: plan.invocation.args,
+      stdin: plan.invocation.stdin,
       timeoutMs: kept.stopAfterMinutes * MINUTE_MS,
       onOutput: (chunk) => {
         report('run:output', chunk)
