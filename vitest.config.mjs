@@ -185,6 +185,7 @@ export default defineConfig({
         'src/Modules/Backup/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Clipboard/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Mail/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/Modules/Merge/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Onboarding/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Runner/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Settings/**': { statements: 100, branches: 100, functions: 100, lines: 100 },

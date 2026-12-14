@@ -27,16 +27,21 @@ function sideOnceRead(...[sides, side, raw]: [Sides, Side, string]): Side {
   return next ?? side
 }
 
-function segmentOf(
-  ...[raw, start, end, sides]: [readonly string[], number, number, Sides]
-): ConflictSegment {
+interface Bounds {
+  readonly start: number
+  readonly end: number
+  readonly opening: string
+  readonly closing: string
+}
+
+function segmentOf({ start, end, opening, closing }: Bounds, sides: Sides): ConflictSegment {
   const { opens, closes } = CONFLICT_MARKERS
   return {
     kind: 'conflict',
     startLine: start + 1,
     endLine: end + 1,
-    oursLabel: labelOf(opens.exec(withoutEnding(raw[start] ?? ''))),
-    theirsLabel: labelOf(closes.exec(withoutEnding(raw[end] ?? ''))),
+    oursLabel: labelOf(opens.exec(withoutEnding(opening))),
+    theirsLabel: labelOf(closes.exec(withoutEnding(closing))),
     ours: sides.ours.map(withoutEnding),
     theirs: sides.theirs.map(withoutEnding),
     ancestor: sides.ancestor?.map(withoutEnding) ?? null,
@@ -45,19 +50,19 @@ function segmentOf(
   }
 }
 
-// The conflict that opens at a line, and the line it closes on. Null for one
+// The conflict that opens on a line, and the line it closes on. Null for one
 // that never closes: a conflict git wrote always does, and guessing which
 // side the rest belongs to would silently drop the other.
 export function conflictAt(
   raw: readonly string[],
-  start: number
+  [start, opening]: readonly [number, string]
 ): { conflict: ConflictSegment; end: number } | null {
   const sides: Sides = { ours: [], theirs: [], ancestor: null }
   let side: Side = 'ours'
   for (const [offset, line] of raw.slice(start + 1).entries()) {
     const end = start + 1 + offset
     if (CONFLICT_MARKERS.closes.test(withoutEnding(line))) {
-      return { conflict: segmentOf(raw, start, end, sides), end }
+      return { conflict: segmentOf({ start, end, opening, closing: line }, sides), end }
     }
     side = sideOnceRead(sides, side, line)
   }

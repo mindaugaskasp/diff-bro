@@ -10,13 +10,20 @@ interface Found {
   readonly conflict: ConflictSegment
 }
 
+function openingFrom(raw: readonly string[], from: number): [number, string] | null {
+  for (const [offset, line] of raw.slice(from).entries()) {
+    if (isConflictStart(line)) return [from + offset, line]
+  }
+  return null
+}
+
 // The next conflict at or after a line; 'unclosed' for one whose markers do
 // not close, null when there is none.
 function nextConflict(raw: readonly string[], from: number): Found | 'unclosed' | null {
-  const start = raw.findIndex((line, index) => index >= from && isConflictStart(line))
-  if (start === -1) return null
-  const found = conflictAt(raw, start)
-  return found ? { start, ...found } : 'unclosed'
+  const opening = openingFrom(raw, from)
+  if (opening === null) return null
+  const found = conflictAt(raw, opening)
+  return found ? { start: opening[0], ...found } : 'unclosed'
 }
 
 // A conflicted file as stable text with regions between. Null when its

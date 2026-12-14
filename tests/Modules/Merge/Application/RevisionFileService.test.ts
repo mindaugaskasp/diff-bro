@@ -15,6 +15,15 @@ describe('RevisionFileService', () => {
     expect(world.ran.map((vector) => vector[0])).toEqual(['rev-parse', 'rev-parse', 'show'])
   })
 
+  it('names a side whose path ends in a folder by its revision alone', async () => {
+    const world = newWorld()
+    world.shown.set('HEAD:src/', bytesOf('tree HEAD:src/\n\na.txt\n'))
+    const side = { revision: 'HEAD', relPath: 'src/' }
+    expect(await new RevisionFileService(gitOver(world)).fileAt(side, ROOT)).toEqual({
+      file: { path: null, name: 'file @ HEAD', content: 'tree HEAD:src/\n\na.txt\n' }
+    })
+  })
+
   it('says a folder is in no repository, and asks git for nothing more', async () => {
     const world = { ...newWorld(), root: '' }
     expect(await new RevisionFileService(gitOver(world)).fileAt(SIDE, '/tmp')).toEqual({

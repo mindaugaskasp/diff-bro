@@ -1,5 +1,27 @@
 import { describe, expect, it } from 'vitest'
-import { CONFLICT, ROOT, bytesOf, conflictedWorld, newWorld, servicesOver } from './mergeWorld'
+import { ConflictWalkService } from '../../../../src/Modules/Merge/Application/ConflictWalkService'
+import type { Git } from '../../../../src/Modules/Merge/Application/Ports/Git'
+import {
+  CONFLICT,
+  ROOT,
+  type World,
+  bytesOf,
+  conflictedWorld,
+  filesOver,
+  gitOver,
+  newWorld,
+  servicesOver
+} from './mergeWorld'
+
+function unmergedRefusedOver(world: World): Git {
+  const git = gitOver(world)
+  const refused = { isDone: false, output: '', complaint: 'fatal: index file corrupt' }
+  return {
+    ...git,
+    run: (vector, folder) =>
+      vector.includes('--diff-filter=U') ? Promise.resolve(refused) : git.run(vector, folder)
+  }
+}
 
 const OPEN = (name: string): object => ({ name, dir: '', tally: 1, state: 'open' })
 
@@ -93,6 +115,14 @@ describe('ConflictWalkService', () => {
     world.unmerged = ['a.txt']
     expect(await walk.verifiedEntry(1)).toBeNull()
     expect(await walk.verifiedEntry(0)).toMatchObject({ rel: 'a.txt' })
+  })
+
+  it('lists nothing, and verifies no row, when git cannot say what is unmerged', async () => {
+    const world = conflictedWorld()
+    const walk = new ConflictWalkService(unmergedRefusedOver(world), filesOver(world))
+    await walk.begin(ROOT)
+    expect(walk.rows()).toEqual([])
+    expect(walk.placeOf('a.txt')).toEqual({ index: -1, isResolved: false })
   })
 
   it.each([[-1], [2], ['0'], [null], [0.5]])('has no row for the index %j', async (index) => {

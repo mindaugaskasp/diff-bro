@@ -70,26 +70,27 @@ function splitAfter(drag: Drag, clientX: number): { ours?: number; merged: numbe
 export function useMergePaneSizes(persistence: Persistence): PaneSizes {
   const kept = keptSplit(persistence)
   const [ours, merged, isResizing] = [ref(kept.ours), ref(kept.merged), ref(false)]
-  let drag: Drag | null = null
-  const move = (moved: MouseEvent): void => {
-    const next = drag ? splitAfter(drag, moved.clientX) : { merged: merged.value }
-    ours.value = next.ours ?? ours.value
-    merged.value = next.merged
-  }
+  let listening = new AbortController()
   // Kept when the grip is let go, not while it moves: a drag is one decision.
   const end = (): void => {
     if (!isResizing.value) return
     isResizing.value = false
-    window.removeEventListener('pointermove', move)
-    window.removeEventListener('pointerup', end)
+    listening.abort()
     persistence.persist(KEPT_AS, { ours: ours.value, ['result']: merged.value })
   }
   const start = (edge: Edge, pressed: Pressed): void => {
     pressed.preventDefault?.()
-    drag = dragFrom(edge, { ours: ours.value, merged: merged.value }, pressed)
+    const drag = dragFrom(edge, { ours: ours.value, merged: merged.value }, pressed)
+    const follow = (moved: MouseEvent): void => {
+      const next = splitAfter(drag, moved.clientX)
+      ours.value = next.ours ?? ours.value
+      merged.value = next.merged
+    }
+    listening.abort()
+    listening = new AbortController()
     isResizing.value = true
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', end)
+    window.addEventListener('pointermove', follow, { signal: listening.signal })
+    window.addEventListener('pointerup', end, { signal: listening.signal })
   }
   onBeforeUnmount(end)
   return { columns: computed(() => gridColumns(ours.value, merged.value)), isResizing, start }

@@ -22,10 +22,12 @@ function isPaired(region: Sides | null | undefined): region is Sides {
 }
 
 function differingRows({ ours, theirs }: Sides): { row: number; columns: Differing }[] {
-  return ours.flatMap((line, row) => {
-    const columns = lineColumns(line, theirs[row] ?? '')
-    return columns ? [{ row, columns }] : []
-  })
+  return ours.flatMap((line, row) =>
+    theirs.slice(row, row + 1).flatMap((their) => {
+      const columns = lineColumns(line, their)
+      return columns ? [{ row, columns }] : []
+    })
+  )
 }
 
 // What differs inside a region's lines, row by row, on each side. Only when

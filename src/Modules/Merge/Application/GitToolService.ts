@@ -1,5 +1,6 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
+import { faultMessage } from '../../../Shared/Kernel/faultMessage'
 import { ok } from '../../../Shared/Kernel/ok'
 import { diffLauncherScript } from '../Domain/GitTool/diffLauncherScript'
 import { mergeLauncherScript } from '../Domain/GitTool/mergeLauncherScript'
@@ -21,9 +22,6 @@ export interface ToolStatus {
   readonly isRegistered: boolean
   readonly target: string
 }
-
-const messageOf = (fault: unknown): string =>
-  fault instanceof Error ? fault.message : String(fault)
 
 // Registers this app with git as its diff tool and merge tool: two launcher
 // scripts, and the `git config` that points at them. git is run with a fixed
@@ -62,7 +60,7 @@ export class GitToolService {
       files.removeOwn(place().diffLauncher)
       files.removeOwn(place().mergeLauncher)
     } catch (fault) {
-      return err(messageOf(fault))
+      return err(faultMessage(fault))
     }
     return ok(null)
   }
@@ -78,7 +76,7 @@ export class GitToolService {
       files.keepScript(where.mergeLauncher, mergeLauncherScript(where.executable, where.entry))
       return null
     } catch (fault) {
-      return messageOf(fault)
+      return faultMessage(fault)
     }
   }
 }

@@ -1,5 +1,6 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
+import { faultMessage } from '../../../Shared/Kernel/faultMessage'
 import { ok } from '../../../Shared/Kernel/ok'
 import { doneSentinel } from '../Domain/GitTool/doneSentinel'
 import type { MergeFiles } from './Ports/MergeFiles'
@@ -51,7 +52,7 @@ export class MergeLaunchService {
     try {
       this.files.keepText(merged, text)
     } catch (fault) {
-      return err(fault instanceof Error ? fault.message : String(fault))
+      return err(faultMessage(fault))
     }
     this.merged = null
     this.release(merged, 'written')

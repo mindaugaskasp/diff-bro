@@ -1,6 +1,7 @@
 import { type Ref, onBeforeUnmount, ref, watch } from 'vue'
 import type { TakeButton } from '../Domain/Pane/takeButtons'
 import { answerRegion } from './answerRegion'
+import type { MergeEditor } from './MergeEditor'
 import type { MergeStore } from './MergeStore'
 import type { Panes, Side } from './Panes'
 import { rememberSettled } from './rememberSettled'
@@ -45,24 +46,37 @@ interface Building {
   readonly place: () => void
 }
 
-// The reader typing is the answer where neither side got it right.
-function build({ panes, containers, workbench, place }: Building): void {
-  const { merge, editors } = panes
-  for (const side of SIDES) {
-    const element = containers[side].value
-    if (!element) continue
-    const editor = workbench.createEditor(element, merge[side], side !== 'merged')
-    editors[side] = editor
-    editor.onScroll(() => {
-      syncScroll(panes, side)
-      place()
-    })
-  }
-  editors.merged?.onChange(() => {
-    const text = editors.merged?.text() ?? ''
-    if (text !== merge.merged) merge.setMerged(text)
-    resolveTouched(panes)
+function openEditor(...[building, side, element]: [Building, Side, HTMLElement]): MergeEditor {
+  const { panes, workbench, place } = building
+  const editor = workbench.createEditor(element, panes.merge[side], side !== 'merged')
+  panes.editors[side] = editor
+  editor.onScroll(() => {
+    syncScroll(panes, side)
+    place()
   })
+  return editor
+}
+
+function openIfPlaced(building: Building, side: 'ours' | 'theirs'): void {
+  const element = building.containers[side].value
+  if (element) openEditor(building, side, element)
+}
+
+// The reader typing is the answer where neither side got it right.
+function followTyping(panes: Panes, editor: MergeEditor): void {
+  editor.onChange(() => {
+    const text = editor.text()
+    if (text !== panes.merge.merged) panes.merge.setMerged(text)
+    resolveTouched(panes, editor)
+  })
+}
+
+function build(building: Building, element: HTMLElement): MergeEditor {
+  openIfPlaced(building, 'ours')
+  const merged = openEditor(building, 'merged', element)
+  openIfPlaced(building, 'theirs')
+  followTyping(building.panes, merged)
+  return merged
 }
 
 function destroy({ editors, ids }: Panes): void {
@@ -138,10 +152,10 @@ export function useMergePanes(
   const takes = ref<Takes>({ ours: [], theirs: [] })
   const { place, paint, take } = painting(panes, takes)
   const create = (): void => {
-    if (panes.editors.merged || !containers.merged.value) return
+    const element = containers.merged.value
+    if (panes.editors.merged || !element) return
     workbench.applyTheme()
-    build({ panes, containers, workbench, place })
-    seedRegions(panes)
+    seedRegions(panes, build({ panes, containers, workbench, place }, element))
     paint()
   }
   bind({ panes, containers, workbench, paint, create })

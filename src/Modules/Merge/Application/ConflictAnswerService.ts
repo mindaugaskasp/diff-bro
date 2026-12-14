@@ -1,5 +1,6 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
+import { faultMessage } from '../../../Shared/Kernel/faultMessage'
 import { ok } from '../../../Shared/Kernel/ok'
 import { isBinary } from '../Domain/ConflictEntry/isBinary'
 import { MAX_MERGE_BYTES } from '../Domain/ConflictEntry/maxMergeBytes'
@@ -17,9 +18,6 @@ export interface AnswerPorts {
   readonly files: MergeFiles
   readonly textOf: (bytes: Uint8Array) => string
 }
-
-const messageOf = (fault: unknown): string =>
-  fault instanceof Error ? fault.message : String(fault)
 
 // Answering a row of the list other than by the launch's own Save: a whole
 // file from one side of the index, or a file opened out of git's order and
@@ -50,7 +48,7 @@ export class ConflictAnswerService {
     try {
       files.keepBytes(files.inFolder(entry.root, entry.rel), stage.bytes)
     } catch (fault) {
-      return err(messageOf(fault))
+      return err(faultMessage(fault))
     }
     walk.markResolved(entry.rel)
     return ok(entry.rel)
@@ -78,7 +76,7 @@ export class ConflictAnswerService {
     try {
       files.keepText(files.inFolder(entry.root, entry.rel), text)
     } catch (fault) {
-      return err(messageOf(fault))
+      return err(faultMessage(fault))
     }
     walk.markResolved(entry.rel)
     this.opened = null

@@ -7,26 +7,13 @@ import { RevisionFileService } from '../Application/RevisionFileService'
 import { StagesService } from '../Application/StagesService'
 import { gitConfig } from './gitConfig'
 import { GitGateway } from './GitGateway'
-import { LauncherFilesGateway } from './LauncherFilesGateway'
-import { launcherPaths } from './launcherPaths'
 import { mergeFiles } from './mergeFiles'
 import type { MergePorts } from './MergePorts'
 import type { MergeServices } from './MergeServices'
+import { toolPorts } from './toolPorts'
 
 const textOf = (bytes: Uint8Array): string => Buffer.from(bytes).toString('utf8')
 const bytesOf = (text: string): Uint8Array => Buffer.from(text, 'utf8')
-
-function toolOver({ installing }: MergePorts): GitToolService {
-  const isUnix = (): boolean => installing().platform !== 'win32' && process.platform !== 'win32'
-  return new GitToolService({
-    configure: gitConfig,
-    files: new LauncherFilesGateway(isUnix),
-    place: (): ReturnType<ConstructorParameters<typeof GitToolService>[0]['place']> => {
-      const { executable, entry, ...machine } = installing()
-      return { ...launcherPaths(machine), executable, entry }
-    }
-  })
-}
 
 // Every service of the module, over the real git and the real files.
 export function newMergeServices(ports: MergePorts): MergeServices {
@@ -40,7 +27,7 @@ export function newMergeServices(ports: MergePorts): MergeServices {
     walk,
     answers,
     run: new MergeRunService({ walk, answers, launch, stages, files, textOf }),
-    tool: toolOver(ports),
+    tool: new GitToolService(toolPorts(ports, gitConfig)),
     revisions: new RevisionFileService(git)
   }
 }

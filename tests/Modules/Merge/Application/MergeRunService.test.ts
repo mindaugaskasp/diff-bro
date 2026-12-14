@@ -154,6 +154,26 @@ describe('MergeRunService', () => {
     expect(world.verdicts).toEqual([])
   })
 
+  it('shows a launch no place in the list when git calls nothing unmerged', async () => {
+    const world = conflictedWorld()
+    world.unmerged = []
+    expect(await servicesOver(world).run.launch(FIRST)).toEqual({
+      kind: 'shown',
+      shown: {
+        name: 'merge',
+        fileName: 'a.txt',
+        content: CONFLICT,
+        ours: 'ours a.txt\n',
+        theirs: 'theirs a.txt\n',
+        base: 'base\n',
+        oursName: 'main',
+        theirsName: 'feature',
+        conflicts: [],
+        at: -1
+      }
+    })
+  })
+
   it('answers nothing before any launch', async () => {
     const { run } = servicesOver(newWorld())
     expect(await run.save('x')).toEqual({ ok: false, error: 'no-merge' })

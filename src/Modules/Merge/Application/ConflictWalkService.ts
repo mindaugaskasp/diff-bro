@@ -42,8 +42,7 @@ export class ConflictWalkService {
     const root = (await this.git.run(repositoryRootVector(), folder)).output.trim()
     if (root === '') return null
     const named = await this.git.run(pathInRepositoryVector(merged), folder)
-    const spelled = named.isDone ? nulPaths(named.output)[0] : undefined
-    const rel = named.isDone ? (spelled ?? '') : this.files.relativeTo(root, merged)
+    const rel = named.isDone ? nulPaths(named.output)[0] : this.files.relativeTo(root, merged)
     return isRepoRelative(rel) ? { root, rel } : null
   }
 

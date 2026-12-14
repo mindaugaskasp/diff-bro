@@ -11,6 +11,8 @@ import { writtenLines } from './writtenLines'
 interface Placed {
   readonly editor: MergeEditor
   readonly index: number
+  readonly id: string
+  readonly isResolved: boolean
   readonly start: number
   readonly count: number
 }
@@ -20,20 +22,18 @@ interface Placed {
 // what comes back does not mean what these ranges mean: an insert at an
 // empty region came back as two lines, and the next answer to that region
 // deleted the line after it.
-function reanchor(panes: Panes, { editor, index, start, count }: Placed): void {
-  const { merge, ids } = panes
-  const colors = rulerColors()
-  const isResolved = merge.regions[index]?.isResolved ?? false
+function reanchor(panes: Panes, { editor, index, id, isResolved, start, count }: Placed): void {
   const drawn = {
     range: anchorRange(start, count, editor),
-    options: regionDrawing(isResolved, index === merge.at, colors)
+    options: regionDrawing(isResolved, index === panes.merge.at, rulerColors())
   }
-  const [id] = editor.decorate([ids.merged[index] ?? ''], [drawn])
-  if (id !== undefined) ids.merged[index] = id
+  panes.ids.merged.splice(index, 1, ...editor.decorate([id], [drawn]))
 }
 
 interface Answering {
   readonly editor: MergeEditor
+  readonly id: string
+  readonly isResolved: boolean
   readonly range: EditorRange
   readonly lines: readonly string[]
 }
@@ -47,15 +47,15 @@ function answering(...[panes, index, choice]: [Panes, number, unknown]): Answeri
   if (!editor || !region || id === undefined) return null
   const range = editor.rangeOf(id)
   const lines = linesFor(region, choice)
-  return range && lines ? { editor, range, lines } : null
+  return range && lines ? { editor, id, isResolved: region.isResolved, range, lines } : null
 }
 
 // One answer, put where the region sits now.
 export function answerRegion(...[panes, index, choice]: [Panes, number, unknown]): void {
   const found = answering(panes, index, choice)
   if (!found) return
-  const { editor, range, lines } = found
+  const { editor, id, isResolved, range, lines } = found
   const count = writtenLines({ editor, range, lines, isEmpty: isPointRange(range) })
-  reanchor(panes, { editor, index, start: range.startLineNumber, count })
+  reanchor(panes, { editor, index, id, isResolved, start: range.startLineNumber, count })
   panes.merge.markResolved(index)
 }
