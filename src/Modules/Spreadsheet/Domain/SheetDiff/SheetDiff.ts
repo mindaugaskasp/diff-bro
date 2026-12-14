@@ -36,8 +36,6 @@ export interface AlignChoices {
   readonly keyColumn?: number | undefined
   // Past this many row pairs the rows align by position.
   readonly maxProduct?: number | undefined
-  readonly leftKeys?: readonly string[] | undefined
-  readonly rightKeys?: readonly string[] | undefined
 }
 
 export interface DiffChoices {

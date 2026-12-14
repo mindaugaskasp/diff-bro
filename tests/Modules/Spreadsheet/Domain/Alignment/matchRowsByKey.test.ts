@@ -1,30 +1,30 @@
 import { describe, expect, it } from 'vitest'
-import { compositeKeys } from '../../../../../src/Modules/Spreadsheet/Domain/Alignment/compositeKeys'
+import { compositeKey } from '../../../../../src/Modules/Spreadsheet/Domain/Alignment/compositeKey'
 import {
   type KeyedRows,
   matchRowsByKey
 } from '../../../../../src/Modules/Spreadsheet/Domain/Alignment/matchRowsByKey'
+import type { SideRow } from '../../../../../src/Modules/Spreadsheet/Domain/Alignment/SideRow'
+import type { CellValue } from '../../../../../src/Modules/Spreadsheet/Domain/Sheet/Sheet'
 import type {
   Rows,
   Tolerance
 } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiff'
 import { TolerancePolicy } from '../../../../../src/Modules/Spreadsheet/Domain/Tolerance/TolerancePolicy'
 
+const keyedByFirstColumn = (rows: Rows): SideRow<CellValue>[] =>
+  rows.map((row, index) => ({ index, compared: row, shown: row, key: compositeKey(row, [0]) }))
+
 function byFirstColumn(
   leftRows: Rows,
   rightRows: Rows,
   tolerance: Tolerance | null = null
-): KeyedRows {
-  const sides = {
-    leftRows,
-    rightRows,
-    leftKeys: compositeKeys(leftRows, [0]),
-    rightKeys: compositeKeys(rightRows, [0])
-  }
+): KeyedRows<CellValue> {
+  const sides = { left: keyedByFirstColumn(leftRows), right: keyedByFirstColumn(rightRows) }
   return matchRowsByKey(sides, new TolerancePolicy(tolerance))
 }
 
-const shape = (keyed: KeyedRows): unknown =>
+const shape = (keyed: KeyedRows<CellValue>): unknown =>
   keyed.rows.map((entry) => [entry.status, entry.leftIndex, entry.rightIndex])
 
 const LEDGER: Rows = [
@@ -106,17 +106,16 @@ describe('matchRowsByKey', () => {
   })
 })
 
-describe('compositeKeys', () => {
+describe('compositeKey', () => {
   it('trims, does not fold case, and reads a missing cell as blank', () => {
-    expect(compositeKeys([['1001 '], [' 1001']], [0])).toEqual(['1001', '1001'])
-    expect(compositeKeys([['ACC-1'], ['acc-1']], [0])).toEqual(['ACC-1', 'acc-1'])
-    expect(compositeKeys([[null], []], [0])).toEqual(['', ''])
-    expect(compositeKeys([[1001, true]], [0, 1])).toEqual(['1001\u0000true'])
+    expect(compositeKey(['1001 '], [0])).toBe(compositeKey([' 1001'], [0]))
+    expect(compositeKey(['ACC-1'], [0])).not.toBe(compositeKey(['acc-1'], [0]))
+    expect(compositeKey([null], [0])).toBe('')
+    expect(compositeKey([], [0])).toBe('')
+    expect(compositeKey([1001, true], [0, 1])).toBe('1001\u0000true')
   })
 
   it('cannot run two key tuples together into one', () => {
-    const [split] = compositeKeys([['a', 'b']], [0, 1])
-    const [joined] = compositeKeys([['ab', '']], [0, 1])
-    expect(split).not.toBe(joined)
+    expect(compositeKey(['a', 'b'], [0, 1])).not.toBe(compositeKey(['ab', ''], [0, 1]))
   })
 })

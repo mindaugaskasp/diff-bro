@@ -1,8 +1,6 @@
-import type { ComparableRow } from '../Tolerance/TaggedCell'
+import type { SideRow } from './SideRow'
 
-export interface RowSides {
-  readonly leftRows: readonly ComparableRow[]
-  readonly rightRows: readonly ComparableRow[]
-  readonly leftKeys: readonly string[]
-  readonly rightKeys: readonly string[]
+export interface RowSides<TCell> {
+  readonly left: readonly SideRow<TCell>[]
+  readonly right: readonly SideRow<TCell>[]
 }

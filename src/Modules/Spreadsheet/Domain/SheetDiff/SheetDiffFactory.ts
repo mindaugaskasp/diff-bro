@@ -19,11 +19,13 @@ export class SheetDiffFactory {
     const state = sheetStateOf(left, right)
     const pair = { left, right, columns, leftMeta: state.leftMeta, rightMeta: state.rightMeta }
     const aligned = alignSheetRows(pair, this.choices, this.policy)
-    // Where each paired column sits in the display order.
-    const displayAt = columns.flatMap((column, index) =>
-      column.left === null || column.right === null ? [] : [index]
+    const pairs = columns.flatMap((column, display) =>
+      column.left === null || column.right === null
+        ? []
+        : [{ display, left: column.left, right: column.right }]
     )
-    const rows = aligned.rows.map((row) => rowEntryOf(row, { ...pair, displayAt }, this.policy))
+    const context = { leftMeta: state.leftMeta, rightMeta: state.rightMeta, pairs }
+    const rows = aligned.rows.map((row) => rowEntryOf(row, context, this.policy))
     return {
       name: left.name,
       present: 'both',

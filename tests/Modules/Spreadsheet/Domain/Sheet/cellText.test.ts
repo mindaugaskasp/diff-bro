@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cellText } from '../../../../../src/Modules/Spreadsheet/Domain/Sheet/cellText'
-import { comparableRows } from '../../../../../src/Modules/Spreadsheet/Domain/Tolerance/comparableRows'
+import { comparableRow } from '../../../../../src/Modules/Spreadsheet/Domain/Tolerance/comparableRow'
 import { metaAt } from '../../../../../src/Modules/Spreadsheet/Domain/Sheet/metaAt'
 import { metaIndexOf } from '../../../../../src/Modules/Spreadsheet/Domain/Sheet/metaIndexOf'
 import { rejectDoctype } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/rejectDoctype'
@@ -72,13 +72,15 @@ describe('cellText', () => {
   })
 })
 
-describe('comparableRows', () => {
-  it('hands back the raw rows when nothing is tagged', () => {
-    expect(comparableRows(PLAIN, metaIndexOf(PLAIN))).toBe(PLAIN.rows)
+describe('comparableRow', () => {
+  it('hands back the raw row when nothing is tagged', () => {
+    const [row = []] = PLAIN.rows
+    expect(comparableRow(row, 0, metaIndexOf(PLAIN))).toBe(row)
   })
 
   it('tags the cells that carry more than their value', () => {
-    expect(comparableRows(SHEET, metaIndexOf(SHEET))).toEqual([
+    const index = metaIndexOf(SHEET)
+    expect(SHEET.rows.map((row, rowAt) => comparableRow(row, rowAt, index))).toEqual([
       [1, 2, { shown: 3, behind: '=RC[-2]+RC[-1]', isExact: false }],
       [
         'a',

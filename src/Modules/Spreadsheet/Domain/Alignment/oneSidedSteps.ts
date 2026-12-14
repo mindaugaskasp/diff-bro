@@ -1,7 +1,10 @@
 import type { EditStep } from './EditStep'
 
-export function oneSidedSteps(side: 'left' | 'right', from: number, until: number): EditStep[] {
-  return Array.from({ length: Math.max(0, until - from) }, (_step, offset) =>
-    side === 'left' ? { left: from + offset, right: null } : { left: null, right: from + offset }
+export function oneSidedSteps<TEntry>(
+  side: 'left' | 'right',
+  entries: readonly TEntry[]
+): EditStep<TEntry>[] {
+  return entries.map((entry) =>
+    side === 'left' ? { left: entry, right: null } : { left: null, right: entry }
   )
 }

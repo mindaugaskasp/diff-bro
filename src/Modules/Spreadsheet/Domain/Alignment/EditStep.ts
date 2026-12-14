@@ -1,5 +1,5 @@
-// Both indices where the sides match; one where only that side has the entry.
-export interface EditStep {
-  readonly left: number | null
-  readonly right: number | null
-}
+// Both entries where the sides match; one where only that side has the entry.
+export type EditStep<TEntry> =
+  | { readonly left: TEntry; readonly right: TEntry }
+  | { readonly left: TEntry; readonly right: null }
+  | { readonly left: null; readonly right: TEntry }

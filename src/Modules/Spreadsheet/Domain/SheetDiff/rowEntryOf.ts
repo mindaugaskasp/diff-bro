@@ -2,9 +2,21 @@ import { comparableCell } from '../Tolerance/comparableCell'
 import { metaAt } from '../Sheet/metaAt'
 import type { SheetRow } from '../Sheet/Sheet'
 import type { AlignedRow, MetaIndex, RowEntry } from './SheetDiff'
-import type { SheetPair } from './SheetPair'
 import type { ComparableCell } from '../Tolerance/TaggedCell'
 import type { TolerancePolicy } from '../Tolerance/TolerancePolicy'
+
+interface DisplayedPair {
+  readonly display: number
+  readonly left: number
+  readonly right: number
+}
+
+export interface RowEntryContext {
+  readonly leftMeta: MetaIndex
+  readonly rightMeta: MetaIndex
+  // In the order the alignment compared them.
+  readonly pairs: readonly DisplayedPair[]
+}
 
 interface RowSide {
   readonly row: SheetRow | null
@@ -12,35 +24,27 @@ interface RowSide {
   readonly meta: MetaIndex
 }
 
-function taggedAt(side: RowSide, column: number | null): ComparableCell {
-  const cell = column === null ? null : side.row?.[column]
-  return comparableCell(cell, metaAt(side.meta, side.rowAt, column))
+function taggedAt(side: RowSide, column: number): ComparableCell {
+  return comparableCell(side.row?.[column], metaAt(side.meta, side.rowAt, column))
 }
 
-function sideOf(rows: readonly SheetRow[], index: number | null, meta: MetaIndex): RowSide {
-  return { row: index === null ? null : (rows[index] ?? null), rowAt: index, meta }
-}
+const displayOf = (paired: DisplayedPair): number => paired.display
 
-// Puts the real values back in place of the comparison view, and each changed column at its display index.
+// Each changed column at its display index, split into a changed value and a changed formula behind a held one.
 export function rowEntryOf(
-  aligned: AlignedRow<ComparableCell>,
-  pair: SheetPair & { readonly displayAt: readonly number[] },
+  aligned: AlignedRow,
+  context: RowEntryContext,
   policy: TolerancePolicy
 ): RowEntry {
-  const left = sideOf(pair.left.rows, aligned.leftIndex, pair.leftMeta)
-  const right = sideOf(pair.right.rows, aligned.rightIndex, pair.rightMeta)
-  const shown = aligned.changed.map((column) => pair.displayAt[column] ?? column)
-  const isValueChange = (display: number): boolean => {
-    const column = pair.columns[display]
-    const before = taggedAt(left, column?.left ?? null)
-    return !policy.isSameValue(before, taggedAt(right, column?.right ?? null))
-  }
+  const left = { row: aligned.left, rowAt: aligned.leftIndex, meta: context.leftMeta }
+  const right = { row: aligned.right, rowAt: aligned.rightIndex, meta: context.rightMeta }
+  const shown = context.pairs.filter((_paired, place) => aligned.changed.includes(place))
+  const isValueChange = (paired: DisplayedPair): boolean =>
+    !policy.isSameValue(taggedAt(left, paired.left), taggedAt(right, paired.right))
   const isChanged = aligned.status === 'changed'
   return {
     ...aligned,
-    left: left.row,
-    right: right.row,
-    changed: isChanged ? shown.filter(isValueChange) : shown,
-    formulaChanged: isChanged ? shown.filter((display) => !isValueChange(display)) : []
+    changed: (isChanged ? shown.filter(isValueChange) : shown).map(displayOf),
+    formulaChanged: isChanged ? shown.filter((paired) => !isValueChange(paired)).map(displayOf) : []
   }
 }

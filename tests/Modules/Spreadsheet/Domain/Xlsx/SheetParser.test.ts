@@ -70,6 +70,26 @@ describe('SheetParser', () => {
     expect(parser.grid().rows).toEqual([['a & b', 7]])
   })
 
+  it('ignores a value or a formula written outside any cell', () => {
+    const parser = parserWith()
+    open(parser, 'row')
+    sendText(parser, 'v', '9')
+    sendText(parser, 'f', 'A1+1')
+    cell(parser, { r: 'A1' }, '4')
+    close(parser, 'row')
+    expect(parser.grid()).toEqual({ rows: [[4]], cells: [], hiddenRows: [] })
+  })
+
+  it('keeps a cell’s value after a formula sent outside it', () => {
+    const parser = parserWith()
+    open(parser, 'row')
+    open(parser, 'f', { t: 'shared', si: '0', ref: 'A1:A2' })
+    close(parser, 'f')
+    cell(parser, { r: 'A1' }, '4')
+    close(parser, 'row')
+    expect(parser.grid().cells).toEqual([])
+  })
+
   it('stops adding to a formula at its cap', () => {
     const parser = parserWith()
     open(parser, 'row')

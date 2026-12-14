@@ -5,6 +5,6 @@ function keyText(cell: ComparableCell | undefined): string {
   return String(shown ?? '')
 }
 
-export function rowKeys(rows: readonly ComparableRow[], keyColumn: number): string[] {
-  return rows.map((row) => keyText(row[keyColumn]))
+export function rowKey(row: ComparableRow, keyColumn: number): string {
+  return keyText(row[keyColumn])
 }

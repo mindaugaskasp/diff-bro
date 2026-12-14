@@ -1,3 +1,4 @@
+import type { EditStep } from './EditStep'
 import { editSteps } from './editSteps'
 import { pairedColumns } from './pairedColumns'
 import type { AlignedColumn, Rows } from '../SheetDiff/SheetDiff'
@@ -44,11 +45,21 @@ function positionalColumns(left: readonly string[], right: readonly string[]): A
   }))
 }
 
+interface Label {
+  readonly index: number
+  readonly text: string
+}
+
+const labelsOf = (texts: readonly string[]): Label[] =>
+  texts.map((text, index) => ({ index, text }))
+
+function headerColumn(step: EditStep<Label>): AlignedColumn {
+  if (step.left === null) return { left: null, right: step.right.index, name: step.right.text }
+  return { left: step.left.index, right: step.right?.index ?? null, name: step.left.text }
+}
+
 function headerColumns(left: readonly string[], right: readonly string[]): AlignedColumn[] {
-  return editSteps(left, right).map((step) => ({
-    ...step,
-    name: (step.left === null ? right[step.right ?? 0] : left[step.left]) ?? ''
-  }))
+  return editSteps(labelsOf(left), labelsOf(right), (label) => label.text).map(headerColumn)
 }
 
 function sideOf(rows: Rows): { readonly headerAt: number | null; readonly labels: string[] } {

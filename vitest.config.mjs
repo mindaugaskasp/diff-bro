@@ -191,6 +191,12 @@ export default defineConfig({
         'src/Modules/Settings/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Sharing/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Snippets/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/Modules/Spreadsheet/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
         'src/Modules/Tabs/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Vault/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Shared/**': { statements: 100, branches: 100, functions: 100, lines: 100 }

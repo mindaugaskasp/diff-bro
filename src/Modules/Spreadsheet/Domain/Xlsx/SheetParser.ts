@@ -24,6 +24,11 @@ function cellOf(element: XmlElement): PendingCell {
   }
 }
 
+// Empty once the formula has reached its cap.
+function formulaChunk(formula: string, chunk: XmlText): string {
+  return formula.length < FORMULA_CAP ? chunk.decode() : ''
+}
+
 function denseRow(row: OpenRow): CellValue[] {
   return Array.from(row, (cell) => cell ?? null)
 }
@@ -52,10 +57,11 @@ export class SheetParser implements XmlSink {
   }
 
   public text(chunk: XmlText): void {
-    if (!this.cell) return
-    if (this.reading === 'value') this.cell.raw += chunk.raw
-    else if (this.reading === 'inline') this.cell.inlineText += chunk.decode()
-    else if (this.reading === 'formula') this.cell.formula += this.formulaChunk(chunk)
+    const cell = this.cell
+    if (!cell) return
+    if (this.reading === 'value') cell.raw += chunk.raw
+    else if (this.reading === 'inline') cell.inlineText += chunk.decode()
+    else if (this.reading === 'formula') cell.formula += formulaChunk(cell.formula, chunk)
   }
 
   public close(name: string): void {
@@ -93,11 +99,6 @@ export class SheetParser implements XmlSink {
     const isShared = element.attribute('t') === 'shared'
     this.cell.sharedGroup = isShared ? (element.attribute('si') ?? '') : null
     this.cell.isMaster = Boolean(element.attribute('ref'))
-  }
-
-  // Empty once the formula has reached its cap.
-  private formulaChunk(chunk: XmlText): string {
-    return (this.cell?.formula.length ?? FORMULA_CAP) < FORMULA_CAP ? chunk.decode() : ''
   }
 
   private commitCell(): void {
