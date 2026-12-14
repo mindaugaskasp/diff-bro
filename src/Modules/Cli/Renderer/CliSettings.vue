@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { unwrap } from '../../../Shared/Kernel/unwrap'
 import { t } from '../../../Shared/Ui/Locale/t'
 import type { ShimClient } from '../Contract/ShimClient'
 import { COMMANDS } from '../Domain/Help/commands'
@@ -8,20 +9,20 @@ const props = defineProps<{ client: ShimClient }>()
 
 type Status = Extract<Awaited<ReturnType<ShimClient['shimStatus']>>, { ok: true }>['value']
 type Changed = Awaited<ReturnType<ShimClient['installShim'] | ShimClient['removeShim']>>
+type Refusal = Extract<Changed, { ok: false }>['error']
 
 // Keys, resolved at each use: a sentence resolved once would freeze the locale.
-const ERROR_KEYS: ReadonlyMap<string, string> = new Map([
-  ['foreign-file', 'cliSettings.differentExists'],
-  ['write-failed', 'cliSettings.writeFailed']
-])
+const ERROR_KEYS: Readonly<Record<Refusal, string>> = {
+  'foreign-file': 'cliSettings.differentExists',
+  'write-failed': 'cliSettings.writeFailed'
+}
 
 const status = ref<Status | null>(null)
 const isBusy = ref(false)
 const error = ref('')
 
 async function refresh(): Promise<void> {
-  const answer = await props.client.shimStatus({})
-  if (answer.ok) status.value = answer.value
+  status.value = unwrap(await props.client.shimStatus({}))
 }
 onMounted(refresh)
 
@@ -29,7 +30,7 @@ async function run(change: () => Promise<Changed>): Promise<void> {
   isBusy.value = true
   error.value = ''
   const answer = await change()
-  if (!answer.ok) error.value = t(ERROR_KEYS.get(answer.error) ?? 'cliSettings.writeFailed')
+  if (!answer.ok) error.value = t(ERROR_KEYS[answer.error])
   await refresh()
   isBusy.value = false
 }

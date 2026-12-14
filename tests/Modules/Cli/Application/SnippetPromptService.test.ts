@@ -42,6 +42,14 @@ describe('SnippetPromptService', () => {
     expect(closings).toEqual(['closed'])
   })
 
+  it('keeps the body typed so far when the input ends mid-body', async () => {
+    const reader = readerWith(['n', 'select 1', 'from t', null])
+    expect(await new SnippetPromptService(reader, offer).draft({ syntax: 'sql' })).toMatchObject({
+      name: 'n',
+      content: 'select 1\nfrom t'
+    })
+  })
+
   it('never reads a piped syntax by number', async () => {
     const draft = await new SnippetPromptService(readerWith([], false), offer).draft({
       syntax: '1'

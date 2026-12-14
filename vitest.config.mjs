@@ -183,6 +183,7 @@ export default defineConfig({
         },
         'src/App/WindowApi/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Backup/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/Modules/Cli/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Clipboard/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Mail/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Merge/**': { statements: 100, branches: 100, functions: 100, lines: 100 },

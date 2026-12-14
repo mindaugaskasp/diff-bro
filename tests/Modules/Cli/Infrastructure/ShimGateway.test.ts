@@ -44,6 +44,11 @@ describe('ShimGateway', () => {
     expect(gateway().remove()).toEqual({ ok: false, error: 'foreign-file' })
   })
 
+  it('answers a removal the file system refuses as a code', () => {
+    const unusable = new ShimGateway(() => ({ home: `${home}\0`, platform: 'linux' }))
+    expect(unusable.remove()).toEqual({ ok: false, error: 'write-failed' })
+  })
+
   it('installs with nothing known about the app as an empty launcher, never a crash', () => {
     expect(gateway().install().ok).toBe(true)
     expect(gateway().status()).toMatchObject({ isInstalled: true, isStale: false })

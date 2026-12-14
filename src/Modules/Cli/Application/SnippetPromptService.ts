@@ -111,9 +111,11 @@ export class SnippetPromptService {
       `\n${paint('cyan', translate('cliPrompt.content'), term)} ${paint('dim', how, term)}\n`
     )
     const lines: (string | null)[] = []
+    let line: string | null
     do {
-      lines.push(await this.reader.ask(''))
-    } while (!isBodyEnd(lines.at(-1) ?? null))
+      line = await this.reader.ask('')
+      lines.push(line)
+    } while (!isBodyEnd(line))
     return bodyFrom(lines)
   }
 }

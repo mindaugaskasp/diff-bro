@@ -8,19 +8,23 @@ interface Given {
   readonly flag: string
   // Empty when the flag was given none.
   readonly text: string
-  // How many words the flag and its text took.
-  readonly span: number
 }
+
+const NOT_OURS: Given = { flag: '', text: '' }
+
+const flagOf = (word: string): string => word.replace(/=.*/s, '')
 
 function isOurFlag(word: string): boolean {
-  return FLAGS.has(word.split('=')[0] ?? '')
+  return FLAGS.has(flagOf(word))
 }
 
-function givenAt(words: readonly string[], index: number): Given {
-  const [flag = '', inline] = (words[index] ?? '').split(/=(.*)/s)
-  if (!isOurFlag(flag)) return { flag: '', text: '', span: 1 }
-  if (inline !== undefined) return { flag, text: inline, span: 1 }
-  return { flag, text: words[index + 1] ?? '', span: 2 }
+// A flag without inline text takes the word after it from the same walk.
+function givenOf(word: string, rest: Iterator<string>): Given {
+  const flag = flagOf(word)
+  if (!FLAGS.has(flag)) return NOT_OURS
+  if (flag !== word) return { flag, text: word.slice(flag.length + 1) }
+  const next = rest.next()
+  return { flag, text: next.done === true ? '' : next.value }
 }
 
 function isGivenTwice(flags: SnippetFlags, flag: string): boolean {
@@ -42,10 +46,9 @@ function withFlag(flags: SnippetFlags, { flag, text }: Given): SnippetFlags {
 
 export function parseSnippetFlags(words: readonly string[], translate: Translate): Launch {
   let flags: SnippetFlags = {}
-  let index = 0
-  while (index < words.length) {
-    const given = givenAt(words, index)
-    index += given.span
+  const walk = words.values()
+  for (const word of walk) {
+    const given = givenOf(word, walk)
     if (given.flag === '') continue
     const fault = faultOf(flags, given)
     if (fault !== null) return { command: null, error: translate(fault, { flag: given.flag }) }
