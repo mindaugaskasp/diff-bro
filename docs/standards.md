@@ -196,7 +196,7 @@ regression test from decoration.
    `.diffbrokey`) get size caps, shape validation, and recomputed
    fingerprints before use. Keep it that way for any new import surface. Every
    IPC request is parsed by its channel's Zod schema in main before its handler
-   runs, and a field that comes from outside carries a size cap (`.max()`).
+   runs.
 7. **Leaving the sandbox is fenced in main.** `shell.openExternal` has exactly
    three callers, all of which confirm with the user first. No module imports
    Electron, so the raw call is written in two files under
@@ -548,7 +548,9 @@ export const mailHandoffChannel = defineChannel({
 ```
 
 - `defineChannel` (`src/Shared/Ipc`) is the only way to get a channel. A channel
-  takes one request object, and every field from outside carries a size cap.
+  takes one request object. A string, array or byte field that carries what a
+  file or another machine supplied gets a `.max()`; review holds that, no gate
+  does.
 - Main answers it with `route(channel, answer)` in the module's
   `Infrastructure/`. `registerChannels` parses the request with the channel's
   schema before `answer` runs: a request that fails it is rejected with
