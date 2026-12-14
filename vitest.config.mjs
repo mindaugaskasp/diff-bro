@@ -61,7 +61,25 @@ export default defineConfig({
           functions: 100,
           lines: 100
         },
+        'src/App/RendererProcess/BundleUpdate/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Claude/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
         'src/App/RendererProcess/Command/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Comparison/**/*.vue': {
           statements: 100,
           branches: 100,
           functions: 100,
@@ -79,7 +97,43 @@ export default defineConfig({
           functions: 100,
           lines: 100
         },
+        'src/App/RendererProcess/LAN/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Merge/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Onboarding/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Presentation/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/QuickLook/QuickLookCompose.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
         'src/App/RendererProcess/Settings/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Sharing/**/*.vue': {
           statements: 100,
           branches: 100,
           functions: 100,
