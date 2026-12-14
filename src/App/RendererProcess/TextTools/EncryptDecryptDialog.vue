@@ -124,7 +124,7 @@ function close(): void {
     </div>
     <label>
       {{ $t('encryptDecryptDialog.output') }}
-      <textarea v-model="output" readonly spellcheck="false"></textarea>
+      <textarea :value="output" readonly spellcheck="false"></textarea>
     </label>
     <p v-if="error" class="error">{{ error }}</p>
     <template #actions>

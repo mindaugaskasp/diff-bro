@@ -55,7 +55,31 @@ export default defineConfig({
           functions: 100,
           lines: 100
         },
+        'src/App/RendererProcess/AppMenu/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Command/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/ErrorLog/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
         'src/App/RendererProcess/Home/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Settings/**/*.vue': {
           statements: 100,
           branches: 100,
           functions: 100,
@@ -68,6 +92,18 @@ export default defineConfig({
           lines: 100
         },
         'src/App/RendererProcess/Snippets/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/TextTools/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Toolbar/**/*.vue': {
           statements: 100,
           branches: 100,
           functions: 100,

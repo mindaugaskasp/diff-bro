@@ -1,0 +1,154 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import CommandPalette from '../../../../src/App/RendererProcess/Command/CommandPalette.vue'
+import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
+import { mountComponent } from '../../../Shared/Ui/mountComponent'
+
+type Mounted = ReturnType<typeof mountComponent>
+
+const scrolled: Element[] = []
+
+// jsdom has no layout, so a row brought into view is recorded instead.
+beforeEach(() => {
+  scrolled.length = 0
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    value(this: Element): void {
+      scrolled.push(this)
+    }
+  })
+})
+
+afterEach(() => {
+  Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+})
+
+async function mountPalette(scope: 'all' | 'tools'): Promise<Mounted> {
+  const mounted = mountComponent(CommandPalette, {}, { api: { appVersion: '1.0.0' } })
+  const shell = useUiStore()
+  shell.$patch({ paletteScope: scope, showCommandPalette: true })
+  await mounted.settle()
+  return mounted
+}
+
+async function search(mounted: Mounted, query: string): Promise<void> {
+  const input = mounted.find('input.cp-input', HTMLInputElement)
+  input.value = query
+  input.dispatchEvent(new Event('input'))
+  await mounted.settle()
+}
+
+function press(mounted: Mounted, key: string): KeyboardEvent {
+  const pressed = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+  mounted.find('input.cp-input').dispatchEvent(pressed)
+  return pressed
+}
+
+const rowNames = (): string[] =>
+  [...document.body.querySelectorAll('.cp-row .cp-name')].map((name) => name.textContent)
+const selectedName = (): string | null =>
+  document.body.querySelector('.cp-row.sel .cp-name')?.textContent ?? null
+
+describe('CommandPalette', () => {
+  it('focuses its search and lists commands by group, with their keys', async () => {
+    const mounted = await mountPalette('all')
+    expect(document.activeElement).toBe(mounted.find('input.cp-input'))
+    expect(mounted.find('input.cp-input').getAttribute('placeholder')).toBe('Search commands…')
+    await search(mounted, 'toggle sidebar')
+    const first = mounted.find('.cp-row')
+    expect(first.querySelector('.cp-group')?.textContent).toBe('View')
+    expect(first.querySelector('.cp-keys')?.textContent).toBe('Ctrl+B')
+    expect(first.hasAttribute('data-section')).toBe(false)
+  })
+
+  it('runs the chosen command on Enter and closes', async () => {
+    const mounted = await mountPalette('all')
+    await search(mounted, 'keyboard shortcuts')
+    expect(mounted.find('.cp-row').querySelector('.cp-keys')).toBeNull()
+    expect(mounted.find('.cp-row').querySelector('.cp-kind')).toBeNull()
+    press(mounted, 'Enter')
+    const shell = useUiStore()
+    expect(shell.showShortcutsDialog).toBe(true)
+    expect(shell.showCommandPalette).toBe(false)
+  })
+
+  it('says when no command matches', async () => {
+    const mounted = await mountPalette('all')
+    await search(mounted, 'qqqqzzzz')
+    expect(mounted.find('.cp-empty').textContent.trim()).toBe('No matching command.')
+  })
+
+  it('moves the selection with the arrows and the pointer, scrolling it into view', async () => {
+    const mounted = await mountPalette('all')
+    press(mounted, 'ArrowDown')
+    await mounted.settle()
+    const second = mounted.findAll('.cp-row')[1]
+    expect(second?.classList.contains('sel')).toBe(true)
+    expect(scrolled).toEqual([second])
+    mounted.findAll('.cp-row')[3]?.dispatchEvent(new MouseEvent('mouseenter'))
+    await mounted.settle()
+    expect(mounted.findAll('.cp-row')[3]?.classList.contains('sel')).toBe(true)
+  })
+
+  it('starts the selection over when the search changes', async () => {
+    const mounted = await mountPalette('all')
+    press(mounted, 'ArrowDown')
+    await mounted.settle()
+    await search(mounted, 'toggle')
+    expect(rowNames().length).toBeGreaterThan(1)
+    expect(selectedName()).toBe(rowNames()[0])
+  })
+
+  it('does nothing when the chosen row left with the search that just narrowed', async () => {
+    const mounted = await mountPalette('all')
+    press(mounted, 'ArrowDown')
+    press(mounted, 'ArrowDown')
+    press(mounted, 'ArrowDown')
+    await mounted.settle()
+    const input = mounted.find('input.cp-input', HTMLInputElement)
+    input.value = 'keyboard shortcuts'
+    input.dispatchEvent(new Event('input'))
+    press(mounted, 'Enter')
+    const shell = useUiStore()
+    expect(shell.showCommandPalette).toBe(true)
+    expect(shell.showShortcutsDialog).toBe(false)
+  })
+
+  it('lists tools by section with their kind, and opens one on click', async () => {
+    const mounted = await mountPalette('tools')
+    expect(mounted.find('input.cp-input').getAttribute('placeholder')).toBe('Search tools…')
+    const first = mounted.find('.cp-row.tool')
+    expect(first.dataset['section']).toBe('All tools')
+    expect(first.querySelector('.cp-kind')?.textContent).not.toBe('')
+    expect(mounted.findAll('.cp-row')[1]?.hasAttribute('data-section')).toBe(false)
+    await search(mounted, 'json')
+    mounted.find('.cp-row').click()
+    expect(useUiStore().textTool).toBe('json')
+  })
+
+  it('says when no tool matches', async () => {
+    const mounted = await mountPalette('tools')
+    await search(mounted, 'qqqqzzzz')
+    expect(mounted.find('.cp-empty').textContent.trim()).toBe('No matching tool.')
+  })
+
+  it('closes on Escape and on a click outside it', async () => {
+    const mounted = await mountPalette('all')
+    press(mounted, 'Escape')
+    const shell = useUiStore()
+    expect(shell.showCommandPalette).toBe(false)
+    shell.showCommandPalette = true
+    const backdrop = mounted.find('.cp-backdrop')
+    backdrop.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+    backdrop.click()
+    expect(shell.showCommandPalette).toBe(false)
+  })
+
+  it('keeps Tab and a press on the list from moving focus out of the search', async () => {
+    const mounted = await mountPalette('all')
+    const tab = press(mounted, 'Tab')
+    expect(tab.defaultPrevented).toBe(true)
+    const pressed = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    mounted.find('.cp-list').dispatchEvent(pressed)
+    expect(pressed.defaultPrevented).toBe(true)
+  })
+})
