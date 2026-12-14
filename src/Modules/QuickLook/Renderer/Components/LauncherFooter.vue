@@ -3,15 +3,15 @@ import { computed } from 'vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
 
 // The keys of the launcher, with what Enter does on the selected row
-// as a key of the catalogue, or none.
-const props = defineProps<{ enterKey: string; isMac: boolean }>()
+// as a key of the catalogue, or null for none.
+const props = defineProps<{ enterKey: string | null; isMac: boolean }>()
 
 const ENTER = '↵'
 const chord = (key: string): string => (props.isMac ? `⌘${key}` : `Ctrl+${key}`)
 
 const hints = computed(() => [
   { keys: ['↑', '↓'], label: t('quickLookFooter.navigate') },
-  ...(props.enterKey === '' ? [] : [{ keys: [ENTER], label: t(props.enterKey) }]),
+  ...(props.enterKey === null ? [] : [{ keys: [ENTER], label: t(props.enterKey) }]),
   { keys: [chord('C')], label: t('quickLookFooter.copy') },
   { keys: [chord(ENTER)], label: t('quickLookFooter.openInApp') },
   { keys: [chord('N')], label: t('quickLookFooter.new') },

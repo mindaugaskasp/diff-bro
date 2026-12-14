@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import LauncherFooter from '../../../../../src/Modules/QuickLook/Renderer/Components/LauncherFooter.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
 
-const hintsOf = (enterKey: string, isMac: boolean): string[] =>
+const hintsOf = (enterKey: string | null, isMac: boolean): string[] =>
   mountComponent(LauncherFooter, { enterKey, isMac })
     .findAll('.ql-foot-hint')
     .map((hint) => hint.textContent.replaceAll(/\s+/g, ' ').trim())
@@ -20,7 +20,7 @@ describe('LauncherFooter', () => {
   })
 
   it('leaves Enter out when it does nothing, and spells chords with Ctrl elsewhere', () => {
-    expect(hintsOf('', false)).toEqual([
+    expect(hintsOf(null, false)).toEqual([
       '↑↓ Navigate',
       'Ctrl+C Copy',
       'Ctrl+↵ Open in Diff Bro',

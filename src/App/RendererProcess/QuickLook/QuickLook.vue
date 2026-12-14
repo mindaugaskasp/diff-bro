@@ -41,9 +41,7 @@ const newKey = isMac ? '⌘N' : 'Ctrl+N'
 const paint = rowPaintOf((tag) => snippets.colorOf(tag))
 const input = useTemplateRef('input')
 const composeEl = useTemplateRef('composeEl')
-const enterKey = computed(
-  () => enterHintKey(results.value[selected.value], isToolsOpen.value) ?? ''
-)
+const enterKey = computed(() => enterHintKey(results.value[selected.value], isToolsOpen.value))
 const { focusInput, reclaimKeyboard } = useLauncherFocus({
   input,
   composeEl,

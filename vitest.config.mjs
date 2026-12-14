@@ -127,6 +127,12 @@ export default defineConfig({
           functions: 100,
           lines: 100
         },
+        'src/App/RendererProcess/QuickLook/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
         'src/App/RendererProcess/QuickLook/QuickLookCompose.vue': {
           statements: 100,
           branches: 100,
