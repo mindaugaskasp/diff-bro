@@ -186,6 +186,62 @@ export default defineConfig({
         'src/Modules/Claude/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Cli/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Clipboard/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/Modules/LAN/*.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/Modules/LAN/Application/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/Modules/LAN/Contract/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/Modules/LAN/Domain/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/Modules/LAN/Infrastructure/Discovery/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/Modules/LAN/Infrastructure/FrameCrypto/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/Modules/LAN/Infrastructure/Pairing/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/Modules/LAN/Infrastructure/PrivateAddress/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/Modules/LAN/Infrastructure/Runtime/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/Modules/LAN/Infrastructure/Storage/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/Modules/LAN/Renderer/**': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
         'src/Modules/Mail/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Merge/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Onboarding/**': { statements: 100, branches: 100, functions: 100, lines: 100 },

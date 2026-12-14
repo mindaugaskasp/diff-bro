@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { LanStore } from './LanStore'
-import NotificationCard from './NotificationCard.vue'
+import OfferCard from './OfferCard.vue'
+import RequestCard from './RequestCard.vue'
 
 const props = defineProps<{ store: LanStore }>()
 
@@ -26,13 +27,13 @@ const headerKey = computed(() => {
       </span>
     </div>
     <p v-if="isEmpty" class="empty">{{ $t('lan.bell.empty') }}</p>
-    <NotificationCard
+    <RequestCard
       v-for="request in store.requests"
       :key="request.id ?? request.fp"
       :store="store"
       :request="request"
     />
-    <NotificationCard v-for="offer in store.offers" :key="offer.id" :store="store" :offer="offer" />
+    <OfferCard v-for="offer in store.offers" :key="offer.id" :store="store" :offer="offer" />
   </div>
 </template>
 

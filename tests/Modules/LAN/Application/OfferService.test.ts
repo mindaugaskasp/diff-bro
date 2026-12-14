@@ -4,6 +4,7 @@ import type {
   Connection,
   ConnectionHandlers
 } from '../../../../src/Modules/LAN/Application/Ports/Connection'
+import { FRAME_LIMITS } from '../../../../src/Modules/LAN/Domain/Frame/frameLimits'
 import { frameCrypto } from '../../../../src/Modules/LAN/Infrastructure/FrameCrypto/frameCrypto'
 import { ANA, BEN, NOW, comparison, inboxOf, newKeys, newWorld, sharingOver, wire } from '../fakes'
 
@@ -129,6 +130,43 @@ describe('OfferService', () => {
   it('forgets what one sender sent', () => {
     const kept = inboxOf([{ v: 1, id: 'offer-1', fromFp: ANA, receivedAt: NOW, sealed: 'x' }])
     serviceWith(recipient(), kept).offers.forgetFrom(ANA)
+    expect(kept.offers()).toEqual([])
+  })
+
+  it('refuses what seals larger than a frame may carry, and dials no one', async () => {
+    const dialled = recipient()
+    const snapshot = { mode: 'paste', left: 'x'.repeat(FRAME_LIMITS.sealed) }
+    const sent = await serviceWith(dialled).offers.send({
+      fps: [ANA],
+      diff: comparison({ snapshot })
+    })
+    expect(sent).toEqual({ ok: false, error: 'too-large' })
+    expect(dialled.sentTo).toEqual([])
+  })
+
+  it('opens nothing it does not hold, and removes nothing for it', async () => {
+    const held = inboxOf([{ v: 1, id: 'offer-1', fromFp: ANA, receivedAt: NOW, sealed: 'x' }])
+    const removed: unknown[] = []
+    const watched = {
+      ...held,
+      remove: (id: unknown, now: number): void => {
+        removed.push(id)
+        held.remove(id, now)
+      }
+    }
+    expect(await serviceWith(recipient(), watched).offers.open('offer-9')).toEqual({
+      ok: false,
+      error: 'gone'
+    })
+    expect(removed).toEqual([])
+  })
+
+  it('lets go of what it holds but can no longer open, once asked to open it', async () => {
+    const kept = inboxOf([{ v: 1, id: 'offer-1', fromFp: ANA, receivedAt: NOW, sealed: 'broken' }])
+    expect(await serviceWith(recipient(), kept).offers.open('offer-1')).toEqual({
+      ok: false,
+      error: 'gone'
+    })
     expect(kept.offers()).toEqual([])
   })
 })

@@ -3,7 +3,7 @@ import { computed, onMounted } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
 import AddCodeDialog from './AddCodeDialog.vue'
 import ConfirmCodeDialog from './ConfirmCodeDialog.vue'
-import type { LanStore } from './LanStore'
+import type { LanStore, PairingShown } from './LanStore'
 import OfferDialog from './OfferDialog.vue'
 import PairingResultDialog from './PairingResultDialog.vue'
 import RevokedDialog from './RevokedDialog.vue'
@@ -17,29 +17,27 @@ onMounted(() => props.store.init())
 const ENTERING = ['connecting', 'enter-code']
 const CONFIRMING = ['confirming', 'confirm']
 const QUIET = ['added', 'waiting']
-const stage = computed(() => props.store.pairing?.stage ?? '')
-const isEntering = computed(
-  () => props.store.pairing?.role === 'adder' && ENTERING.includes(stage.value)
-)
+const isEntering = (pairing: PairingShown): boolean =>
+  pairing.role === 'adder' && ENTERING.includes(pairing.stage)
 const offer = computed(() => props.store.currentOffer())
 </script>
 
 <template>
   <template v-if="store.pairing">
-    <AddCodeDialog v-if="isEntering" :store="store" :pairing="store.pairing" />
+    <AddCodeDialog v-if="isEntering(store.pairing)" :store="store" :pairing="store.pairing" />
     <ShowCodeDialog
-      v-else-if="stage === 'show-code'"
+      v-else-if="store.pairing.stage === 'show-code'"
       :store="store"
       :pairing="store.pairing"
       :copy-text="copyText"
     />
     <ConfirmCodeDialog
-      v-else-if="CONFIRMING.includes(stage)"
+      v-else-if="CONFIRMING.includes(store.pairing.stage)"
       :store="store"
       :pairing="store.pairing"
     />
     <PairingResultDialog
-      v-else-if="!QUIET.includes(stage)"
+      v-else-if="!QUIET.includes(store.pairing.stage)"
       :store="store"
       :pairing="store.pairing"
     />

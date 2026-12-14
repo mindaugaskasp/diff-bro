@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { ANA, BEN, wire } from '../fakes'
 import { connectingTo, partyOf } from './pairingParty'
 
+const NOT_AN_ERROR: unknown = 'odd'
+
 const reply = (
   key = `key-${ANA}`
 ): { header: { type: string; key: string; nonce: string }; body: null } => ({
@@ -90,5 +92,59 @@ describe('PairingAdderService', () => {
       ok: false,
       error: 'no-request'
     })
+  })
+
+  it('logs a refused connection by its code and the address it dialled', async () => {
+    const fault = Object.assign(new Error('refused'), {
+      code: 'ECONNREFUSED',
+      address: '192.168.1.9',
+      port: 5000
+    })
+    const party = partyOf(BEN, { connect: () => Promise.reject(fault) })
+    await party.adder.add(ANA, 'Ana')
+    expect(party.logLines).toEqual([
+      'add aaaaaaaa: could not connect (ECONNREFUSED 192.168.1.9:5000)'
+    ])
+  })
+
+  it('logs a connection that failed with something that is no error as nothing more', async () => {
+    const party = partyOf(BEN, { connect: () => Promise.reject(new Error('gone')) })
+    await party.adder.add(ANA, 'Ana')
+    const odd = partyOf(BEN, {
+      connect: (): never => {
+        throw NOT_AN_ERROR
+      }
+    })
+    await odd.adder.add(ANA, 'Ana')
+    expect([...party.logLines, ...odd.logLines]).toEqual([
+      'add aaaaaaaa: could not connect (gone)',
+      'add aaaaaaaa: could not connect ()'
+    ])
+  })
+
+  it('ends the request on a frame that is neither a reply nor a result', async () => {
+    const { party, connection } = await startedAdd()
+    party.handlers[0]?.onFrame({ header: { type: 'add-request' }, body: null }, connection)
+    expect(party.logLines.at(-1)).toBe('add aaaaaaaa: unexpected add-request at connecting')
+    expect(party.views.at(-1)?.stage).toBe('connection-lost')
+  })
+
+  it('ends the request on a reply whose key cannot be read', async () => {
+    const { party, connection } = await startedAdd()
+    party.handlers[0]?.onFrame(reply('not a key'), connection)
+    expect(party.logLines.at(-1)).toBe('add aaaaaaaa: unexpected add-reply at connecting')
+  })
+
+  it('hangs up a connection that opened after the request had already ended', async () => {
+    const connection = wire()
+    const party = partyOf(BEN, {
+      connect: (_fingerprint, handlers) => {
+        handlers.onClose?.(connection)
+        return Promise.resolve(connection)
+      }
+    })
+    expect(await party.adder.add(ANA, 'Ana')).toEqual({ ok: false, error: 'not-reachable' })
+    expect(connection.seen.closes).toBe(1)
+    expect(connection.sent).toEqual([])
   })
 })

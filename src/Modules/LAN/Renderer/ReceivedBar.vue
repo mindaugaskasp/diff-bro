@@ -8,21 +8,21 @@ const props = defineProps<{ store: LanStore; tab: ReceivedTab }>()
 // Save is the ordinary save of what was received; close shuts the tab.
 const emit = defineEmits<{ save: []; close: [tabId: string] }>()
 
-const received = computed(() =>
-  props.tab.tabId === null ? null : (props.store.received[props.tab.tabId] ?? null)
-)
+const received = computed(() => {
+  const { tabId } = props.tab
+  if (tabId === null) return null
+  const sender = props.store.received[tabId]
+  return sender ? { tabId, from: sender.from } : null
+})
 
 watch(
   () => props.tab.savedId,
   (savedId) => {
-    const { tabId } = props.tab
-    if (savedId !== null && received.value && tabId !== null) props.store.forgetReceived(tabId)
+    if (savedId !== null && received.value) props.store.forgetReceived(received.value.tabId)
   }
 )
 
-function discard(): void {
-  const { tabId } = props.tab
-  if (tabId === null) return
+function discard(tabId: string): void {
   props.store.forgetReceived(tabId)
   emit('close', tabId)
 }
@@ -39,7 +39,7 @@ function discard(): void {
       ><AppIcon :name="tab.isSnippet ? 'code' : 'diff'"
     /></span>
     <span class="rb-text">{{ $t('lan.received.from', { name: received.from }) }}</span>
-    <button type="button" class="btn btn-ghost" @click="discard">
+    <button type="button" class="btn btn-ghost" @click="discard(received.tabId)">
       {{ $t('lan.received.discard') }}
     </button>
     <button type="button" class="btn btn-primary" @click="emit('save')">

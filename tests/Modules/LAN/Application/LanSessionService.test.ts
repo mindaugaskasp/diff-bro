@@ -16,6 +16,7 @@ interface World {
   readonly goodbyes: (Presence | null)[]
   opening: DiscoveryOpening | null
   changes: number
+  isListenRefused: boolean
 }
 
 function socketsOver(world: World): Sockets {
@@ -23,6 +24,7 @@ function socketsOver(world: World): Sockets {
     interfaceAddresses: () => world.addresses,
     listen: (): ReturnType<Sockets['listen']> => {
       world.events.push('listen')
+      if (world.isListenRefused) return Promise.reject(new Error('EADDRINUSE'))
       return Promise.resolve({
         port: world.port,
         close: (): Promise<void> => {
@@ -62,7 +64,8 @@ const newWorld = (): World => ({
   events: [],
   goodbyes: [],
   opening: null,
-  changes: 0
+  changes: 0,
+  isListenRefused: false
 })
 
 beforeEach(() => {
@@ -135,5 +138,22 @@ describe('LanSessionService', () => {
     expect(world.events).toEqual([])
     await session.apply(SETTINGS)
     expect(world.events).toEqual(['listen', 'announce', 'query'])
+  })
+
+  it('goes on with the next change after one that failed', async () => {
+    const world = { ...newWorld(), isListenRefused: true }
+    const session = sessionOver(world)
+    await expect(session.start()).rejects.toThrow('EADDRINUSE')
+    await session.apply({ ...SETTINGS, name: 'Renamed' })
+    expect(session.settings().name).toBe('Renamed')
+  })
+
+  it('reopens on a new network, and waits for the next poll when it cannot', async () => {
+    const world = newWorld()
+    const session = sessionOver(world)
+    await session.start()
+    Object.assign(world, { addresses: ['10.0.0.7'], isListenRefused: true })
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(world.events.slice(3)).toEqual(['discovery closed', 'listener closed', 'listen'])
   })
 })

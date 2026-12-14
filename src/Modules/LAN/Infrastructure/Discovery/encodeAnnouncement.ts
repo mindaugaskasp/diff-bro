@@ -49,7 +49,8 @@ function detailsOf({ fp: fingerprint, name, port, addr }: Announcement): Buffer 
     `name=${fitName(name)}`,
     `port=${String(port)}`
   ]
-  return lengthPrefixed(IPV4.test(addr ?? '') ? [...fields, `addr=${addr ?? ''}`] : fields)
+  const isAddressed = addr !== undefined && IPV4.test(addr)
+  return lengthPrefixed(isAddressed ? [...fields, `addr=${addr}`] : fields)
 }
 
 // A pointer from the service to this peer, its details, and where it listens.

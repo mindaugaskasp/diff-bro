@@ -80,8 +80,9 @@ export class OfferService {
   public async open(id: string): Promise<Result<Opened, 'gone'>> {
     const { sharing, inbox, now } = this.ports
     const kept = inbox.offerAt(id)
-    const opened = kept && (await openedOffer(sharing, kept))
-    if (kept) inbox.remove(id, now())
+    if (!kept) return err('gone')
+    const opened = await openedOffer(sharing, kept)
+    inbox.remove(id, now())
     return opened ? ok(opened) : err('gone')
   }
 

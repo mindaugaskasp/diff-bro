@@ -43,7 +43,8 @@ export class OfferReceiverService {
   private async refusalOf(body: Uint8Array, fromFp: string): Promise<string | null> {
     const { sharing, crypto, inbox, senderLimit, now, notify } = this.ports
     const sealed = crypto.parsedBody(body)
-    const opened = sealed === null ? null : await openedOffer(sharing, { sealed, fromFp })
+    if (sealed === null) return 'bad-item'
+    const opened = await openedOffer(sharing, { sealed, fromFp })
     if (!opened) return 'bad-item'
     if (!senderLimit.isAllowed(fromFp, now())) return 'rate-limited'
     const receivedAt = now()

@@ -8,6 +8,7 @@ import { ANA, NOW, comparison, inboxOf, newKeys, newWorld, sharingOver, wire } f
 
 const own = newKeys()
 const header = { type: 'item', fp: ANA }
+const addressless = (): ReturnType<typeof wire> => ({ ...wire(), remote: undefined })
 const bodyOf = (text: string): Buffer => Buffer.from(JSON.stringify(text))
 
 async function receiverWith(limits = { sender: 10, remote: 30 }): Promise<{
@@ -105,5 +106,15 @@ describe('OfferReceiverService', () => {
     const flooded = wire('192.168.1.66')
     await receiver.receive({ header, body: bodyOf('forged') }, flooded)
     expect([flooded.seen.destroys, flooded.sent]).toEqual([1, []])
+  })
+
+  it('counts frames from a connection whose address is gone under one shared allowance', async () => {
+    const { receiver } = await receiverWith({ sender: 10, remote: 1 })
+    const first = addressless()
+    await receiver.receive({ header, body: bodyOf('genuine') }, first)
+    const second = addressless()
+    await receiver.receive({ header, body: bodyOf('again') }, second)
+    expect(first.sent[0]).toMatchObject({ ok: true })
+    expect([second.seen.destroys, second.sent]).toEqual([1, []])
   })
 })

@@ -40,8 +40,9 @@ function joinedTo(state: State, needed: number): Buffer | null {
   if (state.size < needed) return null
   const [first = Buffer.alloc(0)] = state.chunks
   if (first.length >= needed) return first
-  Object.assign(state, { chunks: [Buffer.concat(state.chunks)] })
-  return state.chunks[0] ?? null
+  const joined = Buffer.concat(state.chunks)
+  Object.assign(state, { chunks: [joined] })
+  return joined
 }
 
 const bodyLimitOf = (header: Header): number => (header.type === 'item' ? FRAME_LIMITS.sealed : 0)

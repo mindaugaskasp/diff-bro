@@ -56,4 +56,12 @@ describe('OfferInboxGateway', () => {
     inbox.removeFrom(ANA, NOW)
     expect(inbox.offers().map((offer) => offer.id)).toEqual([kept])
   })
+
+  it('lets go of an item whose own record is lost, and remembers nothing of it', () => {
+    const id = idOf(inbox.keep(arrival('one')))
+    rmSync(join(root, 'lan-inbox', `${id}.meta.json`))
+    inbox.remove(id, NOW)
+    expect(inbox.offers()).toEqual([])
+    expect(inbox.keep(arrival('one'))).toHaveProperty('id')
+  })
 })

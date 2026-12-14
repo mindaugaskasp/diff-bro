@@ -71,4 +71,18 @@ describe('PairingHolderService', () => {
     lost.holder.hangUp(other)
     expect(lost.views.at(-1)?.stage).toBe('connection-lost')
   })
+
+  it('asks the allowance of a connection whose address is gone under one shared name', () => {
+    const asked: string[] = []
+    const party = partyOf(ANA, {
+      isRequestAllowed: (remote): boolean => {
+        asked.push(remote)
+        return false
+      }
+    })
+    const connection = { ...wire(), remote: undefined }
+    party.holder.receive(request, connection)
+    expect(asked).toEqual([''])
+    expect(party.logLines).toEqual(['request from undefined refused: rate-limited'])
+  })
 })

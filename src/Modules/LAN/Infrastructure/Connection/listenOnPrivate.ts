@@ -2,6 +2,7 @@ import { type Server, type Socket, createServer } from 'node:net'
 import type { ConnectionHandlers } from '../../Application/Ports/Connection'
 import type { Listener } from '../../Application/Ports/Sockets'
 import { Admission } from '../../Domain/Throttle/Admission'
+import { boundPort } from './boundPort'
 import { connectionOver } from './connectionOver'
 import { isPrivateAddress } from '../PrivateAddress/isPrivateAddress'
 import { SOCKET_LIMITS } from './socketLimits'
@@ -10,15 +11,16 @@ import { SOCKET_LIMITS } from './socketLimits'
 function listenOne(
   address: string,
   port: number,
-  onSocket: (socket: Socket) => void
+  onSocket: (socket: Socket, remote: string) => void
 ): Promise<Server> {
   return new Promise((resolve, reject) => {
     const server = createServer({ pauseOnConnect: true }, (socket) => {
-      if (!isPrivateAddress(socket.remoteAddress)) {
+      const remote = socket.remoteAddress
+      if (remote === undefined || !isPrivateAddress(remote)) {
         socket.destroy()
         return
       }
-      onSocket(socket)
+      onSocket(socket, remote)
       socket.resume()
     })
     server.maxConnections = SOCKET_LIMITS.maxConnections
@@ -27,11 +29,6 @@ function listenOne(
       resolve(server)
     })
   })
-}
-
-function portOf(server: Server): number {
-  const bound = server.address()
-  return typeof bound === 'object' && bound !== null ? bound.port : 0
 }
 
 function closedServer(server: Server): Promise<void> {
@@ -46,10 +43,9 @@ function closedServer(server: Server): Promise<void> {
 function admitter(
   { onFrame, onClose, isAccepted }: ConnectionHandlers,
   sockets: Set<Socket>
-): (socket: Socket) => void {
+): (socket: Socket, remote: string) => void {
   const admission = new Admission()
-  return (socket) => {
-    const remote = socket.remoteAddress ?? ''
+  return (socket, remote) => {
     if (!admission.isAdmitted(remote)) {
       socket.destroy()
       return
@@ -67,14 +63,14 @@ function admitter(
 // An address that cannot be bound is passed over; the rest share one port.
 async function boundServers(
   addresses: readonly string[],
-  onSocket: (socket: Socket) => void
+  onSocket: (socket: Socket, remote: string) => void
 ): Promise<{ servers: Server[]; port: number }> {
   const servers: Server[] = []
   let port = 0
   for (const address of addresses) {
     try {
       const server = await listenOne(address, port, onSocket)
-      port = portOf(server)
+      port = boundPort(server.address())
       servers.push(server)
     } catch {
       continue
