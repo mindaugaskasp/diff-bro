@@ -20,20 +20,20 @@ same grid.
 flowchart TB
   subgraph mainp["main — src/Modules/Spreadsheet/"]
     direction TB
-    z["unzip.js — bomb caps"]
-    p["parse.js · styles.js — sharedStrings · workbook<br>rels · number formats · hidden state"]
-    sh["sheet.js — values + sparse cell extras<br>r1c1.js · numfmt.js"]
+    z["FflateArchiveAdapter · InflationPolicy — bomb caps"]
+    p["SharedStringsParser · StylesParser · WorkbookPartParser<br>rels · number formats · hidden state"]
+    sh["SheetParser — values + sparse cell extras<br>toR1C1 · CellDisplayFormatter"]
     z --> p
     p --> sh
   end
-  sh --> ad["adapters/xlsxAdapter.js<br>adapters/csvAdapter.js — delimited text"]
+  sh --> ad["workbookComparable<br>delimitedComparable — delimited text"]
   subgraph rend["renderer"]
     direction TB
-    ad --> ac["utils/alignColumns.js — headerPairing<br>scans past a title row"]
-    ac --> dw["utils/spreadsheetDiff.js — diffWorkbooks<br>utils/sheetCells.js — cell identity"]
-    dw --> al["utils/alignRows.js — signatures + tolerance<br>utils/matchRowsByKey.js — key columns"]
+    ad --> ac["headerPairing<br>scans past a title row"]
+    ac --> dw["diffWorkbooks · diffSheets<br>cell identity"]
+    dw --> al["alignRows — signatures + tolerance<br>matchRowsByKey — key columns"]
     al --> g["SpreadsheetGrid.vue"]
-    al --> cr["utils/changeRegister.js --> diff:exportFile"]
+    al --> cr["changeRegister --> diff:exportFile"]
   end
 ```
 
@@ -96,7 +96,7 @@ Off the board, unsequenced:
   unread though rows do not; then merged cells, data validation, conditional
   formatting, comments
 - **the deliverable** — a CSV of a workbook diff hands the reader the wrong
-  format back (`changeRegister.js --> diff:exportFile`). Wanted, in order of
+  format back (`changeRegister` --> `diff:exportFile`). Wanted, in order of
   value: a highlighted **`.xlsx`** that opens as a workbook with the changed
   cells marked and the register as its own sheet; a **PDF / print** file note —
   title block, totals, the register — that goes into a workpaper unedited; an
@@ -183,12 +183,12 @@ rest of the app reads a spreadsheet: as meaning, not as lines.
 ```mermaid
 flowchart LR
   subgraph deps["dependencies"]
-    l["utils/lockfile/ — npm · pnpm · yarn · go · composer"]
-    d["lockDiff.js — added · removed · bumped<br>direct vs carried"]
+    l["Comparison/Domain/Lockfile — npm · pnpm · yarn · go · composer"]
+    d["diffLocks — added · removed · bumped<br>direct vs carried"]
     l --> d
   end
   subgraph git["revisions"]
-    g["main/gitRepo.js — fenced rev-parse + show"]
+    g["Merge GitGateway — fenced rev-parse + show"]
     c["compare HEAD~1:path"]
     g --> c
   end
@@ -196,7 +196,7 @@ flowchart LR
     m["index :1: :2: :3: — no markers on screen"]
     f["conflicts list — every file, any order"]
     v["MergeView — ours │ result │ theirs, middle editable"]
-    w["conflictSession.js — every write verified"]
+    w["ConflictWalkService — every write verified"]
     m --> f --> v --> w
   end
 ```
@@ -493,7 +493,7 @@ flowchart LR
 Done. Chrome reads from one catalogue; Settings ▸ Appearance switches it, menus
 included, without a restart.
 
-- `utils/` exports key IDs and never calls `t()` — it is pure, and a string
+- `Domain/` exports key IDs and never calls `t()` — it is pure, and a string
   resolved at module load freezes the locale the app started in
 - A sentence wrapping inline markup is ONE `<i18n-t>` message with named slots;
   fragments cannot be reordered by a translator
