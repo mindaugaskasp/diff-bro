@@ -1,13 +1,13 @@
 # TypeScript migration, class-based modules and enforced design gates
 
-|              |                                                                                                                                                                                                                                                                                                                                        |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Status**   | approved 2026-12-10 — Iterations 0 to 18 done; checkpoint held 2026-12-11; Iteration 18 (`Shared/Ui` and remaining composables) is on `refactor/ts-shared-ui`, stacked on `refactor/ts-quicklook-onboarding`, local only                                                                                                               |
-| **Progress** | 20 / 22 iterations — Iteration 19 closed 2026-12-13 (`make e2e` 834 passed, 4 skipped; theme sweep clean); Iteration 22 closed 2026-12-14 (make e2e 834 passed; theme sweep clean); next is Iteration 21, then the final close-out (D64), then the merge and v0.23.0 (D73). e2e and the theme sweep run once per iteration, at its end |
-| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                                                                                                                                          |
-| **Started**  | 2026-12-10                                                                                                                                                                                                                                                                                                                             |
-| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                                                                                                                               |
-| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                                                                                                                                           |
+|              |                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Status**   | approved 2026-12-10 — Iterations 0 to 18 done; checkpoint held 2026-12-11; Iteration 18 (`Shared/Ui` and remaining composables) is on `refactor/ts-shared-ui`, stacked on `refactor/ts-quicklook-onboarding`, local only                                                                                                                                                  |
+| **Progress** | 22 / 22 iterations, final close-out left — Iteration 19 closed 2026-12-13 (`make e2e` 834 passed, 4 skipped; theme sweep clean); Iterations 22 and 21 closed 2026-12-14 (make e2e 834 passed; theme sweep clean; coverage 100% over src); next is the final close-out (D64), then the merge and v0.23.0 (D73). e2e and the theme sweep run once per iteration, at its end |
+| **Branch**   | `improvement/typescript-migration` — integration branch (D28)                                                                                                                                                                                                                                                                                                             |
+| **Started**  | 2026-12-10                                                                                                                                                                                                                                                                                                                                                                |
+| **Release**  | one tag, cut at close-out (Decision D27)                                                                                                                                                                                                                                                                                                                                  |
+| **Issue**    | [#291](https://github.com/mindaugaskasp/diff-bro/issues/291)                                                                                                                                                                                                                                                                                                              |
 
 ## How an agent uses this file
 
@@ -950,20 +950,20 @@ last, after Iterations 22 and 21, as the final close-out.
 Added 2026-12-13 at the maintainer's request: what the migration left
 uncovered is covered, across the whole project.
 
-- [ ] Measure the whole of `src/`, not the slices: every TypeScript file and
+- [x] Measure the whole of `src/`, not the slices: every TypeScript file and
       every `.vue` component, Electron glue and Infrastructure behind ports
       included. List each file with a gap in statements, branches, functions
       or lines.
-- [ ] Close each gap with a test that drives behaviour. A branch that no test
+- [x] Close each gap with a test that drives behaviour. A branch that no test
       can reach is restructured away, never excused; there is no
       `/* v8 ignore */` and no exclusion added to make a number.
-- [ ] Glue that only a live app exercises (window, menu, tray, the network
+- [x] Glue that only a live app exercises (window, menu, tray, the network
       kill switch) is covered by e2e where a unit cannot reach it, and that
       coverage is counted.
-- [ ] Coverage floors in `vitest.config.mjs` raised to 100% statements,
+- [x] Coverage floors in `vitest.config.mjs` raised to 100% statements,
       branches, functions and lines over the whole measured set, enforced by
       `npm run check` on ubuntu.
-- [ ] `npm run check`, `make e2e`, the macOS host e2e and `make theme-sweep`
+- [x] `npm run check`, `make e2e`, the macOS host e2e and `make theme-sweep`
       green at the close.
 
 **Exit:** `npm run test:coverage` reports 100% on all four measures for
@@ -3021,3 +3021,38 @@ across 20 themes.
 7. **A pre-existing bug surfaced**: `scripts/seed-local.mjs` stops with
    "shareFilename is not a function", as `seed-worker.cjs` reads it from a
    `sealing` object that never carries it; already broken at `2e9ac1d8`.
+
+### Iteration 21 — 2026-12-14 (coverage to 100%)
+
+1. **Every file under `src/` is covered whole**, `.vue` included: 24,842
+   statements, 15,555 branches, 9,156 functions and 21,169 lines. One
+   floor of 100% on all four measures holds it; an untested probe file
+   fails it. Measured first: `.ts` stood at 97.8/96.6/96.4/97.9 and the
+   232 components at 12.1/1.3/0.8/13.9.
+2. **Units reached all of it (D74)**: nothing needed e2e coverage, so none
+   is counted and no dependency was added. Components mount with plain Vue
+   through `tests/Shared/Ui/mountComponent.ts`.
+3. **A fallback no input reaches is restructured, never excused** (a new
+   Testing rule in the standards): closed unions end in `v-else`,
+   indexing became iteration, and `Shared/Kernel` gained `fileNameOf`,
+   `faultMessage`, `unwrap` (a never-failing channel's answer), `presentOf`
+   (a template ref the template guarantees) and `groupOf` (a regex group
+   that took no part). The LAN listener's private-address fence is
+   `admitPrivate`, unchanged, now driven by a test from a private, a public
+   and no address.
+4. **Negative tests for the crypto paths** (rule 5): sealed shares
+   tampered, expired and past `MAX_TTL_MS`; vault entries whose expiry
+   moved after sealing; snippet files changed after signing; rotation's
+   retired key decrypting only. Nothing sealed, signed or bound changed;
+   the share roundtrip passes in Docker.
+5. **Five slices ran in parallel worktrees**, by area. Two of them wrote
+   their stand-ins before `unwrap` arrived, answering channels that cannot
+   fail with a refusal main never sends; the shell's stand-in answers them
+   as an empty profile.
+6. **The seed script works again**: its worker had lost `shareFilename`
+   when the sealing core converted; a test failed first.
+7. **Noted, not changed**: the spreadsheet aligner's rebuilt suffix walk
+   measured 30–40 ms against 14 ms on a 2,000×2,000 table under heavy load;
+   the 10k-row stress run stays in its "ok" band at 340 ms.
+8. **Closed in Docker**: `make e2e` 834 passed, 4 skipped; theme sweep
+   clean, 6040 measurements.
