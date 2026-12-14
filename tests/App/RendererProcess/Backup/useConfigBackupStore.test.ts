@@ -17,6 +17,11 @@ beforeEach(() => {
   localStorage.clear()
 })
 
+async function keepTaggedLibrary(): Promise<void> {
+  await useSnippetStore().create({ name: 'Note', content: KEPT, language: 'json', tags: ['work'] })
+  await useVaultStore().save('Diff', null, { mode: 'paste' }, ['work'])
+}
+
 async function backedUp(): Promise<unknown> {
   const api = recordingApi({
     ...SEALING,
@@ -28,6 +33,34 @@ async function backedUp(): Promise<unknown> {
   const request: unknown = api.callsTo('backupConfig')[0]?.[0]
   return Reflect.get(Object(request), 'bundle')
 }
+
+describe('the bundle a backup hands main', () => {
+  it('crosses IPC when a kept diff and a snippet carry tags', async () => {
+    const api = recordingApi({
+      ...SEALING,
+      backupConfig: answering({ ok: true, value: { path: '/b' } })
+    })
+    await keepTaggedLibrary()
+    await useConfigBackupStore().run('long enough phrase')
+    const request: unknown = api.callsTo('backupConfig')[0]?.[0]
+    expect(structuredClone(request)).toMatchObject({
+      bundle: { vault: { diffs: [{ name: 'Diff', tags: ['work'] }] } }
+    })
+  })
+
+  it('crosses IPC on the way to a path the terminal named', async () => {
+    const api = recordingApi({
+      ...SEALING,
+      backupConfigTo: answering({ ok: true, value: { path: '/c' } })
+    })
+    await keepTaggedLibrary()
+    await useConfigBackupStore().runTo('/c', 'long enough phrase')
+    const request: unknown = api.callsTo('backupConfigTo')[0]?.[0]
+    expect(structuredClone(request)).toMatchObject({
+      bundle: { vault: { diffs: [{ name: 'Diff', tags: ['work'] }] } }
+    })
+  })
+})
 
 describe('useConfigBackupStore', () => {
   it('restores the snippets and the saved diffs a backup holds', async () => {

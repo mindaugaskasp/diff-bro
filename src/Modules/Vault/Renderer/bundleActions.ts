@@ -24,7 +24,7 @@ function arrivalsIn(bundle: unknown): Kept[] {
 
 // A passphrase-sealed backup carries every kept diff opened. The vault key
 // never travels: the caller seals this again, and a restore seals each diff
-// under this vault's own key.
+// under this vault's own key. It crosses IPC, which cannot clone a reactive array.
 export function bundleActions(): BundleActions & ThisType<Self> {
   return {
     // Timed diffs are left out: the reader asked them to die, and a restore
@@ -33,7 +33,7 @@ export function bundleActions(): BundleActions & ThisType<Self> {
       const diffs: KeptDiff[] = []
       for (const { id, name, tags } of this.entries.filter((diff) => diff.expiresAt === null)) {
         const payload = await this.load(id)
-        if (payload !== null) diffs.push({ name, payload, tags })
+        if (payload !== null) diffs.push({ name, payload, tags: [...tags] })
       }
       return { diffs }
     },
