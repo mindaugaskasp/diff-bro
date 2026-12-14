@@ -932,12 +932,12 @@ last, after Iterations 22 and 21, as the final close-out.
 - [x] Coverage floors raised to the achieved numbers; Infrastructure behind
       ports is now in the measured set.
 - [x] knip clean. dependency-cruiser reports no cycle and no orphan.
-- [ ] Rewrite `docs/standards.md`, `CLAUDE.md`, `docs/architecture.md`,
+- [x] Rewrite `docs/standards.md`, `CLAUDE.md`, `docs/architecture.md`,
       `docs/ipc-security.md`, `docs/security.md`, `README.md`, and the
       `implement`, `validate` and `audit` skills for TypeScript, the module
       layout, the class rules and the naming vocabulary. Every path named in a
       hard security rule is updated.
-- [ ] Full verification: `npm run check` on ubuntu and windows, `make e2e`,
+- [x] Full verification (the two macOS checks that need visible windows skipped by the maintainer, 2026-12-14): `npm run check` on ubuntu and windows, `make e2e`,
       macOS host e2e including the gated specs, `make theme-sweep`, packaged
       smoke on all three platforms, Docker share roundtrip, and an upgrade test:
       a profile created by the last pre-migration release opens with every
@@ -3056,3 +3056,34 @@ across 20 themes.
    the 10k-row stress run stays in its "ok" band at 340 ms.
 8. **Closed in Docker**: `make e2e` 834 passed, 4 skipped; theme sweep
    clean, 6040 measurements.
+
+### Final close-out — 2026-12-14
+
+1. **The docs describe the tree as it is**: the standards (commands,
+   hard rules re-anchored, "How the source is put together", names and
+   classes, sizes, ratchets), `CLAUDE.md`, architecture, IPC security,
+   security, glossary (MainProcess, WindowApi, RendererProcess, Module,
+   Surface, Port, Channel, Result), README and the three skills. Stale
+   paths in the docs fell from 149 to none that name a real file.
+2. **Two claims were narrowed to what is enforced**: a size cap on every
+   field that crosses IPC is a convention held in review, not a gate (41 of
+   129 channel files carry an uncapped string); mutation targets are a
+   hand-run rule, as `stryker.config.mjs` breaks on nothing.
+3. **The upgrade test passed**: a v0.22.0 profile (rotated identity, five
+   trusted keys, 31 snippets, 23 saved diffs, changed settings, backups)
+   opens field for field in this release; shares open in every direction
+   between the two, one through a retired key; backups restore either way;
+   v0.22.0 still reads the profile after this release ran. Linux packaged
+   smoke: 127 channels handled.
+4. **Three bugs it found, all present in v0.22.0, fixed failing test
+   first**: on Linux every launch fetched a spellchecker dictionary from
+   the network, which the kill switch never saw, so the kill switch now
+   turns every session's spellchecker off with no languages and a dead
+   download URL, held by `e2e/offline-launch.spec.mjs` reading a net log; a
+   configuration backup failed once any kept diff existed, as reactive
+   tags crossed IPC; a restored backup lost its theme on relaunch.
+5. **Not run, by the maintainer's choice**: the macOS-only
+   `quick-look-window-recovery` spec and the macOS packaged smoke, which
+   need visible windows. Windows is verified by CI's matrix and packaged
+   job on the PR.
+6. **`make e2e`**: 837 passed, 4 skipped.
