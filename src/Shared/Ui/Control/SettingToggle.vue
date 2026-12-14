@@ -1,19 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 // A labelled checkbox row for a settings pane.
-withDefaults(defineProps<{ isChecked?: boolean; isDisabled?: boolean }>(), {
+const props = withDefaults(defineProps<{ isChecked?: boolean; isDisabled?: boolean }>(), {
   isChecked: false,
   isDisabled: false
 })
 const emit = defineEmits<{ change: [isChecked: boolean] }>()
 
-const onChange = (changed: Event): void => {
-  if (changed.target instanceof HTMLInputElement) emit('change', changed.target.checked)
+const isCheckedNow = (): boolean => props.isChecked
+const tellChange = (isNow: boolean): void => {
+  emit('change', isNow)
 }
+const isBoxChecked = computed({ get: isCheckedNow, set: tellChange })
 </script>
 
 <template>
   <label class="setting-toggle" :class="{ disabled: isDisabled }">
-    <input type="checkbox" :checked="isChecked" :disabled="isDisabled" @change="onChange" />
+    <input v-model="isBoxChecked" type="checkbox" :disabled="isDisabled" />
     <span><slot /></span>
   </label>
 </template>

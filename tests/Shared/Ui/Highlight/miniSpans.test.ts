@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { miniLines } from '../../../../src/Shared/Ui/Highlight/miniLines'
 import { type MiniSpan, miniSpans } from '../../../../src/Shared/Ui/Highlight/miniSpans'
 
@@ -141,5 +141,38 @@ describe('miniLines', () => {
 
   it('gives an empty text one empty line', () => {
     expect(miniLines('', 'yaml')).toEqual([[{ text: '', role: '' }]])
+  })
+})
+
+const PRISM = '../../../../src/Shared/Ui/Highlight/prism'
+
+// Prism is swapped for a tokenizer that misbehaves the way a grammar bug would.
+async function spansFrom(tokenize: () => unknown[], line: string): Promise<MiniSpan[]> {
+  vi.resetModules()
+  vi.doMock(PRISM, () => ({ prism: { languages: { javascript: {} }, tokenize } }))
+  const fresh = await import('../../../../src/Shared/Ui/Highlight/miniSpans')
+  vi.doUnmock(PRISM)
+  return fresh.miniSpans(line, 'javascript')
+}
+
+const failingTokenize = (): unknown[] => {
+  throw new RangeError('Maximum call stack size exceeded')
+}
+
+describe('miniSpans over a tokenizer that misbehaves', () => {
+  it('leaves a line plain when the tokens would drop a character of it', async () => {
+    const spans = await spansFrom(() => ['const x'], 'const x = 1')
+    expect(spans).toEqual([{ text: 'const x = 1', role: '' }])
+  })
+
+  it('leaves a line plain when the tokenizer fails on it', async () => {
+    expect(await spansFrom(failingTokenize, 'const x = 1')).toEqual([
+      { text: 'const x = 1', role: '' }
+    ])
+  })
+
+  it('reads a token nested alone under another with its parent’s role', async () => {
+    const nested = [{ type: 'string', content: { type: 'plain', content: 'x' } }]
+    expect(await spansFrom(() => nested, 'x')).toEqual([{ text: 'x', role: 'string' }])
   })
 })

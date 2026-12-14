@@ -14,7 +14,7 @@ const { text, style } = tip
       v-if="text && !isCapturing"
       :ref="(bubble) => tip.holdBubble(bubble)"
       class="tip-bubble"
-      :style="style ?? {}"
+      :style="style"
       role="tooltip"
     >
       {{ text }}

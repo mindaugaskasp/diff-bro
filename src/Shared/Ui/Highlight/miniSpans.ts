@@ -56,9 +56,7 @@ function grammarFor(language: string | null | undefined): object | null {
 function flatSpans(tokens: readonly (string | PrismToken)[], inherited: string): MiniSpan[] {
   return tokens.flatMap((token) => {
     if (typeof token === 'string') return [{ text: token, role: inherited }]
-    const role = ROLES.get(token.type) ?? inherited
-    if (typeof token.content === 'string') return [{ text: token.content, role }]
-    return flatSpans(Array.isArray(token.content) ? token.content : [token.content], role)
+    return flatSpans([token.content].flat(), ROLES.get(token.type) ?? inherited)
   })
 }
 

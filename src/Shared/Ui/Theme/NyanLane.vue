@@ -7,12 +7,12 @@ import { NYAN_CATS } from './nyanCats'
 const shown = ref(Math.floor(Math.random() * NYAN_CATS.length))
 
 // Another flavour each pass, off screen so the swap is unseen, never the
-// same twice running. Scoped CSS hashes the keyframe's name, so it is
-// matched by its start.
+// same twice running: a step of one to one short of a full lap. Scoped CSS
+// hashes the keyframe's name, so it is matched by its start.
 function nextCat(looped: AnimationEvent): void {
-  if (!looped.animationName.startsWith('nyan-fly') || NYAN_CATS.length < 2) return
-  const others = NYAN_CATS.map((_cat, place) => place).filter((place) => place !== shown.value)
-  shown.value = others[Math.floor(Math.random() * others.length)] ?? shown.value
+  if (!looped.animationName.startsWith('nyan-fly')) return
+  const step = 1 + Math.floor(Math.random() * (NYAN_CATS.length - 1))
+  shown.value = (shown.value + step) % NYAN_CATS.length
 }
 </script>
 

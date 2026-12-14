@@ -1,0 +1,170 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { type VNode, h } from 'vue'
+import DialogShell from '../../../../src/Shared/Ui/Dialog/DialogShell.vue'
+import { OPEN_DIALOG_COUNT } from '../../../../src/Shared/Ui/Dialog/openDialogCount'
+import { RESIZE_GRIPS } from '../../../../src/Shared/Ui/Dialog/resizeGrips'
+import { mountComponent } from '../mountComponent'
+
+type Mounted = ReturnType<typeof mountComponent<typeof DialogShell>>
+
+const fields = (): VNode[] => [h('input', { id: 'first' }), h('button', { id: 'last' }, 'Go')]
+
+const keyDown = (key: string): KeyboardEvent =>
+  new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+
+function pressedOn(target: Element, kind: 'pointerdown' | 'click'): void {
+  target.dispatchEvent(new MouseEvent(kind, { bubbles: true }))
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('DialogShell', () => {
+  it('is a labelled modal with a close button, its body and no action row of its own', () => {
+    const mounted = mountComponent(
+      DialogShell,
+      { title: 'Settings' },
+      { slots: { default: fields } }
+    )
+    const panel = mounted.find('.dialog')
+    expect(panel.getAttribute('role')).toBe('dialog')
+    expect(panel.getAttribute('aria-modal')).toBe('true')
+    expect(panel.getAttribute('aria-label')).toBe('Settings')
+    expect(panel.hasAttribute('data-tour')).toBe(false)
+    expect(panel.getAttribute('style')).toBeNull()
+    expect(mounted.find('.dialog-header h3').textContent).toBe('Settings')
+    expect(mounted.find('.dialog-close').getAttribute('aria-label')).toBe('Close')
+    expect(mounted.findAll('.dialog-body #first')).toHaveLength(1)
+    expect(mounted.findAll('.dialog-actions')).toEqual([])
+    expect(mounted.findAll('.dlg-resize')).toEqual([])
+  })
+
+  it('sizes itself by its width, names its panel for the tour, and draws the actions given', () => {
+    const mounted = mountComponent(
+      DialogShell,
+      { title: 'Share', width: '480px', tour: 'share-dialog', isClosable: false },
+      { slots: { actions: () => h('button', { class: 'ok' }, 'OK') } }
+    )
+    const panel = mounted.find('.dialog')
+    expect(panel.style.width).toBe('480px')
+    expect(panel.dataset['tour']).toBe('share-dialog')
+    expect(mounted.findAll('.dialog-close')).toEqual([])
+    expect(mounted.find('.dialog-actions .ok').textContent).toBe('OK')
+  })
+
+  it('closes from its close button', () => {
+    const mounted = mountComponent(DialogShell, { title: 'Settings' })
+    mounted.find('.dialog-close').click()
+    expect(mounted.emissions('close')).toEqual([[]])
+  })
+
+  it('counts itself among the open dialogs while it is up', () => {
+    const before = OPEN_DIALOG_COUNT.value
+    const mounted = mountComponent(DialogShell, { title: 'Settings' })
+    expect(OPEN_DIALOG_COUNT.value).toBe(before + 1)
+    mounted.unmount()
+    expect(OPEN_DIALOG_COUNT.value).toBe(before)
+  })
+})
+
+describe('DialogShell and the keyboard', () => {
+  it('closes on Escape, keeping the press from anything behind it', () => {
+    const mounted = mountComponent(DialogShell, { title: 'Settings' })
+    const behind = vi.fn()
+    document.body.addEventListener('keydown', behind)
+    const escape = keyDown('Escape')
+    mounted.find('.dialog').dispatchEvent(escape)
+    document.body.removeEventListener('keydown', behind)
+    expect(mounted.emissions('close')).toEqual([[]])
+    expect(behind).not.toHaveBeenCalled()
+  })
+
+  it('stays open on Escape while it holds unsaved input, and on any other key', () => {
+    const mounted = mountComponent(DialogShell, { title: 'Edit', shouldCloseOnEscape: false })
+    mounted.find('.dialog').dispatchEvent(keyDown('Escape'))
+    mounted.find('.dialog').dispatchEvent(keyDown('Enter'))
+    expect(mounted.emissions('close')).toEqual([])
+  })
+
+  it('wraps Tab from its last control back to its first', () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body)
+    const mounted = mountComponent(
+      DialogShell,
+      { title: 'Form', isClosable: false },
+      { slots: { default: fields } }
+    )
+    mounted.find('#last').focus()
+    const tab = keyDown('Tab')
+    mounted.find('#last').dispatchEvent(tab)
+    expect(tab.defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(mounted.find('#first'))
+  })
+})
+
+describe('DialogShell and its backdrop', () => {
+  it('ignores a backdrop press unless it was asked to close on one', () => {
+    const mounted = mountComponent(DialogShell, { title: 'Settings' })
+    const backdrop = mounted.find('.dialog-backdrop')
+    pressedOn(backdrop, 'pointerdown')
+    pressedOn(backdrop, 'click')
+    expect(mounted.emissions('close')).toEqual([])
+  })
+
+  it('closes on a press that began and ended on the backdrop, not one begun in the panel', () => {
+    const mounted = mountComponent(DialogShell, { title: 'Settings', shouldCloseOnBackdrop: true })
+    const backdrop = mounted.find('.dialog-backdrop')
+    pressedOn(mounted.find('.dialog'), 'pointerdown')
+    pressedOn(backdrop, 'click')
+    expect(mounted.emissions('close')).toEqual([])
+    pressedOn(backdrop, 'pointerdown')
+    pressedOn(backdrop, 'click')
+    expect(mounted.emissions('close')).toEqual([[]])
+  })
+})
+
+function dragGrip(mounted: Mounted, offset: { x: number; y: number }): void {
+  const grip = mounted.find('.dlg-resize.se')
+  grip.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }))
+  window.dispatchEvent(new MouseEvent('pointermove', { clientX: offset.x, clientY: offset.y }))
+  window.dispatchEvent(new MouseEvent('pointerup'))
+}
+
+describe('a resizable DialogShell', () => {
+  it('offers every grip, starts at its remembered size, and reports the size a drag leaves', async () => {
+    const mounted = mountComponent(DialogShell, {
+      title: 'Tool',
+      isResizable: true,
+      initialSize: { width: 500, height: 400 },
+      minSize: { width: 100, height: 100 }
+    })
+    expect(mounted.findAll('.dlg-resize').map((grip) => grip.classList[1])).toEqual([
+      ...RESIZE_GRIPS
+    ])
+    const panel = mounted.find('.dialog')
+    expect(panel.classList.contains('dialog--resizable')).toBe(true)
+    expect([panel.style.width, panel.style.height]).toEqual(['500px', '400px'])
+    vi.spyOn(panel, 'offsetWidth', 'get').mockReturnValue(500)
+    vi.spyOn(panel, 'offsetHeight', 'get').mockReturnValue(400)
+    dragGrip(mounted, { x: 20, y: 10 })
+    await mounted.settle()
+    expect(mounted.emissions('resize')).toEqual([[{ width: 540, height: 420 }]])
+    expect([panel.style.width, panel.style.height]).toEqual(['540px', '420px'])
+  })
+
+  it('fills the window with no grips while maximized', () => {
+    const mounted = mountComponent(DialogShell, {
+      title: 'Tool',
+      isResizable: true,
+      isMaximized: true
+    })
+    const panel = mounted.find('.dialog')
+    expect([panel.style.width, panel.style.height]).toEqual(['100vw', '100vh'])
+    expect(mounted.findAll('.dlg-resize')).toEqual([])
+  })
+
+  it('cannot be maximized unless it is resizable', () => {
+    const mounted = mountComponent(DialogShell, { title: 'Plain', isMaximized: true })
+    expect(mounted.find('.dialog').getAttribute('style')).toBeNull()
+  })
+})
