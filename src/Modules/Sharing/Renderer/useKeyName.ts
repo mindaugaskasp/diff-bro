@@ -34,12 +34,11 @@ export function useKeyName(name: Ref<string>, clash?: Clash): KeyNameHint {
   const count = computed(() =>
     t('keyName.counter', { n: keyNameLength(normalizeKeyName(name.value)), max: MAX_KEY_NAME })
   )
-  const said = (found: 'empty' | 'too-long' | 'taken'): string => {
+  const message = computed(() => {
+    const found = keyNameProblem(name.value)
     if (found === 'too-long') return t('keyName.tooLong', { max: MAX_KEY_NAME })
-    return found === 'taken'
-      ? t('keyName.taken', { name: holder.value?.label ?? '' })
-      : t('keyName.empty')
-  }
-  const message = computed(() => (problem.value === null ? '' : said(problem.value)))
+    if (found === 'empty') return t('keyName.empty')
+    return holder.value ? t('keyName.taken', { name: holder.value.label }) : ''
+  })
   return { problem, count, message }
 }

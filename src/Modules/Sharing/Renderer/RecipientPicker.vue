@@ -22,9 +22,12 @@ const emit = defineEmits<{ submit: []; close: []; add: [] }>()
 const isUnreachable = (fingerprint: string): boolean =>
   props.reachable !== null && !props.reachable.has(fingerprint)
 
-function search(event: Event): void {
-  if (event.target instanceof HTMLInputElement) props.picker.setQuery(event.target.value)
-}
+const query = computed({
+  get: () => props.picker.query.value,
+  set: (typed: string) => {
+    props.picker.setQuery(typed)
+  }
+})
 
 function pressKey(event: KeyboardEvent): void {
   const reactions = {
@@ -50,13 +53,12 @@ const reservedRows = computed(() => Math.min(props.picker.total.value, MAX_VISIB
       <span class="field-search">
         <AppIcon name="search" />
         <input
-          :value="picker.query.value"
+          v-model="query"
           type="search"
           :placeholder="$t('share.recipientPicker.searchRecipients')"
           spellcheck="false"
           autofocus
           :aria-label="$t('share.recipientPicker.searchRecipients2')"
-          @input="search"
           @keydown="pressKey"
         />
         <button

@@ -7,6 +7,6 @@ const isControl = (point: number): boolean => point < SPACE || point === DELETE
 // but it is all that tells two contacts apart in a list.
 export function normalizeKeyName(name: unknown): string {
   if (typeof name !== 'string') return ''
-  const shown = Array.from(name, (char) => (isControl(char.codePointAt(0) ?? 0) ? ' ' : char))
+  const shown = Array.from(name, (char) => (isControl(char.charCodeAt(0)) ? ' ' : char))
   return shown.join('').replaceAll(/\s+/g, ' ').trim()
 }

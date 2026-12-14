@@ -1,3 +1,4 @@
+import { unwrap } from '../../../Shared/Kernel/unwrap'
 import type { Self, SharingStorePorts, TrustActions } from './SharingStore'
 
 type Listing = Pick<TrustActions, 'refreshTrusted' | 'openKeysPanel' | 'renameTrusted'> &
@@ -41,14 +42,10 @@ function ownKey({ client }: SharingStorePorts): OwnKey {
     ownKey: async (): Promise<{ fingerprint: string; label: string }> => {
       const fingerprint = await client.ownFingerprint({})
       const label = await client.ownKeyLabel({})
-      return {
-        fingerprint: fingerprint.ok ? (fingerprint.value ?? '') : '',
-        label: label.ok ? label.value : ''
-      }
+      return { fingerprint: unwrap(fingerprint) ?? '', label: unwrap(label) }
     },
     retiredCount: async (): Promise<number> => {
-      const answer = await client.retiredKeyCount({})
-      return answer.ok ? answer.value : 0
+      return unwrap(await client.retiredKeyCount({}))
     },
     rotateKey: async (): Promise<string | null> => {
       const answer = await client.rotateKey({})

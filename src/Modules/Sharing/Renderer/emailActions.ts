@@ -9,28 +9,41 @@ interface Waiting {
   readonly entryId: string | null
 }
 
-async function entryOf(
-  { vault }: SharingStorePorts,
-  { draft, entryId }: Waiting
-): Promise<Fields | null> {
-  if (draft) return vault.draftEntry(draft)
-  return entryId === null ? null : vault.entryForShare(entryId)
+// What is sealed, and what runs once main has written the file.
+interface Source {
+  readonly entry: Fields
+  readonly onSealed: () => Promise<unknown>
 }
 
-// What runs once main has written the file: a draft's own copy is saved, and
-// a saved diff records who it went to.
-function sealedHook(
-  ...[{ vault, desk }, { draft, entryId }, prints]: [SharingStorePorts, Waiting, readonly string[]]
-): () => Promise<unknown> {
-  return async () => {
-    if (draft) {
-      const twin = await vault.saveShareTwin(draft, prints)
-      if (twin) desk.markSaved()
-      return twin
-    }
-    if (entryId !== null) vault.recordShare(entryId, prints)
-    return true
+type SourceGiven<TFrom> = [SharingStorePorts, TFrom, readonly string[]]
+
+// A draft's own copy is saved.
+function draftSource(...[{ vault, desk }, draft, prints]: SourceGiven<Fields>): Source {
+  const onSealed = async (): Promise<unknown> => {
+    const twin = await vault.saveShareTwin(draft, prints)
+    if (twin) desk.markSaved()
+    return twin
   }
+  return { entry: vault.draftEntry(draft), onSealed }
+}
+
+// A saved diff records who it went to.
+async function savedSource(
+  ...[{ vault }, entryId, prints]: SourceGiven<string>
+): Promise<Source | null> {
+  const entry = await vault.entryForShare(entryId)
+  const onSealed = (): Promise<unknown> => {
+    vault.recordShare(entryId, prints)
+    return Promise.resolve(true)
+  }
+  return entry ? { entry, onSealed } : null
+}
+
+async function sourceOf(
+  ...[ports, { draft, entryId }, prints]: SourceGiven<Waiting>
+): Promise<Source | null> {
+  if (draft) return draftSource(ports, draft, prints)
+  return entryId === null ? null : savedSource(ports, entryId, prints)
 }
 
 // From share to email and never back. Fingerprints go to main, which
@@ -41,17 +54,17 @@ export function emailActions(ports: SharingStorePorts): Emailing & ThisType<Self
     async emailTo(fingerprints, picked = []): Promise<void> {
       const prints = recipientPrints(fingerprints)
       if (prints.length === 0) return
-      const waiting = { draft: this.draft, entryId: this.entryId }
-      const entry = await entryOf(ports, waiting)
-      if (!entry) {
+      const source = await sourceOf(ports, { draft: this.draft, entryId: this.entryId }, prints)
+      if (!source) {
         ports.desk.showNotice(t('shareNotices.thatDiffCouldNotBe'))
         return
       }
       const shown = picked.map(({ fingerprint, label, email }) => ({ fingerprint, label, email }))
-      const composing = { entry, recipientFps: prints, to: shown }
       const outcome = ports.mail.compose({
-        ...composing,
-        onSealed: sealedHook(ports, waiting, prints)
+        entry: source.entry,
+        recipientFps: prints,
+        to: shown,
+        onSealed: source.onSealed
       })
       if (outcome === 'opened') this.dismiss()
     }

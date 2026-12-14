@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import ShareKeyDialog from '../../../../src/Modules/Sharing/Renderer/ShareKeyDialog.vue'
+import { t } from '../../../../src/Shared/Ui/Locale/t'
+import { type Mounted, type PropsOf, mountComponent } from '../../../Shared/Ui/mountComponent'
+import { type KeyMain, type KeyWorld, openKeyWorld } from './keyWorld'
+
+type Dialog = Mounted<PropsOf<typeof ShareKeyDialog>>
+
+async function openDialog(changes: Partial<KeyMain> = {}): Promise<[Dialog, KeyWorld]> {
+  const world = openKeyWorld(changes)
+  world.store.openKeyDialog()
+  const dialog = mountComponent(ShareKeyDialog, { store: world.store }, { pinia: world.pinia })
+  await dialog.settle()
+  return [dialog, world]
+}
+
+const nameField = (dialog: Dialog): HTMLInputElement =>
+  dialog.find('.dialog-body input[type="text"]', HTMLInputElement)
+
+const button = (dialog: Dialog, label: string): HTMLButtonElement => {
+  const found = dialog.findAll('button').find((shown) => shown.textContent.trim() === label)
+  if (!(found instanceof HTMLButtonElement)) throw new Error(`no ${label} button`)
+  return found
+}
+
+const handouts = (dialog: Dialog): HTMLButtonElement[] =>
+  ['share.keyDialog.saveToFile', 'share.keyDialog.copyToClipboard', 'share.keyDialog.emailIt'].map(
+    (key) => button(dialog, t(key))
+  )
+
+async function rename(dialog: Dialog, label: string): Promise<void> {
+  nameField(dialog).value = label
+  nameField(dialog).dispatchEvent(new Event('input'))
+  await nextTick()
+}
+
+describe('ShareKeyDialog', () => {
+  it('fills in the name this key goes by, selected to retype, with its fingerprint', async () => {
+    const [dialog] = await openDialog()
+    const field = nameField(dialog)
+    expect(field.value).toBe('Ana laptop')
+    expect(document.activeElement).toBe(field)
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, 10])
+    expect(dialog.find('p.fp code').textContent).toBe('fp-own')
+    expect(dialog.find('.key-name-hint .count').textContent).toBe(
+      t('keyName.counter', { n: 10, max: 40 })
+    )
+  })
+
+  it('shows no fingerprint line before this machine has a key', async () => {
+    const [dialog] = await openDialog({ ownFingerprint: null })
+    expect(dialog.findAll('p.fp')).toEqual([])
+  })
+
+  it('blocks every hand-out while the name is empty, and says why', async () => {
+    const [dialog] = await openDialog()
+    await rename(dialog, '  ')
+    expect(handouts(dialog).map((shown) => shown.disabled)).toEqual([true, true, true])
+    expect(dialog.find('[role="alert"]').textContent).toBe(t('keyName.empty'))
+  })
+
+  it('says when one of the contacts goes by the same name', async () => {
+    const [dialog] = await openDialog({
+      trusted: [{ fingerprint: 'fp-ben', label: 'Ben', email: null }]
+    })
+    expect(dialog.findAll('p.hint')).toHaveLength(1)
+    await rename(dialog, 'Ben')
+    expect(dialog.find('p.hint').textContent).toBe(t('keyName.alsoAContact', { name: 'Ben' }))
+    expect(handouts(dialog).every((shown) => !shown.disabled)).toBe(true)
+  })
+
+  it.each([
+    ['share.keyDialog.saveToFile', 'export', 'shareNotices.keySaved'],
+    ['share.keyDialog.copyToClipboard', 'copy', 'shareNotices.keyCopied'],
+    ['share.keyDialog.emailIt', 'mail', 'shareNotices.keyEmailOpened']
+  ])('hands the key out under the name typed: %s', async (label, channel, notice) => {
+    const [dialog, world] = await openDialog()
+    await rename(dialog, 'Ana desk')
+    button(dialog, t(label)).click()
+    await dialog.settle()
+    expect(world.main.asked).toEqual([[channel, 'Ana desk']])
+    expect(world.notices).toEqual([t(notice)])
+    expect(world.store.isKeyDialogOpen).toBe(false)
+  })
+})
+
+describe('ShareKeyDialog, while main is at work', () => {
+  it('blocks the hand-outs until main answers, and hands out once', async () => {
+    const [dialog, world] = await openDialog()
+    const release = world.hold()
+    const [save] = handouts(dialog)
+    save?.click()
+    save?.click()
+    await dialog.settle()
+    expect(handouts(dialog).map((shown) => shown.disabled)).toEqual([true, true, true])
+    release()
+    await dialog.settle()
+    expect(world.main.asked).toEqual([['export', 'Ana laptop']])
+  })
+
+  it('stays open to fix a name main refused, and can be tried again', async () => {
+    const [dialog, world] = await openDialog({ handoutRefusal: 'name-taken' })
+    button(dialog, t('share.keyDialog.copyToClipboard')).click()
+    await dialog.settle()
+    expect(world.notices).toEqual([t('shareNotices.keyNameTaken')])
+    expect(world.store.isKeyDialogOpen).toBe(true)
+    expect(handouts(dialog).every((shown) => !shown.disabled)).toBe(true)
+  })
+
+  it.each(['.dialog-actions .btn-ghost', '.dialog-close'])('closes from %s', async (selector) => {
+    const [dialog, world] = await openDialog()
+    dialog.find(selector).click()
+    expect(world.store.isKeyDialogOpen).toBe(false)
+    expect(world.main.asked).toEqual([])
+  })
+})
