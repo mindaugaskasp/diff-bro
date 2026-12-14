@@ -10,7 +10,7 @@ export interface LanMain {
 
 const ignore = (): void => undefined
 
-export const LAN_STATE = {
+const LAN_STATE = {
   isEnabled: true,
   isVisible: true,
   hasPopups: true,

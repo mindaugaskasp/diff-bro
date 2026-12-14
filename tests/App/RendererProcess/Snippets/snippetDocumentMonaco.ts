@@ -6,7 +6,7 @@ const isRecord = (given: unknown): given is Record<string, unknown> =>
   typeof given === 'object' && given !== null
 
 // The pointer over the code editor's line numbers, as the run gutter hears it.
-export const gutter: { hovers: Hover[] } = { hovers: [] }
+const gutter: { hovers: Hover[] } = { hovers: [] }
 
 export function hoverLine(lineNumber: number): void {
   for (const hover of gutter.hovers) hover({ target: { position: { lineNumber } } })

@@ -55,6 +55,12 @@ export default defineConfig({
           functions: 100,
           lines: 100
         },
+        'src/App/RendererProcess/App.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
         'src/App/RendererProcess/AppMenu/**/*.vue': {
           statements: 100,
           branches: 100,
@@ -164,6 +170,12 @@ export default defineConfig({
           lines: 100
         },
         'src/App/RendererProcess/Vault/**/*.vue': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        },
+        'src/App/RendererProcess/Window/**/*.vue': {
           statements: 100,
           branches: 100,
           functions: 100,

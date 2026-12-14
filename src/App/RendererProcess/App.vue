@@ -62,7 +62,7 @@ tabs.init()
 const settings = useSettingsStore()
 
 const missingSide = computed(() => (store.left ? 'right' : 'left'))
-const loadedName = computed(() => (store.left ?? store.right)?.name ?? '')
+const loadedSide = computed(() => store.left ?? store.right)
 const { runFromMenu, runCli } = useCommands()
 useTabCycleKeys(runFromMenu)
 
@@ -165,8 +165,8 @@ useWindowFocusRefresh()
             </SpreadsheetDiffViewer>
           </template>
           <WaitingForSecond
-            v-else-if="store.left || store.right"
-            :name="loadedName"
+            v-else-if="loadedSide"
+            :name="loadedSide.name"
             :missing="missingSide"
             :comparable="store.leftComparable() || store.rightComparable()"
             @pick="store.pick(missingSide)"

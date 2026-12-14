@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, useTemplateRef } from 'vue'
 import { TagChipsField } from '../../../Modules/Snippets/renderer'
+import { presentOf } from '../../../Shared/Kernel/presentOf'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { useSaveDiffSubmit } from './useSaveDiffSubmit'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
@@ -32,12 +33,12 @@ onMounted(async () => {
 })
 
 async function onSubmit(): Promise<void> {
-  const fields = [tagField.value].filter((field) => field !== null)
+  const field = presentOf(tagField.value, 'the tag field')
   await submit({
     name: name.value.trim(),
     ttlHours: isSecure.value ? ttl.value : null,
-    tags: fields.flatMap((field) => [...field.tags]),
-    colors: Object.fromEntries(fields.flatMap((field) => Object.entries(field.newColors())))
+    tags: [...field.tags],
+    colors: field.newColors()
   })
 }
 </script>
