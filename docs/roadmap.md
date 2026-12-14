@@ -10,8 +10,8 @@ sections below.</sup>
 
 ## Spreadsheet
 
-**Built** — formulas captured and normalised to R1C1 (`r1c1.js`), number formats
-(`numfmt.js`), materiality tolerance, change register, hidden state + error
+**Built** — formulas captured and normalised to R1C1 (`toR1C1.ts`), number formats
+(`CellDisplayFormatter.ts`), materiality tolerance, change register, hidden state + error
 cells, columns paired by header — found under a title row, not assumed to be
 row 1 — rows paired by the columns that name them, `.csv`/`.tsv` through the
 same grid.
@@ -71,20 +71,20 @@ flowchart LR
 
 **Open.**
 
-- **3 · amounts read as amounts** — `numfmt.js` renders date, time and percent;
+- **3 · amounts read as amounts** — `CellDisplayFormatter.ts` renders date, time and percent;
   everything else falls through to the raw float, so a P&L shows `1234567.891`
   and never `(1,234)`. A currency or rounding change is invisible today
 - **4 · Δ** — nothing computes the difference. Per cell, net per column, and
   whether both sides still foot — in the grid and in the register
 - **5 · reading a big diff** — no changes-only view, no next/prev, no search, no
   "twenty biggest movements". On 40k rows the grid is scroll-and-hope
-- **6 · silent caps** — the 400-char formula cap (`sheet.js:11`) makes two long
-  formulas sharing a prefix compare EQUAL; `maxMetaCells` (`sheet.js:137`) drops
-  formula and format comparison past 100k cells; `csvAdapter` sets `truncated`
+- **6 · silent caps** — the 400-char formula cap (`FORMULA_CAP`, `formulaCap.ts`) makes two long
+  formulas sharing a prefix compare EQUAL; `maxMetaCells` (`readerDefaults.ts`) drops
+  formula and format comparison past 100k cells; `delimitedComparable.ts` sets `truncated`
   and nothing renders it. A cap that hides is worse than a cap
 - **Tolerance** takes a threshold of your own now (`useToleranceChoice.ts`,
   percentage or raw), but it is still global and still `abs` OR `pct`
-  (`alignRows.js:39-40`); materiality is "under €100 AND under 0.5%", per
+  (`TolerancePolicy.ts`); materiality is "under €100 AND under 0.5%", per
   column. Date serials are now exempt (`meta.dt` — a percentage of 45870 is
   months), but a bare year in a General-formatted cell still reads as an amount,
   which only per-column thresholds fix
@@ -105,7 +105,7 @@ Off the board, unsequenced:
 - **totals that stop agreeing** — the grid has every cell and never checks the
   arithmetic: a sum row that no longer matches its components after the change
   is the single most useful thing a finance reader wants flagged, and it is
-  computable from what `spreadsheetDiff.js` already holds
+  computable from what `diffSheets.ts` already holds
 - **statement mode** — match rows by a date+amount key and show only what is
   unmatched, rather than aligning positionally. It is the bank-statement and
   ledger shape, and the same one a household needs for "what is new since last
@@ -126,26 +126,26 @@ Off the board, unsequenced:
 ## Diagrams
 
 **Built** — `.mmd` pairs compare as pictures: both sides parse through mermaid's
-own `getData()` (`diagramModel.ts`), the graphs diff (`diagramDiff.js`, renames
+own `getData()` (`diagramModel.ts`), the graphs diff (`diffDiagrams.ts`, renames
 paired on label), and one union source carrying both revisions renders once
-(`diagramUnion.js`) so a single layout means an unchanged node cannot drift.
+(`unionSource.ts`) so a single layout means an unchanged node cannot drift.
 Focus keeps the changes plus a ring of context and says what it hid
-(`diagramFocus.js`). Split view lays the two revisions side by side instead.
+(`focusDiff.ts`). Split view lays the two revisions side by side instead.
 The union renders at its own size and the stage pans, zooms and fits around it
 (`useZoomPan`) — a 35-node map opens legible instead of shrunk to the pane.
 
 ```mermaid
 flowchart LR
-  a[".mmd × 2"] --> m["diagramModel.js<br>mermaid getData()"]
-  m --> d["diagramDiff.js<br>added · removed · changed · renamed"]
-  d --> f["diagramFocus.js<br>context radius"]
-  f --> u["diagramUnion.js<br>one source, both revisions"]
+  a[".mmd × 2"] --> m["diagramModel.ts<br>mermaid getData()"]
+  m --> d["diffDiagrams.ts<br>added · removed · changed · renamed"]
+  d --> f["focusDiff.ts<br>context radius"]
+  f --> u["unionSource.ts<br>one source, both revisions"]
   u --> v["DiagramDiffViewer.vue<br>+ change rail"]
 ```
 
 - A `.mmd` pair opens AS a picture — every load path takes the view from the
   files, and a restored snapshot that recorded none does too rather than
-  falling back to text (`viewChrome.js` `restoredSemanticView`)
+  falling back to text (`shouldRestoreSemantic`)
 - Status is encoded twice — colour AND stroke pattern — and the three tokens are
   held to a contrast floor and a pairwise ΔE floor on all 20 themes by
   `check-theme-depth.mjs`
@@ -296,7 +296,7 @@ Done. Diff Bro is in the OS "Open with" list for text and data files.
 - `openWithOf` sits BESIDE `parseLaunch`, never inside it: `launchWords` strips the
   first path as the entry point, which is exactly the slot the OS uses
 - Fixed a launch-time crash it exposed — two files selected at once parsed the
-  second as a verb, and `index.js` reported the error and `exit(1)` before a
+  second as a verb, and the main entry reported the error and `exit(1)` before a
   window existed
 - Unpackaged, argv[1] is the entry SCRIPT, not a document. Read as one it opened
   the app's own source
