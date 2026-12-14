@@ -169,3 +169,34 @@ test('a backup carries a tagged saved diff, and another install restores it', as
     rmSync(backupPath, { force: true })
   }
 })
+
+// The theme is kept apart from the settings file, so a restore that wrote only
+// the file showed the theme until the next launch, then lost it.
+test('a restored theme is the one the next launch opens with', async () => {
+  const dir = freshUserDataDir()
+  const backupPath = join(tmpdir(), `diffbro-e2e-cfg-theme-${Date.now()}.diffbroconf`)
+  let app = await launchApp(dir)
+  try {
+    let page = await firstReadyPage(app)
+    await openSettings(page)
+    await page.getByRole('button', { name: 'Use the Nord theme' }).click()
+    await saveSettings(page)
+    await stubSaveDialog(app, backupPath)
+    await backUp(page)
+    await openMenu(page, 'View', 'Toggle Light/Dark Theme')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+
+    await stubOpenDialog(app, backupPath)
+    await restore(page)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'nord')
+    await app.close()
+
+    app = await launchApp(dir)
+    page = await firstReadyPage(app)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'nord')
+  } finally {
+    await app.close()
+    rmSync(dir, { recursive: true, force: true })
+    rmSync(backupPath, { force: true })
+  }
+})

@@ -5,7 +5,8 @@ import type { KeepActions, SettingsSelf } from './SettingsStore'
 import { storedSettings } from './storedSettings'
 
 // What is written is what a backup carries, so a setting added to the
-// one travels in the other without being remembered there.
+// one travels in the other without being remembered there. The theme is
+// kept apart from the file, so a restore writes both.
 export function keepActions(ports: SettingsPorts): KeepActions & ThisType<SettingsSelf> {
   return {
     persist(): void {
@@ -19,6 +20,7 @@ export function keepActions(ports: SettingsPorts): KeepActions & ThisType<Settin
       const fields = settingsFile(JSON.stringify(state))
       Object.assign(this, settingsStateFrom(fields, ports.outside(fields['theme'])))
       this.persist()
+      ports.storage.storeTheme(this.userTheme)
       this.resolveActiveTheme()
     }
   }
