@@ -192,6 +192,7 @@ export default defineConfig({
         'src/Modules/Claude/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Cli/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/Clipboard/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        'src/Modules/Comparison/**': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/Modules/ImageExport/**': {
           statements: 100,
           branches: 100,

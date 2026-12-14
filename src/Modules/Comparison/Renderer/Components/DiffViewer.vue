@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { presentOf } from '../../../../Shared/Kernel/presentOf'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { Comparable } from '../../Domain/Adapter/ComparisonAdapter'
 import { diffLineStats } from '../../Domain/Toolbar/diffLineStats'
@@ -31,8 +32,7 @@ function showSides(): void {
 }
 
 onMounted(() => {
-  if (!host.value) return
-  editor = workbench.open(host.value, viewNow())
+  editor = workbench.open(presentOf(host.value, 'the diff editor host'), viewNow())
   editor.onDiff((changes) => {
     const stats = diffLineStats(changes)
     store.showStats(stats)

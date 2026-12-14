@@ -30,12 +30,13 @@ props.desk.captureRegion(box)
 const rowHeight = computed(() => zoomedPx(STRUCTURE_ROW_HEIGHT, props.desk.zoom()))
 const view = useVirtualRows(box, () => shown.value.length, rowHeight)
 const windowed = computed(() => shown.value.slice(view.value.start, view.value.end))
+const cappedAt = computed(() =>
+  tree.value !== null && tree.value.hiddenCount > 0 ? tree.value.rows.length : null
+)
 
 const MARKS = { added: '+', removed: '−', changed: '~', same: '' } as const
 const isRetyped = (row: TreeRow): boolean =>
   row.status === 'changed' && row.leftType !== row.rightType
-const isChecked = (input: EventTarget | null): boolean =>
-  input instanceof HTMLInputElement && input.checked
 </script>
 
 <template>
@@ -65,7 +66,7 @@ const isChecked = (input: EventTarget | null): boolean =>
       <div class="sd-pad" :style="{ height: `${view.padTop}px` }"></div>
       <div
         v-for="row in windowed"
-        :key="row.path ?? ''"
+        :key="String(row.path)"
         class="sd-row"
         :class="row.status"
         role="listitem"
@@ -94,8 +95,8 @@ const isChecked = (input: EventTarget | null): boolean =>
         <span class="chg">{{ $t('count.changed', tree?.stats.changed ?? 0) }}</span> ·
         <span class="del">{{ $t('count.removed', tree?.stats.removed ?? 0) }}</span>
       </span>
-      <span v-if="(tree?.hiddenCount ?? 0) > 0" class="capped">{{
-        $t('structureDiffViewer.firstRowsShown', { n: tree?.rows.length ?? 0 })
+      <span v-if="cappedAt !== null" class="capped">{{
+        $t('structureDiffViewer.firstRowsShown', { n: cappedAt })
       }}</span>
       <span>{{ $t('count.rows', shown.length) }}</span>
       <span class="band-end">
@@ -103,7 +104,7 @@ const isChecked = (input: EventTarget | null): boolean =>
           <input
             type="checkbox"
             :checked="store.structureShowAll"
-            @change="store.showAllStructure(isChecked($event.target))"
+            @change="store.showAllStructure(!store.structureShowAll)"
           />
           {{ $t('structureDiffViewer.showUnchanged') }}
         </label>

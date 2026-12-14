@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { presentOf } from '../../../../Shared/Kernel/presentOf'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
 import { DIAGRAM_THEME_OPTIONS } from '../../Domain/Diagram/diagramThemeOptions'
@@ -20,7 +21,7 @@ const diagramTheme = ref('auto')
 const paper = ref('')
 const root = ref<HTMLElement | null>(null)
 const size = usePreviewResize(
-  () => root.value?.parentElement?.clientHeight ?? Infinity,
+  () => presentOf(root.value?.parentElement, 'the column the preview sits in').clientHeight,
   props.desk.persistence
 )
 const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()

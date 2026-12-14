@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { presentOf } from '../../../../Shared/Kernel/presentOf'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { GraphStatus } from '../../Domain/Diagram/Graph'
 import { naturalWidthOf } from '../../Domain/Diagram/naturalWidthOf'
@@ -35,7 +36,7 @@ const tally = (rows: readonly Marked[], status: GraphStatus): number =>
 // A drawing is given the width its layout asked for, so it is read at its
 // own size and the stage scrolls.
 function sizeToNatural(): void {
-  for (const svg of stage.value?.querySelectorAll('svg') ?? []) {
+  for (const svg of presentOf(stage.value, 'the diagram stage').querySelectorAll('svg')) {
     const width = naturalWidthOf(svg.getAttribute('viewBox'))
     if (width !== null) {
       Object.assign(svg.style, { width: `${width.toString()}px`, maxWidth: 'none', height: 'auto' })

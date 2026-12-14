@@ -62,9 +62,6 @@ const changedCount = computed(
     rows.value.filter((row) => row.isAvailable && props.store[row.option] !== row.isOnByDefault)
       .length
 )
-const isChecked = (input: EventTarget | null): boolean =>
-  input instanceof HTMLInputElement && input.checked
-
 defineExpose({ close })
 </script>
 
@@ -94,7 +91,7 @@ defineExpose({ close })
             type="checkbox"
             :checked="store[row.option]"
             :disabled="!row.isAvailable"
-            @change="store.setViewOption(row.option, isChecked($event.target))"
+            @change="store.setViewOption(row.option, !store[row.option])"
           />
           {{ $t(row.labelKey) }}
         </span>

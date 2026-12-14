@@ -27,7 +27,6 @@ const {
 props.desk.captureRegion(box)
 
 const rowStyle = computed(() => ({ height: `${rowHeight.value.toString()}px` }))
-const isIdentical = computed(() => summary.value?.additions === 0 && summary.value.deletions === 0)
 const message = computed(() => {
   if (error.value === 'not-permitted') return t('streamedDiffViewer.notPermitted')
   if (error.value !== null) return t('streamedDiffViewer.unreadable')
@@ -49,8 +48,8 @@ const paneClass = (line: number | null, row: StreamRow, changed: 'del' | 'add'):
 
     <div v-if="message !== null" class="stream-empty">{{ message }}</div>
     <div v-else-if="isLoading" class="stream-empty">{{ $t('streamedDiffViewer.indexing') }}</div>
-    <template v-else>
-      <div v-if="isIdentical" class="identical-row">
+    <template v-else-if="summary">
+      <div v-if="summary.additions === 0 && summary.deletions === 0" class="identical-row">
         <AppIcon name="check" class="ok" />
         <span>{{ $t('streamedDiffViewer.noDifferencesBothSidesAre') }}</span>
       </div>
@@ -69,18 +68,18 @@ const paneClass = (line: number | null, row: StreamRow, changed: 'del' | 'add'):
       <div class="status-band">
         <span>
           {{ $t('streamedDiffViewer.lines') }}
-          <span class="add">{{ $t('count.added', summary?.additions ?? 0) }}</span> ·
-          <span class="del">{{ $t('count.removed', summary?.deletions ?? 0) }}</span>
+          <span class="add">{{ $t('count.added', summary.additions) }}</span> ·
+          <span class="del">{{ $t('count.removed', summary.deletions) }}</span>
         </span>
         <span>{{ $t('count.rows', total.toLocaleString()) }}</span>
-        <span v-if="summary?.isApproximate" class="capped">
+        <span v-if="summary.isApproximate" class="capped">
           {{ $t('streamedDiffViewer.bestFit') }}
         </span>
         <span class="band-end">
           {{
             $t('streamedDiffViewer.lineCounts', {
-              left: (summary?.leftLines ?? 0).toLocaleString(),
-              right: (summary?.rightLines ?? 0).toLocaleString()
+              left: summary.leftLines.toLocaleString(),
+              right: summary.rightLines.toLocaleString()
             })
           }}
         </span>

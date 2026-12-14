@@ -33,14 +33,13 @@ const sideOf = (diff: GraphDiff, kept: readonly GraphStatus[]): GraphDiff => ({
 
 type Model = Graph | { error: string } | null
 
-// Why two models make no picture, or an empty text where they do.
-function faultOf(before: Model, after: Model): string {
-  if (!before || !after) return t('diagramDiffViewer.notComparableAsPicture')
-  if ('error' in before) return before.error
-  return 'error' in after ? after.error : ''
+// The two graphs a picture is drawn from, or why the two models make none.
+function pictureOf(before: Model, after: Model): { graphs: [Graph, Graph] } | { fault: string } {
+  if (!before || !after) return { fault: t('diagramDiffViewer.notComparableAsPicture') }
+  if ('error' in before) return { fault: before.error }
+  if ('error' in after) return { fault: after.error }
+  return { graphs: [before, after] }
 }
-
-const isGraph = (model: Model): model is Graph => model !== null && !('error' in model)
 
 function drawInto(view: DiagramDiffView, graphs: [Graph, Graph], isFocused: boolean): void {
   const [before, after] = graphs
@@ -54,6 +53,13 @@ function drawInto(view: DiagramDiffView, graphs: [Graph, Graph], isFocused: bool
   beforeSource.value = unionSource(sideOf(shown, BEFORE))
   afterSource.value = unionSource(sideOf(shown, AFTER))
 }
+
+const comparedPartsOf = (store: Compared): unknown[] => [
+  store.left?.content,
+  store.right?.content,
+  store.diagramFocus,
+  store.diffRevision
+]
 
 // Two diagrams compared as graphs, and the sources that draw the
 // comparison. Both sides are parsed afresh whenever either changes, and
@@ -77,15 +83,10 @@ export function useDiagramDiff(store: Compared, readModel: DiagramDesk['model'])
     const before = await readModel(store.left?.content)
     const after = await readModel(store.right?.content)
     if (mine !== builds) return
-    if (isGraph(before) && isGraph(after)) drawInto(view, [before, after], store.diagramFocus)
-    else view.error.value = faultOf(before, after)
+    const picture = pictureOf(before, after)
+    if ('fault' in picture) view.error.value = picture.fault
+    else drawInto(view, picture.graphs, store.diagramFocus)
   }
-  const comparedParts = (): unknown[] => [
-    store.left?.content,
-    store.right?.content,
-    store.diagramFocus,
-    store.diffRevision
-  ]
-  watch(comparedParts, compare, { immediate: true })
+  watch(() => comparedPartsOf(store), compare, { immediate: true })
   return view
 }

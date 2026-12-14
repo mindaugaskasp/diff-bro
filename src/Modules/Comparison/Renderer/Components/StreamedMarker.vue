@@ -10,8 +10,9 @@ const props = withDefaults(defineProps<{ summary?: StreamSummary | null; isLoadi
   isLoading: false
 })
 
-const isCapped = computed(() => props.summary?.isTruncated === true)
-const cappedAt = computed(() => (props.summary?.maxLines ?? 0).toLocaleString())
+const cappedAt = computed(() =>
+  props.summary?.isTruncated === true ? props.summary.maxLines.toLocaleString() : null
+)
 </script>
 
 <template>
@@ -22,7 +23,7 @@ const cappedAt = computed(() => (props.summary?.maxLines ?? 0).toLocaleString())
       <template v-if="isLoading">{{ $t('streamedMarker.indexingBothFilesByLine') }}</template>
       <template v-else>{{ $t('streamedMarker.readFromDiskAsYou') }}</template>
     </span>
-    <span v-if="isCapped" class="mark-capped">
+    <span v-if="cappedAt !== null" class="mark-capped">
       {{ $t('streamedMarker.onlyFirstLines', { n: cappedAt }) }}
     </span>
     <span class="mark-limits">{{ $t('streamedMarker.savingSharingAndPatchExport') }}</span>
