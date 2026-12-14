@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { dotTags } from '../../Domain/dotTags'
 import { enterHintKey } from '../../Domain/enterHintKey'
@@ -34,7 +34,7 @@ watch(selected, (row) => rowsEl.value?.children[row]?.scrollIntoView({ block: 'n
 const ENTER = '↵'
 const mark = (row: QuickLookRow): ReturnType<typeof rowMark> =>
   rowMark(row, { isToolsOpen: props.isToolsOpen, iconOf: props.paint.iconOf })
-const hintKey = (row: QuickLookRow): string | null => enterHintKey(row, props.isToolsOpen)
+const selectedHint = computed(() => enterHintKey(props.results[selected.value], props.isToolsOpen))
 const dotsOf = (row: QuickLookRow): string[] => dotTags(row, props.paint.tagsBeforeMore)
 const tagStyle = (tag: string): Record<string, string | undefined> => ({
   '--tc': props.paint.tagColor(tag) ?? undefined
@@ -90,8 +90,8 @@ const rowClass = (row: QuickLookRow, place: number): Record<string, boolean> => 
           $t('quickLookResults.toolCount', row.count ?? 0, { named: { n: row.count ?? 0 } })
         }}</span>
         <kbd v-else-if="row.kind === 'create'" class="ql-kbd">{{ newKey }}</kbd>
-        <span v-if="place === selected && hintKey(row)" class="ql-hint">
-          {{ $t(hintKey(row) ?? '') }} <kbd class="ql-kbd">{{ ENTER }}</kbd>
+        <span v-if="place === selected && selectedHint !== null" class="ql-hint">
+          {{ $t(selectedHint) }} <kbd class="ql-kbd">{{ ENTER }}</kbd>
         </span>
         <Transition name="ql-copychip">
           <span v-if="isCopied && place === copiedIndex" class="ql-res-copied" aria-live="polite">
