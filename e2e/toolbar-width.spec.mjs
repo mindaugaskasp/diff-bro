@@ -159,9 +159,11 @@ test('a longer locale re-measures the bar even at an unchanged window size', asy
   await expect.poll(() => hiddenInBar(page)).toBe(0)
 })
 
-// Zoom is the case no fixed layout survives on its own. ZOOM_MAX is 2.5
-// (src/main/menu.js), a factor of 1.2^2.5 ≈ 1.577, so the minimum window offers
-// the layout ~710 CSS px — well under the bar's intrinsic width however short
+// Zoom is the case no fixed layout survives on its own. Level 2.5 was the View
+// menu's cap; the window now pins its zoom at factor 1
+// (src/App/MainProcess/Window/createWindow.ts), so the level is set directly. A
+// factor of 1.2^2.5 ≈ 1.577 leaves the minimum window ~710 CSS px for the
+// layout — well under the bar's intrinsic width however short
 // the language is. Read off getMinimumSize() and the live zoom level rather than
 // hardcoded, so changing either bound re-aims the test instead of stranding it.
 test('the toolbar fits at maximum zoom, in a long locale, at the cap', async ({ app, page }) => {
