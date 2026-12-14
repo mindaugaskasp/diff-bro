@@ -4,10 +4,9 @@ import type { Listener } from '../../Application/Ports/Sockets'
 import { Admission } from '../../Domain/Throttle/Admission'
 import { boundPort } from './boundPort'
 import { connectionOver } from './connectionOver'
-import { isPrivateAddress } from '../PrivateAddress/isPrivateAddress'
+import { admitPrivate } from './admitPrivate'
 import { SOCKET_LIMITS } from './socketLimits'
 
-// A connection from an address that is not private is dropped before a byte is read.
 function listenOne(
   address: string,
   port: number,
@@ -15,13 +14,7 @@ function listenOne(
 ): Promise<Server> {
   return new Promise((resolve, reject) => {
     const server = createServer({ pauseOnConnect: true }, (socket) => {
-      const remote = socket.remoteAddress
-      if (remote === undefined || !isPrivateAddress(remote)) {
-        socket.destroy()
-        return
-      }
-      onSocket(socket, remote)
-      socket.resume()
+      admitPrivate(socket, onSocket)
     })
     server.maxConnections = SOCKET_LIMITS.maxConnections
     server.once('error', reject)
