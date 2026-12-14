@@ -1,12 +1,15 @@
 # Engineering standards
 
-The rules this repo runs on. Most are enforced by `npm run check` — ESLint, the
-style-token guard, the theme-depth guard and coverage floors — so a change that
+The rules this repo runs on. Most are enforced by `npm run check` — the type
+checker, ESLint with the in-repo naming plugin, the import-boundary check, the
+style-token and theme-depth guards and the coverage floor — so a change that
 breaks one fails the build instead of waiting for review. The rest are written
 down because they were learned the expensive way.
 
 DiffBro is an offline-only desktop diff viewer: Electron + electron-vite +
-Vue 3 + Pinia + Monaco.
+Vue 3 + Pinia + Monaco, written in strict TypeScript. `src/` and `tests/` hold
+no JavaScript; `scripts/` and `e2e/` stay JavaScript until their own conversion
+(#291, D1).
 
 ## Fixing a bug — read this before touching anything
 
@@ -34,31 +37,39 @@ regression test from decoration.
 
 - `npm run dev` — run natively. `make test-env` / `npm run docker:up` — full
   app in Docker with noVNC at http://localhost:6080/vnc.html (loopback only).
-- `npm run check` — lint + style-token guard + theme-depth guard + tests with
-  coverage thresholds. **Run it before declaring any task done.**
-- `npm run typecheck` (`vue-tsc -b`) / `npm run lint:fast` (oxlint, TypeScript
-  only) / `npm run check:architecture` (dependency-cruiser) /
-  `npm run check:unused` (knip) / `npm run check:js` / `npm run check:naming` /
-  `npm run check:mirror` / `npm run check:case` (two paths that differ only in
-  letter case) / `npm run check:folders` (no folder under `src/` holds more
-  than 40 files directly; an `App/*` root holds only its signed-off files) —
-  the gates the TypeScript migration added; all run inside `check`.
-- `.githooks/pre-commit` and `.githooks/pre-push` run the fast gates before CI.
-  `npm install` points git at them. They find Node through nvm when `PATH` has
-  none, and refuse rather than skip.
-- `npm test` / `npm run test:coverage` / `npm run lint` /
-  `npm run check:styles` / `npm run check:themes` / `npm run format` —
-  individually.
+- `npm run check` — `check:static`, then `test:coverage`, then `build`.
+  **Run it before declaring any task done.** `check:static` runs, in order:
+  - `lint:fast` — oxlint on TypeScript;
+  - `lint` — ESLint over the repo, with the `diffbro` plugin in `eslint-rules/`;
+  - `typecheck` — `vue-tsc -b` over every tsconfig project;
+  - `check:styles` / `check:themes` — the style-token and theme-depth guards;
+  - `check:architecture` — dependency-cruiser: the import rules below, and no
+    cycle or orphan;
+  - `check:unused` — knip: no unused file, export or dependency;
+  - `check:mirror` — every class under `src/` has a test at the mirrored path;
+  - `check:case` — no two tracked paths that differ only in letter case;
+  - `check:folders` — no folder under `src/` holds more than 40 files
+    directly, and an `App/*` root holds only its signed-off files;
+  - `check:i18n` / `check:rawtext` — the catalogue and the raw-text guard.
+- `.githooks/pre-commit` runs oxlint, ESLint and Prettier `--check` on staged
+  files; `.githooks/pre-push` runs `vue-tsc -b`, the architecture and unused-code
+  checks and the unit tests. `npm install` points git at them. They find Node
+  through nvm when `PATH` has none, and refuse rather than skip.
+- `npm test` / `npm run test:coverage` / any `check:*` above /
+  `npm run format` — individually. `npm run mutate -- <glob>` runs StrykerJS on
+  one module by hand; it is never part of `check`.
 - `npm run build` — bundles to `build/` (NOT electron-builder's default;
   `buildResources` is `resources/`). Installers: `build:win` / `build:mac`.
 
 ## Hard security rules (non-negotiable)
 
 1. **Offline guarantee.** The app never makes network requests. Never weaken
-   the session-level kill switch, the CSP, `sandbox: true`,
-   `contextIsolation`, the deny-all permission handler, or the
-   `will-navigate` block in `src/App/MainProcess/Security/`. No telemetry, no
-   auto-update, no CDN assets — ever.
+   the session-level kill switch and the deny-all permission handler
+   (`installNetworkKillSwitch.ts`), `sandbox: true` and `contextIsolation`
+   (`hardenedPreferences.ts`), the `will-navigate` block (`denyNavigation.ts`),
+   all three in `src/App/MainProcess/Security/`, or the CSP in each page's
+   `<meta>` (`src/App/RendererProcess/index.html` and `quicklook.html`). No
+   telemetry, no auto-update, no CDN assets — ever.
 
    **Emailing a diff does not break this, because the app does not send.** It
    seals the file, hands a `mailto:` to the OS, and stops; the user's own mail
@@ -148,13 +159,21 @@ regression test from decoration.
    hand per module, never in `npm run check`.
 
 3. **Renderer never touches Node or Electron.** All fs, dialog, and crypto
-   work lives in the main process behind small, validated IPC handlers.
-   The renderer talks only to `window.api` (preload). ESLint enforces this
-   (`no-restricted-imports`) — do not disable the rule.
+   work lives in the main process behind small, validated IPC channels.
+   The renderer talks only to `window.api`, which `src/App/WindowApi` builds
+   from the modules' contracts. Three gates hold it, and none may be disabled:
+   ESLint's `no-restricted-imports` over `src/App/RendererProcess/`,
+   `src/Modules/*/Renderer/`, `src/Modules/*/renderer.ts` and `src/Shared/Ui/`;
+   dependency-cruiser's `Renderer-imports` rule; and `tsconfig.renderer.json`,
+   which has no Node types, so a renderer file importing `node:fs` does not
+   compile.
 4. **Keys never cross the IPC boundary.** Vault crypto goes through
    `vault:encrypt`/`vault:decrypt`; identity private keys stay behind
-   `safeStorage` in userData. Never add an IPC handler that returns key
-   material to the renderer.
+   `safeStorage` in userData. Never add an IPC channel that returns key
+   material to the renderer. Key bytes are the branded `KeyMaterial` type
+   (`src/Shared/Kernel/KeyMaterial.ts`), which no Zod schema can produce, and
+   `diffbro/no-key-material-in-contract` fails a `Contract/` file that names
+   it.
 5. **Crypto invariants** (see `src/Modules/Sharing` and `src/Modules/Vault`):
    sealed shares are sign-then-encrypt, bound to the AUDIENCE (the sorted,
    digested recipient set — see `audienceOf`) in both the signature
@@ -175,29 +194,39 @@ regression test from decoration.
    roundtrip in the Docker env.
 6. **Untrusted input is hostile.** Files chosen for import (`.diffbro`,
    `.diffbrokey`) get size caps, shape validation, and recomputed
-   fingerprints before use. Keep it that way for any new import surface.
+   fingerprints before use. Keep it that way for any new import surface. Every
+   IPC request is parsed by its channel's Zod schema in main before its handler
+   runs, and a field that comes from outside carries a size cap (`.max()`).
 7. **Leaving the sandbox is fenced in main.** `shell.openExternal` has exactly
-   three call sites, all of which confirm with the user first: `src/App/MainProcess/AppMenu/reportIssue.ts`
-   (Report an Issue — `buildIssueUrl.ts` owns the origin and path; the renderer may
-   pass an error message for the prefilled title, never a URL, and that message
-   is anonymised, capped and `URLSearchParams`-encoded so it cannot add a
-   parameter or a fragment) and
-   `src/Modules/Links`, which validates a renderer-supplied URL in the MAIN
-   process — Claude links against the strict claude.ai allowlist, a URL
-   snippet's link against an http(s)-only scheme check (`isSafeExternalUrl.ts`). The
-   scheme check is the fence: openExternal will otherwise open a local file, run
-   a script handler, or launch another application. Adding a fourth call site
-   needs the same treatment. The third is `src/App/MainProcess/Mail/mailLent.ts`, which lends the
-   call to the mail hand-off (`src/Modules/Mail`, `MailHandoffService`):
-   the `mailto:` is BUILT in main from validated parts (`buildMailto`, addresses
-   resolved from the trust store, never from the renderer) and checked on the way
-   out by `isSafeMailtoUrl` (`src/App/MainProcess/Mail/`) — `mailto:` scheme only, and an
-   `attach`/`attachment` parameter is REFUSED rather than ignored, because some
-   clients once honoured it and it turns a mailto: into "read this local file and
-   send it". The renderer supplies fingerprints and text; it never supplies a URL.
-   **URL snippets are local-only**: `_bundle` and
-   `restoreBundle` drop them, so a link can never arrive in a shared bundle and
-   be opened with one click.
+   three callers, all of which confirm with the user first. No module imports
+   Electron, so the raw call is written in two files under
+   `src/App/MainProcess/`, and the module callers receive it as a port:
+   - **Report an Issue** — `AppMenu/reportIssue.ts`. `buildIssueUrl.ts` owns the
+     origin and path; the renderer may pass an error message for the prefilled
+     title, never a URL, and that message is anonymised, capped and
+     `URLSearchParams`-encoded so it cannot add a parameter or a fragment.
+   - **Links** — `src/Modules/Links` validates a renderer-supplied URL in the
+     MAIN process (`openConfirmed.ts`): Claude links against the strict
+     claude.ai allowlist (`isClaudeUrl.ts`), a URL snippet's link against an
+     http(s)-only scheme check (`isSafeExternalUrl.ts`). The scheme check is the
+     fence: openExternal will otherwise open a local file, run a script handler,
+     or launch another application. It reaches `openExternal` through the port
+     `Links/linkPortsOf.ts` takes from the mail lender.
+   - **The mail hand-off** — `Mail/mailLent.ts` lends the call to
+     `src/Modules/Mail` (`MailHandoffService`). The `mailto:` is BUILT in main
+     from validated parts (`buildMailto`, addresses resolved from the trust
+     store, never from the renderer) and checked on the way out by
+     `isSafeMailtoUrl` (`src/App/MainProcess/Mail/`) — `mailto:` scheme only,
+     and an `attach`/`attachment` parameter is REFUSED rather than ignored,
+     because some clients once honoured it and it turns a mailto: into "read
+     this local file and send it". The renderer supplies fingerprints and text;
+     it never supplies a URL.
+
+   Adding a fourth caller needs the same treatment. **URL snippets are
+   local-only**: `bundleOf` leaves them out of an exported bundle and
+   `restoredDrafts` drops them from an imported one (both in
+   `src/Modules/Snippets/Renderer/SnippetFile/`), so a link can never arrive in
+   a shared bundle and be opened with one click.
 
    Four sibling surfaces hand a PATH to the OS rather than a URL, and are
    fenced the same way. `shell.showItemInFolder` has three call sites —
@@ -287,7 +316,11 @@ regression test from decoration.
 
 8. **No injection sinks.** `v-html`, `eval`, `new Function`, `innerHTML`
    are banned (ESLint-enforced). User-influenced strings render only
-   through Vue text interpolation.
+   through Vue text interpolation. Zod builds object parsers with the
+   `Function` constructor unless it runs jitless, so every schema is built from
+   the `z` that `src/Shared/Kernel/z.ts` hands out after switching `jitless` on;
+   ESLint fails a direct `zod` import anywhere else, and any `zod/compile`
+   import.
 
 ## The guides this repo follows
 
@@ -305,11 +338,11 @@ enforceable subset, and these are where the reasoning behind them lives:
 lint carries the design rules is worse than one that admits which line the
 reviewer holds:
 
-|                | enforced by `npm run check`                                                                                                                                                                  | written convention, checked in review                                          |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **naming**     | `camelcase` · `new-cap` · `no-underscore-dangle` (src only) · the `vue/*-casing` rules, which now FAIL rather than warn (`--max-warnings 0`)                                                 | intent-revealing names — see **Naming a function by what it gives back** below |
-| **size**       | `max-lines-per-function` 60 and `max-lines` 250 on `src/**/*.js`, matching the cap `.vue` already had · `complexity` 10 · `max-depth` 3 · `max-params` 4 · `sonarjs/cognitive-complexity` 15 | — length is the one thing lint expresses completely                            |
-| **separation** | `check-architecture.mjs` (import cycles and module boundaries, through dependency-cruiser) · `no-restricted-imports` layering · the size caps as the proxy                                   | which pattern applies: adapter, `DialogShell`, tools registry, composable      |
+|                | enforced by `npm run check`                                                                                                                                                                     | written convention, checked in review                                            |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| **naming**     | `@typescript-eslint/naming-convention` (casing, `is`/`has`/… on booleans, `T` on type parameters) · the `diffbro/naming/*` rules (below) · the `vue/*-casing` rules · `unicorn/filename-case`   | whether a name says what the thing is — the rules catch the shape only           |
+| **size**       | the size, complexity and class caps (below), on every `.ts` file under `src/`; `.vue` 250 / template 120 / script 100                                                                           | — length is the one thing lint expresses completely                              |
+| **separation** | dependency-cruiser's import rules and its cycle and orphan checks (`check:architecture`) · `no-restricted-imports` for rules 1 and 3 · `check:folders` · `check:mirror` · the tsconfig projects | which pattern applies: port, adapter, `DialogShell`, tools registry, command row |
 
 ### Do not reinvent what a package already does
 
@@ -337,8 +370,9 @@ implementation, so the next person does not redo the evaluation.
 ### Naming a function by what it gives back
 
 A call site should say whether it is asking a question, fetching a value, or
-changing something — without opening the function. Three rules, checked in
-review:
+changing something — without opening the function. Three rules; the
+`diffbro/naming/*` rules named after each fail the build on its shape, and
+review judges the words:
 
 1. **A function that RETURNS a value says so in its name.** Either a verb phrase
    for the work it does (`readTrusted`, `parseStructured`, `buildMenus`,
@@ -351,69 +385,230 @@ review:
    nothing `toolRows()` does not. Reserve `get*` for a genuine accessor that
    hides work behind a property-like read (`getIdentity`), and `fetch*`/`read*`
    /`load*` for something that goes to disk, IPC or the OS.
+   (`no-bare-modifier`, `get-is-allowlisted`, `io-verb-is-async`)
 
 2. **A boolean reads as a question**: `is`/`has`/`can`/`should`/`will`/`may`.
    `isSameRect(a, b)`, `hasSplitPanes(store)`, `canCompareDiagram`,
    `shouldOpenSemantic(store)`. A predicate named as a statement is the most
    common miss — it is why `same`, `finite` and `skipped` were renamed.
+   (`predicate-reads-as-question`; a boolean variable, parameter or property
+   takes the same prefixes through `naming-convention`, with `ok` the one
+   exception, as `Result`'s discriminant)
 
 3. **A function that MUTATES is an imperative verb and does not double as a
    getter**: `setTheme`, `markSaved`, `togglePin`, `dismissFormatHint`. A `set*`
    that also returns a computed value is doing two jobs; return `void` (or a
    plain ok/error result) and expose the value as its own reader. Pinia actions
    follow the same rule — the store's getters are the readers.
+   (`mutator-returns-nothing`, `reader-does-not-mutate`)
 
-**Two rules for the ratchets, and they are the whole point.**
+### Names, files and classes
 
-- `scripts/lib/legacySize.mjs` holds one **exact** measurement per file that was
-  already over a cap. The entry permits what exists and **not one line more** —
-  add a line to `registerShareIpc` and the build fails. **Beat a cap and delete
-  your entry**; `check-structure.mjs` fails on a stale one, so the map cannot rot
-  into permanent permission. **Never raise a number.**
-  `node scripts/check-structure.mjs --retighten` lowers them for you and refuses
-  to raise one.
+`eslint-rules/vocabulary.ts` is the one file the naming rules read; changing it
+needs the maintainer's sign-off.
+
+- **Casing.** PascalCase for every folder under `src/` and every file that
+  exports a class, type or component; camelCase for a file that exports a
+  function. A file is named after its one export (`filename-matches-export`),
+  and a `.ts` file under `Modules/` has one runtime export (`single-export`).
+  Classes, interfaces and type aliases are PascalCase, never `I*` or `*Impl`;
+  a type parameter is `TEntry`, never a bare `T`; a Zod schema ends `Schema`, a
+  channel ends `Channel`.
+- **Banned words.** `data`, `info`, `obj`, `tmp`, `manager`, `helper`, `util`,
+  `process`, `handle`, `do`, `execute`, `misc`, `common`, `base` and the rest of
+  `BANNED_SEGMENTS` fail anywhere in an identifier or filename. `item`, `value`,
+  `list` and `result` fail as a whole name or a leading segment only: `tabList`
+  stands, `listTabs` does not. `Result`, `resultSchema` and `ResultSchema` are
+  the written exceptions, and `value` as a member of `Result`.
+- **Short names.** Three characters at least, except `i`, `j`, `x`, `y` and the
+  idioms `id`, `ok`, `t`, `z`, `fs`, `a`, `b`. An unused parameter, and only an
+  unused one, starts with `_`.
+- **Role suffixes** (`naming/class-role-suffix`). A class ends in a suffix that
+  belongs in its layer: `Service` (Application), `Policy`, `Parser`,
+  `Formatter` (Domain), `Validator` (Domain, Contract), `Factory`, `Builder`
+  (Domain, Application), `Repository`, `Gateway`, `Handler` (Infrastructure),
+  `Adapter` (Infrastructure, Domain), `Command` (Renderer, Application),
+  `Error` (Domain, Application, Infrastructure). A Domain class with no suffix
+  is a value object, and its name must be a term in `docs/glossary.md`
+  (`naming/domain-term-in-glossary`).
+- **Class rules.** One class per file. `extends` only an `abstract` class or
+  `Error`, one level deep. No static-only or empty class; a stateless function
+  stays an exported function in a file named after it, and a stateless adapter
+  is a class only behind the port it implements. `public`/`private` on every
+  member, `readonly` unless reassigned, no public mutable field. In
+  `Application/`, a constructor takes interfaces or Domain types, never an
+  Infrastructure class, and `new` makes only Domain values and errors.
+- **No `enum`** (a union of string literals or an `as const` object instead),
+  no `any`, no `!`, no `@ts-ignore`; `@ts-expect-error` carries a reason of ten
+  characters or more. No `as` cast outside the files `eslint-rules/castAllowlist.ts`
+  lists, each with its reason. Every function states its return type.
+
+### Size and shape
+
+Every `.ts` file and every component's script is held to these, except that a
+`.vue` file keeps its own length caps (see Coding standards). Tests take the compiler flags and
+naming rules, but not the length and statement caps.
+
+| gate                     | cap | rule                                   |
+| ------------------------ | --- | -------------------------------------- |
+| file lines               | 200 | `max-lines`                            |
+| function or method lines | 30  | `max-lines-per-function`               |
+| statements per function  | 15  | `max-statements`                       |
+| parameters               | 3   | `@typescript-eslint/max-params`        |
+| cyclomatic complexity    | 6   | `complexity` (it counts `??` and `?.`) |
+| cognitive complexity     | 8   | `sonarjs/cognitive-complexity`         |
+| nesting depth            | 2   | `max-depth`                            |
+| nested callbacks         | 2   | `max-nested-callbacks`                 |
+| class lines              | 150 | `diffbro/max-class-lines`              |
+| public methods per class | 7   | `diffbro/max-public-methods`           |
+| constructor dependencies | 4   | `diffbro/max-constructor-dependencies` |
+
+Control flow stays flat: no `else` after a `return`, no `if` alone inside an
+`else` or another `if`, the positive branch first, and no function whose whole
+body is one `if` (`diffbro/prefer-guard-clause`). Past a cap, extract or return
+early; raising a cap is not the fix.
+
+### Ratchets
+
+An entry permits what exists and nothing more; a stale entry fails; a number is
+never raised.
+
 - `scripts/lib/knownCycles.mjs` holds the known import cycles, found by
-  dependency-cruiser (`npm run check:architecture`). A new cycle fails; a known
-  cycle that **disappears** also fails, so removing one is proven rather than
-  claimed. The list has been empty since the vault store converted: keep it so.
-- Three more arrived with the TypeScript migration (#291), on the same contract:
-  `scripts/lib/jsRemaining.mjs` lists every `.js` file left under `src/` and
-  `tests/`, so **a new `.js` file fails**; `scripts/lib/namingDebt.mjs` holds
-  the naming violations in code not yet converted, one count per file;
-  `scripts/lib/knipBaseline.mjs` holds the unused exports and dependencies knip
-  found on arrival. `--prune` and `--retighten` shorten and lower them. None
-  can add an entry or raise a number, and a TypeScript file never gets one.
+  dependency-cruiser. A new cycle fails; a known cycle that **disappears** also
+  fails, so removing one is proven rather than claimed. It is empty: keep it so.
+- `scripts/lib/knipBaseline.mjs` holds knip findings that predate it. It is
+  empty too; `node scripts/check-unused.mjs --prune` only ever shortens it.
+- `eslint-rules/castAllowlist.ts` may grow only with a written reason.
+- `scripts/lib/installWarnings.mjs` — see **Workflow**.
+- Mutation testing is run by hand, per module (`npm run mutate`): a suite that
+  guards a main-process core kills 80% of mutants, one that guards sealing or
+  vault crypto 90%.
 
-## How a feature is put together
+## How the source is put together
 
-Four rules, and they are what stops the grab bag re-forming. `diffStore` reached
-1509 lines, 54 state keys and 93 actions because there was nowhere else to put
-anything:
+`src/` holds three folders, and the import rules between them are what stops
+the grab bag re-forming (`diffStore` once reached 1509 lines, 54 state keys and
+93 actions because there was nowhere else to put anything). dependency-cruiser
+(`.dependency-cruiser.mjs`) fails the build on any import below that the table
+does not allow.
 
-1. Everything a feature owns lives in `src/renderer/src/features/<name>/` —
-   `<name>Store.js`, `index.js` (its only importable surface), `components/`,
-   `components/styles/` — and nothing of it lives anywhere else. The store is capped at 250 lines like any
-   other file.
-2. A slice may import the core (`stores/`), `utils/`, `composables/` and shared
-   `components/`. It may **not** reach into another slice's internals — only its
-   `index.js` — and **the core may not import a slice at all**. Both are lint
-   failures; the second is also what `check-architecture.mjs` catches as a cycle.
-3. Anything a menu, shortcut, palette entry or tool tile can
-   trigger is a row in `utils/commands.js`, **not** a new action on the core.
-   Handlers receive the stores they need, so the registry stays pure and the core
-   never reaches sideways. `commands.test.js` fails if an action named by
-   `menus.js`, `TOOLS` or the palette resolves to nothing.
-4. Its tests mirror its path under `tests/renderer/features/<name>/`.
+- **`src/Modules/<Name>/`** — one feature across every process: `Vault`,
+  `Sharing`, `Comparison`, `LAN` and twenty more. A module has up to five layers
+  and two surfaces.
+- **`src/App/`** — the shell, and the only code that may import several
+  modules. `MainProcess/` is Electron's main process, `WindowApi/` builds the
+  `window.api` the preload exposes, `RendererProcess/` is the Vue app. Each is
+  grouped into concern folders named after the module they serve (`Vault/`,
+  `QuickLook/`) or a shell concern (`Boot/`, `Window/`, `Security/`), the same
+  names in all three.
+- **`src/Shared/`** — what modules share without naming each other: `Kernel/`
+  (`Result`, `DomainError`, `KeyMaterial`, the jitless `z`, small pure
+  helpers), `Ports/` (interfaces two modules need, such as `Persistence`),
+  `Ipc/` (channels and their registration), `I18n/` (the catalogue) and `Ui/`
+  (the design system: `DialogShell`, `AppIcon`, the global stylesheets, shared
+  components and composables).
 
-State that many features raise and none owns — dialog visibility, the palette,
-the theme — is **core** (`stores/uiStore.js`, `stores/settingsStore.js`), not a
-slice.
+### A module's layers
 
-Adding a slice needs no build wiring: the style and theme guards discover
-`features/*/components/styles` themselves (and, under the new layout, every
-`Styles/` folder under `src/` at any depth), and the coverage set includes
-`features/**/*.js`. That discovery is deliberate — a hardcoded list is how a
-directory move passes CI while silently removing enforcement.
+| layer             | holds                                                        | may import                                                                                    |
+| ----------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `Domain/`         | pure functions, value objects, policies; no I/O              | its own `Domain`, `Shared/Kernel`, Zod                                                        |
+| `Contract/`       | Zod schemas, `defineChannel` channels, the typed client type | its `Domain`, `Shared/Kernel`, `Shared/Ipc`, Zod                                              |
+| `Application/`    | services that drive the Domain through ports (main side)     | its `Domain`, `Contract`, `Application`, `Shared/Kernel`, `Shared/Ports`                      |
+| `Infrastructure/` | gateways that implement ports, routes that answer channels   | its own layers but `Renderer`, `Shared` but `Ui`, `node:*`, and the npm packages named for it |
+| `Renderer/`       | the store factory, components, composables, `Styles/`        | its `Domain`, `Contract`, `Renderer`, `Shared/Kernel`, `Ports`, `I18n`, `Ui`, `vue`, `pinia`  |
+
+- `index.ts` is the main-side surface: the routes, start functions and port
+  types `App/MainProcess` needs. `renderer.ts` is the renderer-side surface.
+  They are the only barrels; everything else is imported by its own path.
+- **A module never imports another module, not even its surface, and never
+  imports `App`.** Anything two modules need is an interface in
+  `src/Shared/Ports`, implemented by one, handed to the other by the shell.
+- **No module imports Electron.** `App/MainProcess` lends what a module needs
+  as ports (`Vault/vault.ts`, `Mail/mailLent.ts`, the `*PortsOf.ts` files), so
+  every module is tested with in-memory fakes of its ports. The tsconfig
+  projects hold the same split: a `Domain/` file that touches `document` or
+  `process` does not compile.
+- `Shared` imports no module and no `App`.
+- `App/MainProcess` reaches a module only through its `index.ts`,
+  `App/RendererProcess` only through its `renderer.ts`, and `App/WindowApi` only
+  through its `Contract/` files.
+
+### Channels and results
+
+Every IPC channel is defined once, in its module's `Contract/`:
+
+```ts
+export const mailHandoffChannel = defineChannel({
+  name: 'mail:handoff',
+  method: 'mailHandoff',
+  request: z.object({ recipientFps: z.array(z.string().max(256)).max(1000) /* … */ }),
+  response: resultSchema(HandoffSchema, HandoffRefusalSchema)
+})
+```
+
+- `defineChannel` (`src/Shared/Ipc`) is the only way to get a channel. A channel
+  takes one request object, and every field from outside carries a size cap.
+- Main answers it with `route(channel, answer)` in the module's
+  `Infrastructure/`. `registerChannels` parses the request with the channel's
+  schema before `answer` runs: a request that fails it is rejected with
+  `bad-request`, a `DomainError` comes back as an error `Result`, and any other
+  fault is reported in main and crosses only as `internal-error`.
+  `syncRoute` and `registerSyncChannels` serve the few channels a window must
+  read while it starts.
+- A response is a `Result<TValue, TError>` — `{ ok: true, value }` or
+  `{ ok: false, error }` — built with `resultSchema`, and
+  `diffbro/result-at-boundary` fails a channel that answers anything else.
+- `ipcMain` and `ipcRenderer` are touched in one adapter per process:
+  `src/App/MainProcess/startModules.ts` and `src/App/WindowApi/index.ts`.
+  `diffbro/channel-requires-schema` fails any other file that names them.
+- The preload forwards and does not validate; main validates. `WindowApi`
+  exposes every channel in `Channel/channels.ts` as a `window.api` method
+  (`channelApi`), plus a `legacy*Api` adapter per module where the renderer
+  still reads an older shape.
+- A module's renderer never names `window.api`. Its store or component is
+  handed a typed client (`ChannelApi` over its own channels, such as
+  `MailClient`) and any port it needs, by `App/RendererProcess`.
+
+### The renderer shell
+
+- A module's store is a thin `defineStore` made by the module's factory
+  (`createEmailStore(ports)`), created once by `App/RendererProcess`
+  (`Mail/useEmailStore.ts`) and passed to components as a prop. There is no
+  `provide`/`inject`, and a component declares one prop per capability it uses.
+- Anything a menu, shortcut, palette entry or tool tile can trigger is a
+  command row in `src/App/RendererProcess/Command/` (`commandRegistry.ts`,
+  grouped by area), **not** a new store action. Each row is handed the stores
+  it needs. `tests/Characterisation/RendererShell/Commands.test.ts` fails if an
+  action a menu, `TOOLS` or the palette names resolves to nothing.
+- State that many modules raise and none owns — dialog visibility, the
+  palette, the theme — is the shell's: `Window/useUiStore.ts` and
+  `Settings/useSettingsStore.ts` in `src/App/RendererProcess/`. Persistence
+  reaches a module through the `Persistence` port, which
+  `RendererProcess/Persistence/persistence.ts` provides.
+
+### Folders and tests
+
+- A folder under `src/` holds at most 40 files directly (`check:folders`); past
+  that it is grouped by concern. An `App/*` root holds only its entries and
+  composition roots: `main.ts`, `composeMain.ts` and `startModules.ts`;
+  `index.ts`, `composeWindowApi.ts` and `composePreload.ts`; the two pages,
+  their entries and `App.vue`.
+- Folders are PascalCase singular nouns, module names verbatim, plural only
+  for a set of like things (`Styles/`, `Components/`). A concern folder may
+  hold one file. No new `index.ts`: only module surfaces are barrels.
+- `tests/` mirrors `src/`: the test for
+  `src/Modules/Vault/Application/CipherService.ts` is
+  `tests/Modules/Vault/Application/CipherService.test.ts`, and a class with no test at its
+  mirrored path fails `check:mirror`. `tests/Characterisation/<Name>/` holds
+  the frozen suites written against each module's boundary before it was
+  converted.
+
+Adding a module, a concern folder or a `Styles/` folder needs no build wiring:
+the style and theme guards discover every `Styles/` folder under `src/` at any
+depth (`scripts/lib/featureDirs.mjs`), and coverage measures every `.ts` and
+`.vue` file under `src/`. That discovery is deliberate — a hardcoded list is how
+a directory move passes CI while silently removing enforcement.
 
 ## Coding standards
 
@@ -421,22 +616,26 @@ directory move passes CI while silently removing enforcement.
   and ESLint (`eslint.config.mjs`) are the style authority — run
   `npm run format` rather than hand-formatting, and never commit code that
   fails `npm run check`.
-- Vue SFCs use `<script setup>` and keep their CSS in a sibling file, linked
-  as `<style scoped src="./styles/<Name>.css">`. A component is capped at
-  **250 lines**, its template at 120 and its script at 100 (ESLint
-  `max-lines` + `vue/max-lines-per-block`) — past that, split the markup into
-  child components and move logic into `composables/` or `utils/`. Raising a
-  cap is not the fix.
-- Layering, ESLint-enforced: `utils/` is pure (no Vue, no stores, no
-  components) so it stays unit-testable; `composables/` may use Vue and
-  stores but never imports a component. `complexity`, `max-depth` and
-  `max-params` (4 — pass an options object instead) apply everywhere, and
-  `eslint-plugin-sonarjs` flags duplicated functions and cognitive load.
+- Vue SFCs use `<script setup lang="ts">` with type-based `defineProps` and
+  `defineEmits`, and keep their CSS in a file in the nearest `Styles/` folder,
+  linked as `<style scoped src="./Styles/<Name>.css">`. Templates are checked
+  with `strictTemplates`. A component is capped at **250 lines**, its template
+  at 120 and its script at 100 (ESLint `max-lines` +
+  `vue/max-lines-per-block`) — past that, split the markup into child
+  components and move logic into a composable or the module's `Domain/`.
+  Raising a cap is not the fix.
+- Layering: a module's `Domain/` is pure (no Vue, no stores, no I/O) so it stays
+  unit-testable, and a composable may use Vue and stores but never imports a
+  component. Past three parameters, pass an object; `eslint-plugin-sonarjs`
+  flags duplicated functions and cognitive load.
+- A type that crosses a boundary — a prop, a composable's return, a channel's
+  request — is a TypeScript type. In `Contract/` it is `z.infer` of its schema
+  and never written twice (`diffbro/no-inferred-duplicate`).
 - The design system lives in `src/Shared/Ui/GlobalStyles/`: `tokens.css` (colors + the
   radius/type/spacing/control-height scale) and `ui.css` (shared `.btn*`
   classes and the `.dialog*` layer). Buttons opt into `.btn` + a variant.
   `npm run check:styles` (scripts/check-style-tokens.mjs) fails the build on a
-  hardcoded color, font-size or radius in `components/styles/` — add a token
+  hardcoded color, font-size or radius in any `Styles/` folder — add a token
   rather than a literal, or `/* token-exempt: reason */` when a literal is
   genuinely right. New UI must be checked in EVERY theme — see the
   design-proposal rule below, not just the two you happen to have open.
@@ -587,10 +786,6 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   once). A field is quiet: `--field-face` with a `--field-edge` border, which is
   transparent except on the keyline themes, and the accent on focus. A tool
   panel that styles its own input does the same, never `var(--border)`.
-- Objects that cross a boundary (props, composable returns) get a typedef in
-  `src/renderer/src/types.js` and a JSDoc annotation; a prop typed `Object`
-  documents nothing, so pair it with a `shaped(...)` validator from
-  `utils/props.js`.
 - **Never re-sell the offline guarantee in the UI.** It is stated in the README
   and `docs/security.md`; repeating "stored encrypted on this machine only",
   "stays on this machine", "goes nowhere", "encrypted on save" or a padlock chip
@@ -627,10 +822,10 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   `src/Shared/I18n/en.json` is the single source, read by vue-i18n in the
   renderer and `@intlify/core` in main — so a menu label and the button that
   mirrors it cannot drift. Three rules decide where a string goes:
-  - **`utils/` exports key IDs and never calls `t()`.** It is pure (no Vue), and
-    a string resolved at module load would freeze whatever locale the app
-    started in. Components, stores, composables and slices translate; `utils/`
-    hands them a `*Key`. The same trap catches a module-level `const X = t(…)`
+  - **`Domain/` exports key IDs and never calls `t()`.** It is pure (no Vue),
+    and a string resolved at module load would freeze whatever locale the app
+    started in. Components, stores and composables translate; `Domain/` hands
+    them a `*Key`. The same trap catches a module-level `const X = t(…)`
     or a key table with translated values — both bake the startup language in,
     and both have shipped here already.
   - **A sentence with inline markup is ONE message, rendered by `<i18n-t>`**
@@ -664,19 +859,29 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   comment that described an earlier approach, restates the now-obvious, or that a
   rename would erase is stale by definition; only the genuinely-warranted terse
   "why" lines from the rule above stay.
-- New file formats go through the adapter registry
-  (`src/renderer/src/adapters/`) returning a `{ kind, ... }` comparable —
-  never special-case a format inside `DiffViewer`.
-- Keyboard shortcuts: add to BOTH the hidden application menu
-  (`src/App/MainProcess/AppMenu/installMenu.ts`) and the custom `MenuBar.vue`, use `CmdOrCtrl` in
-  accelerators and the `MOD` constant (`keys.js`) in labels.
+- New file formats go through the adapter registry — a `ComparisonAdapter`
+  (`src/Modules/Comparison/Domain/Adapter/`) returning a `{ kind, ... }`
+  comparable, listed ahead of the text adapter in
+  `src/App/RendererProcess/Comparison/adapterFor.ts` — never special-case a
+  format inside `DiffViewer`.
+- Keyboard shortcuts: add to BOTH the hidden application menu (its section in
+  `src/App/MainProcess/AppMenu/`, assembled by `installMenu.ts`) and the
+  in-app menu (its section in `src/App/RendererProcess/AppMenu/`, drawn by
+  `MenuBar.vue`); use `CmdOrCtrl` in accelerators and the `MOD` constant
+  (`src/Shared/Ui/Keyboard/mod.ts`) in labels.
 
 ## Testing rules
 
-- Coverage has a floor per glob over every `.ts` and `.vue` file under `src/`
-  (`vitest.config.mjs`), and `npm run check` enforces it. It is a ratchet: raise
-  a floor as coverage rises, never lower one to make a red run green. A
-  component is mounted with `tests/Shared/Ui/mountComponent.ts`.
+- **Coverage is 100%** — statements, branches, functions and lines — over every
+  `.ts` and `.vue` file under `src/` (`vitest.config.mjs`), and `npm run check`
+  enforces it on ubuntu. A new file with an untested line fails the build.
+  There is no exclusion list and no `v8 ignore`, and the floor is never lowered
+  to make a red run green. Units and component tests reach all of it; e2e
+  coverage is not counted.
+- **A component is tested by mounting it**, with plain Vue in jsdom, through
+  `tests/Shared/Ui/mountComponent.ts`: it takes props, slots, a Pinia, a stand-in
+  `window.api` and teleport targets, and gives back finders and the emitted
+  events.
 - **A fallback no input reaches is restructured, never excused.** `.at(-1) ?? ''`,
   `codePointAt(0) ?? 0` and `bytes[i] ?? 0` leave a branch arm no test can take,
   and there is no `v8 ignore`. Change the code until the type proves presence:
@@ -685,17 +890,19 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   known to be bytes, end a `v-else-if` chain over a closed union with `v-else`,
   or return early from a guard that a test does reach.
 - Vitest, jsdom environment (`tests/setup.ts` provides localStorage — Node's
-  built-in one is broken in workers). The tree under `tests/` mirrors `src/`:
-  `tests/main/`, `tests/renderer/{stores,utils,adapters,composables}/`. A new
-  test goes in the directory matching its subject's source path. Fixtures live
-  in `tests/data/`.
+  built-in one is broken in workers). Tests are TypeScript, under the same
+  compiler flags and naming rules as the source. The tree under `tests/`
+  mirrors `src/` — `tests/App/`, `tests/Modules/`, `tests/Shared/` — and a new
+  test goes at its subject's mirrored path. `tests/Characterisation/` holds the
+  frozen boundary suites, `tests/scripts/` and `tests/eslint-rules/` test the
+  tooling, and fixtures live in `tests/data/`.
 - **Interaction bugs split two ways, and each has a home — this is how the
   recurring UI regressions get caught.** _Event logic_ (does a backdrop click
   close only when the press began on the backdrop? does Space commit a tag?
   does Escape leave the snippet editor open?) is pulled OUT of the `.vue` file
-  into a `composables/` unit and unit-tested there — never left inline where
-  nothing exercises it. The Mermaid-viewer resize-closes bug became
-  `useBackdropClose` + `useBackdropClose.test.ts` (now in `src/Shared/Ui/`);
+  into a composable and unit-tested there — never left inline where nothing
+  exercises it. The Mermaid-viewer resize-closes bug became
+  `useBackdropClose` + `useBackdropClose.test.ts` (`src/Shared/Ui/Dialog/`);
   follow that pattern for any
   new event guard. _Layout_ (alignment, sizing, overlap) can't be asserted in
   jsdom — verify it in the Docker env with screenshots, and encode the
@@ -703,9 +910,11 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
 - Every behavior change in `src/Modules/Sharing`, `src/Modules/Vault`, the
   Pinia stores, or the adapters needs a test in the same change. Crypto
   code additionally needs negative tests (tamper, wrong key, expiry).
-- Keep pure logic out of Electron-importing files so it stays unit-testable:
-  `share.js`/`index.js` are thin glue; the Sharing and Vault modules are the
-  testable cores. Follow that split for new main-process logic.
+- Keep Electron at the edge so the logic stays unit-testable: only
+  `src/App/MainProcess/` and `src/App/WindowApi/index.ts` import it. A module's
+  tests drive it through in-memory fakes of its ports, never a `vi.mock` of
+  `electron` or `fs`; only the shell's glue, and the frozen suites that pin it,
+  run against a mocked Electron. Follow that split for new main-process logic.
 - UI-level changes are verified in the Docker test env (screenshots via
   `xdotool`/`scrot` inside the container; keyboard via `xdotool`, not the
   noVNC page — see `docker/README.md`).

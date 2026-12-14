@@ -1,7 +1,7 @@
 # DiffBro — project instructions
 
 Offline-only desktop diff viewer. Electron + electron-vite + Vue 3 + Pinia +
-Monaco.
+Monaco, in strict TypeScript.
 
 The engineering standards this repo runs on — commands, the hard security
 rules, coding standards, testing rules and workflow — live in
@@ -12,13 +12,17 @@ file below is imported into context automatically.
 
 ## Working here
 
-- **A TypeScript migration is in progress (#291).** Before touching anything
-  under `src/` or `tests/`, read
-  `specs/2026-12-10-typescript-migration/plan.md`: new code is TypeScript, a new
-  `.js` file fails the build, and a change to a `.js` file converts its module.
+- **`src/` and `tests/` are TypeScript only.** A `.js`, `.mjs`, `.cjs` or
+  `.jsx` file there fails ESLint, and no inline comment can switch that off.
+  New code goes in a module (`src/Modules/<Name>/`), the shell (`src/App/`) or
+  `src/Shared/`, under the import rules, class rules and naming vocabulary in
+  the standards. `scripts/` and `e2e/` stay JavaScript until their own
+  conversion (the follow-up to #291); the decisions behind the layout are in
+  `specs/2026-12-10-typescript-migration/plan.md`.
 - **Never `git commit` unless explicitly asked.**
-- **Run `npm run check` before declaring any task done** — lint + style-token
-  guard + theme-depth guard + tests against the coverage floors.
+- **Run `npm run check` before declaring any task done** — oxlint, ESLint,
+  types, the style, theme, architecture, unused-code, mirror, case, folder and
+  i18n guards, then every test at 100% coverage, then the build.
 - **Grill the user before proposing a spec, design or technical artifact.**
   Ask about every open detail first — behaviour, edge cases, scope, wording,
   what is out — one question at a time with a recommended answer (the
