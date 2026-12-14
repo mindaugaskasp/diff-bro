@@ -52,6 +52,9 @@ interface SessionFake {
   }
   permissionAsker: Listener | null
   setPermissionRequestHandler(listener: Listener): void
+  setSpellCheckerEnabled(enable: boolean): void
+  setSpellCheckerLanguages(languages: readonly string[]): void
+  setSpellCheckerDictionaryDownloadURL(url: string): void
 }
 
 interface LoginItem {
@@ -105,7 +108,10 @@ const sessionOf = (): SessionFake => ({
   permissionAsker: null,
   setPermissionRequestHandler(listener): void {
     this.permissionAsker = listener
-  }
+  },
+  setSpellCheckerEnabled: (): void => undefined,
+  setSpellCheckerLanguages: (): void => undefined,
+  setSpellCheckerDictionaryDownloadURL: (): void => undefined
 })
 
 const commandLineOf = (): AppFake['commandLine'] => ({

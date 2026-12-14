@@ -10,6 +10,9 @@ The app never makes network requests. A session-level kill-switch cancels every
 request that isn't `file://` / `devtools://` / `blob:` / `data:` (dev mode also
 allows the local Vite server), backed by a strict CSP, `sandbox: true`,
 `contextIsolation`, a deny-all permission handler, and a `will-navigate` block.
+The spellchecker is off in every session, with no languages and its dictionary
+download URL pointed off the network, because Chromium downloads dictionaries
+from the browser process, past the kill switch.
 No telemetry, no auto-update, no CDN assets.
 
 **Emailing a diff does not change this.** Diff Bro never sends: it seals the

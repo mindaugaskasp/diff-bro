@@ -69,7 +69,10 @@ regression test from decoration.
    (`hardenedPreferences.ts`), the `will-navigate` block (`denyNavigation.ts`),
    all three in `src/App/MainProcess/Security/`, or the CSP in each page's
    `<meta>` (`src/App/RendererProcess/index.html` and `quicklook.html`). No
-   telemetry, no auto-update, no CDN assets — ever.
+   telemetry, no auto-update, no CDN assets — ever. The same kill switch turns
+   off every session's spellchecker, with no languages and a download URL off
+   the network, because Chromium fetches its dictionaries from the browser
+   process where `webRequest` never sees them (`e2e/offline-launch.spec.mjs`).
 
    **Emailing a diff does not break this, because the app does not send.** It
    seals the file, hands a `mailto:` to the OS, and stops; the user's own mail
