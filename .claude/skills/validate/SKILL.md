@@ -26,8 +26,8 @@ audit untouched files — say so instead of padding the report.
 ## Pass 1 — prose comments (fix)
 
 ```sh
-git diff -U0 main...HEAD -- src e2e tests scripts | grep -nE '^\+.*(//|/\*|\*/|<!--|#)'
-git diff -U0 -- src e2e tests scripts | grep -nE '^\+.*(//|/\*|\*/|<!--|#)'
+git diff -U0 main...HEAD -- src e2e tests scripts eslint-rules | grep -nE '^\+.*(//|/\*|\*/|<!--|#)'
+git diff -U0 -- src e2e tests scripts eslint-rules | grep -nE '^\+.*(//|/\*|\*/|<!--|#)'
 ```
 
 Untracked files have no diff — read them whole.
@@ -42,8 +42,9 @@ the obvious thing". Needs two lines? The code needs better names — file that a
 a finding instead.
 
 Apply directly, then `npx prettier --write` on **touched files only**, never
-repo-wide `npm run format`. Pre-existing headers in `scripts/` and
-`eslint.config.mjs` are out of scope unless this change touched them.
+repo-wide `npm run format`. Pre-existing headers in `scripts/`,
+`eslint.config.mjs` and `eslint.typescript.mjs` are out of scope unless this
+change touched them.
 
 ## Pass 2 — conventions (report)
 
@@ -52,16 +53,37 @@ violated.
 
 **Structure**
 
-- `.vue` ≤ 250 / template ≤ 120 / script ≤ 100; CSS `src`-linked, never inline
-- `utils/` imports no Vue/stores/components; `composables/` imports no component
-- `complexity` ≤ 10, `max-depth` ≤ 3, `max-params` ≤ 4
-- new format → `adapters/`, never a special case in `DiffViewer`
-- new modal → `DialogShell` + `width` prop; new tool → `src/Modules/TextTools/Domain/ToolRegistry/tools.ts` +
-  `Tool*.vue`
-- boundary objects → typedef in `types.js` + `shaped()` validator
-- new shortcut → **both** `src/App/MainProcess/AppMenu/installMenu.ts` and `MenuBar.vue`; `CmdOrCtrl` in
-  accelerators, `MOD` in labels
-- main-process logic split so the testable core has no Electron import
+- `.ts`: file ≤ 200 lines, function ≤ 30, ≤ 15 statements, params ≤ 3,
+  `complexity` ≤ 6, cognitive ≤ 8, `max-depth` ≤ 2; class ≤ 150 lines, ≤ 7
+  public methods, ≤ 4 constructor dependencies — lint holds these, so a finding
+  here is a cap raised or a rule disabled
+- `.vue` ≤ 250 / template ≤ 120 / script ≤ 100; `<script setup lang="ts">`;
+  CSS `src`-linked from a `Styles/` folder, never inline
+- new code sits in a module layer, `src/App/` or `src/Shared/`; a module
+  imports no other module, no `App` and no Electron; `App/MainProcess` reaches
+  a module through `index.ts`, `App/RendererProcess` through `renderer.ts`
+- a module's `Domain/` imports no Vue, store or component and calls no `t()`;
+  a composable imports no component
+- a channel is a `defineChannel` in the module's `Contract/` with a Zod request
+  and a `resultSchema` response, answered by a `route` in `Infrastructure/`;
+  `ipcMain`/`ipcRenderer` only in `src/App/MainProcess/startModules.ts` and
+  `src/App/WindowApi/index.ts`
+- module renderer code never names `window.api`: it takes a typed client and
+  ports as props or factory arguments, from `src/App/RendererProcess/`
+- class role suffix fits its layer; a suffix-less Domain class is a term in
+  `docs/glossary.md`; no new `as` cast outside `eslint-rules/castAllowlist.ts`
+- new format → a `ComparisonAdapter` listed in
+  `src/App/RendererProcess/Comparison/adapterFor.ts`, never a special case in
+  `DiffViewer`
+- new modal → `DialogShell` + `width` prop; new tool →
+  `src/Modules/TextTools/Domain/ToolRegistry/tools.ts` + `Tool*.vue`
+- anything triggerable → a row in `src/App/RendererProcess/Command/`, not a
+  new store action
+- new shortcut → **both** the native menu's section in
+  `src/App/MainProcess/AppMenu/` and the in-app menu's in
+  `src/App/RendererProcess/AppMenu/`; `CmdOrCtrl` in accelerators, `MOD` in
+  labels
+- a folder under `src/` holds ≤ 40 files directly; no new `index.ts`
 
 **Visual** — only if `.vue`, a `Styles/` folder or `GlobalStyles/` changed
 
@@ -72,21 +94,26 @@ violated.
 - strips carry `.band`, shared rows `.band-row`; no faked alignment via padding
 - surfaces use depth roles + `--shadow-*`, never hand-rolled `rgba()`
 - a class two components need belongs in `ui.css`
-- **all 14 themes**, values parsed from `themes.css`, never guessed. 7 are
-  light-ground; `contrast` `#111111` and `beacon` `#e0e0e0` carry hard keylines;
-  `matrix`/`nyan`/`neon` halo any accent glow. One-theme validation is an
-  unfinished change — say so.
+- **all 20 themes**, values parsed from `themes.css`, never guessed. 8 are
+  light-ground; `contrast` `#111111`, `beacon` `#e0e0e0` and `volcano` carry
+  hard keylines; `matrix`/`nyan`/`neon` halo any accent glow. One-theme
+  validation is an unfinished change — say so.
 
 **Tests**
 
 - a fix with no test is a finding; the remedy is to write it, watch it fail
   against the reverted fix, restore
-- test lives in the directory mirroring its subject
-- event logic pulled into `composables/` and tested there; layout invariants
+- test lives at its subject's mirrored path (`tests/Modules/…`, `tests/App/…`);
+  a frozen suite under `tests/Characterisation/` is not edited to make a change
+  pass
+- event logic pulled into a composable and tested there; layout invariants
   encoded as a shared class/token and checked in Docker or e2e
-- behaviour change in `sealing.js`, `vaultCrypt.js`, a store or an adapter →
-  test in the same change; crypto also needs tamper / wrong-key / expiry
-- coverage floors are a ratchet; one lowered to green a run is a finding
+- behaviour change in `src/Modules/Sharing`, `src/Modules/Vault`, a store or
+  an adapter → test in the same change; crypto also needs tamper / wrong-key /
+  expiry
+- coverage is 100% over `src/`; an exclusion, a `v8 ignore` or a lowered floor
+  is a finding, and a fallback no test reaches is restructured
+- a component is tested by mounting it (`tests/Shared/Ui/mountComponent.ts`)
 
 ## Pass 3 — security (report)
 
@@ -94,22 +121,33 @@ Read the source at each call site; never infer from filenames.
 
 1. **Offline** — no network call; kill switch, CSP, `sandbox`,
    `contextIsolation`, deny-all permissions, `will-navigate` intact in **both**
-   windows (`src/App/MainProcess/Security/`, `src/App/MainProcess/Window/`, `src/App/MainProcess/QuickLook/`)
+   windows (`src/App/MainProcess/Security/`, `src/App/MainProcess/Window/`,
+   `src/App/MainProcess/QuickLook/`, the CSP `<meta>` in both pages under
+   `src/App/RendererProcess/`); no `net`/`dgram` outside
+   `src/Modules/LAN/Infrastructure/`, no `http`/`https`/`http2`/`tls` anywhere
 2. **Dependencies** — network audit + `npm audit` + pinned `allowScripts` entry
-3. **Renderer/main** — no Node/Electron import in `src/App/RendererProcess/`, `src/Modules/*/Renderer/` or `src/Shared/Ui/`
-4. **Keys never cross IPC**
+3. **Renderer/main** — no Node/Electron import in `src/App/RendererProcess/`,
+   `src/Modules/*/Renderer/`, `src/Modules/*/renderer.ts` or `src/Shared/Ui/`
+4. **Keys never cross IPC** — no `KeyMaterial` in a `Contract/`
 5. **Crypto** — audience bound in the signature _and_ both AAD layers;
    per-recipient wrap bound by `format ‖ fp ‖ audience`; retired keys
    decrypt-only; rotation advisory, predecessor key from the local trust store;
    TTL ≤ 1 week both sides (`MAX_TTL_MS` / `MAX_KEEP_HOURS` in step)
 6. **Untrusted input** — size caps, shape validation, recomputed fingerprints
-7. **`shell.openExternal`** — still two call sites, both confirming, both
-   validated in main (`isSafeExternalUrl.ts`); URL snippets still dropped from bundles
-8. **No injection sinks** — no `v-html` / `eval` / `new Function` / `innerHTML`
+7. **Sandbox exits** — `shell.openExternal` still has three callers (Report an
+   Issue, `src/Modules/Links`, the mail hand-off), each confirming and each
+   validated in main (`buildIssueUrl.ts`, `isClaudeUrl.ts` /
+   `isSafeExternalUrl.ts`, `isSafeMailtoUrl.ts`); `showItemInFolder` /
+   `openPath` paths computed in main; URL snippets still dropped from bundles
+   (`bundleOf`, `restoredDrafts`)
+8. **No injection sinks** — no `v-html` / `eval` / `new Function` / `innerHTML`;
+   Zod only through `src/Shared/Kernel/z.ts`, never `zod/compile`
 
 ```sh
 grep -rnE "v-html|innerHTML|new Function|eval\(|openExternal|fetch\(|XMLHttpRequest" src/
-grep -rnE "from '(electron|node:|fs|path|crypto|child_process)'" src/App/RendererProcess/ src/Modules/*/Renderer/ src/Shared/Ui/
+grep -rnE "from '(electron|node:|fs|path|crypto|child_process|os|net|http|https)'" src/App/RendererProcess/ src/Modules/*/Renderer/ src/Modules/*/renderer.ts src/Shared/Ui/
+grep -rnE "from 'electron'" src/Modules/ src/Shared/
+grep -rnE "ipcMain\.|ipcRenderer\." src/ | grep -vE "src/App/MainProcess/startModules.ts|src/App/WindowApi/index.ts"
 ```
 
 Grep starts the check, it doesn't finish it. Rules found sound go in **Verified

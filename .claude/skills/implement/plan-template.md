@@ -46,11 +46,11 @@ Token-driven only — depth roles (`--bg-canvas` / `--bg` / `--bg-elevated` /
 `.band` / `.band-row`, `<AppIcon>`. Name the tokens; a literal colour,
 font-size or radius fails `npm run check:styles`.
 
-### Theme verdict — all 14
+### Theme verdict — all 20
 
-Values parsed from `GlobalStyles/themes.css`, never guessed. Ground is `--bg`, not
-the name — `beacon` reads light but is `#000000`. Omit this table when there is
-no visual surface; never leave it blank.
+Values parsed from `src/Shared/Ui/GlobalStyles/themes.css`, never guessed.
+Ground is `--bg`, not the name — `beacon` reads light but is `#000000`. Omit
+this table when there is no visual surface; never leave it blank.
 
 | theme | ground | verdict | note |
 |---|---|---|---|
@@ -68,6 +68,12 @@ no visual surface; never leave it blank.
 | nyan | dark | | accent `#ff2ecb` |
 | matrix | dark | | accent `#00ff41` |
 | contrast | light | | hard keyline `#111111` |
+| volcano | dark | | hard keyline `#ffc9a4` on `#000000` |
+| amber | dark | | |
+| tide | dark | | |
+| ember | dark | | |
+| graphite | dark | | |
+| vector | light | | |
 
 ## Security rules touched
 
@@ -79,7 +85,9 @@ and common; say it rather than deleting the section.
 
 Written before the code.
 
-- **unit** — `tests/<mirrored path>.test.js`: what it asserts
+- **unit** — `tests/<mirrored path>.test.ts`: what it asserts; a component
+  is mounted with `tests/Shared/Ui/mountComponent.ts`, and every new line is
+  covered (the floor is 100%)
 - **e2e** — `e2e/<name>.spec.mjs`: the user path
 - **red → green** — each bug's test watched failing first; record the failure
 - **seed fixtures** — which `scripts/seed-local.mjs` `FILES` / `TEXT_FILES`
@@ -99,7 +107,7 @@ Each yes becomes a numbered step below.
 | `docs/screenshots/*.png` | | any visible change to a captured state |
 | `docs/roadmap.md` | | item moves open → done, or a new track — mermaid + terse Done./Open. bullets, no prose |
 | `docs/brand/roadmap.svg` | | same move — hand-authored, edit alongside |
-| `docs/*.md` | | security.md · ipc-security.md · glossary · standards.md |
+| `docs/*.md` | | architecture.md · security.md · ipc-security.md · glossary · standards.md |
 
 Screenshots: `empty-state`, `diff-dark`, `diff-light`, `save-encrypted`,
 `spreadsheet-diff`. `make screenshots` (or `SHOTS="…"`) runs **in the
