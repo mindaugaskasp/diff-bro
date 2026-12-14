@@ -1,3 +1,4 @@
+import { unwrap } from '../../../Shared/Kernel/unwrap'
 import type { ClaudeClient } from '../Contract/ClaudeClient'
 import type { Grant } from '../Domain/Grant/Grant'
 import { isScope } from '../Domain/Grant/isScope'
@@ -54,8 +55,7 @@ function switchActions(client: ClaudeClient): Switch & ThisType<Self> {
 function changeActions(client: ClaudeClient): Changes & ThisType<Self> {
   return {
     async loadConnection(): Promise<void> {
-      const reply = await client.claudeConnection({})
-      if (reply.ok) this.connection = reply.value
+      this.connection = unwrap(await client.claudeConnection({}))
     },
     async confirmEnable(): Promise<void> {
       this.isConfirming = false

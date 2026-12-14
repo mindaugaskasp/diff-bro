@@ -117,7 +117,7 @@ export interface SettleActions {
   discardSelected: () => void
   discardAll: (kind: string) => void
   discardMany: (waiting: readonly Waiting[]) => void
-  settle: (proposals: readonly Settled[], verb: Verb) => void
+  settle: (proposals: readonly [Settled, ...Settled[]], verb: Verb) => void
   finalize: () => Promise<void>
   undo: () => void
 }

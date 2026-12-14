@@ -8,27 +8,33 @@ const props = defineProps<{ store: ClaudeStore; review: Review }>()
 // Accept is the ordinary save of the reader's own version; close shuts the tab.
 const emit = defineEmits<{ accept: []; close: [tabId: string] }>()
 
-const proposalId = computed(() =>
-  props.review.tabId === null ? null : (props.store.reviewing[props.review.tabId] ?? null)
-)
+interface Reviewed {
+  readonly tabId: string
+  readonly proposalId: string
+}
+
+const reviewed = computed((): Reviewed | null => {
+  const { tabId } = props.review
+  if (tabId === null) return null
+  const proposalId = props.store.reviewing[tabId]
+  return proposalId === undefined ? null : { tabId, proposalId }
+})
 const proposal = computed(
-  () => props.store.inbox.find((waiting) => waiting.id === proposalId.value) ?? null
+  () => props.store.inbox.find((waiting) => waiting.id === reviewed.value?.proposalId) ?? null
 )
 
 watch(
   () => props.review.savedId,
   (savedId) => {
-    const { tabId } = props.review
-    if (savedId === null || proposalId.value === null || tabId === null) return
-    props.store.settleAccepted(proposalId.value, savedId)
+    if (savedId === null || reviewed.value === null) return
+    const { tabId, proposalId } = reviewed.value
+    props.store.settleAccepted(proposalId, savedId)
     props.store.stopReviewing(tabId)
   }
 )
 
-function discard(): void {
-  const { tabId } = props.review
-  if (tabId === null || proposalId.value === null) return
-  props.store.discard(proposalId.value)
+function discard({ tabId, proposalId }: Reviewed): void {
+  props.store.discard(proposalId)
   props.store.stopReviewing(tabId)
   emit('close', tabId)
 }
@@ -36,7 +42,7 @@ function discard(): void {
 
 <template>
   <div
-    v-if="proposalId"
+    v-if="reviewed"
     class="received-band band"
     role="region"
     :aria-label="$t('claude.bar.title')"
@@ -48,7 +54,7 @@ function discard(): void {
         $t('claude.bar.note', { note: proposal.note })
       }}</span>
     </span>
-    <button type="button" class="btn btn-ghost" @click="discard">
+    <button type="button" class="btn btn-ghost" @click="discard(reviewed)">
       {{ $t('claude.bar.discard') }}
     </button>
     <button type="button" class="btn btn-primary" @click="emit('accept')">

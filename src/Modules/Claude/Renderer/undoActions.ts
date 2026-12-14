@@ -19,8 +19,7 @@ export function undoActions({ client, desk }: ClaudeStorePorts): UndoActions & T
       if (this.undoable) void this.finalize()
       const ids = proposals.map(({ id }) => id)
       this.hiddenIds = [...new Set([...this.hiddenIds, ...ids])]
-      const name = proposals[0]?.name ?? ''
-      this.undoable = { verb, count: proposals.length, name, proposals }
+      this.undoable = { verb, count: proposals.length, name: proposals[0].name, proposals }
       undoTimer = setTimeout(() => void this.finalize(), UNDO_MS)
     },
     async finalize(): Promise<void> {

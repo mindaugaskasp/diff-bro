@@ -38,6 +38,10 @@ describe('ClaudeAppsGateway', () => {
     expect(gatewayOn('linux').cliPath()).toBe(join(home, '.local', 'bin', 'claude'))
   })
 
+  it('finds no CLI where none is installed', () => {
+    expect(gatewayOn('win32').cliPath()).toBeNull()
+  })
+
   it('reads the config of Claude Code from the home it was given', () => {
     expect(gatewayOn('linux').codeConfigText()).toEqual({ text: null })
     writeFileSync(join(home, '.claude.json'), '{}')

@@ -1,3 +1,4 @@
+import { unwrap } from '../../../Shared/Kernel/unwrap'
 import { proposedSides } from '../Domain/Proposal/proposedSides'
 import { proposedSnippet } from '../Domain/Proposal/proposedSnippet'
 import type { ClaudeStorePorts, Desk, InboxActions, Opened, Self, Waiting } from './ClaudeStore'
@@ -52,13 +53,11 @@ function loaders({ client, desk, onInboxChanged }: ClaudeStorePorts): Loaders & 
         this.isWatching = true
         onInboxChanged(() => this.loadInbox())
       }
-      const reply = await client.inboxList({})
-      this.inbox = reply.ok ? reply.value : []
+      this.inbox = unwrap(await client.inboxList({}))
     },
     // A proposal that is gone means the inbox moved on, so it is read again.
     async readProposal(id): Promise<Opened | null> {
-      const reply = await client.inboxRead({ id })
-      const proposal = reply.ok ? reply.value : null
+      const proposal = unwrap(await client.inboxRead({ id }))
       if (!proposal) await this.loadInbox()
       return proposal
     },

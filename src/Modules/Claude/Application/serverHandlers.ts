@@ -25,12 +25,13 @@ const NO_KEY = new Uint8Array(0)
 // record on disk proves the app wrote it.
 function askingOf({ key, now, seal, files, inbox }: ServerDeps): Asking {
   const held = key()
+  const vaultKey = held ?? NO_KEY
   const moment = now()
   return {
     grant: held ? seal.verify(held, files.grantRecord()) : GRANT_OFF,
-    key: held ?? NO_KEY,
+    key: vaultKey,
     now: moment,
-    propose: (kind, body) => inbox.propose(held ?? NO_KEY, { kind, body, now: moment })
+    propose: (kind, body) => inbox.propose(vaultKey, { kind, body, now: moment })
   }
 }
 

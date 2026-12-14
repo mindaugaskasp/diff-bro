@@ -7,6 +7,7 @@ import type {
   Self,
   Settled,
   SettleActions,
+  Verb,
   Waiting
 } from './ClaudeStore'
 import { undoActions } from './undoActions'
@@ -21,6 +22,11 @@ function savedIdOf(desk: Desk, { kind, body }: Opened): Promise<string | null> {
 }
 
 const namedOf = ({ id, name }: Waiting): Settled => ({ id, name })
+
+function settleAny(store: Self, settled: readonly Settled[], verb: Verb): void {
+  const [first, ...rest] = settled
+  if (first !== undefined) store.settle([first, ...rest], verb)
+}
 
 function accepts(desk: Desk): Accepts & ThisType<Self> {
   return {
@@ -48,7 +54,7 @@ function accepts(desk: Desk): Accepts & ThisType<Self> {
         const settled = await this.keepProposal(id)
         if (settled) kept.push(settled)
       }
-      if (kept.length > 0) this.settle(kept, 'accepted')
+      settleAny(this, kept, 'accepted')
     }
   }
 }
@@ -68,7 +74,7 @@ function discards(): Discards & ThisType<Self> {
     },
     discardMany(waiting): void {
       this.selectedIds = []
-      if (waiting.length > 0) this.settle(waiting.map(namedOf), 'discarded')
+      settleAny(this, waiting.map(namedOf), 'discarded')
     }
   }
 }

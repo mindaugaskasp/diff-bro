@@ -1,3 +1,4 @@
+import { unwrap } from '../../../Shared/Kernel/unwrap'
 import type { ClaudeClient } from '../Contract/ClaudeClient'
 import type { ConnectionActions, Self } from './ClaudeStore'
 
@@ -10,8 +11,7 @@ type AppActions = Pick<
 export function appActions(client: ClaudeClient): AppActions & ThisType<Self> {
   return {
     async loadApps(): Promise<void> {
-      const reply = await client.claudeApps({})
-      if (reply.ok) this.apps = reply.value
+      this.apps = unwrap(await client.claudeApps({}))
     },
     // A cancel is the user's answer: it leaves no outcome behind.
     async connectApp(target): Promise<void> {
@@ -24,8 +24,7 @@ export function appActions(client: ClaudeClient): AppActions & ThisType<Self> {
       else if (reply.value.kind === 'connected') this.connectOutcome = { target, outcome: 'ok' }
     },
     async loadActivity(): Promise<void> {
-      const reply = await client.claudeActivity({})
-      if (reply.ok) this.activity = reply.value
+      this.activity = unwrap(await client.claudeActivity({}))
     },
     async clearActivity(): Promise<void> {
       await client.clearClaudeActivity({})

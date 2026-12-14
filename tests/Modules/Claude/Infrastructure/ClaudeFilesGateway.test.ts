@@ -44,6 +44,11 @@ describe('ClaudeFilesGateway', () => {
     expect(files.activity()).toEqual([])
   })
 
+  it('skips a logged line that is not an entry', () => {
+    writeFileSync(join(root, 'claude-activity.jsonl'), '42\n{"at":1,"tool":"a","item":null}\n')
+    expect(files.activity()).toEqual([{ when: 1, tool: 'a', touched: null }])
+  })
+
   it('asks for its place each time, so a profile that moves is followed', () => {
     files.logActivity({ when: 1, tool: 'a', touched: null })
     const first = root
