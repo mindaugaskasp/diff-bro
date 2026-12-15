@@ -67,6 +67,15 @@ describe('PasteInput', () => {
     expect(useDiffStore().pasteRightFile?.name).toBe('')
   })
 
+  it('labels the links on each side in sentence case', async () => {
+    const mounted = await mountPaste({ content: 'a: 1', name: 'a.yaml' })
+    const links = (): string[] =>
+      mounted.findAll('.pane-head button.link').map((link) => link.textContent.trim())
+    expect(links()).toEqual(['Load file…', 'Load file…'])
+    await dropOn(mounted, LEFT)
+    expect(links()).toEqual(['Use text', 'Load file…'])
+  })
+
   it('goes back to typed text on a side whose file is let go', async () => {
     const mounted = await mountPaste({ content: 'a: 1', name: 'a.yaml' })
     await dropOn(mounted, LEFT)
