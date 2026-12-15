@@ -23,7 +23,7 @@
    scrolls. Guarded by e2e/settings.spec.mjs. */
 .settings-body {
   display: flex;
-  flex: 0 1 494px;
+  flex: 0 1 529px;
   min-height: 0;
   gap: var(--space-4);
   align-items: stretch;
