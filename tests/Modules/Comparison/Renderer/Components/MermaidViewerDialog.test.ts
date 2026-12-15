@@ -131,6 +131,17 @@ describe('MermaidViewerDialog', () => {
     expect(viewer.find('.transform').style.transform).toContain('translate(4px, 2px)')
   })
 
+  it('drops the zoom tween only while a drag pans', async () => {
+    const viewer = await openViewer({ code: 'graph TD' })
+    const stage = viewer.find('.stage')
+    stage.dispatchEvent(new MouseEvent('pointerdown', { clientX: 0, clientY: 0 }))
+    await viewer.settle()
+    expect(viewer.find('.transform').classList.contains('panning')).toBe(true)
+    stage.dispatchEvent(new MouseEvent('pointerleave'))
+    await viewer.settle()
+    expect(viewer.find('.transform').classList.contains('panning')).toBe(false)
+  })
+
   it('closes from its button, Escape and the backdrop, but not other keys', async () => {
     const viewer = await openViewer({ code: 'graph TD' })
     viewer.find('.tbtn.close').click()

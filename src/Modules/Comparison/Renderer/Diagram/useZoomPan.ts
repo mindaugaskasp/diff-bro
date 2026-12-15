@@ -21,6 +21,7 @@ export interface ZoomPan {
   readonly offsetY: Ref<number>
   readonly percent: ComputedRef<number>
   readonly transform: ComputedRef<string>
+  readonly isPanning: Ref<boolean>
   zoom: (factor: number) => void
   fit: () => void
   onWheel: (wheel: Wheel) => void
@@ -33,21 +34,25 @@ export interface ZoomPan {
 const wheelStep = (wheel: Wheel): number =>
   Math.min(MAX_WHEEL_STEP, Math.abs(wheel.deltaY) * (wheel.ctrlKey ? 0.01 : 0.002))
 
-type Pan = Pick<ZoomPan, 'onDown' | 'onMove' | 'onUp'>
+type Pan = Pick<ZoomPan, 'isPanning' | 'onDown' | 'onMove' | 'onUp'>
 
 // Dragging pans, from where the pointer went down.
 function panOf(offset: () => Pointer, moveTo: (clientX: number, clientY: number) => void): Pan {
   let origin: Pointer | null = null
+  const isPanning = ref(false)
   return {
+    isPanning,
     onDown: (pointer): void => {
       const { clientX, clientY } = offset()
       origin = { clientX: pointer.clientX - clientX, clientY: pointer.clientY - clientY }
+      isPanning.value = true
     },
     onMove: (pointer): void => {
       if (origin) moveTo(pointer.clientX - origin.clientX, pointer.clientY - origin.clientY)
     },
     onUp: (): void => {
       origin = null
+      isPanning.value = false
     }
   }
 }

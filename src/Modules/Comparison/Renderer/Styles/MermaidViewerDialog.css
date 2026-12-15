@@ -150,6 +150,10 @@
   align-items: center;
   justify-content: center;
 }
+/* The tween is for zoom steps; under a drag it trails the pointer. */
+.transform.panning {
+  transition: none;
+}
 .foot {
   display: flex;
   align-items: center;

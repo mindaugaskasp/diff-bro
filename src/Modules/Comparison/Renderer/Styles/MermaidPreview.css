@@ -57,6 +57,10 @@
   height: 100%;
   padding: 8px;
 }
+/* The tween is for zoom steps; under a drag it trails the pointer. */
+.transform.panning {
+  transition: none;
+}
 
 /* Drag-to-heighten: hit area on the top edge, unmarked until pointed at. */
 .mmd-grip {

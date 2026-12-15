@@ -47,7 +47,7 @@ const title = computed(() => {
 const DEFAULT_SIZE = { width: 880, height: 620 }
 const CORNERS = ['nw', 'ne', 'sw', 'se'] as const
 const { rect, setCentered, beginResize } = useResizable({ min: { width: 360, height: 260 } })
-const { transform, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
+const { transform, isPanning, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
 const isMaxed = ref(false)
 const panel = ref<HTMLElement | null>(null)
 const pixels = (length: number): string => `${length.toString()}px`
@@ -177,7 +177,7 @@ onBeforeUnmount(() => {
         @pointerup="onUp"
         @pointerleave="onUp"
       >
-        <div class="transform" :style="{ transform }">
+        <div class="transform" :class="{ panning: isPanning }" :style="{ transform }">
           <MermaidDiagram
             :desk="desk"
             :code="view.code"

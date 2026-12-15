@@ -1,4 +1,4 @@
-import { test, expect, openSettings } from './fixtures.mjs'
+import { test, expect, openSettings, showPanel } from './fixtures.mjs'
 
 // The motion system (tokens.css): every duration is a token, reduced motion
 // zeroes them, and what moves is opacity or transform. Only a real launch has
@@ -46,4 +46,37 @@ test('reduced motion takes every duration to zero', async ({ page }) => {
   for (const [name, list] of Object.entries(still)) {
     expect.soft(allZero(list), `${name}: ${list}`).toBe(true)
   }
+})
+
+test('a Mermaid drag pans with the pointer, and zoom still eases', async ({ page }) => {
+  await showPanel(page, 'snippets')
+  const row = page.getByText('Example — Mermaid diagram', { exact: true })
+  await row.hover()
+  await page.getByRole('button', { name: 'View diagram' }).click()
+  const stage = page.locator('.viewer-backdrop .stage')
+  const moving = stage.locator('.transform')
+  await expect(moving.locator('svg')).toBeVisible()
+  const box = await stage.boundingBox()
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 40, y + 30)
+  const drawn = await moving.evaluate((element) => ({
+    computed: getComputedStyle(element).transform,
+    target: (() => {
+      const probe = document.createElement('div')
+      probe.style.transform = element.style.transform
+      element.parentElement.append(probe)
+      const value = getComputedStyle(probe).transform
+      probe.remove()
+      return value
+    })()
+  }))
+  expect(drawn.computed).toBe(drawn.target)
+  await expect(moving).toHaveClass(/panning/)
+  await page.mouse.up()
+  await expect(moving).not.toHaveClass(/panning/)
+  const zoomEase = await moving.evaluate((element) => getComputedStyle(element).transitionDuration)
+  expect(parseFloat(zoomEase)).toBeGreaterThan(0)
 })

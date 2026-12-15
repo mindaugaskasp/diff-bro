@@ -86,4 +86,15 @@ describe('MermaidPreview', () => {
     await preview.settle()
     expect(preview.find('.transform').style.transform).toContain('translate(30px, 10px)')
   })
+
+  it('drops the zoom tween only while a drag pans', async () => {
+    const preview = mountComponent(MermaidPreview, { desk: diagramsFor({}), code: 'graph TD' })
+    const body = preview.find('.mmd-preview-body')
+    body.dispatchEvent(new MouseEvent('pointerdown', { clientX: 0, clientY: 0, button: 0 }))
+    await preview.settle()
+    expect(preview.find('.transform').classList.contains('panning')).toBe(true)
+    body.dispatchEvent(new MouseEvent('pointerup'))
+    await preview.settle()
+    expect(preview.find('.transform').classList.contains('panning')).toBe(false)
+  })
 })
