@@ -139,6 +139,12 @@ describe('the palette and Settings', () => {
   })
 })
 
+function zoomAfterRelaunch(kept: string): number {
+  localStorage.setItem('diffbro.zoom', kept)
+  setActivePinia(createPinia())
+  return uiShelf().diffZoom
+}
+
 describe('the comparison zoom and the snippet save', () => {
   it('steps the zoom the way the comparison steps it', () => {
     const shell = uiShelf()
@@ -148,6 +154,22 @@ describe('the comparison zoom and the snippet save', () => {
     expect(shell.diffZoom).toBe(steppedZoom(steppedZoom(ZOOM_DEFAULT, 1), 1))
     shell.zoomDiff(0)
     expect(shell.diffZoom).toBe(steppedZoom(shell.diffZoom, 0))
+  })
+
+  it('keeps each step for the next launch, the reset with it', () => {
+    const shell = uiShelf()
+    shell.zoomDiff(1)
+    expect(localStorage.getItem('diffbro.zoom')).toBe(
+      JSON.stringify({ level: steppedZoom(ZOOM_DEFAULT, 1) })
+    )
+    shell.zoomDiff(0)
+    expect(localStorage.getItem('diffbro.zoom')).toBe(JSON.stringify({ level: ZOOM_DEFAULT }))
+  })
+
+  it('comes back at the kept zoom, held to the ladder, and unzoomed from a corrupt one', () => {
+    expect(zoomAfterRelaunch('{"level":1.5}')).toBe(1.5)
+    expect(zoomAfterRelaunch('{"level":40}')).toBe(3)
+    expect(zoomAfterRelaunch('{"level":')).toBe(ZOOM_DEFAULT)
   })
 
   it('counts each request to save the snippet in front', () => {

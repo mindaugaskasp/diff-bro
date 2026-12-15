@@ -15,5 +15,6 @@ export const STORE_NAMES = [
   'editorFont',
   'mergePanes',
   'tools',
-  'tagSections'
+  'tagSections',
+  'zoom'
 ] as const

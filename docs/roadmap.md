@@ -428,8 +428,14 @@ and the tabs give ground before any of them folds.
 
 Zoom belongs to the COMPARISON, not to the window.
 
-- `Cmd +/-/0` scale the diff: Monaco's font, the grid, the structural and
-  streamed rows. The toolbar, sidebar and menus never move
+- `Cmd +/-/0` scale document content: every Monaco editor (merge included), the
+  grid, the structural, streamed and dependency rows, the rendered Markdown/Jira
+  view, diagrams and the paste boxes, all through `--diff-zoom` on `.content`.
+  The toolbar, sidebar, dialogs and menus never move
+- The level is kept in `zoom.json` and comes back on the next launch until Reset;
+  a kept value is held to the ladder's ends, a corrupt one is 100%. Settings
+  drafts it like its other controls, so a discard keeps a zoom made before it
+  opened
 - Chromium's own zoom is pinned off at the frame — `setVisualZoomLevelLimits(1, 1)`
   plus a `zoom-changed` reset, because pinch and Ctrl+wheel are two more ways in
   besides the accelerators

@@ -72,7 +72,7 @@ afterEach(() => {
 
 describe('what the draft holds', () => {
   it('holds every file a Settings control writes, and nothing the app writes alone', () => {
-    expect(DRAFTED_KEYS).toEqual(['settings', 'theme', 'editorFont', 'onboarding', 'email'])
+    expect(DRAFTED_KEYS).toEqual(['settings', 'theme', 'editorFont', 'onboarding', 'email', 'zoom'])
     expect(DRAFTED_SETTINGS).toEqual([
       'userTheme',
       'rotateThemeDaily',
@@ -110,6 +110,30 @@ describe('what the draft holds', () => {
       'theme',
       'vault'
     ])
+  })
+})
+
+describe('the zoom', () => {
+  it('made before Settings opened is kept by a discard, on screen and on disk', () => {
+    useUiStore().zoomDiff(1)
+    const kept = files['zoom']
+    const { draft } = mountDraft()
+    draft.requestClose()
+    expect(useUiStore().diffZoom).toBe(1.1)
+    expect(files['zoom']).toBe(kept)
+  })
+
+  it('made while Settings is open reaches disk on Save, and a discard leaves the file', () => {
+    const first = mountDraft()
+    useUiStore().zoomDiff(1)
+    expect(files['zoom']).toBeUndefined()
+    first.draft.save()
+    expect(files['zoom']).toBe(JSON.stringify({ level: 1.1 }))
+    useUiStore().zoomDiff(1)
+    first.draft.requestClose()
+    first.draft.answer('discard')
+    expect(useUiStore().diffZoom).toBe(1.1)
+    expect(files['zoom']).toBe(JSON.stringify({ level: 1.1 }))
   })
 })
 

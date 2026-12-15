@@ -24,7 +24,7 @@ export interface UiState {
   // The sidebar's filters, here because the tour drives both.
   sidebarQuery: string
   sidebarTags: string[]
-  // How closely the comparison is read; not the window's zoom, and not kept.
+  // How closely document content is read; not the window's zoom. Kept until reset.
   diffZoom: number
   // The Snippets tour's hooks into Fill in.
   lastSnippetFill: { readonly snippetId: string | null } | null

@@ -1,18 +1,22 @@
 import { defineStore } from 'pinia'
-import { steppedZoom } from '../../../Modules/Comparison/renderer'
+import { keptZoom, steppedZoom } from '../../../Modules/Comparison/renderer'
 import { OPEN_DIALOG_COUNT } from '../../../Shared/Ui/Dialog/openDialogCount'
+import { storedJson } from '../Persistence/storedJson'
+import { storeText } from '../Persistence/storeText'
 import { bridgeFunction } from '../WindowApi/bridgeFunction'
 import { MOVED_ROW_MS } from './movedRowMs'
 import { RowTimers } from './RowTimers'
 import { SIDEBAR_NOTICE_MS } from './sidebarNoticeMs'
 import { uiAtRest } from './uiAtRest'
+import type { UiState } from './UiState'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 
 const TIMERS = new RowTimers()
+const ZOOM_KEPT_AS = 'zoom'
 
 // The window's chrome: which dialog, panel or palette is open.
 export const useUiStore = defineStore('ui', {
-  state: uiAtRest,
+  state: (): UiState => ({ ...uiAtRest(), diffZoom: keptZoom(storedJson(ZOOM_KEPT_AS, null)) }),
   getters: {
     // Every DialogShell counts itself in and out; the palette and the viewer are not shells.
     hasOpenDialog: (state): boolean =>
@@ -61,6 +65,7 @@ export const useUiStore = defineStore('ui', {
     },
     zoomDiff(direction: number): void {
       this.diffZoom = steppedZoom(this.diffZoom, direction)
+      storeText(ZOOM_KEPT_AS, JSON.stringify({ level: this.diffZoom }))
     },
     openMermaid(name: string, code: string, theme = ''): void {
       this.mermaidView = { name, code, theme }
