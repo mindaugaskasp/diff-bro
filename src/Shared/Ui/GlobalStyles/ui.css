@@ -48,6 +48,18 @@
   width: 15px;
   height: 15px;
 }
+/* A pane's whole body while it waits on work: Indexing…, Reading…. */
+.pane-status {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--text-dim);
+  font-size: var(--font-lg);
+  text-align: center;
+}
 /* An EMPTY section has no rows to compete with, so it can afford the real
    button — which is the cold-start case: open the app, want to add something. */
 /* Compact on purpose: an empty section still sits in a dense column, and at 88px

@@ -58,6 +58,8 @@ export interface LoadActions {
   pick: (side: SideName) => Promise<void>
   drop: (side: SideName, path: string) => Promise<void>
   receive: (side: SideName, file: LoadedSide | null | undefined) => void
+  // Main has begun to read the file a side asked for.
+  markReading: () => void
   place: (side: SideName, source: SideSource) => Promise<void>
   dropFiles: (sources: readonly SideSource[], targetSide?: SideName | null) => Promise<void>
   loadReplacement: (sources: readonly SideSource[]) => Promise<void>

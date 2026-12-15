@@ -46,8 +46,10 @@ const paneClass = (line: number | null, row: StreamRow, changed: 'del' | 'add'):
     <StreamedMarker :summary="summary" :is-loading="isLoading" />
     <PaneLabels :store="store" />
 
-    <div v-if="message !== null" class="stream-empty">{{ message }}</div>
-    <div v-else-if="isLoading" class="stream-empty">{{ $t('streamedDiffViewer.indexing') }}</div>
+    <div v-if="message !== null" class="stream-empty pane-status">{{ message }}</div>
+    <div v-else-if="isLoading" class="stream-empty pane-status">
+      {{ $t('streamedDiffViewer.indexing') }}
+    </div>
     <template v-else-if="summary">
       <div v-if="summary.additions === 0 && summary.deletions === 0" class="identical-row">
         <AppIcon name="check" class="ok" />

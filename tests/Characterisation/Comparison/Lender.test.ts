@@ -39,6 +39,7 @@ describe('what the Comparison module is lent: the open dialog', () => {
         options: { title: 'Select left file', properties: ['openFile'] }
       }
     ])
+    expect(world.told).toEqual(['asking file:reading'])
   })
 
   it('asks over no window when the page has none', async () => {

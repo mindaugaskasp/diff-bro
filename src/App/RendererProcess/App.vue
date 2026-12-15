@@ -171,6 +171,7 @@ useWindowFocusRefresh()
             :comparable="store.leftComparable() || store.rightComparable()"
             @pick="store.pick(missingSide)"
           />
+          <p v-else-if="store.readingSide" class="pane-status">{{ $t('app.waiting.reading') }}</p>
           <StartSurface v-else />
 
           <transition name="fade">

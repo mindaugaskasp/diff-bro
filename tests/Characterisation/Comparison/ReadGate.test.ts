@@ -52,7 +52,7 @@ describe('what makes a path readable', () => {
       path: pathOf('picked.txt'),
       name: 'picked.txt',
       content: 'one\ntwo\n',
-      encoding: 'ISO-8859-1',
+      encoding: 'UTF-8',
       size: 8
     })
     expect(gate.script.dialogs).toEqual([{ title: 'Select left file', properties: ['openFile'] }])
@@ -61,6 +61,13 @@ describe('what makes a path readable', () => {
 
   it('reads nothing when the open dialog is closed', async () => {
     expect(await gate.pick('right')).toBeNull()
+    expect(gate.script.told).toEqual([])
+  })
+
+  it('tells the asking window once it reads the file picked', async () => {
+    gate.script.openPath = fileOf('picked.txt', 'one\n')
+    await gate.pick('left')
+    expect(gate.script.told).toEqual(['file:reading'])
   })
 
   it('is a real drop, which the preload vouches for', async () => {

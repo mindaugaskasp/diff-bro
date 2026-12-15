@@ -73,17 +73,6 @@
   );
 }
 
-.stream-empty {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-  color: var(--text-dim);
-  font-size: var(--font-lg);
-  text-align: center;
-}
-
 .identical-row {
   display: flex;
   align-items: center;

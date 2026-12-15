@@ -1671,7 +1671,8 @@
       "dropSide": "Drop or choose the {side} file",
       "chooseSide": "Choose the {side} file",
       "chooseFile": "Choose file",
-      "compareWithText": "Compare with text"
+      "compareWithText": "Compare with text",
+      "reading": "Reading…"
     },
     "dropADiffTo": "Drop to open this comparison"
   },

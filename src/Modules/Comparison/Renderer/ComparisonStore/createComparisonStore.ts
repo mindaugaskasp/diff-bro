@@ -17,6 +17,24 @@ import { promptActions } from '../Opening/promptActions'
 import { sideReaders } from './sideReaders'
 import { viewReaders } from './viewReaders'
 
+// What waits on a prompt or on main.
+const waitingState = (): Pick<
+  ComparisonState,
+  | 'pendingReplace'
+  | 'replaceAfterSave'
+  | 'pendingPick'
+  | 'pickAfterSave'
+  | 'openingSide'
+  | 'readingSide'
+> => ({
+  pendingReplace: null,
+  replaceAfterSave: null,
+  pendingPick: null,
+  pickAfterSave: null,
+  openingSide: null,
+  readingSide: null
+})
+
 const emptyState = (): ComparisonState => ({
   left: null,
   right: null,
@@ -38,10 +56,7 @@ const emptyState = (): ComparisonState => ({
   cliBlocked: null,
   blockedFiles: [],
   showSaveDialog: false,
-  pendingReplace: null,
-  replaceAfterSave: null,
-  pendingPick: null,
-  pickAfterSave: null,
+  ...waitingState(),
   diffSaved: false,
   diffRevision: 0,
   dismissedFormatHint: { left: null, right: null }

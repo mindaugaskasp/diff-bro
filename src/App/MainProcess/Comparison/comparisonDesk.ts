@@ -55,12 +55,17 @@ async function isLargeLoadConfirmed(
   return response !== CANCEL
 }
 
+function announceReading(caller: unknown): void {
+  BrowserWindow.getAllWindows().find(pageMatcherOf(caller))?.webContents.send('file:reading')
+}
+
 // Electron's dialogs over the asking window, the clipboard's file flavours,
 // the person's size limits and the export target.
 export const COMPARISON_DESK: Desk = {
   pickFile,
   saveFile,
   isLargeLoadConfirmed,
+  announceReading,
   clipboardPaths: () =>
     clipboardFilePaths({
       textOf: (format) => clipboard.read(format),

@@ -19,6 +19,8 @@ export interface World {
   sizeLimitsMb: Record<string, unknown>
   target: ExportTarget | null
   readonly asked: unknown[][]
+  // Each window told its file is being read.
+  readonly announced: unknown[]
   readonly indexed: string[]
   readonly lineReads: [string, number, number][]
   isLineReadBroken: boolean
@@ -41,6 +43,7 @@ export const newWorld = (): World => ({
   sizeLimitsMb: {},
   target: TARGET,
   asked: [],
+  announced: [],
   indexed: [],
   lineReads: [],
   isLineReadBroken: false
@@ -82,6 +85,9 @@ export const deskOver = (world: World): FileDesk => ({
   isLargeLoadConfirmed: (large, caller): Promise<boolean> => {
     world.asked.push(['large', large, caller])
     return Promise.resolve(world.isLargeLoadConfirmed)
+  },
+  announceReading: (caller): void => {
+    world.announced.push(caller)
   },
   clipboardPaths: () => world.clipboardPaths,
   sizeLimitMb: (fileType) => world.sizeLimitsMb[fileType],

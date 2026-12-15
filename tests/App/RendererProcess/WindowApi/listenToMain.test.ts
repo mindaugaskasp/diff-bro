@@ -8,10 +8,11 @@ interface MainSide {
   readonly opened: unknown[]
   readonly menu: string[]
   readonly launches: unknown[]
+  reads: number
 }
 
 function wiredMain(): MainSide {
-  const side: MainSide = { heard: new Map(), opened: [], menu: [], launches: [] }
+  const side: MainSide = { heard: new Map(), opened: [], menu: [], launches: [], reads: 0 }
   const listen =
     (channel: string) =>
     (listener: Heard): void => {
@@ -20,13 +21,17 @@ function wiredMain(): MainSide {
   Reflect.set(window, 'api', {
     onMenuAction: listen('menu'),
     onQuickLookOpen: listen('quicklook'),
-    onCliCommand: listen('cli')
+    onCliCommand: listen('cli'),
+    onFileReading: listen('reading')
   })
   listenToMain({
     comparison: {
       openFromQuickLook: async (payload: unknown): Promise<void> => {
         side.opened.push(payload)
         await Promise.resolve()
+      },
+      markReading: (): void => {
+        side.reads += 1
       }
     },
     runFromMenu: (action) => {
@@ -49,8 +54,13 @@ describe('what main pushes to the window', () => {
     side = wiredMain()
   })
 
-  it('listens on all three channels', () => {
-    expect([...side.heard.keys()]).toEqual(['menu', 'quicklook', 'cli'])
+  it('listens on all four channels', () => {
+    expect([...side.heard.keys()]).toEqual(['menu', 'quicklook', 'cli', 'reading'])
+  })
+
+  it('marks the side asked for as being read', () => {
+    tell(side, 'reading', undefined)
+    expect(side.reads).toBe(1)
   })
 
   it('runs a menu action by its name', () => {
@@ -69,6 +79,6 @@ describe('what main pushes to the window', () => {
   })
 
   it('runs nothing until main says something', () => {
-    expect([side.menu, side.opened, side.launches]).toEqual([[], [], []])
+    expect([side.menu, side.opened, side.launches, side.reads]).toEqual([[], [], [], 0])
   })
 })

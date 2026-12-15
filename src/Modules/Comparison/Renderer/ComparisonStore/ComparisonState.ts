@@ -88,6 +88,9 @@ export interface ComparisonState {
   replaceAfterSave: SideSource[] | null
   pendingPick: PendingPick | null
   pickAfterSave: PendingPick | null
+  // The side a file is asked for, and the side main has begun to read it for.
+  openingSide: SideName | null
+  readingSide: SideName | null
   // Saved, or opened from a saved diff, and unchanged since: replacing it
   // loses nothing.
   ['diffSaved']: boolean

@@ -33,6 +33,8 @@ interface World {
   sizeLimitsMb: Fields | undefined
   readonly windows: ShownWindow[]
   readonly asked: Asked[]
+  // What main told a window without being asked, as "window channel".
+  readonly told: string[]
   // The clipboard's flavours: text and bytes by format.
   readonly clipboardText: Map<string, string>
   readonly clipboardBytes: Map<string, Buffer>
@@ -46,6 +48,7 @@ export const world: World = {
   sizeLimitsMb: undefined,
   windows: [],
   asked: [],
+  told: [],
   clipboardText: new Map(),
   clipboardBytes: new Map(),
   handlers: new Map()
@@ -112,7 +115,7 @@ export async function openDesk(profile: string): Promise<Desk> {
     pressed: 1,
     sizeLimitsMb: undefined
   })
-  for (const kept of [world.windows, world.asked]) kept.length = 0
+  for (const kept of [world.windows, world.asked, world.told]) kept.length = 0
   for (const kept of [world.clipboardText, world.clipboardBytes, world.handlers]) kept.clear()
   const { COMPARISON: comparison } =
     await import('../../../src/App/MainProcess/Comparison/comparison')
@@ -139,7 +142,10 @@ export async function openDesk(profile: string): Promise<Desk> {
 }
 
 export function openWindow(name: string): ShownWindow {
-  const made = { name, webContents: { page: name } }
+  const send = (channel: string): void => {
+    world.told.push(`${name} ${channel}`)
+  }
+  const made = { name, webContents: { page: name, send } }
   world.windows.push(made)
   return made
 }

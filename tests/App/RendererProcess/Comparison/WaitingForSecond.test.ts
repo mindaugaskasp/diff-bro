@@ -38,6 +38,14 @@ describe('WaitingForSecond', () => {
     expect(paneOrder(await waitFor('right'))).toEqual(['loaded', 'open'])
   })
 
+  it('says the empty side is being read once main reads it, in place of its slot', async () => {
+    const mounted = await waitFor('right')
+    useDiffStore().readingSide = 'right'
+    await mounted.settle()
+    expect(mounted.find('.wait-pane.reading .pane-status').textContent).toBe('Reading…')
+    expect(mounted.findAll('.wait-slot.open')).toEqual([])
+  })
+
   it('asks for the empty side when its slot is pressed', async () => {
     const mounted = await waitFor('right')
     mounted.find('button.wait-slot.open').click()

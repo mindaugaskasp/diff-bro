@@ -105,19 +105,22 @@ describe('composeWindowApi', () => {
     api.onFullScreenChange(hear('fullscreen'))
     api.onQuickLookOpen(hear('open'))
     api.onCliCommand(hear('cli'))
+    api.onFileReading(hear('reading'))
     tell(wire, 'run:output', { chunk: 'a' })
     tell(wire, 'run:exit', { code: 0 })
     tell(wire, 'menu:action', 'swap')
     tell(wire, 'window:fullscreen', true)
     tell(wire, 'quicklook:openInMain', { kind: 'snippet', id: '7' })
     tell(wire, 'cli:command', { name: 'raise' })
+    tell(wire, 'file:reading', undefined)
     expect(heard).toEqual([
       ['output', { chunk: 'a' }],
       ['exit', { code: 0 }],
       ['menu', 'swap'],
       ['fullscreen', true],
       ['open', { kind: 'snippet', id: '7' }],
-      ['cli', { name: 'raise' }]
+      ['cli', { name: 'raise' }],
+      ['reading', undefined]
     ])
   })
 

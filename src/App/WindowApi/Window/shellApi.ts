@@ -10,13 +10,14 @@ interface ShellApi {
   readonly onQuickLookDismiss: (listener: () => void) => void
   readonly onQuickLookOpen: (listener: Told) => void
   readonly onCliCommand: (listener: Told) => void
+  readonly onFileReading: (listener: Told) => void
   readonly cliReady: () => void
   readonly quickLookCapturingShortcut: (isCapturing: unknown) => void
 }
 
 type Pushed = Pick<
   ShellApi,
-  'onMenuAction' | 'onFullScreenChange' | 'onQuickLookOpen' | 'onCliCommand'
+  'onMenuAction' | 'onFullScreenChange' | 'onQuickLookOpen' | 'onCliCommand' | 'onFileReading'
 >
 
 function pushedEvents(listen: PreloadPorts['listen']): Pushed {
@@ -30,7 +31,9 @@ function pushedEvents(listen: PreloadPorts['listen']): Pushed {
     onFullScreenChange: heard('window:fullscreen'),
     // Main window: a result chosen in the launcher, as { kind, id }.
     onQuickLookOpen: heard('quicklook:openInMain'),
-    onCliCommand: heard('cli:command')
+    onCliCommand: heard('cli:command'),
+    // A file the window asked for is being read.
+    onFileReading: heard('file:reading')
   }
 }
 

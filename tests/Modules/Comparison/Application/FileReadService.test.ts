@@ -125,6 +125,22 @@ describe('FileReadService.read', () => {
     expect(world.asked).toHaveLength(1)
   })
 
+  it('tells the caller once its file is to be read, never on a quiet read or a declined one', async () => {
+    const world = newWorld()
+    world.sizeLimitsMb = { text: 1 }
+    world.disk.set('/big.txt', Buffer.alloc(MEGABYTE + 1, 'a'))
+    const reads = allowedFile(world, '/a.txt', 'hello')
+    await reads.read('/a.txt', QUIET)
+    expect(world.announced).toEqual([])
+    await reads.read('/a.txt', LOUD)
+    expect(world.announced).toEqual([CALLER])
+    world.isLargeLoadConfirmed = false
+    const { reads: declining, gate } = serviceOver(world)
+    gate.allow('/big.txt')
+    await declining.read('/big.txt', LOUD)
+    expect(world.announced).toEqual([CALLER])
+  })
+
   it('does not ask about a file exactly at the limit', async () => {
     const world = newWorld()
     world.sizeLimitsMb = { text: 1 }

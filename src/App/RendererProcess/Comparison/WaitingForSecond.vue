@@ -43,6 +43,9 @@ const viewable = computed(() => {
           <span class="wait-name">{{ name }}</span>
         </div>
       </section>
+      <section v-else-if="store.readingSide === missing" class="wait-pane reading">
+        <p class="pane-status">{{ $t('app.waiting.reading') }}</p>
+      </section>
       <section v-else class="wait-pane open" :data-tour="`pane-${missing}`">
         <button
           type="button"

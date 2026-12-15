@@ -151,6 +151,14 @@ describe('App, the comparison', () => {
     expect(asked).toEqual(['right'])
   })
 
+  it('says a first file is being read in place of the start surface', async () => {
+    const mounted = await mountApp()
+    useDiffStore().readingSide = 'left'
+    await mounted.settle()
+    expect(mounted.find('.pane-status').textContent).toBe('Reading…')
+    expect(hasShown(mounted, '.start-surface')).toBe(false)
+  })
+
   it('waits for the left side with the right loaded', async () => {
     const mounted = await mountApp()
     await compare(mounted, null, { name: 'new.bin' })

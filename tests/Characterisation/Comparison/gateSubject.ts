@@ -27,6 +27,8 @@ interface Script {
   readonly dialogs: Fields[]
   // Each time the person was asked about a large file.
   readonly prompts: Fields[]
+  // What main told the asking window without being asked.
+  readonly told: string[]
 }
 
 interface World {
@@ -42,10 +44,15 @@ const newScript = (): Script => ({
   sizeLimitsMb: undefined,
   clipboardPaths: [],
   dialogs: [],
-  prompts: []
+  prompts: [],
+  told: []
 })
 
-const ASKING_PAGE = {}
+const ASKING_PAGE = {
+  send: (name: string): void => {
+    world.script.told.push(name)
+  }
+}
 
 const world: World = { profile: '', script: newScript(), handlers: new Map() }
 

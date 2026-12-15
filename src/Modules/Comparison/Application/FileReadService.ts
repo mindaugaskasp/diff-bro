@@ -79,6 +79,7 @@ export class FileReadService {
       return ok({ ...file, kind: 'streamed' })
     }
     if (!(await this.isLoadAllowed(file, asking))) return ok(null)
+    if (!asking.isQuiet) this.ports.desk.announceReading(asking.caller)
     return servedBytes(file, await files.bytesAt(path), readers)
   }
 

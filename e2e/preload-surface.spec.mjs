@@ -69,6 +69,7 @@ const FUNCTIONS = [
   'mailHandoff',
   'onAppUpdated',
   'onCliCommand',
+  'onFileReading',
   'onFullScreenChange',
   'onInboxChanged',
   'onLanChanged',

@@ -16,6 +16,8 @@ export interface FileDesk {
     large: { readonly name: string; readonly megabytes: string },
     caller: unknown
   ) => Promise<boolean>
+  // Tells the asking window its file is being read, so the pane can say so.
+  readonly announceReading: (caller: unknown) => void
   // The files a file manager put on the clipboard.
   readonly clipboardPaths: () => string[]
   // The size limit the person set for a file type, as it was kept.

@@ -1,31 +1,48 @@
 import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { SideName, SideSource } from '../ComparisonStore/ComparisonState'
+import type { LoadedSide, SideName, SideSource } from '../ComparisonStore/ComparisonState'
 import type { ComparisonSelf, LoadActions } from '../ComparisonStore/ComparisonStore'
 import { isSemanticPair } from './isSemanticPair'
 import { refusalText } from './refusalText'
 
 type Reading = Pick<LoadActions, 'pick' | 'drop' | 'place'>
-type Receiving = Pick<LoadActions, 'receive'>
+type Receiving = Pick<LoadActions, 'receive' | 'markReading'>
 type Several = Pick<LoadActions, 'dropFiles' | 'loadReplacement'>
+
+async function opening(
+  this: ComparisonSelf,
+  side: SideName,
+  read: () => Promise<LoadedSide | null>
+): Promise<LoadedSide | null> {
+  this.openingSide = side
+  try {
+    return await read()
+  } finally {
+    this.openingSide = null
+    this.readingSide = null
+  }
+}
 
 function reading(ports: ComparisonStorePorts): Reading & ThisType<ComparisonSelf> {
   return {
     // Replacing a side of a complete comparison that is not saved would
     // throw it away, so that asks first. A refused file goes on to say why.
     async pick(side): Promise<void> {
-      const file = await ports.files.pick(side)
+      const file = await opening.call(this, side, async () => ports.files.pick(side))
       if (!file) return
       const isLosing = this.isReady() && !this.diffSaved && file.error === undefined
       if (isLosing) this.pendingPick = { side, file }
       else this.receive(side, file)
     },
     async drop(side, path): Promise<void> {
-      this.receive(side, await ports.files.read(path, false))
+      this.receive(side, await opening.call(this, side, async () => ports.files.read(path, false)))
     },
     // A file main has read already is not read again: that asked about a
     // large file twice.
     async place(side, source): Promise<void> {
-      const file = typeof source === 'string' ? await ports.files.read(source, false) : source
+      const file =
+        typeof source === 'string'
+          ? await opening.call(this, side, async () => ports.files.read(source, false))
+          : source
       this.receive(side, file)
     }
   }
@@ -33,6 +50,9 @@ function reading(ports: ComparisonStorePorts): Reading & ThisType<ComparisonSelf
 
 function receiving(): Receiving & ThisType<ComparisonSelf> {
   return {
+    markReading(): void {
+      this.readingSide = this.openingSide
+    },
     receive(side, file): void {
       if (!file) return
       const refusal = refusalText(file)

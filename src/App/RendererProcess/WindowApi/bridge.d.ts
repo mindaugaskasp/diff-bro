@@ -112,6 +112,8 @@ interface WindowApi
   readonly onQuickLookOpen: (listener: (payload: unknown) => void) => void
   readonly onMenuAction: (listener: (action: string) => void) => void
   readonly onCliCommand: (listener: (command: unknown) => void) => void
+  // Main is reading a file the window asked for.
+  readonly onFileReading: (listener: () => void) => void
   // The restored session is in place: main may release a held command.
   readonly cliReady: () => void
   // Main says each time the window enters or leaves full screen.
