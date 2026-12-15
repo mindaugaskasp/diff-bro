@@ -48,6 +48,25 @@ test('reduced motion takes every duration to zero', async ({ page }) => {
   }
 })
 
+// Opacity only, so the tour and the geometry specs measure the final box at once.
+test('a dialog fades in and takes focus at once', async ({ page }) => {
+  await openSettings(page)
+  const entering = await page.evaluate(() => {
+    const panel = document.querySelector('.dialog')
+    const style = getComputedStyle(panel)
+    const keyframes = [...document.styleSheets]
+      .flatMap((sheet) => [...sheet.cssRules])
+      .find((rule) => rule instanceof CSSKeyframesRule && rule.name === style.animationName)
+    return {
+      name: style.animationName,
+      ms: parseFloat(style.animationDuration) * 1000,
+      properties: [...(keyframes?.cssRules ?? [])].flatMap((frame) => [...frame.style]),
+      isFocused: panel.contains(document.activeElement)
+    }
+  })
+  expect(entering).toEqual({ name: 'dialog-in', ms: 120, properties: ['opacity'], isFocused: true })
+})
+
 test('a Mermaid drag pans with the pointer, and zoom still eases', async ({ page }) => {
   await showPanel(page, 'snippets')
   const row = page.getByText('Example — Mermaid diagram', { exact: true })

@@ -392,6 +392,13 @@
   border: 1px solid var(--dialog-edge);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-3);
+  animation: dialog-in var(--motion-fast) var(--ease-standard);
+}
+/* Opacity only: the panel's box is final from its first frame, for the tour and focus alike. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+  }
 }
 .dialog-header,
 .dialog-actions {
