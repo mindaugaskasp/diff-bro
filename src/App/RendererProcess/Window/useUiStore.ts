@@ -13,10 +13,15 @@ import { useSettingsStore } from '../Settings/useSettingsStore'
 
 const TIMERS = new RowTimers()
 const ZOOM_KEPT_AS = 'zoom'
+const OUTPUT_ZOOM_KEPT_AS = 'outputZoom'
 
 // The window's chrome: which dialog, panel or palette is open.
 export const useUiStore = defineStore('ui', {
-  state: (): UiState => ({ ...uiAtRest(), diffZoom: keptZoom(storedJson(ZOOM_KEPT_AS, null)) }),
+  state: (): UiState => ({
+    ...uiAtRest(),
+    diffZoom: keptZoom(storedJson(ZOOM_KEPT_AS, null)),
+    outputZoom: keptZoom(storedJson(OUTPUT_ZOOM_KEPT_AS, null))
+  }),
   getters: {
     // Every DialogShell counts itself in and out; the palette and the viewer are not shells.
     hasOpenDialog: (state): boolean =>
@@ -66,6 +71,10 @@ export const useUiStore = defineStore('ui', {
     zoomDiff(direction: number): void {
       this.diffZoom = steppedZoom(this.diffZoom, direction)
       storeText(ZOOM_KEPT_AS, JSON.stringify({ level: this.diffZoom }))
+    },
+    zoomOutput(direction: number): void {
+      this.outputZoom = steppedZoom(this.outputZoom, direction)
+      storeText(OUTPUT_ZOOM_KEPT_AS, JSON.stringify({ level: this.outputZoom }))
     },
     openMermaid(name: string, code: string, theme = ''): void {
       this.mermaidView = { name, code, theme }

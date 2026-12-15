@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RunnerClient } from '../../../../src/Modules/Runner/Contract/RunnerClient'
+import { isInRunPane } from '../../../../src/Modules/Runner/Renderer/isInRunPane'
 import RunPane from '../../../../src/Modules/Runner/Renderer/RunPane.vue'
+import { MOD } from '../../../../src/Shared/Ui/Keyboard/mod'
 import AppIcon from '../../../../src/Shared/Ui/Icons/AppIcon.vue'
 import { type Mounted, type PropsOf, mountComponent } from '../../../Shared/Ui/mountComponent'
 import { type Harness, STATUS, runnerHarness } from './runnerHarness'
@@ -17,7 +19,7 @@ function mountPane(changes: Parameters<typeof runnerHarness>[0] = {}): Shown {
   const tab = snippetTab(harness.store)
   const mounted = mountComponent(
     RunPane,
-    { tabKey: 'tab-1', snippetRun: tab.snippetRun },
+    { tabKey: 'tab-1', snippetRun: tab.snippetRun, zoom: 1, zoomLabel: '100%' },
     { pinia: harness.pinia }
   )
   return { ...harness, ...tab, ...mounted }
@@ -44,6 +46,8 @@ const shownIcon = (shown: Shown, selector: string): string =>
 const buttonNamed = (shown: Shown, name: string): HTMLElement =>
   shown.find(`.run-head button[aria-label="${name}"]`)
 
+const RESET_ZOOM = `Reset zoom (${MOD}0)`
+
 describe('RunPane', () => {
   afterEach(() => {
     vi.useRealTimers()
@@ -65,7 +69,7 @@ describe('RunPane', () => {
     expect(shown.find('.run-details').textContent).toBe('Python 3.12.1 · 2 s')
     expect(
       shown.findAll('.run-head button').map((button) => button.getAttribute('aria-label'))
-    ).toEqual(['Close'])
+    ).toEqual(['Zoom out', RESET_ZOOM, 'Zoom in', 'Close'])
   })
 
   it('shows the output, errors marked, and how the run ended', async () => {
@@ -129,7 +133,10 @@ describe('RunPane', () => {
 
   it('keeps the output as a snippet, clears it, and closes', async () => {
     const shown = await finishedPane()
-    shown.findAll('.run-head button')[0]?.click()
+    shown
+      .findAll('.run-head button')
+      .find((button) => button.textContent.trim() === 'Save as snippet')
+      ?.click()
     expect(shown.kept).toEqual(['one\ntwo\n'])
     buttonNamed(shown, 'Clear').click()
     await shown.settle()
@@ -152,5 +159,28 @@ describe('RunPane', () => {
     shown.output({ ...OUT, stream: 'out', text: 'four\n' })
     await shown.settle()
     expect(pane.scrollTop).toBe(500)
+  })
+
+  it('reads its output at its own zoom, and shows the level between its steps', async () => {
+    const shown = await finishedPane()
+    await shown.setProps({ zoom: 1.25, zoomLabel: '125%' })
+    expect(shown.find('.run-pane').style.getPropertyValue('--run-zoom')).toBe('1.25')
+    expect(buttonNamed(shown, RESET_ZOOM).textContent.trim()).toBe('125%')
+  })
+
+  it('steps its zoom out, back to 100% and in', async () => {
+    const shown = await finishedPane()
+    for (const name of ['Zoom out', RESET_ZOOM, 'Zoom in']) buttonNamed(shown, name).click()
+    expect(shown.emissions('zoom')).toEqual([[-1], [0], [1]])
+  })
+
+  it('takes keyboard focus in its output, which counts as inside the pane', async () => {
+    const shown = await finishedPane()
+    const out = shown.find('.run-out')
+    expect(out.tabIndex).toBe(0)
+    expect(isInRunPane(out)).toBe(true)
+    expect(isInRunPane(buttonNamed(shown, 'Close'))).toBe(true)
+    expect(isInRunPane(shown.root.ownerDocument.body)).toBe(false)
+    expect(isInRunPane(null)).toBe(false)
   })
 })

@@ -26,6 +26,8 @@ export interface UiState {
   sidebarTags: string[]
   // How closely document content is read; not the window's zoom. Kept until reset.
   diffZoom: number
+  // The snippet run output's own zoom, one for every pane. Kept until reset.
+  outputZoom: number
   // The Snippets tour's hooks into Fill in.
   lastSnippetFill: { readonly snippetId: string | null } | null
   ['prefillFillDates']: boolean

@@ -436,6 +436,11 @@ Zoom belongs to the COMPARISON, not to the window.
   a kept value is held to the ladder's ends, a corrupt one is 100%. Settings
   drafts it like its other controls, so a discard keeps a zoom made before it
   opened
+- A snippet's run output pane has its own level, on the same ladder: with focus
+  inside the pane `Cmd +/-/0` (and the pane's own `− 100% +`) zoom only the
+  pane, anywhere else they zoom the document. One level for every pane, kept in
+  `outputZoom.json` until its Reset; no Settings control writes it, so a draft
+  never holds it
 - Chromium's own zoom is pinned off at the frame — `setVisualZoomLevelLimits(1, 1)`
   plus a `zoom-changed` reset, because pinch and Ctrl+wheel are two more ways in
   besides the accelerators

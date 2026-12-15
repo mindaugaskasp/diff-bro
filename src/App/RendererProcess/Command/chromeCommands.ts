@@ -1,3 +1,4 @@
+import { isInRunPane } from '../../../Modules/Runner/renderer'
 import { isSnippetTab } from '../../../Modules/Tabs/renderer'
 import type { CommandRow } from './CommandRow'
 import type { CommandStores } from './CommandStores'
@@ -8,7 +9,7 @@ const SETTINGS_PAGES: readonly (readonly [string, string | null])[] = [
   ['settings-tours', 'tours']
 ]
 
-// Zoom belongs to the comparison, not to the window.
+// Zoom belongs to the document, not to the window; a focused run output zooms alone.
 const ZOOMS: readonly (readonly [string, number])[] = [
   ['zoom-in', 1],
   ['zoom-out', -1],
@@ -52,7 +53,8 @@ export const CHROME_COMMANDS: readonly CommandRow[] = [
   ...ZOOMS.map(([action, direction]): CommandRow => ({
     action,
     run: ({ ui: shell }: CommandStores): void => {
-      shell.zoomDiff(direction)
+      if (isInRunPane(document.activeElement)) shell.zoomOutput(direction)
+      else shell.zoomDiff(direction)
     }
   })),
   ...SETTINGS_PAGES.map(([action, page]): CommandRow => ({

@@ -1,5 +1,6 @@
 export type { RunnerClient } from './Contract/RunnerClient'
 export { createRunnerStore } from './Renderer/createRunnerStore'
+export { isInRunPane } from './Renderer/isInRunPane'
 export { default as LanguagesSettings } from './Renderer/LanguagesSettings.vue'
 export { default as RunButton } from './Renderer/RunButton.vue'
 export { default as RunGutterButton } from './Renderer/RunGutterButton.vue'

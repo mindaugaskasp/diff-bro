@@ -22,7 +22,8 @@ const STORES = [
   'mergePanes',
   'tools',
   'tagSections',
-  'zoom'
+  'zoom',
+  'outputZoom'
 ]
 const KEY_FILES = [
   'identity.key',
@@ -49,7 +50,7 @@ const NOT_STORES = [
 ]
 
 describe('the named stores', () => {
-  it('are these fifteen, and no other', () => {
+  it('are these sixteen, and no other', () => {
     expect(STORE_NAMES).toEqual(STORES)
     for (const name of STORES) expect(isStoreName(name)).toBe(true)
   })

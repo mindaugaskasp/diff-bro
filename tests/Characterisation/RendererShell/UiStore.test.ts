@@ -145,6 +145,12 @@ function zoomAfterRelaunch(kept: string): number {
   return uiShelf().diffZoom
 }
 
+function outputZoomAfterRelaunch(kept: string): number {
+  localStorage.setItem('diffbro.outputZoom', kept)
+  setActivePinia(createPinia())
+  return uiShelf().outputZoom
+}
+
 describe('the comparison zoom and the snippet save', () => {
   it('steps the zoom the way the comparison steps it', () => {
     const shell = uiShelf()
@@ -170,6 +176,33 @@ describe('the comparison zoom and the snippet save', () => {
     expect(zoomAfterRelaunch('{"level":1.5}')).toBe(1.5)
     expect(zoomAfterRelaunch('{"level":40}')).toBe(3)
     expect(zoomAfterRelaunch('{"level":')).toBe(ZOOM_DEFAULT)
+  })
+
+  it('steps the output pane on the same ladder, apart from the document', () => {
+    const shell = uiShelf()
+    shell.zoomOutput(1)
+    shell.zoomOutput(1)
+    expect(shell.outputZoom).toBe(steppedZoom(steppedZoom(ZOOM_DEFAULT, 1), 1))
+    expect(shell.diffZoom).toBe(ZOOM_DEFAULT)
+    shell.zoomOutput(0)
+    expect(shell.outputZoom).toBe(ZOOM_DEFAULT)
+  })
+
+  it('keeps the output pane zoom in its own file, the reset with it', () => {
+    const shell = uiShelf()
+    shell.zoomOutput(-1)
+    expect(localStorage.getItem('diffbro.outputZoom')).toBe(
+      JSON.stringify({ level: steppedZoom(ZOOM_DEFAULT, -1) })
+    )
+    expect(localStorage.getItem('diffbro.zoom')).toBeNull()
+    shell.zoomOutput(0)
+    expect(localStorage.getItem('diffbro.outputZoom')).toBe(JSON.stringify({ level: ZOOM_DEFAULT }))
+  })
+
+  it('comes back at the kept output pane zoom, held to the ladder', () => {
+    expect(outputZoomAfterRelaunch('{"level":1.5}')).toBe(1.5)
+    expect(outputZoomAfterRelaunch('{"level":40}')).toBe(3)
+    expect(outputZoomAfterRelaunch('{"level":')).toBe(ZOOM_DEFAULT)
   })
 
   it('counts each request to save the snippet in front', () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { MermaidPreview } from '../../../Modules/Comparison/renderer'
-import { RunButton, RunGutterButton, RunPane } from '../../../Modules/Runner/renderer'
+import { RunButton, RunGutterButton } from '../../../Modules/Runner/renderer'
 import {
   SnippetRepairConfirm,
   SnippetSecretMask,
@@ -29,6 +29,7 @@ import { useSnippetFileDrop } from './useSnippetFileDrop'
 import { useSnippetInlineEdit } from './useSnippetInlineEdit'
 import { useSnippetTabDraft } from './Draft/useSnippetTabDraft'
 import { useTabContent } from '../Tabs/useTabContent'
+import TabRunPane from '../Runner/TabRunPane.vue'
 import { useTabRun } from '../Runner/useTabRun'
 import { useTabsStore } from '../Tabs/useTabsStore'
 
@@ -181,7 +182,7 @@ const { canCompare, compareWith } = useSnippetCompare(editing, draft.secret)
           @enter="snippetRun.gutter.enter()"
           @leave="snippetRun.gutter.leave()"
         />
-        <RunPane :tab-key="tab.id" :snippet-run="snippetRun" />
+        <TabRunPane :tab-key="tab.id" :snippet-run="snippetRun" />
         <p v-if="editMode && !content.trim()" class="required-hint">
           {{ $t('snippetEditorDialog.aSnippetNeedsContentTo') }}
         </p>

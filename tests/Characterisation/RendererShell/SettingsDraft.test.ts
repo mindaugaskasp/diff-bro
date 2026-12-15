@@ -137,6 +137,18 @@ describe('the zoom', () => {
   })
 })
 
+describe("the output pane's zoom", () => {
+  it('is no Settings control: a discard leaves it, on screen and on disk', () => {
+    useUiStore().zoomOutput(1)
+    const { draft } = mountDraft()
+    useUiStore().zoomOutput(1)
+    expect(draft.isDirty.value).toBe(false)
+    draft.requestClose()
+    expect(useUiStore().outputZoom).toBe(1.25)
+    expect(files['outputZoom']).toBe(JSON.stringify({ level: 1.25 }))
+  })
+})
+
 describe('whether the draft has changed', () => {
   it('is clean as it opens', () => {
     expect(mountDraft().draft.isDirty.value).toBe(false)

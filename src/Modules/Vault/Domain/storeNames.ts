@@ -16,5 +16,6 @@ export const STORE_NAMES = [
   'mergePanes',
   'tools',
   'tagSections',
-  'zoom'
+  'zoom',
+  'outputZoom'
 ] as const

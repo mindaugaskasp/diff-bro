@@ -31,6 +31,7 @@ export interface UiShelf {
   sidebarQuery: string
   sidebarTags: string[]
   diffZoom: number
+  outputZoom: number
   lastSnippetFill: unknown
   ['prefillFillDates']: boolean
   snippetSaveRequest: number
@@ -50,6 +51,7 @@ export interface UiShelf {
   clearNewRow: (id: string) => void
   requestSnippetSave: () => void
   zoomDiff: (direction: number) => void
+  zoomOutput: (direction: number) => void
   openMermaid: (name: string, code: string, theme?: string) => void
   closeMermaid: () => void
   openToolsPalette: () => void

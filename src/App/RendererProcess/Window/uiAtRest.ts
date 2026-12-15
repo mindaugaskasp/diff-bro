@@ -14,6 +14,7 @@ export const uiAtRest = (): UiState => ({
   sidebarQuery: '',
   sidebarTags: [],
   diffZoom: ZOOM_DEFAULT,
+  outputZoom: ZOOM_DEFAULT,
   lastSnippetFill: null,
   ['prefillFillDates']: false,
   snippetSaveRequest: 0,

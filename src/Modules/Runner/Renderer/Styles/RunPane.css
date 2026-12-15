@@ -49,6 +49,17 @@
 .run-gap {
   flex: 1;
 }
+.run-zoom {
+  display: inline-flex;
+  align-items: center;
+}
+.run-zoom-level {
+  font-variant-numeric: tabular-nums;
+}
+.run-out:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
 .run-out {
   flex: 1;
   min-height: 0;
@@ -56,7 +67,7 @@
   padding: var(--space-1) var(--space-3) var(--space-3);
   overflow: auto;
   font-family: var(--font-mono);
-  font-size: var(--font-sm);
+  font-size: calc(var(--font-sm) * var(--run-zoom, 1));
   line-height: 1.55;
   color: var(--text);
   white-space: pre-wrap;
