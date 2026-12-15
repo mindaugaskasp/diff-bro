@@ -14,6 +14,7 @@ import JsonTree from './JsonTree.vue'
 import { offerToolOutput } from '../ToolPanel/offerToolOutput'
 import { useCopy } from '../ToolPanel/useCopy'
 import { useToolDraft } from '../ToolPanel/useToolDraft'
+import { useSettledText } from './useSettledText'
 
 const props = withDefaults(defineProps<{ isCompact?: boolean; copyText: CopyText }>(), {
   isCompact: false
@@ -39,6 +40,7 @@ const modes = computed<{ id: JsonMode; label: string }[]>(() => [
   { id: 'sort', label: t('toolJson.sortKeys') }
 ])
 const input = useToolDraft('json.input')
+const settledInput = useSettledText(input)
 const mode = ref<JsonMode>('pretty')
 const filter = ref('')
 
@@ -64,13 +66,16 @@ function filteredOf(tree: unknown, path: string): Filtered {
   }
 }
 
-const parsed = computed(() => parsedOf(input.value.trim()))
+const parsed = computed(() => parsedOf(settledInput.value.trim()))
 const filtered = computed<Filtered>(() =>
   parsed.value.hasTree ? filteredOf(parsed.value.tree, filter.value.trim()) : { hasTree: false }
 )
 const shaped = computed(() =>
   filtered.value.hasTree ? stringifyJson(filtered.value.tree, mode.value) : ''
 )
+// Colouring every line of a long result put a node on the page per token.
+const MAX_COLOURED_LINES = 2000
+const isShapedPlain = computed(() => shaped.value.split('\n').length > MAX_COLOURED_LINES)
 const shapedLines = computed(() => miniLines(shaped.value, 'json'))
 const shownTree = computed(() =>
   mode.value === 'sort' && filtered.value.hasTree
@@ -129,8 +134,9 @@ offerToolOutput(
               <AppIcon :name="copied ? 'check' : 'copy'" />
             </button>
           </div>
+          <pre v-if="isShapedPlain" class="tjs-text">{{ shaped }}</pre>
           <!-- prettier-ignore — whitespace between these tags renders. -->
-          <pre class="tjs-text"><div
+          <pre v-else class="tjs-text"><div
             v-for="(spans, i) in shapedLines"
             :key="i"
           ><span

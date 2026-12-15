@@ -40,6 +40,11 @@
 .hl-text.plain {
   color: var(--text);
 }
+/* One unwrapped line of a large paste was laid out and painted whole on every key. */
+.hl-text.long {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .hl-text:focus-visible {
   outline: none;
   border-color: var(--accent);

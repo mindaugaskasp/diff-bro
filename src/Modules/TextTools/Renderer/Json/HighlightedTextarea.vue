@@ -7,8 +7,16 @@ const props = withDefaults(
   { placeholder: '' }
 )
 const text = defineModel<string>({ required: true })
-const { textareaEl, overlayEl, lines, isPlain, onScroll, onCompositionStart, onCompositionEnd } =
-  useHighlightedInput({ text, language: toRef(props, 'language') })
+const {
+  textareaEl,
+  overlayEl,
+  lines,
+  isPlain,
+  isPastCap,
+  onScroll,
+  onCompositionStart,
+  onCompositionEnd
+} = useHighlightedInput({ text, language: toRef(props, 'language') })
 
 // Function refs: a string ref to a binding the script never reads is one the
 // type checker calls unused.
@@ -35,7 +43,7 @@ const bindOverlay = (element: unknown): void => {
       :ref="bindTextarea"
       v-model="text"
       class="hl-text"
-      :class="{ plain: isPlain }"
+      :class="{ plain: isPlain, long: isPastCap }"
       :placeholder="placeholder"
       :aria-label="label"
       spellcheck="false"

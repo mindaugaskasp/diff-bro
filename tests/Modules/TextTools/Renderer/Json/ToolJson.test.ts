@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import ToolJson from '../../../../../src/Modules/TextTools/Renderer/Json/ToolJson.vue'
 import { TOOL_OUTPUT_OFFER } from '../../../../../src/Modules/TextTools/Renderer/ToolPanel/toolOutputOffer'
 import {
@@ -88,5 +88,24 @@ describe('ToolJson', () => {
     await press(panel, 'Copy')
     expect(clipboard.copied).toEqual(['[1]'])
     expect(isTicked(buttonNamed(panel, 'Copy'))).toBe(true)
+  })
+
+  it('works a large input out once typing pauses, and shows a long result uncoloured', async () => {
+    vi.useFakeTimers()
+    try {
+      const panel = mountPart(ToolJson, { copyText })
+      const large = JSON.stringify({
+        items: Array.from({ length: 2500 }, (_unused, id) => ({ id }))
+      })
+      await paste(panel, large)
+      expect(panel.root.querySelector('.tjs-ctrls')).toBeNull()
+      await vi.advanceTimersByTimeAsync(120)
+      const shaped = panel.find('pre.tjs-text')
+      expect([shaped.children.length, shaped.textContent.split('\n').length]).toEqual([0, 7504])
+      expect(shaped.textContent.startsWith('{\n  "items": [')).toBe(true)
+      panel.unmount()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

@@ -84,9 +84,9 @@ describe('useHighlightedInput', () => {
 
   it('stops tokenizing a body past the cap', () => {
     const { input, text } = inputOf('x'.repeat(20_000), 'plaintext')
-    expect(input.isPlain.value).toBe(false)
+    expect([input.isPlain.value, input.isPastCap.value]).toEqual([false, false])
     text.value = 'x'.repeat(20_001)
-    expect(input.isPlain.value).toBe(true)
+    expect([input.isPlain.value, input.isPastCap.value]).toEqual([true, true])
     expect(input.lines.value).toEqual([])
   })
 

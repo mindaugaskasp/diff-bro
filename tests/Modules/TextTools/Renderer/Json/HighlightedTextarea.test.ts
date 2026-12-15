@@ -44,6 +44,12 @@ describe('HighlightedTextarea', () => {
     textarea.dispatchEvent(new CompositionEvent('compositionend'))
     await field.settle()
     expect(textarea.classList.contains('plain')).toBe(false)
+    expect(textarea.classList.contains('long')).toBe(false)
+  })
+
+  it('wraps a body past the colouring cap, plain', () => {
+    const textarea = mountField('x'.repeat(20_001)).find('textarea')
+    expect(['plain', 'long'].map((name) => textarea.classList.contains(name))).toEqual([true, true])
   })
 
   it('scrolls the colour layer with the field', () => {

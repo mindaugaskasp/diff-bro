@@ -16,12 +16,29 @@ export interface HighlightedInput {
   readonly lines: ComputedRef<MiniSpan[][]>
   // No colour: an input method is composing, or the body is past the cap.
   readonly isPlain: ComputedRef<boolean>
+  readonly isPastCap: ComputedRef<boolean>
   readonly onScroll: () => void
   readonly onCompositionStart: () => void
   readonly onCompositionEnd: () => void
 }
 
 const isBlank = (spans: readonly MiniSpan[]): boolean => spans.length === 1 && spans[0]?.text === ''
+
+type Composing = Pick<HighlightedInput, 'onCompositionStart' | 'onCompositionEnd'>
+
+// Transparent text hides a composition until it commits.
+function composition(): Composing & { readonly isComposing: Ref<boolean> } {
+  const isComposing = ref(false)
+  return {
+    isComposing,
+    onCompositionStart: (): void => {
+      isComposing.value = true
+    },
+    onCompositionEnd: (): void => {
+      isComposing.value = false
+    }
+  }
+}
 
 // Syntax colour behind an editable textarea, which cannot paint coloured runs
 // itself: a transparent-text textarea over a <pre> of these lines. The two stay
@@ -32,9 +49,9 @@ export function useHighlightedInput(body: {
 }): HighlightedInput {
   const textareaEl = ref<HTMLTextAreaElement | null>(null)
   const overlayEl = ref<HTMLElement | null>(null)
-  // Transparent text hides a composition until it commits.
-  const isComposing = ref(false)
-  const isPlain = computed(() => isComposing.value || (body.text.value ?? '').length > MAX_CHARS)
+  const { isComposing, ...composing } = composition()
+  const isPastCap = computed(() => (body.text.value ?? '').length > MAX_CHARS)
+  const isPlain = computed(() => isComposing.value || isPastCap.value)
   const lines = computed(() => {
     if (isPlain.value) return []
     return miniLines(body.text.value ?? '', body.language.value).map((spans) =>
@@ -47,12 +64,5 @@ export function useHighlightedInput(body: {
     overlayEl.value.scrollTop = textareaEl.value.scrollTop
     overlayEl.value.scrollLeft = textareaEl.value.scrollLeft
   }
-  const onCompositionStart = (): void => {
-    isComposing.value = true
-  }
-  const onCompositionEnd = (): void => {
-    isComposing.value = false
-  }
-
-  return { textareaEl, overlayEl, lines, isPlain, onScroll, onCompositionStart, onCompositionEnd }
+  return { textareaEl, overlayEl, lines, isPlain, isPastCap, onScroll, ...composing }
 }
