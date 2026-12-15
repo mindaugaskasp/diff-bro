@@ -1,8 +1,7 @@
-const QUICKLOOK_SHORTCUT = 'CommandOrControl+Shift+Space'
+const QUICKLOOK_SHORTCUT = 'Control+Alt+Space'
 
-// Ctrl+Shift+Space is parameter info in most Windows editors: taken by
-// the whole system, it fights whatever is being typed into.
-const BY_PLATFORM: Readonly<Record<string, string>> = { win32: 'Control+Alt+Space' }
+// Not ⌘⇧Z / Ctrl+Shift+Z: the binding is global, and that is Redo in every app.
+const BY_PLATFORM: Readonly<Record<string, string>> = { darwin: 'Alt+Space' }
 
 // The binding of the quick look-up where none was chosen. Both processes
 // ask here: the window stores and shows it, main registers it.

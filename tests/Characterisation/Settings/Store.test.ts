@@ -219,7 +219,7 @@ describe('the size a dialog was left at', () => {
 describe('the shortcut of the quick look-up', () => {
   it('is kept where it may be one, and says so', () => {
     const settings = desk.open()
-    expect(settings.quickLookShortcut).toBe('CommandOrControl+Shift+Space')
+    expect(settings.quickLookShortcut).toBe('Control+Alt+Space')
     expect(settings.setQuickLookShortcut('Alt+Shift+D')).toBe(true)
     expect([settings.quickLookShortcut, desk.storedSettings()['quickLookShortcut']]).toEqual([
       'Alt+Shift+D',
@@ -230,12 +230,9 @@ describe('the shortcut of the quick look-up', () => {
   it('stays as it was where what is offered may not be one, and nothing is written', () => {
     const settings = desk.open()
     expect(settings.setQuickLookShortcut('Space')).toBe(false)
-    expect([settings.quickLookShortcut, desk.storedText()]).toEqual([
-      'CommandOrControl+Shift+Space',
-      null
-    ])
+    expect([settings.quickLookShortcut, desk.storedText()]).toEqual(['Control+Alt+Space', null])
     desk.putStoredSettings({ quickLookShortcut: 'garbage' })
-    expect(desk.open().quickLookShortcut).toBe('CommandOrControl+Shift+Space')
+    expect(desk.open().quickLookShortcut).toBe('Control+Alt+Space')
   })
 })
 

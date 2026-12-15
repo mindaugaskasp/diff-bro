@@ -258,7 +258,7 @@ describe('bringing the main window back', () => {
   })
 })
 
-const DEFAULT_SHORTCUT = 'CommandOrControl+Shift+Space'
+const DEFAULT_SHORTCUT = 'Control+Alt+Space'
 
 async function quickLookShell(launch: Launch = {}): Promise<Shell> {
   const shell = await launchShell(launch)
@@ -272,7 +272,7 @@ describe('the global shortcut at start', () => {
       `register ${DEFAULT_SHORTCUT}`
     ])
     expect((await quickLookShell({ platform: 'darwin' })).electron.shortcuts.asked).toEqual([
-      `register ${DEFAULT_SHORTCUT}`
+      'register Alt+Space'
     ])
   })
 

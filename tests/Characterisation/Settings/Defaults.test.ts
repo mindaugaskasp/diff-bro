@@ -35,12 +35,12 @@ describe('settings read from an empty file', () => {
       autoBackupHours: 6,
       examplesSeeded: false,
       recentTools: [],
-      quickLookShortcut: 'CommandOrControl+Shift+Space',
+      quickLookShortcut: 'Control+Alt+Space',
       closeToTray: true,
       userTheme: 'system',
       theme: 'light'
     })
-    expect(DEFAULT_QUICKLOOK_SHORTCUT).toBe('CommandOrControl+Shift+Space')
+    expect(DEFAULT_QUICKLOOK_SHORTCUT).toBe('Control+Alt+Space')
   })
 })
 
@@ -112,9 +112,9 @@ describe('settings read from a file that states them', () => {
     ).toEqual([
       'Alt+Shift+D',
       'CommandOrControl+Shift+Space',
-      'CommandOrControl+Shift+Space',
-      'CommandOrControl+Shift+Space',
-      'CommandOrControl+Shift+Space'
+      'Control+Alt+Space',
+      'Control+Alt+Space',
+      'Control+Alt+Space'
     ])
     expect(settingsState({ quickLookShortcut: 'Alt+Shift+D' })).not.toHaveProperty(
       'quickLookShortcutMigrated'

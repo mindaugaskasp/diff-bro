@@ -1,5 +1,6 @@
 const GLYPHS: Readonly<Record<string, readonly [mac: string, other: string]>> = {
   ['CommandOrControl']: ['⌘', 'Ctrl'],
+  ['Control']: ['⌃', 'Ctrl'],
   ['Alt']: ['⌥', 'Alt'],
   ['Shift']: ['⇧', 'Shift'],
   ['Super']: ['⌘', 'Super']
