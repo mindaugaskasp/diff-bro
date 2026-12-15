@@ -33,7 +33,20 @@ function themeName(): string {
   return typeof theme === 'string' ? theme : ''
 }
 
-const modelOf = (side: EditorSide): Model => monaco.editor.createModel(side.text, side.language)
+let modelCount = 0
+
+// Named, so Monaco files its options under the name it later looks them up
+// by: unnamed, the first editor option changed (a zoom step) re-guessed the
+// indentation and re-parsed the brackets of every line, on every model.
+function modelOf(side: EditorSide): Model {
+  modelCount += 1
+  const name = monaco.Uri.from({
+    scheme: 'inmemory',
+    authority: 'diff',
+    path: `/${String(modelCount)}`
+  })
+  return monaco.editor.createModel(side.text, side.language, name)
+}
 
 const viewOptions = (view: EditorView): monaco.editor.IDiffEditorOptions => ({
   renderSideBySide: view.isSideBySide,

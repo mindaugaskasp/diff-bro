@@ -7,22 +7,27 @@ import { cameraScroller } from '../../../../src/Modules/ImageExport/renderer'
 
 interface Made {
   readonly calls: (readonly unknown[])[]
+  readonly names: string[]
   editor: object
 }
 
-const made = vi.hoisted((): Made => ({ calls: [], editor: {} }))
+const made = vi.hoisted((): Made => ({ calls: [], names: [], editor: {} }))
 
 vi.mock('monaco-editor', () => ({
+  Uri: { from: (parts: { path: string }): string => `diff:${parts.path}` },
   editor: {
     EditorOption: { fontInfo: 'fontInfo' },
     EditorOptions: { fontFamily: { defaultValue: 'mono' } },
     remeasureFonts: (): void => undefined,
-    createModel: (text: string, language: string): object => ({
-      text,
-      dispose: (): void => {
-        made.calls.push(['disposeModel', text, language])
+    createModel: (text: string, language: string, name: string): object => {
+      made.names.push(name)
+      return {
+        text,
+        dispose: (): void => {
+          made.calls.push(['disposeModel', text, language])
+        }
       }
-    }),
+    },
     createDiffEditor: (host: unknown, options: unknown): object => {
       made.calls.push(['createDiffEditor', host, options])
       return made.editor
@@ -83,6 +88,7 @@ const namesOf = (): unknown[] => made.calls.map((call) => call[0])
 beforeEach(() => {
   setActivePinia(createPinia())
   made.calls.length = 0
+  made.names.length = 0
   cameraScroller.register(null)
 })
 
@@ -98,6 +104,17 @@ describe('diffWorkbench.open', () => {
       expect.objectContaining({ theme: 'diffbro', renderSideBySide: true })
     ])
     expect(cameraScroller.current()).not.toBeNull()
+  })
+
+  it('names each text it shows, and never two alike', () => {
+    made.editor = fakeDiffEditor([]).editor
+    const diff = diffWorkbench().open(document.createElement('div'), VIEW)
+    diff.show(LEFT, RIGHT)
+    diff.show(RIGHT, LEFT)
+    const { names } = made
+    expect(names).toHaveLength(4)
+    expect(new Set(names).size).toBe(4)
+    expect(names.every((name) => name.startsWith('diff:/'))).toBe(true)
   })
 
   it('shows new texts, letting go of the old ones only after', () => {

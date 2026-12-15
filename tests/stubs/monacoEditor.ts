@@ -36,7 +36,11 @@ export const editor = {
   addKeybindingRules: ignore
 }
 export const languages = { register: ignore, setMonarchTokensProvider: ignore }
+const uris = {
+  from: (parts: { scheme: string; authority?: string; path?: string }): string =>
+    `${parts.scheme}://${parts.authority ?? ''}${parts.path ?? ''}`
+}
 const keyCodes = {}
 const keyMods = {}
-export { keyCodes as KeyCode, keyMods as KeyMod }
-export default { editor, languages, KeyCode: keyCodes, KeyMod: keyMods, Range }
+export { keyCodes as KeyCode, keyMods as KeyMod, uris as Uri }
+export default { editor, languages, KeyCode: keyCodes, KeyMod: keyMods, Range, Uri: uris }
