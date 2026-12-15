@@ -11,7 +11,7 @@ import {
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   SHIM_NAME,
   discardDraft,
@@ -33,17 +33,15 @@ const DRAFT = { name: 'Rūta', language: 'sql', content: 'SELECT 1 — 日本語
 const MINUTE = 60_000
 
 let root = ''
-let savedTmpdir: string | undefined
 
 beforeEach(() => {
-  savedTmpdir = process.env['TMPDIR']
   root = mkdtempSync(join(tmpdir(), 'diffbro-cli-test-'))
-  process.env['TMPDIR'] = root
+  // os.tmpdir() reads TMPDIR on POSIX, TEMP then TMP on Windows.
+  for (const name of ['TMPDIR', 'TEMP', 'TMP']) vi.stubEnv(name, root)
 })
 
 afterEach(() => {
-  if (savedTmpdir === undefined) delete process.env['TMPDIR']
-  else process.env['TMPDIR'] = savedTmpdir
+  vi.unstubAllEnvs()
   rmSync(root, { force: true, recursive: true })
 })
 

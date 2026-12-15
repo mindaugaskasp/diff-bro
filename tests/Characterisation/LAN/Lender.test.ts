@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   openSealedWith,
@@ -77,7 +78,7 @@ describe('what the LAN module is lent: the library', () => {
 describe('what the LAN module is lent: the machine', () => {
   it('keeps its files in the profile folder', async () => {
     const lender = await loadLender()
-    expect(call(lender, 'profileFile', 'lan.json')).toBe('/profiles/jane/lan.json')
+    expect(call(lender, 'profileFile', 'lan.json')).toBe(join('/profiles/jane', 'lan.json'))
   })
 
   it('reads the platform, the variables and the machine’s name as the OS has them', async () => {

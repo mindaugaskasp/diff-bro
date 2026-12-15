@@ -1,6 +1,6 @@
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { startCli } from '../../../../src/Modules/Cli/index'
 
@@ -43,7 +43,8 @@ function channelsWith(isConfirmed: boolean): Channels {
   }
 }
 
-const target = (): string => join(home, '.local', 'bin', 'diffbro')
+// The shim place says linux: its separators, whatever runs the test.
+const target = (): string => posix.join(home, '.local', 'bin', 'diffbro')
 
 describe('the shim channels', () => {
   it('are served under the names the preload invokes', () => {

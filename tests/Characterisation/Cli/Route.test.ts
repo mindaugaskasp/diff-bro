@@ -1,4 +1,5 @@
 import { tmpdir } from 'node:os'
+import { resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   HOME,
@@ -18,7 +19,9 @@ import {
 afterEach(closeRouting)
 
 const EXE = '/opt/diffbro/diffbro'
-const COMPARE = { name: 'compare', files: ['/work/a.json', '/work/b.json'], transient: false }
+// Where a path the shell gave resolves on the running platform: /work is D:\work on Windows.
+const atWork = (name: string): string => resolve('/work', name)
+const COMPARE = { name: 'compare', files: [atWork('a.json'), atWork('b.json')], transient: false }
 
 describe('a launch that delivers nothing', () => {
   it('reports a malformed command in the terminal, and tells the renderer nothing', async () => {
@@ -145,8 +148,8 @@ describe('the paths a command carries', () => {
     const page = newPage()
     rendererReady(page)
     routing.routeCliArgv([EXE, './notes.txt'], '/work')
-    expect(commandsSent(page)).toEqual([{ name: 'open-with', files: ['/work/notes.txt'] }])
-    expect(eventsOf('allow')).toEqual(['/work/notes.txt'])
+    expect(commandsSent(page)).toEqual([{ name: 'open-with', files: [atWork('notes.txt')] }])
+    expect(eventsOf('allow')).toEqual([atWork('notes.txt')])
   })
 
   it('reads several files as one Open With, which the parser alone would call unknown', async () => {
@@ -157,7 +160,7 @@ describe('the paths a command carries', () => {
     routing.routeCliArgv([EXE, '/notes/a.txt', '/notes/b.txt'], '/work')
     expect(eventsOf('stderr')).toEqual([])
     expect(commandsSent(page)).toEqual([
-      { name: 'open-with', files: ['/notes/a.txt', '/notes/b.txt'] }
+      { name: 'open-with', files: [resolve('/notes/a.txt'), resolve('/notes/b.txt')] }
     ])
   })
 
@@ -168,7 +171,7 @@ describe('the paths a command carries', () => {
     rendererReady(page)
     routing.routeCliArgv([EXE, './notes.txt'])
     expect(commandsSent(page)).toEqual([
-      { name: 'open-with', files: [`${process.cwd()}/notes.txt`] }
+      { name: 'open-with', files: [resolve(process.cwd(), 'notes.txt')] }
     ])
   })
 
@@ -180,7 +183,7 @@ describe('the paths a command carries', () => {
     rendererReady(page)
     routing.routeCliArgv(['/repo/electron', entry, './notes.txt'], '/work')
     routing.routeCliArgv(['/repo/electron', entry], '/work')
-    expect(commandsSent(page)).toEqual([{ name: 'open-with', files: ['/work/notes.txt'] }])
+    expect(commandsSent(page)).toEqual([{ name: 'open-with', files: [atWork('notes.txt')] }])
   })
 
   it('vouches for both sides of a comparison, resolved against the shell’s folder', async () => {
@@ -189,7 +192,7 @@ describe('the paths a command carries', () => {
     const page = newPage()
     rendererReady(page)
     routing.routeCliArgv([EXE, 'compare', 'a.json', 'b.json'], '/work')
-    expect(eventsOf('allow')).toEqual(['/work/a.json', '/work/b.json'])
+    expect(eventsOf('allow')).toEqual([atWork('a.json'), atWork('b.json')])
     expect(commandsSent(page)).toEqual([COMPARE])
   })
 
@@ -199,8 +202,8 @@ describe('the paths a command carries', () => {
     const page = newPage()
     rendererReady(page)
     routing.routeCliArgv([EXE, 'open', 'a.json'], '/work')
-    expect(commandsSent(page)).toEqual([{ name: 'open-with', files: ['/work/a.json'] }])
-    expect(eventsOf('allow')).toEqual(['/work/a.json'])
+    expect(commandsSent(page)).toEqual([{ name: 'open-with', files: [atWork('a.json')] }])
+    expect(eventsOf('allow')).toEqual([atWork('a.json')])
   })
 })
 
@@ -214,9 +217,9 @@ describe('a side read out of a git revision', () => {
     routing.routeCliArgv([EXE, 'compare', 'HEAD~1:src/a.json', 'b.json'], '/work')
     await settle()
     expect(eventsOf('fileAt')).toEqual(['{"revision":"HEAD~1","relPath":"src/a.json"} /work'])
-    expect(eventsOf('allow')).toEqual(['/tmp/diffbro-rev/a.json', '/work/b.json'])
+    expect(eventsOf('allow')).toEqual(['/tmp/diffbro-rev/a.json', atWork('b.json')])
     expect(commandsSent(page)).toEqual([
-      { name: 'compare', files: ['/tmp/diffbro-rev/a.json', '/work/b.json'], transient: false }
+      { name: 'compare', files: ['/tmp/diffbro-rev/a.json', atWork('b.json')], transient: false }
     ])
   })
 
@@ -286,7 +289,7 @@ describe('the verbs main answers itself', () => {
     world.launched = { kind: 'released' }
     routing.routeCliArgv([EXE, 'mergetool', 'L', 'R', 'M'], '/work')
     await settle()
-    expect(eventsOf('launch')).toEqual(['/work/M', '/work/M', '/work/M'])
+    expect(eventsOf('launch')).toEqual([atWork('M'), atWork('M'), atWork('M')])
     expect(commandsSent(page)).toEqual([shown])
     expect(eventsOf('stderr')).toEqual(['cliErrors.mergeRefused\n'])
   })

@@ -34,7 +34,11 @@ const hasDesktop = process.platform !== 'linux'
 const hasSystemCli = ['/opt/homebrew/bin/claude', '/usr/local/bin/claude'].some((path) =>
   existsSync(path)
 )
-const desktopFolder = join(home, 'Library', 'Application Support', 'Claude')
+// On Windows, under the APPDATA the subject names.
+const desktopFolder =
+  process.platform === 'win32'
+    ? join(home, 'AppData', 'Roaming', 'Claude')
+    : join(home, 'Library', 'Application Support', 'Claude')
 const desktopConfig = join(desktopFolder, 'claude_desktop_config.json')
 
 // A Claude client over the same profile, to put proposals in the inbox.

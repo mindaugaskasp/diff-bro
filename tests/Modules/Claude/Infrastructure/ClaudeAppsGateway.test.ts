@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ClaudeAppsGateway } from '../../../../src/Modules/Claude/Infrastructure/ClaudeAppsGateway'
 
@@ -35,7 +35,7 @@ describe('ClaudeAppsGateway', () => {
   it('finds the CLI where the installer puts it, in the home it was given', () => {
     mkdirSync(join(home, '.local', 'bin'), { recursive: true })
     writeFileSync(join(home, '.local', 'bin', 'claude'), '')
-    expect(gatewayOn('linux').cliPath()).toBe(join(home, '.local', 'bin', 'claude'))
+    expect(gatewayOn('linux').cliPath()).toBe(posix.join(home, '.local', 'bin', 'claude'))
   })
 
   it('finds no CLI where none is installed', () => {

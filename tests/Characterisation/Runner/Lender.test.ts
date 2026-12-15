@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
   closeLender,
@@ -44,7 +45,7 @@ describe('what the Runner is lent: the library', () => {
 describe('what the Runner is lent: the profile and the machine', () => {
   it('keeps the runners file in the profile folder', async () => {
     const lender = await loadLender()
-    expect(lender.settingsFile()).toBe('/profiles/jane/runners.json')
+    expect(lender.settingsFile()).toBe(join('/profiles/jane', 'runners.json'))
   })
 
   it('reads the home folder as the OS has it', async () => {

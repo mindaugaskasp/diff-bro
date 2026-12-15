@@ -56,7 +56,8 @@ describe('what the Claude module is lent: the inbox folder', () => {
     const lender = await loadLender()
     const directory = join(newFolder(), 'deep', 'claude-inbox')
     lender.watchFolder(directory, onChange)
-    expect(statSync(directory).mode & 0o777).toBe(0o700)
+    const { mode } = statSync(directory)
+    if (process.platform !== 'win32') expect(mode & 0o777).toBe(0o700)
     expect(world.watched).toEqual([{ directory, listener: onChange }])
   })
 

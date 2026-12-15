@@ -7,7 +7,7 @@
 // the bundle are scratch folders under the OS's temporary directory.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix, sep } from 'node:path'
 import { vi } from 'vitest'
 import type { registerChannels as registerChannelsType } from '../../../src/Shared/Ipc/registerChannels'
 import type { Route } from '../../../src/Shared/Ipc/route'
@@ -199,7 +199,8 @@ function newScratch(): string {
 function newBundle(): string {
   const contents = join(newScratch(), 'Diff Bro.app', 'Contents')
   mkdirSync(join(contents, 'MacOS'), { recursive: true })
-  stubRunning('execPath', join(contents, 'MacOS', 'Diff Bro'))
+  // As macOS reports it, with forward slashes, also on the Windows runner.
+  stubRunning('execPath', join(contents, 'MacOS', 'Diff Bro').split(sep).join(posix.sep))
   return join(contents, 'Info.plist')
 }
 

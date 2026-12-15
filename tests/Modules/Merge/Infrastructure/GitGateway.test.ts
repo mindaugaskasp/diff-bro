@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { blobVector } from '../../../../src/Modules/Merge/Domain/Git/blobVector'
 import { repositoryRootVector } from '../../../../src/Modules/Merge/Domain/Git/repositoryRootVector'
@@ -39,7 +39,7 @@ describe('GitGateway', () => {
   it('answers what git printed', async () => {
     const ran = await new GitGateway().run(repositoryRootVector(), world.folder)
     expect(ran).toMatchObject({ isDone: true, complaint: '' })
-    expect(ran.output.trim().endsWith(world.folder.split('/').at(-1) ?? '')).toBe(true)
+    expect(ran.output.trim().endsWith(basename(world.folder))).toBe(true)
   })
 
   it('answers a failure with what git complained of, and never rejects', async () => {
