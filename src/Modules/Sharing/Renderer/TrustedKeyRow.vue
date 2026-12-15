@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { vFocus } from '../../../Shared/Ui/Focus/vFocus'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { Recipient } from './Recipient'
 
@@ -41,10 +42,10 @@ function cancel(): void {
       <input
         v-if="editing === 'label'"
         v-model="draft"
+        v-focus
         class="inline-edit"
         type="text"
         spellcheck="false"
-        autofocus
         :aria-label="$t('share.trustedKeyRow.nameForThisKey')"
         @keyup.enter="commit"
         @keyup.escape="cancel"
@@ -59,11 +60,11 @@ function cancel(): void {
       <input
         v-if="editing === 'email'"
         v-model="draft"
+        v-focus
         class="inline-edit"
         type="text"
         inputmode="email"
         spellcheck="false"
-        autofocus
         :placeholder="$t('share.trustedKeyRow.nameExampleCom')"
         :aria-label="$t('share.trustedKeyRow.emailAddressForThisKey')"
         @keyup.enter="commit"
