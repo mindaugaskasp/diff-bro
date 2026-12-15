@@ -1005,7 +1005,9 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   failing with `Process failed to launch!`. `e2e/quick-look-window-recovery.spec.mjs`
   is the worked example: it closes the main window, summons the launcher through
   the View ▸ Quick Look-up menu item (with no window there is no renderer to call
-  `window.api`), then emits `activate` the way a Dock click does. A skipped spec
+  `window.api`), then emits `activate` the way a Dock click does. It needs real
+  windows, so it also skips unless `E2E_VISIBLE=1` is set, and only the
+  maintainer sets it. A skipped spec
   proves nothing, so verify a macOS-gated test red→green by hand:
   `git stash push -- src/App/MainProcess/ && npm run build`, run it, restore.
 

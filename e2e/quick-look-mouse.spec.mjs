@@ -1,4 +1,6 @@
-import { test, expect } from './fixtures.mjs'
+import { test, expect, skipUnlessWindowsMayShow } from './fixtures.mjs'
+
+skipUnlessWindowsMayShow('summons Quick Look')
 
 // The launcher is keyboard-first, but the mouse must not be a dead end: a click
 // on a row did nothing but select it, so a tool, the Tools header and the create

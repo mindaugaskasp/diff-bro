@@ -1,4 +1,13 @@
-import { test, expect, openNewSnippet, docActions, showPanel } from './fixtures.mjs'
+import {
+  test,
+  expect,
+  openNewSnippet,
+  docActions,
+  showPanel,
+  skipUnlessWindowsMayShow
+} from './fixtures.mjs'
+
+skipUnlessWindowsMayShow('summons Quick Look')
 
 // The quick look-up is a SECOND BrowserWindow (quicklook.html), summoned by a
 // global shortcut in real use. Global shortcuts and OS focus are unreliable

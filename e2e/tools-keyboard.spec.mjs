@@ -1,4 +1,4 @@
-import { test, expect, showPanel } from './fixtures.mjs'
+import { test, expect, showPanel, skipUnlessWindowsMayShow } from './fixtures.mjs'
 
 test.beforeEach(async ({ page }) => {
   await showPanel(page, 'tools')
@@ -65,6 +65,7 @@ test('the launcher arrow chain reaches a tool, and the back button returns', asy
   app,
   page
 }) => {
+  skipUnlessWindowsMayShow('summons Quick Look')
   const [ql] = await Promise.all([
     app.waitForEvent('window'),
     page.evaluate(() => window.api.quickLookToggle())
@@ -102,6 +103,7 @@ test('the launcher arrow chain reaches a tool, and the back button returns', asy
 // the first textarea, ArrowDown used to be swallowed by the field forever, so
 // the result at the bottom was unreachable without a mouse.
 test('a tall tool panel scrolls with the arrow keys in the launcher', async ({ app, page }) => {
+  skipUnlessWindowsMayShow('summons Quick Look')
   const [ql] = await Promise.all([
     app.waitForEvent('window'),
     page.evaluate(() => window.api.quickLookToggle())

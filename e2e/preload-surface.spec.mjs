@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures.mjs'
+import { test, expect, skipUnlessWindowsMayShow } from './fixtures.mjs'
 
 // Frozen before the preload converted to TypeScript (#291): window.api is
 // exactly this in both windows, and nothing of Node reaches the page.
@@ -165,6 +165,7 @@ const nodeGlobalsOf = (page) =>
   page.evaluate(() => [typeof window.require, typeof window.process, typeof window.module])
 
 async function summonLauncher(app, page) {
+  skipUnlessWindowsMayShow('summons Quick Look')
   const [launcher] = await Promise.all([
     app.waitForEvent('window'),
     page.evaluate(() => window.api.quickLookToggle())

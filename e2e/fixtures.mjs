@@ -44,25 +44,31 @@ export const freshUserDataDir = ({ tips = false } = {}) => {
 // and by tests that need to relaunch the same profile (persistence).
 // Not in the `app` fixture: the persistence specs call this directly, and would
 // launch unisolated. workerEnv.mjs says what each variable stops leaking.
-// A macOS host run starts every window with `show: false` (the flag a tray
-// launch already used), so it does not flash windows across the screen for
-// twelve minutes. Chromium still renders offscreen, so visibility and geometry
-// assertions are unchanged. `E2E_HIDDEN=0` opts out — the window-recovery spec
-// needs real ones. Linux runs under Xvfb and has nothing to hide from.
-const hidden = () =>
-  process.platform === 'darwin' && process.env.E2E_HIDDEN !== '0' ? ['--hidden'] : []
 // An evaluate sent to main just before its first window opens can lose its
 // answer ("Resulting promise was garbage collected"); none sent after has. So a
 // launch is handed over once the window exists (#291).
-export async function launchApp(userDataDir, options = {}) {
+export async function launchApp(userDataDir, { args = [], ...options } = {}) {
   const app = await electron.launch({
-    args: [MAIN, `--user-data-dir=${userDataDir}`, ...hidden()],
+    args: [MAIN, `--user-data-dir=${userDataDir}`, ...hiddenArgs(), ...args],
     env: workerEnv(userDataDir),
     ...options
   })
   await app.firstWindow()
   return app
 }
+
+// A macOS host run never puts a window on the developer's screen. Linux runs
+// under Xvfb, where nothing reaches anyone's screen; `E2E_VISIBLE=1` opts a Mac in.
+const canShowWindows = () => process.platform !== 'darwin' || process.env.E2E_VISIBLE === '1'
+
+// `show: false` on every window, the flag a login launch already uses. Chromium
+// still renders offscreen, so visibility and geometry assertions are unchanged.
+const hiddenArgs = () => (canShowWindows() ? [] : ['--hidden'])
+
+// For a scenario that has to show a window: summoning Quick Look, a second
+// instance raising the main window, a CLI delivery.
+export const skipUnlessWindowsMayShow = (reason) =>
+  test.skip(!canShowWindows(), `${reason}: shows a window; on a Mac only with E2E_VISIBLE=1`)
 
 // The first window, loaded and ready to assert against.
 export async function firstReadyPage(app) {

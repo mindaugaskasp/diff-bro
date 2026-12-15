@@ -5,7 +5,8 @@ import {
   freshUserDataDir,
   firstReadyPage,
   showPanel,
-  paneLabel
+  paneLabel,
+  skipUnlessWindowsMayShow
 } from './fixtures.mjs'
 import { spawn } from 'node:child_process'
 import { workerEnv } from './workerEnv.mjs'
@@ -15,6 +16,8 @@ import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { unzipSync } from 'fflate'
 import { fileURLToPath } from 'node:url'
+
+skipUnlessWindowsMayShow('a second instance raises the main window')
 
 // The `diffbro` command is a SECOND launch: Electron's single-instance lock
 // hands its argv to the running app, which is the only way this works — nothing

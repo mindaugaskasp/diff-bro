@@ -1,4 +1,6 @@
-import { test, expect } from './fixtures.mjs'
+import { test, expect, skipUnlessWindowsMayShow } from './fixtures.mjs'
+
+skipUnlessWindowsMayShow('summons Quick Look')
 
 // Tools live in the Quick Look launcher (a second, transparent window): summon
 // it via the same IPC the menu uses, then drive the DOM — the flow runs entirely

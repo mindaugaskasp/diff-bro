@@ -10,9 +10,12 @@ import {
   launchApp,
   freshUserDataDir,
   firstReadyPage,
-  paneLabel
+  paneLabel,
+  skipUnlessWindowsMayShow
 } from './fixtures.mjs'
 import { workerEnv } from './workerEnv.mjs'
+
+skipUnlessWindowsMayShow('a second instance raises the main window')
 
 // An "Open with" is a SECOND launch carrying paths and no verb — the shape that
 // used to exit(1) before a window existed. Only a real process proves it.

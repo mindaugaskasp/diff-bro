@@ -60,14 +60,18 @@ file below is imported into context automatically.
     a second worker off Linux throws rather than share the system clipboard.
   - Windows are hidden by default: every window starts with `show: false`,
     Chromium still renders offscreen, so visibility and geometry assertions are
-    unaffected. Never run e2e with visible windows. Only
-    `quick-look-window-recovery.spec.mjs` opts out (it sets `E2E_HIDDEN=0`
-    itself, as it manipulates real windows).
+    unaffected. Never run e2e with visible windows. A spec whose scenario has
+    to show one (summoning Quick Look, a second instance or CLI delivery
+    raising the main window, an ordinary launch) calls
+    `skipUnlessWindowsMayShow` from `e2e/fixtures.mjs` and skips on a Mac; it
+    runs in Docker. `E2E_VISIBLE=1` lifts both, so set it only when the
+    maintainer asks.
 
 - **A spec that skips off macOS proves nothing.** `window-all-closed` quits the
   app on Linux, so "alive with no main window" is unreachable there and
   `e2e/quick-look-window-recovery.spec.mjs` guards itself with
-  `test.skip(process.platform !== 'darwin', …)`. Verify those red→green by hand:
+  `test.skip(process.platform !== 'darwin', …)`; it needs real windows, so it
+  also waits for `E2E_VISIBLE=1`. Verify those red→green by hand:
   `git stash push -- src/App/MainProcess/ && npm run build`, run, restore.
 
 ## Agent skills

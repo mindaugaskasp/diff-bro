@@ -1,4 +1,4 @@
-import { test, expect, openNewSnippet } from './fixtures.mjs'
+import { test, expect, openNewSnippet, skipUnlessWindowsMayShow } from './fixtures.mjs'
 
 // Inline ghost text for the snippet NAME. The rule under test is
 // shell-completion: complete to the longest common prefix of every matching
@@ -6,6 +6,7 @@ import { test, expect, openNewSnippet } from './fixtures.mjs'
 const EXAMPLE = 'Example — Mermaid diagram'
 
 async function summon(app, page) {
+  skipUnlessWindowsMayShow('summons Quick Look')
   await expect(page.getByText(EXAMPLE, { exact: true })).toBeVisible()
   const [ql] = await Promise.all([
     app.waitForEvent('window'),

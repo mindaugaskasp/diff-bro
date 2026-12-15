@@ -170,7 +170,9 @@ other is still running, and never predict what it will say.**
 > for more than one spec: the display pool is X11-only and a second worker off
 > Linux throws rather than share the system clipboard. Windows start hidden and
 > Chromium renders offscreen; never run e2e with visible windows, and never run
-> the dev server or the app against a real profile.
+> the dev server or the app against a real profile. Specs that must show a
+> window (Quick Look, CLI, open-with, merge, a second instance) skip on a Mac
+> through `skipUnlessWindowsMayShow`: they are Docker's, not the host's.
 >
 > On **Linux / for the full suite**: `make e2e` (builds and drives inside the
 > running container). `make up` starts it; noVNC at
