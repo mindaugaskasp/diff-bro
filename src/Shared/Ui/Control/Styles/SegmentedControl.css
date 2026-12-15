@@ -32,7 +32,8 @@
   font: inherit;
   font-size: var(--font-sm);
   font-weight: 500;
-  color: var(--text-meta);
+  /* --text-meta falls just under 4.5:1 on the raised track on nord and sepia. */
+  color: color-mix(in srgb, var(--text-dim) 35%, var(--text));
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   cursor: pointer;
