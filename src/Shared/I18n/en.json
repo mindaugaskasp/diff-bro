@@ -1486,7 +1486,7 @@
       "addTheirKey": "Add their key",
       "addTheirKey2": "Add their key…",
       "asSoonAsTheirKey": "As soon as their key is added you can pick them as a recipient — this dialog updates automatically.",
-      "sealedIntro": "Shared diffs are sealed for one recipient, using your public key ({fp}); the private half never leaves this machine.",
+      "sealedIntro": "Shared diffs are sealed for one recipient, using your public key ({fp}).",
       "sealedFor": "Pick who can open it. The file is signed so any modification — including its expiry time — is rejected. | The file is encrypted so only the chosen recipient can open it, and signed so any modification — including its expiry time — is rejected. | One file only these {n} can open, signed so any modification — including its expiry time — is rejected.",
       "sameExpiry": "It expires at the same moment as your local copy.",
       "openTheirKey": "Open the {ext} file they sent you."

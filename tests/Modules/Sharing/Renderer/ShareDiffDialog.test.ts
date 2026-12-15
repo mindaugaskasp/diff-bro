@@ -74,6 +74,9 @@ describe('ShareDiffDialog, before any key is trusted', () => {
       'fp-own',
       '.diffbrokey'
     ])
+    expect(mounted.find('.dialog-note').textContent).toBe(
+      'Shared diffs are sealed for one recipient, using your public key (fp-own).'
+    )
   })
 
   it('opens the key dialog, and reads a key from the clipboard or a file', async () => {
