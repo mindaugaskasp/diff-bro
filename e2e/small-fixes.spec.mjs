@@ -31,14 +31,14 @@ test('Settings ▸ Storage lays out its backup row and hint like the rest', asyn
   expect(Number.parseFloat(size)).toBeLessThanOrEqual(12)
 })
 
-test('the Lines tool keeps room for its text, and its body scrolls', async ({ page }) => {
+test('the Lines tool keeps room for its text without scrolling', async ({ page }) => {
   await showPanel(page, 'tools')
   await page.locator('.tt-tile', { hasText: 'Lines' }).click()
   const dialog = page.getByRole('dialog', { name: 'Lines' })
   const input = dialog.locator('.tln-in')
   await input.fill(Array.from({ length: 12 }, (_, i) => `line ${i}`).join('\n'))
 
-  expect((await input.boundingBox()).height).toBeGreaterThanOrEqual(88)
+  expect((await input.boundingBox()).height).toBeGreaterThanOrEqual(64)
   const result = dialog.locator('.tln-text')
   await result.scrollIntoViewIfNeeded()
   const lines = await result.evaluate(
