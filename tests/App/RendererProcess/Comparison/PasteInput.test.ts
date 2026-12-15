@@ -96,6 +96,17 @@ describe('PasteInput', () => {
     expect(store.right?.content).toBe('two')
   })
 
+  it('waits for text on both sides before Compare can be pressed', async () => {
+    const mounted = await mountPaste()
+    const compare = mounted.find('.actions .btn-primary', HTMLButtonElement)
+    typeInto(column(mounted, LEFT).querySelector('textarea'), 'one')
+    await mounted.settle()
+    expect(compare.disabled).toBe(true)
+    typeInto(column(mounted, RIGHT).querySelector('textarea'), 'two')
+    await mounted.settle()
+    expect(compare.disabled).toBe(false)
+  })
+
   it('keeps what is typed into each side and its name', async () => {
     const mounted = await mountPaste()
     for (const [place, text] of [

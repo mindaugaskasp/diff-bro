@@ -1,9 +1,12 @@
 import type { Comparable } from '../../Domain/Adapter/ComparisonAdapter'
 import type { ComparisonStorePorts } from './ComparisonPorts'
+import type { LoadedSide } from './ComparisonState'
 import type { ComparisonSelf, SideReaders } from './ComparisonStore'
 import { hasPasted } from './hasPasted'
 
-type Loaded = Pick<SideReaders, 'isReady' | 'hasActive' | 'isIdentical'>
+type Loaded = Pick<SideReaders, 'isReady' | 'hasActive' | 'isIdentical' | 'canComparePasted'>
+
+const isFilled = (file: LoadedSide | null, typed: string): boolean => file !== null || typed !== ''
 type Saved = Pick<SideReaders, 'canSave' | 'hasUnsavedWork' | 'isSavedDiff'>
 type Kinds = Omit<SideReaders, keyof Loaded | keyof Saved>
 
@@ -18,6 +21,12 @@ function loadedReaders(): Loaded & ThisType<ComparisonSelf> {
     },
     isIdentical(): boolean {
       return this.isReady() && this.stats?.additions === 0 && this.stats.deletions === 0
+    },
+    canComparePasted(): boolean {
+      return (
+        isFilled(this.pasteLeftFile, this.pasteLeft) &&
+        isFilled(this.pasteRightFile, this.pasteRight)
+      )
     }
   }
 }

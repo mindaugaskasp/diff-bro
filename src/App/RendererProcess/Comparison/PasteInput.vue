@@ -107,7 +107,11 @@ const rightDrop = useFileTextDrop((content, name, path) => {
       </div>
     </div>
     <div class="actions">
-      <button class="btn btn-primary" :disabled="!store.canSave()" @click="store.comparePasted">
+      <button
+        class="btn btn-primary"
+        :disabled="!store.canComparePasted()"
+        @click="store.comparePasted"
+      >
         {{ $t('pasteInput.compare') }}
       </button>
       <button class="btn btn-ghost" @click="store.togglePasteMode">

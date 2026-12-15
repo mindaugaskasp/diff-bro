@@ -89,8 +89,11 @@ test('Compare with text keeps the loaded side and waits for text on the other', 
   const typed = columns.nth(0).locator('textarea')
   await expect(typed).toBeFocused()
   await expect(typed).toHaveValue('')
+  const compare = page.locator('.paste .actions .btn-primary')
+  await expect(compare).toBeDisabled()
 
   await page.keyboard.type('one\nTWO\n')
+  await expect(compare).toBeEnabled()
   await page.locator('.paste .actions .btn-primary').click()
   await expect(page.locator('.monaco-diff-editor')).toBeVisible()
   await expect(paneLabel(page, 'right')).toHaveText('beta.txt')

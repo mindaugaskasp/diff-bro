@@ -19,6 +19,9 @@ export interface SideReaders {
   hasActive: () => boolean
   // Two sides whose diff found nothing.
   isIdentical: () => boolean
+  // Each pasted side holds text or a file; whitespace is text, as the diff
+  // shows it.
+  canComparePasted: () => boolean
   canSave: () => boolean
   hasUnsavedWork: () => boolean
   // What is on screen came out of the vault.
