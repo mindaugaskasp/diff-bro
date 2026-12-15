@@ -67,6 +67,18 @@ test('a dialog fades in and takes focus at once', async ({ page }) => {
   expect(entering).toEqual({ name: 'dialog-in', ms: 120, properties: ['opacity'], isFocused: true })
 })
 
+test('a tooltip fades in', async ({ page }) => {
+  await page.locator('[data-tip]:visible').first().hover()
+  const bubble = page.locator('.tip-bubble')
+  await expect(bubble).toBeVisible()
+  const fade = await bubble.evaluate((element) => ({
+    name: getComputedStyle(element).animationName,
+    ms: parseFloat(getComputedStyle(element).animationDuration) * 1000
+  }))
+  expect(fade.name).toMatch(/^tip-in/)
+  expect(fade.ms).toBe(80)
+})
+
 test('a Mermaid drag pans with the pointer, and zoom still eases', async ({ page }) => {
   await showPanel(page, 'snippets')
   const row = page.getByText('Example — Mermaid diagram', { exact: true })
