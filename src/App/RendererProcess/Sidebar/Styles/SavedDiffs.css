@@ -1,0 +1,73 @@
+.saved {
+  width: 312px;
+  /* Animated so the comparison widening does not read as a jump cut. Monaco
+     carries automaticLayout, so the editor follows the width on its own. */
+  transition: width var(--motion-fast) var(--ease-standard);
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  background: var(--bg-panel);
+  /* A soft right-edge lift over the content. On the floating-canvas light theme
+     the sidebar shares the canvas tint, so the hairline alone is too quiet; the
+     directional drop makes the chrome read as raised on every theme. */
+  box-shadow: 3px 0 12px -6px rgb(var(--shadow-rgb) / 0.22);
+  position: relative;
+  display: flex;
+  overflow: hidden; /* the body scrolls, not the whole aside */
+}
+.usb-panel {
+  position: relative; /* the edge handle pins to its right edge */
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Collapsed away entirely; SidebarEdge leaves a strip to bring it back. */
+.saved.collapsed {
+  overflow: visible;
+  width: 0;
+  border-right: 0;
+  box-shadow: none;
+}
+/* The ease is for one collapse. Under a drag it lags the pointer, and toggled
+   straight back it plays twice, so both cut instead. */
+.saved.resizing,
+.saved.snapping {
+  transition: none;
+}
+
+/* Fixed control strip: search + the segmented group filter. */
+.usb-controls {
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  /* No top padding: the search row IS the band row. The bottom is the air the
+     shelf grip needs, held at 10px by e2e/tag-shelf-resize. */
+  padding: 0 var(--space-3) var(--space-2);
+  background: var(--bg-panel);
+}
+/* Section toggles — independent pills (MULTI-select), so several can be on at
+   once. "On" fills accent-tinted; "off" is a quiet outline. All + ★ are helpers,
+   set slightly apart with a divider. */
+/* The search field and its one modifier share one row. */
+.usb-find {
+  flex: none;
+  gap: var(--space-2);
+}
+.usb-find > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* The one modifier beside the search box (Tools: search every tool). A
+   persistent control beside an input, so it keeps the neutral face and keyline. */
+.usb-star {
+  flex: 0 0 auto;
+  background: var(--btn-face);
+  border-color: var(--btn-edge);
+}
+.usb-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: var(--space-4);
+}

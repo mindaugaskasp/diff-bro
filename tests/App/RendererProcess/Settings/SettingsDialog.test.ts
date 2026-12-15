@@ -1,0 +1,155 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useOnboardingStore } from '../../../../src/App/RendererProcess/Onboarding/useOnboardingStore'
+import SettingsDialog from '../../../../src/App/RendererProcess/Settings/SettingsDialog.vue'
+import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
+import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
+import { mountComponent } from '../../../Shared/Ui/mountComponent'
+
+type Mounted = ReturnType<typeof mountComponent>
+
+const platform = vi.hoisted(() => ({ isWindows: false }))
+
+vi.mock('../../../../src/Shared/Ui/Keyboard/isWindows', () => ({
+  get isWindows(): boolean {
+    return platform.isWindows
+  }
+}))
+
+// Every pane asks main for its own state; the dialog's wiring is what is
+// under test here, so each question gets the same empty answer.
+const quietApi = new Proxy<Partial<Window['api']>>(
+  {},
+  { get: (): unknown => (): Promise<unknown> => Promise.resolve({ ok: true, value: null }) }
+)
+
+const PANES: readonly (readonly [string, string])[] = [
+  ['appearance', '.settings-appearance'],
+  ['behaviour', '.settings-behaviour'],
+  ['tours', '.tours-settings'],
+  ['languages', '.languages'],
+  ['claude', '.claude-settings'],
+  ['network', '.network-settings'],
+  ['email', '.email-settings']
+]
+
+const HEADED: readonly (readonly [string, string])[] = [
+  ['shortcuts', 'Quick look-up'],
+  ['cli', 'Terminal command'],
+  ['storage', 'Data folder'],
+  ['logs', 'Logs'],
+  ['limits', 'Limits']
+]
+
+async function mountOn(page: string): Promise<Mounted> {
+  const mounted = mountComponent(SettingsDialog, {}, { api: quietApi })
+  const shell = useUiStore()
+  shell.showSettingsDialog = true
+  shell.settingsTab = page
+  await mounted.settle()
+  return mounted
+}
+
+function buttonNamed(name: string): HTMLButtonElement {
+  const found = [...document.body.querySelectorAll('button')].find(
+    (button) => button.textContent.trim() === name
+  )
+  if (!found) throw new Error(`no button named ${name}`)
+  return found
+}
+
+const firstHeading = (mounted: Mounted): string | null =>
+  mounted.find('.settings-pane h4').textContent
+
+async function keepSessionOff(mounted: Mounted): Promise<void> {
+  const keep = mounted
+    .findAll('.settings-pane .setting-toggle')
+    .find((toggle) => toggle.textContent.includes('Reopen the comparisons'))
+    ?.querySelector('input')
+  if (!keep) throw new Error('no keep-session toggle')
+  keep.checked = false
+  keep.dispatchEvent(new Event('change'))
+  await mounted.settle()
+}
+
+afterEach(() => {
+  platform.isWindows = false
+})
+
+describe('SettingsDialog', () => {
+  it.each(PANES)('shows the %s pane', async (page, pane) => {
+    const mounted = await mountOn(page)
+    expect(mounted.findAll(`.settings-pane > ${pane}`)).toHaveLength(1)
+  })
+
+  it.each(HEADED)('shows the %s pane', async (page, heading) => {
+    const mounted = await mountOn(page)
+    expect(firstHeading(mounted)).toBe(heading)
+  })
+
+  it('moves between pages and groups from its own navigation', async () => {
+    const mounted = await mountOn('appearance')
+    buttonNamed('Integrations').click()
+    await mounted.settle()
+    buttonNamed('Email').click()
+    await mounted.settle()
+    expect(mounted.findAll('.settings-pane > .email-settings')).toHaveLength(1)
+  })
+
+  it('zooms the comparison from the appearance pane', async () => {
+    const mounted = await mountOn('appearance')
+    mounted.find('[aria-label="Zoom in"]').click()
+    await mounted.settle()
+    expect(useUiStore().diffZoom).toBeGreaterThan(1)
+    expect(mounted.find('.zoom-level').textContent).toBe('110%')
+  })
+
+  it('closes untouched, and starts a tour only once it has closed', async () => {
+    const mounted = await mountOn('tours')
+    mounted.find('[data-tour-row="core"] button').click()
+    await mounted.settle()
+    expect(useUiStore().showSettingsDialog).toBe(false)
+    expect(useOnboardingStore().running?.id).toBe('core')
+  })
+
+  it('saves a change, and closes from Close with nothing to ask', async () => {
+    const mounted = await mountOn('storage')
+    expect(buttonNamed('Save').disabled).toBe(true)
+    await keepSessionOff(mounted)
+    expect(useSettingsStore().restoreSession).toBe(false)
+    buttonNamed('Save').click()
+    await mounted.settle()
+    expect(buttonNamed('Save').disabled).toBe(true)
+    buttonNamed('Close').click()
+    expect(useUiStore().showSettingsDialog).toBe(false)
+  })
+
+  it('asks before closing over an unsaved change, and keeps editing when told to', async () => {
+    const mounted = await mountOn('storage')
+    await keepSessionOff(mounted)
+    mounted.find('.dialog-close').click()
+    await mounted.settle()
+    expect(mounted.find('[aria-label="Save your settings?"]')).toBeInstanceOf(HTMLElement)
+    buttonNamed('Keep editing').click()
+    await mounted.settle()
+    expect(mounted.findAll('[aria-label="Save your settings?"]')).toEqual([])
+    expect(useUiStore().showSettingsDialog).toBe(true)
+  })
+
+  it('discards an unsaved change when told to', async () => {
+    const mounted = await mountOn('storage')
+    await keepSessionOff(mounted)
+    buttonNamed('Close').click()
+    await mounted.settle()
+    buttonNamed('Discard').click()
+    await mounted.settle()
+    expect(useUiStore().showSettingsDialog).toBe(false)
+    expect(useSettingsStore().restoreSession).toBe(true)
+  })
+
+  it('offers the desktop pane on Windows', async () => {
+    platform.isWindows = true
+    const mounted = await mountOn('desktop')
+    expect(firstHeading(mounted)).toBe('Desktop')
+    expect(mounted.find('.settings-nav .nav-child.active').textContent.trim()).toBe('Desktop')
+  })
+})

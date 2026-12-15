@@ -1,4 +1,4 @@
-import { test, expect, showPanel } from './fixtures.mjs'
+import { test, expect, showPanel, skipUnlessWindowsMayShow } from './fixtures.mjs'
 
 test.beforeEach(async ({ page }) => {
   await showPanel(page, 'tools')
@@ -65,6 +65,7 @@ test('the launcher arrow chain reaches a tool, and the back button returns', asy
   app,
   page
 }) => {
+  skipUnlessWindowsMayShow('summons Quick Look')
   const [ql] = await Promise.all([
     app.waitForEvent('window'),
     page.evaluate(() => window.api.quickLookToggle())
@@ -98,15 +99,23 @@ test('the launcher arrow chain reaches a tool, and the back button returns', asy
   await expect(ql.locator('.ql-res.sel')).toBeVisible()
 })
 
-// The launcher window is short and the Lines panel is tall. With the caret in
+// A launcher this short cannot hold the Lines panel. With the caret in
 // the first textarea, ArrowDown used to be swallowed by the field forever, so
 // the result at the bottom was unreachable without a mouse.
 test('a tall tool panel scrolls with the arrow keys in the launcher', async ({ app, page }) => {
+  skipUnlessWindowsMayShow('summons Quick Look')
   const [ql] = await Promise.all([
     app.waitForEvent('window'),
     page.evaluate(() => window.api.quickLookToggle())
   ])
   await ql.waitForLoadState('domcontentloaded')
+  await app.evaluate(({ BrowserWindow }) => {
+    const launcher = BrowserWindow.getAllWindows().find((window) =>
+      window.webContents.getURL().includes('quicklook')
+    )
+    launcher.setMinimumSize(320, 200)
+    launcher.setSize(760, 240)
+  })
   await ql.locator('.ql-input').fill('Lines')
   await ql.locator('.ql-input').press('ArrowRight')
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Guards the design system: component stylesheets must resolve colors, type
-// sizes and radii through the tokens in src/renderer/src/styles/tokens.css
+// sizes, radii and motion through the tokens in src/Shared/Ui/GlobalStyles/tokens.css
 // instead of restating literals. Literal values are how two panels end up with
 // two slightly different buttons — the exact drift ui.css exists to prevent.
 //
@@ -11,14 +11,15 @@
 //   * a `/* token-exempt: why */` comment on the line before the declaration
 //   * files listed in EXEMPT_FILES below
 import { readFileSync, readdirSync } from 'fs'
-import { featureStyleDirs } from './lib/featureDirs.mjs'
+import { GLOBAL_STYLES_DIR, discoveredStyleDirs } from './lib/featureDirs.mjs'
+import { motionLiterals } from './lib/motionLiterals.mjs'
 import { dirname, join, relative } from 'path'
 import { fileURLToPath } from 'url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-// A slice keeps its CSS beside its components; without this line that CSS
-// leaves the guard silently.
-const STYLE_DIRS = ['src/renderer/src/components/styles', ...featureStyleDirs()]
+// Discovered, not listed: a module keeps its CSS beside its components, and a
+// hardcoded list is how a move leaves that CSS outside the guard.
+const STYLE_DIRS = discoveredStyleDirs()
 // tokens.css defines the palette, so it is the one place literals belong.
 // base.css and ui.css are the system itself.
 const EXEMPT_FILES = new Set(['DiffViewer.global.css'])
@@ -104,7 +105,29 @@ function violations(file) {
   return found
 }
 
-const all = filesToCheck().flatMap(violations)
+// Motion reaches the design system too: only tokens.css may name a duration or curve.
+const MOTION_TOKENS = 'tokens.css'
+const globalSheets = () =>
+  readdirSync(join(root, GLOBAL_STYLES_DIR))
+    .filter((name) => name.endsWith('.css') && name !== MOTION_TOKENS)
+    .map((name) => join(GLOBAL_STYLES_DIR, name))
+
+const MOTION_RULE = {
+  name: 'motion',
+  hint: 'use a duration or curve token from tokens.css (var(--motion-…), var(--ease-…))'
+}
+const motionViolations = (file) =>
+  motionLiterals(blankComments(readFileSync(join(root, file), 'utf8'))).map(({ line, text }) => ({
+    file,
+    line,
+    text,
+    rule: MOTION_RULE
+  }))
+
+const all = [
+  ...filesToCheck().flatMap(violations),
+  ...[...filesToCheck(), ...globalSheets()].flatMap(motionViolations)
+]
 if (all.length) {
   console.error(`\nHardcoded style values (${all.length}) — these must go through tokens.css:\n`)
   for (const v of all) {

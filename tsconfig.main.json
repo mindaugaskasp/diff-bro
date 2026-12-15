@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node", "electron-vite/node"],
+    "allowImportingTsExtensions": true,
+    "tsBuildInfoFile": "node_modules/.cache/tsc/main/tsconfig.tsbuildinfo",
+    "outDir": "node_modules/.cache/tsc/main"
+  },
+  "files": [],
+  "include": [
+    "src/Modules/*/Application/**/*",
+    "src/Modules/*/Infrastructure/**/*",
+    "src/Modules/*/index.ts",
+    "src/App/MainProcess/**/*"
+  ],
+  "references": [
+    {
+      "path": "./tsconfig.domain.json"
+    }
+  ]
+}

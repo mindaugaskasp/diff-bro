@@ -1,0 +1,9 @@
+import type { Result } from '../../../Shared/Kernel/Result'
+
+// The launcher's window and its global shortcut, as the platform keeps them.
+export interface QuickLookWindowPorts {
+  readonly toggle: () => void
+  readonly hide: () => void
+  readonly bindShortcut: (accelerator: unknown) => Result<null, 'invalid' | 'unavailable'>
+  readonly openInMain: (chosen: unknown) => void
+}

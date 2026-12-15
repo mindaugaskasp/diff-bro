@@ -1,5 +1,8 @@
 import { generateKeyPairSync } from 'node:crypto'
-import { KEY_FORMAT, decodePublicKey, encodePublicKey, fingerprint } from '../src/main/sealing.js'
+import { KEY_FORMAT } from '../src/Modules/Sharing/Domain/PublicKey/keyFormat.ts'
+import { decodePublicKey } from '../src/Modules/Sharing/Infrastructure/PublicKey/decodePublicKey.ts'
+import { encodePublicKey } from '../src/Modules/Sharing/Infrastructure/PublicKey/encodePublicKey.ts'
+import { fingerprintOf as fingerprint } from '../src/Modules/Sharing/Infrastructure/PublicKey/fingerprintOf.ts'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {

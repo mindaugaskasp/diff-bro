@@ -1,4 +1,6 @@
-import { test, expect } from './fixtures.mjs'
+import { test, expect, skipUnlessWindowsMayShow } from './fixtures.mjs'
+
+skipUnlessWindowsMayShow('summons Quick Look')
 
 // The launcher can write a snippet, and a Jira or Markdown one is written with
 // markup — but the compose panel offered no formatting row at all, so choosing

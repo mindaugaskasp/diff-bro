@@ -1,0 +1,145 @@
+/* An armed destructive button (two-step confirm — see useArmedAction), used by
+   Clear logs: turns danger-coloured while it waits for the confirming click. */
+.btn.armed {
+  border-color: var(--danger-border);
+  color: var(--danger-bg);
+  font-weight: 600;
+}
+
+/* One scrolling height for every pane, so the rail never moves under the pointer. */
+.settings-body {
+  display: flex;
+  flex: 0 1 529px;
+  min-height: 0;
+  gap: var(--space-4);
+  align-items: stretch;
+}
+.settings-pane {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  /* Padding too: a macOS overlay bar takes no width, so `stable` alone painted over a tile. */
+  scrollbar-gutter: stable;
+  padding-right: var(--space-4);
+  /* Reset, so the webkit bar draws at rest and takes width: a pane says it has more below. */
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+.settings-pane::-webkit-scrollbar {
+  width: 10px;
+}
+.settings-pane::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  border-radius: var(--radius-pill);
+}
+.settings-pane::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text) 28%, transparent);
+  border-radius: var(--radius-pill);
+}
+.settings-pane::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text) 45%, transparent);
+}
+h4 {
+  margin: 0 0 8px;
+  font-size: var(--font-md);
+}
+/* A second group in the same pane needs air above it, or its heading reads as
+   part of the hint line that precedes it. */
+h4:not(:first-child) {
+  margin-top: var(--space-4);
+}
+.path {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 9px;
+  margin-bottom: 8px;
+}
+.path code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-sm);
+  color: var(--text);
+}
+.badge {
+  flex-shrink: 0;
+  font-size: var(--font-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-hint);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1px 5px;
+}
+.hint {
+  margin: 6px 0 0;
+  font-size: var(--font-sm);
+  color: var(--text-hint);
+}
+/* Interface rows: label on the left, control on the right — overrides the
+   dialog's default column-stacked label layout. */
+.row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.row.toggle {
+  justify-content: flex-start;
+  margin-top: var(--space-3);
+  cursor: pointer;
+}
+.row span {
+  color: var(--text);
+}
+.row input[type='number'] {
+  width: 88px;
+  text-align: right;
+}
+/* Theme picker. A real grid, not wrapped chips: fourteen labels sized to their
+   own text ran 85px to 111px wide and wrapped 4·4·3·3 with a torn right edge
+   and no column to scan. `auto-fill` keeps the columns even at any dialog
+   width. The cell itself is ThemeTile.css. */
+.theme-grid {
+  display: grid;
+  /* Seven per group, so four columns leaves 4+3 rather than the 6+1 an
+     auto-fill of six produced. */
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+/* Which ground a group of themes is on — the question people arrive with. */
+.group-label {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--font-sm);
+  color: var(--text-dim);
+}
+/* The tips toggle and its replay button share a row, so the way out and the way
+   back in sit together — the tour's last step rings this row. */
+
+/* The `diffbro` subcommands. A definition list, not a table: the usage line is
+   the term and the summary defines it, which is what a reader is scanning for.
+   The syntax column is monospace and never wraps; the summary does. */
+.cli-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-2);
+  align-items: baseline;
+}
+.cli-list dt code {
+  white-space: nowrap;
+  font-size: var(--font-sm);
+}
+.cli-list dd {
+  margin: 0;
+  font-size: var(--font-sm);
+  color: var(--text-dim);
+}

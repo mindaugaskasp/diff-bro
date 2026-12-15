@@ -27,7 +27,7 @@ Every component takes a `theme` tweak with all 20 themes, and wraps itself in `.
 
 **Keeping it true:**
 
-- After any change to `src/renderer/src/styles/` or a component's CSS, regenerate:
+- After any change to `src/Shared/Ui/GlobalStyles/` or a component's CSS, regenerate:
   `docker compose exec -T node sh -c 'node scripts/build-design-kit.mjs'`
 - When a canvas needs a part the kit doesn't have, add it here first, copying the real markup and class names from the live DOM. Then use it.
 

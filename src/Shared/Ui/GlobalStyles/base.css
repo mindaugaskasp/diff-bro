@@ -1,0 +1,84 @@
+/* Document-level reset and the app shell. Everything here is global, so keep
+   it to element selectors — component styling belongs in the SFC's scoped
+   block. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  /* The app ground is the canvas role, not the base surface: on the light theme
+     that's a soft tint the white cards float above; on every other theme it
+     resolves to --bg, so nothing changes. See the surface contract in tokens.css. */
+  background: var(--bg-canvas);
+  color: var(--text);
+  font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Minimal, theme-aware scrollbars — the OS default (a bright, chunky bar) reads
+   as a foreign element against the dark panels. Applies to every scroll
+   container app-wide (Firefox/standard properties + the Chromium pseudo-elements
+   Electron actually uses). Monaco draws its own, so this doesn't touch it. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 6px;
+  /* Inset the thumb so it reads as a slim pill, not a full-width block. */
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-dim);
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* The one reduced-motion switch: every transition and animation reads these. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-snap: 0ms;
+    --motion-tip: 0ms;
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+    --motion-flash: 0ms;
+    --motion-bob: 0ms;
+    --motion-spin: 0ms;
+    --motion-tick: 0ms;
+    --motion-wash: 0ms;
+    --motion-glide: 0ms;
+  }
+}
+
+/* While a theme cross-fades, no control eases on its own clock behind the repaint. */
+body[data-theme-switching] {
+  --motion-snap: 0ms;
+  --motion-tip: 0ms;
+  --motion-fast: 0ms;
+  --motion-base: 0ms;
+  --motion-slow: 0ms;
+}
+/* Fast, not base: the fade ends a frame or two after it, under 250ms with a 50k-line diff open. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-fast);
+  animation-timing-function: var(--ease-standard);
+}

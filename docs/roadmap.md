@@ -10,34 +10,34 @@ sections below.</sup>
 
 ## Spreadsheet
 
-**Built** — formulas captured and normalised to R1C1 (`r1c1.js`), number formats
-(`numfmt.js`), materiality tolerance, change register, hidden state + error
+**Built** — formulas captured and normalised to R1C1 (`toR1C1.ts`), number formats
+(`CellDisplayFormatter.ts`), materiality tolerance, change register, hidden state + error
 cells, columns paired by header — found under a title row, not assumed to be
 row 1 — rows paired by the columns that name them, `.csv`/`.tsv` through the
 same grid.
 
 ```mermaid
 flowchart TB
-  subgraph mainp["main — src/main/xlsx/"]
+  subgraph mainp["main — src/Modules/Spreadsheet/"]
     direction TB
-    z["unzip.js — bomb caps"]
-    p["parse.js · styles.js — sharedStrings · workbook<br>rels · number formats · hidden state"]
-    sh["sheet.js — values + sparse cell extras<br>r1c1.js · numfmt.js"]
+    z["FflateArchiveAdapter · InflationPolicy — bomb caps"]
+    p["SharedStringsParser · StylesParser · WorkbookPartParser<br>rels · number formats · hidden state"]
+    sh["SheetParser — values + sparse cell extras<br>toR1C1 · CellDisplayFormatter"]
     z --> p
     p --> sh
   end
-  sh --> ad["adapters/xlsxAdapter.js<br>adapters/csvAdapter.js — delimited text"]
+  sh --> ad["workbookComparable<br>delimitedComparable — delimited text"]
   subgraph rend["renderer"]
     direction TB
-    ad --> ac["utils/alignColumns.js — headerPairing<br>scans past a title row"]
-    ac --> dw["utils/spreadsheetDiff.js — diffWorkbooks<br>utils/sheetCells.js — cell identity"]
-    dw --> al["utils/alignRows.js — signatures + tolerance<br>utils/matchRowsByKey.js — key columns"]
+    ad --> ac["headerPairing<br>scans past a title row"]
+    ac --> dw["diffWorkbooks · diffSheets<br>cell identity"]
+    dw --> al["alignRows — signatures + tolerance<br>matchRowsByKey — key columns"]
     al --> g["SpreadsheetGrid.vue"]
-    al --> cr["utils/changeRegister.js --> diff:exportFile"]
+    al --> cr["changeRegister --> diff:exportFile"]
   end
 ```
 
-- Capture is not evaluation: nothing in `src/main/xlsx/` computes a formula, and
+- Capture is not evaluation: nothing in `src/Modules/Spreadsheet/` computes a formula, and
   the reader still refuses a DOCTYPE and caps every part it inflates
 
 **Reopened.** The track closed against a _model_ diff. Comparing _data_ — a
@@ -60,7 +60,7 @@ flowchart LR
 
 **1 · row identity** and **2 · header row offset** are done.
 
-- `matchRowsByKey.js` pairs rows by one column or several, wherever they sit, so
+- `matchRowsByKey.ts` pairs rows by one column or several, wherever they sit, so
   a re-sorted export reads as the figures that moved. Duplicate keys pair in
   order of occurrence and are COUNTED, never hidden — the panel says so
 - `headerPairing` scans for the first row that reads as a header (capped at 10)
@@ -71,20 +71,20 @@ flowchart LR
 
 **Open.**
 
-- **3 · amounts read as amounts** — `numfmt.js` renders date, time and percent;
+- **3 · amounts read as amounts** — `CellDisplayFormatter.ts` renders date, time and percent;
   everything else falls through to the raw float, so a P&L shows `1234567.891`
   and never `(1,234)`. A currency or rounding change is invisible today
 - **4 · Δ** — nothing computes the difference. Per cell, net per column, and
   whether both sides still foot — in the grid and in the register
 - **5 · reading a big diff** — no changes-only view, no next/prev, no search, no
   "twenty biggest movements". On 40k rows the grid is scroll-and-hope
-- **6 · silent caps** — the 400-char formula cap (`sheet.js:11`) makes two long
-  formulas sharing a prefix compare EQUAL; `maxMetaCells` (`sheet.js:137`) drops
-  formula and format comparison past 100k cells; `csvAdapter` sets `truncated`
+- **6 · silent caps** — the 400-char formula cap (`FORMULA_CAP`, `formulaCap.ts`) makes two long
+  formulas sharing a prefix compare EQUAL; `maxMetaCells` (`readerDefaults.ts`) drops
+  formula and format comparison past 100k cells; `delimitedComparable.ts` sets `truncated`
   and nothing renders it. A cap that hides is worse than a cap
-- **Tolerance** takes a threshold of your own now (`useToleranceChoice.js`,
+- **Tolerance** takes a threshold of your own now (`useToleranceChoice.ts`,
   percentage or raw), but it is still global and still `abs` OR `pct`
-  (`alignRows.js:39-40`); materiality is "under €100 AND under 0.5%", per
+  (`TolerancePolicy.ts`); materiality is "under €100 AND under 0.5%", per
   column. Date serials are now exempt (`meta.dt` — a percentage of 45870 is
   months), but a bare year in a General-formatted cell still reads as an amount,
   which only per-column thresholds fix
@@ -96,7 +96,7 @@ Off the board, unsequenced:
   unread though rows do not; then merged cells, data validation, conditional
   formatting, comments
 - **the deliverable** — a CSV of a workbook diff hands the reader the wrong
-  format back (`changeRegister.js --> diff:exportFile`). Wanted, in order of
+  format back (`changeRegister` --> `diff:exportFile`). Wanted, in order of
   value: a highlighted **`.xlsx`** that opens as a workbook with the changed
   cells marked and the register as its own sheet; a **PDF / print** file note —
   title block, totals, the register — that goes into a workpaper unedited; an
@@ -105,17 +105,17 @@ Off the board, unsequenced:
 - **totals that stop agreeing** — the grid has every cell and never checks the
   arithmetic: a sum row that no longer matches its components after the change
   is the single most useful thing a finance reader wants flagged, and it is
-  computable from what `spreadsheetDiff.js` already holds
+  computable from what `diffSheets.ts` already holds
 - **statement mode** — match rows by a date+amount key and show only what is
   unmatched, rather than aligning positionally. It is the bank-statement and
   ledger shape, and the same one a household needs for "what is new since last
-  month" (`alignRows.js`, `opts.keyColumn`)
+  month" (`alignRows.ts`, `opts.keyColumn`)
 - **reconciliation** — many-to-one matching, unmatched on both sides,
   group-by-account rollups. A different engine from row alignment: decide
   whether the track goes there before building toward it
 - **compare against the saved copy** — the vault already holds an encrypted
   earlier version of a file; one click to diff what is on disk against it is a
-  shorter path than finding the old file (`vaultStore`)
+  shorter path than finding the old file (the Vault module's store)
 - **order-insensitive text** — the same "identical, differently ordered" problem
   outside structured formats. Specced, semantics undecided:
   `specs/2026-08-02-unordered-text-compare/`
@@ -126,26 +126,26 @@ Off the board, unsequenced:
 ## Diagrams
 
 **Built** — `.mmd` pairs compare as pictures: both sides parse through mermaid's
-own `getData()` (`diagramModel.js`), the graphs diff (`diagramDiff.js`, renames
+own `getData()` (`diagramModel.ts`), the graphs diff (`diffDiagrams.ts`, renames
 paired on label), and one union source carrying both revisions renders once
-(`diagramUnion.js`) so a single layout means an unchanged node cannot drift.
+(`unionSource.ts`) so a single layout means an unchanged node cannot drift.
 Focus keeps the changes plus a ring of context and says what it hid
-(`diagramFocus.js`). Split view lays the two revisions side by side instead.
+(`focusDiff.ts`). Split view lays the two revisions side by side instead.
 The union renders at its own size and the stage pans, zooms and fits around it
 (`useZoomPan`) — a 35-node map opens legible instead of shrunk to the pane.
 
 ```mermaid
 flowchart LR
-  a[".mmd × 2"] --> m["diagramModel.js<br>mermaid getData()"]
-  m --> d["diagramDiff.js<br>added · removed · changed · renamed"]
-  d --> f["diagramFocus.js<br>context radius"]
-  f --> u["diagramUnion.js<br>one source, both revisions"]
+  a[".mmd × 2"] --> m["diagramModel.ts<br>mermaid getData()"]
+  m --> d["diffDiagrams.ts<br>added · removed · changed · renamed"]
+  d --> f["focusDiff.ts<br>context radius"]
+  f --> u["unionSource.ts<br>one source, both revisions"]
   u --> v["DiagramDiffViewer.vue<br>+ change rail"]
 ```
 
 - A `.mmd` pair opens AS a picture — every load path takes the view from the
   files, and a restored snapshot that recorded none does too rather than
-  falling back to text (`viewChrome.js` `restoredSemanticView`)
+  falling back to text (`shouldRestoreSemantic`)
 - Status is encoded twice — colour AND stroke pattern — and the three tokens are
   held to a contrast floor and a pairwise ΔE floor on all 20 themes by
   `check-theme-depth.mjs`
@@ -183,12 +183,12 @@ rest of the app reads a spreadsheet: as meaning, not as lines.
 ```mermaid
 flowchart LR
   subgraph deps["dependencies"]
-    l["utils/lockfile/ — npm · pnpm · yarn · go · composer"]
-    d["lockDiff.js — added · removed · bumped<br>direct vs carried"]
+    l["Comparison/Domain/Lockfile — npm · pnpm · yarn · go · composer"]
+    d["diffLocks — added · removed · bumped<br>direct vs carried"]
     l --> d
   end
   subgraph git["revisions"]
-    g["main/gitRepo.js — fenced rev-parse + show"]
+    g["Merge GitGateway — fenced rev-parse + show"]
     c["compare HEAD~1:path"]
     g --> c
   end
@@ -196,7 +196,7 @@ flowchart LR
     m["index :1: :2: :3: — no markers on screen"]
     f["conflicts list — every file, any order"]
     v["MergeView — ours │ result │ theirs, middle editable"]
-    w["conflictSession.js — every write verified"]
+    w["ConflictWalkService — every write verified"]
     m --> f --> v --> w
   end
 ```
@@ -285,7 +285,7 @@ flowchart TD
   ev -->|macOS| of["app.on('open-file')<br/>fires BEFORE whenReady"]
   ev -->|Windows / Linux| argv["argv, cold or second-instance"]
   of --> route
-  argv --> route["parseOpenWith → allowCliPath → deliver"]
+  argv --> route["openWithOf → allowCliPath → deliver"]
   route --> cycle{active tab}
   cycle -->|opened by this flow,<br/>left filled, right empty| right["fill RIGHT"]
   cycle -->|anything else| left["NEW TAB, fill LEFT"]
@@ -293,10 +293,10 @@ flowchart TD
 
 Done. Diff Bro is in the OS "Open with" list for text and data files.
 
-- `parseOpenWith` sits BESIDE `parseCli`, never inside it: `cliWords` strips the
+- `openWithOf` sits BESIDE `parseLaunch`, never inside it: `launchWords` strips the
   first path as the entry point, which is exactly the slot the OS uses
 - Fixed a launch-time crash it exposed — two files selected at once parsed the
-  second as a verb, and `index.js` reported the error and `exit(1)` before a
+  second as a verb, and the main entry reported the error and `exit(1)` before a
   window existed
 - Unpackaged, argv[1] is the entry SCRIPT, not a document. Read as one it opened
   the app's own source
@@ -333,7 +333,7 @@ Every call is logged by tool and item name.
 ## Local network sharing
 
 **Done.** DiffBro instances on one network share keys, diffs and snippets
-directly: mDNS discovery and one TCP listener, fenced in `src/main/lan/`.
+directly: mDNS discovery and one TCP listener, fenced in `src/Modules/LAN/Infrastructure/`.
 
 ```mermaid
 flowchart LR
@@ -428,8 +428,19 @@ and the tabs give ground before any of them folds.
 
 Zoom belongs to the COMPARISON, not to the window.
 
-- `Cmd +/-/0` scale the diff: Monaco's font, the grid, the structural and
-  streamed rows. The toolbar, sidebar and menus never move
+- `Cmd +/-/0` scale document content: every Monaco editor (merge included), the
+  grid, the structural, streamed and dependency rows, the rendered Markdown/Jira
+  view, diagrams and the paste boxes, all through `--diff-zoom` on `.content`.
+  The toolbar, sidebar, dialogs and menus never move
+- The level is kept in `zoom.json` and comes back on the next launch until Reset;
+  a kept value is held to the ladder's ends, a corrupt one is 100%. Settings
+  drafts it like its other controls, so a discard keeps a zoom made before it
+  opened
+- A snippet's run output pane has its own level, on the same ladder: with focus
+  inside the pane `Cmd +/-/0` (and the pane's own `− 100% +`) zoom only the
+  pane, anywhere else they zoom the document. One level for every pane, kept in
+  `outputZoom.json` until its Reset; no Settings control writes it, so a draft
+  never holds it
 - Chromium's own zoom is pinned off at the frame — `setVisualZoomLevelLimits(1, 1)`
   plus a `zoom-changed` reset, because pinch and Ctrl+wheel are two more ways in
   besides the accelerators
@@ -478,7 +489,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  cat["src/shared/i18n/en.json<br>one catalogue"]
+  cat["src/Shared/I18n/en.json<br>one catalogue"]
   r["renderer — vue-i18n"]
   m["main — @intlify/core<br>menus, native dialogs"]
   xa["en-XA — generated<br>accented · bracketed · +40%"]
@@ -493,7 +504,7 @@ flowchart LR
 Done. Chrome reads from one catalogue; Settings ▸ Appearance switches it, menus
 included, without a restart.
 
-- `utils/` exports key IDs and never calls `t()` — it is pure, and a string
+- `Domain/` exports key IDs and never calls `t()` — it is pure, and a string
   resolved at module load freezes the locale the app started in
 - A sentence wrapping inline markup is ONE `<i18n-t>` message with named slots;
   fragments cannot be reordered by a translator

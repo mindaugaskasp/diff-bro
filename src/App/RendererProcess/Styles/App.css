@@ -1,0 +1,129 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+/* The comparison column: tab strip above, diff area filling the rest. */
+.pane {
+  flex: 1;
+  /* Containing block for .drop-overlay.in-pane. */
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* Anchors the pane labels and notices to the diff area. Isolation keeps the
+     Matrix theme's z-index:-1 rain layer behind the content, not the whole app. */
+  position: relative;
+  isolation: isolate;
+}
+/* Image export in progress: the toast floats over the photographed column, so it
+   leaves the frame. display:none, not a v-if, which would fade into the shot.
+   The pane labels stay in the first slice of a tall export and leave the rest. */
+.content.capturing .notice,
+.content.capturing .disk-notice,
+.content.capturing-tail :deep(.pane-labels) {
+  display: none;
+}
+.empty {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--text-dim);
+}
+.empty-title {
+  font-size: var(--font-xl);
+  color: var(--text);
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity var(--motion-base) var(--ease-standard);
+}
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+/* Covers exactly what will accept the drop. A file may land anywhere, so the
+   overlay is the window; a snippet only becomes a comparison inside the
+   comparison column, and lighting the whole app for it promised a target that
+   was not there. `.in-pane` is absolute, so .pane must be a positioned box. */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+.drop-overlay.in-pane {
+  position: absolute;
+}
+/* A rim inset with `inset`, never a glow: matrix, nyan and neon halo an accent shadow. */
+.drop-overlay.in-pane::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-2);
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  animation: drop-zone-in var(--motion-fast) var(--ease-standard);
+}
+@keyframes drop-zone-in {
+  from {
+    opacity: 0;
+    transform: scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.drop-card {
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-xl);
+  background: var(--bg-panel);
+  color: var(--text);
+  font-size: var(--font-xl);
+  font-weight: 600;
+  padding: 28px 44px;
+  box-shadow: var(--shadow-3);
+}
+
+/* Presentation mode: the comparison and nothing else. Escape is the way back —
+   none of these controls is on screen to offer one. display:none rather than
+   opacity, so nothing hidden keeps taking clicks or tab stops. */
+.app.presenting .topbar,
+.app.presenting .saved {
+  display: none;
+}
+/* The pane owns the window: no inch of app background framing a projected diff. */
+.app.presenting .pane {
+  border: 0;
+}
+/* Only the content is worth projecting: a comparison's pane labels and status,
+   a snippet's name, tags and status bar all go. */
+.app.presenting :deep(.pane-labels),
+.app.presenting :deep(.doc-head),
+.app.presenting :deep(.format-toolbar),
+.app.presenting :deep(.editor-status),
+.app.presenting :deep(.status-band) {
+  display: none;
+}

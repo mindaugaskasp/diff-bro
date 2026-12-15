@@ -42,7 +42,7 @@ other is still running, and never predict what it will say.**
 ### Reviewer brief
 
 > Review `<scope>` in the DiffBro repo (Electron + electron-vite + Vue 3 + Pinia
-> + Monaco, offline-only desktop diff viewer). Read `docs/standards.md` first —
+> + Monaco in strict TypeScript, offline-only desktop diff viewer). Read `docs/standards.md` first —
 > it is the authority. **Read source at every call site; never infer from a
 > filename, and never report a grep hit as a finding without opening the file.**
 > Run nothing: a second agent owns execution.
@@ -52,54 +52,87 @@ other is still running, and never predict what it will say.**
 >
 > 1. Offline guarantee — no network call anywhere; kill switch, CSP,
 >    `sandbox: true`, `contextIsolation`, deny-all permissions and
->    `will-navigate` intact in **both** windows (`security.js`, `window.js`,
->    `quickLook.js`). Note that `installNetworkKillSwitch` filters Chromium
->    traffic only — a main-process socket would be invisible to it, so check for
->    one directly.
+>    `will-navigate` intact in **both** windows (`src/App/MainProcess/Security/`,
+>    `Window/createWindow.ts`, `QuickLook/buildLauncher.ts`, the CSP `<meta>`
+>    in `src/App/RendererProcess/index.html` and `quicklook.html`). Note that
+>    `installNetworkKillSwitch` filters Chromium traffic only — a main-process
+>    socket would be invisible to it, so check for one directly: `net`/`dgram`
+>    only in `src/Modules/LAN/Infrastructure/`, `http`/`https`/`http2`/`tls`
+>    nowhere.
 > 2. New dependency → network audit + `npm audit` + version-pinned `allowScripts`
 >    entry. Flag any new production dependency.
-> 3. Renderer never imports Node or Electron.
-> 4. Keys never cross IPC.
+> 3. Renderer never imports Node or Electron: nothing under
+>    `src/App/RendererProcess/`, `src/Modules/*/Renderer/`,
+>    `src/Modules/*/renderer.ts` or `src/Shared/Ui/`; no module imports
+>    Electron at all.
+> 4. Keys never cross IPC: no `KeyMaterial` in a `Contract/` schema or channel.
 > 5. Crypto invariants — audience bound in the signature **and** both AAD layers;
 >    per-recipient wrap bound by `format ‖ fp ‖ audience`; retired keys
 >    decrypt-only; rotation advisory with the predecessor key from the local
 >    trust store; TTL ≤ 1 week with `MAX_TTL_MS` / `MAX_KEEP_HOURS` in step.
-> 6. Untrusted input — size caps, shape validation, recomputed fingerprints.
-> 7. Sandbox exits — `shell.openExternal` call sites still confirm and validate
->    in main (`linkPolicy.js`); `showItemInFolder` / `openPath` paths still
+> 6. Untrusted input — size caps, shape validation, recomputed fingerprints;
+>    every channel request parsed by its Zod schema in main.
+> 7. Sandbox exits — `shell.openExternal`'s three callers (Report an Issue,
+>    `src/Modules/Links`, the mail hand-off) still confirm and validate in main
+>    (`buildIssueUrl.ts`, `isClaudeUrl.ts` / `isSafeExternalUrl.ts`,
+>    `isSafeMailtoUrl.ts`); `showItemInFolder` / `openPath` paths still
 >    computed in main; `clipboard:writeFile` still takes bytes and a name, never
->    a path; URL snippets still dropped from bundles.
-> 8. No `v-html` / `eval` / `new Function` / `innerHTML`.
+>    a path; URL snippets still dropped from bundles (`bundleOf`,
+>    `restoredDrafts`).
+> 8. No `v-html` / `eval` / `new Function` / `innerHTML`; Zod only through
+>    `src/Shared/Kernel/z.ts`.
 >
 > **Conventions** — only what the diff touches:
 >
-> - `.vue` ≤ 250 lines / template ≤ 120 / script ≤ 100; CSS `src`-linked
-> - `src/**/*.js` ≤ 250 lines, functions ≤ 60, complexity ≤ 10, depth ≤ 3,
->   params ≤ 4
-> - `utils/` pure — no Vue, stores or components, and exports key IDs rather
->   than calling `t()`; `composables/` imports no component
-> - feature slices import only another slice's `index.js`; core imports no slice
-> - anything triggerable is a row in `utils/commands.js`, not a core action
-> - new format → `adapters/`; new modal → `BaseDialog` + `width`; new tool →
->   `utils/tools.js` + `Tool*.vue`
-> - new shortcut → **both** `src/main/index.js` and `MenuBar.vue`
+> - `.vue` ≤ 250 lines / template ≤ 120 / script ≤ 100, `<script setup
+>   lang="ts">`; CSS `src`-linked from a `Styles/` folder
+> - `.ts`: file ≤ 200 lines, function ≤ 30, ≤ 15 statements, params ≤ 3,
+>   complexity ≤ 6, cognitive ≤ 8, depth ≤ 2; class ≤ 150 lines, ≤ 7 public
+>   methods, ≤ 4 constructor dependencies. Lint holds these: look for a cap
+>   raised or a rule disabled
+> - a module imports no other module, no `App` and no Electron;
+>   `App/MainProcess` reaches it through `index.ts`, `App/RendererProcess`
+>   through `renderer.ts`, `App/WindowApi` through `Contract/`
+> - a module's `Domain/` is pure — no Vue, stores or components, and exports
+>   key IDs rather than calling `t()`; a composable imports no component
+> - a channel is a `defineChannel` with a Zod request and a `resultSchema`
+>   response; `ipcMain`/`ipcRenderer` only in
+>   `src/App/MainProcess/startModules.ts` and `src/App/WindowApi/index.ts`;
+>   module renderer code never names `window.api`
+> - class role suffix fits its layer; naming vocabulary in
+>   `eslint-rules/vocabulary.ts`; a vocabulary change needs maintainer sign-off
+> - anything triggerable is a row in `src/App/RendererProcess/Command/`, not a
+>   store action
+> - new format → a `ComparisonAdapter` in
+>   `src/App/RendererProcess/Comparison/adapterFor.ts`; new modal →
+>   `DialogShell` + `width`; new tool →
+>   `src/Modules/TextTools/Domain/ToolRegistry/tools.ts` + `Tool*.vue`
+> - new shortcut → **both** the native menu (`src/App/MainProcess/AppMenu/`) and
+>   the in-app menu (`src/App/RendererProcess/AppMenu/`)
+> - a folder under `src/` holds ≤ 40 files directly; no new `index.ts`
 > - icons from `<AppIcon>`; a standalone Unicode glyph is a finding
 > - control heights from `.btn` / `.btn-sm` / `.btn-icon` / `.ql-kbd`, never
 >   padding + font-size; strips carry `.band`
 > - depth roles + `--shadow-*`, never a hand-rolled `rgba()`
-> - user-facing text in `src/shared/i18n/en.json`; a sentence with markup is one
+> - user-facing text in `src/Shared/I18n/en.json`; a sentence with markup is one
 >   `<i18n-t>` message; syntax examples are not copy
 > - prose comments are findings — narration, restatement, walls, or re-selling
 >   the offline guarantee in code or UI copy
 >
 > **Ratchets** — a lowered floor or a widened allowance is a finding in itself:
-> `scripts/lib/legacySize.mjs`, `scripts/structure-baseline.json`,
-> `scripts/lib/installWarnings.mjs`, the `vitest.config.mjs` coverage floors,
-> `check:rawtext` held at 0.
+> `scripts/lib/knownCycles.mjs` and `scripts/lib/knipBaseline.mjs` (both
+> empty), `eslint-rules/castAllowlist.ts`, `eslint-rules/vocabulary.ts`,
+> `scripts/lib/installWarnings.mjs`, `scripts/lib/folderLimits.mjs`, the 100%
+> coverage floor in `vitest.config.mjs` (any exclusion or `v8 ignore`),
+> `check:rawtext` held at 0, and any `eslint-disable` or edit to
+> `eslint.config.mjs` / `eslint.typescript.mjs` / `.dependency-cruiser.mjs`
+> that loosens a rule. A `.js` file under `src/` or `tests/` is a finding.
 >
 > **Tests** — a bug fix with no failing-first test is a finding. Behaviour change
-> in `sealing.js`, `vaultCrypt.js`, a store or an adapter needs a test in the
-> same change; crypto also needs tamper / wrong-key / expiry.
+> in `src/Modules/Sharing`, `src/Modules/Vault`, a store or an adapter needs a
+> test in the same change; crypto also needs tamper / wrong-key / expiry. A test
+> sits at its subject's mirrored path; an edit to a frozen suite under
+> `tests/Characterisation/` needs its own reason.
 >
 > Report each finding as: what is wrong · `file:line` · the concrete failure a
 > user or attacker would hit, not a category · the fix. Rank data-loss and
@@ -116,7 +149,7 @@ other is still running, and never predict what it will say.**
 > **Gate first:**
 >
 > ```sh
-> npm run check    # lint + style tokens + theme depth + tests at coverage floors
+> npm run check    # lint, types, architecture and the guards, tests at 100% coverage, build
 > ```
 >
 > A failure here is the headline finding. Quote it and keep going — later steps
@@ -135,7 +168,11 @@ other is still running, and never predict what it will say.**
 > Electron then silently runs as plain Node. The tell is `electron --version`
 > printing a Node version, or `Process failed to launch!`. Add `E2E_WORKERS=1`
 > for more than one spec: the display pool is X11-only and a second worker off
-> Linux throws rather than share the system clipboard.
+> Linux throws rather than share the system clipboard. Windows start hidden and
+> Chromium renders offscreen; never run e2e with visible windows, and never run
+> the dev server or the app against a real profile. Specs that must show a
+> window (Quick Look, CLI, open-with, merge, a second instance) skip on a Mac
+> through `skipUnlessWindowsMayShow`: they are Docker's, not the host's.
 >
 > On **Linux / for the full suite**: `make e2e` (builds and drives inside the
 > running container). `make up` starts it; noVNC at
@@ -150,21 +187,21 @@ other is still running, and never predict what it will say.**
 > specs are unverified on Linux — list them as unverified rather than as passing.
 >
 > **Pick the specs by what the diff touches**, then add the flows downstream of
-> it. 90 specs live in `e2e/`; the functional areas are: diff core and viewers ·
+> it. 184 specs live in `e2e/`; the functional areas are: diff core and viewers ·
 > tabs and session restore · snippets · saved-diff vault · sealed sharing and
 > trusted keys · config backup/restore · Quick Look · CLI · text tools ·
 > clipboard · image export · themes and appearance · i18n and locale. Run the
 > touched areas fully, plus `smoke.spec.mjs` always.
 >
-> **If the diff touches `.vue`, `components/styles/` or `styles/`:**
+> **If the diff touches `.vue`, a `Styles/` folder or `GlobalStyles/`:**
 >
 > ```sh
-> make theme-sweep    # all 14 themes, computed colours off the live DOM
+> make theme-sweep    # all 20 themes, computed colours off the live DOM
 > ```
 >
-> A new surface needs an entry in `SURFACES` — its absence is a finding. Seven of
-> the 14 themes are light-ground; `contrast` and `beacon` carry hard keylines;
-> `matrix` / `nyan` / `neon` halo any accent glow.
+> A new surface needs an entry in `SURFACES` — its absence is a finding. Eight of
+> the 20 themes are light-ground; `contrast`, `beacon` and `volcano` carry hard
+> keylines; `matrix` / `nyan` / `neon` halo any accent glow.
 >
 > **Regression judgement, not just green ticks.** For each flow the diff could
 > reach, state whether you exercised it and what you saw. A flow you could not

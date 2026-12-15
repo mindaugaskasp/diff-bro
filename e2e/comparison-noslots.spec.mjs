@@ -100,9 +100,7 @@ test('the start is a prompt and three links; the waiting pane labels the loaded 
   await expect(start.locator('kbd, .glyph-well, .start-formats')).toHaveCount(0)
 
   await openSide(app, page, 'left', file('alpha.txt', 'one\n'))
-  await expect(page.locator('.wait-hint')).toHaveText(
-    'Drop a file or a snippet here, or click to choose one.'
-  )
+  await expect(page.locator('.wait-actions .btn')).toHaveText(['Choose file', 'Compare with text'])
   await expect(paneLabel(page, 'left')).toHaveText('alpha.txt')
   await expect(paneLabel(page, 'right')).toHaveCount(0)
   expect(await halfOf(page, paneLabel(page, 'left'))).toBe('left')

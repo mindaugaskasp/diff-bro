@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import type { Recipient } from '../../../../src/Modules/Sharing/Renderer/Recipient'
+import TrustedKeyList from '../../../../src/Modules/Sharing/Renderer/TrustedKeyList.vue'
+import { t } from '../../../../src/Shared/Ui/Locale/t'
+import { type Mounted, type PropsOf, mountComponent } from '../../../Shared/Ui/mountComponent'
+import { type KeyWorld, openKeyWorld } from './keyWorld'
+
+type Table = Mounted<PropsOf<typeof TrustedKeyList>>
+
+const keyNamed = (label: string): Recipient => ({
+  fingerprint: `fp-${label.toLowerCase()}`,
+  label,
+  email: null
+})
+const ANA = keyNamed('Ana')
+const BEN = keyNamed('Ben')
+const FEW = [ANA, BEN]
+const MANY = ['Ana', 'Ben', 'Cy', 'Dee', 'Eli', 'Fay'].map(keyNamed)
+
+async function openList(trusted: Recipient[], query?: string): Promise<[Table, KeyWorld]> {
+  const world = openKeyWorld()
+  world.main.trusted = trusted
+  const props = query === undefined ? { store: world.store } : { store: world.store, query }
+  const table = mountComponent(TrustedKeyList, props, { pinia: world.pinia })
+  await table.settle()
+  return [table, world]
+}
+
+const shownNames = (table: Table): string[] =>
+  table.findAll('li.key button.label').map((label) => label.textContent.trim())
+
+async function search(table: Table, text: string): Promise<void> {
+  const field = table.find('input[type="search"]', HTMLInputElement)
+  field.value = text
+  field.dispatchEvent(new Event('input'))
+  await nextTick()
+}
+
+describe('TrustedKeyList', () => {
+  it('reads the keys when it opens and lists them by name, with no search for a few', async () => {
+    const [table] = await openList([BEN, ANA])
+    expect(shownNames(table)).toEqual(['Ana', 'Ben'])
+    expect(table.findAll('input[type="search"]')).toEqual([])
+  })
+
+  it('offers its own search past five keys, and clears it', async () => {
+    const [table] = await openList(MANY)
+    const field = table.find('input[type="search"]', HTMLInputElement)
+    expect(field.placeholder).toBe(t('trustedKeysDialog.searchKeys', { count: 6 }))
+    expect(table.findAll('.field-search button')).toEqual([])
+    await search(table, 'dee')
+    expect(shownNames(table)).toEqual(['Dee'])
+    table.find(`button[aria-label="${t('share.trustedKeysDialog.clearSearch')}"]`).click()
+    await nextTick()
+    expect(shownNames(table)).toHaveLength(6)
+  })
+
+  it('says when nothing matches its own search', async () => {
+    const [table] = await openList(MANY)
+    await search(table, 'zed')
+    expect(table.find('p.empty').textContent.trim()).toBe(
+      t('share.trustedKeysDialog.noKeyMatches', { q: 'zed' })
+    )
+    expect(table.findAll('ul.keys')).toEqual([])
+  })
+
+  it('follows a search it is given instead of its own', async () => {
+    const [table] = await openList(MANY, 'fay')
+    expect(table.findAll('input[type="search"]')).toEqual([])
+    expect(shownNames(table)).toEqual(['Fay'])
+    await table.setProps({ query: 'nobody' })
+    expect(table.find('p.empty').textContent).toContain('nobody')
+  })
+
+  it('shows an empty table, not a miss, when there are no keys and no search', async () => {
+    const [table] = await openList([])
+    expect(table.findAll('p.empty')).toEqual([])
+    expect(table.findAll('ul.keys li')).toEqual([])
+  })
+
+  it('marks the key just added', async () => {
+    const [table, world] = await openList(FEW)
+    world.store.lastAdded = 'fp-ben'
+    await nextTick()
+    const marked = table.findAll('li.key.added').map((row) => row.querySelector('.fp')?.textContent)
+    expect(marked).toEqual(['fp-ben'])
+  })
+})
+
+describe('TrustedKeyList, changing a key', () => {
+  it('passes a rename and an address on to main, and says a row is being edited', async () => {
+    const [table, world] = await openList(FEW)
+    table.findAll('li.key button.label')[0]?.click()
+    await nextTick()
+    const field = table.find('input.inline-edit', HTMLInputElement)
+    field.value = 'Ana K'
+    field.dispatchEvent(new Event('input'))
+    field.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }))
+    table.findAll('li.key button.mail')[1]?.click()
+    await nextTick()
+    const address = table.find('input.inline-edit', HTMLInputElement)
+    address.value = 'ben@x.io'
+    address.dispatchEvent(new Event('input'))
+    address.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' }))
+    await table.settle()
+    expect(world.main.asked).toEqual([
+      ['rename', 'fp-ana', 'Ana K'],
+      ['email', 'fp-ben', 'ben@x.io']
+    ])
+    expect(table.emissions('editing')).toEqual([[true], [false], [true], [false]])
+  })
+
+  it('asks before letting a key go, and reads the table again once it is gone', async () => {
+    const [table, world] = await openList(FEW)
+    table.findAll('li.key button.delete')[1]?.click()
+    expect(world.store.pendingRemoval).toEqual(BEN)
+    await world.store.removePending()
+    await table.settle()
+    expect(shownNames(table)).toEqual(['Ana'])
+  })
+
+  it('reads the table again once a key offered was named', async () => {
+    const [table, world] = await openList([])
+    world.store.pendingKey = {
+      key: { format: 'diffbro-pub-1', sign: 'sign-ana', box: 'box-ana' },
+      fingerprint: 'fp-ana',
+      label: 'Ana',
+      vouchedBy: null
+    }
+    await nextTick()
+    world.main.trusted = [keyNamed('Ana')]
+    world.store.cancelKey()
+    await table.settle()
+    expect(shownNames(table)).toEqual(['Ana'])
+  })
+})

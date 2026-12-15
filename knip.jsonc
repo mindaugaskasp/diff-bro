@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  "entry": [
+    "src/App/RendererProcess/main.ts",
+    "src/App/RendererProcess/quicklook.ts",
+    "scripts/*.{mjs,cjs}",
+    "scripts/hooks/pre-*.mjs",
+    "tests/**/*.test.ts",
+    // Read by path, as the file a typed RuleTester case stands in for.
+    "tests/eslint-rules/fixtures/**/*.ts",
+    // Loaded with --import by the seed worker's test, so no import shows it.
+    "tests/scripts/fixtures/*.ts",
+    "e2e/**/*.spec.mjs",
+    "design/render/**/*.mjs",
+    "eslint.i18n.mjs",
+    // Ambient: read by the compiler for every typed template, imported by nothing.
+    "src/Shared/Ui/Prop/CustomAttributes.d.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,vue}",
+    "tests/**/*.ts",
+    "scripts/**/*.{mjs,cjs}",
+    "e2e/**/*.mjs",
+    "design/**/*.mjs",
+    "eslint-rules/**/*.ts",
+    "*.mjs"
+  ],
+  // Vite's root-relative script tags in the two renderer HTML files. knip resolves
+  // them on Linux and macOS and not on Windows; both scripts are entries above.
+  "ignoreUnresolved": ["/main.ts", "/quicklook.ts"],
+  "ignoreDependencies": [
+    // Spawned by scripts/check-architecture.mjs through its bin path, which no import shows.
+    "dependency-cruiser",
+    // Pinned so npm keeps them in the lockfile (docs/standards.md, Workflow); nothing imports them.
+    "@emnapi/core",
+    "@emnapi/runtime"
+  ]
+}

@@ -5,14 +5,16 @@
 // an empty-password key, and the seed then writes a vault the real app can
 // never read. That is why none of this runs in the app's renderer.
 //
-// CommonJS, and only modules whose import graph carries file extensions: the
-// rest of src/main is bundler-targeted (share.js imports './appData') and will
-// not load standalone. tests/scripts/seedWorker.test.js guards the three below.
+// CommonJS, and only modules that load with no bundler: every runtime import
+// in their graph carries its file extension, and the TypeScript ones hold
+// nothing Electron's own Node cannot strip. tests/scripts/seedWorker.test.ts
+// guards the modules below.
 
 const { app, safeStorage } = require('electron')
 const { randomBytes, randomUUID } = require('node:crypto')
-const { readFileSync, rmSync, writeFileSync } = require('node:fs')
+const { mkdirSync, readFileSync, rmSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
+const { pathToFileURL } = require('node:url')
 
 const [payloadPath, resultPath] = process.argv.slice(-2)
 const ROOT = join(__dirname, '..')
@@ -275,10 +277,25 @@ function runSeed({ dataFile, sealing, crypt, payload, stores }) {
 
 async function run() {
   const payload = JSON.parse(readFileSync(payloadPath, 'utf-8'))
-  const src = join(ROOT, 'src', 'main')
-  const { dataFile } = await import(join(src, 'appData.js'))
-  const crypt = await import(join(src, 'vaultCrypt.js'))
-  const sealing = await import(join(src, 'sealing.js'))
+  const load = (path) => import(pathToFileURL(join(ROOT, 'src', path)).href)
+  const located = await load('Modules/Vault/Infrastructure/recordedFolder.ts')
+  const { sealText } = await load('Modules/Vault/Infrastructure/sealText.ts')
+  const { openText } = await load('Modules/Vault/Infrastructure/openText.ts')
+  const keys = await load('Modules/Sharing/Infrastructure/Identity/newIdentityKeys.ts')
+  const prints = await load('Modules/Sharing/Infrastructure/PublicKey/fingerprintOf.ts')
+  const seals = await load('Modules/Sharing/Infrastructure/Sealing/sealEntry.ts')
+  const names = await load('Modules/Sharing/Infrastructure/Sealing/shareFilename.ts')
+  const sealing = {
+    createIdentityKeys: keys.newIdentityKeys,
+    fingerprint: prints.fingerprintOf,
+    sealEntry: seals.sealEntry,
+    shareFilename: names.shareFilename
+  }
+  const profile = app.getPath('userData')
+  const folder = located.recordedFolder(profile) ?? profile
+  mkdirSync(folder, { recursive: true })
+  const dataFile = (name) => join(folder, name)
+  const crypt = { vaultEncrypt: sealText, vaultDecrypt: openText }
   const stores = {
     snippetStore: readStore(dataFile, 'snippets'),
     vaultStore: readStore(dataFile, 'vault')

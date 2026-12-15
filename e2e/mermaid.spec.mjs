@@ -24,7 +24,7 @@ test('a Mermaid snippet opens a rendered SVG in the diagram viewer', async ({ pa
   // Scope to the diagram host — the viewer's toolbar buttons are AppIcon <svg>s too.
   await expect(viewer.locator('.mermaid-diagram svg').first()).toBeVisible()
 
-  // Escape closes it (the viewer's own key handler, not a BaseDialog).
+  // Escape closes it (the viewer's own key handler, not a DialogShell).
   await page.keyboard.press('Escape')
   await expect(viewer).toBeHidden()
 })
@@ -132,7 +132,7 @@ test('the preview zooms on the wheel and pans on a drag', async ({ page }) => {
   await expect.poll(transform).toContain('translate(60px, 30px)')
 
   await preview.getByRole('button', { name: /^\d+%$/ }).click()
-  await expect.poll(transform).toBe('translate(0px, 0px) scale(1)')
+  await expect.poll(transform).toBe('translate(0px, 0px) scale(calc(1 * var(--diff-zoom, 1)))')
 })
 
 test('an invalid diagram shows its error in the preview, not the error dialog', async ({

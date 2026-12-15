@@ -8,9 +8,9 @@ import { join } from 'node:path'
 // virtualized list that keeps millions of rows out of the DOM — needs a real
 // filesystem and real layout. jsdom has neither.
 //
-// So: build files genuinely past the 32 MB threshold in src/main/files.js, open
-// them through the (stubbed) native dialog, and assert the streamed viewer took
-// over from Monaco.
+// So: build files genuinely past the 32 MB threshold in
+// src/Modules/Comparison/Domain/FileRead/streamThresholdBytes.ts, open them through the
+// (stubbed) native dialog, and assert the streamed viewer took over from Monaco.
 
 // Comfortably past STREAM_THRESHOLD_BYTES (32 MB) without making the fixture
 // enormous. Every line is unique so the alignment has real anchors to find.

@@ -5,7 +5,8 @@ import {
   freshUserDataDir,
   firstReadyPage,
   openNewSnippet,
-  docActions
+  docActions,
+  skipUnlessWindowsMayShow
 } from './fixtures.mjs'
 
 // A colour the reader picks, painted across the whole row. It is decoration —
@@ -159,6 +160,7 @@ test('every colour keeps the name above the reading floor, light and dark', asyn
 })
 
 test('the launcher shows the colour, and it survives a relaunch', async () => {
+  skipUnlessWindowsMayShow('summons Quick Look')
   test.setTimeout(120_000)
   const dir = freshUserDataDir()
   let app = await launchApp(dir)

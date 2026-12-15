@@ -1,0 +1,104 @@
+import { createPinia } from 'pinia'
+import type { Result } from '../../../../src/Shared/Kernel/Result'
+import { err } from '../../../../src/Shared/Kernel/err'
+import { ok } from '../../../../src/Shared/Kernel/ok'
+import type { SnippetEntry } from '../../../../src/Modules/Snippets/Domain/Library/SnippetEntry'
+import { createSnippetStore } from '../../../../src/Modules/Snippets/Renderer/Library/createSnippetStore'
+import type { Box, Cipher } from '../../../../src/Modules/Snippets/Renderer/Library/SnippetDesk'
+import type {
+  SnippetStore,
+  SnippetStorePorts
+} from '../../../../src/Modules/Snippets/Renderer/Library/SnippetStore'
+
+type Picked = { readonly name?: unknown; readonly content?: unknown } | null
+
+export interface LibraryWorld {
+  readonly store: SnippetStore
+  // Each sealed text by its box.
+  readonly texts: Map<string, string>
+  readonly openedBoxes: Box[]
+  readonly bindings: string[]
+  readonly persistCount: () => number
+}
+
+interface Kept {
+  readonly entries?: readonly SnippetEntry[]
+  readonly tags?: Readonly<Record<string, { color: string; rank: number }>>
+  readonly texts?: Readonly<Record<string, string>>
+  readonly picked?: Picked
+  // The keychain refuses, so nothing seals.
+  readonly isLocked?: boolean
+}
+
+type Sealing = Omit<LibraryWorld, 'store' | 'persistCount'>
+
+function sealerOver({ texts, bindings }: Sealing, isLocked: boolean): Cipher['seal'] {
+  return (text, bound): Promise<Result<Box, string>> => {
+    if (isLocked) return Promise.resolve(err('locked'))
+    const box = { iv: `iv-${texts.size.toString()}`, ['data']: `box-${texts.size.toString()}` }
+    texts.set(box.data, text)
+    bindings.push(bound)
+    return Promise.resolve(ok(box))
+  }
+}
+
+function openerOver({ texts, openedBoxes, bindings }: Sealing): Cipher['open'] {
+  return (box, bound): Promise<Result<string | null, string>> => {
+    openedBoxes.push(box)
+    bindings.push(bound)
+    return Promise.resolve(ok(texts.get(box.data) ?? null))
+  }
+}
+
+function deskOver(picked: Picked): SnippetStorePorts['desk'] {
+  return {
+    detect: () => 'plaintext',
+    bindingOf: (id, salt, createdAt) => `${id}|${salt}|${createdAt.toString()}`,
+    pickTextFile: () => Promise.resolve(picked),
+    trustedKeys: () => Promise.resolve([]),
+    refusalText: (code) => code,
+    markNewRow: (): void => undefined,
+    forgetSidebarTag: (): void => undefined,
+    savedDiffs: {
+      countTagged: () => 0,
+      removeTagged: (): void => undefined,
+      dropTag: () => undefined
+    }
+  }
+}
+
+// A snippet store over a library some file held, sealing with a script that
+// opens whatever it sealed.
+export function openLibraryWorld(kept: Kept = {}): LibraryWorld {
+  const texts = new Map(Object.entries(kept.texts ?? {}))
+  const sealing: Sealing = {
+    texts,
+    openedBoxes: [],
+    bindings: []
+  }
+  const stored = { tags: kept.tags ?? {}, entries: kept.entries ?? [] }
+  let persisted = 0
+  const ports: SnippetStorePorts = {
+    client: {
+      exportSnippets: () => Promise.resolve(ok({ path: '/out/snippets' })),
+      importSnippets: () => Promise.resolve(err('cancelled'))
+    },
+    cipher: { seal: sealerOver(sealing, kept.isLocked === true), open: openerOver(sealing) },
+    persistence: {
+      restore: () => structuredClone(stored),
+      persist: (): void => {
+        persisted += 1
+      }
+    },
+    desk: deskOver(kept.picked ?? null)
+  }
+  const store = createSnippetStore(ports)(createPinia())
+  return { ...sealing, store, persistCount: () => persisted }
+}
+
+export const keptSnippet = (fields: Partial<SnippetEntry> & { name: string }): SnippetEntry => ({
+  ['secret']: false,
+  tags: [],
+  history: [],
+  ...fields
+})

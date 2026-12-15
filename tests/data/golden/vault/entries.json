@@ -1,0 +1,19 @@
+{
+  "diff": {
+    "id": "f3b1c2d4-0000-4000-8000-000000000001",
+    "createdAt": 1765400000000,
+    "expiresAt": 1765486400000,
+    "from": "Ana",
+    "plaintext": "{\"mode\":\"paste\",\"pasteLeft\":\"alpha\\nbeta\\n\",\"pasteRight\":\"alpha\\ngamma — žalia 🌿\\n\"}",
+    "iv": "MzO/WXoyHrLBvxqp",
+    "data": "/kz1IY47LPiyedMB+sX6GirjVzaqFVXfisQMFMYcuMkQ2pbLiwG5xyYZqNa2yoySI5IiHX+sfXf8s/6CfI1XBhT1KF4cmI4nitvlHteyffnUGBX+N9I9Ll8uEVdu3VdToZbuUflx1h/7Kw=="
+  },
+  "snippet": {
+    "id": "f3b1c2d4-0000-4000-8000-000000000002",
+    "aadSalt": "c2FsdC1mb3ItYWFk",
+    "createdAt": 1765400000001,
+    "plaintext": "{\"name\":\"Restart api\",\"content\":\"kubectl rollout restart deploy/api\",\"language\":\"shell\"}",
+    "iv": "V4CvBphCnQZFEyB2",
+    "data": "KoKapu+A5FjuWCFemuJyiIB2J23Cs+BiSWrDAVfbmOFdDSNmaaNQnZBldgszMjtedHpImiP8PGZJ2+1ZHJ01xSM90IdaQ5aNq+895fFsBC3vGx8SiDkJllKMk+JA3AK+xaXf1Qujgjk="
+  }
+}

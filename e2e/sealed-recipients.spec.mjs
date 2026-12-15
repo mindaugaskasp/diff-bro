@@ -1,6 +1,14 @@
-import { test, expect, stubSaveDialog, turnLanOff, showPanel } from './fixtures.mjs'
+import {
+  test,
+  expect,
+  openSettings,
+  saveSettings,
+  stubSaveDialog,
+  turnLanOff,
+  showPanel
+} from './fixtures.mjs'
 import { generateKeyPairSync } from 'node:crypto'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -9,6 +17,9 @@ import { join } from 'node:path'
 // real seal through the real IPC, which is not something jsdom can stand in for.
 
 const PEER = 'Peer — laptop'
+const PSEUDO = JSON.parse(
+  readFileSync(new URL('../src/Shared/I18n/en-XA.json', import.meta.url), 'utf8')
+)
 
 // A recipient to seal for. The keypair is built HERE, in the test process,
 // rather than through the app — an independent implementation of the key shape
@@ -25,7 +36,7 @@ function peerKey() {
 
 const trustAPeer = (page, label) =>
   page.evaluate(
-    async ({ key, label }) => (await window.api.addTrustedKeyNamed(key, label))?.fingerprint,
+    async ({ key, label }) => (await window.api.trustKey({ key, label })).value?.fingerprint,
     { key: peerKey(), label }
   )
 
@@ -95,4 +106,36 @@ test('a cancelled seal leaves no record behind', async ({ app, page }) => {
   await expect(confirm).toBeVisible()
   await expect(confirm).not.toContainText('E2E cancelled')
   await expect(confirm).not.toContainText(/have sealed/i)
+})
+
+// The file button took its classes from the catalogue, so a language other
+// than English handed it a translated class name and it stopped being a button
+// to the stylesheet. Found by role-free locators: the labels are pseudolocale.
+test('the file button keeps its button classes in another language', async ({ page }) => {
+  await turnLanOff(page)
+  await trustAPeer(page, PEER)
+  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await page.getByPlaceholder('Paste or type the original text').fill('before')
+  await page.getByPlaceholder('Paste or type the changed text').fill('after')
+  await page.getByRole('button', { name: 'Compare', exact: true }).click()
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  const save = page.getByRole('dialog', { name: 'Save diff' })
+  await save.getByLabel('Name', { exact: true }).fill('other language')
+  await save.getByRole('button', { name: 'Save', exact: true }).click()
+  const row = page.locator('li.diff', { hasText: 'other language' })
+  await expect(row).toBeVisible()
+
+  await openSettings(page)
+  await page.getByRole('combobox', { name: 'Language' }).selectOption('en-XA')
+  await saveSettings(page)
+
+  await row.hover()
+  await row.getByRole('button', { name: PSEUDO.savedDiffRow.shareAsSealedFile }).click()
+  const picker = page.locator('.dialog:has(.picker)')
+  await picker.locator('.recipient input[type=checkbox]').check()
+  // Nobody picked has an address, so the file button ends the row.
+  const fileButton = picker.locator('.dialog-actions button').last()
+  await expect(fileButton).toBeEnabled()
+  await expect(fileButton).toHaveClass(/(^|\s)btn(\s|$)/)
+  await expect(fileButton).toHaveClass(/btn-primary/)
 })

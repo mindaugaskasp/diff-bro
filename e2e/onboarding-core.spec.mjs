@@ -69,7 +69,9 @@ test('drag, save and find: the whole core tour on a fresh install', async ({ pag
   await expect(done).toHaveCount(0)
 })
 
-test('Escape during the Save step closes the dialog, not the tour', async ({ page }) => {
+// Save diff holds the name being typed, so Escape leaves it open; the tour
+// still waits behind it and comes back when the dialog is dismissed.
+test('Escape during the Save step keeps the dialog and the tour', async ({ page }) => {
   await offer(page).getByRole('button', { name: 'Load them for me' }).click()
   await expect(coach(page)).toContainText('Keep this comparison')
 
@@ -78,6 +80,8 @@ test('Escape during the Save step closes the dialog, not the tour', async ({ pag
   await expect(coach(page)).toHaveCount(0)
 
   await page.keyboard.press('Escape')
+  await expect(saveDialog(page)).toBeVisible()
+  await saveDialog(page).getByRole('button', { name: 'Cancel' }).click()
   await expect(saveDialog(page)).toHaveCount(0)
   await expect(coach(page)).toContainText('Keep this comparison')
   await expectRinged(page, saveButton(page))

@@ -1,0 +1,46 @@
+/* The actions half of the top bar (TopBar.vue owns the band). It never shrinks:
+   the tabs give ground first, and useToolbarOverflow folds actions only once
+   they are at their floor. */
+.toolbar {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+}
+.options {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* Reading ink: --text-dim put these words under 4.5:1 on four themes. */
+  color: var(--text);
+  white-space: nowrap;
+  /* flex: 1, not an auto margin: the overflow fold reads clientWidth as the space available. */
+  flex: 1;
+  min-width: 0;
+  /* Not a scroll container: a silent scroll hid Save and Share; toolbar-width.spec guards it. */
+  overflow: visible;
+}
+/* Not flex-end: an end-justified row overflows backwards, where scrollWidth cannot see it. */
+.options > :first-child {
+  margin-left: auto;
+}
+/* The clusters themselves are `.toolbar .group` in ui.css — one of them is a
+   child component's root, which scoped CSS here cannot reach. */
+/* Spans the control row, not the band. */
+.divider {
+  width: 1px;
+  flex: none;
+  align-self: stretch;
+  margin: 0 2px;
+  background: var(--border);
+}
+/* The comparison's zoom, shown only while it is off 100% — pressing it returns
+   the diff to its resting size. Tabular figures so 90% and 125% do not shift the
+   controls beside them as the level steps. */
+.zoom-level {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+.doc-actions:empty {
+  display: none;
+}

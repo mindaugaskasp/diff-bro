@@ -7,3 +7,5 @@ e2e-failures
 test-results
 # Electron crash dumps from the container (see .gitignore): hundreds of MB each.
 /core
+# Stryker's sandboxes: a run stopped early leaves gigabytes behind.
+.stryker-tmp

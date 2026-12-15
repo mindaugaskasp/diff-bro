@@ -1,0 +1,1381 @@
+/* Global so every button keeps one size; a scoped override is layout only. */
+
+/* A band centres by flexbox, never top padding; .band-row lines columns up. */
+.band {
+  display: flex;
+  align-items: center;
+}
+.band-row {
+  min-height: var(--band-row);
+}
+.head-band {
+  height: var(--head-band);
+}
+/* A drag region swallows the pointer, so every control inside opts back out. */
+.drag-band {
+  -webkit-app-region: drag;
+}
+.drag-band :is(a, button, input, select, textarea, [contenteditable], [tabindex]) {
+  -webkit-app-region: no-drag;
+}
+/* Global: ToolbarOverflow renders a fragment, which a parent's scope id cannot reach. */
+.toolbar .group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+/* Icon buttons sit tighter than labelled ones. */
+.toolbar .group.actions {
+  gap: 6px;
+}
+/* A header's + at full ink: --text-dim misses 3:1 on sepia and nord. */
+.actions-slot .btn-icon {
+  color: var(--text);
+}
+/* The quiet line an empty list shows: an inbox icon and a word, centred. */
+.empty-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--row-gutter) var(--space-3);
+  font-size: var(--font-sm);
+  color: var(--text-hint);
+}
+.empty-note .app-icon {
+  width: 15px;
+  height: 15px;
+}
+/* A pane's whole body while it waits on work: Indexing…, Reading…. */
+.pane-status {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--text-dim);
+  font-size: var(--font-lg);
+  text-align: center;
+}
+/* An EMPTY section has no rows to compete with, so it can afford the real
+   button — which is the cold-start case: open the app, want to add something. */
+/* Compact on purpose: an empty section still sits in a dense column, and at 88px
+   this pushed the whole sidebar into a scrollbar on a short window. */
+.empty-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  /* .empty is the PANE's full-height empty state and sets height: 100%. In a
+     sidebar section that makes an empty section claim the whole column. */
+  height: auto;
+}
+
+/* Keyed on the attribute, so a secret snippet's draggable="false" keeps the plain cursor. */
+[draggable='true'] {
+  cursor: grab;
+}
+[draggable='true']:active {
+  cursor: grabbing;
+}
+/* The row's own controls are not handles — they are buttons. */
+[draggable='true'] button,
+[draggable='true'] a {
+  cursor: pointer;
+}
+[draggable='true'] input,
+[draggable='true'] textarea {
+  cursor: text;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-h);
+  padding: 0 14px;
+  border: 1px solid var(--btn-rest-edge);
+  border-radius: var(--radius);
+  background: var(--btn-rest-face);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--font-md);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition-property: color, border-color, background, box-shadow;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
+}
+/* The face alone says hover. The accent stays off it: as a label colour it is
+   under 4.5:1 on five themes, and as a ring it adds a second colour to a wash. */
+.btn:hover:not(:disabled) {
+  background: var(--btn-face-hover);
+}
+.btn:active:not(:disabled) {
+  background: var(--btn-face-press);
+  box-shadow: none;
+}
+/* Keyboard focus had NO rule at all, so tabbing anywhere in the app fell back to
+   Chromium's UA ring — the reason reaching the launcher's + felt broken. Offset
+   outward so it reads against the surface rather than eating the keyline. */
+.btn:focus-visible,
+.focus-ring:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+/* A toggle that is ON — AppToolbar bound .active for a long time with no rule.
+   The accent keyline is what says "open"; the face only has to say "not at rest". */
+.btn.active {
+  background: var(--btn-face-hover);
+  border-color: var(--accent);
+}
+/* Off: dim ink and no hover; the hard-keyline themes keep a weak edge. */
+.btn:disabled {
+  background: none;
+  border-color: var(--btn-off-edge);
+  color: var(--text-dim);
+  box-shadow: none;
+  opacity: 0.7;
+  cursor: default;
+}
+/* The one affirmative action of a dialog or panel — at most one per group. */
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+  /* A resting lift so the affirmative action sits above the panel rather than
+     painted onto it — the cue reads on the flat light ground especially. */
+  box-shadow: var(--shadow-1);
+}
+/* The ladder is in tokens.css; the fill never moves. It is RESTATED rather than
+   left to inherit because `.btn:hover` is more specific than `.btn-primary`, so
+   dropping this line hands the primary the neutral hover face — the same trap
+   the note below the :active rules describes. */
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--btn-primary-edge);
+  box-shadow: var(--shadow-2);
+}
+/* A filled variant keeps its fill when pressed or unavailable; .btn's neutral
+   faces are more specific and would otherwise strip its identity. */
+.btn-primary:active:not(:disabled),
+.btn-destructive:active:not(:disabled) {
+  box-shadow: none;
+}
+.btn-primary:active:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--btn-primary-edge-press);
+}
+.btn-primary:disabled {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
+  opacity: 0.5;
+}
+/* The DISMISSIVE TWIN of a primary — Cancel, Close, Dismiss — and nothing else.
+   A lone ghost reads as unavailable; a neutral action with no primary beside it
+   is a plain `.btn`. See docs/standards.md. */
+.btn-ghost {
+  background: none;
+  color: var(--text-meta);
+  border-color: var(--btn-rest-edge);
+  box-shadow: none;
+}
+/* .btn:hover no longer recolours a label, and dim ink is this one's rest. */
+.btn-ghost:hover:not(:disabled) {
+  color: var(--text);
+}
+.btn-danger:hover:not(:disabled) {
+  border-color: var(--danger-border);
+  color: var(--danger-bg);
+}
+/* Sidebar / toolbar scale. */
+.btn-sm {
+  height: var(--control-h-sm);
+  padding: 0 10px;
+  font-size: var(--font-sm);
+}
+/* A native select drawn as a resting .btn-sm, for a toolbar. */
+.btn-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.btn-select select {
+  appearance: none;
+  height: var(--control-h-sm);
+  padding: 0 calc(var(--space-3) + var(--space-4)) 0 var(--space-3);
+  border: 1px solid var(--btn-rest-edge);
+  border-radius: var(--radius);
+  background: var(--btn-rest-face);
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn-select select:hover:not(:disabled) {
+  background: var(--btn-face-hover);
+}
+.btn-select select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.btn-select select:disabled {
+  border-color: var(--btn-off-edge);
+  color: var(--text-dim);
+  opacity: 0.7;
+  cursor: default;
+}
+.btn-select .app-icon {
+  position: absolute;
+  right: var(--space-2);
+  color: var(--text-meta);
+  pointer-events: none;
+}
+/* Icon-only .btn: sheds the label, keeps the hover face. */
+.btn-square {
+  width: var(--control-h);
+  padding: 0;
+}
+.btn-sm.btn-square {
+  width: var(--control-h-sm);
+}
+/* Square, borderless glyph button (header affordances, row actions). Flat by
+   design — a plate on every row action would make the sidebar heavy. */
+.btn-icon {
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--text-dim);
+  font-size: var(--font-lg);
+  box-shadow: none;
+}
+/* The sidebar's collapse/expand control: ONE button in two states, so both
+   sides use this and it never changes size or position between them. */
+.sidebar-toggle {
+  border-color: var(--btn-edge);
+  background: var(--bg);
+  color: var(--text-dim);
+}
+/* Solid destructive action — confirmation dialogs only, never a first resort. */
+.btn-destructive {
+  background: var(--danger-bg);
+  border-color: var(--danger-bg);
+  color: var(--text-on-danger);
+  font-weight: 600;
+}
+.btn-destructive:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--text-on-danger);
+  filter: brightness(1.08);
+}
+/* Height from --chip-h, never padding; an accent fill under a label misses 4.5:1. */
+.btn-count {
+  min-width: var(--chip-h);
+  height: var(--chip-h);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--btn-face-press);
+  color: var(--text);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Popovers: the keyline separates where no shadow shows; 20/21 stays under dialogs. */
+.popover-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+}
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+/* The open anchor rises over the backdrop, so its trigger stays hoverable. */
+.anchor:has(> .popover) {
+  z-index: 21;
+}
+.popover {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  min-width: 200px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+}
+/* One row: a menu entry, or a checkbox and its name. Height from the control
+   scale, never grown out of padding. */
+.popover-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-md);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.popover-row:hover:not(:disabled):not(.off) {
+  background: var(--bg-hover);
+}
+.popover-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+/* --text-hint, not --text-dim: dim misses 3:1 on this elevated surface. */
+.popover-row:disabled,
+.popover-row.off {
+  color: var(--text-hint);
+  cursor: not-allowed;
+}
+.popover-row.off input {
+  cursor: not-allowed;
+}
+/* A row that carries a reason grows to two lines, so it stacks instead. */
+.popover-row.stacked {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0;
+  padding-block: var(--space-1);
+}
+.popover-why {
+  font-size: var(--font-sm);
+  color: var(--text-hint);
+  white-space: normal;
+}
+/* The toolbar's checkboxes had neither of these: no color-scheme meant a
+   light-appearance box on all seven dark themes, and no accent-color meant a
+   ticked box wore the OS accent instead of the theme's. */
+.popover input[type='checkbox'] {
+  accent-color: var(--accent);
+  flex: none;
+}
+
+/* Global, so a dialog's own stylesheet holds only its width and what is unique. */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--scrim) 55%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+/* A sheet: the header and actions stay put and only .dialog-body scrolls (#144). */
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 420px;
+  max-width: 92vw;
+  max-height: 92vh;
+  overflow: hidden;
+  padding: calc(var(--space-4) + var(--space-1)) calc(var(--space-4) + var(--space-2));
+  background: var(--bg-raised);
+  border: 1px solid var(--dialog-edge);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-3);
+  animation: dialog-in var(--motion-fast) var(--ease-standard);
+}
+/* Opacity only: the panel's box is final from its first frame, for the tour and focus alike. */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+  }
+}
+.dialog-header,
+.dialog-actions {
+  flex: none;
+}
+/* The bleed puts the scrollbar in the sheet's padding and leaves focus rings unclipped. */
+.dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-3));
+  padding: var(--space-1) var(--space-3);
+  overflow-y: auto;
+}
+/* Actions a form keeps inside itself, so Enter submits, stay in view as it scrolls. */
+.dialog-body .dialog-actions {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  background: var(--bg-raised);
+}
+/* Opt-in drag-resize from any edge or corner (useDialogResize). The handles are
+   invisible zones absolutely placed over the panel's padding ring, so they never
+   overlap the header/actions content that sits 16px in. Positioning context for
+   them lives here. */
+.dialog--resizable {
+  position: relative;
+}
+.dlg-resize {
+  position: absolute;
+  z-index: 1;
+  touch-action: none;
+}
+.dlg-resize.n,
+.dlg-resize.s {
+  left: 0;
+  right: 0;
+  height: 6px;
+  cursor: ns-resize;
+}
+.dlg-resize.e,
+.dlg-resize.w {
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+.dlg-resize.n {
+  top: 0;
+}
+.dlg-resize.s {
+  bottom: 0;
+}
+.dlg-resize.e {
+  right: 0;
+}
+.dlg-resize.w {
+  left: 0;
+}
+/* Corners sit above the edges so their diagonal cursor wins. */
+.dlg-resize.ne,
+.dlg-resize.nw,
+.dlg-resize.se,
+.dlg-resize.sw {
+  width: 14px;
+  height: 14px;
+  z-index: 2;
+}
+.dlg-resize.nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.dlg-resize.se {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+.dlg-resize.ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.dlg-resize.sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+.dialog:focus {
+  outline: none;
+}
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.dialog h3 {
+  margin: 0;
+  font-size: var(--font-lg);
+  font-weight: 600;
+}
+/* Padded to the close button's height, so a wrapped title keeps the × on its first line. */
+.dialog-header h3 {
+  padding-block: calc((var(--control-h-sm) - 1lh) / 2);
+}
+.dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  color: var(--text-dim);
+  font-size: 20px;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  transition-property: color, background, border-color;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
+}
+/* Neutral hover on-palette — a close is dismissive, not destructive, so it reads
+   like any other icon control rather than a red danger cue. */
+.dialog-close:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+.dialog-note {
+  margin: 0;
+  font-size: var(--font-md);
+  color: var(--text-meta);
+  line-height: 1.5;
+}
+.dialog-note strong {
+  color: var(--text);
+}
+/* A dialog whose body is a <form> (so Enter submits) still wants the dialog's
+   own column layout. */
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+.dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-md);
+  color: var(--text-dim);
+}
+.dialog label:has(> input[type='checkbox'], > input[type='radio']) {
+  flex-direction: row;
+  align-items: center;
+}
+.dialog input,
+.dialog select,
+.dialog textarea {
+  background: var(--field-face);
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: var(--font-md);
+}
+/* :where keeps this at the specificity of the rule above, so a field styled on purpose still wins. */
+.dialog
+  input:where(
+    :not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'])
+  ),
+.dialog select {
+  height: var(--control-h);
+  box-sizing: border-box;
+  padding-block: 0;
+}
+/* Dialog textareas are all code-ish input: monospace, user-resizable, and tall
+   enough to be worth typing into. */
+.dialog textarea {
+  font-family: var(--font-mono);
+  resize: vertical;
+  height: 90px;
+}
+.dialog input:focus,
+.dialog select:focus,
+.dialog textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+/* A tool panel fills its host: its boxes share the free height, its option rows
+   keep their size. */
+.tool-panel {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* One border-box basis, not 0: a zero basis grows from each box's padding, so
+   the boxes would differ by it. Placed after `.dialog textarea` to drop its handle. */
+.tool-box,
+textarea.tool-box {
+  flex: 1 1 var(--tool-box-min);
+  min-height: var(--tool-box-min);
+  resize: none;
+}
+/* A fill box takes the free height; its siblings keep the minimum. */
+.tool-panel:has(> .tool-box--fill) > .tool-box:not(.tool-box--fill) {
+  flex-grow: 0;
+}
+/* A box under a title row: the row keeps its height and the body scrolls. */
+.tool-box--titled {
+  display: flex;
+  flex-direction: column;
+}
+.tool-box--titled > :last-child {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+/* Only lightness changes; declared on the chip, where var(--tc) resolves. */
+.tag-word,
+.tag-chip,
+.tglyph {
+  --tag-ink: oklch(from var(--tc, var(--text-dim)) var(--tag-l) c h);
+}
+.tag-word {
+  flex: none;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-xs);
+  color: var(--text-meta);
+}
+.tag-word .tw-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--tag-ink);
+}
+/* The one tag pill: filter chips, field pills, suggestions. At rest it is an
+   OUTLINE — a neutral keyline and a --text label, with the tag's colour carried
+   by the glyph alone. Inking every resting border made all of them look picked. */
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  line-height: 1;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+}
+.tag-chip.on,
+.tag-chip.etag {
+  background: var(--tag-ink);
+  border-color: var(--tag-ink);
+  color: var(--bg);
+}
+.tag-chip.on .tglyph,
+.tag-chip.etag .tglyph {
+  color: var(--bg);
+}
+.tag-chip.on .usb-dot {
+  background: var(--bg);
+}
+/* Sets everything .on sets: a partial rule left a ground-coloured label on no fill. */
+button.tag-chip:hover {
+  background: var(--bg);
+  border-color: var(--tag-ink);
+  color: var(--tag-ink);
+}
+button.tag-chip:hover .tglyph {
+  color: var(--tag-ink);
+}
+button.tag-chip:hover .usb-dot {
+  background: var(--tag-ink);
+}
+/* The usage count sits with the pill, not in each component's stylesheet, so it
+   can follow the label onto the fill instead of staying a dim neutral there. */
+.tag-chip .ct,
+.tag-chip .usb-tct {
+  color: var(--text-hint);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.tag-chip.on .ct,
+.tag-chip.on .usb-tct,
+.tag-chip.etag .ct,
+button.tag-chip:hover .ct,
+button.tag-chip:hover .usb-tct {
+  color: inherit;
+  opacity: 0.75;
+}
+.tag-word .tw-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tag-word .tw-more {
+  flex: none;
+}
+.state-chip {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.state-chip.kept {
+  color: var(--text-dim);
+}
+.state-chip.left {
+  color: var(--text-hint);
+}
+.state-chip.soon {
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+.state-chip.expired {
+  background: var(--danger-bg);
+  color: var(--text-on-danger);
+}
+/* The row a create just made. Not the .key.added idiom (TrustedKeyRow.css): a
+   sidebar row has --bg-hover, so a resting wash competes with HOVER rather than
+   the panel, and the tint that clears it ranges 12% (dim) to 26% (sepia) — none
+   on light. Hence a transient wash and a rail + badge that stay. */
+.is-new {
+  position: relative;
+  animation: new-open var(--motion-slow) var(--ease-standard);
+}
+@keyframes new-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Holds the peak, THEN fades. The first version eased out over 1.4s, and
+   ease-out sheds most of the colour in the first few hundred ms — so the tint
+   was gone before a reader looking elsewhere ever turned back to the list. */
+.is-new::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  opacity: 0;
+  animation: new-wash var(--motion-wash) var(--ease-exit);
+}
+/* Opacity, not background: the compositor fades it, so no frame of it is repainted. */
+@keyframes new-wash {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* RIGHT edge: the left carries the pin bar (inset 3px 0 0 var(--pin-ink)), and a
+   row you just made is one you then star, so the two states have to stack. */
+.is-new::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 2px;
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+  transform-origin: top;
+  animation: new-rail var(--motion-flash) var(--ease-standard);
+}
+@keyframes new-rail {
+  0% {
+    transform: scaleY(0);
+  }
+  45% {
+    transform: scaleY(1);
+  }
+  65% {
+    transform: scaleY(1);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+/* Neutral: with a wash and a rail beside it, the word needs no more colour. */
+.new-badge {
+  flex: none;
+  height: var(--chip-h);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text-meta);
+  font-size: var(--font-2xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  animation: new-badge-in var(--motion-slow) var(--motion-snap) backwards var(--ease-standard);
+}
+@keyframes new-badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.trust-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  color: var(--success-text);
+}
+.trust-mark .app-icon {
+  width: 12px;
+  height: 12px;
+}
+/* Keyboard chip. Shared: the launcher's search band and its footer hints are
+   separate components, so a scoped copy in either would drift. */
+.ql-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--chip-h);
+  padding: 0 var(--space-1);
+  font-size: var(--font-2xs);
+  color: var(--text-hint);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+/* A search field. Lifted out of SidebarSearch.css when a third component needed
+   it (the recipient picker and the trusted-key manager): a scoped copy in the
+   second one drifts, which is what the shared-class rule in docs/standards.md
+   is for. SidebarSearch keeps its own row layout and uses this for the box. */
+.field-search {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-h-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0 var(--space-2) 0 8px;
+}
+.dialog .field-search {
+  height: var(--control-h);
+}
+.field-search:focus-within {
+  border-color: var(--accent);
+}
+.field-search > svg {
+  flex: none;
+  color: var(--text-dim);
+  font-size: var(--font-md);
+}
+.field-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  padding: 0;
+  font: inherit;
+  font-size: var(--font-md);
+}
+.field-search input:focus {
+  outline: none;
+}
+.field-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.field-search button {
+  flex: none;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  display: flex;
+  padding: 0 2px;
+}
+.field-search button:hover {
+  color: var(--text);
+}
+/* A bounded scroll region inside a dialog. Bounded by --border rules rather
+   than a gradient fade: the rows are --bg-raised cards on a --bg-panel dialog,
+   so a fade would have to pick one and smear over the other — and `contrast`
+   and `beacon` carry a hard-keyline contract a soft edge would break. */
+.dialog-scroller {
+  overflow-y: auto;
+  border-block: 1px solid var(--border);
+  padding-block: var(--space-1);
+}
+/* Counts mix the --dg-* hues toward the ink: as text they miss 4.5:1. */
+.status-band {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border-top: 1px solid var(--border);
+  background: var(--bg-panel);
+  font-size: var(--font-xs);
+  color: var(--text-meta);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.status-band .add {
+  color: color-mix(in srgb, var(--dg-add) 55%, var(--text));
+  font-weight: 600;
+}
+.status-band .del {
+  color: color-mix(in srgb, var(--dg-del) 55%, var(--text));
+  font-weight: 600;
+}
+.status-band .chg {
+  color: color-mix(in srgb, var(--dg-chg) 55%, var(--text));
+  font-weight: 600;
+}
+/* A qualifier on the band — "first N rows shown", "only in the left file",
+   "alignment is a best fit". Set apart by STYLE rather than a dimmer colour,
+   which would drop under the text floor. */
+.status-band .capped,
+.status-band .only {
+  font-style: italic;
+}
+/* Pushes trailing content (a hidden-count, a hint) to the right edge. */
+.status-band .band-end {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* Global: the snippet preview and the launcher paint these in two windows. */
+.syn-keyword {
+  color: var(--syn-keyword);
+}
+.syn-string {
+  color: var(--syn-string);
+}
+.syn-number {
+  color: var(--syn-number);
+}
+.syn-property {
+  color: var(--syn-property);
+}
+/* Comments recede by chroma rather than by going faint — dimming them far
+   enough to read as an aside would have taken them under the contrast floor on
+   the light grounds. */
+.syn-comment {
+  color: var(--syn-comment);
+  font-style: italic;
+}
+
+/* An inset rule, not a border or glow: the row keeps its height and no accent halos. */
+.drop-above {
+  box-shadow: inset 0 2px 0 0 var(--accent);
+}
+.drop-below {
+  box-shadow: inset 0 -2px 0 0 var(--accent);
+}
+/* While a row is carried, the REST of the list recedes — the one in flight has
+   to read against its next position, and dimming the carried row instead (the
+   first version) hid the very thing being placed. A tint, not a blur: blur
+   forces a repaint of every row on each dragover and the list stutters. */
+.rows.reordering > .row:not(.is-dragging),
+.rows.reordering > .diff:not(.is-dragging),
+.tag-tree.reordering .ts-rows > .row:not(.is-dragging),
+.tag-tree.reordering .ts-rows > .diff:not(.is-dragging) {
+  opacity: 0.45;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+
+/* The row a reorder just moved. Deliberately NOT `.is-new`: that one announces
+   a row that did not exist a moment ago, with a badge and a rail. This says
+   "here it is now" and nothing more — the same wash, no badge, no rail, so the
+   two read as one language without one claiming to be the other. */
+.is-moved {
+  position: relative;
+}
+.is-moved::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  opacity: 0;
+  animation: new-wash var(--motion-wash) var(--ease-exit);
+}
+
+/* Merge regions are painted into Monaco's DOM, so they are global. */
+.merge-side-ours {
+  background: color-mix(in srgb, var(--dg-del) 13%, transparent);
+}
+.merge-edge-ours {
+  box-shadow: inset 3px 0 0 var(--dg-del);
+}
+.merge-side-theirs {
+  background: color-mix(in srgb, var(--dg-add) 13%, transparent);
+}
+.merge-edge-theirs {
+  box-shadow: inset 3px 0 0 var(--dg-add);
+}
+/* Inside a conflicted line, the characters that actually differ. A band tinted
+   whole says two versions exist; this says the change is one digit. Stronger
+   than the band it sits in, so the band stays context. */
+.merge-word {
+  border-radius: var(--radius-sm);
+}
+.merge-word-ours {
+  background: color-mix(in srgb, var(--dg-del) 34%, transparent);
+}
+.merge-word-theirs {
+  background: color-mix(in srgb, var(--dg-add) 34%, transparent);
+}
+/* Still to decide. The one being worked on is stronger, so next/previous has
+   somewhere visible to land. */
+.merge-region {
+  background: color-mix(in srgb, var(--dg-chg) 16%, transparent);
+}
+.merge-region.current {
+  background: color-mix(in srgb, var(--dg-chg) 30%, transparent);
+}
+.merge-region-edge {
+  box-shadow: inset 3px 0 0 var(--dg-chg);
+}
+/* Settled: it reads as done rather than still asking, and quieter than either
+   side so the eye goes to what is left. */
+.merge-region.resolved {
+  background: color-mix(in srgb, var(--dg-add) 10%, transparent);
+}
+.merge-region-done {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--dg-add) 60%, transparent);
+}
+
+.glyph-well {
+  --well: var(--btn-face);
+  --glyph: var(--text);
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--well);
+  color: var(--glyph);
+  font-family: var(--font-mono);
+  font-size: var(--font-2xs);
+  font-weight: 600;
+}
+/* contrast, beacon and volcano keep a keyline on the well; elsewhere it has none. */
+.row-well {
+  box-sizing: border-box;
+  border: 1px solid var(--tile-edge);
+}
+.row-kind {
+  flex: none;
+}
+/* A row the reader coloured: its well carries the colour, the row only a tint. */
+.row[data-color] .glyph-well,
+.ql-res[data-color] .glyph-well {
+  --well: color-mix(in srgb, var(--snip-ink) 22%, var(--bg-card));
+  --glyph: color-mix(in srgb, var(--snip-ink) 45%, var(--text));
+}
+.glyph-well > .app-icon {
+  font-size: var(--font-lg);
+}
+.glyph-well[data-hue='diff'] {
+  --hue: var(--hue-diff);
+  --well: var(--well-diff);
+  --glyph: var(--glyph-diff);
+}
+.glyph-well[data-hue='snippet'] {
+  --hue: var(--hue-snippet);
+  --well: var(--well-snippet);
+  --glyph: var(--glyph-snippet);
+}
+.glyph-well[data-hue='received'] {
+  --hue: var(--hue-received);
+  --well: var(--well-received);
+  --glyph: var(--glyph-received);
+}
+.glyph-well[data-hue='encode'] {
+  --hue: var(--hue-encode);
+  --well: var(--well-encode);
+  --glyph: var(--glyph-encode);
+}
+.glyph-well[data-hue='format'] {
+  --hue: var(--hue-format);
+  --well: var(--well-format);
+  --glyph: var(--glyph-format);
+}
+.glyph-well[data-hue='generate'] {
+  --hue: var(--hue-generate);
+  --well: var(--well-generate);
+  --glyph: var(--glyph-generate);
+}
+.glyph-well[data-hue='inspect'] {
+  --hue: var(--hue-inspect);
+  --well: var(--well-inspect);
+  --glyph: var(--glyph-inspect);
+}
+.glyph-well[data-hue='secure'] {
+  --hue: var(--hue-secure);
+  --well: var(--well-secure);
+  --glyph: var(--glyph-secure);
+}
+.tile {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--tile-edge);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+.tile > .row-2-name {
+  max-width: 100%;
+  font-size: var(--font-sm);
+  font-weight: 500;
+}
+.tile:hover {
+  background: var(--tile-face-hover);
+}
+.tile:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.row-2 {
+  min-height: var(--row-h-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-radius: var(--radius-lg);
+}
+.row-2-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.row-2-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.row-2-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--font-xs);
+  color: var(--text-meta);
+}
+/* A row's own icon action (star, copy, delete): chip-sized, quiet until hovered. */
+.row-btn {
+  width: var(--chip-h);
+  height: var(--chip-h);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-meta);
+  cursor: pointer;
+  font-size: var(--font-md);
+}
+.row-btn:hover {
+  color: var(--accent-ink);
+}
+.row-btn.delete:hover {
+  color: var(--danger-bg);
+}
+.count-pill {
+  height: var(--chip-h);
+  min-width: var(--chip-h);
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--btn-face);
+  color: var(--text-meta);
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A count beside a title: a section header, the Diffs panel's Mine / Received. */
+.count-chip {
+  flex: none;
+  height: var(--chip-h);
+  min-width: var(--chip-h);
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--btn-face);
+  /* --text-meta on this face is 4.18 on nord. */
+  color: var(--text);
+  font-size: var(--font-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The app's own menus (tab strip right-click, a saved-diff row's More menu). */
+/* The keyline separates, not the shadow: --shadow-rgb is black on the dark grounds. */
+.ctx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.ctx:focus {
+  outline: none;
+}
+.ctx {
+  position: fixed;
+  min-width: 232px;
+  padding: var(--space-1) 0;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+}
+.ctx-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: var(--font-md);
+  text-align: left;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+/* Pointer and keyboard land on the same highlight, so there is never a second
+   "where am I" marker competing with the first. */
+.ctx-item:hover:not(:disabled),
+.ctx-item.hot:not(:disabled) {
+  background: var(--bg-hover);
+}
+/* Disabled, never hidden: an item that vanished would move the ones under it,
+   so the same click would mean different things on different tabs. */
+.ctx-item:disabled {
+  color: var(--text-dim);
+  opacity: 0.45;
+  cursor: default;
+}
+.ctx-item.danger:not(:disabled) {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.ctx-item:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.ctx-label {
+  flex: 1;
+}
+.ctx-keys {
+  font-size: var(--font-xs);
+  color: var(--text-meta);
+}
+.ctx-sep {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--border);
+}
+
+/* A transient notice over the comparison column (App.vue, ProposalUndoNotice). */
+.notice {
+  position: absolute;
+  /* Top of the diff area, clear of a viewer's own band, centred over the
+     content (its parent is .content, so it never straddles the sidebar). */
+  top: calc(var(--band-row) + var(--space-3));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  padding: 10px 16px;
+  max-width: 70%;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  box-shadow: var(--shadow-3);
+}
+
+/* A quiet text action that reads as a link. */
+.link-btn {
+  height: var(--control-h-sm);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-meta);
+  font: inherit;
+  font-size: var(--font-md);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.link-btn:hover {
+  background: var(--row-hover);
+  color: var(--text);
+}
+.link-btn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+}
+
+/* A tab holding something someone else sent: a Claude proposal or a network item. */
+.received-band {
+  flex: none;
+  gap: var(--space-3);
+  min-height: var(--band-row);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--hue-received) 70%, var(--text));
+  background: color-mix(in srgb, var(--hue-received) 10%, var(--bg));
+  color: var(--text);
+}

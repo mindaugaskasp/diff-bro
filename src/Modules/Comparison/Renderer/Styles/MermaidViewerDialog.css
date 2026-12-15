@@ -1,0 +1,166 @@
+/* The diagram viewer is a resizable window rather than a standard dialog, so it
+   brings its own scrim and panel. */
+.viewer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Above every dialog (30) and the drop overlay (50): the diagram viewer is a
+     standalone window that should cover the diff panes and any dialog. */
+  z-index: 60;
+}
+/* JS-positioned (useResizable): the panel carries an inline left/top/width/height
+   so it can be dragged bigger from any corner and moved to fill the window. The
+   backdrop's flex-centering is only the fallback before the first layout tick. */
+.panel {
+  position: absolute;
+  outline: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
+  overflow: hidden;
+}
+/* Four invisible corner grips. Each sits just inside its corner and shows the
+   matching diagonal resize cursor; the opposite corner stays pinned as you drag
+   (geometry in utils/resizeRect). */
+.resize-handle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  z-index: 1;
+  touch-action: none;
+}
+.resize-handle.nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.resize-handle.se {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+.resize-handle.ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.resize-handle.sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tbtn {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: var(--font-md);
+  line-height: 1;
+  font-family: inherit;
+}
+.tbtn:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.tbtn.wide {
+  font-size: var(--font-sm);
+}
+.tbtn.close {
+  font-size: var(--font-xl);
+}
+.pct {
+  min-width: 42px;
+  text-align: center;
+  font-size: var(--font-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+  cursor: pointer;
+  user-select: none;
+}
+.pct:hover {
+  color: var(--accent-ink);
+}
+.stage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  /* A quiet grid so a transparent diagram canvas reads as a surface. */
+  background:
+    linear-gradient(var(--bg) 0 0) padding-box,
+    var(--bg);
+}
+/* The stage carries the paper because it clips; the host pans and scales with the diagram. */
+.stage[data-paper='light'] {
+  background: var(--diagram-paper-light);
+}
+.stage[data-paper='dark'] {
+  background: var(--diagram-paper-dark);
+}
+.stage:active {
+  cursor: grabbing;
+}
+.transform {
+  transform-origin: center center;
+  transition: transform var(--motion-snap) linear;
+  /* Fill the stage so the diagram has a definite box to fit into: MermaidDiagram
+     sizes to 100% of this, and a shrink-wrapped parent would collapse it to
+     zero (the diagram would render into the DOM but be invisible). Zoom scales
+     this whole box; the stage clips the overflow. */
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* The tween is for zoom steps; under a drag it trails the pointer. */
+.transform.panning {
+  transition: none;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  font-size: var(--font-xs);
+  color: var(--text-hint);
+}

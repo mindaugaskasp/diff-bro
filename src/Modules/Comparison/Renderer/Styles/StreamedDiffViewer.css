@@ -1,0 +1,88 @@
+/* The band itself is .status-band in ui.css — every diff type renders the same
+   one. Local copies are what made this bar 30px here and 52px elsewhere, with
+   three different colour sets. Only what is specific to this view stays. */
+.stream-viewer {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The one scrolling box. Both panes live inside it as grid columns, so the two
+   sides cannot drift out of row alignment and there is a single scroller for
+   the image export to drive. */
+.stream-rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: calc(var(--font-md) * var(--diff-zoom, 1));
+  line-height: 1;
+}
+
+/* Every row is exactly ROW_HEIGHT, or the virtual spacers lie: no border, padding or wrap. */
+.srow {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px 1fr;
+  align-items: center;
+}
+.srow .ln {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: var(--space-2);
+  background: var(--bg-panel);
+  color: var(--text-dim);
+  font-size: calc(var(--font-sm) * var(--diff-zoom, 1));
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  overflow: hidden;
+}
+/* The divider between the two panes. A left keyline adds width, never height. */
+.srow .ln.mid {
+  border-left: 1px solid var(--border);
+}
+.srow .txt {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+  color: var(--text);
+  white-space: pre;
+  overflow: hidden;
+}
+
+/* Row states, per SIDE — the left pane shows what went, the right what came.
+   Same tints and the same striped "nothing here" ghost as the spreadsheet grid,
+   so the two viewers read alike. */
+.srow .txt.del {
+  background: color-mix(in srgb, var(--danger-border) 16%, transparent);
+}
+.srow .txt.add {
+  background: color-mix(in srgb, var(--success-text) 16%, transparent);
+}
+.srow .txt.ghost {
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 5px,
+    color-mix(in srgb, var(--border) 55%, transparent) 5px,
+    color-mix(in srgb, var(--border) 55%, transparent) 10px
+  );
+}
+
+.identical-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  color: var(--success-text);
+  font-size: var(--font-md);
+}
+.identical-row .ok {
+  flex: none;
+}

@@ -2,6 +2,8 @@ node_modules/
 build/
 dist/
 coverage/
+.stryker-tmp/
+reports/mutation/
 test-results/
 # Traces copied out of test-results/ before the next run wipes it (see `make e2e`).
 e2e-failures/

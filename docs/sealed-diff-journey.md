@@ -3,8 +3,9 @@
 What actually happens between "Share as sealed file" and "opened, from Ada" —
 and which step catches which kind of tampering.
 
-Source of truth: `src/main/sealing.js` (`sealEntry`, `openSealed`),
-`src/main/shareExport.js` (the write), `src/main/share.js` (`openSharedFileAt`).
+Source of truth: `src/Modules/Sharing/Infrastructure` (`sealEntry`, `openSealed`),
+`src/Modules/Sharing/Application/DiffShareService.ts` (the write and the open), lent
+Electron by `src/App/MainProcess/Sharing/sharing.ts`.
 The invariants below are hard rule 5 in [standards.md](standards.md#hard-security-rules-non-negotiable).
 
 ## The exchange
@@ -108,7 +109,7 @@ Two details that are easy to get wrong, and are the reason this is written down:
 - **The verifying key comes from Bob's trust store, not from the file.** The
   file names a signer; Bob looks that fingerprint up locally and verifies with
   the key _he_ holds. A file carrying its own verifying key would let anyone
-  claim to be anyone. (`snippetSealing.js` had exactly that bug — see PR #26.)
+  claim to be anyone. (the snippet file's opener had exactly that bug — see PR #26.)
 
 ## What this does and does not promise
 

@@ -65,7 +65,7 @@ Remove-Item -Recurse -Force "$env:LOCALAPPDATA\electron-builder\Cache\winCodeSig
 ## Windows: the login item is set at runtime, not by the installer
 
 Settings ▸ Desktop ▸ _Start Diff Bro when I sign in_ calls
-`app.setLoginItemSettings` (`src/main/tray.js`), which writes an
+`app.setLoginItemSettings` (`src/App/MainProcess/Tray/setStartAtLogin.ts`), which writes an
 `HKCU\…\Run` entry pointing at `process.execPath` with a `--hidden` argument.
 The installer does not create one and the setting is **off** by default, so a
 fresh install acquires nothing at sign-in until someone asks for it.
@@ -76,8 +76,8 @@ Two consequences worth knowing when packaging:
   update installs into a NEW versioned directory, so the entry is rewritten the
   next time the toggle is touched — but an install moved by hand leaves a stale
   one, which Windows silently ignores.
-- `--hidden` reaches `parseCli`, which strips it as a switch
-  (`cliWords` in `src/main/cli.js`). A flag it did not strip would be read as a
+- `--hidden` reaches the launch parser, which strips it as a switch
+  (`launchWords` in `src/Modules/Cli/Domain/`). A flag it did not strip would be read as a
   malformed command and exit 1 — i.e. the app would die on every sign-in. That
   path is covered by `e2e/hidden-launch.spec.mjs`.
 
@@ -169,7 +169,7 @@ makes `brew upgrade` quit Diff Bro before it swaps the bundle. Homebrew runs the
 uninstall stanza of the cask that is _already installed_, so the stanza first
 takes effect on the upgrade after the one that delivers it. For that upgrade,
 and for any swap the quit did not catch, the app checks its own `Info.plist` on
-window focus (`src/main/bundleUpdate.js`). When the version on disk differs from
+window focus (`src/App/MainProcess/BundleUpdate/watchForBundleUpdate.ts`). When the version on disk differs from
 the running build, it offers a Restart. Restart waits while a snippet has
 unsaved changes.
 

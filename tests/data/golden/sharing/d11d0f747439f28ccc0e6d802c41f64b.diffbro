@@ -1,0 +1,27 @@
+{
+  "format": "diffbro-share/4",
+  "to": [
+    "cbab310f2307f2726b1315405b4a0d43",
+    "f0420beefcadef11884dc7d8e1c8973e"
+  ],
+  "epk": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VuAyEAkqB3vfXAyBb/rD6keMwhQ2NCb0vD3D46qA2TTQ/OMi8=\n-----END PUBLIC KEY-----\n",
+  "keys": [
+    {
+      "to": "cbab310f2307f2726b1315405b4a0d43",
+      "salt": "RkyFwQ+gwDeuI8zjVvCd7Q==",
+      "iv": "NSKDs5ffKAGJrKRC",
+      "tag": "MlOyu/hCCy9dfjX3lsWfFQ==",
+      "key": "MLCpj5d3KjxQTzMolALIlb9ysYFG1P0h4DWWCu1j5tk="
+    },
+    {
+      "to": "f0420beefcadef11884dc7d8e1c8973e",
+      "salt": "RBm5/V3fLJSypGS9cLzJCg==",
+      "iv": "NBya74kmj7pKsEaM",
+      "tag": "D5PtiiLPB7A/6Tibm6r2QQ==",
+      "key": "civwPdSO1Z7XhUeGrcEf9LDWeOSH6xqHxoEbye6oMyk="
+    }
+  ],
+  "iv": "ZnYo7zVQmtHSuvY+",
+  "tag": "oTR2jZG9Q41j9rjWMcCcqg==",
+  "ciphertext": "hXBQUOrMWDVhVqbnY4oTClXH5+HOtQLOGTA0Q/U9lFAQC6okquNYrKFNCnyMCp8kyKZ49mGtLnHqf6YkVRt3e0ugImVWMi9dxQsiQrCQ3gDRylHyQ20hOtSeNyG8lhEw8v++egrwXqqbx91hbL+3+VPuqUD9zbmyCG9XbDYCyuO4P1V1l9jRStD5XzaIVMG6hcYg/NxWDgL/tZjp3XdpaWseARy+k7OOpfVX+MdQdEbq5Ivfxyo3E0XuAENLC5JJJsmx3FGXmf1P4TbXtnVyri6wHD7l4bEz+EumKUADsNMwBumLfzkAxlB+sJPmtpshqs2bMpNCHeWoHftj0837IjWvjIhl9z7JSj5HsQMxvr8Y9TWsbIK0TBBChQr/3u8jr0wl6KVxxlnGK3dLGn2+fZMmNOAkljHEHsf73wanWxy2rFkHGMlJkzv5zLH/X69Zr+P2E13dWnuZ8E29PTIs/I/9rzMm+ndkF2wlUsCjcYSalKON6uF1r+ACbz9HvGJqK1yNBFswDIwzfAfw3cbnsStveWh61zoi3MCSB+kajPBDH1jS0lfstGY="
+}

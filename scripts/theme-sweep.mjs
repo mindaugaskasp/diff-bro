@@ -21,7 +21,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { generateKeyPairSync } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { _electron as electron } from '@playwright/test'
-import { THEMES as ALL_THEMES } from '../src/renderer/src/utils/themes.js'
+import { THEMES as ALL_THEMES } from '../src/Modules/Settings/Domain/Theme/themes.ts'
 
 /* global document, getComputedStyle, window -- inside page.evaluate only */
 
@@ -58,15 +58,6 @@ async function pickMenuItem(page, top, label) {
 }
 
 async function showPanel(page, panel) {
-  if (panel === 'keys') {
-    await page.locator('.menubar').getByRole('button', { name: 'Security', exact: true }).click()
-    await page.locator('.menubar .dropdown > .submenu', { hasText: 'Trusted Keys' }).hover()
-    await page
-      .locator('.dropdown .flyout')
-      .getByText('Manage Trusted Keys…', { exact: true })
-      .click()
-    return
-  }
   const item = page.locator(`.sidebar-nav [data-value="${panel}"]`)
   if ((await item.getAttribute('aria-pressed')) !== 'true') await item.click()
 }
@@ -152,9 +143,13 @@ async function closeSnippetTab(page) {
 }
 
 // Esc no longer closes Settings (#235); its Close button does.
+// Settings ignores Escape, and asks about unsaved changes on Close: save them when there are any.
 async function closeSettingsDialog(page) {
   const dlg = page.getByRole('dialog', { name: 'Settings', exact: true })
-  await dlg.locator(':scope > .dialog-actions').getByRole('button', { name: 'Close' }).click()
+  const actions = dlg.locator(':scope > .dialog-actions')
+  const save = actions.getByRole('button', { name: 'Save', exact: true })
+  const button = (await save.isEnabled()) ? save : actions.getByRole('button', { name: 'Close' })
+  await button.click()
   await dlg.waitFor({ state: 'detached' })
 }
 
@@ -566,9 +561,8 @@ async function enablePythonInSettings(page, app) {
 
 // A real failing run, so the pane is measured with stderr on its wash.
 async function openRunPane(page, { app }) {
-  const { settings } = await enablePythonInSettings(page, app)
-  await page.keyboard.press('Escape')
-  await settings.waitFor({ state: 'detached' })
+  await enablePythonInSettings(page, app)
+  await closeSettingsDialog(page)
   await showPanel(page, 'snippets')
   await page.locator('[data-tour="snippet-new"]').click()
   const doc = page.getByRole('region', { name: 'New snippet' })
@@ -627,8 +621,7 @@ async function seedClaudeInbox(page, userDataDir) {
   await dlg.getByLabel('Enable Claude MCP connection').check()
   await dlg.getByRole('alertdialog').getByRole('button', { name: 'Enable', exact: true }).click()
   await dlg.getByLabel('Offer new snippets').check()
-  await page.keyboard.press('Escape')
-  await dlg.waitFor({ state: 'detached' })
+  await closeSettingsDialog(page)
   await proposeOverMcp(userDataDir)
   claudeInboxSeeded = true
 }
@@ -663,8 +656,8 @@ async function patchLan(page, patch) {
 }
 
 const NEARBY_PEERS = [
-  { fp: 'b'.repeat(64), name: 'Ben Okafor', trusted: false, version: 2 },
-  { fp: 'c'.repeat(64), name: 'Chen Liu', trusted: false, version: 1 }
+  { fp: 'b'.repeat(64), name: 'Ben Okafor', isTrusted: false, version: 2 },
+  { fp: 'c'.repeat(64), name: 'Chen Liu', isTrusted: false, version: 1 }
 ]
 
 const SURFACES = [
@@ -685,6 +678,24 @@ const SURFACES = [
     }
   },
   {
+    name: 'lan-add-code',
+    open: async (page) => {
+      const pairing = { id: 'x', role: 'adder', stage: 'enter-code', fp: 'b'.repeat(64), name: 'A' }
+      await patchLan(page, { pairing })
+      await page.getByTestId('lan-code-input').fill('k7m')
+      await page.locator('.code-boxes:focus-within .code-cell.is-next').waitFor()
+    },
+    close: async (page) => {
+      await patchLan(page, { pairing: null })
+      await page.getByTestId('lan-code-input').waitFor({ state: 'detached' })
+    },
+    probes: {
+      'typed character': ['.code-boxes .code-cell', TEXT],
+      'empty box edge': ['.code-group:last-child .code-cell:last-child', DIM, 'border'],
+      'next box outline': ['.code-boxes:focus-within .code-cell.is-next', DIM, 'border']
+    }
+  },
+  {
     name: 'share-nearby',
     open: async (page) => {
       await page.getByRole('button', { name: 'Paste mode' }).click()
@@ -694,7 +705,7 @@ const SURFACES = [
       await page.getByRole('button', { name: 'Share', exact: true }).click()
       const save = page.getByRole('dialog', { name: 'Share diff — step 1 of 2: save it' })
       await save.getByRole('button', { name: 'Next: choose recipient' }).click()
-      await patchLan(page, { enabled: true, online: true, peers: NEARBY_PEERS })
+      await patchLan(page, { isEnabled: true, isOnline: true, peers: NEARBY_PEERS })
       await page.getByTestId('share-nearby').waitFor()
     },
     close: async (page) => {
@@ -726,14 +737,14 @@ const SURFACES = [
   {
     name: 'lan-bell-empty',
     open: async (page) => {
-      await page.evaluate(() => window.api.lanUpdate({ popups: false }))
+      await page.evaluate(() => window.api.updateSharing({ hasPopups: false }))
       await page.getByTestId('lan-bell').click()
       await page.locator('.notifications').waitFor()
     },
     close: async (page) => {
       await page.mouse.click(5, 300)
       await page.locator('.notifications').waitFor({ state: 'detached' })
-      await page.evaluate(() => window.api.lanUpdate({ popups: true }))
+      await page.evaluate(() => window.api.updateSharing({ hasPopups: true }))
     },
     probes: {
       'list title': ['.notifications .title', TEXT],
@@ -1227,11 +1238,19 @@ const SURFACES = [
   {
     name: 'sidebar-home',
     open: async (page) => {
+      await showPanel(page, 'tools')
+      const cell = page.locator('.tt-cell').first()
+      await cell.hover()
+      await cell.locator('.tt-pin').click()
       await showPanel(page, 'home')
       await page.locator('.home-row').first().waitFor()
-      await page.locator('.home-item').first().hover()
+      await page.locator('.home-item:not(.home-pin)').first().hover()
     },
-    close: async () => {},
+    close: async (page) => {
+      await showPanel(page, 'tools')
+      await page.locator('.tt-pin.on').first().click()
+      await showPanel(page, 'home')
+    },
     probes: {
       'segment glyph': ['.sidebar-nav .seg-opt:not(.on)', DIM],
       'segment glyph, open': ['.sidebar-nav .seg-opt.on', DIM],
@@ -1240,7 +1259,7 @@ const SURFACES = [
       'recent name': ['.home-row .row-2-name', TEXT],
       'recent meta': ['.home-row .row-2-meta', TEXT],
       'glyph on its well': ['.home-row .glyph-well', TEXT],
-      'quick tool name': ['.home-grid .tile .row-2-name', TEXT],
+      'pinned tool name': ['.home-pin .tile .row-2-name', TEXT],
       'delete, shown': ['.home-item:hover .home-delete', DIM]
     }
   },
@@ -1500,7 +1519,7 @@ const SURFACES = [
       await seedClaudeInbox(page, userDataDir)
       await showPanel(page, 'snippets')
       await page.locator('.proposals .pg-entry').first().click()
-      await page.locator('.proposal-bar').waitFor()
+      await page.getByRole('region', { name: 'Proposed by Claude' }).waitFor()
     },
     close: async (page) => {
       await page.locator('.diff-tabs .tab.active .tab-close').click()
@@ -1686,7 +1705,7 @@ const SURFACES = [
       const dlg = await openSettingsPage(page, 'Integrations', 'Email')
       await dlg.locator('.email-settings').waitFor()
     },
-    close: (page) => page.keyboard.press('Escape'),
+    close: closeSettingsDialog,
     probes: {
       // The app-wide micro-label idiom (TagChipsField.css does the same).
       'field label': ['.email-settings .field-label', DIM],
@@ -1700,10 +1719,7 @@ const SURFACES = [
       await openSettingsPage(page, 'Integrations', 'Claude')
       await page.locator('.settings-nav .nav-child.active').waitFor()
     },
-    close: async (page) => {
-      await page.keyboard.press('Escape')
-      await page.getByRole('dialog', { name: 'Settings' }).waitFor({ state: 'hidden' })
-    },
+    close: closeSettingsDialog,
     probes: {
       'group label': ['.settings-nav .nav-group-row', TEXT],
       chevron: ['.settings-nav .nav-group-row .nav-chevron', DIM],
@@ -1724,10 +1740,7 @@ const SURFACES = [
       await openSettingsPage(page, 'General', 'Appearance')
       await page.locator('.theme-tile.active').waitFor()
     },
-    close: async (page) => {
-      await page.keyboard.press('Escape')
-      await page.getByRole('dialog', { name: 'Settings' }).waitFor({ state: 'hidden' })
-    },
+    close: closeSettingsDialog,
     probes: {
       'tile label': ['.theme-tile .tile-name', TEXT],
       'group subhead': ['.group-label', DIM],
@@ -1827,7 +1840,10 @@ const SURFACES = [
     probes: {
       'waiting slot label': ['.wait-slot.open .wait-label', TEXT],
       'waiting title': ['.wait-slot.open .wait-title', TEXT],
-      'waiting hint': ['.wait-hint', DIM],
+      'Choose file label': ['.wait-actions .choose-file', TEXT],
+      'Compare with text label': ['.wait-actions .compare-text', TEXT],
+      'waiting action, hovered': ['.wait-actions .compare-text', HOVER_STEP, 'step', 'hover'],
+      'waiting action label, hovered': ['.wait-actions .compare-text', TEXT, 'text', 'hover'],
       'loaded side label': ['.pane-label', TEXT]
     }
   },
@@ -1852,6 +1868,51 @@ const SURFACES = [
       'input key': ['.tjs-in-field .syn-property', TEXT],
       'output key': ['.tjs-text .syn-property', TEXT],
       'output number': ['.tjs-text .syn-number', TEXT]
+    }
+  },
+  {
+    name: 'crypt-switch',
+    open: async (page) => {
+      await page.evaluate(() => {
+        const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia
+        pinia._s.get('ui').showCryptDialog = true
+      })
+      const dialog = page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
+      await dialog.getByLabel('Input').fill('attack at dawn')
+    },
+    close: async (page) => {
+      const dialog = page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
+      await dialog.getByLabel('Input').fill('')
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'detached' })
+    },
+    probes: {
+      'picked mode': ['.dialog .seg-opt.on', TEXT],
+      'other mode': ['.dialog .seg-opt:not(.on)', TEXT],
+      'mode wash, hovered': ['.dialog .seg-opt:not(.on)', HOVER_STEP, 'step', 'hover'],
+      'mode label, hovered': ['.dialog .seg-opt:not(.on)', TEXT, 'text', 'hover'],
+      'run label': ['.dialog-body .dialog-actions .btn-primary', TEXT]
+    }
+  },
+  {
+    name: 'dialog-button-row',
+    open: async (page) => {
+      await page.evaluate(() => {
+        const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia
+        pinia._s.get('configBackup').open('backup')
+      })
+      const dialog = page.getByRole('dialog', { name: 'Back up configuration' })
+      await dialog.getByLabel('Passphrase').fill('correct horse battery')
+    },
+    close: async (page) => {
+      const dialog = page.getByRole('dialog', { name: 'Back up configuration' })
+      await dialog.getByRole('button', { name: 'Cancel' }).click()
+      await dialog.waitFor({ state: 'detached' })
+    },
+    probes: {
+      'cancel label': ['.dialog-actions .btn-ghost', TEXT],
+      'cancel label, hovered': ['.dialog-actions .btn-ghost', TEXT, 'text', 'hover'],
+      'primary label': ['.dialog-actions .btn-primary', TEXT]
     }
   },
   {
@@ -2113,7 +2174,9 @@ async function main() {
     process.exit(1)
   }
   const userDataDir = mkdtempSync(join(tmpdir(), 'diffbro-sweep-'))
-  const { fingerprint } = await import(pathToFileURL(join(ROOT, 'src/main/sealing.js')).href)
+  const { fingerprintOf: fingerprint } = await import(
+    pathToFileURL(join(ROOT, 'src/Modules/Sharing/Infrastructure/PublicKey/fingerprintOf.ts')).href
+  )
   // Seed the trust store on disk before launch — the manager reads it on open.
   const keys = [
     { label: 'Ana — work laptop', email: 'ana.petrauskas@example.com' },

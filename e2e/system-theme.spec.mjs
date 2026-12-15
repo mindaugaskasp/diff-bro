@@ -6,7 +6,8 @@ import {
   clickAppMenuItem,
   launchApp,
   freshUserDataDir,
-  firstReadyPage
+  firstReadyPage,
+  skipUnlessWindowsMayShow
 } from './fixtures.mjs'
 
 // Playwright pins prefers-color-scheme to light unless told not to, which is
@@ -103,6 +104,7 @@ test('a saved Light survives a relaunch on a dark OS', async () => {
 test(
   'Quick Look follows the OS too',
   withApp(async ({ app, page }) => {
+    skipUnlessWindowsMayShow('summons Quick Look')
     await setOs(app, 'dark')
     await expect.poll(() => shown(page)).toBe('dark')
     const [launcher] = await Promise.all([

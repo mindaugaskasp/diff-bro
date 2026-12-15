@@ -2,7 +2,7 @@ import { zipSync, strToU8 } from 'fflate'
 
 // Minimal .xlsx writer for screenshot/test fixtures — inline strings only, no
 // styles or shared-strings table. Kept deliberately tiny; the app's own parser
-// (src/main/xlsx) is the compatibility contract, not a full OOXML implementation.
+// (src/Modules/Spreadsheet) is the compatibility contract, not a full OOXML implementation.
 
 const esc = (s) =>
   String(s).replace(

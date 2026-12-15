@@ -1,0 +1,166 @@
+/* The theme-independent scale; colours live in themes.css, shared classes in ui.css. */
+:root {
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-pill: 999px;
+  /* Type ramp: micro labels → dialog titles. Nothing outside this list;
+     scripts/check-style-tokens.mjs enforces it. */
+  --font-2xs: 9px;
+  --font-xs: 11px;
+  --font-sm: 12px;
+  --font-md: 13px;
+  --font-lg: 14px;
+  --font-xl: 16px;
+  --font-2xl: 20px;
+  /* Two layers of a highlighted input must resolve to the SAME face, or glyph
+     advances drift and the colour sits under the wrong characters. */
+  --font-mono: ui-monospace, 'SF Mono', Menlo, 'Cascadia Code', Consolas, monospace;
+  /* Control heights: sidebar/toolbar controls, then dialog buttons. */
+  --control-h-sm: 26px;
+  /* Hint chips (kbd glyphs). Predefined so a font-size change can never
+     silently resize them the way padding-derived boxes did. */
+  --chip-h: 20px;
+  --control-h: 30px;
+  /* Sidebar section headers and the snippet Content bar share it across the divider. */
+  --band-row: 52px;
+  /* Below the top bar (31): a document head and the sidebar's search band end on
+     the same line. */
+  --head-band: 49px;
+  /* The least a tool's input or output box shrinks to before its panel scrolls. */
+  --tool-box-min: 64px;
+  /* Spacing rhythm. Prefer these over ad-hoc pixel padding so panels and
+     buttons share one rhythm and never drift apart. */
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 10px;
+  --space-4: 16px;
+  /* Named application rhythm, composed from the scale above. One place controls
+     the inset every sidebar section, its action row, and its body use, so a new
+     section (or a new button in one) can never end up glued to its neighbour —
+     the class is .section-actions in ui.css. */
+  --pad-inset-x: var(--space-3);
+  /* A header's label and a row's icon share the --list-inset line. */
+  --row-gutter: 8px;
+  --list-inset: 18px;
+  --pad-section-top: var(--space-3);
+  --pad-section-bottom: var(--space-2);
+  --gap-section: 12px;
+  /* Motion: every duration and curve, so base.css can zero them for reduced motion. */
+  --motion-snap: 40ms;
+  --motion-tip: 80ms;
+  --motion-fast: 120ms;
+  --motion-base: 160ms;
+  --motion-slow: 240ms;
+  --motion-flash: 900ms;
+  --motion-bob: 400ms;
+  --motion-spin: 800ms;
+  --motion-tick: 2s;
+  --motion-wash: 4s;
+  --motion-glide: 10s;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-sway: cubic-bezier(0.42, 0, 0.58, 1);
+  /* Elevation: 1 a resting lift, 2 a popover or card, 3 a modal; tinted by --shadow-rgb. */
+  --shadow-1: 0 1px 2px rgb(var(--shadow-rgb) / 0.1), 0 1px 3px -1px rgb(var(--shadow-rgb) / 0.08);
+  --shadow-2:
+    0 2px 6px -1px rgb(var(--shadow-rgb) / 0.12), 0 8px 20px -6px rgb(var(--shadow-rgb) / 0.16);
+  --shadow-3:
+    0 6px 16px -4px rgb(var(--shadow-rgb) / 0.18), 0 18px 44px -8px rgb(var(--shadow-rgb) / 0.3);
+  /* Surface roles, recessed to raised; a light theme may invert canvas and raised. */
+  --bg-canvas: var(--bg);
+  --bg-raised: var(--bg-panel);
+  /* A veil of the ink lifts a control off any ground; 22% keeps nord's label at 4.5:1. */
+  --btn-face: color-mix(in srgb, var(--text) 14%, transparent);
+  --btn-face-hover: color-mix(in srgb, var(--text) 10%, transparent);
+  --btn-face-press: color-mix(in srgb, var(--text) 16%, transparent);
+  /* For a control floating over code, which would show through the wash alone. */
+  --btn-face-hover-floating: color-mix(in srgb, var(--text) 10%, var(--bg));
+  /* Control keyline. A bare --border scores 1.20 against the panel on light and
+     1.24 on bloom — no edge at all; halfway to --text clears the 3:1 non-text
+     floor on all 14 (weakest sepia 3.19). */
+  --btn-edge: color-mix(in srgb, var(--border) 50%, var(--text));
+  /* A resting .btn is plain (no face, keyline or lift); hover brings face and edge. */
+  --btn-rest-face: transparent;
+  --btn-rest-edge: transparent;
+  --btn-off-edge: transparent;
+  /* On a tinted band --btn-edge falls to 3:1 (sepia, meridian). */
+  --btn-edge-strong: color-mix(in srgb, var(--border) 25%, var(--text));
+  /* Steps the keyline toward --bg, never the fill toward its label. */
+  --btn-primary-edge: color-mix(in srgb, var(--accent) 60%, var(--bg));
+  --btn-primary-edge-press: color-mix(in srgb, var(--accent) 40%, var(--bg));
+  /* Accent as ink, mixed toward the text to clear 4.5:1; never a keyline or fill. */
+  --accent-ink: color-mix(in srgb, var(--accent) 80%, var(--text));
+  --text-on-danger: var(--danger-text);
+  --hairline: color-mix(in srgb, var(--text) 14%, transparent);
+  --hairline-soft: color-mix(in srgb, var(--text) 9%, transparent);
+  --code-box-h: 52px;
+  --code-box-font: 26px;
+  --code-box-tracking: 6px;
+  /* neon, nyan and matrix turn it off: on their accents it reads as a glow. */
+  --tour-halo: color-mix(in srgb, var(--accent) 22%, transparent);
+  /* Keyboard focus. A bare --accent ring scores 2.58 on solar and 2.98 on
+     meridian against --bg-elevated, under the 3:1 non-text floor; mixing toward
+     the ink lifts the worst case to 3.34 and keeps the hue. Same trick as
+     --btn-edge and --pin-ink. */
+  --focus-ring: color-mix(in srgb, var(--accent) 80%, var(--text));
+  /* Raw --favorite misses 3:1 on the light grounds; mixed toward the ink it clears. */
+  --pin-ink: color-mix(in srgb, var(--favorite) 70%, var(--text));
+
+  /* Mixed into --bg so check-theme-depth can measure them; 22/40 clears both floors. */
+  --diff-add-line: color-mix(in srgb, var(--success-text) 22%, var(--bg));
+  --diff-del-line: color-mix(in srgb, var(--danger-bg) 22%, var(--bg));
+  --diff-add-text: color-mix(in srgb, var(--success-text) 40%, var(--bg));
+  --diff-del-text: color-mix(in srgb, var(--danger-bg) 40%, var(--bg));
+
+  /* Colour and stroke both; changed is not --accent, which is green on matrix. */
+  --dg-add: var(--success-text);
+  --dg-del: color-mix(in srgb, var(--danger-border) 70%, var(--text));
+  --dg-chg: var(--warning-border);
+
+  /* Status words, so each is mixed toward the ink to clear 4.5:1. */
+  --mg-open: color-mix(in srgb, var(--warning-border) 45%, var(--text));
+  --mg-done: color-mix(in srgb, var(--success-text) 55%, var(--text));
+  --mg-blocked: color-mix(in srgb, var(--danger-border) 35%, var(--text));
+
+  /* Glyph wells: colour lives in the well, legibility in the glyph. */
+  --text-meta: color-mix(in srgb, var(--text-dim) 50%, var(--text));
+  /* The code editor's gutter and status bar: a step off the editing surface. */
+  --editor-gutter: color-mix(in srgb, var(--bg) 60%, var(--bg-panel));
+  --line: color-mix(in srgb, var(--text) 12%, var(--bg-panel));
+  /* A quiet field has no edge, except on the hard-keyline themes, which keep theirs. */
+  --field-edge: transparent;
+  --field-face: color-mix(in srgb, var(--text) 6%, var(--bg-raised));
+  --dialog-edge: transparent;
+  --bg-card: color-mix(in srgb, var(--bg-panel) 94%, var(--text));
+  --tile-edge: transparent;
+  --tile-face-hover: color-mix(in srgb, var(--text) 10%, var(--bg-panel));
+  --hue-diff: #c2410c;
+  --hue-snippet: #7c4dbe;
+  --hue-received: #2a74b8;
+  --hue-encode: #2a74b8;
+  --hue-format: #7c4dbe;
+  --hue-generate: #2f8a4c;
+  --hue-inspect: #b23a55;
+  --hue-secure: #a8740a;
+  --well-diff: color-mix(in srgb, var(--hue-diff) 16%, var(--bg-card));
+  --well-snippet: color-mix(in srgb, var(--hue-snippet) 16%, var(--bg-card));
+  --well-received: color-mix(in srgb, var(--hue-received) 16%, var(--bg-card));
+  --well-encode: color-mix(in srgb, var(--hue-encode) 16%, var(--bg-card));
+  --well-format: color-mix(in srgb, var(--hue-format) 16%, var(--bg-card));
+  --well-generate: color-mix(in srgb, var(--hue-generate) 16%, var(--bg-card));
+  --well-inspect: color-mix(in srgb, var(--hue-inspect) 16%, var(--bg-card));
+  --well-secure: color-mix(in srgb, var(--hue-secure) 16%, var(--bg-card));
+  --glyph-diff: color-mix(in srgb, var(--hue-diff) 30%, var(--text));
+  --glyph-snippet: color-mix(in srgb, var(--hue-snippet) 30%, var(--text));
+  --glyph-received: color-mix(in srgb, var(--hue-received) 30%, var(--text));
+  --glyph-encode: color-mix(in srgb, var(--hue-encode) 30%, var(--text));
+  --glyph-format: color-mix(in srgb, var(--hue-format) 30%, var(--text));
+  --glyph-generate: color-mix(in srgb, var(--hue-generate) 30%, var(--text));
+  --glyph-inspect: color-mix(in srgb, var(--hue-inspect) 30%, var(--text));
+  --glyph-secure: color-mix(in srgb, var(--hue-secure) 30%, var(--text));
+  --select-wash: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
+  --row-hover: color-mix(in srgb, var(--text) 8%, var(--bg-panel));
+  --row-h-2: 42px;
+}

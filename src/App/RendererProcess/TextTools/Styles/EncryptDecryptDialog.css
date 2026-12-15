@@ -1,0 +1,43 @@
+/* Grow to share the panel's extra height when the dialog is dragged taller. */
+textarea {
+  flex: 1 1 100px;
+  min-height: 52px;
+  resize: none;
+}
+label:has(> textarea) {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+.row .grow {
+  flex: 1;
+}
+textarea:focus,
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.error {
+  margin: 0;
+  font-size: var(--font-md);
+  color: var(--danger-bg);
+}
+.warn {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warning-bg) 12%, var(--bg-panel));
+  color: var(--text);
+  font-size: var(--font-md);
+}
+.hint {
+  color: var(--text-hint);
+  font-weight: 400;
+  font-size: var(--font-sm);
+}

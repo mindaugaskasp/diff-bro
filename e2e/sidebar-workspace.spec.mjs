@@ -1,4 +1,6 @@
-import { test, expect, openNewSnippet, docActions } from './fixtures.mjs'
+import { rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { test, expect, openNewSnippet, docActions, freshUserDataDir } from './fixtures.mjs'
 
 const nav = (page) => page.getByRole('navigation', { name: 'Sidebar' })
 const navItem = (page, name) => nav(page).getByRole('button', { name: new RegExp(`^${name}`) })
@@ -39,6 +41,53 @@ test('Mine and Received are the Diffs header, not a row of their own', async ({ 
 
   await received.click()
   await expect(head.getByRole('button', { name: 'Import a shared diff' })).toBeVisible()
+})
+
+// How far the empty note's own content sits off its section's centre line.
+const emptyOffCentre = (page) =>
+  page.locator('.diffs-panel .section-body').evaluate((body) => {
+    const line = body.querySelector('.empty-note')
+    const range = document.createRange()
+    range.selectNodeContents(line)
+    const content = range.getBoundingClientRect()
+    const box = body.getBoundingClientRect()
+    return Math.abs(content.left + content.width / 2 - (box.left + box.width / 2))
+  })
+
+test('an empty Received list centres its note, as an empty Mine does', async ({ page }) => {
+  await navItem(page, 'Diffs').click()
+  expect(await emptyOffCentre(page)).toBeLessThanOrEqual(2)
+  await page.getByRole('button', { name: /^Received/ }).click()
+  await expect(page.locator('.diffs-panel .empty-note')).toBeVisible()
+  expect(await emptyOffCentre(page)).toBeLessThanOrEqual(2)
+})
+
+const emptyLibrary = test.extend({
+  userDataDir: async ({ tips }, use) => {
+    const dir = freshUserDataDir({ tips })
+    writeFileSync(join(dir, 'settings.json'), JSON.stringify({ examplesSeeded: true }))
+    await use(dir)
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+emptyLibrary('an empty Home says Empty, centred, and offers no tools', async ({ page }) => {
+  const note = page.locator('.home .empty-note')
+  await expect(note).toHaveText('Empty')
+  await expect(page.locator('.home .tile')).toHaveCount(0)
+  await expect(page.locator('.home .home-head')).toHaveCount(0)
+  const offCentre = await page.locator('.home').evaluate((home) => {
+    const range = document.createRange()
+    range.selectNodeContents(home.querySelector('.empty-note'))
+    const content = range.getBoundingClientRect()
+    const box = home.getBoundingClientRect()
+    return Math.abs(content.left + content.width / 2 - (box.left + box.width / 2))
+  })
+  expect(offCentre).toBeLessThanOrEqual(2)
+
+  await page.locator('.usb-top input[type="search"]').fill('zzzz')
+  await expect(page.locator('.home .home-empty')).toHaveText('Nothing matches that search.')
+  await expect(note).toHaveCount(0)
 })
 
 test('screens for review', async ({ page }) => {
@@ -140,6 +189,13 @@ test('a pinned card on Home can be deleted, and a pinned tool cannot', async ({ 
     .click()
   await expect(page.locator('.home .home-item', { hasText: 'Pinned note' })).toHaveCount(0)
 
-  const quick = page.locator('.home-block', { hasText: 'Quick tools' })
-  await expect(quick.getByRole('button', { name: /^Delete / })).toHaveCount(0)
+  await navItem(page, 'Tools').click()
+  const regex = page.locator('.tt-cell', { hasText: 'Regex' })
+  await regex.hover()
+  await regex.locator('.tt-pin').click()
+  await navItem(page, 'Home').click()
+  const tool = pinned.locator('.home-item', { hasText: 'Regex' })
+  await tool.hover()
+  await expect(tool).toBeVisible()
+  await expect(tool.getByRole('button', { name: /^Delete / })).toHaveCount(0)
 })

@@ -2,15 +2,14 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-const STYLES = 'src/renderer/src/styles'
-const COMPONENT_STYLES = 'src/renderer/src/components/styles'
-const COMPONENTS = [
-  'SidebarNav',
-  'SidebarSearch',
-  'SectionHeader',
-  'SnippetRow',
-  'RowMeta',
-  'DiffTabBar'
+const STYLES = 'src/Shared/Ui/GlobalStyles'
+const COMPONENT_STYLES = [
+  'src/Modules/Settings/Renderer/Styles/SidebarNav.css',
+  'src/Modules/Snippets/Renderer/Filter/Styles/SidebarSearch.css',
+  'src/Shared/Ui/Sidebar/Styles/SectionHeader.css',
+  'src/App/RendererProcess/Snippets/Styles/SnippetRow.css',
+  'src/Modules/Snippets/Renderer/Row/Styles/RowMeta.css',
+  'src/Modules/Tabs/Renderer/Styles/DiffTabBar.css'
 ]
 const OUT = 'design/components/app.css'
 
@@ -28,7 +27,7 @@ const parts = [
   `.dk { background: var(--bg-canvas); color: var(--text); font-family: ${bodyFont}; font-size: 14px; }`,
   `.dk *, .dk *::before, .dk *::after { box-sizing: border-box; }`,
   read(join(STYLES, 'ui.css')),
-  ...COMPONENTS.map((name) => unscope(read(join(COMPONENT_STYLES, `${name}.css`))))
+  ...COMPONENT_STYLES.map((path) => unscope(read(path)))
 ]
 
 writeFileSync(OUT, `${parts.join('\n\n')}\n`)

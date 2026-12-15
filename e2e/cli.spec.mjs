@@ -5,7 +5,8 @@ import {
   freshUserDataDir,
   firstReadyPage,
   showPanel,
-  paneLabel
+  paneLabel,
+  skipUnlessWindowsMayShow
 } from './fixtures.mjs'
 import { spawn } from 'node:child_process'
 import { workerEnv } from './workerEnv.mjs'
@@ -15,6 +16,8 @@ import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { unzipSync } from 'fflate'
 import { fileURLToPath } from 'node:url'
+
+skipUnlessWindowsMayShow('a second instance raises the main window')
 
 // The `diffbro` command is a SECOND launch: Electron's single-instance lock
 // hands its argv to the running app, which is the only way this works — nothing
@@ -294,7 +297,7 @@ test('`diffbro backup <path>` seals to the path the terminal named', async () =>
 
 // A pipe is NOT a TTY, so this drives the PIPED path — which is the only one a
 // spawned process can reach. The interactive conversation is unit-tested with
-// its IO handed in (tests/main/cliPrompt); what only a real launch proves is
+// its IO handed in (tests/Characterisation/Cli); what only a real launch proves is
 // that the draft crosses to the running app through the single-instance lock
 // rather than through argv, and comes out as a snippet.
 test('`diffbro create snippet -i` saves a piped body under the flags it was given', async () => {

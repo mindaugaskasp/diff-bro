@@ -1,0 +1,23 @@
+import { app } from 'electron'
+import { answerInTerminal } from './Cli/answerInTerminal'
+import { APP_TRAY } from './Tray/appTray'
+import { applyHeadlessSwitches } from './Boot/applyHeadlessSwitches'
+import { chooseLaunch } from './Boot/chooseLaunch'
+import { CLI } from './Cli/cli'
+import { installCrashHooks } from './ErrorLog/installCrashHooks'
+import { OPEN_WITH_QUEUE } from './Cli/openWithQueue'
+
+// Before app ready, while the command line is mutable.
+applyHeadlessSwitches()
+installCrashHooks()
+const cold = CLI.parse(process.argv)
+OPEN_WITH_QUEUE.listen()
+answerInTerminal(cold)
+chooseLaunch(cold)
+
+// Every route out of the app passes here first, so the tray's close handler
+// knows a real quit and lets the window go.
+app.on('before-quit', APP_TRAY.markQuitting)
+app.on('window-all-closed', () => {
+  if (process.platform !== 'darwin') app.quit()
+})

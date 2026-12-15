@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# A few minutes, on the whole tree: types, architecture, unused code, unit tests.
+# The logic is scripts/hooks/pre-push.mjs.
+HOOK_NAME=pre-push
+cd "$(git rev-parse --show-toplevel)" || exit 1
+. .githooks/find-node.sh
+exec node scripts/hooks/pre-push.mjs

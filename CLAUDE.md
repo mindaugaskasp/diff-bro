@@ -1,7 +1,7 @@
 # DiffBro — project instructions
 
 Offline-only desktop diff viewer. Electron + electron-vite + Vue 3 + Pinia +
-Monaco.
+Monaco, in strict TypeScript.
 
 The engineering standards this repo runs on — commands, the hard security
 rules, coding standards, testing rules and workflow — live in
@@ -12,9 +12,17 @@ file below is imported into context automatically.
 
 ## Working here
 
+- **`src/` and `tests/` are TypeScript only.** A `.js`, `.mjs`, `.cjs` or
+  `.jsx` file there fails ESLint, and no inline comment can switch that off.
+  New code goes in a module (`src/Modules/<Name>/`), the shell (`src/App/`) or
+  `src/Shared/`, under the import rules, class rules and naming vocabulary in
+  the standards. `scripts/` and `e2e/` stay JavaScript until their own
+  conversion (the follow-up to #291); the decisions behind the layout are in
+  `specs/2026-12-10-typescript-migration/plan.md`.
 - **Never `git commit` unless explicitly asked.**
-- **Run `npm run check` before declaring any task done** — lint + style-token
-  guard + theme-depth guard + tests against the coverage floors.
+- **Run `npm run check` before declaring any task done** — oxlint, ESLint,
+  types, the style, theme, architecture, unused-code, mirror, case, folder and
+  i18n guards, then every test at 100% coverage, then the build.
 - **Grill the user before proposing a spec, design or technical artifact.**
   Ask about every open detail first — behaviour, edge cases, scope, wording,
   what is out — one question at a time with a recommended answer (the
@@ -50,16 +58,21 @@ file below is imported into context automatically.
     `electron --version` printing a Node version, or `Process failed to launch!`.
   - Add `E2E_WORKERS=1` for more than one spec: the display pool is X11-only, so
     a second worker off Linux throws rather than share the system clipboard.
-  - Add `E2E_HIDDEN=1` to stop windows flashing across the screen: every window
-    starts with `show: false`, Chromium still renders offscreen, so visibility
-    and geometry assertions are unaffected. Leave it OFF for
-    `quick-look-window-recovery.spec.mjs`, which manipulates real windows.
+  - Windows are hidden by default: every window starts with `show: false`,
+    Chromium still renders offscreen, so visibility and geometry assertions are
+    unaffected. Never run e2e with visible windows. A spec whose scenario has
+    to show one (summoning Quick Look, a second instance or CLI delivery
+    raising the main window, an ordinary launch) calls
+    `skipUnlessWindowsMayShow` from `e2e/fixtures.mjs` and skips on a Mac; it
+    runs in Docker. `E2E_VISIBLE=1` lifts both, so set it only when the
+    maintainer asks.
 
 - **A spec that skips off macOS proves nothing.** `window-all-closed` quits the
   app on Linux, so "alive with no main window" is unreachable there and
   `e2e/quick-look-window-recovery.spec.mjs` guards itself with
-  `test.skip(process.platform !== 'darwin', …)`. Verify those red→green by hand:
-  `git stash push -- src/main/ && npm run build`, run, restore.
+  `test.skip(process.platform !== 'darwin', …)`; it needs real windows, so it
+  also waits for `E2E_VISIBLE=1`. Verify those red→green by hand:
+  `git stash push -- src/App/MainProcess/ && npm run build`, run, restore.
 
 ## Agent skills
 

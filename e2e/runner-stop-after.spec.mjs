@@ -1,13 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  test,
-  expect,
-  closeSettings,
-  enablePython,
-  PYTHON,
-  stubMessageBox
-} from './fixtures.mjs'
+import { test, expect, closeSettings, enablePython, PYTHON, stubMessageBox } from './fixtures.mjs'
 import { languageRow as row, openLanguages } from './runnerPrograms.mjs'
 
 test.skip(!PYTHON, 'needs python3 on the machine')
@@ -45,12 +38,12 @@ const startTicker = (page) =>
         globalThis.runExit = null
         window.api.onRunExit((exit) => (globalThis.runExit = exit))
         window.api
-          .runStart({
+          .startRun({
             key: 'spec',
             language: 'python',
             code: 'import time\nwhile True:\n    time.sleep(0.1)'
           })
-          .then(resolve)
+          .then((reply) => resolve(reply.value))
       })
   )
 const runExit = (page) => page.evaluate(() => globalThis.runExit)
@@ -80,7 +73,7 @@ test('0 minutes arms no timer, so a run outlives the old 30 s until Stop', async
   await page.waitForTimeout(1500)
   expect(await runExit(page)).toBeNull()
   expect(await longTimers(app)).toEqual([])
-  await page.evaluate((id) => window.api.runStop(id), runId)
+  await page.evaluate((id) => window.api.stopRun({ runId: id }), runId)
   await expect.poll(() => runExit(page)).toMatchObject({ reason: 'stopped' })
 })
 
@@ -93,9 +86,16 @@ test('the minutes are kept in runners.json, and main refuses anything but whole 
   const stored = JSON.parse(readFileSync(join(userData, 'runners.json'), 'utf8'))
   expect(stored.languages.python.stopAfterMinutes).toBe(7)
   for (const bad of [-1, 1.5, '3', null, 100_000]) {
-    const reply = await page.evaluate((m) => window.api.runSetStopAfter('python', m), bad)
-    expect(reply).toEqual({ error: 'bad-request' })
+    const refusal = await page.evaluate(
+      (minutes) =>
+        window.api.setStopAfter({ language: 'python', minutes }).then(
+          () => 'answered',
+          (fault) => String(fault.message)
+        ),
+      bad
+    )
+    expect(refusal).toMatch(/bad-request/)
   }
-  const status = await page.evaluate(() => window.api.runStatus())
-  expect(status.python.stopAfterMinutes).toBe(7)
+  const status = await page.evaluate(() => window.api.runnerStatus({}))
+  expect(status.value.python.stopAfterMinutes).toBe(7)
 })

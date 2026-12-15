@@ -7,7 +7,8 @@ import {
   closeViewMenu,
   openViewMenu,
   setViewOption,
-  paneLabel
+  paneLabel,
+  skipUnlessWindowsMayShow
 } from './fixtures.mjs'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { spawn } from 'node:child_process'
@@ -15,6 +16,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
+
+skipUnlessWindowsMayShow('a second instance raises the main window')
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const MAIN = join(ROOT, 'build', 'main', 'index.js')

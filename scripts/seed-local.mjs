@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { makeXlsx } from './lib/makeXlsx.mjs'
-import { createIdentityKeys } from '../src/main/sealing.js'
+import { newIdentityKeys as createIdentityKeys } from '../src/Modules/Sharing/Infrastructure/Identity/newIdentityKeys.ts'
 import { SEED_TAG, localDiffs, localSnippets } from './lib/seedLocal.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
@@ -284,7 +284,7 @@ const TEXT_FILES = {
   ).join(',\n')}\n}\n`
 }
 
-// Streaming only engages past STREAM_THRESHOLD_BYTES (32 MB, src/main/files.js),
+// Streaming only engages past STREAM_THRESHOLD_BYTES (32 MB, src/Modules/Comparison/Domain),
 // so a "big" file of a few thousand lines proves nothing — it opens in Monaco
 // like any other. These are sized to cross it.
 // Written a chunk at a time, because building 36 MB as one JS string to hand to

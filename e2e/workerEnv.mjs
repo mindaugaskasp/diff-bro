@@ -2,7 +2,7 @@
 // cover. Sharing one corrupts silently rather than erroring:
 //
 //   DISPLAY — one X11 clipboard per display; 22 specs read it back.
-//   TMPDIR  — sweepStage() (src/main/clipboardStage.js) deletes every
+//   TMPDIR  — the Clipboard module's launch sweep (StageDirectoryGateway) deletes every
 //             diffbro-clipboard-* dir in app.getPath('temp') on launch.
 //   HOME    — the CLI shim installs to ~/.local/bin and refuses to clobber.
 import { existsSync, mkdirSync } from 'node:fs'
@@ -13,10 +13,10 @@ import { join } from 'node:path'
 export const DEFAULT_WORKERS = 4
 
 // Not TEST_WORKER_INDEX: that grows all run and would outrun a fixed display pool.
-export const workerIndex = () => Number(process.env.TEST_PARALLEL_INDEX ?? 0)
+const workerIndex = () => Number(process.env.TEST_PARALLEL_INDEX ?? 0)
 
 // Above :99, which the container's interactive dev app and noVNC own.
-export const BASE_DISPLAY = 100
+const BASE_DISPLAY = 100
 
 const socketFor = (display) => `/tmp/.X11-unix/X${display.slice(1)}`
 

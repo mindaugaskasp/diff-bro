@@ -96,6 +96,33 @@ test('the pane that scrolls says so: a real gutter and a visible bar', async ({ 
   expect(metrics.barWidth).toBeGreaterThanOrEqual(6)
 })
 
+test('at the smallest window the dialog fits and keeps its actions in view', async ({
+  app,
+  page
+}) => {
+  const win = await app.browserWindow(page)
+  const [width, height] = await win.evaluate((w) => w.getMinimumSize())
+  await win.evaluate((w, size) => w.setBounds({ width: size[0], height: size[1] }), [width, height])
+  const dialog = await openSettingsPage(page, 'Storage')
+
+  const box = await dialog.boundingBox()
+  const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.y).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width)
+  expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
+  const actions = dialog.locator(':scope > .dialog-actions')
+  await expect(actions.getByRole('button', { name: 'Save' })).toBeInViewport({ ratio: 1 })
+  await expect(actions.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 })
+
+  const scrollers = await dialog.evaluate((el) =>
+    [el.querySelector('.dialog-body'), el.querySelector('.settings-pane')].map(
+      (box) => box.scrollHeight > box.clientHeight
+    )
+  )
+  expect(scrollers).toEqual([false, true])
+})
+
 test('Escape does not close Settings', async ({ page }) => {
   await openSettings(page)
   const dialog = page.getByRole('dialog', { name: 'Settings' })

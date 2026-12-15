@@ -1,0 +1,237 @@
+/* The OS window is transparent (src/App/MainProcess/QuickLook/buildLauncher.ts); the card is .ql. */
+.ql {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-raised);
+  border-radius: var(--radius-xl);
+  /* Deliberately flat — no rim, no drop shadow. The panel colour is the only
+     thing separating the card from the desktop, so nothing renders into a
+     gutter and quicklook.html keeps none. NOTE: the contrast and beacon themes
+     define a hard keyline on purpose; going flat gives that up for them too. */
+  overflow: hidden;
+  transform-origin: center top;
+  transition-property: opacity, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-standard);
+}
+/* Dismiss: the card fades and settles back before the (transparent) OS window
+   is hidden, so the launcher vanishes smoothly instead of blinking out. */
+.ql.closing {
+  opacity: 0;
+  transform: scale(0.97) translateY(-6px);
+}
+
+.ql-toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--control-h) + var(--space-4));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-2);
+  font-size: var(--font-sm);
+  color: var(--text);
+  z-index: 5;
+  pointer-events: none;
+}
+.ql-toast .ok {
+  color: var(--success-text);
+}
+.ql-toast-enter-active,
+.ql-toast-leave-active {
+  transition-property: opacity, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-standard);
+}
+.ql-toast-enter-from,
+.ql-toast-leave-to {
+  opacity: 0;
+  transform: translateX(-50%) translateY(6px);
+}
+
+.ql-results {
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: var(--space-2);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.ql-empty {
+  color: var(--text-dim);
+  font-size: var(--font-sm);
+  padding: var(--space-4);
+  text-align: center;
+}
+.ql-res {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+/* Accent tint (not --bg-hover) so a hovered/selected row speaks the launcher's
+   one selection language and never reads as a stray grey band. */
+.ql-res:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.ql-res.sel {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+/* A snippet's own colour, painted as the sidebar row paints it (SnippetRow.css).
+   Selection stays legible on top: the accent keyline returns and the wash steps
+   to its hover strength, so neither cue hides the other. */
+.ql-res[data-color] {
+  --snip-ink: oklch(from var(--snip-color) var(--tag-l) c h);
+  background: color-mix(in srgb, var(--snip-ink) 8%, transparent);
+}
+.ql-res[data-color]:hover,
+.ql-res[data-color].sel {
+  background: color-mix(in srgb, var(--snip-ink) 16%, transparent);
+}
+.ql-res[data-color].sel {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+/* A section label: in the list, never selectable. */
+.ql-label {
+  height: var(--control-h-sm);
+  display: flex;
+  align-items: center;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-2);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--text-meta);
+}
+.ql-label:first-child {
+  margin-top: 0;
+}
+.ql-mark {
+  flex: none;
+}
+.ql-mark.bare {
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  display: grid;
+  place-items: center;
+  color: var(--text-dim);
+  font-size: var(--font-xl);
+}
+
+.ql-res.section .ql-name {
+  font-weight: 600;
+}
+.ql-res.sub {
+  padding-left: calc(var(--space-2) + var(--space-4));
+}
+.ql-name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-md);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ql-dots {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.ql-kind {
+  flex: none;
+  font-size: var(--font-xs);
+  color: var(--text-meta);
+}
+.ql-hint {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-1);
+  font-size: var(--font-xs);
+  color: var(--text-hint);
+}
+
+/* Selecting a tool swaps the whole launcher for its panel. The panel drifts in
+   from the right — the same direction → drills in — and on the way back it is
+   taken out of flow so the list can lay out underneath it rather than the two
+   splitting the column for the length of the fade. */
+.ql-panel-enter-active,
+.ql-panel-leave-active {
+  transition-property: opacity, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-standard);
+}
+.ql-panel-leave-active {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--bg);
+}
+.ql-panel-enter-from,
+.ql-panel-leave-to {
+  opacity: 0;
+  transform: translateX(10px);
+}
+
+/* --- per-row "Copied" cue ---
+   A chip that pops on the exact row that was copied, plus a one-shot accent
+   pulse under it, so the confirmation is anchored to the snippet before the
+   launcher gracefully closes. */
+.ql-res-copied {
+  position: absolute;
+  right: var(--space-2);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: var(--font-2xs);
+  font-weight: 600;
+  pointer-events: none;
+}
+.ql-res-copied .app-icon {
+  width: 12px;
+  height: 12px;
+}
+@keyframes ql-copied-pulse {
+  from {
+    background: color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+  to {
+    background: color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+.ql-res.copied {
+  animation: ql-copied-pulse var(--motion-flash) var(--ease-standard);
+}
+.ql-copychip-enter-active,
+.ql-copychip-leave-active {
+  transition-property: opacity, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-standard);
+}
+.ql-copychip-enter-from,
+.ql-copychip-leave-to {
+  opacity: 0;
+  transform: translateY(-50%) scale(0.85);
+}

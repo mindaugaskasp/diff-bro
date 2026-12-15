@@ -1,0 +1,5 @@
+/* Monaco's stock line rim is a white hairline; the doubled class beats its injected theme. */
+.monaco-editor .view-overlays .current-line.current-line-exact,
+.monaco-editor .margin-view-overlays .current-line.current-line-exact-margin {
+  border-color: transparent;
+}

@@ -17,19 +17,19 @@ VNC_URL := http://localhost:6080/vnc.html
 # in unrelated specs, not as an obvious resource error.
 # Override per run: `make e2e E2E_WORKERS=4`.
 E2E_WORKERS ?= 6
-E2E_HIDDEN=1
 
 export E2E_WORKERS
 
-# seed-local imports src/main/sealing.js so the demo keys are in the app's own
-# format; package.json has no "type", so Node warns about re-parsing it as ESM.
+# seed-local imports the Sharing module's newIdentityKeys.ts so the demo keys are
+# in the app's own format; package.json has no "type", so Node warns about
+# re-parsing it as ESM.
 SEED_NODE_FLAGS := --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
 
 # One-shot container for build/lint/test work: no display, no entrypoint.
 RUN_NPM := docker compose run --rm --entrypoint npm $(SERVICE)
 
 .PHONY: help docker-setup install test-env test-env-detached up stop down restart rebuild logs shell \
-        clean dev check test e2e lint build package-win package-linux package-mac audit-fix \
+        clean dev check test e2e e2e-perf lint build package-win package-linux package-mac audit-fix \
         audit-fix-force \
         brew-cask screenshots theme-sweep local-seed local-seed-many local-seed-clean
 
@@ -145,6 +145,12 @@ e2e: up ## Build + drive the app end-to-end with Playwright in the running conta
 			&& echo "  Inspect: npx playwright show-trace e2e-failures/$$stamp/<test>/trace.zip"; \
 	fi; \
 	exit $$status
+
+# Timing budgets run alone: one worker, nothing else loading the machine. The
+# e2e target and CI skip them; release verification runs this.
+e2e-perf: up ## Build + run the perf-* timing budgets serially in the container
+	@docker compose exec -T $(SERVICE) bash scripts/e2e-displays.sh 1
+	@docker compose exec -T -e E2E_WORKERS=1 -e E2E_PERF=1 $(SERVICE) sh -c "npm run build && npx playwright test e2e/perf-"
 
 lint: ## Run ESLint in the container
 	$(RUN_NPM) -- run lint

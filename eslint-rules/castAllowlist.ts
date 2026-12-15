@@ -1,0 +1,164 @@
+export interface CastAllowance {
+  readonly file: string
+  readonly reason: string
+}
+
+// Files allowed an `as` cast. An entry is added only with a written reason.
+export const CAST_ALLOWLIST: readonly CastAllowance[] = [
+  { file: 'src/Shared/Kernel/brandOf.ts', reason: 'Branding is a cast by definition.' },
+  {
+    file: 'src/Shared/Ipc/channelApi.ts',
+    reason: 'Object.fromEntries returns a plain record; the mapped client type is restored here.'
+  },
+  {
+    file: 'tests/Characterisation/Spreadsheet/subject.ts',
+    reason: 'The frozen suites feed loosely typed and malformed input on purpose; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/TextTools/subject.ts',
+    reason: 'The frozen suites hand in half-formed trees and loose input on purpose; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/TextTools/mainSubject.ts',
+    reason: 'The frozen suites send wrong-shaped requests and read answers of two eras; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/TextTools/rendererSubject.ts',
+    reason: 'The frozen suites hand the surface faked events and elements on purpose; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/Clipboard/subject.ts',
+    reason: 'The frozen suite sends wrong-shaped requests and reads answers of two eras; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/Mail/subject.ts',
+    reason: 'The frozen suite reads answers of two eras and fakes the modules round the hand-off.'
+  },
+  {
+    file: 'tests/Characterisation/Mail/*Subject.ts',
+    reason: 'The suites read a store and a lender of two eras and install fakes; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/Backup/subject.ts',
+    reason: 'The frozen suite feeds archives of the wrong shape and reads answers of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Backup/rendererSubject.ts',
+    reason: 'The suite reads legacy stores and installs a fake window.api; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/Cli/subject.ts',
+    reason: 'The frozen suite feeds argv of the wrong shape and reads answers of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Cli/*Subject.ts',
+    reason: 'The suites feed argv, draft paths and launches of the wrong shape and read two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Runner/subject.ts',
+    reason: 'The frozen suite feeds requests of the wrong shape and reads answers of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Runner/*Subject.ts',
+    reason:
+      'The frozen suites send requests and events of the wrong shape and read answers of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Claude/subject.ts',
+    reason: 'The suite runs an MCP session on disk and reads its answers of two eras; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/Claude/*Subject.ts',
+    reason: 'The suites read setup, channel, lender and store answers of two eras; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/LAN/subject.ts',
+    reason: 'The suite reads the address, frame, mDNS and peer rules of two eras; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/LAN/*Subject.ts',
+    reason:
+      'The suites drive sockets, frames, sessions and lenders of two eras with fakes; cast here.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/cryptSubject.ts',
+    reason: 'The frozen suite casts the answers of the cipher and deriver of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/filesSubject.ts',
+    reason: 'The frozen suite casts the file list and move plan of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/inboxSubject.ts',
+    reason: 'The frozen suite casts proposals kept by two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/keySubject.ts',
+    reason: 'The frozen suite casts a fake keychain and channel answers of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/storageSubject.ts',
+    reason: 'The frozen suite casts fake dialogs and channel answers of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Vault/rendererSubject.ts',
+    reason: 'The frozen suite casts a scripted main and the store of two eras.'
+  },
+  { file: 'tests/legacyVaultBridge.ts', reason: 'Legacy tests script the bridge loosely.' },
+  {
+    file: 'tests/Characterisation/Sharing/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Sharing of two eras, and a fake Electron.'
+  },
+  {
+    file: 'tests/Characterisation/Merge/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Merge of two eras, and a fake Electron.'
+  },
+  {
+    file: 'tests/Characterisation/Snippets/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Snippets of two eras, and a fake Electron.'
+  },
+  {
+    file: 'tests/Characterisation/Comparison/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Comparison of two eras, and a fake Electron.'
+  },
+  {
+    file: 'tests/Characterisation/Tabs/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Tabs of two eras, and loosely shaped tabs.'
+  },
+  {
+    file: 'tests/Characterisation/Onboarding/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Onboarding of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/QuickLook/*Subject.ts',
+    reason: 'The frozen suites cast the answers of QuickLook of two eras, and loosely shaped rows.'
+  },
+  {
+    file: 'tests/Characterisation/Settings/*Subject.ts',
+    reason: 'The frozen suites cast the answers of Settings of two eras, and files edited by hand.'
+  },
+  {
+    file: 'tests/Characterisation/ImageExport/*Subject.ts',
+    reason: 'The frozen suites cast the answers of ImageExport of two eras, and a fake Electron.'
+  },
+  {
+    file: 'tests/Characterisation/SharedUi/subject.ts',
+    reason: 'The frozen suite casts the answers of the generic composables of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/AppComposables/subject.ts',
+    reason: 'The frozen suite casts the answers of the store-bound composables of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Editor/subject.ts',
+    reason: 'The frozen suite casts the answers of the editor composables of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/Shell/*Subject.ts',
+    reason: 'The frozen suites cast the answers of the shell of two eras.'
+  },
+  {
+    file: 'tests/Characterisation/RendererShell/*Subject.ts',
+    reason: "The frozen suites cast the answers of the renderer's shell of two eras."
+  }
+]

@@ -1,0 +1,68 @@
+.seg-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.seg-label {
+  font-size: var(--font-2xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.seg.compact {
+  height: var(--control-h-sm);
+  align-items: center;
+}
+.seg.compact .seg-opt {
+  padding: 0 var(--space-2);
+  font-size: var(--font-xs);
+}
+.seg-opt {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--font-sm);
+  font-weight: 500;
+  /* --text-meta falls just under 4.5:1 on the raised track on nord and sepia. */
+  color: color-mix(in srgb, var(--text-dim) 35%, var(--text));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition-property: color, background-color;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
+}
+.seg-opt:not(.on):hover {
+  background: var(--btn-face);
+  color: var(--text);
+}
+.seg-opt.on {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: var(--shadow-1);
+}
+/* A count of what is waiting there (#121: Claude's proposals). White on the
+   received hue was approved on all 20 themes (4.90 the lowest). */
+.seg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  height: 14px;
+  margin-left: 3px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--hue-received);
+  /* token-exempt: approved white on --hue-received, 4.90 at worst */
+  color: #fff;
+  font-size: var(--font-2xs);
+  font-weight: 600;
+}

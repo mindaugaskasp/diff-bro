@@ -1,0 +1,96 @@
+/* The band itself is .status-band in ui.css — every diff type renders the same
+   one. Local copies are what made this bar 30px here and 52px elsewhere, with
+   three different colour sets. Only what is specific to this view stays. */
+.sheet-viewer {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* In the flow, not over the grid: a grid's top right is its last column's letter.
+   The labels come in a slot and are another component's, so these two rules are
+   global: a stylesheet linked by src cannot mark slotted content as its own. */
+:global(.sheet-viewer > .pane-labels.grid-labels) {
+  height: var(--control-h-sm);
+  align-items: center;
+}
+:global(.sheet-viewer .grid-labels .pane-label) {
+  margin-top: 0;
+}
+/* The two grids share one horizontal scroll region so a wide sheet scrolls as a
+   unit and the sides never drift out of column alignment. */
+.grids {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  overflow: auto;
+  align-content: start;
+}
+.grids > :first-child {
+  border-right: 2px solid var(--border);
+}
+
+.identical-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  color: var(--success-text);
+  font-size: var(--font-md);
+}
+.identical-row .ok {
+  flex: none;
+}
+
+/* Sheet tabs + the grid's view controls share one band, so the tabs scroll
+   under a fixed set of controls instead of pushing them off the edge. */
+.sheet-bar {
+  flex: none;
+  gap: var(--space-3);
+  padding-right: var(--space-3);
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+}
+.grid-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  margin-left: auto;
+}
+/* Formulas toggle: same "on" cue as the toolbar's locked padlock. */
+.grid-tools .btn {
+  gap: var(--space-1);
+}
+.grid-tools .btn.active {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* The custom threshold's field. Height comes from the control scale, never from
+   padding, so it sits on the same row as the segments beside it. */
+.tol-value {
+  width: 72px;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-2);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-sm);
+}
+.tol-value:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* Carries the control's tip. It keeps a box: the tip is placed against it. */
+.tip-host {
+  display: inline-flex;
+}

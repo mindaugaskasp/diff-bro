@@ -14,14 +14,15 @@ test('a change previews live but is dropped unless saved', async ({ page }) => {
   await openSettings(page)
   const dlg = settingsDialog(page)
   await dlg.locator('.theme-tile', { hasText: 'Nord' }).click()
-  expect(await theme(page)).toBe('nord')
+  // The switch cross-fades, so the theme lands a frame after the click.
+  await expect.poll(() => theme(page)).toBe('nord')
 
   await dlg.locator('.dialog-actions').getByRole('button', { name: 'Close', exact: true }).click()
   const ask = page.getByRole('dialog', { name: 'Save your settings?' })
   await expect(ask).toBeVisible()
   await ask.getByRole('button', { name: 'Discard' }).click()
   await expect(dlg).toBeHidden()
-  expect(await theme(page)).toBe('light')
+  await expect.poll(() => theme(page)).toBe('light')
 })
 
 test('closing with nothing changed does not ask', async ({ page }) => {
@@ -40,7 +41,7 @@ test('Keep editing leaves the draft open', async ({ page }) => {
   await dlg.locator('.dialog-actions').getByRole('button', { name: 'Close', exact: true }).click()
   await page.getByRole('button', { name: 'Keep editing' }).click()
   await expect(dlg).toBeVisible()
-  expect(await theme(page)).toBe('nord')
+  await expect.poll(() => theme(page)).toBe('nord')
 })
 
 test('Save keeps the change across a relaunch; an unsaved one is gone', async () => {
@@ -56,7 +57,7 @@ test('Save keeps the change across a relaunch; an unsaved one is gone', async ()
 
   app = await launchApp(dir)
   page = await firstReadyPage(app)
-  expect(await theme(page)).toBe('nord')
+  await expect.poll(() => theme(page)).toBe('nord')
   await app.close()
 })
 

@@ -24,3 +24,15 @@ test('a picked date converts to its Unix timestamp', async ({ page }) => {
   const expected = String(Math.floor(Date.parse('2025-07-30T13:00Z') / 1000))
   await expect(dlg.locator('.te-out-v')).toHaveText(expected)
 })
+
+test("the native calendar takes the theme's colour scheme", async ({ page }) => {
+  await openMenu(page, 'Tools', 'Generate', 'Epoch / Date')
+  const picker = page.getByRole('dialog', { name: 'Epoch' }).locator('.te-cal-native')
+  const schemeUnder = async (theme) => {
+    await page.evaluate((id) => (document.documentElement.dataset.theme = id), theme)
+    return picker.evaluate((field) => getComputedStyle(field).colorScheme)
+  }
+  expect(await schemeUnder('dark')).toBe('dark')
+  expect(await schemeUnder('light')).toBe('light')
+  expect(await schemeUnder('matrix')).toBe('dark')
+})

@@ -1,0 +1,44 @@
+/* A compact row of icon/label buttons above the editor. It is a band, so the
+   buttons centre vertically by construction rather than by fudged padding. */
+.format-toolbar {
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.fmt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition-property: color, border-color, background;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
+}
+.fmt-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  background: var(--bg-hover);
+}
+/* In view mode the row holds its place, so editing does not shift the document. */
+.fmt-btn:disabled {
+  opacity: 0.7;
+  pointer-events: none;
+}
+/* Heading buttons carry a short label (H1/H2/H3) instead of an icon. */
+.fmt-btn-text {
+  width: auto;
+  padding: 0 var(--space-2);
+  font-family: inherit;
+  font-size: var(--font-sm);
+  font-weight: 600;
+}

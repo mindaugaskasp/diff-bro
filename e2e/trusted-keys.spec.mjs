@@ -30,7 +30,7 @@ function seedTrustedKeys(dir) {
   writeFileSync(join(dir, 'trusted-keys.json'), JSON.stringify(keys))
 }
 
-// BaseDialog stops Escape on window in capture, so the row's own cancel handler
+// DialogShell stops Escape on window in capture, so the row's own cancel handler
 // never ran: Escape closed the whole manager and discarded what was being typed.
 test('Escape cancels an in-progress edit and leaves the list in place', async () => {
   test.setTimeout(60_000)
@@ -66,6 +66,42 @@ test('Escape cancels an in-progress edit and leaves the list in place', async ()
     rmSync(dir, { force: true, recursive: true })
   }
 })
+
+// Opening a field and clicking away, with nothing typed, must close it. The
+// first edit is cancelled first: autofocus only ever fires once in a page, so
+// a field opened a second time started without focus and could not blur.
+for (const [field, opener] of [
+  ['name', '.label'],
+  ['email', '.mail']
+]) {
+  test(`a click outside closes the ${field} being edited`, async () => {
+    test.setTimeout(60_000)
+    const dir = freshUserDataDir()
+    seedTrustedKeys(dir)
+    const app = await launchApp(dir)
+    const page = await firstReadyPage(app)
+
+    try {
+      await showPanel(page, 'keys')
+      const mgr = page.locator('.keys-panel')
+      const row = mgr.locator('li.key').first()
+      const editor = mgr.locator('input.inline-edit')
+      await row.locator('.label').click()
+      await page.keyboard.press('Escape')
+      await expect(editor).toHaveCount(0)
+
+      await row.locator(opener).click()
+      await expect(editor).toBeFocused()
+
+      const panel = await mgr.boundingBox()
+      await page.mouse.click(panel.x + panel.width / 2, panel.y + panel.height - 4)
+      await expect(editor).toHaveCount(0)
+    } finally {
+      await app.close()
+      rmSync(dir, { force: true, recursive: true })
+    }
+  })
+}
 
 test('the trusted-keys manager stays stable with 15 keys', async () => {
   test.setTimeout(60_000)

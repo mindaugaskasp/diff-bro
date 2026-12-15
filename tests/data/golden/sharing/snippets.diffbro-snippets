@@ -1,0 +1,12 @@
+{
+  "format": "diffbro-snippets/1",
+  "kdf": {
+    "N": 131072,
+    "r": 8,
+    "p": 1
+  },
+  "salt": "jPK6yhnVukGFH/PPOSWM9w==",
+  "iv": "Qv0TuIP4DCV+fPdK",
+  "tag": "5uKV67IVm6vbDDbPLWh10Q==",
+  "ciphertext": "UZAbjAEj7mrhObfuLUQuZDYb8z8ADQ3yNxNFWo+ryTXe5mR+PJqZ7cC9jUqjOPIKcTH+oL/SxIitZK9gSOS4twtNgo2UaDVY9G0Eb1f4xbleXeqg6kuIrAu+uJ7U6iCssHIzsZp/zaqFPqEXo1LWFqFztla8WB7S5e4vkUY5MIttQTw5rcr0fWaO/cKPp9ouznH/7VDNaxaG/YMOudKdt9T8gVqdUFUH0lgWdx8zw5fM+cXErCP6d/UmPY2IebMXxF7fR6JSFSkaK6dBn4pke4sEo6iAt22sHsl6Q2vcSNrCfwn64H7JUApY+oKZrfhS5akjOIWsCmJiFKbjNeCfNHtNR9hv5RX/yCWfFQDOWmNLdul9XKhKht6JJ6AdntJ1R2gfxM4nCt9jSzT6ed7Yi6h4bkWwZua5ASff66xlARjunuEu3Fq8Gnhrlc+HTp3tPxWMSnq3R/WlGwgHkPRBsCPbmaHoFGXoP+0OhFZd1N0YbFG/COQu1vTCRfuLH6QTKHYcMYO5LcKVciRVtZ99H37E/0nhhkerNbWCtldhtYkpCpYJXwUT+hKB2PTyOuAojeR85ErtilbDb5ak9no8AUId9T0yC+KQ8lPydoeMjx9kGZLFvr/LnGk80zNntSAJUYWROll2Zm4bzpkEdyT/Fw=="
+}

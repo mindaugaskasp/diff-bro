@@ -1,4 +1,6 @@
-import { test, expect } from './fixtures.mjs'
+import { test, expect, skipUnlessWindowsMayShow } from './fixtures.mjs'
+
+skipUnlessWindowsMayShow('summons Quick Look')
 
 // The card stays one size, and neither the chord nor Escape drops an unsaved draft.
 

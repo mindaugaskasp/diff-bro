@@ -1,8 +1,4 @@
-import { test, expect, clickAppMenuItem } from './fixtures.mjs'
-
-// Real windows, not the hidden ones a macOS host run defaults to: this spec
-// closes the last window and summons the app back from having none.
-process.env.E2E_HIDDEN = '0'
+import { test, expect, clickAppMenuItem, skipUnlessWindowsMayShow } from './fixtures.mjs'
 
 // macOS keeps the app running after its last window closes, so DiffBro can sit
 // frontmost with nothing on screen — the state behind "the menu bar says Diff
@@ -12,8 +8,9 @@ process.env.E2E_HIDDEN = '0'
 //
 // Windows/Linux quit on window-all-closed, so the state cannot exist there and
 // these skip. Run them on a Mac with:
-//   env -u ELECTRON_RUN_AS_NODE npx playwright test e2e/quick-look-window-recovery.spec.mjs
+//   env -u ELECTRON_RUN_AS_NODE E2E_VISIBLE=1 npx playwright test e2e/quick-look-window-recovery.spec.mjs
 test.skip(process.platform !== 'darwin', 'macOS-only: elsewhere the app quits with its last window')
+skipUnlessWindowsMayShow('closes the last window and summons the app back')
 
 const EXAMPLE = 'Example — Mermaid diagram'
 // Not its v2, whose name starts the same.

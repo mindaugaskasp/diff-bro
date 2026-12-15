@@ -18,7 +18,7 @@ export async function startPeer(base) {
   const dir = freshUserDataDir()
   const app = await launchApp(dir)
   const page = await firstReadyPage(app)
-  await page.evaluate((n) => window.api.lanUpdate({ name: n }), name)
+  await page.evaluate((n) => window.api.updateSharing({ name: n }), name)
   return { dir, app, page, name }
 }
 

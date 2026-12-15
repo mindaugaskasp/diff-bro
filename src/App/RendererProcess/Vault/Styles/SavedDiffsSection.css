@@ -1,0 +1,24 @@
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Indent the section's contents past the header's chevron, so rows read as
+   children nested under the title rather than sitting on its vertical line. */
+.empty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  font-size: var(--font-sm);
+  color: var(--text-hint);
+}
+.empty.small {
+  list-style: none;
+}
+.rows {
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+}

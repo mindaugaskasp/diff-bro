@@ -10,6 +10,9 @@ The app never makes network requests. A session-level kill-switch cancels every
 request that isn't `file://` / `devtools://` / `blob:` / `data:` (dev mode also
 allows the local Vite server), backed by a strict CSP, `sandbox: true`,
 `contextIsolation`, a deny-all permission handler, and a `will-navigate` block.
+The spellchecker is off in every session, with no languages and its dictionary
+download URL pointed off the network, because Chromium downloads dictionaries
+from the browser process, past the kill switch.
 No telemetry, no auto-update, no CDN assets.
 
 **Emailing a diff does not change this.** Diff Bro never sends: it seals the
@@ -54,10 +57,11 @@ leaves through their mail client. It is off until the user turns it on. See
 no socket to do it. The interpreter you pick can, and so can your script. It is
 off until you enable a language. See [Running a snippet](#running-a-snippet).
 
-**Reading a file out of git does not change it either.** `src/main/gitRepo.js`
-spawns `git` to answer two questions — where the repository begins, and what a
-file looked like at a revision — the same way `gitTool.js` already spawns it to
-register the difftool. A subprocess is not a network client, and the vocabulary
+**Reading a file out of git does not change it either.** The Merge module's
+`GitGateway` (`src/Modules/Merge/Infrastructure/`) spawns `git` to answer two
+questions — where the repository begins, and what a file looked like at a
+revision — the same way `gitConfig.ts` beside it spawns it to register the
+difftool. A subprocess is not a network client, and the vocabulary
 is `rev-parse` and `show`: nothing that can fetch, pull, clone or `ls-remote` is
 reachable, so git cannot be asked to open a socket on the app's behalf.
 
@@ -67,10 +71,11 @@ repo-local config has been an execution vector before:
 - `execFile` with a FIXED argv, never a shell.
 - **No renderer reaches git at all.** There is no `git:*` IPC handler: the only
   caller is the CLI, whose arguments main parsed itself, and the file it reads
-  out of a revision is staged and vouched for through `allowCliPath` like any
-  other path. An IPC that took a path from the renderer would be an
+  out of a revision is staged and vouched for (`vouchFor`, in
+  `src/App/MainProcess/Cli/cliRoute.ts`) like any other path. An IPC that took a path from the renderer would be an
   arbitrary-file-read primitive for anything committed in any repository on the
-  machine, which is exactly what `files.js`'s allowlist exists to prevent.
+  machine, which is exactly what the Comparison module's provenance allowlist
+  (`ReadGateService`) exists to prevent.
 - A revision is validated against a narrow pattern, may never begin with `-`,
   and is followed by `--end-of-options`; a path may not be absolute and may not
   contain `..`.
@@ -138,7 +143,7 @@ against and nothing is demoted: guessing would drop a real conflict.
 
 The three inputs are read out of git's index (`:1:`/`:2:`/`:3:`) through the
 same argv fence as any other git call — fixed vectors, `--end-of-options`, the
-path checked as `readBlobArgs` checks it, and the stage one of three integers
+path checked as `blobVector` checks it (`repositoryPath`), and the stage one of three integers
 the app chooses. `name-rev` labels the panes with the branches, and takes only
 `HEAD` or `MERGE_HEAD`: literals, never a string from anywhere. All of it is
 still untrusted input, so the binary refusal applies to each.
@@ -153,8 +158,9 @@ there would tell git the conflict was resolved before anyone had looked at it.
 All filesystem access lives in the main process; the renderer only asks. Because
 the threat model assumes the renderer can be compromised, `file:read` will not
 serve an arbitrary path: a path is readable only after it was returned by the
-open dialog or registered from a **real** OS drag-drop (the preload registers it
-via `webUtils.getPathForFile` before the read is requested). A path the renderer
+open dialog or registered from a **real** OS drag-drop (the preload,
+`src/App/WindowApi/composeWindowApi.ts`, registers it via
+`webUtils.getPathForFile` before the read is requested). A path the renderer
 merely invents is refused, and reads under `userData` are denied outright — so a
 compromised renderer can't turn `file:read` into an arbitrary-file-read primitive
 (SSH keys, tokens, or the key files themselves on installs with no OS keychain).
@@ -171,14 +177,14 @@ nothing. What is selected is the encrypted store file, never a decrypted copy.
 
 An "Open with" launch is a second instance carrying paths and no verb. The paths
 come from the OS, never from the renderer, and they are vouched for in MAIN with
-`allowCliPath` before the command is delivered — the same bounded allow-list
+`vouchFor` before the command is delivered — the same bounded allow-list
 `diffbro compare` already uses, so `file:read` will serve them and nothing else.
 No IPC handler was added for it: the command rides the existing `cli:command`
 channel and its `cli:ready` pending queue.
 
 Arriving from Finder makes a file no more trusted than one picked in the app. It
 goes through the same `file:read`, the same size caps and the same adapter
-validation. `parseOpenWith` itself is pure — it decides on SHAPE and never
+validation. `openWithOf` (`src/Modules/Cli/Domain/`) itself is pure — it decides on SHAPE and never
 touches the filesystem, so existence and permission stay the fence's business.
 
 The associations are declared `role: Viewer` / `rank: Alternate`, which puts the
@@ -203,7 +209,7 @@ discarding it. **Settings → Storage** turns the whole thing off — which also
 forgets the session already stored, rather than merely skipping the next write. There is one difference from a loaded file: a restored comparison
 is the text as you left it, and stops following the file on disk until you open
 that file again — a path is only re-readable after you choose it (see the
-provenance allowlist in `src/main/files.js`).
+provenance allowlist in `src/Modules/Comparison`, lent by `src/App/MainProcess/Comparison/comparison.ts`).
 
 **Where data lives.** Saved diffs (`vault.json`), snippets (`snippets.json`),
 the open session (`session.json`), and the key files (`identity.*`, `trusted-keys.json`, `vault.key`) are written
@@ -318,7 +324,7 @@ on by default.
 
 **Transport.** stdio only. The Claude app launches the app binary with the `mcp`
 verb, a windowless instance that never takes the single-instance lock, and the
-two exchange newline-delimited JSON-RPC (`mcpProtocol.js`, hand-rolled: the
+two exchange newline-delimited JSON-RPC (`McpSessionService`, hand-rolled: the
 official SDK carries an HTTP server stack and 17 runtime dependencies). An
 HTTP/SSE transport or a local socket into the running app were rejected, because
 either one opens a socket in Diff Bro.
@@ -327,13 +333,13 @@ either one opens a socket in Diff Bro.
 checkbox, **Enable Claude MCP connection**. Ticking it shows what the
 connection means and takes effect only on **Enable**. The switch and its five
 scopes are written by main to `claude-grant.json` with an HMAC under a key
-derived from the vault key (`mcpGrant.js`). A plain flag in `settings.json`
+derived from the vault key (`signGrant.ts`, `verifyGrant.ts`). A plain flag in `settings.json`
 would let any process able to write that file turn the connection on, which
 would get around the keychain ACL that guards the vault key itself. The MCP
 process reads the grant on **every** request, so unticking stops access at the
 next call. A missing, malformed or forged grant reads as off.
 
-**What is never shared, whatever the scopes** (`mcpLibrary.js`, negative-tested):
+**What is never shared, whatever the scopes** (`LibraryService`, negative-tested):
 
 - **secret snippets**. Their promise is that the contents land nowhere
   readable, and a model's context is readable.
@@ -344,21 +350,21 @@ next call. A missing, malformed or forged grant reads as off.
 **Writes are proposals.** Claude cannot change or delete anything. A proposed
 snippet or comparison is written by the MCP process as one AES-GCM file in
 `userData/claude-inbox/`, encrypted with the vault key and with its id, kind
-and timestamps bound as AAD (`inboxStore.js`). It lands atomically (temp, then
+and timestamps bound as AAD (`ProposalInboxGateway`, in `src/Modules/Vault`). It lands atomically (temp, then
 rename). Home lists it under **From Claude**, and only **Accept** turns it into
 a snippet or saved diff, through the same stores the user's own edits use.
 Only the MCP process creates inbox files and only the app deletes them, so the
 two never write one file. Proposals expire after a week; at most 50 wait at
 once.
 
-**Input from the Claude app is hostile** (`mcpInput.js`). Every argument is
+**Input from the Claude app is hostile** (`inputReader.ts`). Every argument is
 typed and capped: names 200 characters, notes 2,000, bodies 1 MB, at most 20
 tags, a language from the editor's own list or none. A message over 2 MB is
 refused unparsed, and an unknown method or tool is an error. Proposals render
 only through Vue text interpolation.
 
-**Connecting from Settings** (`claudeConnect.js`, core in
-`claudeConnectCore.js`). Two more exits from the sandbox, fenced like the
+**Connecting from Settings** (`AppConnectService`, with `ClaudeAppsGateway`
+holding the files and the CLI). Two more exits from the sandbox, fenced like the
 others:
 
 - **Claude Code.** **Connect** runs `claude mcp add --scope user diffbro --
@@ -392,7 +398,7 @@ shows the most recent 200 and can clear them.
 macOS that process still needs the keychain item the app's code signature
 unlocks, and without a valid grant it answers nothing.
 
-**Launches it is handed** (`mcpHandover.js`, macOS). It is a process of the
+**Launches it is handed** (`forwardLaunches.ts`, macOS). It is a process of the
 same bundle, so LaunchServices may deliver a Dock, Spotlight or Finder launch
 to it instead of starting the app, which left Diff Bro running with no window.
 It passes the launch on with `/usr/bin/open -n -a <its own bundle>` through
@@ -437,7 +443,7 @@ The first run ever says so in a dialog from main, then never asks again.
   folder the app was launched from: Python puts its working directory first on
   `sys.path`, so a launch folder could otherwise plant a module.
 - curl reads no program, so a curl snippet's own words are its argv
-  (`curlCommand.js`), after a fixed `--no-progress-meter`. Main splits them the
+  (`curlArgs.ts`), after a fixed `--no-progress-meter`. Main splits them the
   way a shell splits words (quotes, backslashes, continued lines) and refuses
   anything a shell would act on instead: `| & ; < > ( ) $` and backticks outside
   single quotes, a second command, an unclosed quote. Nothing is expanded, and
@@ -548,7 +554,8 @@ is bounded rather than assumed away:
 **Export as file** writes a snippet's plaintext where the user picks, through
 `diff:exportFile`, still the one handler that writes renderer-supplied text.
 Its `text` format takes a display name; main strips path characters and keeps
-the extension only when it is one of the snippet syntaxes' (`exportTarget.js`),
+the extension only when it is one of the snippet syntaxes' (`exportTarget.ts`,
+`src/Modules/ImageExport/Domain/`),
 otherwise `.txt`, so the renderer cannot ask for an executable one. A secret
 snippet refuses it, for the same reason it refuses Copy as file.
 
@@ -589,7 +596,7 @@ import dialog names which key vouched and still says to verify.
   ~2¹²⁸ and collisions (adversary controls both keys) at ~2⁶⁴.
 - Wire formats are versioned (`diffbro-key/2`, `diffbro-share/4`) and matched
   exactly. **Rotation:** if a format is found vulnerable, bump its version
-  constant in `src/main/sealing.js` and ship a release — old-format files then
+  constant in `src/Modules/Sharing/Domain` and ship a release — old-format files then
   stop opening and all new files use the new version. (The current versions
   revoked the earlier 64-bit-fingerprint key/share formats.)
 
@@ -610,7 +617,7 @@ restoring one months later would quietly undo that.
 `diffbro backup` writes the same envelope inside a zip. The destination is a
 path typed into a shell, so it is refused rather than trusted — a directory, a
 missing parent, an existing file, or anywhere inside the app's own data
-directory (`backupZip.checkDestination`).
+directory (`checkDestination`, `src/Modules/Backup`).
 
 ## Snippets
 
@@ -624,7 +631,7 @@ category (or the whole library) can be exported as a passphrase-protected,
 **signed** `.diffbrosnip` file — no recipient key exchange needed. On import, a
 decryptable file is still treated as hostile (the passphrase gates
 confidentiality, not the sender's honesty): the main process validates the
-bundle's shape and enforces count/size caps (`validateSnippetBundle`) before the
+bundle's shape and enforces count/size caps (`bundleRefusal`, `SNIPPET_LIMITS`) before the
 renderer touches it, so a malformed-but-decryptable file can't half-write state
 or blow the localStorage quota. The same check guards the config-restore path.
 

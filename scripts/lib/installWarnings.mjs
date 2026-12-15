@@ -67,8 +67,8 @@ export function installedFromLock(lock) {
 
 /**
  * Acknowledged entries matching nothing installed. A stale one is standing
- * permission for a package that left — the rot `legacySize` and
- * `structure-baseline` both refuse to carry, and this list is the one baseline
+ * permission for a package that left — the rot `knownCycles` and
+ * `knipBaseline` both refuse to carry, and this list is the one baseline
  * that could rot in silence. Three entries already had.
  * @param {Map<string, string[]>} installed
  * @returns {string[]}

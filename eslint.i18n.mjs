@@ -6,14 +6,19 @@
 // in a template fails the build outright.
 import pluginVue from 'eslint-plugin-vue'
 import vueI18n from '@intlify/eslint-plugin-vue-i18n'
+import tseslint from 'typescript-eslint'
+
+// A component under the new layout is `<script setup lang="ts">`.
+const TYPED_VUE = ['src/Modules/**/*.vue', 'src/Shared/**/*.vue', 'src/App/**/*.vue']
 
 export default [
   { ignores: ['build/**', 'node_modules/**', '.claude/**'] },
   ...pluginVue.configs['flat/base'],
   ...vueI18n.configs['flat/base'],
+  { files: TYPED_VUE, languageOptions: { parserOptions: { parser: tseslint.parser } } },
   {
-    files: ['src/renderer/src/**/*.vue'],
-    settings: { 'vue-i18n': { localeDir: './src/shared/i18n/*.json' } },
+    files: TYPED_VUE,
+    settings: { 'vue-i18n': { localeDir: './src/Shared/I18n/*.json' } },
     rules: {
       '@intlify/vue-i18n/no-raw-text': [
         'error',

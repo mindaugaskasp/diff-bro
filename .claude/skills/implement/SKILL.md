@@ -34,11 +34,13 @@ Read the whole plan first — Decisions exists so settled questions stay settled
 
 ## 2. Research
 
-- the source it touches, and the tests already covering it
-- visual work: parse real values from `styles/themes.css` — never guess a colour
+- the source it touches, and the tests already covering it: the module under
+  `src/Modules/<Name>/`, its frozen suite under `tests/Characterisation/<Name>/`,
+  and the shell's concern folder for it in `src/App/`
+- visual work: parse real values from `src/Shared/Ui/GlobalStyles/themes.css` — never guess a colour
 - `docs/standards.md` for the rules governing this area
-- existing adapter / composable / `ui.css` class — a second bespoke copy is this
-  repo's recurring failure
+- existing adapter / composable / port / `ui.css` class — a second bespoke copy
+  is this repo's recurring failure
 - `README.md`, `docs/roadmap.md`, `docs/screenshots/` — what goes stale
 
 **Grill the user before anything is drawn or written.** Ask about every open
@@ -99,9 +101,9 @@ unfilled `| ... |` row means unfinished.
 
 Three things the template assumes you know:
 
-- **Theme table** — real parsed values. `contrast`/`beacon` carry hard keylines,
-  `matrix`/`nyan`/`neon` halo any accent glow, 7 of 14 are light-ground. Drop the
-  table only when there is no visual surface.
+- **Theme table** — real parsed values. `contrast`/`beacon`/`volcano` carry hard
+  keylines, `matrix`/`nyan`/`neon` halo any accent glow, 8 of 20 are
+  light-ground. Drop the table only when there is no visual surface.
 - **Seed data** — `seed-local.mjs` ships `.xlsx`/`.yaml`/`.xml`/`.json` and no
   `.csv`/`.tsv`. A format missing there is one nobody opens by hand on the Mac.
 - **Docs impact** — every "yes" becomes a numbered step.
@@ -172,12 +174,21 @@ No baseline recorded → the token figure is "not measured". Never invent one.
 Tick each step, update **Progress**, append decisions as they are made.
 
 - **failing test first** — red → green, or it guards nothing
+- TypeScript only; new code in a module layer, `src/App/` or `src/Shared/`,
+  inside the import rules, class rules and naming vocabulary of
+  `docs/standards.md`; a module imports no other module
+- a new channel is a `defineChannel` in the module's `Contract/`, answered by a
+  `route` that returns a `Result`; the renderer reaches it through a typed
+  client, never `window.api` from module code
 - renderer never imports Node/Electron; keys never cross IPC
-- `.vue` ≤ 250 / template ≤ 120 / script ≤ 100; CSS in `styles/<Name>.css`
-- `utils/` stays pure; event logic → `composables/`, never inline in the SFC
+- `.vue` ≤ 250 / template ≤ 120 / script ≤ 100; CSS in `Styles/<Name>.css`
+- `Domain/` stays pure; event logic → a composable, never inline in the SFC
+- every new line covered: 100% over `src/`, components mounted with
+  `tests/Shared/Ui/mountComponent.ts`
 - `<AppIcon>`, the control-height scale, `.band` on strips
-- new format → adapter; modal → `BaseDialog`; tool → registry; shortcut → both
-  `src/main/index.js` and `MenuBar.vue`
+- new format → adapter; modal → `DialogShell`; tool → registry; command → a row
+  in `src/App/RendererProcess/Command/`; shortcut → both
+  `src/App/MainProcess/AppMenu/` and `src/App/RendererProcess/AppMenu/`
 - `npx prettier --write` on touched files only
 
 Docs steps run after the UI settles, before validation. Check regenerated PNGs —

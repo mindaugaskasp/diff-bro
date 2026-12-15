@@ -18,7 +18,7 @@ test('instances on the same network find each other, and off closes the port', a
     await expect(people).toContainText(ben.name, { timeout: 20_000 })
     expect(await listeningServers(ben.app)).toBeGreaterThan(0)
 
-    await ben.page.evaluate(() => window.api.lanUpdate({ enabled: false }))
+    await ben.page.evaluate(() => window.api.updateSharing({ isEnabled: false }))
     await expect(settings.getByText(ben.name, { exact: true })).toHaveCount(0, { timeout: 20_000 })
     expect(await listeningServers(ben.app)).toBe(0)
   } finally {
@@ -52,15 +52,20 @@ test('a key reset while sharing is announced under the new key, without a restar
     const seesAna = (fp) =>
       expect
         .poll(
-          async () => (await ben.page.evaluate(() => window.api.lanState())).peers.map((p) => p.fp),
+          async () =>
+            (await ben.page.evaluate(() => window.api.sharingState({}))).value.peers.map(
+              (p) => p.fp
+            ),
           {
             timeout: 20_000
           }
         )
         .toContain(fp)
-    const before = (await ana.page.evaluate(() => window.api.lanState())).peers
+    const before = (await ana.page.evaluate(() => window.api.sharingState({}))).value.peers
     expect(before).toBeDefined()
-    const { fingerprint } = await ana.page.evaluate(() => window.api.rotateKey())
+    const { fingerprint } = await ana.page.evaluate(
+      async () => (await window.api.rotateKey({})).value
+    )
     await seesAna(fingerprint)
   } finally {
     await stop(ana, ben)

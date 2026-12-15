@@ -1,0 +1,146 @@
+.grid {
+  border-collapse: collapse;
+  /* Cmd+/- scale the comparison, not the window — App.vue sets --diff-zoom on
+     .content and Monaco reads the same level through diffEditorOptions. */
+  font-size: calc(var(--font-md) * var(--diff-zoom, 1));
+  font-variant-numeric: tabular-nums;
+  table-layout: auto;
+}
+.grid th,
+.grid td {
+  border: 1px solid var(--border);
+  padding: 0 var(--space-3);
+  text-align: left;
+  white-space: nowrap;
+  color: var(--text);
+  /* The spacers assume this height; line-height is pinned so text cannot grow the row. */
+  height: var(--grid-row-h);
+  line-height: 1;
+}
+.grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-panel);
+  color: var(--text-dim);
+  text-align: center;
+  font-weight: 600;
+  font-size: calc(var(--font-sm) * var(--diff-zoom, 1));
+}
+.grid .rownum {
+  background: var(--bg-panel);
+  color: var(--text-dim);
+  text-align: center;
+  font-weight: 500;
+  font-size: calc(var(--font-sm) * var(--diff-zoom, 1));
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.grid td.num {
+  text-align: right;
+}
+
+/* Changed cell: a boxed warm tint so the exact moved value stands out even
+   inside an otherwise-unchanged row. */
+.grid td.cell-chg {
+  background: color-mix(in srgb, var(--warning-bg) 26%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--warning-border);
+}
+/* The value reads the same but the cell behind it does not — a formula replaced
+   by its own result, or an error where the text matches. A dashed accent rim
+   rather than a fill: it must not compete with a real value change, and a tint
+   would be a second warm block on the row. */
+.grid td.cell-fchg {
+  outline: 1px dashed var(--accent);
+  outline-offset: -2px;
+}
+/* A cell that holds a formula, marked at the corner so the Formulas toggle is
+   discoverable from the grid itself. */
+.grid td.has-f {
+  position: relative;
+}
+.grid td.has-f::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  border-top: 5px solid color-mix(in srgb, var(--text-dim) 75%, transparent);
+  border-left: 5px solid transparent;
+}
+/* Rimmed, not recoloured: danger ink misses 4.5:1 on four themes; --danger-bg clears 3:1. */
+.grid td.err {
+  box-shadow: inset 0 0 0 1.5px var(--danger-bg);
+  font-weight: 600;
+}
+/* Whole-row states — added on the right side, removed on the left. */
+.grid tr.added td,
+.grid tr.added .rownum {
+  background: color-mix(in srgb, var(--success-text) 16%, transparent);
+  color: var(--success-text);
+}
+.grid tr.removed td,
+.grid tr.removed .rownum {
+  background: color-mix(in srgb, var(--danger-border) 16%, transparent);
+  color: var(--danger-border);
+}
+/* Hidden in the source sheet: still compared, and the gutter says so. Marked
+   with a bar rather than lowered opacity — --text-dim on --bg-panel only just
+   clears 3:1, and fading it broke that on eight of the fourteen themes. */
+.grid tr.row-hidden .rownum {
+  font-style: italic;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--text-dim) 70%, transparent);
+}
+
+/* Both grids mark the row with an outline, which leaves its background and height alone. */
+.grid tr.hover {
+  outline: 2px solid var(--accent);
+  /* Fully INSIDE the row, so the mark sits beside the cell keyline rather than
+     on top of it — beacon and contrast carry a hard --border by contract, and a
+     hairline sharing that edge was the one theme pair where the mark read as a
+     slightly different border rather than as a mark. */
+  outline-offset: -2px;
+}
+.grid tr.hover .rownum {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+/* Ghost: the aligned gap opposite an added/removed row or column, striped so it
+   reads as "nothing here" while keeping both grids cell-for-cell aligned. */
+.grid tr.ghost td,
+.grid tr.ghost .rownum,
+.grid td.ghost-col,
+.grid thead th.ghost-col {
+  color: transparent;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 5px,
+    color-mix(in srgb, var(--border) 55%, transparent) 5px,
+    color-mix(in srgb, var(--border) 55%, transparent) 10px
+  );
+}
+/* A whole column only one file has — the same tints as the row states above,
+   so it reads as one column rather than a change on every row. */
+.grid thead th.col-added,
+.grid thead th.col-removed {
+  color: var(--text);
+  font-weight: 600;
+}
+.grid thead th.col-added,
+.grid td.col-added {
+  background: color-mix(in srgb, var(--success-text) 16%, transparent);
+}
+.grid thead th.col-removed,
+.grid td.col-removed {
+  background: color-mix(in srgb, var(--danger-border) 16%, transparent);
+}
+/* A one-sided column inside an added/removed ROW keeps the row's colour: the
+   row state is the stronger fact, and two washes stacked read as neither. */
+.grid tr.added td.col-added,
+.grid tr.added td.col-removed,
+.grid tr.removed td.col-added,
+.grid tr.removed td.col-removed {
+  background: none;
+}

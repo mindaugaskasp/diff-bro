@@ -1,0 +1,77 @@
+/* One flat, uniform track for the cat to run over — no rainbow wash behind it
+   (only the cat's own trailing ribbon is rainbow). */
+.nyan-lane {
+  position: relative;
+  height: 26px;
+  flex: none;
+  overflow: hidden;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+}
+
+/* The cat + a fixed-length rainbow ribbon glide across as one, looping. Animated
+   via TRANSFORM (not left) so it's GPU-composited — crisp, no sub-pixel blur —
+   and slow enough to read clearly. The ribbon's trailing end masks to
+   transparent so it dissipates like smoke behind the cat. */
+.flyer {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  /* Keep the cat on its own GPU layer so the transform glide is composited (not
+     repainted) each frame — the prerequisite for hitting the display's refresh
+     rate (60 Hz+) without janking against main-thread work like Monaco diffing. */
+  will-change: transform;
+  backface-visibility: hidden;
+  animation: nyan-fly var(--motion-glide) linear infinite;
+}
+@keyframes nyan-fly {
+  from {
+    transform: translate(-260px, -50%);
+  }
+  to {
+    transform: translate(calc(100vw + 60px), -50%);
+  }
+}
+.flyer .trail {
+  width: 210px;
+  height: 18px;
+  background: repeating-linear-gradient(
+    180deg,
+    #ff2e2e 0 3px,
+    #ff9f2e 3px 6px,
+    #ffe62e 6px 9px,
+    #39ff14 9px 12px,
+    #2ec9ff 12px 15px,
+    #b14fff 15px 18px
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+/* Pull the cat left so its pop-tart body (which starts ~26% into the SVG box)
+   meets the trail — no gap between rainbow and cat. */
+.flyer .nyan-body {
+  display: block;
+  width: 42px;
+  height: auto;
+  margin-left: -6px;
+  /* Peppy, frequent bob (the Nyan bounce) — kept smooth via ease-in-out, just
+     fast. Independent of the slow horizontal glide above. */
+  animation: nyan-bob var(--motion-bob) var(--ease-sway) infinite alternate;
+}
+@keyframes nyan-bob {
+  from {
+    transform: translateY(-2.5px);
+  }
+  to {
+    transform: translateY(2.5px);
+  }
+}
+
+/* With its glide at zero the cat parks in the lane, so the theme keeps its personality. */
+@media (prefers-reduced-motion: reduce) {
+  .flyer {
+    transform: translate(42vw, -50%);
+  }
+}

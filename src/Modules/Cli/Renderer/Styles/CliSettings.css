@@ -1,0 +1,61 @@
+h4 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-md);
+}
+/* A second group needs air above it, or its heading reads as part of the hint
+   line before it. */
+h4:not(:first-child) {
+  margin-top: var(--space-4);
+}
+.path {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 7px 9px;
+  margin-bottom: 8px;
+}
+.path code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-sm);
+  color: var(--text);
+}
+.badge {
+  flex-shrink: 0;
+  font-size: var(--font-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-hint);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1px 5px;
+}
+.hint {
+  margin: 6px 0 0;
+  font-size: var(--font-sm);
+  color: var(--text-hint);
+}
+/* A definition list, not a table: the usage line is the term and the summary
+   defines it. The syntax column never wraps; the summary does. */
+.cli-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-2);
+  align-items: baseline;
+}
+.cli-list dt code {
+  white-space: nowrap;
+  font-size: var(--font-sm);
+}
+.cli-list dd {
+  margin: 0;
+  font-size: var(--font-sm);
+  color: var(--text-dim);
+}

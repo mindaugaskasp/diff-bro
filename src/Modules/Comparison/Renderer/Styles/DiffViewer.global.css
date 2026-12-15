@@ -1,0 +1,12 @@
+/* Monaco owns this DOM, so these rules are deliberately global. */
+/* A capture hides selection, caret and find; !important beats Monaco's inline caret style. */
+.content.capturing .monaco-editor .selected-text,
+.content.capturing .monaco-editor .focused .selected-text,
+.content.capturing .monaco-editor .selectionHighlight,
+.content.capturing .monaco-editor .wordHighlight,
+.content.capturing .monaco-editor .current-line,
+.content.capturing .monaco-editor .cursors-layer,
+.content.capturing .monaco-editor .cursor,
+.content.capturing .monaco-editor .find-widget {
+  display: none !important;
+}

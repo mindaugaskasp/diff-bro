@@ -3,8 +3,7 @@ import pluginVue from 'eslint-plugin-vue'
 import prettier from 'eslint-config-prettier'
 import sonarjs from 'eslint-plugin-sonarjs'
 import globals from 'globals'
-import { SIZE_EXEMPT, legacyConfigBlocks } from './scripts/lib/legacySize.mjs'
-import { featureNames } from './scripts/lib/featureDirs.mjs'
+import { typescriptConfig } from './eslint.typescript.mjs'
 
 // The renderer/main fence (hard rule 3). Shared rather than repeated because
 // no-restricted-imports is REPLACED, not merged, by a later block — a config
@@ -13,12 +12,19 @@ const banned = (names, message) =>
   names.flatMap((n) => [n, `node:${n}`]).map((name) => ({ name, message }))
 const SOCKET_MODULES = banned(
   ['net', 'dgram'],
-  'Sockets live only in src/main/lan, which binds to private interfaces (hard rule 1).'
+  'Sockets live only in src/Modules/LAN/Infrastructure, which binds to private interfaces (hard rule 1).'
 )
 const WEB_MODULES = banned(
   ['http', 'https', 'http2', 'tls'],
   'DiffBro makes no web requests and runs no web server (hard rule 1).'
 )
+
+const HTML_SINK_MESSAGE =
+  'Markup reaches the page only through Vue text interpolation (hard rule 8).'
+const HTML_SINKS = ['innerHTML', 'outerHTML', 'insertAdjacentHTML'].map((property) => ({
+  property,
+  message: HTML_SINK_MESSAGE
+}))
 
 const NO_NODE_IN_RENDERER = {
   paths: [
@@ -28,16 +34,6 @@ const NO_NODE_IN_RENDERER = {
     }
   ],
   patterns: [
-    {
-      // A slice is reachable only through its index.js, from anywhere outside
-      // it. No extglob: ESLint matches these gitignore-style, where `!(index)*`
-      // is not syntax and silently matches NOTHING — which is how the first
-      // version of this rule passed a planted violation. Negation is the
-      // supported way to carve out the index.
-      group: ['**/features/*/**', '!**/features/*/index.js'],
-      message:
-        "A slice's internals are private. Import the slice (…/features/<name>), or lift the shared part into utils/ or components/."
-    },
     {
       group: [
         'node:*',
@@ -69,7 +65,8 @@ export default [
       '.claude/**',
       'test-results/**',
       'playwright-report/**',
-      'e2e-failures/**'
+      'e2e-failures/**',
+      '.stryker-tmp/**'
     ]
   },
 
@@ -121,17 +118,9 @@ export default [
       // Naming. All three already hold by hand across the tree; they are set so
       // the first slip fails a build instead of waiting for review.
       camelcase: ['error', { properties: 'never' }],
-      // Only the `new lowercase()` half: capIsNew would fail 194 SCREAMING_CASE
-      // test factories (FILE(), SURFACE()), which are not constructors and not
-      // wrong. The exceptions are Vite `?worker` default imports — constructors
-      // that arrive lowercase from the module, not names we choose.
-      'new-cap': [
-        'error',
-        {
-          capIsNew: false,
-          newIsCapExceptions: ['jsonWorker', 'cssWorker', 'htmlWorker', 'tsWorker', 'editorWorker']
-        }
-      ],
+      // Only the `new lowercase()` half: capIsNew would fail the SCREAMING_CASE
+      // test factories (FILE(), SURFACE()), which are not constructors.
+      'new-cap': ['error', { capIsNew: false }],
       // Function shape. A function that trips these is usually two functions,
       // and a call with five positional arguments wants an options object.
       complexity: ['error', 10],
@@ -144,22 +133,6 @@ export default [
     }
   },
 
-  // Size caps for shipped .js, matching the 250 components already live under.
-  // Files over them today carry an exact entry in LEGACY_SIZE — permission for
-  // what exists, not one line more. Beat a cap and delete the entry;
-  // check-structure.mjs fails on one left behind.
-  {
-    files: ['src/**/*.js'],
-    rules: {
-      'max-lines-per-function': ['error', { max: 60, skipBlankLines: false, skipComments: false }],
-      'max-lines': ['error', { max: 250, skipBlankLines: false, skipComments: false }]
-    }
-  },
-  ...legacyConfigBlocks(),
-  // A cap on a declaration list fires when you add an icon or a typedef, and
-  // neither file has logic to separate.
-  { files: SIZE_EXEMPT, rules: { 'max-lines': 'off' } },
-
   // Shipped code only. Tests reach into store internals (`store._shoot`) and
   // e2e namespaces its page-evaluated probes on `window.__…`; both are correct
   // where they are, and neither is naming this app's own surface. A Pinia
@@ -169,6 +142,18 @@ export default [
     files: ['src/**'],
     rules: {
       'no-underscore-dangle': ['error', { allowAfterThis: true, allowFunctionParams: true }]
+    }
+  },
+
+  // Hard rule 8, the sinks v-html shares. Tests keep them: jsdom setup writes the body.
+  {
+    files: ['src/**'],
+    rules: {
+      'no-restricted-properties': ['error', ...HTML_SINKS],
+      'vue/no-restricted-v-bind': [
+        'error',
+        { argument: '/^(innerHTML|outerHTML|inner-html|outer-html)$/', message: HTML_SINK_MESSAGE }
+      ]
     }
   },
 
@@ -187,7 +172,7 @@ export default [
       'vue/block-lang': ['error', { style: { allowNoLang: true } }],
       // Templates are stringly-typed: without these, a renamed component or
       // property silently renders nothing instead of failing.
-      // i18n-t is registered globally by the vue-i18n plugin (src/renderer/src/i18n).
+      // i18n-t is registered globally by the vue-i18n plugin (src/Shared/I18n).
       // It renders one message with markup as named slots, so a sentence stays a
       // sentence instead of being split into untranslatable fragments.
       'vue/no-undef-components': ['error', { ignorePatterns: ['component', 'i18n-t'] }],
@@ -195,177 +180,46 @@ export default [
       'vue/no-unused-refs': 'error',
       'vue/component-name-in-template-casing': ['error', 'PascalCase'],
       'vue/custom-event-name-casing': ['error', 'camelCase'],
-      'vue/define-props-declaration': ['error', 'runtime'],
       'vue/require-explicit-emits': 'error'
     }
   },
 
-  // Main + preload: Node process, Electron allowed.
+  // Node processes.
   {
-    files: ['src/main/**', 'src/preload/**', 'electron.vite.config.mjs', 'scripts/**'],
+    files: ['electron.vite.config.mjs', 'scripts/**'],
     languageOptions: { globals: { ...globals.node } }
   },
 
-  // Hard rule 1: the only sockets are the LAN ones, and they live in src/main/lan.
+  // Hard rule 1: the only sockets are the LAN ones, and they live in
+  // src/Modules/LAN/Infrastructure. The renderer's own block bans every Node
+  // module, so its folders are left to it: a second block would replace it.
   {
-    files: ['src/main/**', 'src/preload/**'],
-    ignores: ['src/main/lan/**'],
+    files: ['src/Modules/**', 'src/App/MainProcess/**', 'src/App/WindowApi/**', 'src/Shared/**'],
+    ignores: [
+      'src/Modules/LAN/Infrastructure/**',
+      'src/Modules/*/Renderer/**',
+      'src/Modules/*/renderer.ts',
+      'src/Shared/Ui/**'
+    ],
     rules: { 'no-restricted-imports': ['error', { paths: [...SOCKET_MODULES, ...WEB_MODULES] }] }
   },
   {
-    files: ['src/main/lan/**'],
+    files: ['src/Modules/LAN/Infrastructure/**'],
     rules: { 'no-restricted-imports': ['error', { paths: WEB_MODULES }] }
-  },
-
-  // src/shared is bundled into BOTH processes, so it lives under the renderer's
-  // restrictions rather than main's — a Node import here would reach the
-  // renderer without tripping the rule below, which only looks at src/renderer.
-  // No Vue either: the main process reads this code too.
-  {
-    files: ['src/shared/**'],
-    languageOptions: { globals: {} },
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: NO_NODE_IN_RENDERER.paths,
-          patterns: [
-            ...NO_NODE_IN_RENDERER.patterns,
-            {
-              // Gitignore-style, so each shape is spelled out: a bare 'vue' matches
-              // neither 'vue-i18n' nor '@vue/*', and nothing here would have caught
-              // a reach into src/main — which imports electron, and so would put
-              // Electron in the renderer bundle (hard rule 3).
-              group: [
-                'vue',
-                'vue-*',
-                '@vue/*',
-                'pinia',
-                '**/main/**',
-                '../main/*',
-                '*/stores/*',
-                '*/components/*',
-                '**/features/**'
-              ],
-              message:
-                'src/shared is bundled into BOTH processes — it must stay free of Vue, Pinia, renderer state and anything under src/main.'
-            }
-          ]
-        }
-      ]
-    }
   },
 
   // Renderer: browser only. It must never touch Node or Electron directly —
   // everything goes through the window.api preload surface.
   {
-    files: ['src/renderer/**'],
+    files: [
+      'src/Modules/*/Renderer/**',
+      'src/Modules/*/renderer.ts',
+      'src/Shared/Ui/**',
+      'src/App/RendererProcess/**'
+    ],
     languageOptions: { globals: { ...globals.browser } },
     rules: {
       'no-restricted-imports': ['error', NO_NODE_IN_RENDERER]
-    }
-  },
-
-  // Renderer layering. utils/ is the pure core — no framework, no stores, no
-  // components — which is what keeps it unit-testable without mounting
-  // anything (see the testing rules in docs/standards.md). Composables may use Vue and
-  // stores, but never reach back into components.
-  {
-    files: ['src/renderer/src/utils/**'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: NO_NODE_IN_RENDERER.paths,
-          patterns: [
-            ...NO_NODE_IN_RENDERER.patterns,
-            {
-              group: [
-                'vue',
-                '*/stores/*',
-                '../stores/*',
-                '*/components/*',
-                '../components/*',
-                '**/features/**'
-              ],
-              message:
-                'utils/ must stay pure: no Vue, stores, components or feature slices. Put stateful logic in composables/.'
-            }
-          ]
-        }
-      ]
-    }
-  },
-  {
-    files: ['src/renderer/src/composables/**'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: NO_NODE_IN_RENDERER.paths,
-          patterns: [
-            ...NO_NODE_IN_RENDERER.patterns,
-            {
-              group: ['*.vue', '*/components/*', '../components/*'],
-              message: 'Composables are used BY components, never the other way around.'
-            }
-          ]
-        }
-      ]
-    }
-  },
-
-  // A vertical slice owns its state, its UI and its commands, and is reachable
-  // only through its index.js — the renderer-wide rule above carries that ban,
-  // and a slice's own files use bare relative paths, so nothing special is
-  // needed here. The core is different: it may not import a slice AT ALL, which
-  // is the direction check-structure.mjs catches as a cycle.
-  // From OUTSIDE a slice the pattern above is enough, because the specifier
-  // carries `features/`. From INSIDE one it does not: a sibling is reached as
-  // `../imageExport/imageExportStore`, which has no `features/` segment and so
-  // matched nothing — and `../*/*` cannot be used instead, since `*` also
-  // matches `..` and would ban the core. Naming the siblings is the only form
-  // that separates them; the names are read from disk, so a new slice is
-  // covered the moment it exists.
-  ...featureNames().map((self) => ({
-    files: [`src/renderer/src/features/${self}/**`],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: NO_NODE_IN_RENDERER.paths,
-          patterns: [
-            ...NO_NODE_IN_RENDERER.patterns,
-            {
-              group: featureNames()
-                .filter((other) => other !== self)
-                .flatMap((other) => [`**/${other}/*`, `**/${other}/*/**`]),
-              message:
-                "Another slice's internals are private. Import the slice itself (…/features/<name>), or lift the shared part into utils/ or components/."
-            }
-          ]
-        }
-      ]
-    }
-  })),
-
-  {
-    files: ['src/renderer/src/stores/**'],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          paths: NO_NODE_IN_RENDERER.paths,
-          patterns: [
-            ...NO_NODE_IN_RENDERER.patterns,
-            {
-              group: ['**/features/**'],
-              message:
-                'The core cannot depend on a feature. Invert it: the slice reads the core, and anything cross-cutting is a command in utils/commands.js.'
-            }
-          ]
-        }
-      ]
     }
   },
 
@@ -384,5 +238,20 @@ export default [
     files: ['e2e/**', 'playwright.config.mjs', 'design/**'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: { 'no-empty-pattern': 'off' }
+  },
+
+  // Last, so a block above cannot loosen a TypeScript file.
+  ...typescriptConfig,
+
+  // src/ and tests/ are TypeScript. No inline comment can switch this off.
+  {
+    files: ['{src,tests}/**/*.{js,mjs,cjs,jsx}'],
+    linterOptions: { noInlineConfig: true },
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'Program', message: 'src/ and tests/ are TypeScript: write this file as .ts.' }
+      ]
+    }
   }
 ]

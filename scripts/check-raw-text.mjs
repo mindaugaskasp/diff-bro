@@ -18,9 +18,15 @@ import { eslintJsonCommand } from './lib/eslintRun.mjs'
 const BASELINE = fileURLToPath(new URL('./lib/rawTextBaseline.json', import.meta.url))
 const root = fileURLToPath(new URL('..', import.meta.url))
 
+// Everywhere a component can live.
+// ESLint refuses a root that holds no component yet, so those are left out until one arrives.
+const COPY_ROOTS = ['src/Modules', 'src/Shared', 'src/App'].filter(
+  (dir) => vueFiles(join(root, dir)).length > 0
+)
+
 const { command, args } = eslintJsonCommand({
   config: 'eslint.i18n.mjs',
-  targets: ['src/renderer/src']
+  targets: COPY_ROOTS
 })
 
 let report
@@ -36,6 +42,16 @@ try {
     throw new Error(`could not run eslint: ${err.message}`, { cause: err })
   }
   report = JSON.parse(err.stdout)
+}
+
+// A file ESLint could not parse reports no raw text at all, which read as clean.
+const unparsed = report.flatMap((file) =>
+  file.messages.filter((message) => message.fatal).map(() => relative(root, file.filePath))
+)
+if (unparsed.length) {
+  console.error(`raw text: could not parse ${unparsed.length} file(s), so they are unchecked:`)
+  for (const file of unparsed) console.error(`  ✗ ${file}`)
+  process.exit(1)
 }
 
 // eslint-plugin-vue-i18n's no-raw-text only sees TEMPLATE TEXT. Two whole
@@ -69,12 +85,14 @@ function vueFiles(dir) {
 }
 
 const isComment = (line) => /^(\/\/|\*|<!--)/.test(line.trimStart())
+// A script tag's attributes are code: `generic="TId extends string"` is a type parameter.
+const isScriptTag = (line) => line.startsWith('<script')
 
 function copyInScript(file) {
   return readFileSync(file, 'utf8')
     .split('\n')
     .flatMap((line, i) =>
-      isComment(line)
+      isComment(line) || isScriptTag(line)
         ? []
         : [...line.matchAll(COPY), ...line.matchAll(TEMPLATE)]
             .map((m) => m[m.length - 1])
@@ -83,7 +101,8 @@ function copyInScript(file) {
     )
 }
 
-const scriptRawText = () => vueFiles(join(root, 'src/renderer/src')).flatMap(copyInScript)
+const scriptRawText = () =>
+  COPY_ROOTS.flatMap((dir) => vueFiles(join(root, dir))).flatMap(copyInScript)
 
 const inScript = scriptRawText()
 if (inScript.length) {
@@ -110,7 +129,7 @@ if (process.argv.includes('--retighten')) {
 
 if (count > max) {
   console.error(`raw text: ${count} hardcoded strings, baseline is ${max} — extract, don't add.`)
-  console.error('  Offenders: npx eslint --no-config-lookup -c eslint.i18n.mjs src/renderer/src')
+  console.error('  Offenders: npx eslint --no-config-lookup -c eslint.i18n.mjs src')
   process.exit(1)
 }
 if (count < max) {

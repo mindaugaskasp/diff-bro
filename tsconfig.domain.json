@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": [],
+    "allowImportingTsExtensions": true,
+    "tsBuildInfoFile": "node_modules/.cache/tsc/domain/tsconfig.tsbuildinfo",
+    "outDir": "node_modules/.cache/tsc/domain"
+  },
+  "files": [],
+  "include": [
+    "src/Modules/*/Domain/**/*",
+    "src/Modules/*/Contract/**/*",
+    "src/Shared/Kernel/**/*",
+    "src/Shared/Ports/**/*",
+    "src/Shared/Ipc/**/*",
+    "src/Shared/I18n/**/*",
+    "src/Shared/I18n/*.json"
+  ]
+}

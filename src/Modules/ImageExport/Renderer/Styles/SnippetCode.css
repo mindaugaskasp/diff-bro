@@ -1,0 +1,14 @@
+/* Layout only. The .syn-* ROLE colours live in Shared/Ui/GlobalStyles/ui.css: the launcher
+   renders the same classes in its own window, and a scoped copy here reaches
+   nothing of its. */
+.syn {
+  display: block;
+  font: inherit;
+  color: inherit;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.syn-line {
+  display: block;
+  min-height: 1em;
+}

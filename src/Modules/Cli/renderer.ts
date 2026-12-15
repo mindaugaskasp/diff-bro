@@ -1,0 +1,7 @@
+export type { ShimClient } from './Contract/ShimClient'
+export { clipboardSnippetName } from './Domain/Draft/clipboardSnippetName'
+export { indexableNames } from './Domain/Completion/indexableNames'
+export { isDraft } from './Domain/Draft/isDraft'
+export { tabsFullMessage } from './Domain/Launch/tabsFullMessage'
+export { default as CliSettings } from './Renderer/CliSettings.vue'
+export { useNameComplete } from './Renderer/useNameComplete'

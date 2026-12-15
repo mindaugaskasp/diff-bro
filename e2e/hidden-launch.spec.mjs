@@ -1,9 +1,12 @@
 import { rmSync } from 'node:fs'
-import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { _electron as electron } from '@playwright/test'
-import { test, expect, clickAppMenuItem, freshUserDataDir } from './fixtures.mjs'
-import { workerEnv } from './workerEnv.mjs'
+import {
+  test,
+  expect,
+  clickAppMenuItem,
+  freshUserDataDir,
+  launchApp,
+  skipUnlessWindowsMayShow
+} from './fixtures.mjs'
 
 // The Windows login item launches with `--hidden`. Two things have to hold, and
 // both fail silently: the CLI parser must not treat the flag as a malformed
@@ -14,11 +17,6 @@ import { workerEnv } from './workerEnv.mjs'
 // Not Windows-gated: `--hidden` is handled by platform-independent code, and a
 // spec that only runs where nobody runs the suite proves nothing.
 
-const MAIN = join(fileURLToPath(new URL('..', import.meta.url)), 'build', 'main', 'index.js')
-
-const launchWith = (dir, extra = []) =>
-  electron.launch({ args: [MAIN, `--user-data-dir=${dir}`, ...extra], env: workerEnv(dir) })
-
 async function firstWindowVisible(app) {
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
@@ -28,7 +26,7 @@ async function firstWindowVisible(app) {
 
 test('--hidden starts in the background with the window built but not shown', async () => {
   const dir = freshUserDataDir()
-  const app = await launchWith(dir, ['--hidden'])
+  const app = await launchApp(dir, { args: ['--hidden'] })
   try {
     expect(await firstWindowVisible(app)).toBe(false)
   } finally {
@@ -38,8 +36,9 @@ test('--hidden starts in the background with the window built but not shown', as
 })
 
 test('an ordinary launch still shows its window', async () => {
+  skipUnlessWindowsMayShow('an ordinary launch')
   const dir = freshUserDataDir()
-  const app = await launchWith(dir)
+  const app = await launchApp(dir)
   try {
     expect(await firstWindowVisible(app)).toBe(true)
   } finally {

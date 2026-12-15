@@ -1,4 +1,6 @@
-import { test, expect } from './fixtures.mjs'
+import { test, expect, skipUnlessWindowsMayShow } from './fixtures.mjs'
+
+skipUnlessWindowsMayShow('summons Quick Look')
 
 // The keyboard-only capture path. Every case here must reach compose WITHOUT
 // touching `.ql-add`: the button is the mouse affordance, and the whole point

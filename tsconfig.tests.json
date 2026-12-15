@@ -1,0 +1,35 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "vitest/globals"],
+    "tsBuildInfoFile": "node_modules/.cache/tsc/tests/tsconfig.tsbuildinfo",
+    "outDir": "node_modules/.cache/tsc/tests",
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": false
+  },
+  "files": [],
+  "include": [
+    "tests/**/*.ts",
+    "scripts/lib/**/*.mjs",
+    "src/App/RendererProcess/WindowApi/bridge.d.ts"
+  ],
+  "references": [
+    {
+      "path": "./tsconfig.domain.json"
+    },
+    {
+      "path": "./tsconfig.main.json"
+    },
+    {
+      "path": "./tsconfig.preload.json"
+    },
+    {
+      "path": "./tsconfig.renderer.json"
+    },
+    {
+      "path": "./tsconfig.tooling.json"
+    }
+  ]
+}
