@@ -18,7 +18,6 @@ test('a diagram broken by a paste is repaired by its own button', async ({ page 
   await expect(editor.locator('.mmd-preview .err')).toBeVisible()
   await expect(editor.locator('.mmd-preview .mermaid-diagram svg')).toHaveCount(0)
 
-  // The ⋯ menu's Format, named for what it does to a diagram.
   const repair = async () => {
     await snippetMoreMenu(page).click()
     await page.getByRole('menuitem', { name: 'Repair', exact: true }).click()
@@ -67,4 +66,28 @@ test('the repair is what gets saved', async ({ app, page }) => {
   expect(saved).toContain('A[Start] --> B[End]')
   expect(saved).not.toContain('\u2014')
   expect(saved).not.toContain('\u00a0')
+})
+
+test('a saved diagram asks before Repair replaces it', async ({ page }) => {
+  await openNewSnippet(page)
+  const editor = page.getByRole('region', { name: 'New snippet' })
+  await editor.getByPlaceholder('Snippet name\u2026').fill('Kept flow')
+  await editor.locator('.editor').click()
+  await page.keyboard.insertText(BROKEN)
+  await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(editor).toBeHidden()
+
+  await page
+    .locator('.snippets-section .row', { hasText: 'Kept flow' })
+    .first()
+    .locator('.entry')
+    .click()
+  await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
+  await snippetMoreMenu(page).click()
+  await page.getByRole('menuitem', { name: 'Repair', exact: true }).click()
+
+  const confirm = page.getByRole('dialog', { name: 'Repair this snippet?' })
+  await expect(confirm).toBeVisible()
+  await confirm.getByRole('button', { name: 'Repair', exact: true }).click()
+  await expect(page.getByText('Repaired the diagram.')).toBeVisible()
 })

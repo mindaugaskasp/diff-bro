@@ -2048,9 +2048,9 @@
   "snippetDocument": {
     "compareWith": "Compare with…",
     "clickToEdit": "Click to edit",
-    "formatTitle": "Format this snippet?",
-    "formatNote": "{name} is saved. Formatting replaces its content; {undo} undoes it.",
-    "format": "Format",
+    "repairTitle": "Repair this snippet?",
+    "repairNote": "{name} is saved. Repairing replaces its content; {undo} undoes it.",
+    "repair": "Repair",
     "tooLarge": "That snippet is {size} KB — over the {limit} KB limit. Raise it in Settings if you really need to.",
     "nothingToRepair": "Nothing to repair.",
     "repaired": "Repaired the diagram.",

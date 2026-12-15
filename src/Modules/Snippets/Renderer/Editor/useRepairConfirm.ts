@@ -1,20 +1,20 @@
 import { type Ref, ref } from 'vue'
 
-interface FormatConfirm {
+interface RepairConfirm {
   readonly asking: Ref<boolean>
   request: () => void
   confirm: () => void
   cancel: () => void
 }
 
-// Format replaces the whole content, so a saved snippet asks first.
-export function useFormatConfirm({
+// Repair replaces the whole content, so a saved snippet asks first.
+export function useRepairConfirm({
   isSaved,
   run
 }: {
   readonly isSaved: Readonly<Ref<boolean>>
   readonly run: () => void
-}): FormatConfirm {
+}): RepairConfirm {
   const asking = ref(false)
   return {
     asking,

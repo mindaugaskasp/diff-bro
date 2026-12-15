@@ -7,13 +7,13 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>()
 </script>
 
 <template>
-  <DialogShell width="420px" :title="$t('snippetDocument.formatTitle')" @close="emit('cancel')">
-    <p class="dialog-note">{{ $t('snippetDocument.formatNote', { name, undo: `${MOD}+Z` }) }}</p>
+  <DialogShell width="420px" :title="$t('snippetDocument.repairTitle')" @close="emit('cancel')">
+    <p class="dialog-note">{{ $t('snippetDocument.repairNote', { name, undo: `${MOD}+Z` }) }}</p>
     <template #actions>
       <span class="spacer" />
       <button class="btn btn-ghost" @click="emit('cancel')">{{ $t('common.cancel') }}</button>
       <button class="btn btn-primary" @click="emit('confirm')">
-        {{ $t('snippetDocument.format') }}
+        {{ $t('snippetDocument.repair') }}
       </button>
     </template>
   </DialogShell>

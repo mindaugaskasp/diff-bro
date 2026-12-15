@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import SnippetFormatConfirm from '../../../../../src/Modules/Snippets/Renderer/Editor/SnippetFormatConfirm.vue'
+import SnippetRepairConfirm from '../../../../../src/Modules/Snippets/Renderer/Editor/SnippetRepairConfirm.vue'
 import { MOD } from '../../../../../src/Shared/Ui/Keyboard/mod'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
 
@@ -8,31 +8,31 @@ const buttonNamed = (root: HTMLElement, name: string): HTMLButtonElement | undef
     (found) => found.textContent.trim() === name
   )
 
-describe('SnippetFormatConfirm', () => {
+describe('SnippetRepairConfirm', () => {
   it('asks under its title, naming the snippet and the undo shortcut', () => {
-    const mounted = mountComponent(SnippetFormatConfirm, { name: 'deploy.sh' })
-    expect(mounted.find('[role="dialog"]').getAttribute('aria-label')).toBe('Format this snippet?')
+    const mounted = mountComponent(SnippetRepairConfirm, { name: 'deploy.sh' })
+    expect(mounted.find('[role="dialog"]').getAttribute('aria-label')).toBe('Repair this snippet?')
     expect(mounted.find('.dialog-note').textContent).toBe(
-      `deploy.sh is saved. Formatting replaces its content; ${MOD}+Z undoes it.`
+      `deploy.sh is saved. Repairing replaces its content; ${MOD}+Z undoes it.`
     )
   })
 
   it('names nothing when it is given no name', () => {
-    const mounted = mountComponent(SnippetFormatConfirm, {})
+    const mounted = mountComponent(SnippetRepairConfirm, {})
     expect(mounted.find('.dialog-note').textContent).toBe(
-      ` is saved. Formatting replaces its content; ${MOD}+Z undoes it.`
+      ` is saved. Repairing replaces its content; ${MOD}+Z undoes it.`
     )
   })
 
-  it('confirms from Format', () => {
-    const mounted = mountComponent(SnippetFormatConfirm, {})
-    buttonNamed(mounted.root, 'Format')?.click()
+  it('confirms from Repair', () => {
+    const mounted = mountComponent(SnippetRepairConfirm, {})
+    buttonNamed(mounted.root, 'Repair')?.click()
     expect(mounted.emissions('confirm')).toEqual([[]])
     expect(mounted.emissions('cancel')).toEqual([])
   })
 
   it('cancels from Cancel, from the close button and from Escape', () => {
-    const mounted = mountComponent(SnippetFormatConfirm, {})
+    const mounted = mountComponent(SnippetRepairConfirm, {})
     buttonNamed(mounted.root, 'Cancel')?.click()
     mounted.find('button.dialog-close').click()
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))

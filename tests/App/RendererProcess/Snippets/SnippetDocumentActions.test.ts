@@ -68,14 +68,14 @@ describe('SnippetDocument: formatting and repair', () => {
     expect(useDiffStore().notice).toBe('Nothing to repair.')
   })
 
-  it('asks before repairing a saved diagram, and repairs on Format', async () => {
+  it('asks before repairing a saved diagram, and repairs on Repair', async () => {
     const { mounted } = await openDocument({
       editing: { id: 'sn-1' },
       entries: [savedSnippet({ data: DIAGRAM, language: 'mermaid' })]
     })
     await pickMenuRow(mounted, 'Repair')
     expect(mounted.find('.dialog-note').textContent).toContain('Notes is saved.')
-    buttonReading(mounted, '.dialog-actions button', 'Format').click()
+    buttonReading(mounted, '.dialog-actions button', 'Repair').click()
     await mounted.settle()
     expect(mounted.findAll('.dialog-note')).toEqual([])
     expect(useDiffStore().notice).toBe('Nothing to repair.')

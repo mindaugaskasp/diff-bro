@@ -15,7 +15,7 @@ import { applyMarkdownAction as ownMarkdown } from '../../../src/Modules/TextToo
 import * as historyResize from '../../../src/App/RendererProcess/Snippets/useHistoryResize'
 import * as sidebarResize from '../../../src/App/RendererProcess/Sidebar/useSidebarResize'
 import * as tagSections from '../../../src/App/RendererProcess/Sidebar/useTagSections'
-import * as formatConfirm from '../../../src/Modules/Snippets/Renderer/Editor/useFormatConfirm'
+import * as repairConfirm from '../../../src/Modules/Snippets/Renderer/Editor/useRepairConfirm'
 import * as snippetEditorView from '../../../src/Modules/Snippets/Renderer/Editor/useSnippetEditorView'
 import * as snippetFindKeys from '../../../src/Modules/Snippets/Renderer/Editor/useSnippetFindKeys'
 import * as versionPair from '../../../src/Modules/Snippets/Renderer/History/useVersionPair'
@@ -98,7 +98,7 @@ export interface FormatConfirm {
 }
 
 export const useFormatConfirm = (args: { isSaved: Ref<boolean>; run: () => void }): FormatConfirm =>
-  formatConfirm.useFormatConfirm(args)
+  repairConfirm.useRepairConfirm(args)
 
 interface EscapePress {
   key: string

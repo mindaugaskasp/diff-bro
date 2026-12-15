@@ -3,10 +3,10 @@ import { computed, ref } from 'vue'
 import { MermaidPreview } from '../../../Modules/Comparison/renderer'
 import { RunButton, RunGutterButton, RunPane } from '../../../Modules/Runner/renderer'
 import {
-  SnippetFormatConfirm,
+  SnippetRepairConfirm,
   SnippetSecretMask,
   docTitleKey,
-  useFormatConfirm,
+  useRepairConfirm,
   useSnippetEditorView,
   useSnippetFindKeys
 } from '../../../Modules/Snippets/renderer'
@@ -86,7 +86,7 @@ const docLabel = computed(() =>
 )
 
 const inline = useSnippetInlineEdit({ draft, tab: props.tab, head, save: requestSave, onDropFile })
-const formatting = useFormatConfirm({
+const repairing = useRepairConfirm({
   isSaved: computed(() => !draft.isNew.value),
   run: inline.repair
 })
@@ -132,7 +132,7 @@ const { canCompare, compareWith } = useSnippetCompare(editing, draft.secret)
         :can-compare="canCompare"
         :can-repair="draft.canRepair.value"
         @replace-content="draft.replaceContent"
-        @repair="formatting.request"
+        @repair="repairing.request"
         @compare="compareWith"
         @copy="copyAndFlash"
         @capture="draft.captureImage"
@@ -210,11 +210,11 @@ const { canCompare, compareWith } = useSnippetCompare(editing, draft.secret)
         @close="isHistoryShown = false"
       />
     </div>
-    <SnippetFormatConfirm
-      v-if="formatting.asking.value"
+    <SnippetRepairConfirm
+      v-if="repairing.asking.value"
       :name="name"
-      @confirm="formatting.confirm"
-      @cancel="formatting.cancel"
+      @confirm="repairing.confirm"
+      @cancel="repairing.cancel"
     />
   </section>
 </template>
