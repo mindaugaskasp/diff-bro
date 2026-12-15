@@ -134,6 +134,59 @@ test('reduced motion switches the theme without a cross-fade', async ({ page }) 
   await saveSettings(page)
 })
 
+// Counts the rain's fade washes, one per step it draws.
+async function countRainSteps(page, ms) {
+  return page.evaluate(async (span) => {
+    const proto = CanvasRenderingContext2D.prototype
+    const original = proto.fillRect
+    let steps = 0
+    proto.fillRect = function counted(...args) {
+      if (this.canvas.classList.contains('matrix-rain')) steps += 1
+      return original.apply(this, args)
+    }
+    await new Promise((resolve) => setTimeout(resolve, span))
+    proto.fillRect = original
+    return steps
+  }, ms)
+}
+
+async function setDocumentHidden(page, isHidden) {
+  await page.evaluate((hidden) => {
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => (hidden ? 'hidden' : 'visible')
+    })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, isHidden)
+}
+
+test('the matrix rain steps at about 30 fps and only while it can be seen', async ({ page }) => {
+  await openSettings(page)
+  await pickTheme(page, 'Matrix')
+  await saveSettings(page)
+  await expect(page.locator('canvas.matrix-rain')).toBeVisible()
+
+  const perSecond = await countRainSteps(page, 1000)
+  expect(perSecond).toBeGreaterThan(15)
+  expect(perSecond).toBeLessThanOrEqual(34)
+
+  await setDocumentHidden(page, true)
+  expect(await countRainSteps(page, 500)).toBe(0)
+  await setDocumentHidden(page, false)
+  expect(await countRainSteps(page, 500)).toBeGreaterThan(0)
+
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  expect(await countRainSteps(page, 500)).toBe(0)
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  expect(await countRainSteps(page, 500)).toBeGreaterThan(0)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForTimeout(100)
+  expect(await countRainSteps(page, 500)).toBe(0)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  expect(await countRainSteps(page, 500)).toBeGreaterThan(0)
+})
+
 test('a Mermaid drag pans with the pointer, and zoom still eases', async ({ page }) => {
   await showPanel(page, 'snippets')
   const row = page.getByText('Example — Mermaid diagram', { exact: true })

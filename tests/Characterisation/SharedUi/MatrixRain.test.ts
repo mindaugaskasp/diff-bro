@@ -48,6 +48,7 @@ interface StageOptions {
   palette?: Record<string, string>
 }
 
+const STEP_MS = 1000 / 30
 const THEME = { '--accent': '#11aa11', '--text': '#eeffee', '--bg': '#102030' }
 const FONT_TAIL = 'px Menlo, Consolas, monospace'
 
@@ -83,6 +84,9 @@ function stubObserver(): Observer {
       }
     }
   })
+  vi.stubGlobal('IntersectionObserver', function sightOf(): object {
+    return { observe: (): void => undefined, disconnect: (): void => undefined }
+  })
   return observer
 }
 
@@ -100,7 +104,12 @@ function stubWindow({ isReduced = false, palette = THEME }: StageOptions): void 
   vi.stubGlobal('getComputedStyle', () => ({
     ['getPropertyValue']: (property: string): string => palette[property] ?? ''
   }))
-  if (isReduced) vi.stubGlobal('matchMedia', () => ({ matches: true }))
+  if (isReduced)
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: (): void => undefined,
+      removeEventListener: (): void => undefined
+    }))
   vi.stubGlobal('devicePixelRatio', 2)
   vi.spyOn(Math, 'random').mockReturnValue(0)
 }
@@ -114,6 +123,7 @@ function sizedParent(width: number, height: number): HTMLElement {
 }
 
 function stage(options: StageOptions = {}): Stage {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
   stubWindow(options)
   const observer = stubObserver()
   const clock = stubFrames()
@@ -128,8 +138,9 @@ function stage(options: StageOptions = {}): Stage {
   return { canvas, parent, context, observer, unmount, ...clock }
 }
 
-// Each frame asks for the next; the clock runs the last one asked for.
+// The beat asks for a frame; the clock runs the last one asked for.
 const runFrame = (rain: Stage, time: number): void => {
+  vi.advanceTimersByTime(STEP_MS)
   rain.frames.at(-1)?.(time)
 }
 
@@ -146,6 +157,7 @@ afterEach(() => {
   document.body.innerHTML = ''
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 describe('useMatrixRain — the canvas', () => {
@@ -177,12 +189,22 @@ describe('useMatrixRain — the animation', () => {
   it('fades the field, then leads each column with a bright glyph', () => {
     const rain = mountRain({ width: 32, height: 32 })
     runFrame(rain, 1000)
-    expect(rain.context.rects).toEqual([{ fillStyle: 'rgba(16,32,48,0.035)', box: [0, 0, 32, 32] }])
+    expect(rain.context.rects).toEqual([{ fillStyle: 'rgba(16,32,48,0.133)', box: [0, 0, 32, 32] }])
     expect(rain.context.texts).toEqual([
       { glyph: '0', point: [0, 0], fillStyle: '#eeffee' },
       { glyph: '0', point: [16, 0], fillStyle: '#eeffee' }
     ])
+    expect(rain.frames).toHaveLength(1)
+  })
+
+  it('asks for one frame a beat, thirty a second', () => {
+    const rain = mountRain()
+    runFrame(rain, 1000)
+    vi.advanceTimersByTime(1000)
     expect(rain.frames).toHaveLength(2)
+    rain.frames.at(-1)?.(2000)
+    vi.advanceTimersByTime(1000 - STEP_MS)
+    expect(rain.frames).toHaveLength(3)
   })
 
   it('drops the old head back to green as the column steps down a cell', () => {
@@ -196,26 +218,27 @@ describe('useMatrixRain — the animation', () => {
     ])
   })
 
-  it('stops the frames and the observer when it goes away', () => {
+  it('stops the frames, the beat and the observer when it goes away', () => {
     const rain = mountRain()
-    runFrame(rain, 1000)
     mounted.unmount()
     mounted.unmount = (): void => undefined
-    expect(rain.cancelled).toHaveBeenCalledWith(2)
+    vi.advanceTimersByTime(1000)
+    expect(rain.cancelled).toHaveBeenCalledWith(1)
+    expect(rain.frames).toHaveLength(1)
     expect(rain.observer.disconnects).toBe(1)
   })
 
   it('falls back to its own colours where the theme sets none', () => {
     const rain = mountRain({ palette: {} })
     runFrame(rain, 1000)
-    expect(rain.context.rects[0]?.fillStyle).toBe('rgba(2,10,4,0.035)')
+    expect(rain.context.rects[0]?.fillStyle).toBe('rgba(2,10,4,0.133)')
     expect(rain.context.texts[0]?.fillStyle).toBe('#c6ffd2')
   })
 
   it('reads a ground that is not six hex digits as its own dark', () => {
     const rain = mountRain({ palette: { ...THEME, '--bg': '#123' } })
     runFrame(rain, 1000)
-    expect(rain.context.rects[0]?.fillStyle).toBe('rgba(2,10,4,0.035)')
+    expect(rain.context.rects[0]?.fillStyle).toBe('rgba(2,10,4,0.133)')
   })
 })
 

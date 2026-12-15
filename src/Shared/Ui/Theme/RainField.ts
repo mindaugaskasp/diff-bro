@@ -1,5 +1,11 @@
 const GLYPHS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>*+=/#'
 const DARK = 'rgba(2,10,4,'
+export const STEPS_PER_SECOND = 30
+// The trail was tuned at 120 steps a second: fewer steps each fade deeper, so it lasts as long.
+const TUNED_STEPS_PER_SECOND = 120
+const TUNED_FADE = 0.035
+const FADE =
+  Math.round((1 - (1 - TUNED_FADE) ** (TUNED_STEPS_PER_SECOND / STEPS_PER_SECOND)) * 1000) / 1000
 
 const randomBelow = (size: number): number => Math.floor(Math.random() * size)
 const glyph = (): string => GLYPHS.charAt(randomBelow(GLYPHS.length))
@@ -34,7 +40,7 @@ export class RainField {
   private readonly width = 0
   private readonly height = 0
   private last = 0
-  private colours = { green: '#00ff41', bright: '#c6ffd2', fade: `${DARK}0.05)` }
+  private colours = { green: '#00ff41', bright: '#c6ffd2', fade: `${DARK}${String(FADE)})` }
 
   public constructor(
     private readonly context: RainContext,
@@ -46,8 +52,7 @@ export class RainField {
     this.colours = {
       green: style.getPropertyValue('--accent').trim() || green,
       bright: style.getPropertyValue('--text').trim() || bright,
-      // A lower opacity lets the trail linger longer.
-      fade: fadeOf(style.getPropertyValue('--bg'), 0.035)
+      fade: fadeOf(style.getPropertyValue('--bg'), FADE)
     }
   }
 
