@@ -1,4 +1,4 @@
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { type Rule, RuleTester } from 'eslint'
 import tseslint from 'typescript-eslint'
 import { describe, it } from 'vitest'
@@ -10,9 +10,10 @@ RuleTester.itOnly = it.only
 type RuleTests = Parameters<RuleTester['run']>[2]
 type RunRule = (name: string, rule: unknown, tests: RuleTests) => void
 
-const REPO_ROOT = resolve(import.meta.dirname, '../..')
+const FIXTURES = join(import.meta.dirname, 'fixtures')
+const TYPED_PROJECT = join(FIXTURES, 'tsconfig.typed.json')
 
-export const TYPED_SUBJECT = join(import.meta.dirname, 'fixtures/typedSubject.ts')
+export const TYPED_SUBJECT = join(FIXTURES, 'typedSubject.ts')
 
 // ESLint's own types do not accept a typescript-eslint rule module, though it is one at run time.
 function isRuleModule(candidate: unknown): candidate is Rule.RuleModule {
@@ -30,11 +31,12 @@ export const runTypescript = runnerFor(
   new RuleTester({ languageOptions: { parser: tseslint.parser } })
 )
 
+// A two-file program: the project service would build the whole tests project per file.
 export const runTyped = runnerFor(
   new RuleTester({
     languageOptions: {
       parser: tseslint.parser,
-      parserOptions: { projectService: true, tsconfigRootDir: REPO_ROOT }
+      parserOptions: { project: TYPED_PROJECT, tsconfigRootDir: FIXTURES }
     }
   })
 )
