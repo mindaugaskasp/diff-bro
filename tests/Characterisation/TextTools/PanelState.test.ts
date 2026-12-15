@@ -252,6 +252,5 @@ describe('the tools store', () => {
       true,
       ...unpinned.map(() => false)
     ])
-    expect(store.leadingRows(3).map((row) => row.id)).toEqual(['json', 'regex', unpinned[0]])
   })
 })

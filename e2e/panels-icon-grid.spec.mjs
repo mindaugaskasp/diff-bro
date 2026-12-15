@@ -15,6 +15,13 @@ async function pinnedSnippet(page, name) {
   await row.locator('.star').click()
 }
 
+async function pinnedTool(page, name) {
+  await showPanel(page, 'tools')
+  const cell = page.locator('.tt-cell', { hasText: name })
+  await cell.hover()
+  await cell.locator('.tt-pin').click()
+}
+
 const tileShape = (tile) =>
   tile.evaluate((el) => {
     const s = getComputedStyle(el)
@@ -73,7 +80,9 @@ test('a long pinned name stays on one line inside its tile, full in the tooltip'
   expect(long.cut).toBe(true)
   await expect(pinned.filter({ hasText: 'Staging' })).toHaveAttribute('data-tip', LONG)
 
-  const quick = page.locator('.home-block', { hasText: 'Quick tools' }).locator('.tile')
-  const quickShapes = await Promise.all((await quick.all()).map((tile) => tileShape(tile)))
-  expect(rowsOf(quickShapes.slice(0, 3))).toBe(1)
+  await pinnedTool(page, 'Regex')
+  await showPanel(page, 'home')
+  await expect(pinned).toHaveCount(3)
+  const shapes = await Promise.all((await pinned.all()).map((tile) => tileShape(tile)))
+  expect(rowsOf(shapes)).toBe(1)
 })

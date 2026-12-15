@@ -186,10 +186,6 @@ describe('tool rows', () => {
     expect(rows).toHaveLength(12)
   })
 
-  it('takes a limit, pins first', () => {
-    expect(idsOf(toolRows(['regex'], 3))).toEqual(['regex', 'base64', 'json'])
-  })
-
   it('does not change the registry', () => {
     toolRows(['json'])
     toolPaletteItems(['uuid'])

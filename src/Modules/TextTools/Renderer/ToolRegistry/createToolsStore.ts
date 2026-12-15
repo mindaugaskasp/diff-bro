@@ -14,7 +14,6 @@ type ToolsGetters = {
   isPinned: (state: ToolsState) => (id: string) => boolean
   // Pinned first, the rest in registry order. Using a tool never moves it.
   rows: (state: ToolsState) => ToolRow[]
-  leadingRows: (state: ToolsState) => (limit: number) => ToolRow[]
   pinnedCount: (state: ToolsState) => number
   total: () => number
 }
@@ -47,7 +46,6 @@ export function createToolsStore(persistence: Persistence): ToolsStoreDefinition
     getters: {
       isPinned: (state) => (id: string) => state.pinned.includes(id),
       rows: (state) => toolRows(state.pinned),
-      leadingRows: (state) => (limit: number) => toolRows(state.pinned, limit),
       pinnedCount: (state) => state.pinned.length,
       total: () => TOOLS.length
     },

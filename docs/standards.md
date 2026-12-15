@@ -704,8 +704,8 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   the reader picked tints the row 8% and fills its well; a stronger wash with a
   side bar read as a selection.
 - **A tile is an icon over its name, and nothing else at rest.** `.tile`
-  (ui.css) is for a grid of destinations: the Tools panel, and Home's pinned and
-  quick-tool tiles, three to a row. It has no face, edge or shadow at rest (#144,
+  (ui.css) is for a grid of destinations: the Tools panel and Home's pinned
+  tiles, three to a row. It has no face, edge or shadow at rest (#144,
   Q7); the hue-tinted `.glyph-well` is its affordance. Colour lives in the well,
   legibility in the glyph (`--glyph-*` is 30% hue, 70% ink), and the theme sweep
   holds the glyph on its well to 4.5. The name is one line, cut with an

@@ -37,23 +37,21 @@ const namesIn = (mounted: Shown, selector: string): string[] =>
   mounted.findAll(`${selector} .row-2-name`).map((name) => name.textContent)
 
 describe('HomePanel, an empty library', () => {
-  it('offers the leading tools, and says nothing is missing', () => {
+  it('says it is empty, and offers no tools', () => {
     const mounted = mountHome([])
-    expect(headsIn(mounted)).toEqual(['Quick tools'])
-    expect(namesIn(mounted, '.home-grid')).toHaveLength(4)
+    expect(headsIn(mounted)).toEqual([])
+    expect(mounted.findAll('.tile')).toEqual([])
+    const note = mounted.find('.home-none')
+    expect(note.textContent.trim()).toBe('Empty')
+    expect(note.querySelector('svg.app-icon')).not.toBeNull()
     expect(mounted.findAll('.home-empty')).toEqual([])
-  })
-
-  it('opens a quick tool', () => {
-    const mounted = mountHome([])
-    mounted.find('.home-grid .tile').click()
-    expect(useUiStore().textTool).toBe('base64')
   })
 
   it('says when a search matches nothing', () => {
     const mounted = mountHome([savedDiffOf('Release')], 'nothing like it')
     expect(headsIn(mounted)).toEqual([])
     expect(mounted.find('.home-empty').textContent).toBe('Nothing matches that search.')
+    expect(mounted.findAll('.home-none')).toEqual([])
   })
 })
 
@@ -70,9 +68,18 @@ describe('HomePanel, the library', () => {
     expect(mounted.find('.home-pin .tile').dataset['tip']).toBe('Starred')
   })
 
+  it('opens a pinned tool', async () => {
+    const mounted = mountHome([])
+    useToolsStore().togglePin('json')
+    await mounted.settle()
+    expect(mounted.findAll('.home-none')).toEqual([])
+    mounted.find('.home-pin .tile').click()
+    expect(useUiStore().textTool).toBe('json')
+  })
+
   it('lists what is recent by day, each with its kind, tags and age', () => {
     const mounted = mountHome([savedDiffOf('Release', { tags: ['work'] })])
-    expect(headsIn(mounted)).toEqual(['Recent', 'Quick tools'])
+    expect(headsIn(mounted)).toEqual(['Recent'])
     expect(mounted.find('.home-day').textContent).toBe('Today')
     expect(mounted.find('.home-row .row-2-meta').textContent).toBe('diff · work')
     expect(mounted.find('.home-row .home-age').textContent).toBe('now')
@@ -93,8 +100,9 @@ describe('HomePanel, the library', () => {
     expect(useDiffStore().notice).toBe(EXPIRED_NOTICE)
   })
 
-  it('keeps the quick tools out of a search', () => {
-    const mounted = mountHome([savedDiffOf('Release')], ' release ')
+  it('finds by search, trimmed and in any case', () => {
+    const mounted = mountHome([savedDiffOf('Release')], ' RELEASE ')
     expect(headsIn(mounted)).toEqual(['Recent'])
+    expect(mounted.findAll('.home-none')).toEqual([])
   })
 })

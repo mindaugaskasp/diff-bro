@@ -58,6 +58,20 @@
   font-size: var(--font-sm);
   color: var(--text-meta);
 }
+.home-none {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  font-size: var(--font-sm);
+  color: var(--text-hint);
+}
+.home-none .app-icon {
+  width: 15px;
+  height: 15px;
+}
 .home-item {
   position: relative;
   min-width: 0;

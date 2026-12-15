@@ -1867,7 +1867,7 @@
   "homePanel": {
     "pinned": "Pinned",
     "recent": "Recent",
-    "quickTools": "Quick tools",
+    "empty": "Empty",
     "noSearchResults": "Nothing matches that search.",
     "day": {
       "today": "Today",

@@ -134,7 +134,6 @@ export interface ToolsStore {
   readonly pinned: readonly string[]
   readonly isPinned: (id: string) => boolean
   readonly rows: readonly { readonly id: string; readonly isPinned: boolean }[]
-  readonly leadingRows: (limit: number) => readonly { readonly id: string }[]
   readonly pinnedCount: number
   readonly total: number
   readonly togglePin: (id: string) => void

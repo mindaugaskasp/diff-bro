@@ -7,7 +7,6 @@ import { t } from '../../../Shared/Ui/Locale/t'
 import HomeDeleteButton from './HomeDeleteButton.vue'
 import { homePins } from './homePins'
 import { type RecentTile, homeRecent } from './homeRecent'
-import { homeToolTile } from './homeToolTile'
 import { useHomeActions } from './useHomeActions'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useToolsStore } from '../TextTools/useToolsStore'
@@ -20,7 +19,6 @@ const snippets = useSnippetStore()
 const toolsStore = useToolsStore()
 const { openItem } = useHomeActions()
 
-const QUICK_TOOLS = 4
 const KIND_KEY = {
   diff: 'homePanel.kind.diff',
   received: 'homePanel.kind.received',
@@ -44,13 +42,8 @@ const recent = computed(() =>
     query: query.value
   })
 )
-const quick = computed(() =>
-  query.value === '' ? namedTools(toolsStore.leadingRows(QUICK_TOOLS), t).map(homeToolTile) : []
-)
 const metaOf = (tile: RecentTile): string => [t(KIND_KEY[tile.kind]), ...tile.tags].join(' · ')
-const isEmpty = computed(
-  () => pinned.value.length === 0 && recent.value.length === 0 && quick.value.length === 0
-)
+const isEmpty = computed(() => pinned.value.length === 0 && recent.value.length === 0)
 </script>
 
 <template>
@@ -86,24 +79,10 @@ const isEmpty = computed(
       </template>
     </section>
 
-    <section v-if="quick.length" class="home-block">
-      <h3 class="home-head">{{ $t('homePanel.quickTools') }}</h3>
-      <div class="home-grid">
-        <button
-          v-for="tile in quick"
-          :key="tile.id"
-          type="button"
-          class="tile"
-          @click="openItem(tile)"
-        >
-          <span class="glyph-well" :data-hue="tile.hue"><AppIcon :name="tile.icon" /></span>
-          <span class="row-2-name">{{ tile.name }}</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- Only a search empties Home: without one the quick tools are always there. -->
-    <p v-if="isEmpty" class="home-empty">{{ $t('homePanel.noSearchResults') }}</p>
+    <template v-if="isEmpty">
+      <p v-if="query" class="home-empty">{{ $t('homePanel.noSearchResults') }}</p>
+      <p v-else class="home-none"><AppIcon name="inbox" /> {{ $t('homePanel.empty') }}</p>
+    </template>
   </div>
 </template>
 

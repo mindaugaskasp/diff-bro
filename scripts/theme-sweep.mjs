@@ -1220,11 +1220,19 @@ const SURFACES = [
   {
     name: 'sidebar-home',
     open: async (page) => {
+      await showPanel(page, 'tools')
+      const cell = page.locator('.tt-cell').first()
+      await cell.hover()
+      await cell.locator('.tt-pin').click()
       await showPanel(page, 'home')
       await page.locator('.home-row').first().waitFor()
-      await page.locator('.home-item').first().hover()
+      await page.locator('.home-item:not(.home-pin)').first().hover()
     },
-    close: async () => {},
+    close: async (page) => {
+      await showPanel(page, 'tools')
+      await page.locator('.tt-pin.on').first().click()
+      await showPanel(page, 'home')
+    },
     probes: {
       'segment glyph': ['.sidebar-nav .seg-opt:not(.on)', DIM],
       'segment glyph, open': ['.sidebar-nav .seg-opt.on', DIM],
@@ -1233,7 +1241,7 @@ const SURFACES = [
       'recent name': ['.home-row .row-2-name', TEXT],
       'recent meta': ['.home-row .row-2-meta', TEXT],
       'glyph on its well': ['.home-row .glyph-well', TEXT],
-      'quick tool name': ['.home-grid .tile .row-2-name', TEXT],
+      'pinned tool name': ['.home-pin .tile .row-2-name', TEXT],
       'delete, shown': ['.home-item:hover .home-delete', DIM]
     }
   },

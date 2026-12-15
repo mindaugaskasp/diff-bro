@@ -14,7 +14,7 @@ describe('createToolsStore', () => {
     const { store } = openToolsWorld({ pinned: ['jwt', 'gone', 'jwt', 7, 'url'] })
     expect(store.pinned).toEqual(['jwt', 'url'])
     expect(store.isPinned('url')).toBe(true)
-    expect(store.leadingRows(3).map((row) => row.id)).toEqual(['jwt', 'url', 'base64'])
+    expect(store.rows.slice(0, 3).map((row) => row.id)).toEqual(['jwt', 'url', 'base64'])
   })
 
   it('reads no pins from a kept state that holds no list', () => {

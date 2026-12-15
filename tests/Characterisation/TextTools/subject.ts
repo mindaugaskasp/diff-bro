@@ -471,8 +471,8 @@ export function recentTools(ids: Ids, limit?: number): readonly Tool[] {
   return moduleRecentTools(ids, limit)
 }
 
-export function toolRows(pinnedIds: Ids, limit?: number): readonly ToolRow[] {
-  return moduleToolRows(pinnedIds, limit)
+export function toolRows(pinnedIds: Ids): readonly ToolRow[] {
+  return moduleToolRows(pinnedIds)
 }
 
 export function namedTools(
