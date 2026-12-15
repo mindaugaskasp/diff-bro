@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import WaitingForSecond from '../../../../src/App/RendererProcess/Comparison/WaitingForSecond.vue'
+import { useDiffStore } from '../../../../src/App/RendererProcess/Comparison/useDiffStore'
 import type { Comparable } from '../../../../src/Modules/Comparison/renderer'
 import { monaco, resetMonaco } from '../../../Characterisation/Editor/fakeMonaco'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
@@ -41,6 +42,30 @@ describe('WaitingForSecond', () => {
     const mounted = await waitFor('right')
     mounted.find('button.wait-slot.open').click()
     expect(mounted.emissions('pick')).toEqual([['right']])
+  })
+
+  it('offers to choose a file or to compare with text, in that order, and nothing more', async () => {
+    const mounted = await waitFor('left')
+    const actions = mounted.findAll('.wait-actions > button.btn')
+    expect(actions.map((action) => action.textContent.trim())).toEqual([
+      'Choose file',
+      'Compare with text'
+    ])
+    expect(mounted.findAll('.wait-hint')).toEqual([])
+  })
+
+  it('asks for the empty side from its Choose file button too', async () => {
+    const mounted = await waitFor('left')
+    mounted.find('.wait-actions > .choose-file').click()
+    expect(mounted.emissions('pick')).toEqual([['left']])
+  })
+
+  it('opens the inputs with the loaded side kept from Compare with text', async () => {
+    const mounted = await waitFor('right')
+    const store = useDiffStore()
+    store.receive('left', { path: '/tmp/a.txt', name: 'a.txt', content: 'A' })
+    mounted.find('.wait-actions > .compare-text').click()
+    expect([store.mode, store.pasteLeftFile?.name]).toEqual(['paste', 'a.txt'])
   })
 
   it('names a loaded file it cannot show', async () => {

@@ -26,7 +26,26 @@ function pastedSide(self: ComparisonSelf, side: SideName): LoadedSide {
   return { path: null, name: sideName(side, given), content: typed }
 }
 
-export function pasteActions(ports: ComparisonStorePorts): PasteActions & ThisType<ComparisonSelf> {
+const EMPTY_INPUTS = {
+  pasteLeft: '',
+  pasteRight: '',
+  pasteLeftName: '',
+  pasteRightName: '',
+  pasteLeftFile: null,
+  pasteRightFile: null
+} as const
+
+// The one side loaded while the other waits, or null.
+function loneSideOf(self: ComparisonSelf): SideName | null {
+  if (self.left !== null && self.right === null) return 'left'
+  if (self.right !== null && self.left === null) return 'right'
+  return null
+}
+
+type Comparing = Pick<PasteActions, 'comparePasted' | 'compareWithText' | 'togglePasteMode'>
+type Slotting = Omit<PasteActions, keyof Comparing>
+
+function comparing(): Comparing & ThisType<ComparisonSelf> {
   return {
     comparePasted(): void {
       this.left = pastedSide(this, 'left')
@@ -35,9 +54,27 @@ export function pasteActions(ports: ComparisonStorePorts): PasteActions & ThisTy
       this.diffSaved = false
       this.semanticView = isSemanticPair(this)
     },
+    compareWithText(): void {
+      const side = loneSideOf(this)
+      const loaded = side === null ? null : this[side]
+      if (side === null || loaded === null) return
+      const refusal = pasteRefusalKey(loaded)
+      if (refusal !== null) {
+        this.showNotice(t(refusal, { name: loaded.name }))
+        return
+      }
+      Object.assign(this, EMPTY_INPUTS)
+      this.receivePasteFile(side, loaded)
+      this.mode = 'paste'
+    },
     togglePasteMode(): void {
       this.mode = this.mode === 'paste' ? 'files' : 'paste'
-    },
+    }
+  }
+}
+
+function slotting(ports: ComparisonStorePorts): Slotting & ThisType<ComparisonSelf> {
+  return {
     // The path is kept, so that the file is followed on disk as a loaded
     // side is.
     receivePasteFile(side, file): void {
@@ -54,4 +91,8 @@ export function pasteActions(ports: ComparisonStorePorts): PasteActions & ThisTy
       this[slotOf(side)] = null
     }
   }
+}
+
+export function pasteActions(ports: ComparisonStorePorts): PasteActions & ThisType<ComparisonSelf> {
+  return { ...comparing(), ...slotting(ports) }
 }

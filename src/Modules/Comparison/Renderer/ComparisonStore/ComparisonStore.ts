@@ -73,6 +73,8 @@ export interface PromptActions {
 
 export interface PasteActions {
   comparePasted: () => void
+  // The inputs, with the one loaded side kept and the other empty to type.
+  compareWithText: () => void
   togglePasteMode: () => void
   receivePasteFile: (side: SideName, file: LoadedSide | null | undefined) => void
   pastePickFile: (side: SideName) => Promise<void>

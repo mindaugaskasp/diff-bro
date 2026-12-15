@@ -78,9 +78,17 @@
   font-size: var(--font-sm);
   color: var(--text);
 }
-.wait-hint {
-  margin-top: var(--space-4);
-  font-size: var(--font-sm);
-  color: var(--text-dim);
-  text-align: center;
+/* Side by side while both labels fit whole, else stacked; a label is never cut. */
+.wait-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  width: max-content;
+  min-width: min(280px, 100%);
+  max-width: 100%;
+  margin-top: var(--space-3);
+}
+.wait-actions .btn {
+  flex: 1 0 auto;
 }

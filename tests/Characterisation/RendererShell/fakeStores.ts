@@ -75,6 +75,7 @@ function fakeComparison(): FakeStore {
     exportDiff: vi.fn(),
     importSnippets: vi.fn(),
     togglePasteMode: vi.fn(),
+    compareWithText: vi.fn(),
     saveClipboardSnippet: vi.fn(),
     receive: vi.fn(),
     showNotice: vi.fn()

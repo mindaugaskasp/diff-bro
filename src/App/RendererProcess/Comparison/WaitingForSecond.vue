@@ -2,10 +2,12 @@
 import { computed } from 'vue'
 import { type Comparable, PaneLabels } from '../../../Modules/Comparison/renderer'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { useCommands } from '../Command/useCommands'
 import SingleFileView from './SingleFileView.vue'
 import { useDiffStore } from './useDiffStore'
 
 const store = useDiffStore()
+const commands = useCommands()
 
 const props = withDefaults(
   defineProps<{
@@ -54,7 +56,16 @@ const viewable = computed(() => {
             $t('app.waiting.dropSide', { side: $t(`common.${missing}`) })
           }}</span>
         </button>
-        <p class="wait-hint">{{ $t('app.waiting.hint') }}</p>
+        <div class="wait-actions">
+          <button type="button" class="btn choose-file" @click="emit('pick', missing)">
+            <AppIcon name="folder-open" />
+            <span>{{ $t('app.waiting.chooseFile') }}</span>
+          </button>
+          <button type="button" class="btn compare-text" @click="commands.run('compare-with-text')">
+            <AppIcon name="edit" />
+            <span>{{ $t('app.waiting.compareWithText') }}</span>
+          </button>
+        </div>
       </section>
     </template>
   </div>

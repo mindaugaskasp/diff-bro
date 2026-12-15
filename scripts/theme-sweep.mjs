@@ -1840,7 +1840,10 @@ const SURFACES = [
     probes: {
       'waiting slot label': ['.wait-slot.open .wait-label', TEXT],
       'waiting title': ['.wait-slot.open .wait-title', TEXT],
-      'waiting hint': ['.wait-hint', DIM],
+      'Choose file label': ['.wait-actions .choose-file', TEXT],
+      'Compare with text label': ['.wait-actions .compare-text', TEXT],
+      'waiting action, hovered': ['.wait-actions .compare-text', HOVER_STEP, 'step', 'hover'],
+      'waiting action label, hovered': ['.wait-actions .compare-text', TEXT, 'text', 'hover'],
       'loaded side label': ['.pane-label', TEXT]
     }
   },

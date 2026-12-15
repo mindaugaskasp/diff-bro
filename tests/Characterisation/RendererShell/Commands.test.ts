@@ -57,7 +57,7 @@ describe('the registry covers every surface that dispatches into it', () => {
   it('names its actions for a caller to check against', () => {
     expect(commandActions()).toContain('open-left')
     expect(new Set(commandActions()).size).toBe(commandActions().length)
-    expect(commandActions()).toHaveLength(58)
+    expect(commandActions()).toHaveLength(59)
   })
 
   it('runs every action without reaching for a store it was not given', async () => {
@@ -89,6 +89,7 @@ describe('an action that calls one store', () => {
     ['tab-prev', 'tabs', 'step', [-1]],
     ['tab-close', 'tabs', 'requestActiveClose', []],
     ['import-snippets', 'diff', 'importSnippets', []],
+    ['compare-with-text', 'diff', 'compareWithText', []],
     ['notifications', 'lan', 'toggleBell', []],
     ['toggle-theme', 'settings', 'toggleTheme', []],
     ['zoom-in', 'ui', 'zoomDiff', [1]],

@@ -1666,8 +1666,9 @@
       "loaded": "Loaded",
       "title": "Waiting for file",
       "dropSide": "Drop or choose the {side} file",
-      "hint": "Drop a file or a snippet here, or click to choose one.",
-      "chooseSide": "Choose the {side} file"
+      "chooseSide": "Choose the {side} file",
+      "chooseFile": "Choose file",
+      "compareWithText": "Compare with text"
     },
     "dropADiffTo": "Drop to open this comparison"
   },

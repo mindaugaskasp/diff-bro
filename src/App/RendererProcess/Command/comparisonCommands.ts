@@ -76,6 +76,12 @@ export const COMPARISON_COMMANDS: readonly CommandRow[] = [
     }
   },
   {
+    action: 'compare-with-text',
+    run: ({ diff }: CommandStores): void => {
+      diff.compareWithText()
+    }
+  },
+  {
     action: 'toggle-split',
     run: ({ diff }: CommandStores): void => {
       if (canSplitView(diff.view())) diff.$patch({ renderSideBySide: !diff.renderSideBySide })
