@@ -18,6 +18,9 @@ ul {
   width: 15px;
   height: 15px;
 }
+p.empty {
+  justify-content: center;
+}
 .empty.small {
   list-style: none;
 }

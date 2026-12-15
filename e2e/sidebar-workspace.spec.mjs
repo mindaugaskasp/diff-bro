@@ -41,6 +41,25 @@ test('Mine and Received are the Diffs header, not a row of their own', async ({ 
   await expect(head.getByRole('button', { name: 'Import a shared diff' })).toBeVisible()
 })
 
+// How far the empty note's own content sits off its section's centre line.
+const emptyOffCentre = (page) =>
+  page.locator('.diffs-panel .section-body').evaluate((body) => {
+    const line = body.querySelector('.empty .app-icon').parentElement
+    const range = document.createRange()
+    range.selectNodeContents(line)
+    const content = range.getBoundingClientRect()
+    const box = body.getBoundingClientRect()
+    return Math.abs(content.left + content.width / 2 - (box.left + box.width / 2))
+  })
+
+test('an empty Received list centres its note, as an empty Mine does', async ({ page }) => {
+  await navItem(page, 'Diffs').click()
+  expect(await emptyOffCentre(page)).toBeLessThanOrEqual(2)
+  await page.getByRole('button', { name: /^Received/ }).click()
+  await expect(page.locator('.diffs-panel .empty')).toBeVisible()
+  expect(await emptyOffCentre(page)).toBeLessThanOrEqual(2)
+})
+
 test('screens for review', async ({ page }) => {
   test.skip(!process.env.SIDEBAR_SHOTS, 'manual review only')
   const dir = process.env.SIDEBAR_SHOTS
