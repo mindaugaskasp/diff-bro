@@ -63,6 +63,14 @@ describe('DiffViewer', () => {
     expect(viewer.root.querySelector('.status-band')).toBeNull()
   })
 
+  it('tells the editor when it is hidden behind another tab and shown again', async () => {
+    const { desk, editors } = openDesk()
+    const viewer = mountComponent(DiffViewer, { desk })
+    await viewer.setProps({ isShown: false })
+    await viewer.setProps({ isShown: true })
+    expect(editors.visibility).toEqual([false, true])
+  })
+
   it('follows a change of view, and lets the editor go when closed', async () => {
     const { desk, store, editors } = openDesk()
     const viewer = mountComponent(DiffViewer, { desk })

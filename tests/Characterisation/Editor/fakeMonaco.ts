@@ -288,11 +288,13 @@ export interface FakeDiffEditor {
   shown: ShownModels | null
   lineChanges: LineChange[] | null
   isDisposed: boolean
+  layouts: number
   readonly ['getModifiedEditor']: () => FakeCodeEditor
   readonly ['getLineChanges']: () => LineChange[] | null
   readonly setModel: (models: ShownModels) => void
   readonly onDidUpdateDiff: (listener: () => void) => void
   readonly updateOptions: (options: Options) => void
+  readonly layout: () => void
   readonly dispose: () => void
   readonly finishDiff: (changes: LineChange[]) => void
 }
@@ -306,6 +308,7 @@ function fakeDiffEditor(options: Options): FakeDiffEditor {
     shown: null,
     lineChanges: null,
     isDisposed: false,
+    layouts: 0,
     ['getModifiedEditor']: () => diff.modifiedSide,
     ['getLineChanges']: () => diff.lineChanges,
     setModel: (models): void => {
@@ -316,6 +319,9 @@ function fakeDiffEditor(options: Options): FakeDiffEditor {
     },
     updateOptions: (changed): void => {
       diff.updates.push(changed)
+    },
+    layout: (): void => {
+      diff.layouts += 1
     },
     dispose: (): void => {
       diff.isDisposed = true

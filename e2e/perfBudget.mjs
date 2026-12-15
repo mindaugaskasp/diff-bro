@@ -40,7 +40,7 @@ export function writeLargePair(lines = LARGE_LINES) {
   }
 }
 
-const DIFF_PAINTED = '.monaco-diff-editor .char-insert, .monaco-diff-editor .line-insert'
+export const DIFF_PAINTED = '.monaco-diff-editor .char-insert, .monaco-diff-editor .line-insert'
 
 export async function openLargeComparison(app, page, pair) {
   await openSide(app, page, 'left', pair.left)

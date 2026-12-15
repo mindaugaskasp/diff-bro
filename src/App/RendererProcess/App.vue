@@ -51,6 +51,7 @@ import { useUiStore } from './Window/useUiStore'
 import { useWindowFileDrop } from './Drop/useWindowFileDrop'
 import { useWindowFocusRefresh } from './Window/useWindowFocusRefresh'
 import WaitingForSecond from './Comparison/WaitingForSecond.vue'
+import { useKeptTextViewer } from './Comparison/useKeptTextViewer'
 import AppTooltip from './Window/WindowTooltip.vue'
 
 const store = useDiffStore()
@@ -82,6 +83,7 @@ onMounted(async () => {
 onMounted(seedFirstRunExamples)
 
 const { activeSnippetTab, snippetTabs } = useSnippetTabs()
+const isTextViewerKept = useKeptTextViewer(() => activeSnippetTab.value)
 // Window-level file drops stand down while a document or pane handles its own.
 const isDropSuppressed = computed(
   () =>
@@ -139,19 +141,20 @@ useWindowFocusRefresh()
             :tab="tab"
           />
 
-          <template v-if="activeSnippetTab"></template>
+          <template v-if="isTextViewerKept">
+            <FormatHintBanner v-if="!activeSnippetTab" :store="store" />
+            <DiffViewer
+              v-show="!activeSnippetTab"
+              :desk="viewerDesk"
+              :is-shown="!activeSnippetTab"
+            />
+          </template>
+          <template v-else-if="activeSnippetTab"></template>
           <!-- Keyed by file: a second launch must re-seed, not keep stale decorations. -->
           <MergeView v-else-if="merge.isOpen" :key="merge.fileName" />
           <PasteInput v-else-if="store.mode === 'paste'" />
           <template v-else-if="store.isReady()">
-            <template v-if="store.comparableKind() === 'text'">
-              <FormatHintBanner :store="store" />
-              <DiffViewer :desk="viewerDesk" />
-            </template>
-            <DiagramDiffViewer
-              v-else-if="store.comparableKind() === 'diagram'"
-              :desk="viewerDesk"
-            />
+            <DiagramDiffViewer v-if="store.comparableKind() === 'diagram'" :desk="viewerDesk" />
             <DepsDiffViewer v-else-if="store.comparableKind() === 'deps'" :desk="viewerDesk" />
             <StructureDiffViewer v-else-if="store.comparableKind() === 'tree'" :desk="viewerDesk" />
             <StreamedDiffViewer

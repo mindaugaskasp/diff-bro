@@ -40,33 +40,85 @@ const viewOptions = (view: EditorView): monaco.editor.IDiffEditorOptions => ({
   ignoreTrimWhitespace: view.shouldIgnoreTrimWhitespace
 })
 
-// The real editor, by what a comparison does with it.
-function diffEditor(editor: Editor, following: Following): DiffEditor {
+type PaneScroller = ReturnType<typeof diffPaneScroller>
+
+const isSameSide = (shown: EditorSide | undefined, side: EditorSide): boolean =>
+  shown?.text === side.text && shown.language === side.language
+
+// What the editor last compared, handed on again when it is asked to
+// show the same texts: they are kept rather than compared over.
+function diffHearing(
+  ...[editor, following]: [Editor, Following]
+): DiffEditor['onDiff'] & { replay: () => void } {
+  let heard: (() => void) | null = null
+  const hear = (listener: Parameters<DiffEditor['onDiff']>[0]): void => {
+    const handOn = (): void => {
+      const changes = editor.getLineChanges()
+      listener(changes)
+      if (changes) following.restoreScroll(editor.getModifiedEditor())
+    }
+    heard = handOn
+    editor.onDidUpdateDiff(handOn)
+  }
+  return Object.assign(hear, {
+    replay: (): void => {
+      heard?.()
+    }
+  })
+}
+
+interface ShownTexts {
+  isShowing: (left: EditorSide, right: EditorSide) => boolean
+  show: (left: EditorSide, right: EditorSide) => void
+  dispose: () => void
+}
+
+// The two models on show, and the texts they were made from.
+function shownTexts(editor: Editor): ShownTexts {
   let models: Model[] = []
+  let sides: EditorSide[] = []
   return {
+    isShowing: (left, right) => isSameSide(sides[0], left) && isSameSide(sides[1], right),
     show(left, right): void {
       const stale = models
       const [original, modified] = [modelOf(left), modelOf(right)]
       models = [original, modified]
+      sides = [left, right]
       editor.setModel({ original, modified })
       // Only once the editor has let go of them: disposing one in use throws.
       for (const model of stale) model.dispose()
     },
+    dispose(): void {
+      for (const model of models) model.dispose()
+    }
+  }
+}
+
+// The real editor, by what a comparison does with it.
+function diffEditor(
+  ...[editor, following, scroller]: [Editor, Following, PaneScroller]
+): DiffEditor {
+  const texts = shownTexts(editor)
+  const onDiff = diffHearing(editor, following)
+  return {
+    show(left, right): void {
+      if (texts.isShowing(left, right)) onDiff.replay()
+      else texts.show(left, right)
+    },
     setView: (view): void => {
       editor.updateOptions(viewOptions(view))
     },
-    onDiff: (listener): void => {
-      editor.onDidUpdateDiff(() => {
-        const changes = editor.getLineChanges()
-        listener(changes)
-        if (changes) following.restoreScroll(editor.getModifiedEditor())
-      })
+    // Hidden, the picture and the tab's scroll must not read it.
+    setShown: (isShown): void => {
+      cameraScroller.register(isShown ? scroller : null)
+      if (isShown) editor.layout()
     },
+    onDiff,
     dispose(): void {
       cameraScroller.register(null)
       // The editor first, which lets go of its models.
       editor.dispose()
-      for (const model of models) model.dispose()
+      texts.dispose()
     }
   }
 }
@@ -92,8 +144,9 @@ export function diffWorkbench(): DiffWorkbench {
         modified: editorPane(editor.getModifiedEditor()),
         original: editorPane(editor.getOriginalEditor())
       }
-      cameraScroller.register(diffPaneScroller(panes))
-      return diffEditor(editor, following)
+      const scroller = diffPaneScroller(panes)
+      cameraScroller.register(scroller)
+      return diffEditor(editor, following, scroller)
     }
   }
 }

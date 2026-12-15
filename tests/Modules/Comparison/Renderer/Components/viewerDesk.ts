@@ -21,6 +21,7 @@ type Modelling = (text: unknown) => Promise<Graph | { error: string } | null>
 class EditorLog {
   public readonly shown: (readonly [EditorSide, EditorSide])[] = []
   public readonly views: EditorView[] = []
+  public readonly visibility: boolean[] = []
   #disposals = 0
   #listener: ((changes: readonly LineChange[] | null) => void) | null = null
 
@@ -32,6 +33,9 @@ class EditorLog {
       },
       setView: (next): void => {
         this.views.push(next)
+      },
+      setShown: (isShown): void => {
+        this.visibility.push(isShown)
       },
       onDiff: (listener): void => {
         this.#listener = listener

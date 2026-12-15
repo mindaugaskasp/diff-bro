@@ -69,6 +69,7 @@ function fakeDiffEditor(changes: unknown): { editor: object; compare: () => void
       heard.push(listener)
     },
     ['getLineChanges']: (): unknown => changes,
+    layout: recording('layout'),
     dispose: recording('dispose')
   }
   const compare = (): void => {
@@ -106,6 +107,34 @@ describe('diffWorkbench.open', () => {
     made.calls.length = 0
     diff.show(RIGHT, LEFT)
     expect(namesOf()).toEqual(['setModel', 'disposeModel', 'disposeModel'])
+  })
+
+  it('keeps the texts it shows, handing on the last comparison again', () => {
+    const fake = fakeDiffEditor([{ modifiedStartLineNumber: 3 }])
+    made.editor = fake.editor
+    const diff = diffWorkbench().open(document.createElement('div'), VIEW)
+    const heard: unknown[] = []
+    diff.show(LEFT, RIGHT)
+    diff.show({ ...LEFT }, { ...RIGHT })
+    diff.onDiff((changes) => heard.push(changes))
+    made.calls.length = 0
+    diff.show({ ...LEFT }, { ...RIGHT })
+    expect(namesOf()).not.toContain('setModel')
+    expect(heard).toEqual([[{ modifiedStartLineNumber: 3 }]])
+    diff.show(LEFT, { text: 'right', language: 'yaml' })
+    expect(namesOf()).toContain('setModel')
+  })
+
+  it('lets go of the picture while hidden, and lays itself out when shown again', () => {
+    made.editor = fakeDiffEditor([]).editor
+    const diff = diffWorkbench().open(document.createElement('div'), VIEW)
+    const scroller = cameraScroller.current()
+    made.calls.length = 0
+    diff.setShown(false)
+    expect([cameraScroller.current(), namesOf()]).toEqual([null, []])
+    diff.setShown(true)
+    expect(cameraScroller.current()).toBe(scroller)
+    expect(namesOf().at(-1)).toBe('layout')
   })
 
   it('changes the view in place', () => {

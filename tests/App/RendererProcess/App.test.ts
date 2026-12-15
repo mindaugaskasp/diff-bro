@@ -7,6 +7,7 @@ import { useMergeStore } from '../../../src/App/RendererProcess/Merge/useMergeSt
 import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
 import { useUiStore } from '../../../src/App/RendererProcess/Window/useUiStore'
+import { monaco } from '../../Characterisation/Editor/fakeMonaco'
 import { mountComponent } from '../../Shared/Ui/mountComponent'
 import { scrollingRows, stopScrollingRows } from './Vault/sectionHarness'
 import { answeringApi } from './Window/answeringApi'
@@ -219,6 +220,21 @@ describe('App, the comparison', () => {
     useTabsStore().openSnippet({ id: null }, 'draft')
     await mounted.settle()
     expect(hasShown(mounted, '.start-surface')).toBe(false)
+  })
+
+  it('keeps a text comparison hidden behind a snippet in front, and shows it again', async () => {
+    const mounted = await mountApp()
+    await compare(mounted, text('a.txt', 'a'), text('b.txt', 'b'))
+    const viewer = mounted.find('.diff-viewer')
+    const tabs = useTabsStore()
+    const comparisonTab = tabs.activeId
+    tabs.openSnippet({ id: null }, 'draft')
+    await mounted.settle()
+    expect([mounted.find('.diff-viewer'), viewer.style.display]).toEqual([viewer, 'none'])
+    tabs.activate(comparisonTab ?? '')
+    await mounted.settle()
+    expect([mounted.find('.diff-viewer'), viewer.style.display]).toEqual([viewer, ''])
+    expect(monaco.diffEditors.at(-1)?.layouts).toBe(1)
   })
 
   it('shows the comparison’s notice', async () => {

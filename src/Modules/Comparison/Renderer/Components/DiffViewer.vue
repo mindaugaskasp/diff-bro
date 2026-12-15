@@ -10,7 +10,11 @@ import PaneLabels from './PaneLabels.vue'
 
 // Two texts in the diff editor. Searching a pane is the editor's own find
 // widget, which is already a pane's own and closed until asked for.
-const props = defineProps<{ desk: ViewerDesk }>()
+// Hidden, not unmounted, while a snippet tab is in front: building a large
+// diff again cost the switch back.
+const props = withDefaults(defineProps<{ desk: ViewerDesk; isShown?: boolean }>(), {
+  isShown: true
+})
 const store = props.desk.comparison()
 const workbench = props.desk.diffWorkbench()
 const host = ref<HTMLElement | null>(null)
@@ -44,6 +48,10 @@ onMounted(() => {
 })
 watch(() => [store.left, store.right], showSides)
 watch(viewNow, (view) => editor?.setView(view))
+watch(
+  () => props.isShown,
+  (isShown) => editor?.setShown(isShown)
+)
 onBeforeUnmount(() => editor?.dispose())
 </script>
 
