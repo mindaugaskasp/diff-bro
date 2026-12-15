@@ -616,7 +616,7 @@ describe('taking a snippet with a copy', () => {
       taking.copiedIndex.value,
       taking.isCopied.value
     ]).toEqual([['body of s1'], 'Deploy', 0, true])
-    await vi.advanceTimersByTimeAsync(899)
+    await vi.advanceTimersByTimeAsync(349)
     expect(taking.isClosing.value).toBe(false)
     await vi.advanceTimersByTimeAsync(1)
     expect([taking.isClosing.value, main.hidden]).toEqual([true, 0])
@@ -652,7 +652,9 @@ describe('taking a snippet with a copy', () => {
       -1,
       true
     ])
-    await vi.advanceTimersByTimeAsync(1060)
+    await vi.advanceTimersByTimeAsync(509)
+    expect(main.hidden).toBe(0)
+    await vi.advanceTimersByTimeAsync(1)
     expect(main.hidden).toBe(1)
   })
 

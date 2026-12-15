@@ -4,7 +4,7 @@ import type { QuickLookRow } from '../Domain/QuickLookRow'
 import type { HandoffPorts } from './HandoffPorts'
 import { useFadeOut } from './useFadeOut'
 
-const HIDE_AFTER_COPY_MS = 900
+const HIDE_AFTER_COPY_MS = 350
 
 export interface Handoff {
   readonly isClosing: Ref<boolean>
