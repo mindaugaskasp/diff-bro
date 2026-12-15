@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import {
   DepsDiffViewer,
   DiagramDiffViewer,
@@ -73,7 +73,8 @@ usePasteShortcut(() => {
   void usePasteToCompareStore().request()
 })
 // Writes only after the session is read back, so a blank window cannot overwrite it.
-useSessionPersistence(useTabsStore())
+const session = useSessionPersistence(useTabsStore())
+onBeforeUnmount(session.stop)
 useDiagramWarmup()
 // Main holds a diffbro command until the restored session is in place.
 onMounted(async () => {

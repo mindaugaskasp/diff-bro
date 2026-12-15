@@ -136,6 +136,24 @@ describe('App', () => {
   })
 })
 
+describe('App, leaving', () => {
+  it('stops the session writer, so a write it held back never runs after it', async () => {
+    vi.useFakeTimers()
+    try {
+      const mounted = await mountApp()
+      const tabs = useTabsStore()
+      const save = vi.spyOn(tabs, 'saveSession')
+      tabs.newUntitledTab()
+      await mounted.settle()
+      mounted.unmount()
+      await vi.advanceTimersByTimeAsync(2000)
+      expect(save).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
 describe('App, the comparison', () => {
   it('waits for the right side with the left loaded, and asks main for it', async () => {
     const asked: string[] = []
