@@ -7,6 +7,7 @@ interface ShellApi {
   readonly onMenuAction: (listener: Told) => void
   readonly onFullScreenChange: (listener: Told) => void
   readonly onQuickLookShow: (listener: () => void) => void
+  readonly onQuickLookDismiss: (listener: () => void) => void
   readonly onQuickLookOpen: (listener: Told) => void
   readonly onCliCommand: (listener: Told) => void
   readonly cliReady: () => void
@@ -45,6 +46,12 @@ export function shellApi({ listen, send }: PreloadPorts): ShellApi {
     },
     onQuickLookShow: (listener): void => {
       listen('quicklook:show', () => {
+        listener()
+      })
+    },
+    // Main leaves the hide to the launcher's fade.
+    onQuickLookDismiss: (listener): void => {
+      listen('quicklook:dismiss', () => {
         listener()
       })
     },

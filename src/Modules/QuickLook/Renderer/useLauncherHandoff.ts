@@ -15,6 +15,8 @@ export interface Handoff {
   copy: (row: number) => Promise<void>
   confirmLine: (name: string) => void
   animateOut: () => void
+  // The card fades, then the exit runs in place of the hide.
+  fadeOutThen: (exit: () => void) => void
   reset: () => void
 }
 
@@ -59,13 +61,16 @@ export function useLauncherHandoff(
   ports: HandoffPorts,
   results: { readonly ['value']: readonly QuickLookRow[] }
 ): Handoff {
-  const { isClosing, animateOut } = useFadeOut(ports.hide)
+  const fade = useFadeOut()
+  const animateOut = (): void => {
+    fade.fadeOutThen(ports.hide)
+  }
   const feedback = useCopyFeedback()
   const copiedName = ref('')
   const copiedIndex = ref(-1)
   const confirm = confirmer({ copiedName, copiedIndex, flash: feedback.flash, animateOut })
   return {
-    isClosing,
+    ...fade,
     isCopied: computed(() => feedback.copied.value !== false),
     copiedName,
     copiedIndex,
@@ -76,9 +81,9 @@ export function useLauncherHandoff(
     },
     copy: copier(ports, results, confirm),
     reset: (): void => {
+      fade.reset()
       copiedName.value = ''
       copiedIndex.value = -1
-      isClosing.value = false
     }
   }
 }

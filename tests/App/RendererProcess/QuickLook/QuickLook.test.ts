@@ -22,6 +22,7 @@ interface LauncherMain {
   readonly copied: string[]
   readonly asked: string[]
   readonly summon: () => void
+  readonly dismiss: () => void
 }
 
 beforeEach(() => {
@@ -38,9 +39,13 @@ function launcherMain(): LauncherMain {
   const copied: string[] = []
   const asked: string[] = []
   const summons: (() => void)[] = []
+  const dismissals: (() => void)[] = []
   const api: Partial<WindowApi> = {
     onQuickLookShow: (listener): void => {
       summons.push(listener)
+    },
+    onQuickLookDismiss: (listener): void => {
+      dismissals.push(listener)
     },
     openText: () => Promise.resolve({ ok: true, value: 'echo hello' }),
     sealText: () => Promise.resolve({ ok: true, value: { iv: 'iv', data: 'sealed' } }),
@@ -60,7 +65,10 @@ function launcherMain(): LauncherMain {
   const summon = (): void => {
     for (const listener of summons) listener()
   }
-  return { api, copied, asked, summon }
+  const dismiss = (): void => {
+    for (const listener of dismissals) listener()
+  }
+  return { api, copied, asked, summon, dismiss }
 }
 
 async function mountLauncher(main: LauncherMain = launcherMain()): Promise<Shown> {
@@ -119,14 +127,32 @@ describe('QuickLook', () => {
     expect(footerText(mounted)).toContain('↵ Open')
   })
 
-  it('selects the row pressed and opens it in the main window', async () => {
+  it('selects the row pressed and opens it in the main window once the card has faded', async () => {
+    vi.useFakeTimers()
     const main = launcherMain()
     const mounted = await mountLauncher(main)
     search(mounted, 'chart')
     await mounted.settle()
     mounted.find('.ql-res').click()
     await mounted.settle()
-    expect(main.asked).toContain('open snippet chart')
+    expect(main.asked).toEqual([])
+    await vi.runAllTimersAsync()
+    expect(main.asked).toEqual(['open snippet chart'])
+  })
+
+  // Windows shows a hidden window's last frame again, so main leaves the hide to the fade.
+  it('fades the card out when main dismisses it, and asks main to hide it', async () => {
+    vi.useFakeTimers()
+    const main = launcherMain()
+    const mounted = await mountLauncher(main)
+    main.dismiss()
+    await mounted.settle()
+    expect(mounted.find('.ql').classList.contains('closing')).toBe(true)
+    await vi.runAllTimersAsync()
+    expect(main.asked).toEqual(['hide'])
+    main.summon()
+    await mounted.settle()
+    expect(mounted.find('.ql').classList.contains('closing')).toBe(false)
   })
 
   it('copies the selected snippet, says so, then gets out of the way', async () => {

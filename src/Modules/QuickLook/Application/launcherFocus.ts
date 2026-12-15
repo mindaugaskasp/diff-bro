@@ -11,6 +11,7 @@ interface MainWindow {
   isVisible: () => boolean
   isMinimized: () => boolean
   isDestroyed: () => boolean
+  isFocused: () => boolean
 }
 
 interface Hiding {
@@ -29,8 +30,10 @@ function endPark(): void {
   held.refocus = null
 }
 
-const isInSight = (main: MainWindow | null): main is MainWindow =>
-  main !== null && main.isVisible() && !main.isMinimized()
+// A main window that already has the focus was just clicked: parking it
+// would take the keyboard from it.
+const isParkable = (main: MainWindow | null): main is MainWindow =>
+  main !== null && main.isVisible() && !main.isMinimized() && !main.isFocused()
 
 // The policy of focus round the launcher: what silences the global
 // shortcut, and how hiding the launcher on macOS is kept from dragging
@@ -52,7 +55,7 @@ export const launcherFocus = {
   // The park below is a state with a timer, so whatever wants to focus
   // the main window ends it first: focusing a window that cannot take
   // the focus does nothing and says nothing.
-  allowMainFocus(main: MainWindow | null): void {
+  allowMainFocus(main: Pick<MainWindow, 'setFocusable' | 'isDestroyed'> | null): void {
     endPark()
     if (main && !main.isDestroyed()) main.setFocusable(true)
   },
@@ -60,7 +63,7 @@ export const launcherFocus = {
   // window. The main window is made unable to take the focus for a
   // moment, so the system hands the front to the app before.
   hide({ launcher, main, platform }: Hiding): void {
-    const parked = platform === 'darwin' && isInSight(main) ? main : null
+    const parked = platform === 'darwin' && isParkable(main) ? main : null
     parked?.setFocusable(false)
     launcher?.hide()
     if (!parked) return

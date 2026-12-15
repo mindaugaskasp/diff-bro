@@ -30,9 +30,11 @@ interface Actions {
 // What the launcher does with a row: choose it, open it in the main
 // window, or write a new snippet named by the query.
 export function launcherActions(acting: Acting): Actions {
-  const { ports, rows, compose } = acting
+  const { ports, rows, compose, handoff } = acting
   const openInMain = (row: QuickLookRow): void => {
-    ports.openInMain({ kind: row.kind, id: row.id })
+    handoff.fadeOutThen(() => {
+      ports.openInMain({ kind: row.kind, id: row.id })
+    })
   }
   const startCompose = (): void => {
     compose.open({ name: acting.query.value.trim() })
@@ -48,7 +50,8 @@ export function launcherActions(acting: Acting): Actions {
     refresh: summons({
       ...acting,
       reload: ports.library.reload,
-      resets: [rows.reset, acting.handoff.reset]
+      unfade: handoff.reset,
+      resets: [rows.reset]
     })
   }
 }

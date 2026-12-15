@@ -31,7 +31,7 @@ function newLauncher(): BrowserWindow {
 // The quick look window, with the same fences as the main window: the
 // session's kill switch covers it, and its own are declared here, never
 // left to a default.
-export function buildLauncher(): BrowserWindow {
+export function buildLauncher(onBlur: (launcher: BrowserWindow) => void): BrowserWindow {
   const launcher = newLauncher()
   const space = launcherSpaceBehavior(process.platform)
   if (space) {
@@ -41,9 +41,9 @@ export function buildLauncher(): BrowserWindow {
     })
   }
   denyNavigation(launcher.webContents)
-  // Spotlight-like: hidden on click-away, kept warm rather than destroyed.
+  // Spotlight-like: put away on click-away, kept warm rather than destroyed.
   launcher.on('blur', () => {
-    launcher.hide()
+    onBlur(launcher)
   })
   if (DEV_URL) void launcher.loadURL(`${DEV_URL}/quicklook.html`)
   else void launcher.loadFile(join(__dirname, '../renderer/quicklook.html'))

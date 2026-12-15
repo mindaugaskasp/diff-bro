@@ -4,6 +4,7 @@ import { LAUNCHER } from './launcher'
 import { noteLauncher } from './noteLauncher'
 
 export function dismissQuickLook(): void {
+  LAUNCHER.setFading(false)
   const launcher = LAUNCHER.current()
   noteLauncher({
     event: 'hide',

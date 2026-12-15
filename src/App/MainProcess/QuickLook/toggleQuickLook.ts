@@ -1,6 +1,7 @@
 import { type BrowserWindow, type Rectangle, screen } from 'electron'
 import { displayForPoint, launcherSize, placeWindow } from '../../../Modules/QuickLook/index'
-import { dismissQuickLook } from './dismissQuickLook'
+import { ensureLauncher } from './ensureLauncher'
+import { fadeOutQuickLook } from './fadeOutQuickLook'
 import { LAUNCHER } from './launcher'
 import { noteLauncher } from './noteLauncher'
 
@@ -13,6 +14,7 @@ function moveTo(launcher: BrowserWindow, bounds: Rectangle): void {
 
 // Onto the display under the pointer, every summons.
 function reveal(launcher: BrowserWindow): void {
+  LAUNCHER.setFading(false)
   const cursor = screen.getCursorScreenPoint()
   const display = displayForPoint(screen.getAllDisplays(), cursor) ?? screen.getPrimaryDisplay()
   const size = launcherSize(display.workArea)
@@ -25,8 +27,9 @@ function reveal(launcher: BrowserWindow): void {
   launcher.focus()
 }
 
+// A press mid-fade brings the card back.
 export function toggleQuickLook(): void {
-  const launcher = LAUNCHER.ensure()
-  if (launcher.isVisible()) dismissQuickLook()
+  const launcher = ensureLauncher()
+  if (launcher.isVisible() && !LAUNCHER.isFading()) fadeOutQuickLook(launcher)
   else reveal(launcher)
 }

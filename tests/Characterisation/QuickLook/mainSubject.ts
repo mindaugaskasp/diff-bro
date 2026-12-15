@@ -116,10 +116,15 @@ export const sayCapturing = (
 export const allowMainFocus = (main: FakeWindow | null): void => {
   launcherFocus.allowMainFocus(main)
 }
+// The suite's windows predate the focus check; none of them has the focus.
 export const hideLauncher = (hiding: {
   launcher: Pick<FakeWindow, 'hide'> | null
   main: FakeWindow | null
   platform: string
 }): void => {
-  launcherFocus.hide(hiding)
+  const { main } = hiding
+  launcherFocus.hide({
+    ...hiding,
+    main: main && Object.assign(Object.create(main) as FakeWindow, { isFocused: () => false })
+  })
 }

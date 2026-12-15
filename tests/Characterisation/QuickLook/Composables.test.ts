@@ -607,7 +607,7 @@ describe('taking a snippet with a copy', () => {
     Reflect.deleteProperty(window, 'api')
   })
 
-  it('copies the whole body through main, names what was taken, then fades and hides', async () => {
+  it('copies the whole body through main, names what was taken, then fades and hides, staying faded', async () => {
     const taking = handoff(library, rows)
     await taking.copy(0)
     expect([
@@ -621,7 +621,7 @@ describe('taking a snippet with a copy', () => {
     await vi.advanceTimersByTimeAsync(1)
     expect([taking.isClosing.value, main.hidden]).toEqual([true, 0])
     await vi.advanceTimersByTimeAsync(160)
-    expect([taking.isClosing.value, main.hidden]).toEqual([false, 1])
+    expect([taking.isClosing.value, main.hidden]).toEqual([true, 1])
   })
 
   it('copies nothing for a tool, a missing row, a body that will not load, or a refused clipboard', async () => {

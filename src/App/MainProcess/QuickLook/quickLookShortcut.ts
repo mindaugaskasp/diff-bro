@@ -5,7 +5,7 @@ import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import { storedQuickLookShortcut } from '../../../Shared/Kernel/storedQuickLookShortcut'
-import { LAUNCHER } from './launcher'
+import { ensureLauncher } from './ensureLauncher'
 import { toggleQuickLook } from './toggleQuickLook'
 
 const held: { accelerator: string | null } = { accelerator: null }
@@ -13,7 +13,7 @@ const held: { accelerator: string | null } = { accelerator: null }
 // The one thing the shortcut must not interrupt is the Settings field that
 // captures a new one: the chord being typed is the input.
 function onShortcut(): void {
-  if (!LAUNCHER.ensure().isVisible() && launcherFocus.isCapturing()) return
+  if (!ensureLauncher().isVisible() && launcherFocus.isCapturing()) return
   toggleQuickLook()
 }
 

@@ -77,6 +77,7 @@ const FUNCTIONS = [
   'onLanPairing',
   'onLanRevoked',
   'onMenuAction',
+  'onQuickLookDismiss',
   'onQuickLookOpen',
   'onQuickLookShow',
   'onRunExit',

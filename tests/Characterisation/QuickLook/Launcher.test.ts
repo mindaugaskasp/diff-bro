@@ -50,6 +50,13 @@ const pick = (launcher: Launcher, id: string): void => {
   launcher.choose(selected.value)
 }
 
+// Since #292 a row reaches the main window once the card has faded, and the
+// card stays faded until the launcher is summoned again.
+const fadeAndSummon = (launcher: Launcher): void => {
+  vi.advanceTimersByTime(160)
+  launcher.refresh()
+}
+
 const keyDown = (key: string, held: object = {}): object => ({
   key,
   preventDefault: vi.fn(),
@@ -92,7 +99,9 @@ describe('choosing a row', () => {
   it('opens a diagram or a secret in the main window, by its kind and id alone', () => {
     const launcher = launcherOver(libraryOf(LIBRARY))
     pick(launcher, 'flow')
+    fadeAndSummon(launcher)
     pick(launcher, 'token')
+    vi.advanceTimersByTime(160)
     expect(main.opened).toEqual([
       { kind: 'snippet', id: 'flow' },
       { kind: 'snippet', id: 'token' }
@@ -134,6 +143,7 @@ describe('opening a row in the main window', () => {
     launcher.open(rowOf(launcher, '__tools__'))
     launcher.open(0)
     launcher.open(99)
+    vi.advanceTimersByTime(160)
     expect(main.opened).toEqual([{ kind: 'snippet', id: 'notes' }])
   })
 
@@ -146,6 +156,7 @@ describe('opening a row in the main window', () => {
     launcher.choose(launcher.results.value.length - 1)
     launcher.compose.body.value = 'draft text'
     await launcher.openFromSheet()
+    vi.advanceTimersByTime(160)
     expect([library.create.mock.calls.length, main.opened]).toEqual([
       1,
       [{ kind: 'snippet', id: 'new-id' }]
@@ -158,12 +169,15 @@ describe('opening a row in the main window', () => {
     pick(launcher, 'notes')
     await vi.advanceTimersByTimeAsync(0)
     await launcher.openFromSheet()
+    vi.advanceTimersByTime(160)
     expect([library.update.mock.calls.length, main.opened]).toEqual([
       0,
       [{ kind: 'snippet', id: 'notes' }]
     ])
     launcher.compose.body.value = 'changed'
+    launcher.refresh()
     await launcher.openFromSheet()
+    vi.advanceTimersByTime(160)
     expect([library.update.mock.calls.length, main.opened.length]).toEqual([1, 2])
   })
 
@@ -284,7 +298,10 @@ describe('the keys of the launcher', () => {
     const launcher = launcherOver(libraryOf(LIBRARY))
     launcher.selected.value = rowOf(launcher, 'flow')
     launcher.onKeydown(keyDown('Enter'))
+    fadeAndSummon(launcher)
+    launcher.selected.value = rowOf(launcher, 'flow')
     launcher.onKeydown(keyDown('Enter', { metaKey: true }))
+    fadeAndSummon(launcher)
     expect(main.opened).toEqual([
       { kind: 'snippet', id: 'flow' },
       { kind: 'snippet', id: 'flow' }
@@ -292,7 +309,8 @@ describe('the keys of the launcher', () => {
     launcher.onKeydown(keyDown('Escape'))
     expect(launcher.isClosing.value).toBe(true)
     await vi.advanceTimersByTimeAsync(160)
-    expect([launcher.isClosing.value, main.hidden]).toEqual([false, 1])
+    expect([launcher.isClosing.value, main.hidden]).toEqual([true, 1])
+    launcher.refresh()
     launcher.dismiss()
     await vi.advanceTimersByTimeAsync(160)
     expect(main.hidden).toBe(2)

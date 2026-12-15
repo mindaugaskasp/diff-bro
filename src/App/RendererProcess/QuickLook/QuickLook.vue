@@ -59,6 +59,7 @@ onMounted(() => {
     launcher.refresh()
     focusInput()
   })
+  window.api.onQuickLookDismiss(dismiss)
 })
 </script>
 

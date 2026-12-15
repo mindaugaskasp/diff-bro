@@ -79,9 +79,15 @@ export interface WindowFake {
   isFullScreen(): boolean
 }
 
-const registry: { readonly opened: WindowFake[]; focused: WindowFake | null } = {
+const registry: {
+  readonly opened: WindowFake[]
+  focused: WindowFake | null
+  // What a page does when main tells it something, by channel.
+  readonly answers: Map<string, () => void>
+} = {
   opened: [],
-  focused: null
+  focused: null,
+  answers: new Map()
 }
 
 function addListener(
@@ -114,6 +120,7 @@ export function pageOf(): PageFake {
     send(channel, ...given): void {
       this.sent.push(channel)
       this.messages.push([channel, ...given])
+      registry.answers.get(channel)?.()
     },
     setWindowOpenHandler(opener): void {
       this.opener = opener
@@ -234,9 +241,14 @@ export function openWindow(options: WindowOptions): WindowFake {
 
 export const openedWindows = (): WindowFake[] => [...registry.opened]
 
+export function answerOnPage(channel: string, answer: () => void): void {
+  registry.answers.set(channel, answer)
+}
+
 export function forgetWindows(): void {
   registry.opened.length = 0
   registry.focused = null
+  registry.answers.clear()
 }
 
 // Electron's BrowserWindow: `new` makes a recording window, so it is a

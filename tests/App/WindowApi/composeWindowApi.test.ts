@@ -128,12 +128,16 @@ describe('composeWindowApi', () => {
     api.onQuickLookShow((...given: unknown[]) => {
       heard.push(['show', ...given])
     })
+    api.onQuickLookDismiss((...given: unknown[]) => {
+      heard.push(['dismiss', ...given])
+    })
     api.onInboxChanged((...given: unknown[]) => {
       heard.push(['inbox', ...given])
     })
     tell(wire, 'quicklook:show', 'ignored')
+    tell(wire, 'quicklook:dismiss', 'ignored')
     tell(wire, 'inbox:changed', 'ignored')
-    expect(heard).toEqual([['show'], ['inbox']])
+    expect(heard).toEqual([['show'], ['dismiss'], ['inbox']])
   })
 
   it('reads a newer bundle as its version text', () => {

@@ -103,9 +103,11 @@ interface WindowApi
   readonly quickLookCapturingShortcut: (isCapturing: boolean) => void
   // The launcher asks main to hide it once a copy has been taken.
   readonly quickLookHide: () => Promise<unknown>
-  // The launcher hands a row to the main window, and is told when it is summoned.
+  // The launcher hands a row to the main window, and is told when it is
+  // summoned and when to fade out before main hides it.
   readonly quickLookOpen: (row: { readonly kind: string; readonly id: string }) => Promise<unknown>
   readonly onQuickLookShow: (listener: () => void) => void
+  readonly onQuickLookDismiss: (listener: () => void) => void
   // The main window: a launcher result to open, a menu action, a terminal command.
   readonly onQuickLookOpen: (listener: (payload: unknown) => void) => void
   readonly onMenuAction: (listener: (action: string) => void) => void

@@ -14,7 +14,14 @@ import { vi } from 'vitest'
 import type { registerChannels as registerChannelsType } from '../../../src/Shared/Ipc/registerChannels'
 import type { registerSyncChannels as registerSyncChannelsType } from '../../../src/Shared/Ipc/registerSyncChannels'
 import { type FakeElectronWorld, type TrayFake, askChannel, newElectron } from './fakeElectron'
-import { type Listener, type PageFake, type WindowFake, openedWindows, pageOf } from './fakeWindow'
+import {
+  type Listener,
+  type PageFake,
+  type WindowFake,
+  answerOnPage,
+  openedWindows,
+  pageOf
+} from './fakeWindow'
 
 const faked = vi.hoisted(() => {
   const home = '/srv/people/jane'
@@ -259,6 +266,10 @@ async function loadQuickLook(): Promise<QuickLookGlue> {
   const { armShortcutCapture } =
     await import('../../../src/App/MainProcess/QuickLook/armShortcutCapture')
   const { quickLookRoutes } = await import('../../../src/Modules/QuickLook/index')
+  const { dismissQuickLook } =
+    await import('../../../src/App/MainProcess/QuickLook/dismissQuickLook')
+  // The launcher's page fades the card out, then asks main to hide it; this one asks at once.
+  answerOnPage('quicklook:dismiss', dismissQuickLook)
   const ipc = held.electron.ipcMain
   return {
     isLauncher: launcher.isLauncher,
