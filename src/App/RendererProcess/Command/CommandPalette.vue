@@ -64,7 +64,12 @@ onMounted(() => {
 
 <template>
   <div class="cp-backdrop" @pointerdown="onPointerDown" @click="onClick" @keydown.tab.prevent>
-    <div class="cp" role="dialog" :aria-label="$t('commandPalette.commandPalette')">
+    <div
+      class="cp"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="$t('commandPalette.commandPalette')"
+    >
       <div class="cp-search">
         <AppIcon name="search" class="cp-ico" />
         <input

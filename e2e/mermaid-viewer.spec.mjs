@@ -23,7 +23,7 @@ async function openViewer(page) {
 // resize and the fullscreen-refill checks need room to grow into.
 async function restoreWindowed(page, panel, innerW) {
   await page.getByRole('button', { name: 'Restore size' }).click()
-  await expect.poll(async () => (await panel.boundingBox()).width).toBeLessThan(innerW * 0.95)
+  await expect.poll(async () => (await panel.boundingBox()).width).toBeLessThan(innerW * 0.91)
 }
 
 test('the viewer opens filling the app, and refills after restore + fullscreen', async ({
@@ -32,8 +32,13 @@ test('the viewer opens filling the app, and refills after restore + fullscreen',
 }) => {
   const panel = await openViewer(page)
   const innerW = await page.evaluate(() => window.innerWidth)
-  // Opens maximized (full app size) by default.
-  expect((await panel.boundingBox()).width).toBeGreaterThanOrEqual(innerW * 0.9)
+  // Opens maximized by default, to the 92% every dialog stops at.
+  const maxed = await panel.boundingBox()
+  const innerH = await page.evaluate(() => window.innerHeight)
+  expect(maxed.width).toBeGreaterThanOrEqual(innerW * 0.9)
+  expect(maxed.width).toBeLessThanOrEqual(innerW * 0.92 + 1)
+  expect(maxed.height).toBeLessThanOrEqual(innerH * 0.92 + 1)
+  await expect(page.getByRole('dialog', { name: 'Example — Mermaid diagram' })).toBeFocused()
 
   await restoreWindowed(page, panel, innerW)
   const windowed = await panel.boundingBox()

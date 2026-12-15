@@ -51,6 +51,7 @@ const selectedName = (): string | null =>
 describe('CommandPalette', () => {
   it('focuses its search and lists commands by group, with their keys', async () => {
     const mounted = await mountPalette('all')
+    expect(mounted.find('.cp').getAttribute('aria-modal')).toBe('true')
     expect(document.activeElement).toBe(mounted.find('input.cp-input'))
     expect(mounted.find('input.cp-input').getAttribute('placeholder')).toBe('Search commands…')
     await search(mounted, 'toggle sidebar')

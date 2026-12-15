@@ -38,7 +38,28 @@ describe('MermaidViewerDialog', () => {
     const viewer = await openViewer({ name: 'Flow', code: 'graph TD', theme: 'dark' })
     expect(textOf(viewer.find('.title'))).toBe('Flow')
     expect(pickedTheme(viewer)).toBe('Dark')
-    expect(panelWidth(viewer)).toBe(`${String(window.innerWidth * 0.96)}px`)
+    expect(panelWidth(viewer)).toBe(`${String(window.innerWidth * 0.92)}px`)
+  })
+
+  it('is a labelled modal that takes focus and keeps Tab inside it', async () => {
+    const viewer = await openViewer({ name: 'Flow', code: 'graph TD' })
+    const panel = viewer.find('.panel')
+    expect(['role', 'aria-modal', 'aria-label'].map((name) => panel.getAttribute(name))).toEqual([
+      'dialog',
+      'true',
+      'Flow'
+    ])
+    expect(document.activeElement).toBe(panel)
+    const close = viewer.find('.tbtn.close')
+    for (const button of panel.querySelectorAll<HTMLElement>('button')) {
+      Object.defineProperty(button, 'offsetParent', { value: panel, configurable: true })
+    }
+    close.focus()
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })
+    window.dispatchEvent(tab)
+    expect(tab.defaultPrevented).toBe(true)
+    expect(panel.contains(document.activeElement)).toBe(true)
+    expect(document.activeElement).not.toBe(close)
   })
 
   it('names a diagram with no name, on the automatic ground', async () => {
@@ -69,7 +90,7 @@ describe('MermaidViewerDialog', () => {
     await viewer.settle()
     window.dispatchEvent(new Event('resize'))
     await viewer.settle()
-    expect(panelWidth(viewer)).toBe(`${String(window.innerWidth * 0.96)}px`)
+    expect(panelWidth(viewer)).toBe(`${String(window.innerWidth * 0.92)}px`)
   })
 
   it('stops filling when a corner is dragged', async () => {

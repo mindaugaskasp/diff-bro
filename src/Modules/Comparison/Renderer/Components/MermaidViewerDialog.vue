@@ -7,6 +7,7 @@ import { useBackdropClose } from '../../../../Shared/Ui/Dialog/useBackdropClose'
 import { DIAGRAM_THEME_OPTIONS } from '../../Domain/Diagram/diagramThemeOptions'
 import type { DiagramDesk } from '../Diagram/DiagramDesk'
 import { useResizable } from '../Resize/useResizable'
+import { useViewerKeys } from '../Diagram/useViewerKeys'
 import { useZoomPan } from '../Diagram/useZoomPan'
 import MermaidDiagram from './MermaidDiagram.vue'
 
@@ -48,6 +49,7 @@ const CORNERS = ['nw', 'ne', 'sw', 'se'] as const
 const { rect, setCentered, beginResize } = useResizable({ min: { width: 360, height: 260 } })
 const { transform, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
 const isMaxed = ref(false)
+const panel = ref<HTMLElement | null>(null)
 const pixels = (length: number): string => `${length.toString()}px`
 const panelStyle = computed(() => ({
   left: pixels(rect.left),
@@ -58,7 +60,7 @@ const panelStyle = computed(() => ({
 
 function fitPanel(): void {
   const [width, height] = [window.innerWidth, window.innerHeight]
-  if (isMaxed.value) setCentered(width * 0.96, height * 0.92)
+  if (isMaxed.value) setCentered(width * 0.92, height * 0.92)
   else
     setCentered(
       Math.min(DEFAULT_SIZE.width, width * 0.9),
@@ -79,9 +81,7 @@ const close = (): void => {
 }
 // A press on the backdrop closes, but not a resize let go of there.
 const backdrop = useBackdropClose(close)
-const onKey = (pressed: KeyboardEvent): void => {
-  if (pressed.key === 'Escape') close()
-}
+useViewerKeys(panel, close)
 // A filled panel keeps filling the window as it is resized.
 const onWindowResize = (): void => {
   if (isMaxed.value) fitPanel()
@@ -92,18 +92,24 @@ watch(props.desk.isFullScreen, (isFull) => {
 })
 onMounted(() => {
   fillWindow(true)
-  window.addEventListener('keydown', onKey)
   window.addEventListener('resize', onWindowResize)
 })
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKey)
   window.removeEventListener('resize', onWindowResize)
 })
 </script>
 
 <template>
   <div class="viewer-backdrop" @pointerdown="backdrop.onPointerDown" @click="backdrop.onClick">
-    <div class="panel" :style="panelStyle">
+    <div
+      ref="panel"
+      class="panel"
+      role="dialog"
+      aria-modal="true"
+      tabindex="-1"
+      :aria-label="title"
+      :style="panelStyle"
+    >
       <div class="head">
         <span class="title">{{ title }}</span>
         <div class="tools">

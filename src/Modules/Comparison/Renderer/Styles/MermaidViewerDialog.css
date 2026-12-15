@@ -16,6 +16,7 @@
    backdrop's flex-centering is only the fallback before the first layout tick. */
 .panel {
   position: absolute;
+  outline: none;
   display: flex;
   flex-direction: column;
   background: var(--bg-panel);
