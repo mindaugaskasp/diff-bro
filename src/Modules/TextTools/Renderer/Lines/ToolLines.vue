@@ -78,10 +78,10 @@ offerToolOutput(
 </script>
 
 <template>
-  <div class="tln" :class="{ compact: isCompact }">
+  <div class="tln tool-panel" :class="{ compact: isCompact }">
     <textarea
       v-model="input"
-      class="tln-in"
+      class="tln-in tool-box"
       :placeholder="$t('toolLines.pasteLines')"
       spellcheck="false"
       :aria-label="$t('toolLines.lines')"
@@ -158,7 +158,7 @@ offerToolOutput(
     </div>
 
     <p v-if="'error' in transformed" class="tln-err">{{ transformed.error }}</p>
-    <div v-else class="tln-block">
+    <div v-else class="tln-block tool-box tool-box--titled">
       <div class="tln-bh">
         <span
           >{{ $t('toolLines.result') }}

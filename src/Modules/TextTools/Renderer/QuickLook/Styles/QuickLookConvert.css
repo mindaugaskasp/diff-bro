@@ -33,6 +33,8 @@
 .qc-panel {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   padding: var(--space-3) var(--space-4);
 }

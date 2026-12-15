@@ -63,7 +63,7 @@ const { copied, copyMarked } = useCopy((text) => props.copyText(text))
 </script>
 
 <template>
-  <div class="te" :class="{ compact: isCompact }">
+  <div class="te tool-panel" :class="{ compact: isCompact }">
     <div class="te-now">
       <span class="te-now-l"
         ><AppIcon name="clock" class="te-tick" /> {{ $t('toolEpoch.now') }}</span
@@ -86,7 +86,7 @@ const { copied, copyMarked } = useCopy((text) => props.copyText(text))
       />
     </div>
 
-    <div class="te-lanes">
+    <div class="te-lanes tool-box">
       <section class="te-lane">
         <span class="te-lane-k"><AppIcon name="calendar" /> {{ $t('toolEpoch.dateEpoch') }}</span>
         <div class="te-in-row">

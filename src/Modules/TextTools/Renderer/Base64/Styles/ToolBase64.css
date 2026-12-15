@@ -1,12 +1,5 @@
-.tb {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
 .tb-in {
   width: 100%;
-  min-height: 96px;
-  resize: vertical;
   font-family: var(--font-mono);
   font-size: var(--font-sm);
   color: var(--text);
@@ -88,9 +81,6 @@
 }
 .tb-text {
   margin: 0;
-  min-height: calc(1lh + 2 * var(--space-3));
-  max-height: 220px;
-  overflow: auto;
   padding: var(--space-3);
   font-family: var(--font-mono);
   font-size: var(--font-sm);

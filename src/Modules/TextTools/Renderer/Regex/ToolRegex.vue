@@ -36,7 +36,7 @@ const { copied, copy } = useCopy((text) => props.copyText(text))
 </script>
 
 <template>
-  <div class="tre" :class="{ compact: isCompact }">
+  <div class="tre tool-panel" :class="{ compact: isCompact }">
     <div class="tre-pat">
       <span class="tre-slash">/</span>
       <input
@@ -64,7 +64,7 @@ const { copied, copy } = useCopy((text) => props.copyText(text))
 
     <textarea
       v-model="subject"
-      class="tre-in"
+      class="tre-in tool-box"
       :placeholder="$t('toolRegex.pasteTheTextToTest')"
       spellcheck="false"
       :aria-label="$t('toolRegex.subjectText')"
@@ -82,7 +82,7 @@ const { copied, copy } = useCopy((text) => props.copyText(text))
         }}</span>
       </div>
 
-      <p class="tre-out mono">
+      <p class="tre-out mono tool-box">
         <span v-for="(seg, i) in outcome.segments" :key="i" :class="{ hit: seg.isMatch }">{{
           seg.text
         }}</span>
@@ -113,7 +113,7 @@ const { copied, copy } = useCopy((text) => props.copyText(text))
           <AppIcon :name="copied ? 'check' : 'copy'" />
         </button>
       </div>
-      <pre v-if="replacedText" class="tre-preview mono">{{ replacedText }}</pre>
+      <pre v-if="replacedText" class="tre-preview mono tool-box">{{ replacedText }}</pre>
     </template>
   </div>
 </template>

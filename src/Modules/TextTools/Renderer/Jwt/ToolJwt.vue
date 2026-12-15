@@ -40,10 +40,10 @@ offerToolOutput(
 </script>
 
 <template>
-  <div class="tj" :class="{ compact: isCompact }">
+  <div class="tj tool-panel" :class="{ compact: isCompact }">
     <textarea
       v-model="input"
-      class="tj-in"
+      class="tj-in tool-box"
       :placeholder="$t('toolJwt.pasteAJWTHeaderPayload')"
       spellcheck="false"
       :aria-label="$t('toolJwt.jWT')"
@@ -69,7 +69,7 @@ offerToolOutput(
         </div>
       </div>
 
-      <div class="tj-block">
+      <div class="tj-block tool-box tool-box--titled">
         <div class="tj-bh">
           {{ $t('toolJwt.header') }}
           <button
@@ -84,7 +84,7 @@ offerToolOutput(
         <pre class="tj-json">{{ headerJson }}</pre>
       </div>
 
-      <div class="tj-block">
+      <div class="tj-block tool-box tool-box--titled">
         <div class="tj-bh">
           {{ $t('toolJwt.payload') }}
           <button

@@ -87,10 +87,10 @@ offerToolOutput(
 </script>
 
 <template>
-  <div class="tjs" :class="{ compact: isCompact }">
+  <div class="tjs tool-panel" :class="{ compact: isCompact }">
     <HighlightedTextarea
       v-model="input"
-      class="tjs-in-field"
+      class="tjs-in-field tool-box"
       language="json"
       :placeholder="$t('toolJson.pasteJSON')"
       :label="$t('toolJson.jSON')"
@@ -112,7 +112,7 @@ offerToolOutput(
 
       <p v-if="filtered.filterError" class="tjs-err">{{ filtered.filterError }}</p>
       <template v-else>
-        <div class="tjs-block">
+        <div class="tjs-block tool-box tool-box--titled">
           <div class="tjs-bh">
             <span>
               {{ $t('toolJson.result') }}
@@ -139,7 +139,7 @@ offerToolOutput(
             :class="span.role && `syn-${span.role}`"
           >{{ span.text }}</span></div></pre>
         </div>
-        <div class="tjs-tree"><JsonTree :tree="shownTree" /></div>
+        <div class="tjs-tree tool-box"><JsonTree :tree="shownTree" /></div>
       </template>
     </template>
   </div>

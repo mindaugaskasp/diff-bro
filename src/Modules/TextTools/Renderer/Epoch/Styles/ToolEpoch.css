@@ -1,8 +1,3 @@
-.te {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
 .te-now {
   display: flex;
   align-items: center;
@@ -55,8 +50,14 @@
 /* Stacked full-width lanes: the result rows (ISO / local strings) need the whole
    width to read without clipping, in both the dialog and the narrow launcher. */
 .te-lanes {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
+  min-height: auto;
+}
+/* Its result rows are the tool's output, so this lane takes the free height. */
+.te-lane:last-child {
+  flex: 1 1 auto;
 }
 .te-lane {
   display: flex;

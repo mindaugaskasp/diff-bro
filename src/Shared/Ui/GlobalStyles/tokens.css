@@ -38,6 +38,8 @@
   /* Below the top bar (31): a document head and the sidebar's search band end on
      the same line. */
   --head-band: 49px;
+  /* The least a tool's input or output box shrinks to before its panel scrolls. */
+  --tool-box-min: 64px;
   /* Spacing rhythm. Prefer these over ad-hoc pixel padding so panels and
      buttons share one rhythm and never drift apart. */
   --space-1: 4px;

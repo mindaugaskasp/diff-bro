@@ -2,7 +2,6 @@
 .hl-field {
   position: relative;
   display: flex;
-  min-height: 72px;
   border-radius: var(--radius);
   background: var(--bg);
 }
@@ -28,6 +27,7 @@
 .hl-text {
   position: relative;
   flex: 1;
+  height: auto;
   min-height: 0;
   resize: none;
   overflow: auto;

@@ -91,7 +91,7 @@ const { copied: copiedAlgo, copy } = useCopy((text) => props.copyText(text))
 </script>
 
 <template>
-  <div class="th" :class="{ compact: isCompact }">
+  <div class="th tool-panel" :class="{ compact: isCompact }">
     <div class="th-top">
       <SegmentedControl v-model:picked="source" :label="$t('toolHash.of')" :options="SOURCES" />
       <label class="th-chk"
@@ -102,7 +102,7 @@ const { copied: copiedAlgo, copy } = useCopy((text) => props.copyText(text))
     <textarea
       v-if="source === 'text'"
       v-model="input"
-      class="th-in"
+      class="th-in tool-box"
       :placeholder="$t('toolHash.pasteText')"
       spellcheck="false"
       :aria-label="$t('toolHash.textToHash')"

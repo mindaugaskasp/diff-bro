@@ -650,6 +650,32 @@
   outline: none;
   border-color: var(--accent);
 }
+/* A tool panel fills its host: its boxes share the free height, its option rows
+   keep their size. */
+.tool-panel {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* One border-box basis, not 0: a zero basis grows from each box's padding, so
+   the boxes would differ by it. Placed after `.dialog textarea` to drop its handle. */
+.tool-box,
+textarea.tool-box {
+  flex: 1 1 var(--tool-box-min);
+  min-height: var(--tool-box-min);
+  resize: none;
+}
+/* A box under a title row: the row keeps its height and the body scrolls. */
+.tool-box--titled {
+  display: flex;
+  flex-direction: column;
+}
+.tool-box--titled > :last-child {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
 /* Tag ink. A tag colour is picked by the user, so only its LIGHTNESS can be
    wrong for the ground — and only lightness is changed, to --tag-l, leaving hue
    and chroma alone. Mixing toward --text instead drains chroma with it: #39c5cf

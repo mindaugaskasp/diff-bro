@@ -68,10 +68,10 @@ offerToolOutput(
 </script>
 
 <template>
-  <div class="txm" :class="{ compact: isCompact }">
+  <div class="txm tool-panel" :class="{ compact: isCompact }">
     <textarea
       v-model="input"
-      class="txm-in"
+      class="txm-in tool-box"
       :placeholder="$t('toolXml.pasteXML')"
       spellcheck="false"
       :aria-label="$t('toolXml.xML')"
@@ -93,7 +93,7 @@ offerToolOutput(
 
       <p v-if="filtered.filterError" class="txm-err">{{ filtered.filterError }}</p>
       <template v-else>
-        <div class="txm-block">
+        <div class="txm-block tool-box tool-box--titled">
           <div class="txm-bh">
             <span>
               {{ $t('toolXml.result') }}
@@ -115,7 +115,7 @@ offerToolOutput(
         <ul v-if="matchTexts.length" class="txm-values">
           <li v-for="(v, i) in matchTexts" :key="i">{{ v }}</li>
         </ul>
-        <div v-if="treeNodesUnder(root).length" class="txm-tree">
+        <div v-if="treeNodesUnder(root).length" class="txm-tree tool-box">
           <XmlTree v-for="(n, i) in treeNodesUnder(root)" :key="i" :node="n" />
         </div>
       </template>

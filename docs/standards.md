@@ -794,6 +794,12 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   once). A field is quiet: `--field-face` with a `--field-edge` border, which is
   transparent except on the keyline themes, and the accent on focus. A tool
   panel that styles its own input does the same, never `var(--border)`.
+- **A tool fills its window**, in the dialog and in Quick Look alike. Its root is
+  `.tool-panel` and each input or output box is a `.tool-box` (`ui.css`): the
+  boxes share the free height equally and grow with the window, down to
+  `--tool-box-min`, below which the host scrolls. Option rows keep their size,
+  and a filling box has no resize handle. A box under a title row adds
+  `.tool-box--titled`. `e2e/tool-dialog-fill.spec.mjs` holds every tool to it.
 - **Never re-sell the offline guarantee in the UI.** It is stated in the README
   and `docs/security.md`; repeating "stored encrypted on this machine only",
   "stays on this machine", "goes nowhere", "encrypted on save" or a padlock chip

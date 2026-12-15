@@ -61,7 +61,7 @@ offerToolOutput(
 </script>
 
 <template>
-  <div class="tur" :class="{ compact: isCompact }">
+  <div class="tur tool-panel" :class="{ compact: isCompact }">
     <div class="tur-ctrls">
       <SegmentedControl v-model:picked="mode" :options="MODES" />
       <SegmentedControl v-model:picked="scope" :options="scopes" />
@@ -69,12 +69,12 @@ offerToolOutput(
 
     <textarea
       v-model="input"
-      class="tur-in"
+      class="tur-in tool-box"
       :placeholder="$t('toolUrl.uRLOrTextToEncode')"
       spellcheck="false"
       :aria-label="$t('toolUrl.uRLOrText')"
     ></textarea>
-    <div class="tur-out">
+    <div class="tur-out tool-box">
       <span class="tur-out-v">{{ output || '—' }}</span>
       <button
         class="tur-copy"

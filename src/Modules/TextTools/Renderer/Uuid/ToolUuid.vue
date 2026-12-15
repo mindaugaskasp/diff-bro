@@ -84,7 +84,7 @@ offerToolOutput(
 </script>
 
 <template>
-  <div class="tu" :class="{ compact: isCompact }">
+  <div class="tu tool-panel" :class="{ compact: isCompact }">
     <div class="tu-top">
       <SegmentedControl
         v-model:picked="version"
@@ -157,7 +157,7 @@ offerToolOutput(
       <SegmentedControl v-model:picked="form" :label="$t('toolUuid.form')" :options="FORMS" />
     </div>
 
-    <div class="tu-out">
+    <div class="tu-out tool-box">
       <span class="tu-mono tu-out-v">{{ display || '—' }}</span>
       <button
         v-if="display"

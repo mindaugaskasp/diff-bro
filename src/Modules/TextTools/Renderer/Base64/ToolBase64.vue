@@ -57,11 +57,11 @@ offerToolOutput(
 </script>
 
 <template>
-  <div class="tb" :class="{ compact: isCompact }">
+  <div class="tb tool-panel" :class="{ compact: isCompact }">
     <SegmentedControl v-model:picked="mode" :options="modes" />
     <textarea
       v-model="input"
-      class="tb-in"
+      class="tb-in tool-box"
       :placeholder="
         mode === 'encode' ? $t('toolBase64.textToEncode') : $t('toolBase64.base64ToDecode')
       "
@@ -79,7 +79,7 @@ offerToolOutput(
     </div>
 
     <p v-if="converted.error" class="tb-err">{{ converted.error }}</p>
-    <div v-else class="tb-block">
+    <div v-else class="tb-block tool-box tool-box--titled">
       <div class="tb-bh">
         <span
           >{{ $t('toolBase64.result') }}

@@ -2,6 +2,7 @@
 textarea {
   flex: 1 1 100px;
   min-height: 52px;
+  resize: none;
 }
 label:has(> textarea) {
   flex: 1 1 auto;

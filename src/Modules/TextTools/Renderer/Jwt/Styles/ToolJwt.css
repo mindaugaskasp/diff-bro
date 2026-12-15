@@ -1,12 +1,5 @@
-.tj {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
 .tj-in {
   width: 100%;
-  min-height: 72px;
-  resize: vertical;
   font-family: var(--font-mono);
   font-size: var(--font-sm);
   color: var(--text);
@@ -136,7 +129,6 @@
 .tj-json {
   margin: 0;
   padding: var(--space-3);
-  overflow-x: auto;
   font-family: var(--font-mono);
   font-size: var(--font-sm);
   line-height: 1.5;
