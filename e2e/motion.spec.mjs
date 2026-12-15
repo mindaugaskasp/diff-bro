@@ -1,4 +1,4 @@
-import { test, expect, openSettings, showPanel } from './fixtures.mjs'
+import { test, expect, openSettings, saveSettings, showPanel } from './fixtures.mjs'
 
 // The motion system (tokens.css): every duration is a token, reduced motion
 // zeroes them, and what moves is opacity or transform. Only a real launch has
@@ -77,6 +77,61 @@ test('a tooltip fades in', async ({ page }) => {
   }))
   expect(fade.name).toMatch(/^tip-in/)
   expect(fade.ms).toBe(80)
+})
+
+async function pickTheme(page, name) {
+  await page.getByRole('button', { name: `Use the ${name} theme` }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', name.toLowerCase())
+}
+
+// A button's colour must change with the page, not 120ms behind it.
+test('a theme switch cross-fades the page with no control lagging it', async ({ page }) => {
+  await openSettings(page)
+  await page.evaluate(() => {
+    const button = document.querySelector('.dialog .btn:not(.btn-primary)')
+    const fades = (window.themeFades = [])
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = (update) => {
+      const fade = start(update)
+      const began = performance.now()
+      fades.push(fade.finished.then(() => performance.now() - began))
+      return fade
+    }
+    window.colourAfterSwitch = new Promise((resolve) => {
+      const observer = new MutationObserver(() => {
+        observer.disconnect()
+        requestAnimationFrame(() => {
+          const first = getComputedStyle(button).color
+          setTimeout(() => {
+            resolve({ first, settled: getComputedStyle(button).color })
+          }, 500)
+        })
+      })
+      observer.observe(document.documentElement, { attributeFilter: ['data-theme'] })
+    })
+  })
+  await pickTheme(page, 'Neon')
+  const colour = await page.evaluate(() => window.colourAfterSwitch)
+  expect(colour.first).toBe(colour.settled)
+  const fades = await page.evaluate(() => Promise.all(window.themeFades))
+  expect(fades).toHaveLength(1)
+  await saveSettings(page)
+})
+
+test('reduced motion switches the theme without a cross-fade', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await openSettings(page)
+  await page.evaluate(() => {
+    window.themeFadeCount = 0
+    const start = document.startViewTransition.bind(document)
+    document.startViewTransition = (update) => {
+      window.themeFadeCount += 1
+      return start(update)
+    }
+  })
+  await pickTheme(page, 'Neon')
+  expect(await page.evaluate(() => window.themeFadeCount)).toBe(0)
+  await saveSettings(page)
 })
 
 test('a Mermaid drag pans with the pointer, and zoom still eases', async ({ page }) => {

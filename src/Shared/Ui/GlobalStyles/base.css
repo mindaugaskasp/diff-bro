@@ -66,3 +66,19 @@ body,
     --motion-glide: 0ms;
   }
 }
+
+/* While a theme cross-fades, no control eases on its own clock behind the repaint. */
+body[data-theme-switching] {
+  --motion-snap: 0ms;
+  --motion-tip: 0ms;
+  --motion-fast: 0ms;
+  --motion-base: 0ms;
+  --motion-slow: 0ms;
+}
+/* Fast, not base: the fade ends a frame or two after it, under 250ms with a 50k-line diff open. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-fast);
+  animation-timing-function: var(--ease-standard);
+}

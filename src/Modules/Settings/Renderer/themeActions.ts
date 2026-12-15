@@ -3,6 +3,7 @@ import { normalizeTheme } from '../Domain/Theme/normalizeTheme'
 import { resolveTheme } from '../Domain/Theme/resolveTheme'
 import { themeForDay } from '../Domain/Theme/themeForDay'
 import { applyTheme } from './applyTheme'
+import { crossFadeTheme } from './crossFadeTheme'
 import { osTheme } from './osTheme'
 import type { SettingsPorts } from './SettingsPorts'
 import type { SettingsSelf, ThemeActions } from './SettingsStore'
@@ -16,10 +17,13 @@ export function themeActions(ports: SettingsPorts): ThemeActions & ThisType<Sett
       })
     },
     resolveActiveTheme(): void {
-      this.theme = this.rotateThemeDaily
+      const theme = this.rotateThemeDaily
         ? themeForDay()
         : resolveTheme(this.userTheme, osTheme.isDark())
-      applyTheme(this.theme)
+      crossFadeTheme(theme, () => {
+        this.theme = theme
+        applyTheme(theme)
+      })
     },
     // While they rotate, the pick is kept for after and the day's stays.
     setTheme(id): void {
