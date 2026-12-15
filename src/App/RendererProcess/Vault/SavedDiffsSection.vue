@@ -92,7 +92,7 @@ const newComparison = (): void => void tabs.newTab({ paste: true })
     <div class="section-body">
       <slot name="lead" />
       <div v-if="!hasOwn" class="empty empty-cta">
-        <p><AppIcon name="inbox" /> {{ $t('savedDiffsSection.empty') }}</p>
+        <p class="empty-note"><AppIcon name="inbox" /> {{ $t('savedDiffsSection.empty') }}</p>
         <button class="btn btn-primary btn-sm" :disabled="!tabs.canAdd" @click.stop="newComparison">
           <AppIcon name="plus" /> {{ $t('savedDiffsSection.newComparisonCta') }}
         </button>

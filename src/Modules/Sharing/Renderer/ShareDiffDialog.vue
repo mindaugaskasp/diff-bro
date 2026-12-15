@@ -184,7 +184,7 @@ function submit(): void {
       {{ $t('share.diffDialog.asSoonAsTheirKey') }}
     </p>
     <template #actions>
-      <button type="button" class="btn btn-ghost" @click="close">{{ $t('common.cancel') }}</button>
+      <button type="button" class="btn" @click="close">{{ $t('common.cancel') }}</button>
     </template>
   </DialogShell>
 </template>

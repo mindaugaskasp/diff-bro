@@ -30,7 +30,12 @@ interface TextCryptState {
   readonly isBusy: Ref<boolean>
 }
 
+export type CryptDirection = 'encrypt' | 'decrypt'
+
 export interface TextCrypt extends TextCryptState {
+  readonly direction: Readonly<Ref<CryptDirection>>
+  readonly chooseDirection: (next: CryptDirection) => void
+  readonly run: () => Promise<void>
   readonly encrypt: () => Promise<void>
   readonly decrypt: () => Promise<void>
   readonly takeOutput: () => void
@@ -116,10 +121,19 @@ export function useTextCrypt(client: TextCryptClient, input: Ref<string>): TextC
     error: ref(null),
     isBusy: ref(false)
   }
+  const direction = ref<CryptDirection>('encrypt')
+  const encrypt = encryptOf(client, state, input)
+  const decrypt = decryptOf(client, state, input)
   return {
     ...state,
-    encrypt: encryptOf(client, state, input),
-    decrypt: decryptOf(client, state, input),
+    direction,
+    chooseDirection: (next): void => {
+      direction.value = next
+      if (next === 'encrypt') setRef(state.keyMode, 'passphrase')
+    },
+    run: () => (direction.value === 'encrypt' ? encrypt() : decrypt()),
+    encrypt,
+    decrypt,
     takeOutput: (): void => {
       setRef(input, state.output.value)
       setRef(state.output, '')

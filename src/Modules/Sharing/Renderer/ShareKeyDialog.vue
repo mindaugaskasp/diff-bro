@@ -41,7 +41,12 @@ const close = (): void => {
 </script>
 
 <template>
-  <DialogShell width="420px" :title="$t('share.keyDialog.shareMyPublicKey')" @close="close">
+  <DialogShell
+    width="420px"
+    :title="$t('share.keyDialog.shareMyPublicKey')"
+    :should-close-on-escape="false"
+    @close="close"
+  >
     <i18n-t keypath="share.keyDialog.intro" tag="p" class="dialog-note">
       <template #your
         ><strong>{{ $t('share.keyDialog.your') }}</strong></template
@@ -80,9 +85,6 @@ const close = (): void => {
     </i18n-t>
 
     <template #actions>
-      <button class="btn btn-primary" :disabled="isBlocked" @click="handOut(store.exportKey)">
-        {{ $t('share.keyDialog.saveToFile') }}
-      </button>
       <button class="btn" :disabled="isBlocked" @click="handOut(store.copyKey)">
         {{ $t('share.keyDialog.copyToClipboard') }}
       </button>
@@ -94,7 +96,9 @@ const close = (): void => {
       >
         {{ $t('share.keyDialog.emailIt') }}
       </button>
-      <button class="btn btn-ghost" @click="close">{{ $t('common.close') }}</button>
+      <button class="btn btn-primary" :disabled="isBlocked" @click="handOut(store.exportKey)">
+        {{ $t('share.keyDialog.saveToFile') }}
+      </button>
     </template>
   </DialogShell>
 </template>

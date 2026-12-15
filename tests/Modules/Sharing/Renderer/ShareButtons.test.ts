@@ -38,26 +38,26 @@ const press = (mounted: Buttons, name: string): void => {
 }
 
 describe('ShareButtons, off the network', () => {
-  it('leads with email when everyone picked has an address', () => {
+  it('ends on email when everyone picked has an address, after Cancel', () => {
     expect(shownOf(mountButtons({ picks: [ANA, CARA] }))).toEqual([
-      { name: 'Email this diff', isPrimary: true, isDisabled: false },
+      { name: 'Cancel', isPrimary: false, isDisabled: false },
       { name: 'Create file', isPrimary: false, isDisabled: false },
-      { name: 'Cancel', isPrimary: false, isDisabled: false }
+      { name: 'Email this diff', isPrimary: true, isDisabled: false }
     ])
   })
 
-  it('leads with a file, and offers to add an address, when someone picked has none', () => {
+  it('ends on a file, and offers to add an address, when someone picked has none', () => {
     expect(shownOf(mountButtons({ picks: [ANA, BEN] }))).toEqual([
-      { name: 'Create file', isPrimary: true, isDisabled: false },
+      { name: 'Cancel', isPrimary: false, isDisabled: false },
       { name: 'Add an address…', isPrimary: false, isDisabled: false },
-      { name: 'Cancel', isPrimary: false, isDisabled: false }
+      { name: 'Create file', isPrimary: true, isDisabled: false }
     ])
   })
 
   it('holds the file back until someone is picked', () => {
     expect(shownOf(mountButtons({ picks: [] }))).toEqual([
-      { name: 'Create file', isPrimary: true, isDisabled: true },
-      { name: 'Cancel', isPrimary: false, isDisabled: false }
+      { name: 'Cancel', isPrimary: false, isDisabled: false },
+      { name: 'Create file', isPrimary: true, isDisabled: true }
     ])
   })
 
@@ -72,28 +72,28 @@ describe('ShareButtons, off the network', () => {
 })
 
 describe('ShareButtons, on the network', () => {
-  it('leads with Send now, and keeps email and a file for a diff', () => {
+  it('ends on Send now, and keeps email and a file for a diff', () => {
     expect(shownOf(mountButtons({ picks: [ANA, BEN], isNetwork: true }))).toEqual([
-      { name: 'Send now', isPrimary: true, isDisabled: false },
+      { name: 'Cancel', isPrimary: false, isDisabled: false },
       { name: 'Email', isPrimary: false, isDisabled: true },
       { name: 'Create file', isPrimary: false, isDisabled: false },
-      { name: 'Cancel', isPrimary: false, isDisabled: false }
+      { name: 'Send now', isPrimary: true, isDisabled: false }
     ])
   })
 
   it('offers only Send now for a snippet, and nothing until someone is picked', () => {
     expect(shownOf(mountButtons({ picks: [], isNetwork: true, isSnippet: true }))).toEqual([
-      { name: 'Send now', isPrimary: true, isDisabled: true },
-      { name: 'Cancel', isPrimary: false, isDisabled: false }
+      { name: 'Cancel', isPrimary: false, isDisabled: false },
+      { name: 'Send now', isPrimary: true, isDisabled: true }
     ])
   })
 
   it('holds every way out while a send is under way', () => {
     expect(shownOf(mountButtons({ picks: [ANA], isNetwork: true, isSending: true }))).toEqual([
-      { name: 'Sending…', isPrimary: true, isDisabled: true },
+      { name: 'Cancel', isPrimary: false, isDisabled: false },
       { name: 'Email', isPrimary: false, isDisabled: true },
       { name: 'Create file', isPrimary: false, isDisabled: true },
-      { name: 'Cancel', isPrimary: false, isDisabled: false }
+      { name: 'Sending…', isPrimary: true, isDisabled: true }
     ])
   })
 

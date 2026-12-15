@@ -19,6 +19,7 @@ test('Encrypt then Decrypt round-trips text under a passphrase', async ({ page }
 
   // Round-trip: feed the ciphertext back and decrypt with the same passphrase.
   await dialog.getByRole('button', { name: 'Use output as input' }).click()
+  await dialog.getByRole('button', { name: 'Decrypt', exact: true }).click()
   await dialog.getByRole('button', { name: 'Decrypt →' }).click()
   await expect(output).toHaveValue('top secret')
 })
@@ -33,6 +34,7 @@ test('decrypting with the wrong passphrase fails loudly', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Use output as input' }).click()
 
   await dialog.getByLabel('Passphrase', { exact: true }).fill('wrong passphrase')
+  await dialog.getByRole('button', { name: 'Decrypt', exact: true }).click()
   await dialog.getByRole('button', { name: 'Decrypt →' }).click()
   await expect(dialog.locator('.error')).toBeVisible()
 })

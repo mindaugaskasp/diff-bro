@@ -44,11 +44,11 @@ const keys = computed(() => closePromptKeys(risky.value))
       <li v-for="tab in risky" :key="tab.id">{{ tabLabel(tab) }}</li>
     </ul>
     <template #actions>
-      <button class="btn btn-destructive" @click="store.confirmClose()">
-        {{ isMany ? $t('tabCloseDialog.closeThem') : $t('tabCloseDialog.closeIt') }}
-      </button>
       <button class="btn btn-ghost" @click="store.cancelClose()">
         {{ isMany ? $t('tabCloseDialog.keepThemOpen') : $t('tabCloseDialog.keepItOpen') }}
+      </button>
+      <button class="btn btn-destructive" @click="store.confirmClose()">
+        {{ isMany ? $t('tabCloseDialog.closeThem') : $t('tabCloseDialog.closeIt') }}
       </button>
     </template>
   </DialogShell>

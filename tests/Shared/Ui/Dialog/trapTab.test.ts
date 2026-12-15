@@ -46,6 +46,16 @@ describe('trapTab', () => {
     expect(forward.defaultPrevented || back.defaultPrevented).toBe(false)
   })
 
+  it('wraps Shift+Tab from the shell itself, which holds focus when nothing else would', () => {
+    const { shell, stops } = shellWith('button', 'button')
+    shell.tabIndex = -1
+    shell.focus()
+    const back = tab(true)
+    trapTab(back, shell)
+    expect(document.activeElement).toBe(stops[1])
+    expect(back.defaultPrevented).toBe(true)
+  })
+
   it('pulls focus in when it is outside the shell and Shift+Tab is pressed', () => {
     const { shell, stops } = shellWith('button', 'button')
     const outside = document.createElement('button')

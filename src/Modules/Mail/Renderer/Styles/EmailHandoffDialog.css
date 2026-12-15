@@ -4,11 +4,8 @@
   gap: var(--space-1);
 }
 .field-label {
-  font-size: var(--font-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: var(--font-md);
   color: var(--text-dim);
-  font-weight: 600;
 }
 .to {
   list-style: none;
@@ -68,7 +65,4 @@ textarea {
   flex: none;
   color: var(--warning-bg);
   margin-top: 2px;
-}
-.spacer {
-  flex: 1;
 }

@@ -47,16 +47,15 @@ const note = ref(props.store.noteTemplate)
       </p>
 
       <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" @click="store.cancel()">
+          {{ $t('common.cancel') }}
+        </button>
         <button type="submit" class="btn btn-primary" :disabled="store.isSending">
           {{
             store.isSending
               ? $t('emailHandoffDialog.creating')
               : $t('emailHandoffDialog.createOpenMail')
           }}
-        </button>
-        <span class="spacer" />
-        <button type="button" class="btn btn-ghost" @click="store.cancel()">
-          {{ $t('common.cancel') }}
         </button>
       </div>
     </form>

@@ -74,7 +74,7 @@ async function toggle(isTurningOn: boolean): Promise<void> {
         @find-again="findAgain"
       />
     </div>
-    <button type="button" class="btn btn-sm lang-browse" @click="browse">
+    <button type="button" class="btn lang-browse" @click="browse">
       {{ $t('runner.settings.browse') }}
     </button>
     <i18n-t keypath="runner.settings.stopAfter" tag="label" class="lang-limit">

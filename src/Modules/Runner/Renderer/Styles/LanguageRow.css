@@ -12,7 +12,7 @@
   gap: var(--space-1);
   min-width: 0;
   box-sizing: border-box;
-  height: var(--control-h-sm);
+  height: var(--control-h);
   padding: 0 2px 0 var(--space-2);
   background: var(--field-face);
   border: 1px solid var(--field-edge);
@@ -72,7 +72,7 @@
 .lang-limit .lang-minutes {
   box-sizing: border-box;
   width: 64px;
-  height: var(--control-h-sm);
+  height: var(--control-h);
   padding: 0 var(--space-2);
   font-size: var(--font-sm);
   color: var(--text);

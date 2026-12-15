@@ -70,7 +70,7 @@ describe('ShowCodeDialog', () => {
   })
 
   it.each([
-    ['Cancel', '.btn-ghost'],
+    ['Cancel, a plain button with no primary beside it', '.dialog-actions .btn:not(.btn-ghost)'],
     ['the close button', '.dialog-close']
   ])('cancels the request on %s', (_name, selector) => {
     const { mounted, main, store } = shown(showing())

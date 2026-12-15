@@ -70,11 +70,12 @@ describe('SnippetFillDialog', () => {
       'where',
       'today'
     ])
-    expect(fields().map((field) => [field.placeholder, field.value, field.autofocus])).toEqual([
-      ['value for who', '', true],
-      ['value for where', '', false],
-      ['value for today', '', false]
+    expect(fields().map((field) => [field.placeholder, field.value])).toEqual([
+      ['value for who', ''],
+      ['value for where', ''],
+      ['value for today', '']
     ])
+    expect(document.activeElement).toBe(fields()[0])
     expect(mounted.find('.dialog-note code').textContent).toBe('{{…}}')
   })
 
@@ -110,11 +111,10 @@ describe('SnippetFillDialog', () => {
     expect(desk.filled).toEqual([null])
   })
 
-  it('closes without copying from Cancel, the close button and Escape', () => {
+  it('closes without copying from Cancel and the close button', () => {
     for (const close of [
       (root: HTMLElement): void => buttonNamed(root, 'Cancel')?.click(),
-      (root: HTMLElement): void => root.querySelector<HTMLElement>('.dialog-close')?.click(),
-      (): boolean => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      (root: HTMLElement): void => root.querySelector<HTMLElement>('.dialog-close')?.click()
     ]) {
       const { world, desk, mounted } = showFill({ name: 'Greeting', content: TEMPLATE })
       close(mounted.root)
@@ -122,5 +122,12 @@ describe('SnippetFillDialog', () => {
       expect(desk.copied).toEqual([])
       mounted.unmount()
     }
+  })
+
+  it('stays open on Escape, keeping what was typed', () => {
+    const { world, mounted } = showFill({ name: 'Greeting', content: TEMPLATE })
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(world.store.pendingFill).not.toBeNull()
+    mounted.unmount()
   })
 })

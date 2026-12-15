@@ -100,17 +100,18 @@
 .recipient.active {
   background: var(--bg-hover);
 }
+/* The name gives way last: the address and the network state shrink far faster. */
 .rc-name {
-  flex: 1;
+  flex: 1 1 auto;
   color: var(--text);
-  min-width: 0;
+  min-width: 8ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .rc-mail {
-  flex: none;
-  max-width: 45%;
+  flex: 0 1000 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -143,15 +144,19 @@
   cursor: not-allowed;
 }
 .rc-net {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--font-xs);
   color: var(--text-meta);
 }
 .rc-net::before {
   content: '';
+  display: inline-block;
+  margin-right: var(--space-2);
+  vertical-align: middle;
   width: 7px;
   height: 7px;
   box-sizing: border-box;

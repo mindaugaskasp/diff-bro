@@ -1,15 +1,17 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import {
   TOOL_DIALOG_KEY,
   TOOL_DIALOG_SIZE,
   useToolDraft
 } from '../../../Modules/TextTools/renderer'
+import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useFileTextDrop } from '../Drop/useFileTextDrop'
 import { useSettingsStore } from '../Settings/useSettingsStore'
-import { useTextCrypt } from './useTextCrypt'
+import { type CryptDirection, useTextCrypt } from './useTextCrypt'
 import { useUiStore } from '../Window/useUiStore'
 
 const store = useDiffStore()
@@ -19,11 +21,21 @@ const input = useToolDraft('crypt.input')
 const { onDropFile } = useFileTextDrop((text) => {
   input.value = text
 })
-const { output, passphrase, keyMode, rawKey, rawIv, error, isBusy, encrypt, decrypt, takeOutput } =
-  useTextCrypt(window.api, input)
+const crypt = useTextCrypt(window.api, input)
+const { output, passphrase, keyMode, rawKey, rawIv, error, isBusy, takeOutput } = crypt
 
-const startEncrypt = (): void => void encrypt()
-const startDecrypt = (): void => void decrypt()
+const directions = computed(() => [
+  { id: 'encrypt' as const, label: t('encryptDecryptDialog.modeEncrypt') },
+  { id: 'decrypt' as const, label: t('encryptDecryptDialog.modeDecrypt') }
+])
+const direction = computed<CryptDirection>({
+  get: () => crypt.direction.value,
+  set: crypt.chooseDirection
+})
+const startRun = (): void => void crypt.run()
+const isHoldingInput = computed(() =>
+  [input.value, passphrase.value, rawKey.value, rawIv.value].some((typed) => typed !== '')
+)
 
 async function copyOutput(): Promise<void> {
   await window.api.copyText(output.value)
@@ -40,14 +52,15 @@ function close(): void {
   <DialogShell
     is-resizable
     :is-maximized="settings.maximizeDialogs"
-    should-close-on-backdrop
+    :should-close-on-backdrop="!isHoldingInput"
     :initial-size="settings.dialogSize(TOOL_DIALOG_KEY) ?? TOOL_DIALOG_SIZE"
     :title="$t('encryptDecryptDialog.encryptDecryptText')"
     @close="close"
     @resize="(size) => settings.setDialogSize(TOOL_DIALOG_KEY, size)"
   >
+    <SegmentedControl v-model:picked="direction" :options="directions" />
     <p class="dialog-note">
-      {{ $t('encryptDecryptDialog.localOnlyThePassphraseAnd') }}
+      {{ $t('encryptDecryptDialog.authenticatedNote') }}
     </p>
     <label>
       {{ $t('encryptDecryptDialog.input') }}
@@ -66,7 +79,9 @@ function close(): void {
           <option value="passphrase">
             {{ $t('encryptDecryptDialog.passphraseAES256GCMAuthenticated') }}
           </option>
-          <option value="rawkey">{{ $t('encryptDecryptDialog.rawKeyAES256CBC') }}</option>
+          <option value="rawkey" :disabled="direction === 'encrypt'">
+            {{ $t('encryptDecryptDialog.rawKeyAES256CBC') }}
+          </option>
         </select>
       </label>
     </div>
@@ -110,16 +125,12 @@ function close(): void {
       </p>
     </template>
     <div class="dialog-actions">
-      <button
-        v-if="keyMode === 'passphrase'"
-        class="btn btn-primary"
-        :disabled="isBusy || !input"
-        @click="startEncrypt"
-      >
-        {{ $t('encryptDecryptDialog.encrypt') }}
-      </button>
-      <button class="btn btn-primary" :disabled="isBusy || !input" @click="startDecrypt">
-        {{ $t('encryptDecryptDialog.decrypt') }}
+      <button class="btn btn-primary" :disabled="isBusy || !input" @click="startRun">
+        {{
+          direction === 'encrypt'
+            ? $t('encryptDecryptDialog.encrypt')
+            : $t('encryptDecryptDialog.decrypt')
+        }}
       </button>
     </div>
     <label>

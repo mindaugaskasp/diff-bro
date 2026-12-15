@@ -3,7 +3,9 @@
   flex-direction: column;
   gap: 2px;
   flex-shrink: 0;
-  width: 152px;
+  width: max-content;
+  min-width: 152px;
+  max-width: 280px;
   border-right: 1px solid var(--border);
   padding-right: var(--space-3);
 }

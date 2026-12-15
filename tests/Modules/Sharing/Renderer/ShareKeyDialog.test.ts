@@ -108,9 +108,12 @@ describe('ShareKeyDialog, while main is at work', () => {
     expect(handouts(dialog).every((shown) => !shown.disabled)).toBe(true)
   })
 
-  it.each(['.dialog-actions .btn-ghost', '.dialog-close'])('closes from %s', async (selector) => {
+  it('closes from its ×, and ends its row on Save to file', async () => {
     const [dialog, world] = await openDialog()
-    dialog.find(selector).click()
+    expect(
+      dialog.findAll('.dialog-actions button').map((shown) => shown.textContent.trim())
+    ).toEqual(['Copy to clipboard', 'Email it', 'Save to file…'])
+    dialog.find('.dialog-close').click()
     expect(world.store.isKeyDialogOpen).toBe(false)
     expect(world.main.asked).toEqual([])
   })

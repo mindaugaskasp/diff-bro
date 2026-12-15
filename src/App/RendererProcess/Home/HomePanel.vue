@@ -81,7 +81,7 @@ const isEmpty = computed(() => pinned.value.length === 0 && recent.value.length 
 
     <template v-if="isEmpty">
       <p v-if="query" class="home-empty">{{ $t('homePanel.noSearchResults') }}</p>
-      <p v-else class="home-none"><AppIcon name="inbox" /> {{ $t('homePanel.empty') }}</p>
+      <p v-else class="empty-note"><AppIcon name="inbox" /> {{ $t('homePanel.empty') }}</p>
     </template>
   </div>
 </template>

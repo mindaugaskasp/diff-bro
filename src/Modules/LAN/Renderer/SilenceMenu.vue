@@ -39,7 +39,7 @@ function pick(choice: number | string): void {
     <button
       ref="trigger"
       type="button"
-      class="btn btn-sm"
+      class="btn"
       aria-haspopup="menu"
       :aria-expanded="!!place"
       @click="toggle"

@@ -14,10 +14,6 @@ ul {
   font-size: var(--font-sm);
   color: var(--text-hint);
 }
-.empty .app-icon {
-  width: 15px;
-  height: 15px;
-}
 .empty.small {
   list-style: none;
 }

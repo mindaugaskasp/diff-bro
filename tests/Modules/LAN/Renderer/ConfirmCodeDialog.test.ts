@@ -58,7 +58,7 @@ describe('ConfirmCodeDialog', () => {
   })
 
   it.each([
-    ['Cancel', '.btn-ghost'],
+    ['Cancel, a plain button with no primary beside it', '.dialog-actions .btn:not(.btn-ghost)'],
     ['the close button', '.dialog-close']
   ])('lets the adder waiting on it cancel with %s', (_name, selector) => {
     const mounted = shown(confirming('adder'))

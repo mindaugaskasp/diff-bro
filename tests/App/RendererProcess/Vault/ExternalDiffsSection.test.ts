@@ -62,7 +62,7 @@ async function markNewRow(mounted: Shown, id: string): Promise<void> {
 describe('ExternalDiffsSection', () => {
   it('says it is empty until someone sends a diff', () => {
     const mounted = mountSection([savedDiffOf('mine')])
-    expect(mounted.find('.section-body .empty').textContent.trim()).toBe('Empty')
+    expect(mounted.find('.section-body .empty-note').textContent.trim()).toBe('Empty')
     expect(mounted.find('.section-title').textContent).toBe('External diffs')
     expect(mounted.find('.count-chip').textContent).toBe('0')
   })

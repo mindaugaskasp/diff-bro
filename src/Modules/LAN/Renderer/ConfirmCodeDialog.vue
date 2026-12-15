@@ -45,7 +45,7 @@ function close(): void {
           {{ $t('lan.confirm.add') }}
         </button>
       </template>
-      <button v-else type="button" class="btn btn-ghost" @click="store.cancelPairing()">
+      <button v-else type="button" class="btn" @click="store.cancelPairing()">
         {{ $t('common.cancel') }}
       </button>
     </template>

@@ -70,6 +70,15 @@ describe('BackupSettings', () => {
     expect(buttonNamed(shown, 'Nothing that old').hasAttribute('disabled')).toBe(true)
   })
 
+  it('says a backup taken this minute was taken just now', async () => {
+    const { store } = settingsStoreOver({ autoBackup: false })
+    const main = backupShelfOf([{ name: 'fresh', at: Date.now() - 5000, bytes: 1024 }])
+    const shown = mountComponent(BackupSettings, { store, shelf: main.shelf })
+    await shown.settle()
+    expect(hints(shown)).toEqual(['Last backup just now · 1 kept · 1.0 KB on disk.'])
+    expect(buttonNamed(shown, 'Restore the one from just now').hasAttribute('disabled')).toBe(false)
+  })
+
   it('restores a backup only once the reader confirms, and says what came back', async () => {
     const { store } = settingsStoreOver({ autoBackup: false })
     const main = backupShelfOf([copyAged('only', 2)])

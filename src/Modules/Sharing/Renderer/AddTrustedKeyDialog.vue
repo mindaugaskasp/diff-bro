@@ -7,6 +7,7 @@ import { normalizeKeyName } from '../Domain/KeyName/normalizeKeyName'
 import KeyNameHint from './KeyNameHint.vue'
 import type { SharingStore } from './SharingStore'
 import { useKeyName } from './useKeyName'
+import { vFocus } from '../../../Shared/Ui/Focus/vFocus'
 
 const props = defineProps<{ store: SharingStore }>()
 const label = ref(props.store.pendingKey?.label ?? '')
@@ -44,6 +45,7 @@ function chooseFileInstead(): void {
   <DialogShell
     width="360px"
     :title="$t('share.addTrustedKeyDialog.addTrustedKey')"
+    :should-close-on-escape="false"
     @close="store.cancelKey()"
   >
     <form class="dialog-form" @submit.prevent="add">
@@ -75,10 +77,10 @@ function chooseFileInstead(): void {
         {{ $t('share.addTrustedKeyDialog.name') }}
         <input
           v-model="label"
+          v-focus
           type="text"
           spellcheck="false"
           :placeholder="$t('share.addTrustedKeyDialog.eGAliceLaptop')"
-          autofocus
         />
       </label>
       <p v-if="renamedFrom" class="dialog-note">
@@ -86,11 +88,11 @@ function chooseFileInstead(): void {
       </p>
       <KeyNameHint :count="count" :message="message" />
       <div class="dialog-actions">
-        <button type="submit" class="btn btn-primary" :disabled="problem !== null || isAdding">
-          {{ isAdding ? $t('addTrustedKeyDialog.adding') : $t('addTrustedKeyDialog.add') }}
-        </button>
         <button type="button" class="btn btn-ghost" @click="store.cancelKey()">
           {{ $t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn btn-primary" :disabled="problem !== null || isAdding">
+          {{ isAdding ? $t('addTrustedKeyDialog.adding') : $t('addTrustedKeyDialog.add') }}
         </button>
       </div>
     </form>

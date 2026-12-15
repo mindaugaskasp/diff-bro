@@ -6,6 +6,7 @@ import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSnippetStore } from './useSnippetStore'
+import { vFocus } from '../../../Shared/Ui/Focus/vFocus'
 
 const store = useSnippetStore()
 const diff = useDiffStore()
@@ -71,7 +72,7 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <DialogShell width="360px" :title="title" @close="close">
+  <DialogShell width="360px" :title="title" :should-close-on-escape="false" @close="close">
     <form class="dialog-form" @submit.prevent="submit">
       <p class="dialog-note">
         {{
@@ -82,24 +83,18 @@ async function submit(): Promise<void> {
       </p>
       <label>
         {{ $t('snippetPassphraseDialog.passphrase') }}
-        <input
-          v-model="passphrase"
-          type="password"
-          autocomplete="off"
-          spellcheck="false"
-          autofocus
-        />
+        <input v-model="passphrase" v-focus type="password" autocomplete="off" spellcheck="false" />
       </label>
       <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" @click="close">
+          {{ $t('common.cancel') }}
+        </button>
         <button type="submit" class="btn btn-primary" :disabled="!passphrase || isBusy">
           {{
             mode === 'import'
               ? $t('snippetPassphraseDialog.import')
               : $t('snippetPassphraseDialog.export')
           }}
-        </button>
-        <button type="button" class="btn btn-ghost" @click="close">
-          {{ $t('common.cancel') }}
         </button>
       </div>
     </form>

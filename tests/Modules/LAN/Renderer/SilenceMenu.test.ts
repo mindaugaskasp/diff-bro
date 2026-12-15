@@ -23,6 +23,12 @@ const labels = (mounted: Shown): string[] =>
   mounted.findAll('[role="menuitem"] .ctx-label').map((label) => label.textContent)
 
 describe('SilenceMenu', () => {
+  it('sits in the offer row at the height of the buttons beside it', () => {
+    const { store, pinia } = lanWorld()
+    const mounted = mountComponent(SilenceMenu, { store }, { pinia })
+    expect(mounted.find(TRIGGER).className).toBe('btn')
+  })
+
   it('opens under its button with the timed choices first, the first one focused', async () => {
     const mounted = await openMenu()
     expect(mounted.find(TRIGGER).getAttribute('aria-expanded')).toBe('true')

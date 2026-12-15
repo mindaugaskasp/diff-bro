@@ -39,7 +39,7 @@ defineEmits<{ choose: [choice: OpenChoice] }>()
       <button class="btn" @click="$emit('choose', 'tab')">
         {{ $t('openWith.prompt.newTab') }}
       </button>
-      <button class="btn btn-primary" autofocus @click="$emit('choose', 'compare')">
+      <button class="btn btn-primary" @click="$emit('choose', 'compare')">
         {{ $t('openWith.prompt.compare') }}
       </button>
     </template>

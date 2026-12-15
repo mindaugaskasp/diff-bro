@@ -19,8 +19,9 @@
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 7px;
-  min-height: 40px;
+  box-sizing: border-box;
+  padding: 2px var(--space-1);
+  min-height: var(--control-h);
   cursor: text;
 }
 .etag {
@@ -45,6 +46,7 @@
   background: none;
   color: var(--text);
   font-size: var(--font-md);
+  height: auto;
   padding: 4px;
   min-width: 90px;
   flex: 1;

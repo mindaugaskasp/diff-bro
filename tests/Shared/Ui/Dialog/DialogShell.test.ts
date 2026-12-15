@@ -16,6 +16,24 @@ function pressedOn(target: Element, kind: 'pointerdown' | 'click'): void {
   target.dispatchEvent(new MouseEvent(kind, { bubbles: true }))
 }
 
+const mountSelfFocusing = (): Mounted =>
+  mountComponent(
+    DialogShell,
+    { title: 'Twice' },
+    {
+      slots: {
+        default: () =>
+          h('input', {
+            id: 'own',
+            onVnodeMounted: (node: VNode) => {
+              if (node.el instanceof HTMLElement) node.el.focus()
+            }
+          }),
+        actions: () => h('button', { class: 'btn btn-primary' }, 'Go')
+      }
+    }
+  )
+
 afterEach(() => {
   vi.restoreAllMocks()
 })
@@ -51,6 +69,50 @@ describe('DialogShell', () => {
     expect(panel.dataset['tour']).toBe('share-dialog')
     expect(mounted.findAll('.dialog-close')).toEqual([])
     expect(mounted.find('.dialog-actions .ok').textContent).toBe('OK')
+  })
+
+  it('takes focus on open: a field asking for it first, then its primary, then itself', () => {
+    const asking = mountComponent(
+      DialogShell,
+      { title: 'Name it' },
+      {
+        slots: {
+          default: () => [h('input', { id: 'plain' }), h('input', { id: 'asks', autofocus: true })],
+          actions: () => h('button', { class: 'btn btn-primary' }, 'Save')
+        }
+      }
+    )
+    expect(document.activeElement?.id).toBe('asks')
+    asking.unmount()
+    const primary = mountComponent(
+      DialogShell,
+      { title: 'Delete?' },
+      {
+        slots: {
+          default: () => h('input', { id: 'plain' }),
+          actions: () => [
+            h('button', { class: 'btn' }, 'Cancel'),
+            h('button', { class: 'btn btn-primary' }, 'Go')
+          ]
+        }
+      }
+    )
+    expect(document.activeElement?.textContent).toBe('Go')
+    primary.unmount()
+    const bare = mountComponent(
+      DialogShell,
+      { title: 'Note' },
+      { slots: { actions: () => h('button', { class: 'btn btn-primary', disabled: true }, 'Go') } }
+    )
+    const panel = bare.find('.dialog')
+    expect(document.activeElement).toBe(panel)
+    expect(panel.getAttribute('tabindex')).toBe('-1')
+  })
+
+  it('leaves focus where a field of its own already put it, and takes it again each time', () => {
+    mountSelfFocusing().unmount()
+    mountSelfFocusing()
+    expect(document.activeElement?.id).toBe('own')
   })
 
   it('closes from its close button', () => {

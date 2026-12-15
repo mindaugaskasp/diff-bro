@@ -19,6 +19,10 @@ function endsOf(shell: HTMLElement): Ends | null {
   return first && last ? { first, last } : null
 }
 
+// Shift+Tab from here leaves: the first stop, the shell itself, or outside it.
+const isBeforeFirst = (active: Element | null, ends: Ends, shell: HTMLElement): boolean =>
+  active === ends.first || active === shell || !shell.contains(active)
+
 // Where focus goes when this Tab would carry it out of the shell; null when the
 // press stays inside.
 function wrapTarget(pressed: KeyboardEvent, shell: HTMLElement): HTMLElement | null {
@@ -26,7 +30,7 @@ function wrapTarget(pressed: KeyboardEvent, shell: HTMLElement): HTMLElement | n
   const active = shell.ownerDocument.activeElement
   if (!ends) return null
   if (!pressed.shiftKey) return active === ends.last ? ends.first : null
-  return active === ends.first || !shell.contains(active) ? ends.last : null
+  return isBeforeFirst(active, ends, shell) ? ends.last : null
 }
 
 // Keeps Tab inside a dialog: the app is still rendered behind its backdrop.

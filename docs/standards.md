@@ -785,6 +785,14 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   (`src/Modules/TextTools/Domain/ToolRegistry/tools.ts`), a `Tool*.vue` panel, and a case in `TextToolDialog` /
   `QuickLookConvert` — never another dialog component. Every tool is a panel:
   there is no text-buffer/validate path left to fall back on.
+- **A dialog's main button is the rightmost one.** In every action row the
+  Cancel or Close comes first in the DOM and the primary (or the destructive
+  act, in a confirmation) last, all right-aligned; Enter still submits through
+  `type="submit"`, whatever the order. The row wraps rather than overflow the
+  panel. The shell opens with focus inside: a field with `v-focus` (never
+  `autofocus`, which fires once per page), else the primary, else the panel.
+  `e2e/dialog-layout.spec.mjs` holds every dialog to all of this in English and
+  `en-XA`.
 - **A dialog is a sheet whose body scrolls, never the dialog** (#144, Q8). The
   panel is `--bg-raised` with no edge (`--dialog-edge` is the keyline on
   contrast, beacon and volcano). The header and the `#actions` row stay put and

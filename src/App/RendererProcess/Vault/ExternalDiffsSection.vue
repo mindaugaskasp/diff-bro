@@ -69,7 +69,7 @@ const startImport = (): void => void share.importShared()
       </template>
     </SectionHeader>
     <div class="section-body">
-      <p v-if="!hasImported" class="empty">
+      <p v-if="!hasImported" class="empty-note">
         <AppIcon name="inbox" /> {{ $t('externalDiffsSection.empty') }}
       </p>
 

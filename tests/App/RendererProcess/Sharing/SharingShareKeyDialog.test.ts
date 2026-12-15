@@ -11,7 +11,7 @@ describe('SharingShareKeyDialog', () => {
     share.isKeyDialogOpen = true
     await mounted.settle()
     expect(mounted.find('.fp').textContent).toContain(OWN_FINGERPRINT)
-    mounted.find('.btn-ghost').click()
+    mounted.find('.dialog-close').click()
     expect(share.isKeyDialogOpen).toBe(false)
   })
 })

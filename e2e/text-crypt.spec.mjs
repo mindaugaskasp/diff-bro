@@ -75,16 +75,19 @@ test('the dialog seals and opens, and says a refusal in words', async ({ page })
 
   await input.fill('not a blob')
   await dialog.getByLabel('Passphrase', { exact: true }).fill('correct horse battery')
+  await dialog.getByRole('button', { name: 'Decrypt', exact: true }).click()
   await dialog.getByRole('button', { name: 'Decrypt →' }).click()
   await expect(dialog.locator('.error')).toHaveText('Not a valid encrypted blob.')
 
   await input.fill('attack at dawn')
+  await dialog.getByRole('button', { name: 'Encrypt', exact: true }).click()
   await dialog.getByRole('button', { name: 'Encrypt →' }).click()
   await expect(output).toHaveValue(/^[A-Za-z0-9+/]+=*$/)
   await expect(dialog.locator('.error')).toHaveCount(0)
 
   await dialog.getByRole('button', { name: 'Use output as input' }).click()
   await dialog.getByLabel('Passphrase', { exact: true }).fill('another passphrase')
+  await dialog.getByRole('button', { name: 'Decrypt', exact: true }).click()
   await dialog.getByRole('button', { name: 'Decrypt →' }).click()
   await expect(dialog.locator('.error')).toHaveText('Wrong passphrase, or the data is corrupted.')
 

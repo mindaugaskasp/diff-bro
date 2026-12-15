@@ -38,11 +38,11 @@ defineProps<{
     </div>
 
     <template #actions>
-      <button class="btn btn-destructive" @click="store.removePending()">
-        {{ $t('common.remove') }}
-      </button>
       <button class="btn btn-ghost" @click="store.cancelRemoval()">
         {{ $t('common.cancel') }}
+      </button>
+      <button class="btn btn-destructive" @click="store.removePending()">
+        {{ $t('common.remove') }}
       </button>
     </template>
   </DialogShell>

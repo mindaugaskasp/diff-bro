@@ -10,7 +10,7 @@ test('the Saved diffs helper text disappears after saving one diff', async ({ pa
   await showPanel(page, 'diffs')
   // "Empty" shows in several sections, so scope to the saved one.
   const saved = page.locator('.sidebar-section[data-section="saved"]')
-  const emptyText = saved.locator('.empty')
+  const emptyText = saved.locator('.empty-note')
   await expect(emptyText).toBeVisible() // fresh install
 
   await page.getByRole('button', { name: 'Paste mode' }).click()

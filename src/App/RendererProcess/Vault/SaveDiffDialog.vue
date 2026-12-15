@@ -44,7 +44,7 @@ async function onSubmit(): Promise<void> {
 </script>
 
 <template>
-  <DialogShell width="340px" :title="title" @close="cancel">
+  <DialogShell width="340px" :title="title" :should-close-on-escape="false" @close="cancel">
     <form class="dialog-form" @submit.prevent="onSubmit">
       <label>
         {{ $t('saveDiffDialog.name') }}
@@ -74,11 +74,11 @@ async function onSubmit(): Promise<void> {
         <span :class="{ off: isSecure }">{{ $t('saveDiffDialog.keptUntilYouDelete') }}</span>
       </p>
       <div class="dialog-actions">
-        <button type="submit" class="btn btn-primary">
-          {{ submitLabel }}
-        </button>
         <button type="button" class="btn btn-ghost" @click="cancel">
           {{ $t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn btn-primary">
+          {{ submitLabel }}
         </button>
       </div>
     </form>

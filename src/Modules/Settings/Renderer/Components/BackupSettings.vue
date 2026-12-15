@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ageOf } from '../../../../Shared/Ui/Row/ageOf'
+import { isJustNow } from '../../../../Shared/Ui/Row/isJustNow'
 import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
 import SettingToggle from '../../../../Shared/Ui/Control/SettingToggle.vue'
 import { BACKUP_HOURS } from '../../Domain/Backup/backupHours'
@@ -50,11 +51,14 @@ const everyHours = computed({
 
     <p v-if="latest" class="hint">
       {{
-        $t('backupSettings.lastBackup', {
-          when: ageOf(latest.at),
-          kept: backups.length,
-          size: byteSize(usedBytes)
-        })
+        $t(
+          isJustNow(latest.at) ? 'backupSettings.lastBackupJustNow' : 'backupSettings.lastBackup',
+          {
+            when: ageOf(latest.at),
+            kept: backups.length,
+            size: byteSize(usedBytes)
+          }
+        )
       }}
     </p>
     <p v-else class="hint">{{ $t('backupSettings.noBackupsYet') }}</p>
@@ -79,7 +83,11 @@ const everyHours = computed({
         :disabled="isBusy"
         @click="confirming = copy.name"
       >
-        {{ $t('backupSettings.restoreFrom', { when: ageOf(copy.at) }) }}
+        {{
+          isJustNow(copy.at)
+            ? $t('backupSettings.restoreJustNow')
+            : $t('backupSettings.restoreFrom', { when: ageOf(copy.at) })
+        }}
       </button>
     </div>
 
@@ -88,11 +96,11 @@ const everyHours = computed({
         {{ $t('backupSettings.restoringReplacesYourSnippetsAnd') }}
       </p>
       <div class="dialog-actions">
-        <button class="btn btn-destructive btn-sm" :disabled="isBusy" @click="restore(confirming)">
-          {{ $t('backupSettings.replaceThem') }}
-        </button>
         <button class="btn btn-ghost btn-sm" @click="confirming = ''">
           {{ $t('common.cancel') }}
+        </button>
+        <button class="btn btn-destructive btn-sm" :disabled="isBusy" @click="restore(confirming)">
+          {{ $t('backupSettings.replaceThem') }}
         </button>
       </div>
     </template>

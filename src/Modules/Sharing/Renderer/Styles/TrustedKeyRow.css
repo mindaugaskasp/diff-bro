@@ -96,8 +96,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Room for the slant: overflow: hidden cut the last italic letter off. */
 .mail:not(.set) span {
   font-style: italic;
+  padding-inline-end: 0.2em;
 }
 .mail:hover {
   color: var(--text);

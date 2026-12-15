@@ -44,10 +44,10 @@ onBeforeUnmount(() => {
       @editing="editingCount += $event ? 1 : -1"
     />
     <template #actions>
+      <button class="btn btn-ghost" @click="close">{{ $t('common.close') }}</button>
       <button class="btn btn-primary" @click="store.addKey()">
         {{ $t('share.trustedKeysDialog.addKey') }}
       </button>
-      <button class="btn btn-ghost" @click="close">{{ $t('common.close') }}</button>
     </template>
   </DialogShell>
 </template>

@@ -76,11 +76,11 @@ const close = (): void => {
     </div>
 
     <template #actions>
-      <button v-if="!replacedBy" class="btn btn-destructive" :disabled="isBusy" @click="rotate">
-        {{ $t('share.rotateKeyDialog.replaceMyKey') }}
-      </button>
       <button class="btn btn-ghost" @click="close">
         {{ replacedBy ? $t('common.done') : $t('common.cancel') }}
+      </button>
+      <button v-if="!replacedBy" class="btn btn-destructive" :disabled="isBusy" @click="rotate">
+        {{ $t('share.rotateKeyDialog.replaceMyKey') }}
       </button>
     </template>
   </DialogShell>

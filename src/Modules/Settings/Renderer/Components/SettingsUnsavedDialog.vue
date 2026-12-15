@@ -14,14 +14,14 @@ const emit = defineEmits<{ answer: [choice: 'save' | 'discard' | 'keep'] }>()
   >
     <p class="dialog-note">{{ $t('settingsDialog.unsaved.body') }}</p>
     <template #actions>
-      <button class="btn btn-primary" @click="emit('answer', 'save')">
-        {{ $t('settingsDialog.unsaved.save') }}
+      <button class="btn btn-ghost" @click="emit('answer', 'keep')">
+        {{ $t('settingsDialog.unsaved.keepEditing') }}
       </button>
       <button class="btn" @click="emit('answer', 'discard')">
         {{ $t('settingsDialog.unsaved.discard') }}
       </button>
-      <button class="btn btn-ghost" @click="emit('answer', 'keep')">
-        {{ $t('settingsDialog.unsaved.keepEditing') }}
+      <button class="btn btn-primary" @click="emit('answer', 'save')">
+        {{ $t('settingsDialog.unsaved.save') }}
       </button>
     </template>
   </DialogShell>

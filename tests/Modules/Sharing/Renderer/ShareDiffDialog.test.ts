@@ -88,6 +88,7 @@ describe('ShareDiffDialog, before any key is trusted', () => {
 
   it('lets the diff go from Cancel, and from Escape as any dialog does', async () => {
     const { world, mounted } = await openDialog([])
+    expect(buttonNamed('Cancel')?.className).toBe('btn')
     await click(mounted, 'Cancel')
     expect(world.store.entryId).toBeNull()
     world.store.shareEntry('entry-2')
@@ -106,6 +107,16 @@ describe('ShareDiffDialog, picking', () => {
     world.store.shareSnippet({ id: 'snippet-1' })
     await mounted.settle()
     expect(titleOf(mounted)).toBe('Share snippet')
+  })
+
+  it('counts the people picked in the note, and asks for one while none is', async () => {
+    const { mounted } = await openDialog([ANA, BEN])
+    const note = (): string => mounted.find('.dialog-note').textContent
+    expect(note()).toContain('Pick who can open it.')
+    await pick(mounted, 'Ana')
+    expect(note()).toContain('only the chosen recipient can open it')
+    await pick(mounted, 'Ben')
+    expect(note()).toContain('One file only these 2 can open')
   })
 
   it('picks the only key there is', async () => {

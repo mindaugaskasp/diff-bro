@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // The shell every modal shares: backdrop, header, action row, Escape and a focus trap.
 import { type StyleValue, computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { presentOf } from '../../Kernel/presentOf'
 import AppIcon from '../Icons/AppIcon.vue'
 import { OPEN_DIALOG_COUNT } from './openDialogCount'
 import type { DialogSize } from './resizeCentered'
 import { RESIZE_GRIPS } from './resizeGrips'
+import { takeFocus } from './takeFocus'
 import { trapTab } from './trapTab'
 import { useBackdropClose } from './useBackdropClose'
 import { useDialogResize } from './useDialogResize'
@@ -80,6 +82,7 @@ function onKeydown(pressed: KeyboardEvent): void {
 onMounted(() => {
   window.addEventListener('keydown', onKeydown, true)
   OPEN_DIALOG_COUNT.value += 1
+  takeFocus(presentOf(panel.value, 'the dialog panel'))
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown, true)
@@ -101,6 +104,7 @@ onBeforeUnmount(() => {
       :style="panelStyle"
       role="dialog"
       aria-modal="true"
+      tabindex="-1"
       :aria-label="title"
     >
       <div class="dialog-header">

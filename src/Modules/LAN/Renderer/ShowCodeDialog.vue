@@ -53,7 +53,7 @@ async function copy(): Promise<void> {
     </div>
     <template #actions>
       <span class="spacer" />
-      <button type="button" class="btn btn-ghost" @click="store.cancelPairing()">
+      <button type="button" class="btn" @click="store.cancelPairing()">
         {{ $t('common.cancel') }}
       </button>
     </template>

@@ -51,6 +51,13 @@ afterEach(() => {
 })
 
 describe('ErrorReportDialog', () => {
+  it('says where the error went, and nothing about where it did not', () => {
+    const { mounted } = mountDialog('')
+    expect(mounted.find('.dialog-note').textContent).toBe(
+      'Diff Bro hit an unexpected error and wrote it to a log. If it keeps happening, please report it so it can be fixed: copy the log and paste it into the issue.'
+    )
+  })
+
   it('shows the last error and reports it by its message', async () => {
     const { asked, mounted } = mountDialog('')
     useErrorStore().lastError = { message: 'boom', when: 1 }

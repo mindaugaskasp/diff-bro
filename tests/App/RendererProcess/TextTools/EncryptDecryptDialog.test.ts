@@ -64,6 +64,14 @@ const inputText = (mounted: Mounted): string =>
 const outputText = (mounted: Mounted): string =>
   mounted.find('textarea[readonly]', HTMLTextAreaElement).value
 
+async function chooseMode(mounted: Mounted, name: 'Encrypt' | 'Decrypt'): Promise<void> {
+  buttonNamed(name).click()
+  await mounted.settle()
+}
+
+const primaries = (mounted: Mounted): string[] =>
+  mounted.findAll('.btn-primary').map((button) => button.textContent.trim())
+
 async function chooseRawKey(mounted: Mounted): Promise<void> {
   const select = mounted.find('select', HTMLSelectElement)
   select.value = 'rawkey'
@@ -72,6 +80,35 @@ async function chooseRawKey(mounted: Mounted): Promise<void> {
 }
 
 describe('EncryptDecryptDialog', () => {
+  it('switches between encrypt and decrypt, with one primary that runs the mode', async () => {
+    const { mounted } = mountDialog(() => Promise.resolve(''))
+    const modes = mounted
+      .findAll('.seg-opt')
+      .map((option) => [option.textContent.trim(), option.getAttribute('aria-pressed')])
+    expect(modes).toEqual([
+      ['Encrypt', 'true'],
+      ['Decrypt', 'false']
+    ])
+    expect(primaries(mounted)).toEqual(['Encrypt →'])
+    expect(mounted.find('.dialog-note').textContent.trim()).toBe(
+      'A passphrase encrypts with authenticated AES-256-GCM, so tampering is always detected on decrypt.'
+    )
+    await chooseMode(mounted, 'Decrypt')
+    expect(primaries(mounted)).toEqual(['Decrypt →'])
+  })
+
+  it('offers a raw key only to decrypt, and leaves it when encrypt is chosen', async () => {
+    const { mounted } = mountDialog(() => Promise.resolve(''))
+    const rawKey = (): HTMLOptionElement =>
+      mounted.find('option[value="rawkey"]', HTMLOptionElement)
+    expect(rawKey().disabled).toBe(true)
+    await chooseMode(mounted, 'Decrypt')
+    expect(rawKey().disabled).toBe(false)
+    await chooseRawKey(mounted)
+    await chooseMode(mounted, 'Encrypt')
+    expect(mounted.find('select', HTMLSelectElement).value).toBe('passphrase')
+  })
+
   it('encrypts the input with the passphrase, busy until main answers', async () => {
     const answers: ((sealed: string) => void)[] = []
     const { asked, mounted } = mountDialog(
@@ -95,6 +132,7 @@ describe('EncryptDecryptDialog', () => {
     await fill(mounted, 'label > textarea', '')
     await mounted.settle()
     expect(buttonNamed('Encrypt →').disabled).toBe(true)
+    await chooseMode(mounted, 'Decrypt')
     expect(buttonNamed('Decrypt →').disabled).toBe(true)
   })
 
@@ -102,6 +140,7 @@ describe('EncryptDecryptDialog', () => {
     const { mounted } = mountDialog(() => Promise.resolve(''))
     await fill(mounted, 'label > textarea', 'BLOB')
     await fill(mounted, 'input[type="password"]', PASSPHRASE)
+    await chooseMode(mounted, 'Decrypt')
     buttonNamed('Decrypt →').click()
     await mounted.settle()
     expect(outputText(mounted)).toBe('opened')
@@ -123,6 +162,7 @@ describe('EncryptDecryptDialog', () => {
   it('asks for a raw key and IV, warns it is unauthenticated, and cannot encrypt', async () => {
     const { mounted } = mountDialog(() => Promise.resolve(''))
     await fill(mounted, 'label > textarea', 'BLOB')
+    await chooseMode(mounted, 'Decrypt')
     await chooseRawKey(mounted)
     expect(mounted.findAll('input[type="password"]')).toEqual([])
     expect(mounted.find('p.warn').textContent).toContain('unauthenticated')
@@ -135,6 +175,7 @@ describe('EncryptDecryptDialog', () => {
   it('decrypts with the raw key and IV typed in', async () => {
     const { mounted } = mountDialog(() => Promise.resolve(''))
     await fill(mounted, 'label > textarea', 'BLOB')
+    await chooseMode(mounted, 'Decrypt')
     await chooseRawKey(mounted)
     await fill(mounted, 'input[placeholder^="32 bytes"]', 'KEY')
     await fill(mounted, 'input[placeholder^="16 bytes"]', 'IV')
@@ -167,6 +208,27 @@ describe('EncryptDecryptDialog', () => {
     mounted.find('label > textarea').dispatchEvent(drop)
     await mounted.settle()
     expect(inputText(mounted)).toBe('from the file')
+  })
+
+  it('closes on a backdrop press only while it holds nothing typed', async () => {
+    const { mounted } = mountDialog(() => Promise.resolve(''))
+    const shell = useUiStore()
+    const pressBackdrop = (): void => {
+      const backdrop = mounted.find('.dialog-backdrop')
+      backdrop.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
+      backdrop.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    }
+    shell.showCryptDialog = true
+    await fill(mounted, 'label > textarea', 'words')
+    pressBackdrop()
+    expect(shell.showCryptDialog).toBe(true)
+    await fill(mounted, 'label > textarea', '')
+    await fill(mounted, 'input[type="password"]', PASSPHRASE)
+    pressBackdrop()
+    expect(shell.showCryptDialog).toBe(true)
+    await fill(mounted, 'input[type="password"]', '')
+    pressBackdrop()
+    expect(shell.showCryptDialog).toBe(false)
   })
 
   it('closes from its Close button', async () => {

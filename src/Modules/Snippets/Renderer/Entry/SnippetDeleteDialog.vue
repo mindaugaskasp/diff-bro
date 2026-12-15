@@ -68,15 +68,15 @@ const isDestructive = computed(() => !isTag.value || (shouldDeleteEntries.value 
     </p>
 
     <template #actions>
+      <button class="btn btn-ghost" @click="store.cancelDelete()">
+        {{ $t('common.cancel') }}
+      </button>
       <button class="btn btn-destructive" @click="store.confirmDelete(shouldDeleteEntries)">
         {{
           isDestructive && isTag && shouldDeleteEntries
             ? $t('snippetDeleteDialog.deleteTagAnd', { total })
             : $t('snippetDeleteDialog.delete')
         }}
-      </button>
-      <button class="btn btn-ghost" @click="store.cancelDelete()">
-        {{ $t('common.cancel') }}
       </button>
     </template>
   </DialogShell>

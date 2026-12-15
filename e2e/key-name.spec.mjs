@@ -78,7 +78,7 @@ test('a key name stored before the 40-character cap reopens the naming dialog', 
     await expect(dialog).toBeVisible()
     await expect(dialog.getByText('Keep the name to 40 characters or fewer')).toBeVisible()
     await expect(page.getByText('Something went wrong')).toHaveCount(0)
-    await page.keyboard.press('Escape')
+    await dialog.getByRole('button', { name: 'Close', exact: true }).click()
     await expect(dialog).toBeHidden()
   }
 })

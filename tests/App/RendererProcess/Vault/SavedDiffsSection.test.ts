@@ -68,7 +68,7 @@ async function markNewRow(mounted: Shown, id: string): Promise<void> {
 describe('SavedDiffsSection', () => {
   it('offers a new comparison while nothing of yours is saved', () => {
     const mounted = mountSection([savedDiffOf('sent', { from: 'Ana' })])
-    expect(mounted.find('.empty-cta p').textContent.trim()).toBe('Empty')
+    expect(mounted.find('.empty-cta .empty-note').textContent.trim()).toBe('Empty')
     mounted.find('.empty-cta button').click()
     expect(useDiffStore().mode).toBe('paste')
   })

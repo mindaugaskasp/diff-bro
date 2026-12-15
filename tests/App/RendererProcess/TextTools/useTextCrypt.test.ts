@@ -115,6 +115,30 @@ describe('decrypting text', () => {
   })
 })
 
+describe('running the chosen direction', () => {
+  it('encrypts by default, and decrypts once decrypt is chosen', async () => {
+    const client = clientOf()
+    const crypt = useTextCrypt(client, ref('text'))
+    crypt.passphrase.value = 'a long enough passphrase'
+    expect(crypt.direction.value).toBe('encrypt')
+    await crypt.run()
+    expect(client.encryptText).toHaveBeenCalledWith('text', 'a long enough passphrase')
+    crypt.chooseDirection('decrypt')
+    await crypt.run()
+    expect(client.decryptText).toHaveBeenCalledWith('text', 'a long enough passphrase')
+  })
+
+  it('goes back to a passphrase when encrypt is chosen over a raw key, which only decrypts', () => {
+    const crypt = useTextCrypt(clientOf(), ref('text'))
+    crypt.chooseDirection('decrypt')
+    crypt.keyMode.value = 'rawkey'
+    crypt.chooseDirection('decrypt')
+    expect(crypt.keyMode.value).toBe('rawkey')
+    crypt.chooseDirection('encrypt')
+    expect([crypt.direction.value, crypt.keyMode.value]).toEqual(['encrypt', 'passphrase'])
+  })
+})
+
 describe('using the output as the input', () => {
   it('moves the output into the input and clears the output and the error', () => {
     const input = ref('first')

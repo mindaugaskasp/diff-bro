@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { ConfigBackupStore } from './ConfigBackupStore'
+import { vFocus } from '../../../Shared/Ui/Focus/vFocus'
 
 const props = defineProps<{ store: ConfigBackupStore }>()
 
@@ -34,6 +35,7 @@ async function submit(): Promise<void> {
         ? $t('configBackupDialog.backUpConfiguration')
         : $t('configBackupDialog.restoreConfiguration')
     "
+    :should-close-on-escape="false"
     @close="close"
   >
     <form class="dialog-form" @submit.prevent="submit">
@@ -50,20 +52,14 @@ async function submit(): Promise<void> {
       </p>
       <label>
         {{ $t('configBackup.dialog.passphrase') }}
-        <input
-          v-model="passphrase"
-          type="password"
-          autocomplete="off"
-          spellcheck="false"
-          autofocus
-        />
+        <input v-model="passphrase" v-focus type="password" autocomplete="off" spellcheck="false" />
       </label>
       <div class="dialog-actions">
-        <button type="submit" class="btn btn-primary" :disabled="!passphrase || isBusy">
-          {{ isBackup ? $t('configBackupDialog.backUp') : $t('configBackupDialog.restore') }}
-        </button>
         <button type="button" class="btn btn-ghost" @click="close">
           {{ $t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn btn-primary" :disabled="!passphrase || isBusy">
+          {{ isBackup ? $t('configBackupDialog.backUp') : $t('configBackupDialog.restore') }}
         </button>
       </div>
     </form>

@@ -46,7 +46,7 @@ test('Mine and Received are the Diffs header, not a row of their own', async ({ 
 // How far the empty note's own content sits off its section's centre line.
 const emptyOffCentre = (page) =>
   page.locator('.diffs-panel .section-body').evaluate((body) => {
-    const line = body.querySelector('.empty .app-icon').parentElement
+    const line = body.querySelector('.empty-note')
     const range = document.createRange()
     range.selectNodeContents(line)
     const content = range.getBoundingClientRect()
@@ -58,7 +58,7 @@ test('an empty Received list centres its note, as an empty Mine does', async ({ 
   await navItem(page, 'Diffs').click()
   expect(await emptyOffCentre(page)).toBeLessThanOrEqual(2)
   await page.getByRole('button', { name: /^Received/ }).click()
-  await expect(page.locator('.diffs-panel .empty')).toBeVisible()
+  await expect(page.locator('.diffs-panel .empty-note')).toBeVisible()
   expect(await emptyOffCentre(page)).toBeLessThanOrEqual(2)
 })
 
@@ -72,13 +72,13 @@ const emptyLibrary = test.extend({
 })
 
 emptyLibrary('an empty Home says Empty, centred, and offers no tools', async ({ page }) => {
-  const note = page.locator('.home .home-none')
+  const note = page.locator('.home .empty-note')
   await expect(note).toHaveText('Empty')
   await expect(page.locator('.home .tile')).toHaveCount(0)
   await expect(page.locator('.home .home-head')).toHaveCount(0)
   const offCentre = await page.locator('.home').evaluate((home) => {
     const range = document.createRange()
-    range.selectNodeContents(home.querySelector('.home-none'))
+    range.selectNodeContents(home.querySelector('.empty-note'))
     const content = range.getBoundingClientRect()
     const box = home.getBoundingClientRect()
     return Math.abs(content.left + content.width / 2 - (box.left + box.width / 2))

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { PickerModel } from './PickerModel'
+import { vFocus } from '../../../Shared/Ui/Focus/vFocus'
 
 // The recipient list at scale. Only the rows filter: who is picked sits above
 // them and ignores the query, or picking someone and then searching would
@@ -54,10 +55,10 @@ const reservedRows = computed(() => Math.min(props.picker.total.value, MAX_VISIB
         <AppIcon name="search" />
         <input
           v-model="query"
+          v-focus
           type="search"
           :placeholder="$t('share.recipientPicker.searchRecipients')"
           spellcheck="false"
-          autofocus
           :aria-label="$t('share.recipientPicker.searchRecipients2')"
           @keydown="pressKey"
         />

@@ -24,11 +24,11 @@ const pending = computed(() => props.store.pendingDelete)
       </i18n-t>
     </p>
     <template #actions>
-      <button class="btn btn-destructive" @click="store.confirmDelete()">
-        {{ $t('vaultCategoryDeleteDialog.delete') }}
-      </button>
       <button class="btn btn-ghost" @click="store.cancelDelete()">
         {{ $t('common.cancel') }}
+      </button>
+      <button class="btn btn-destructive" @click="store.confirmDelete()">
+        {{ $t('vaultCategoryDeleteDialog.delete') }}
       </button>
     </template>
   </DialogShell>

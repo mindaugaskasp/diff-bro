@@ -2,6 +2,7 @@
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { SnippetStore } from '../Library/SnippetStore'
 import { type FillDesk, useSnippetFill } from './useSnippetFill'
+import { vFocus } from '../../../../Shared/Ui/Focus/vFocus'
 
 const props = defineProps<{ store: SnippetStore; desk: FillDesk }>()
 
@@ -15,6 +16,7 @@ const marker = '{{…}}'
     width="440px"
     tour="fill-dialog"
     :title="$t('snippetFillDialog.fillInTitle', { name })"
+    :should-close-on-escape="false"
     @close="close"
   >
     <form class="dialog-form" @submit.prevent="copyFilled">
@@ -26,18 +28,18 @@ const marker = '{{…}}'
         <span class="fill-name">{{ blank }}</span>
         <input
           v-model="values[blank]"
+          v-focus="index === 0"
           type="text"
           spellcheck="false"
-          :autofocus="index === 0"
           :placeholder="`value for ${blank}`"
         />
       </label>
       <div class="dialog-actions">
-        <button type="submit" class="btn btn-primary">
-          {{ $t('snippetFillDialog.copyFilled') }}
-        </button>
         <button type="button" class="btn btn-ghost" @click="close">
           {{ $t('common.cancel') }}
+        </button>
+        <button type="submit" class="btn btn-primary">
+          {{ $t('snippetFillDialog.copyFilled') }}
         </button>
       </div>
     </form>

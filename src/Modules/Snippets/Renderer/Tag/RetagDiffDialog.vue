@@ -41,10 +41,10 @@ function submit(): void {
       <TagChipsField ref="tagField" :store="store" :initial="pending.tags" />
     </form>
     <template #actions>
-      <button class="btn btn-primary" @click="submit">{{ $t('retagDiffDialog.saveTags') }}</button>
       <button class="btn btn-ghost" @click="emit('cancel')">
         {{ $t('common.cancel') }}
       </button>
+      <button class="btn btn-primary" @click="submit">{{ $t('retagDiffDialog.saveTags') }}</button>
     </template>
   </DialogShell>
 </template>

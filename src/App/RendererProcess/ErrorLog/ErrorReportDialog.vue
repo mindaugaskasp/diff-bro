@@ -28,11 +28,7 @@ const report = (): void => void window.api.reportIssue(store.lastError?.message)
 
 <template>
   <DialogShell width="460px" :title="$t('errorReportDialog.somethingWentWrong')" @close="close">
-    <i18n-t keypath="errorReportDialog.intro" tag="p" class="dialog-note">
-      <template #local
-        ><strong>{{ $t('errorReportDialog.machineOnly') }}</strong></template
-      >
-    </i18n-t>
+    <p class="dialog-note">{{ $t('errorReportDialog.intro') }}</p>
     <p v-if="store.lastError" class="err-msg">{{ store.lastError.message }}</p>
 
     <template #actions>

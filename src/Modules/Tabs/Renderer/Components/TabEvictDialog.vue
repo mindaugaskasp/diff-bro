@@ -27,11 +27,11 @@ const name = computed(() =>
       </i18n-t>
     </p>
     <template #actions>
-      <button class="btn btn-destructive" @click="store.confirmEvict()">
-        {{ $t('tabEvictDialog.closeAndOpen') }}
-      </button>
       <button class="btn btn-ghost" @click="store.cancelEvict()">
         {{ $t('tabEvictDialog.keepItOpen') }}
+      </button>
+      <button class="btn btn-destructive" @click="store.confirmEvict()">
+        {{ $t('tabEvictDialog.closeAndOpen') }}
       </button>
     </template>
   </DialogShell>

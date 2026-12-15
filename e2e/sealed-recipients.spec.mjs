@@ -133,8 +133,8 @@ test('the file button keeps its button classes in another language', async ({ pa
   await row.getByRole('button', { name: PSEUDO.savedDiffRow.shareAsSealedFile }).click()
   const picker = page.locator('.dialog:has(.picker)')
   await picker.locator('.recipient input[type=checkbox]').check()
-  // Nobody picked has an address, so the file button leads the row.
-  const fileButton = picker.locator('.dialog-actions button').first()
+  // Nobody picked has an address, so the file button ends the row.
+  const fileButton = picker.locator('.dialog-actions button').last()
   await expect(fileButton).toBeEnabled()
   await expect(fileButton).toHaveClass(/(^|\s)btn(\s|$)/)
   await expect(fileButton).toHaveClass(/btn-primary/)

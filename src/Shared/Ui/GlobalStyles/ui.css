@@ -66,6 +66,21 @@
 .actions-slot .btn-icon {
   color: var(--text);
 }
+/* The quiet line an empty list shows: an inbox icon and a word, centred. */
+.empty-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--row-gutter) var(--space-3);
+  font-size: var(--font-sm);
+  color: var(--text-hint);
+}
+.empty-note .app-icon {
+  width: 15px;
+  height: 15px;
+}
 /* An EMPTY section has no rows to compete with, so it can afford the real
    button — which is the cold-start case: open the app, want to add something. */
 /* Compact on purpose: an empty section still sits in a dense column, and at 88px
@@ -557,16 +572,23 @@
   left: 0;
   cursor: nesw-resize;
 }
+.dialog:focus {
+  outline: none;
+}
 .dialog-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-4);
 }
 .dialog h3 {
   margin: 0;
   font-size: var(--font-lg);
   font-weight: 600;
+}
+/* Padded to the close button's height, so a wrapped title keeps the × on its first line. */
+.dialog-header h3 {
+  padding-block: calc((var(--control-h-sm) - 1lh) / 2);
 }
 .dialog-close {
   display: inline-flex;
@@ -612,6 +634,7 @@
 }
 .dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   justify-content: flex-end;
 }
@@ -636,6 +659,16 @@
   padding: 6px 8px;
   font-family: inherit;
   font-size: var(--font-md);
+}
+/* :where keeps this at the specificity of the rule above, so a field styled on purpose still wins. */
+.dialog
+  input:where(
+    :not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'])
+  ),
+.dialog select {
+  height: var(--control-h);
+  box-sizing: border-box;
+  padding-block: 0;
 }
 /* Dialog textareas are all code-ish input: monospace, user-resizable, and tall
    enough to be worth typing into. */
@@ -948,6 +981,9 @@ button.tag-chip:hover .usb-tct {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 0 var(--space-2) 0 8px;
+}
+.dialog .field-search {
+  height: var(--control-h);
 }
 .field-search:focus-within {
   border-color: var(--accent);
