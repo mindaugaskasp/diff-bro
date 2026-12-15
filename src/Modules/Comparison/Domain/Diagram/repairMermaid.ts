@@ -1,10 +1,6 @@
 import { stripMermaidFence } from './stripMermaidFence'
 
-// What a copy and paste does to a diagram, never its grammar. Each rule
-// puts back the character another one replaced, which is why they are safe
-// to run unasked on someone's text: a diagram that was simply wrong stays
-// wrong. Only a dash shaped like an arrow is touched: an em dash inside a
-// label is the author's writing.
+// Each rule only undoes a paste substitution, so it is safe to run on text unasked.
 const REPAIRS: readonly (readonly [RegExp, string])[] = [
   [/[  -  ]/gu, ' '],
   [/[—–](?=>)/gu, '--'],

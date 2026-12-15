@@ -15,11 +15,7 @@ export interface Derived {
 const isDetectionAsked = (entry: Deriving): boolean =>
   entry.language === undefined || entry.language === '' || entry.language === 'auto'
 
-// The two fields derived from a snippet's text, which is in hand only while
-// it is open. An auto snippet is detected again and not merely filled in:
-// one saved before the detector could read its language kept that verdict
-// until somebody edited it. Both fields answer one question, so a detection
-// that moves one moves the other.
+// Re-detected, not just filled in: an early save kept a stale language until edited.
 export function derivedFrom(
   ...[entry, content, detect]: [Deriving, string, (content: string) => string]
 ): Derived {

@@ -24,11 +24,7 @@ export function useSnippetDiffSync(store: SnippetStore, desk: ComparisonDesk): v
     const id = desk.snippetIdOf(side)
     return id === null ? undefined : store.entries.find((entry): entry is Linked => entry.id === id)
   }
-  // Keyed on the sealed box and not on when it was edited: a time has
-  // millisecond granularity, so an edit in the millisecond a snippet was made
-  // left the pane stale. The nonce is fresh on every seal. The name rides
-  // along because it is the side's label. A deleted snippet leaves the
-  // comparison standing: its content is the reader's until they clear it.
+  // Keyed on the seal nonce, not edit time: an edit within the same millisecond was missed.
   const stamps = (): string =>
     SIDES.map((side) => {
       const entry = entryOf(side)

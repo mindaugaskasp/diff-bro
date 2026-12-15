@@ -30,11 +30,7 @@ function anchoredParts(
   return isWorthIt ? anchorSplit({ pairs, chosen }, region) : null
 }
 
-// A region whose ends no longer match, aligned as well as can be afforded.
-// Exact wherever it fits: anchoring makes a hopeless region tractable, it
-// does not align it better, so it is the fallback and never the first
-// choice. A region that is neither is one differing run, aligned by row,
-// which is what a diff already means.
+// Anchoring makes a hopeless region tractable, not better aligned, so it is the fallback.
 export function plannedMiddle(
   ...[sides, region, budget]: [Sides, Region, AlignmentBudget]
 ): AlignmentPart[] {

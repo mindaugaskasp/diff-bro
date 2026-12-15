@@ -27,11 +27,7 @@ function joinedRows(strips: readonly Bitmap[], byteLength: number): Uint8Array {
   return rows
 }
 
-// The strips of a tall picture joined top to bottom: raw rows, so a join
-// is one after another. Null where they cannot be one picture. The sizes
-// are checked from what each strip says of itself before any row is
-// touched: the point is not to hold a picture too large, not to notice
-// afterwards.
+// Sizes are checked from what each strip says before any row is touched, never afterwards.
 export function stitchBitmaps(strips: readonly Bitmap[]): Bitmap | null {
   const width = strips[0]?.width ?? 0
   const height = stackedHeight(strips, width)

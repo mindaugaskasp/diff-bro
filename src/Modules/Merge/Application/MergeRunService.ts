@@ -113,11 +113,7 @@ export class MergeRunService {
     return { kind: 'shown', shown: { ...named, ...sides, ...place } }
   }
 
-  // No repository behind a launch means the list of the run before it, and
-  // the row that run had open, must not survive into it: left standing, this
-  // launch's Save would write that repository's file. The list decides the
-  // position: a count of launches is one only while a single walk is all
-  // that ever happened.
+  // Without a repository the last run's list must go, or Save writes that repository's file.
   private async placeOf(found: Located | null): Promise<Place | 'answered'> {
     const { walk, answers } = this.ports
     if (!found) {

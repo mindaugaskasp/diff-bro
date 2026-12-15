@@ -13,11 +13,7 @@ const SCRIPT = [
   '[System.Windows.Forms.Clipboard]::SetFileDropList($paths)'
 ].join('\n')
 
-// A shell paste on Windows needs the predefined CF_HDROP, which Electron cannot
-// write: writeBuffer('CF_HDROP') registers a private format of the same name,
-// and each writeBuffer replaces the whole clipboard, so a descriptor pair never
-// coexists. PowerShell's SetFileDropList writes the real one. A fenced
-// subprocess hand-off (hard rule 7): the path is computed in main.
+// Electron cannot write the real CF_HDROP; this subprocess is fenced by hard rule 7.
 export function windowsFileDropListCommand(): Command {
   return {
     command: 'powershell.exe',

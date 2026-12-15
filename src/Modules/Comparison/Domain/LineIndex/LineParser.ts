@@ -8,13 +8,7 @@ const CARRIAGE_RETURN = 0x0d
 // its terminator, and its digest.
 export type LineSink = (offset: number, length: number, digest: Digest) => void
 
-// Parses a byte stream into lines: fed chunks in order, then ended. No file here,
-// so a line, a CRLF or a lone CR straddling two reads can be tested.
-//
-// Lines are git's, not an editor's: a terminator ends the line it follows,
-// so "a\n" is one line and "a\nb" is two. Only LF terminates; a CR is
-// content unless it comes right before an LF, which keeps a CRLF file from
-// showing a stray carriage return on every line.
+// git's lines, not an editor's: only LF ends one, and a CR before it is dropped.
 export class LineParser {
   private readonly hash = new DigestBuilder()
   private offset = 0

@@ -1,10 +1,6 @@
 import type { Version } from '../History/Version'
 
-// A snippet as the store file holds it, under the file's own names. Only its
-// content is sealed; the rest is plain so a row can be drawn without the key.
-// The box is bound to the id, the salt and when it was made, which never
-// change. What a row reads is always there; what an older build or a hand on
-// the file may have left out is not.
+// Only content is sealed, so a row draws without the key; an older file may lack any field.
 export interface SnippetEntry {
   id?: string
   aadSalt?: string

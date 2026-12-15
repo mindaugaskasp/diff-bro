@@ -14,12 +14,7 @@ function joinedSegments(segments: readonly Segment[], next: Segment): Segment[] 
   return [...segments.slice(0, -1), stableSegment([...last.raw, ...next.raw])]
 }
 
-// The parse with marker-shaped prose put back as text. A document about
-// merge conflicts holds marker lines the parser cannot tell from git's, and
-// answering that "conflict" would drop half of it unseen. git never writes
-// markers into the index, so a block one of the pristine sides already holds
-// was in the file all along. With no sides nothing is put back: guessing
-// would drop a real conflict.
+// git never writes markers into the index, so a block a pristine side holds is prose.
 export function withoutProseConflicts(
   ...[parsed, text, sides]: [ParsedConflicts | null, string | null | undefined, Pristine?]
 ): ParsedConflicts | null {

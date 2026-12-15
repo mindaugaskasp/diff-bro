@@ -12,11 +12,7 @@ export interface OpenTab {
 
 const NEW_TAB: OpenTarget = { isNewTab: true, side: 'left' }
 
-// Where the next file opened from outside goes: the left, then the right,
-// then a new tab. Worked out and never counted: a counter is wrong for
-// good once a tab is closed or a file dropped between two opens. Only a
-// tab this flow opened carries on: filling the right of a comparison set
-// up by hand would write over the reader's work.
+// Worked out, never counted: a counter goes wrong for good once a tab closes.
 export function openWithTarget(tab: OpenTab): OpenTarget {
   if (!tab.isOpenWithTab) return NEW_TAB
   if (!tab.hasLeft) return { isNewTab: false, side: 'left' }

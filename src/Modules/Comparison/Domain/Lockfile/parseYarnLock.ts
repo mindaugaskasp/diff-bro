@@ -24,11 +24,7 @@ const VERSION_LINE = /^\s+version\s+"?([^"\s]+)"?/u
 const versionIn = (line: string, name: string): string | undefined =>
   name === '' ? undefined : VERSION_LINE.exec(line)?.[1]
 
-// yarn.lock version 1, a text format of its own and not YAML. Blocks are
-// set apart by blank lines; a block's header is one or more `name@range`
-// specs ending in a colon, which all resolve to one package, and its
-// version line is the resolved version. It records ranges, never which of
-// them the manifest asked for.
+// yarn.lock v1 is a format of its own, not YAML.
 export function parseYarnLock(text: string): ParsedLock | null {
   const packages: LockPackage[] = []
   let name = ''

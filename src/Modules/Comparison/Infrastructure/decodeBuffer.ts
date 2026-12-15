@@ -15,11 +15,7 @@ function decoderFor(label: string): TextDecoder | null {
   }
 }
 
-// A file's bytes as text, by the encoding a detector guessed: a hint, and
-// not a promise the platform knows it, so an unknown one falls back to
-// UTF-8. The decoder strips a byte order mark and puts U+FFFD for bytes that
-// do not decode, and reads ISO-8859-1 as the Windows page a file of that age
-// almost always meant.
+// The detector's label is a hint: one the platform does not know falls back to UTF-8.
 export function decodeBuffer(bytes: Uint8Array, label: string | null): Decoded {
   const decoder = label === null || label === '' ? null : decoderFor(label)
   return decoder && label !== null

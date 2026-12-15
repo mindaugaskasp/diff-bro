@@ -1,8 +1,4 @@
-// The colours a row can be painted with. A name is what gets kept, not a hex:
-// the palette can be retuned without migrating a library, and a kept name
-// that is not one of these is not a colour. Six and not twenty: at row scale
-// the wash carries hue weakly, and a picker offering a distinction the eye
-// cannot make wastes the reader's time.
+// Kept by name, not hex, so the palette can be retuned without migrating a library.
 export const ROW_COLORS: readonly {
   readonly id: string
   readonly hex: string

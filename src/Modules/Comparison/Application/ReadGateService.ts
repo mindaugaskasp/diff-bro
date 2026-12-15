@@ -4,11 +4,7 @@ import type { PathRules } from './Ports/PathRules'
 // forgetting the oldest never revokes a path still in use.
 const MAX_ALLOWED_PATHS = 64
 
-// The provenance allowlist. A window is assumed compromised, and a raw path
-// from it would read any file the person can: keys, the vault. So a path is
-// readable only once something the person did vouched for it, the open
-// dialog, a real drop, the clipboard or the app's own command line, and
-// never when it lies in the profile folder, however it was vouched for.
+// A window is assumed compromised: only a vouched-for path reads, never one in the profile.
 export class ReadGateService {
   private readonly allowed = new Set<string>()
 

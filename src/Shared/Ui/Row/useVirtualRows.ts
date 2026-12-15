@@ -40,11 +40,7 @@ function watchBox(element: Ref<ScrollBox | null>, measure: () => void): () => vo
   return detach
 }
 
-// Only the part of a long list that is in view is drawn, with padding
-// standing in for the rest so that the scrollbar still measures the whole.
-// The scroll position and the height of the box are both followed: a pane
-// that is resized, or shown again by a tab switch, must be windowed again.
-// Every row is exactly the row height.
+// Height is followed as well as scroll: a resize or a tab switch needs a new window.
 export function useVirtualRows(
   ...[element, total, rowHeight]: [Ref<ScrollBox | null>, Measure, Measure]
 ): ComputedRef<RowWindow> {

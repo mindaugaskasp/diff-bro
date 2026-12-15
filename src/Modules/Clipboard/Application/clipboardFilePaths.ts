@@ -55,11 +55,7 @@ function guardedSource(source: FlavourSource): FlavourSource {
   }
 }
 
-// Absolute paths from the clipboard's file flavours; empty when it holds no
-// files. Read by content, never by the list of formats: macOS omits the
-// filenames type from that list while serving it, and lists text/uri-list while
-// serving nothing for it. The paths are untrusted, and the caller gates each one
-// before anything is read (hard rule 6).
+// By content, not the format list, which macOS misreports. Untrusted: the caller gates each.
 export function clipboardFilePaths(source: FlavourSource): string[] {
   const flavours = guardedSource(source)
   for (const read of SOURCES) {

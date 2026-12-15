@@ -12,11 +12,7 @@ const toggledColumns = (columns: readonly number[], index: number): number[] =>
     ? columns.filter((kept) => kept !== index)
     : [...columns, index].toSorted((first, second) => first - second)
 
-// The columns that name a row, held for each sheet: they differ from sheet
-// to sheet, so one choice for the workbook would be wrong on the second
-// tab. A sheet's name comes from the file, so they are held in a Map. They
-// are held by name, and two workbooks share names, so they are forgotten
-// when either grid is replaced.
+// Per sheet, by name, and forgotten when a grid is replaced: two workbooks share names.
 export function useKeyColumns(
   sheetName: () => string | undefined,
   resetOn: readonly (() => unknown)[] = []

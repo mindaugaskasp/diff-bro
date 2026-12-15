@@ -1,10 +1,6 @@
 import type { EdgeRow, GraphDiff, GraphStatus, NodeRow } from './Graph'
 
-// A label comes from the compared files, so it is hostile text written
-// back into Mermaid syntax. Everything structural is taken out: a quote
-// becomes the entity Mermaid reads as one, and what opens a directive, a
-// statement or a shape is stripped and not escaped. No real label needs
-// them, and stripping cannot be half right the way an escape table can.
+// Hostile file text: structure is stripped, not escaped, which cannot be half right.
 const safeLabel = (raw: string): string =>
   raw
     .replaceAll(/[\r\n]+/gu, ' ')

@@ -15,14 +15,7 @@ export interface ShownPicture extends Size {
   readonly previewUrl: string
 }
 
-// A picture of the app's own page: a photograph of what is drawn, so it
-// carries the theme, the panes and the highlighting, and cannot differ
-// from what the person is looking at. A comparison taller than its pane
-// takes more than one shot, and each strip is kept here until the window
-// says it is done.
-//
-// The picture stays in main. A window gets a preview, then asks for the
-// last picture to be copied or saved: its bytes never cross back.
+// The picture stays in main: a window gets a preview, and its bytes never cross back.
 export class ImageCaptureService {
   private strips: Bitmap[] = []
   private last: { picture: Picture; scaleFactor: number } | null = null

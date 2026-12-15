@@ -17,11 +17,7 @@ interface Placed {
   readonly count: number
 }
 
-// Puts the region's decoration back over exactly the lines just written. The
-// editor grows a decoration around inserted text by a rule of its own, and
-// what comes back does not mean what these ranges mean: an insert at an
-// empty region came back as two lines, and the next answer to that region
-// deleted the line after it.
+// Monaco grows a decoration over inserted text by its own rule, so the next answer ate a line.
 function reanchor(panes: Panes, { editor, index, id, isResolved, start, count }: Placed): void {
   const drawn = {
     range: anchorRange(start, count, editor),

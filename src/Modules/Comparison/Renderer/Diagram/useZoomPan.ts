@@ -28,11 +28,7 @@ export interface ZoomPan {
   onUp: () => void
 }
 
-// How far one wheel event zooms. It goes by how far the wheel turned: a
-// fixed step made a pinch, which fires dozens of small events, race across
-// the whole range. A pinch arrives as a wheel with the control key down
-// and much smaller turns. It is capped so that one flick cannot race
-// either.
+// By how far the wheel turned, capped: a fixed step made a pinch's many events race.
 const wheelStep = (wheel: Wheel): number =>
   Math.min(MAX_WHEEL_STEP, Math.abs(wheel.deltaY) * (wheel.ctrlKey ? 0.01 : 0.002))
 
