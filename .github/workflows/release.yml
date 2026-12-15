@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 22.23.5
 
       # Blocks the release when npm audit finds a vulnerability at or above the
       # threshold in what the app SHIPS. Dev tools are deliberately out: a build
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 22.23.5
           cache: npm
       - run: npm install -g npm@11 --no-fund --no-audit
       - run: npm ci --no-fund
@@ -125,7 +125,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 22.23.5
           cache: npm
 
       - run: npm install -g npm@11 --no-fund --no-audit
@@ -180,7 +180,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 22.23.5
           cache: npm
 
       # package-lock.json is written by npm 11 (see Makefile's `install`
@@ -277,7 +277,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 22.23.5
 
       - run: npm install -g npm@11 --no-fund --no-audit
 
@@ -312,7 +312,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 22.23.5
 
       - name: Regenerate the cask from the released DMG
         env:

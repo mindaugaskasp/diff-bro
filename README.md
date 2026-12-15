@@ -79,7 +79,7 @@ Everything in detail: [features](docs/features.md).
 
 ## Build from source
 
-Needs **Node 22.18+**. The app is strict TypeScript: Electron, Vue 3 and Pinia,
+Needs **Node 22.23.5+**. The app is strict TypeScript: Electron, Vue 3 and Pinia,
 one folder per feature under `src/Modules/`, the shell in `src/App/` — see
 [Architecture](docs/architecture.md).
 

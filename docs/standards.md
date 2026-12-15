@@ -128,7 +128,12 @@ regression test from decoration.
    the bundle. Both are pure, with no network and no install scripts. npm hoisted
    that pinned copy over Mermaid's, which put a critical DOMPurify advisory into
    shipped code. The `overrides` entry gives Monaco the patched version; drop it
-   once Monaco's own pin is past the advisory.
+   once Monaco's own pin is past the advisory. 0.58 (re-audited 2026-12-15) pins
+   `dompurify@3.4.17`, still inside a high advisory (`<=3.4.18`), so the entry
+   stays, floored at `^3.5.0`. 0.58 also depends on `@vscode/diff`, whose wasm
+   loader fetches its `.wasm` beside itself; Monaco's ESM imports its own
+   TypeScript-only copy instead (`esm/external/@vscode/diff`), which has no
+   `fetch` and no wasm. Its network primitives count the same as 0.57's.
 
    **The TypeScript migration's tooling, audited 2026-12-10** (#291,
    `specs/2026-12-10-typescript-migration/plan.md`). "Clean audit" here means
@@ -1037,13 +1042,14 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   derived keys) that must keep opening, byte for byte as they are. A test
   copies one before anything that could write to it, and a golden file is
   never regenerated to make a test pass.
-- **Node 22.18+** (`.nvmrc`, `engines`, `node:22-bookworm-slim`, CI's
-  `node-version: 22` — keep all four in step). On an older major `npm install`
+- **Node 22.23.5+** (`.nvmrc` `22.23.5`, `engines` `>=22.23.5`,
+  `node:22.23.5-bookworm-slim`, CI's `node-version: 22.23.5` — keep all four
+  in step). On an older major `npm install`
   warns `EBADENGINE` for the app and for `@electron/rebuild` / `node-abi`,
   which genuinely require it. Fix the local Node (`nvm use`); never widen
-  `engines` to silence it. 22.18 is the floor because `eslint.config.mjs`
-  imports the in-repo plugin as TypeScript, which Node strips natively from
-  that release on.
+  `engines` to silence it. The git hooks hold the older 22.18, the hard floor:
+  `eslint.config.mjs` imports the in-repo plugin as TypeScript, which Node
+  strips natively from that release on.
 - Four deprecation warnings on install are transitive DEV-only dependencies whose
   own packages are already at their latest, and nothing we import reaches them. `inflight`, `rimraf@2` and
   `glob@7` come from `electron-builder`; `glob@10` from
