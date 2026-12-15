@@ -22,6 +22,7 @@ for (const tool of FILLING_TOOLS) {
     const fill = await measure(page, tool.boxes)
     test.info().annotations.push({ type: 'fill', description: JSON.stringify(fill) })
     expect(fill.empty, 'free height under the last row').toBeLessThanOrEqual(2)
+    expect(fill.scrolls, 'the body scrolls at the shared size').toBe(false)
     expect(spread(fill.heights), `box heights ${fill.heights.join(', ')}`).toBeLessThanOrEqual(2)
     expect(fill.resizable, 'a filling box has no drag handle').toEqual([])
   })

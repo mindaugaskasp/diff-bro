@@ -97,9 +97,8 @@ offerToolOutput(
       <label class="tln-chk"
         ><input v-model="shouldDedupe" type="checkbox" /> {{ $t('toolLines.dedupe') }}</label
       >
+      <SegmentedControl v-model:picked="sort" :label="$t('toolLines.sort')" :options="SORT_OPTS" />
     </div>
-
-    <SegmentedControl v-model:picked="sort" :label="$t('toolLines.sort')" :options="SORT_OPTS" />
 
     <div class="tln-build">
       <div class="tln-row">
@@ -123,8 +122,6 @@ offerToolOutput(
           :placeholder="$t('toolLines.replace')"
           :aria-label="$t('toolLines.replace2')"
         />
-      </div>
-      <div class="tln-row">
         <SegmentedControl v-model:picked="mode" :options="MODES" />
         <label class="tln-chk">
           <input v-model="isCaseInsensitive" type="checkbox" /> {{ $t('toolLines.ignoreCase') }}
