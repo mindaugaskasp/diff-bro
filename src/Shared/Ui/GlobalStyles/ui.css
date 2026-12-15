@@ -766,15 +766,18 @@ button.tag-chip:hover .usb-tct {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  opacity: 0;
   animation: new-wash var(--motion-wash) var(--ease-exit);
 }
+/* Opacity, not background: the compositor fades it, so no frame of it is repainted. */
 @keyframes new-wash {
   0%,
   35% {
-    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    opacity: 1;
   }
   100% {
-    background: transparent;
+    opacity: 0;
   }
 }
 /* RIGHT edge: the left carries the pin bar (inset 3px 0 0 var(--pin-ink)), and a
@@ -1012,6 +1015,8 @@ button.tag-chip:hover .usb-tct {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  opacity: 0;
   animation: new-wash var(--motion-wash) var(--ease-exit);
 }
 

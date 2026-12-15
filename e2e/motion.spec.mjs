@@ -50,6 +50,30 @@ test('reduced motion takes every duration to zero', async ({ page }) => {
   }
 })
 
+// Painting a background every frame for four seconds was the wash's whole cost.
+test('a new or moved row washes with opacity, never a painted background', async ({ page }) => {
+  await probeRows(page)
+  const animated = await page.evaluate(() =>
+    [...document.querySelectorAll('.motion-probe')].flatMap((row) =>
+      row.getAnimations({ subtree: true }).map((running) => ({
+        name: running.animationName,
+        properties: [
+          ...new Set(
+            running.effect
+              .getKeyframes()
+              .flatMap((frame) => Object.keys(frame))
+              .filter((key) => !['offset', 'easing', 'composite', 'computedOffset'].includes(key))
+          )
+        ]
+      }))
+    )
+  )
+  expect(animated.map((each) => each.name)).toContain('new-wash')
+  for (const { name, properties } of animated) {
+    for (const property of properties) expect(['opacity', 'transform'], name).toContain(property)
+  }
+})
+
 // Opacity only, so the tour and the geometry specs measure the final box at once.
 test('a dialog fades in and takes focus at once', async ({ page }) => {
   await openSettings(page)
