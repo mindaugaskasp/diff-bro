@@ -25,7 +25,7 @@ describe('comparing a loaded side with text', () => {
       '',
       '',
       '',
-      { name: 'a.txt', content: 'content of a.txt', path: '/tmp/a.txt' },
+      { ...fileAt('a.txt'), isCarried: true },
       null
     ])
   })
@@ -50,6 +50,47 @@ describe('comparing a loaded side with text', () => {
     store.receive('right', fileAt('b.txt'))
     store.compareWithText()
     expect([store.mode, store.pasteLeftFile]).toEqual(['files', null])
+  })
+
+  it('compares a snippet as the side it was, linked to the library', () => {
+    const { typed: store } = openComparison()
+    const snippet = { path: null, name: 'Live', content: 'x', snippetId: 's1' }
+    store.receive('left', snippet)
+    store.compareWithText()
+    store.pasteRight = 'y'
+    store.comparePasted()
+    expect(store.left).toEqual(snippet)
+  })
+
+  it('compares a file as the side it was, where it is on disk', () => {
+    const { typed: store } = openComparison()
+    store.receive('right', fileAt('b.txt'))
+    store.compareWithText()
+    store.pasteLeft = 'y'
+    store.comparePasted()
+    expect(store.right).toEqual(fileAt('b.txt'))
+  })
+
+  it('follows the file on disk while the text is typed', async () => {
+    const { typed: store, world } = openComparison()
+    store.receive('left', fileAt('a.txt'))
+    store.compareWithText()
+    world.disk['/tmp/a.txt'] = fileAt('a.txt', 'moved on')
+    await store.refreshFromDisk()
+    store.pasteRight = 'y'
+    store.comparePasted()
+    expect(store.left).toEqual(fileAt('a.txt', 'moved on'))
+  })
+
+  it('compares a file put in its place afterwards as a pasted copy', () => {
+    const { typed: store } = openComparison()
+    store.receive('left', fileAt('a.txt'))
+    store.compareWithText()
+    store.clearPasteFile('left')
+    store.receivePasteFile('left', fileAt('c.txt'))
+    store.pasteRight = 'y'
+    store.comparePasted()
+    expect(store.left).toEqual({ path: null, name: 'c.txt', content: 'content of c.txt' })
   })
 
   it('refuses a side that cannot be pasted against, saying why', () => {

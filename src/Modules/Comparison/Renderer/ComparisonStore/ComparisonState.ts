@@ -17,6 +17,12 @@ export interface LoadedSide extends LoadedFile {
   readonly diskContent?: unknown
 }
 
+// A file in a pasted side. One carried over from the comparison is kept
+// whole, so it compares linked to its snippet or its place on disk.
+export interface PasteFile extends LoadedSide {
+  readonly isCarried?: boolean | undefined
+}
+
 // A path still to be read, or a file main has read already.
 export type SideSource = string | LoadedSide
 
@@ -61,8 +67,8 @@ export interface ComparisonState {
   pasteLeft: string
   pasteRight: string
   // A pasted side may hold a dropped file in place of typed text.
-  pasteLeftFile: LoadedSide | null
-  pasteRightFile: LoadedSide | null
+  pasteLeftFile: PasteFile | null
+  pasteRightFile: PasteFile | null
   // What each pasted side is called; empty means its placeholder.
   pasteLeftName: string
   pasteRightName: string

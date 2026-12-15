@@ -1,7 +1,7 @@
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { sideName } from '../../Domain/Side/sideName'
 import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { LoadedSide, SideName } from '../ComparisonStore/ComparisonState'
+import type { LoadedSide, PasteFile, SideName } from '../ComparisonStore/ComparisonState'
 import type { ComparisonSelf, PasteActions } from '../ComparisonStore/ComparisonStore'
 import { isSemanticPair } from '../Opening/isSemanticPair'
 
@@ -15,13 +15,19 @@ function pasteRefusalKey(file: LoadedSide): string | null {
   return file.kind === 'streamed' ? 'diffNotices.tooLargeToPaste' : null
 }
 
-// A pasted side is the file dropped on it, which brings its own name, or
-// what was typed, under the name given for that side.
+function carriedSide(file: PasteFile): LoadedSide {
+  const fields = Object.entries(file).filter(([field]) => field !== 'isCarried')
+  return { ...Object.fromEntries(fields), name: file.name }
+}
+
+// A pasted side is the file carried over or dropped on it, which brings its
+// own name, or what was typed, under the name given for that side.
 function pastedSide(self: ComparisonSelf, side: SideName): LoadedSide {
   const [file, typed, given] =
     side === 'left'
       ? [self.pasteLeftFile, self.pasteLeft, self.pasteLeftName]
       : [self.pasteRightFile, self.pasteRight, self.pasteRightName]
+  if (file?.isCarried === true) return carriedSide(file)
   if (file) return { path: null, name: file.name, content: file.content }
   return { path: null, name: sideName(side, given), content: typed }
 }
@@ -64,7 +70,7 @@ function comparing(): Comparing & ThisType<ComparisonSelf> {
         return
       }
       Object.assign(this, EMPTY_INPUTS)
-      this.receivePasteFile(side, loaded)
+      this[slotOf(side)] = { ...loaded, isCarried: true }
       this.mode = 'paste'
     },
     togglePasteMode(): void {

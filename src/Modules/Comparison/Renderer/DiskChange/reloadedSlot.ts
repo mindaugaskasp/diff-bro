@@ -41,10 +41,9 @@ function reloadMove(
 // One slot's file read again from disk, quietly: null where nothing
 // moved.
 export async function reloadedSlot(
-  current: LoadedSide | null,
+  current: LoadedSide,
   ports: ComparisonStorePorts
 ): Promise<Moved | null> {
-  if (!current) return null
   const file = await readAgain(ports, current.path ?? '')
   if (!file) return null
   return current.edited === true ? heldMove(current, file) : reloadMove(current, file, ports)

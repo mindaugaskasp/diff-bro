@@ -1,5 +1,5 @@
 import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { LoadedSide } from '../ComparisonStore/ComparisonState'
+import type { LoadedSide, PasteFile } from '../ComparisonStore/ComparisonState'
 import type { ComparisonSelf, DiskActions } from '../ComparisonStore/ComparisonStore'
 import { DISK_NOTICE_MS } from './diskNoticeMs'
 import { diskNoticeText } from './diskNoticeText'
@@ -13,12 +13,18 @@ type Following = Pick<DiskActions, 'refreshFromDisk'>
 type Labelling = Pick<DiskActions, 'showDiskNotice' | 'dismissDiskNotice'>
 type Saying = Pick<DiskActions, 'showNotice' | 'dismissCliBlocked'>
 
-// A pasted side holds a file as its name, its text and where it is.
-const keptIn = (slot: Slot, file: LoadedSide): LoadedSide =>
-  slot.startsWith('paste') ? { name: file.name, content: file.content, path: file.path } : file
+// A pasted side holds a dropped file as its name, its text and where it is,
+// and one carried over from the comparison whole.
+function keptIn(self: ComparisonSelf, slot: Slot, file: LoadedSide): PasteFile {
+  const held: PasteFile | null = self[slot]
+  if (!slot.startsWith('paste')) return file
+  if (held?.isCarried === true) return { ...file, isCarried: true }
+  return { name: file.name, content: file.content, path: file.path }
+}
 
 interface SlotMove {
   readonly slot: Slot
+  readonly path: LoadedSide['path']
   readonly move: Moved
 }
 
@@ -26,11 +32,18 @@ interface SlotMove {
 async function movedSlots(self: ComparisonSelf, ports: ComparisonStorePorts): Promise<SlotMove[]> {
   const moves: SlotMove[] = []
   for (const slot of SLOTS) {
-    const move = await reloadedSlot(self[slot], ports)
-    if (move) moves.push({ slot, move })
+    const held = self[slot]
+    if (!held) continue
+    const move = await reloadedSlot(held, ports)
+    if (move) moves.push({ slot, path: held.path, move })
   }
   return moves
 }
+
+// A side and its pasted input holding the same file are one file moved.
+const movesPerFile = (moves: readonly SlotMove[]): Moved[] => [
+  ...new Map(moves.map(({ path, move }) => [path, move])).values()
+]
 
 function following(ports: ComparisonStorePorts): Following & ThisType<ComparisonSelf> {
   return {
@@ -39,12 +52,12 @@ function following(ports: ComparisonStorePorts): Following & ThisType<Comparison
     async refreshFromDisk(): Promise<void> {
       const moves = await movedSlots(this, ports)
       for (const { slot, move } of moves) {
-        if (move.next) this[slot] = keptIn(slot, move.next)
+        if (move.next) this[slot] = keptIn(this, slot, move.next)
       }
       if (moves.length === 0) return
       // What was reloaded is no longer the copy in the vault.
       if (moves.some(({ move }) => !move.isHeld)) this.diffSaved = false
-      this.showDiskNotice(diskNoticeText(moves.map(({ move }) => move)))
+      this.showDiskNotice(diskNoticeText(movesPerFile(moves)))
     }
   }
 }

@@ -5,7 +5,11 @@ import {
   openSettings,
   saveSettings,
   paneLabel,
-  showPanel
+  showPanel,
+  openNewSnippet,
+  closeSnippet,
+  editInPlace,
+  docActions
 } from './fixtures.mjs'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -90,6 +94,70 @@ test('Compare with text keeps the loaded side and waits for text on the other', 
   await page.locator('.paste .actions .btn-primary').click()
   await expect(page.locator('.monaco-diff-editor')).toBeVisible()
   await expect(paneLabel(page, 'right')).toHaveText('beta.txt')
+})
+
+async function compareAgainst(page, text) {
+  await page.getByRole('button', { name: 'Compare with text' }).click()
+  await page.keyboard.type(text)
+  await page.locator('.paste .actions .btn-primary').click()
+  await expect(page.locator('.monaco-diff-editor')).toBeVisible({ timeout: 15000 })
+}
+
+// The drag as the browser does it: one DataTransfer shared by dragstart and drop.
+async function dropSnippet(page, name) {
+  await page.locator('.snippets-section .row', { hasText: name }).first().hover()
+  await page.evaluate((rowName) => {
+    const row = [...document.querySelectorAll('.snippets-section .row')].find((r) =>
+      r.textContent.includes(rowName)
+    )
+    const dt = new DataTransfer()
+    row.dispatchEvent(new DragEvent('dragstart', { dataTransfer: dt, bubbles: true }))
+    const drop = document.querySelector('.start-surface')
+    drop.dispatchEvent(new DragEvent('dragenter', { dataTransfer: dt, bubbles: true }))
+    drop.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true }))
+  }, name)
+}
+
+// As compare-snippets.spec checks a dropped pair: the link is what keeps the
+// pane in step with the library.
+test('a snippet compared with text stays linked to the library', async ({ page }) => {
+  await openNewSnippet(page)
+  const make = page.getByRole('region', { name: 'New snippet' })
+  await make.getByPlaceholder('Snippet name…').fill('Live target')
+  await make.locator('.editor').click()
+  await page.keyboard.type('before-the-edit')
+  const save = docActions(page).getByRole('button', { name: 'Save', exact: true })
+  await expect(save).toBeEnabled()
+  await save.click()
+  await closeSnippet(page)
+
+  await dropSnippet(page, 'Live target')
+  await expect(paneLabel(page, 'left')).toContainText('Live target', { timeout: 15000 })
+  await compareAgainst(page, 'the other side')
+
+  await page.locator('.snippets-section .row', { hasText: 'Live target' }).first().click()
+  await editInPlace(page)
+  const edit = page.getByRole('region', { name: 'Edit snippet' })
+  await edit.locator('.editor').click()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('LIVE-EDIT-MARKER')
+  await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
+  await closeSnippet(page)
+
+  await expect(page.locator('.diff-container')).toContainText('LIVE-EDIT-MARKER', {
+    timeout: 15000
+  })
+})
+
+test('a file compared with text is still followed on disk', async ({ app, page }) => {
+  const path = file('alpha.txt', 'one\ntwo\n')
+  await openSide(app, page, 'left', path)
+  await compareAgainst(page, 'one\nTWO\n')
+
+  writeFileSync(path, 'one\nTHREE\n')
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.locator('.disk-notice')).toContainText('alpha.txt')
+  await expect(page.locator('.diff-container')).toContainText('THREE')
 })
 
 test('Cancel goes back to the side that was waiting', async ({ app, page }) => {
