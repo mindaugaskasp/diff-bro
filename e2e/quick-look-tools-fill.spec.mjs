@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures.mjs'
-import { FILLING_TOOLS, fillFields, measureFill, spread } from './toolFill.mjs'
+import { FILLING_TOOLS, expectShares, fillFields, measureFill } from './toolFill.mjs'
 
 // Summons the launcher window, so it runs in Docker, never on a Mac host.
 async function summon(app, page) {
@@ -30,7 +30,7 @@ for (const tool of FILLING_TOOLS) {
     const fill = await ql.evaluate(measureFill, { ...IN_LAUNCHER, boxes: tool.boxes })
     test.info().annotations.push({ type: 'fill', description: JSON.stringify(fill) })
     expect(fill.empty, 'free height under the last row').toBeLessThanOrEqual(2)
-    expect(spread(fill.heights), `box heights ${fill.heights.join(', ')}`).toBeLessThanOrEqual(2)
+    expectShares(tool, fill)
     expect(fill.resizable, 'a filling box has no drag handle').toEqual([])
   })
 }

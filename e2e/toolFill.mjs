@@ -1,9 +1,12 @@
+import { expect } from './fixtures.mjs'
+
 const JWT =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.' +
   'eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.' +
   'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'
 
 // `boxes` are the boxes that share the free height; every other row keeps its size.
+// With a `fill`, that one box takes the free height and the rest keep the minimum.
 export const FILLING_TOOLS = [
   {
     tile: 'Base64',
@@ -15,13 +18,15 @@ export const FILLING_TOOLS = [
     tile: 'JSON',
     alias: 'JSON',
     fields: [['JSON', '{"a":1,"b":[1,2]}']],
-    boxes: ['.hl-text', '.tjs-block', '.tjs-tree']
+    boxes: ['.hl-text', '.tjs-block', '.tjs-tree'],
+    fill: '.tjs-tree'
   },
   {
     tile: 'XML',
     alias: 'XML',
     fields: [['XML', '<a><b x="1">t</b></a>']],
-    boxes: ['.txm-in', '.txm-block', '.txm-tree']
+    boxes: ['.txm-in', '.txm-block', '.txm-tree'],
+    fill: '.txm-tree'
   },
   { tile: 'JWT', alias: 'JWT Decode', fields: [['JWT', JWT]], boxes: ['.tj-in', '.tj-block'] },
   { tile: 'URL', alias: 'URL', fields: [['URL or text', 'a b&c']], boxes: ['.tur-in', '.tur-out'] },
@@ -54,6 +59,9 @@ export async function fillFields(scope, fields) {
 
 // Runs in the page: the free height left under the panel's last row, and each box's height.
 export function measureFill({ bodySelector, rootSelector, boxes }) {
+  const min = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue('--tool-box-min')
+  )
   const body = document.querySelector(bodySelector)
   const root = (rootSelector && body.querySelector(rootSelector)) || body
   const floor =
@@ -62,6 +70,7 @@ export function measureFill({ bodySelector, rootSelector, boxes }) {
   const lowest = Math.max(...rows.map((r) => r.bottom))
   const found = boxes.flatMap((selector) => [...root.querySelectorAll(selector)])
   return {
+    min,
     empty: Math.max(0, Math.round(floor - lowest)),
     scrolls: body.scrollHeight > body.clientHeight + 1,
     heights: found.map((n) => Math.round(n.getBoundingClientRect().height)),
@@ -75,3 +84,16 @@ export function measureFill({ bodySelector, rootSelector, boxes }) {
 }
 
 export const spread = (heights) => Math.max(...heights) - Math.min(...heights)
+
+// Equal shares, or the fill box over the rest held at the minimum.
+export function expectShares(tool, fill) {
+  const named = `box heights ${fill.heights.join(', ')}`
+  if (!tool.fill) {
+    expect(spread(fill.heights), named).toBeLessThanOrEqual(2)
+    return
+  }
+  const at = tool.boxes.indexOf(tool.fill)
+  const rest = fill.heights.filter((_, i) => i !== at)
+  for (const height of rest) expect(Math.abs(height - fill.min), named).toBeLessThanOrEqual(2)
+  expect(fill.heights[at], named).toBeGreaterThan(Math.max(...rest) + 20)
+}

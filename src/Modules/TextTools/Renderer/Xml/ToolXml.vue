@@ -115,7 +115,7 @@ offerToolOutput(
         <ul v-if="matchTexts.length" class="txm-values">
           <li v-for="(v, i) in matchTexts" :key="i">{{ v }}</li>
         </ul>
-        <div v-if="treeNodesUnder(root).length" class="txm-tree tool-box">
+        <div v-if="treeNodesUnder(root).length" class="txm-tree tool-box tool-box--fill">
           <XmlTree v-for="(n, i) in treeNodesUnder(root)" :key="i" :node="n" />
         </div>
       </template>

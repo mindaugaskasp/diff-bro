@@ -1,5 +1,5 @@
 import { test, expect, showPanel } from './fixtures.mjs'
-import { FILLING_TOOLS, fillFields, measureFill, spread } from './toolFill.mjs'
+import { FILLING_TOOLS, expectShares, fillFields, measureFill, spread } from './toolFill.mjs'
 
 const IN_DIALOG = { bodySelector: '.dialog .dialog-body', rootSelector: '.tt-body > *' }
 
@@ -23,7 +23,7 @@ for (const tool of FILLING_TOOLS) {
     test.info().annotations.push({ type: 'fill', description: JSON.stringify(fill) })
     expect(fill.empty, 'free height under the last row').toBeLessThanOrEqual(2)
     expect(fill.scrolls, 'the body scrolls at the shared size').toBe(false)
-    expect(spread(fill.heights), `box heights ${fill.heights.join(', ')}`).toBeLessThanOrEqual(2)
+    expectShares(tool, fill)
     expect(fill.resizable, 'a filling box has no drag handle').toEqual([])
   })
 }
