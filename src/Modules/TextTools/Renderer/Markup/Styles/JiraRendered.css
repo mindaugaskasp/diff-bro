@@ -5,7 +5,7 @@
   padding: var(--space-3) var(--space-4);
   overflow: auto;
   color: var(--text);
-  font-size: var(--font-md);
+  font-size: calc(var(--font-md) * var(--diff-zoom, 1));
   line-height: 1.55;
 }
 .ji-empty {
@@ -21,18 +21,18 @@
   font-weight: 600;
 }
 h1.ji-h {
-  font-size: var(--font-2xl);
+  font-size: calc(var(--font-2xl) * var(--diff-zoom, 1));
 }
 h2.ji-h {
-  font-size: var(--font-xl);
+  font-size: calc(var(--font-xl) * var(--diff-zoom, 1));
 }
 h3.ji-h {
-  font-size: var(--font-lg);
+  font-size: calc(var(--font-lg) * var(--diff-zoom, 1));
 }
 h4.ji-h,
 h5.ji-h,
 h6.ji-h {
-  font-size: var(--font-md);
+  font-size: calc(var(--font-md) * var(--diff-zoom, 1));
   color: var(--text-dim);
 }
 .ji-p {
@@ -75,6 +75,6 @@ h6.ji-h {
   background: var(--bg);
   overflow: auto;
   font-family: var(--font-mono);
-  font-size: var(--font-sm);
+  font-size: calc(var(--font-sm) * var(--diff-zoom, 1));
   white-space: pre-wrap;
 }

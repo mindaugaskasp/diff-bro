@@ -48,10 +48,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--control-h);
+  min-height: calc(var(--control-h) * var(--diff-zoom, 1));
   padding: 0 var(--space-3);
   border-bottom: 1px solid var(--border);
-  font-size: var(--font-md);
+  font-size: calc(var(--font-md) * var(--diff-zoom, 1));
 }
 .deps-row:last-child {
   border-bottom: 0;
@@ -81,7 +81,7 @@
 .deps-move {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: var(--font-sm);
+  font-size: calc(var(--font-sm) * var(--diff-zoom, 1));
   white-space: nowrap;
 }
 /* A version is TEXT a reader reads, so it needs the 4.5 floor — the raw status
@@ -97,14 +97,14 @@
 }
 /* Height from --chip-h, never from padding — the rule the Esc chip broke. */
 .deps-tag {
-  height: var(--chip-h);
+  height: calc(var(--chip-h) * var(--diff-zoom, 1));
   padding: 0 var(--space-2);
   display: inline-flex;
   align-items: center;
   border-radius: var(--radius-pill);
   background: var(--btn-face);
   color: var(--text-hint);
-  font-size: var(--font-xs);
+  font-size: calc(var(--font-xs) * var(--diff-zoom, 1));
   white-space: nowrap;
 }
 .deps-step {
@@ -112,6 +112,6 @@
 }
 .deps-license {
   color: var(--text-hint);
-  font-size: var(--font-xs);
+  font-size: calc(var(--font-xs) * var(--diff-zoom, 1));
   white-space: nowrap;
 }

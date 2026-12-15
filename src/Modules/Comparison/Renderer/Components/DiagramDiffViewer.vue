@@ -22,7 +22,7 @@ const { source, beforeSource, afterSource, error, full, hiddenCount, type } = us
 )
 // The same pan and zoom as the diagram viewer: a large map is unreadable
 // fitted to a pane.
-const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
+const { transform, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
 const stage = ref<HTMLElement | null>(null)
 
 interface Marked {
@@ -44,7 +44,7 @@ function sizeToNatural(): void {
   }
 }
 const zoomStyle = computed(() => ({
-  transform: `translate(${offsetX.value.toString()}px, ${offsetY.value.toString()}px) scale(${scale.value.toString()})`,
+  transform: transform.value,
   transformOrigin: 'top center'
 }))
 const nodeRows = computed(() => changedOf(full.value?.nodes))

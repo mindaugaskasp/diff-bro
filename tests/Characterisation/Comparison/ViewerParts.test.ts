@@ -235,6 +235,14 @@ describe('zoom and pan', () => {
     expect([view.offsetX.value, view.offsetY.value]).toEqual([35, -5])
   })
 
+  it('draws at its own scale times the zoom of document content, where it was panned', () => {
+    const view = useZoomPan()
+    view.zoom(2)
+    view.onDown({ clientX: 0, clientY: 0 })
+    view.onMove({ clientX: 9, clientY: -3 })
+    expect(view.transform.value).toBe('translate(9px, -3px) scale(calc(2 * var(--diff-zoom, 1)))')
+  })
+
   it('fits back to its own size, where it started', () => {
     const view = useZoomPan()
     view.zoom(2)

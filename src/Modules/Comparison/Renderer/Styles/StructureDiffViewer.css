@@ -102,7 +102,7 @@
   color: var(--text-hint);
 }
 .sd-type {
-  font-size: var(--font-xs);
+  font-size: calc(var(--font-xs) * var(--diff-zoom, 1));
   color: var(--text-hint);
 }
 .sd-all {

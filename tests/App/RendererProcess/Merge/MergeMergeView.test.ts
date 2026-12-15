@@ -22,6 +22,7 @@ vi.mock('monaco-editor', async (importOriginal) => {
       ['getLayoutInfo']: (): { height: number } => ({ height: 0 }),
       ['getScrollTop']: (): number => 0,
       setScrollTop: ignore,
+      updateOptions: ignore,
       ['getModel']: (): null => null,
       ['getValue']: (): string => text,
       setValue: (next: string): void => {

@@ -46,7 +46,7 @@ const title = computed(() => {
 const DEFAULT_SIZE = { width: 880, height: 620 }
 const CORNERS = ['nw', 'ne', 'sw', 'se'] as const
 const { rect, setCentered, beginResize } = useResizable({ min: { width: 360, height: 260 } })
-const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
+const { transform, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
 const isMaxed = ref(false)
 const pixels = (length: number): string => `${length.toString()}px`
 const panelStyle = computed(() => ({
@@ -171,10 +171,7 @@ onBeforeUnmount(() => {
         @pointerup="onUp"
         @pointerleave="onUp"
       >
-        <div
-          class="transform"
-          :style="{ transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})` }"
-        >
+        <div class="transform" :style="{ transform }">
           <MermaidDiagram
             :desk="desk"
             :code="view.code"

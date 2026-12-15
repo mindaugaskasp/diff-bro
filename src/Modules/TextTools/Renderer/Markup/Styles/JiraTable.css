@@ -7,7 +7,7 @@
 }
 .ji-table {
   border-collapse: collapse;
-  font-size: var(--font-sm);
+  font-size: calc(var(--font-sm) * var(--diff-zoom, 1));
   color: var(--text);
 }
 .ji-table th,

@@ -31,14 +31,14 @@
   color: var(--text-dim);
   text-align: center;
   font-weight: 600;
-  font-size: var(--font-sm);
+  font-size: calc(var(--font-sm) * var(--diff-zoom, 1));
 }
 .grid .rownum {
   background: var(--bg-panel);
   color: var(--text-dim);
   text-align: center;
   font-weight: 500;
-  font-size: var(--font-sm);
+  font-size: calc(var(--font-sm) * var(--diff-zoom, 1));
   position: sticky;
   left: 0;
   z-index: 1;

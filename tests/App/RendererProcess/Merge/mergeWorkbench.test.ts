@@ -1,13 +1,16 @@
 import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
+import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 
 interface Made {
   readonly calls: (readonly unknown[])[]
+  readonly fontSizes: unknown[]
   editor: object
 }
 
-const made = vi.hoisted((): Made => ({ calls: [], editor: {} }))
+const made = vi.hoisted((): Made => ({ calls: [], fontSizes: [], editor: {} }))
 const FIXED = 1
 const FULL_LANE = 7
 
@@ -52,6 +55,9 @@ function fakeModel(): object {
 function fakeEditor(model: object | null): object {
   return {
     ['getModel']: () => model,
+    updateOptions: ({ fontSize }: { fontSize?: number }): void => {
+      if (fontSize !== undefined) made.fontSizes.push(fontSize)
+    },
     ['getValue']: () => 'text',
     setValue: recording('setValue'),
     executeEdits: recording('executeEdits'),
@@ -71,6 +77,7 @@ function fakeEditor(model: object | null): object {
 beforeEach(() => {
   setActivePinia(createPinia())
   made.calls.length = 0
+  made.fontSizes.length = 0
 })
 
 describe('mergeWorkbench.createEditor', () => {
@@ -174,6 +181,19 @@ describe('mergeWorkbench panes', () => {
       'dispose'
     ])
     expect([pane.topOf(3), pane.height(), pane.scrollTop()]).toEqual([60, 300, 40])
+  })
+})
+
+describe('mergeWorkbench text size', () => {
+  it('draws the panes at the zoom of document content until the pane is let go', async () => {
+    made.editor = fakeEditor(fakeModel())
+    const pane = mergeWorkbench.createEditor(document.createElement('div'), '', false)
+    useUiStore().diffZoom = 2
+    await nextTick()
+    pane.dispose()
+    useUiStore().diffZoom = 3
+    await nextTick()
+    expect(made.fontSizes).toEqual([12.5, 25])
   })
 })
 

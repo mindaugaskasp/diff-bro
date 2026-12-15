@@ -85,7 +85,7 @@
   color: var(--text);
   padding: 10px;
   font-family: var(--font-mono);
-  font-size: var(--font-md);
+  font-size: calc(var(--font-md) * var(--diff-zoom, 1));
   line-height: 1.5;
 }
 .pane:focus {

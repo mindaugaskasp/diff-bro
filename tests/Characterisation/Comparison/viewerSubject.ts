@@ -45,6 +45,7 @@ export interface ZoomPan {
   readonly offsetX: Ref<number>
   readonly offsetY: Ref<number>
   readonly percent: ComputedRef<number>
+  readonly transform: ComputedRef<string>
   zoom(factor: number): void
   fit(): void
   onWheel(wheel: unknown): void

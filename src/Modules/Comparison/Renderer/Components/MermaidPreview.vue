@@ -24,7 +24,7 @@ const size = usePreviewResize(
   () => presentOf(root.value?.parentElement, 'the column the preview sits in').clientHeight,
   props.desk.persistence
 )
-const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
+const { transform, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
 </script>
 
 <template>
@@ -95,10 +95,7 @@ const { scale, offsetX, offsetY, percent, zoom, fit, onWheel, onDown, onMove, on
         @pointerup="onUp"
         @pointerleave="onUp"
       >
-        <div
-          class="transform"
-          :style="{ transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})` }"
-        >
+        <div class="transform" :style="{ transform }">
           <MermaidDiagram :desk="desk" :code="code" :theme="diagramTheme" @paper="paper = $event" />
         </div>
       </div>

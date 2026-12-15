@@ -20,6 +20,7 @@ export interface ZoomPan {
   readonly offsetX: Ref<number>
   readonly offsetY: Ref<number>
   readonly percent: ComputedRef<number>
+  readonly transform: ComputedRef<string>
   zoom: (factor: number) => void
   fit: () => void
   onWheel: (wheel: Wheel) => void
@@ -68,11 +69,16 @@ export function useZoomPan(): ZoomPan {
     zoom(wheel.deltaY < 0 ? 1 + step : 1 / (1 + step))
   }
   const percent = computed(() => Math.round(scale.value * 100))
+  // The page zoom of document content multiplies the diagram's own.
+  const transform = computed(
+    () =>
+      `translate(${offsetX.value.toString()}px, ${offsetY.value.toString()}px) scale(calc(${scale.value.toString()} * var(--diff-zoom, 1)))`
+  )
   const pan = panOf(
     () => ({ clientX: offsetX.value, clientY: offsetY.value }),
     (clientX, clientY) => {
       ;[offsetX.value, offsetY.value] = [clientX, clientY]
     }
   )
-  return { scale, offsetX, offsetY, percent, zoom, fit, onWheel, ...pan }
+  return { scale, offsetX, offsetY, percent, transform, zoom, fit, onWheel, ...pan }
 }
