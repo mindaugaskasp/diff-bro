@@ -58,3 +58,54 @@ describe('the pointer leaving', () => {
     expect(tip.text.value).toBe('')
   })
 })
+
+describe('moving from one tip to the next', () => {
+  it('shows the next at once while the last one has only just gone', () => {
+    const tip = new WindowTooltip()
+    tip.onOver(over(anchorWith('Copy')))
+    vi.advanceTimersByTime(300)
+    tip.onOut(over(anchorWith('Copy')))
+    vi.advanceTimersByTime(399)
+    tip.onOver(over(anchorWith('Paste')))
+    expect(tip.text.value).toBe('Paste')
+  })
+
+  it('swaps the words at once while a tip still shows', () => {
+    const tip = new WindowTooltip()
+    tip.onOver(over(anchorWith('Copy')))
+    vi.advanceTimersByTime(300)
+    tip.onFocus(over(anchorWith('Paste')))
+    expect(tip.text.value).toBe('Paste')
+  })
+
+  it('waits the pause again once the last one has been gone a while', () => {
+    const tip = new WindowTooltip()
+    tip.onOver(over(anchorWith('Copy')))
+    vi.advanceTimersByTime(300)
+    tip.onOut(over(anchorWith('Copy')))
+    vi.advanceTimersByTime(400)
+    tip.onOver(over(anchorWith('Paste')))
+    expect(tip.text.value).toBe('')
+    vi.advanceTimersByTime(300)
+    expect(tip.text.value).toBe('Paste')
+  })
+
+  it('is not warmed by acting on the control, so focus that follows waits the pause', () => {
+    const tip = new WindowTooltip()
+    const row = anchorWith('Open')
+    tip.onOver(over(row))
+    vi.advanceTimersByTime(300)
+    tip.hide()
+    tip.onFocus(over(row))
+    expect(tip.text.value).toBe('')
+  })
+
+  it('is not warmed by a tip that never showed', () => {
+    const tip = new WindowTooltip()
+    tip.onOver(over(anchorWith('Copy')))
+    vi.advanceTimersByTime(100)
+    tip.onOut(over(anchorWith('Copy')))
+    tip.onOver(over(anchorWith('Paste')))
+    expect(tip.text.value).toBe('')
+  })
+})
