@@ -27,21 +27,6 @@ const shell = useUiStore()
 const tags = useSidebarTags()
 const size = useSidebarResize()
 
-// Published so the toolbar's key buttons can centre on this column.
-const observer = new ResizeObserver((entries) => {
-  for (const entry of entries)
-    document.documentElement.style.setProperty(
-      '--sidebar-w',
-      `${String(entry.contentRect.width)}px`
-    )
-})
-function observeWidth(aside: unknown): void {
-  if (aside instanceof Element) observer.observe(aside)
-}
-onBeforeUnmount(() => {
-  observer.disconnect()
-})
-
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
   vault.tick()
@@ -74,7 +59,6 @@ const isSnapping = useSnapOnRepeat(() => settings.sidebarCollapsed)
 
 <template>
   <aside
-    :ref="observeWidth"
     class="saved"
     :class="{
       collapsed: settings.sidebarCollapsed,

@@ -1,5 +1,5 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
 import SavedDiffs from '../../../../src/App/RendererProcess/Sidebar/SavedDiffs.vue'
 import { useSnippetStore } from '../../../../src/App/RendererProcess/Snippets/useSnippetStore'
@@ -11,26 +11,6 @@ import { libraryApi } from '../Snippets/libraryApi'
 import { listedDiff, listedSnippet } from '../Snippets/listedEntries'
 
 type Mounted = ReturnType<typeof mountComponent>
-type Watching = (entries: readonly { readonly contentRect: { readonly width: number } }[]) => void
-
-const watchers: { watch: Watching; watched: Element[]; isDisconnected: boolean }[] = []
-
-class WidthWatcher {
-  readonly #record: (typeof watchers)[number]
-
-  public constructor(watch: Watching) {
-    this.#record = { watch, watched: [], isDisconnected: false }
-    watchers.push(this.#record)
-  }
-
-  public observe(target: Element): void {
-    this.#record.watched.push(target)
-  }
-
-  public disconnect(): void {
-    this.#record.isDisconnected = true
-  }
-}
 
 const api = {
   ...libraryApi(),
@@ -56,13 +36,6 @@ const snippetNames = (mounted: Mounted): string[] =>
 
 beforeEach(() => {
   localStorage.clear()
-  vi.stubGlobal('ResizeObserver', WidthWatcher)
-})
-
-afterEach(() => {
-  vi.unstubAllGlobals()
-  watchers.splice(0)
-  document.documentElement.style.removeProperty('--sidebar-w')
 })
 
 describe('SavedDiffs frame', () => {
@@ -76,15 +49,9 @@ describe('SavedDiffs frame', () => {
     expect(mounted.findAll('.usb-panel')).toEqual([])
   })
 
-  it('opens at its kept width and publishes the width it is drawn at', () => {
+  it('opens at its kept width', () => {
     const mounted = sidebar('snippets')
-    const aside = mounted.find('aside.saved')
-    expect(aside.style.width).toMatch(/^\d+px$/u)
-    expect(watchers[0]?.watched).toContain(aside)
-    watchers[0]?.watch([{ contentRect: { width: 264 } }])
-    expect(document.documentElement.style.getPropertyValue('--sidebar-w')).toBe('264px')
-    mounted.unmount()
-    expect(watchers[0]?.isDisconnected).toBe(true)
+    expect(mounted.find('aside.saved').style.width).toMatch(/^\d+px$/u)
   })
 
   it('keeps the countdowns live, purging what expired', async () => {
