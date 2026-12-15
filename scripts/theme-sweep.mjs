@@ -1871,6 +1871,51 @@ const SURFACES = [
     }
   },
   {
+    name: 'crypt-switch',
+    open: async (page) => {
+      await page.evaluate(() => {
+        const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia
+        pinia._s.get('ui').showCryptDialog = true
+      })
+      const dialog = page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
+      await dialog.getByLabel('Input').fill('attack at dawn')
+    },
+    close: async (page) => {
+      const dialog = page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
+      await dialog.getByLabel('Input').fill('')
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'detached' })
+    },
+    probes: {
+      'picked mode': ['.dialog .seg-opt.on', TEXT],
+      'other mode': ['.dialog .seg-opt:not(.on)', TEXT],
+      'mode wash, hovered': ['.dialog .seg-opt:not(.on)', HOVER_STEP, 'step', 'hover'],
+      'mode label, hovered': ['.dialog .seg-opt:not(.on)', TEXT, 'text', 'hover'],
+      'run label': ['.dialog-body .dialog-actions .btn-primary', TEXT]
+    }
+  },
+  {
+    name: 'dialog-button-row',
+    open: async (page) => {
+      await page.evaluate(() => {
+        const pinia = document.querySelector('#app').__vue_app__.config.globalProperties.$pinia
+        pinia._s.get('configBackup').open('backup')
+      })
+      const dialog = page.getByRole('dialog', { name: 'Back up configuration' })
+      await dialog.getByLabel('Passphrase').fill('correct horse battery')
+    },
+    close: async (page) => {
+      const dialog = page.getByRole('dialog', { name: 'Back up configuration' })
+      await dialog.getByRole('button', { name: 'Cancel' }).click()
+      await dialog.waitFor({ state: 'detached' })
+    },
+    probes: {
+      'cancel label': ['.dialog-actions .btn-ghost', TEXT],
+      'cancel label, hovered': ['.dialog-actions .btn-ghost', TEXT, 'text', 'hover'],
+      'primary label': ['.dialog-actions .btn-primary', TEXT]
+    }
+  },
+  {
     name: 'open-with-prompt',
     open: async (page, { userDataDir }) => {
       const files = openedFixtures()
