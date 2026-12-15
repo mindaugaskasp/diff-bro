@@ -32,11 +32,16 @@ export const runTypescript = runnerFor(
 )
 
 // A two-file program: the project service would build the whole tests project per file.
+// Under CI=true typescript-eslint infers a single run and never sees each case's code.
 export const runTyped = runnerFor(
   new RuleTester({
     languageOptions: {
       parser: tseslint.parser,
-      parserOptions: { project: TYPED_PROJECT, tsconfigRootDir: FIXTURES }
+      parserOptions: {
+        project: TYPED_PROJECT,
+        tsconfigRootDir: FIXTURES,
+        disallowAutomaticSingleRunInference: true
+      }
     }
   })
 )
