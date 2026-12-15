@@ -26,6 +26,25 @@ test('the segmented band lines up with the top bar across the divider', async ({
   expect(Math.abs(navBox.y + navBox.height - (barBox.y + barBox.height))).toBeLessThanOrEqual(1)
 })
 
+test('each place is a 16px icon in a 20px segment, with no overflow', async ({ page }) => {
+  const shapes = await nav(page)
+    .locator('.seg-opt')
+    .evaluateAll((els) =>
+      els.map((el) => {
+        const icon = el.querySelector('.app-icon').getBoundingClientRect()
+        return {
+          icon: [icon.width, icon.height],
+          height: el.getBoundingClientRect().height,
+          fontSize: getComputedStyle(el).fontSize,
+          isOverflowing: el.scrollWidth > el.clientWidth
+        }
+      })
+    )
+  for (const shape of shapes) {
+    expect(shape).toEqual({ icon: [16, 16], height: 20, fontSize: '11px', isOverflowing: false })
+  }
+})
+
 test('arrow keys move between the segments', async ({ page }) => {
   await segment(page, 'snippets').click()
   await page.keyboard.press('ArrowRight')

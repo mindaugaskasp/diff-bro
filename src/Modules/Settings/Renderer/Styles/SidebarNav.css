@@ -21,7 +21,10 @@
   align-items: center;
   justify-content: center;
   height: 100%;
-  font-size: var(--font-md);
+}
+.sidebar-nav :deep(.seg-opt .app-icon) {
+  width: var(--font-xl);
+  height: var(--font-xl);
 }
 .sidebar-nav :deep(.seg-opt.on) {
   background: var(--bg);
