@@ -20,10 +20,9 @@
   background: transparent;
   color: var(--text-dim);
   cursor: pointer;
-  transition:
-    color 0.12s,
-    border-color 0.12s,
-    background 0.12s;
+  transition-property: color, border-color, background;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
 }
 .fmt-btn:hover {
   border-color: var(--accent);

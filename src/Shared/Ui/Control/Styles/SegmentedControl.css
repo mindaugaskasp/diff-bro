@@ -37,9 +37,9 @@
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition:
-    color 0.12s ease,
-    background-color 0.12s ease;
+  transition-property: color, background-color;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
 }
 .seg-opt:not(.on):hover {
   background: var(--btn-face);
@@ -49,11 +49,6 @@
   background: var(--accent);
   color: var(--text-on-accent);
   box-shadow: var(--shadow-1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .seg-opt {
-    transition: none;
-  }
 }
 /* A count of what is waiting there (#121: Claude's proposals). White on the
    received hue was approved on all 20 themes (4.90 the lowest). */

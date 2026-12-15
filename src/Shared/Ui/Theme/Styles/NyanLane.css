@@ -24,7 +24,7 @@
      rate (60 Hz+) without janking against main-thread work like Monaco diffing. */
   will-change: transform;
   backface-visibility: hidden;
-  animation: nyan-fly 10s linear infinite;
+  animation: nyan-fly var(--motion-glide) linear infinite;
 }
 @keyframes nyan-fly {
   from {
@@ -58,7 +58,7 @@
   margin-left: -6px;
   /* Peppy, frequent bob (the Nyan bounce) — kept smooth via ease-in-out, just
      fast. Independent of the slow horizontal glide above. */
-  animation: nyan-bob 0.4s ease-in-out infinite alternate;
+  animation: nyan-bob var(--motion-bob) var(--ease-sway) infinite alternate;
 }
 @keyframes nyan-bob {
   from {
@@ -69,14 +69,9 @@
   }
 }
 
-/* Reduced motion: no glide or bob — park the cat statically in the lane so the
-   theme still shows its personality without movement. */
+/* With its glide at zero the cat parks in the lane, so the theme keeps its personality. */
 @media (prefers-reduced-motion: reduce) {
   .flyer {
-    animation: none;
     transform: translate(42vw, -50%);
-  }
-  .flyer .nyan-body {
-    animation: none;
   }
 }

@@ -49,3 +49,20 @@ body,
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
+
+/* The one reduced-motion switch: every transition and animation reads these. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-snap: 0ms;
+    --motion-tip: 0ms;
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+    --motion-flash: 0ms;
+    --motion-bob: 0ms;
+    --motion-spin: 0ms;
+    --motion-tick: 0ms;
+    --motion-wash: 0ms;
+    --motion-glide: 0ms;
+  }
+}

@@ -97,11 +97,9 @@
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  transition:
-    color 0.12s,
-    border-color 0.12s,
-    background 0.12s,
-    box-shadow 0.12s;
+  transition-property: color, border-color, background, box-shadow;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
 }
 /* The face alone says hover. The accent stays off it: as a label colour it is
    under 4.5:1 on five themes, and as a ring it adds a second colour to a wash. */
@@ -516,10 +514,9 @@
   line-height: 1;
   padding: 0;
   cursor: pointer;
-  transition:
-    color 0.12s,
-    background 0.12s,
-    border-color 0.12s;
+  transition-property: color, background, border-color;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
 }
 /* Neutral hover on-palette — a close is dismissive, not destructive, so it reads
    like any other icon control rather than a red danger cue. */
@@ -742,7 +739,7 @@ button.tag-chip:hover .usb-tct {
    on light. Hence a transient wash and a rail + badge that stay. */
 .is-new {
   position: relative;
-  animation: new-open 320ms cubic-bezier(0.2, 0, 0.1, 1);
+  animation: new-open var(--motion-slow) var(--ease-standard);
 }
 @keyframes new-open {
   from {
@@ -762,7 +759,7 @@ button.tag-chip:hover .usb-tct {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  animation: new-wash 4s ease-in;
+  animation: new-wash var(--motion-wash) var(--ease-exit);
 }
 @keyframes new-wash {
   0%,
@@ -782,7 +779,7 @@ button.tag-chip:hover .usb-tct {
   width: 2px;
   background: color-mix(in srgb, var(--accent) 55%, transparent);
   transform-origin: top;
-  animation: new-rail 900ms cubic-bezier(0.2, 0, 0.1, 1);
+  animation: new-rail var(--motion-flash) var(--ease-standard);
 }
 @keyframes new-rail {
   0% {
@@ -815,7 +812,7 @@ button.tag-chip:hover .usb-tct {
   text-transform: uppercase;
   letter-spacing: 0.6px;
   white-space: nowrap;
-  animation: new-badge-in 300ms 60ms backwards cubic-bezier(0.2, 0, 0.1, 1);
+  animation: new-badge-in var(--motion-slow) var(--motion-snap) backwards var(--ease-standard);
 }
 @keyframes new-badge-in {
   from {
@@ -825,20 +822,6 @@ button.tag-chip:hover .usb-tct {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-/* The marks stay drawn; only the motion goes. Identifying the row matters more
-   without motion, not less — every other reduced-motion block here parks an
-   animation that was only ever decoration. */
-@media (prefers-reduced-motion: reduce) {
-  .is-new,
-  .is-new::before,
-  .is-new::after,
-  .new-badge {
-    animation: none;
-  }
-  .is-new::before {
-    background: none;
   }
 }
 .trust-mark {
@@ -1007,7 +990,7 @@ button.tag-chip:hover .usb-tct {
 .tag-tree.reordering .ts-rows > .row:not(.is-dragging),
 .tag-tree.reordering .ts-rows > .diff:not(.is-dragging) {
   opacity: 0.45;
-  transition: opacity 120ms ease-out;
+  transition: opacity var(--motion-fast) var(--ease-standard);
 }
 
 /* The row a reorder just moved. Deliberately NOT `.is-new`: that one announces
@@ -1022,7 +1005,7 @@ button.tag-chip:hover .usb-tct {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  animation: new-wash 4s ease-in;
+  animation: new-wash var(--motion-wash) var(--ease-exit);
 }
 
 /* Merge regions are painted into Monaco's DOM, so they are global. */
@@ -1157,7 +1140,7 @@ button.tag-chip:hover .usb-tct {
   font: inherit;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.12s;
+  transition: background-color var(--motion-fast) var(--ease-standard);
 }
 .tile > .row-2-name {
   max-width: 100%;

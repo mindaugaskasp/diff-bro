@@ -22,7 +22,7 @@
   width: 15px;
   height: 15px;
   color: var(--accent-ink);
-  animation: te-tick 2s steps(1, end) infinite;
+  animation: te-tick var(--motion-tick) steps(1, end) infinite;
 }
 @keyframes te-tick {
   50% {
@@ -221,9 +221,4 @@
   margin: 0;
   font-size: var(--font-sm);
   color: var(--text-dim);
-}
-@media (prefers-reduced-motion: reduce) {
-  .te-tick {
-    animation: none;
-  }
 }

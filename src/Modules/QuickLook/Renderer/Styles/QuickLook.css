@@ -12,20 +12,15 @@
      define a hard keyline on purpose; going flat gives that up for them too. */
   overflow: hidden;
   transform-origin: center top;
-  transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
+  transition-property: opacity, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-standard);
 }
 /* Dismiss: the card fades and settles back before the (transparent) OS window
    is hidden, so the launcher vanishes smoothly instead of blinking out. */
 .ql.closing {
   opacity: 0;
   transform: scale(0.97) translateY(-6px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .ql {
-    transition: none;
-  }
 }
 
 .ql-toast {
@@ -51,20 +46,14 @@
 }
 .ql-toast-enter-active,
 .ql-toast-leave-active {
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
+  transition-property: opacity, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-standard);
 }
 .ql-toast-enter-from,
 .ql-toast-leave-to {
   opacity: 0;
   transform: translateX(-50%) translateY(6px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .ql-toast-enter-active,
-  .ql-toast-leave-active {
-    transition: none;
-  }
 }
 
 .ql-results {
@@ -184,9 +173,9 @@
    splitting the column for the length of the fade. */
 .ql-panel-enter-active,
 .ql-panel-leave-active {
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
+  transition-property: opacity, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-standard);
 }
 .ql-panel-leave-active {
   position: absolute;
@@ -198,13 +187,6 @@
 .ql-panel-leave-to {
   opacity: 0;
   transform: translateX(10px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ql-panel-enter-active,
-  .ql-panel-leave-active {
-    transition: none;
-  }
 }
 
 /* --- per-row "Copied" cue ---
@@ -240,25 +222,16 @@
   }
 }
 .ql-res.copied {
-  animation: ql-copied-pulse 0.9s ease-out;
+  animation: ql-copied-pulse var(--motion-flash) var(--ease-standard);
 }
 .ql-copychip-enter-active,
 .ql-copychip-leave-active {
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease;
+  transition-property: opacity, transform;
+  transition-duration: var(--motion-base);
+  transition-timing-function: var(--ease-standard);
 }
 .ql-copychip-enter-from,
 .ql-copychip-leave-to {
   opacity: 0;
   transform: translateY(-50%) scale(0.85);
-}
-@media (prefers-reduced-motion: reduce) {
-  .ql-copychip-enter-active,
-  .ql-copychip-leave-active {
-    transition: none;
-  }
-  .ql-res.copied {
-    animation: none;
-  }
 }

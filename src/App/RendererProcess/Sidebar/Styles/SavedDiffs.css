@@ -2,7 +2,7 @@
   width: 312px;
   /* Animated so the comparison widening does not read as a jump cut. Monaco
      carries automaticLayout, so the editor follows the width on its own. */
-  transition: width 160ms ease;
+  transition: width var(--motion-base) var(--ease-standard);
   flex-shrink: 0;
   border-right: 1px solid var(--border);
   background: var(--bg-panel);
@@ -28,15 +28,10 @@
   border-right: 0;
   box-shadow: none;
 }
-/* The 160ms ease is for the collapse, where the width jumps at once. Under a
-   drag it lags the pointer, so the grip turns it off. */
+/* The ease is for the collapse, where the width jumps at once. Under a drag it
+   lags the pointer, so the grip turns it off. */
 .saved.resizing {
   transition: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .saved {
-    transition: none;
-  }
 }
 
 /* Fixed control strip: search + the segmented group filter. */

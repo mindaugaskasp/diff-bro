@@ -13,7 +13,7 @@
    fades in, drawing the eye there the moment the manager appears. */
 .key.added {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
-  animation: key-added-flash 1s ease;
+  animation: key-added-flash var(--motion-flash) var(--ease-standard);
 }
 @keyframes key-added-flash {
   0% {
@@ -21,11 +21,6 @@
   }
   100% {
     background: color-mix(in srgb, var(--accent) 12%, transparent);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .key.added {
-    animation: none;
   }
 }
 /* A keyline chip, not an accent fill: --text-on-accent scores 3.58 on solar and

@@ -652,6 +652,12 @@ a directory move passes CI while silently removing enforcement.
   rather than a literal, or `/* token-exempt: reason */` when a literal is
   genuinely right. New UI must be checked in EVERY theme — see the
   design-proposal rule below, not just the two you happen to have open.
+  **Motion is tokens too:** a `transition` or `animation` reads its duration
+  from `--motion-*` and its curve from `--ease-*` (`linear` and `steps()`
+  excepted) in every stylesheet but `tokens.css`, and the guard fails a
+  literal. Reduced motion is ONE block in `base.css` that zeroes the
+  durations, so a component never writes its own. What moves is opacity or
+  transform; a background repainted every frame is what a wash used to cost.
   `make theme-sweep` (scripts/theme-sweep.mjs) is how a NEW surface is checked:
   it drives the app through all 20, reads the COMPUTED colours off the live DOM
   and holds each pair to a floor declared per probe. `check:themes` holds the

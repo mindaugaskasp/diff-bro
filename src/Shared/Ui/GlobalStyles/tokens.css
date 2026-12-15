@@ -47,6 +47,21 @@
   --pad-section-top: var(--space-3);
   --pad-section-bottom: var(--space-2);
   --gap-section: 12px;
+  /* Motion: every duration and curve, so base.css can zero them for reduced motion. */
+  --motion-snap: 40ms;
+  --motion-tip: 80ms;
+  --motion-fast: 120ms;
+  --motion-base: 160ms;
+  --motion-slow: 240ms;
+  --motion-flash: 900ms;
+  --motion-bob: 400ms;
+  --motion-spin: 800ms;
+  --motion-tick: 2s;
+  --motion-wash: 4s;
+  --motion-glide: 10s;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-sway: cubic-bezier(0.42, 0, 0.58, 1);
   /* Elevation: 1 a resting lift, 2 a popover or card, 3 a modal; tinted by --shadow-rgb. */
   --shadow-1: 0 1px 2px rgb(var(--shadow-rgb) / 0.1), 0 1px 3px -1px rgb(var(--shadow-rgb) / 0.08);
   --shadow-2:

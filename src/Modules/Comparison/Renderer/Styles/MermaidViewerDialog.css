@@ -139,7 +139,7 @@
 }
 .transform {
   transform-origin: center center;
-  transition: transform 0.04s linear;
+  transition: transform var(--motion-snap) linear;
   /* Fill the stage so the diagram has a definite box to fit into: MermaidDiagram
      sizes to 100% of this, and a shrink-wrapped parent would collapse it to
      zero (the diagram would render into the DOM but be invisible). Zoom scales

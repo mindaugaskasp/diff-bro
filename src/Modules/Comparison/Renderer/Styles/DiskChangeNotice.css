@@ -48,7 +48,7 @@
 /* The label fades with App.vue's shared transition, which is not scoped here. */
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.18s ease;
+  transition: opacity var(--motion-base) var(--ease-standard);
 }
 .fade-enter-from,
 .fade-leave-to {

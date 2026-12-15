@@ -53,7 +53,7 @@
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.2s;
+  transition: opacity var(--motion-base) var(--ease-standard);
 }
 .fade-enter-from,
 .fade-leave-to {
@@ -84,7 +84,7 @@
   border: 2px dashed var(--accent);
   border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
-  animation: drop-zone-in 140ms ease-out;
+  animation: drop-zone-in var(--motion-fast) var(--ease-standard);
 }
 @keyframes drop-zone-in {
   from {

@@ -34,7 +34,7 @@
   border: 1.5px solid var(--border);
   border-top-color: var(--text);
   border-radius: 50%;
-  animation: run-spin 0.8s linear infinite;
+  animation: run-spin var(--motion-spin) linear infinite;
 }
 @keyframes run-spin {
   to {

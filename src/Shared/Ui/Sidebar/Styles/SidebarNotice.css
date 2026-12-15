@@ -18,7 +18,7 @@
 }
 .sidebar-notice-enter-active,
 .sidebar-notice-leave-active {
-  transition: opacity 0.15s ease;
+  transition: opacity var(--motion-base) var(--ease-standard);
 }
 .sidebar-notice-enter-from,
 .sidebar-notice-leave-to {
