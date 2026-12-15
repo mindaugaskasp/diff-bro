@@ -140,8 +140,6 @@ offerToolOutput(
           :placeholder="$t('toolLines.suffix')"
           :aria-label="$t('toolLines.suffix2')"
         />
-      </div>
-      <div class="tln-row">
         <input
           v-model="joiner"
           class="tln-field"
