@@ -7,30 +7,30 @@
 }
 
 /* Left rail navigates domains; the pane shows one at a time so the window
-   stays scannable instead of one long scroll. */
-.settings-body {
-  display: flex;
-  gap: var(--space-4);
-  align-items: stretch;
-}
-/* ONE height for every domain, so moving down the rail never resizes the window
+   stays scannable instead of one long scroll.
+
+   ONE height for every domain, so moving down the rail never resizes the window
    under the pointer — the rail is a fixed target, and the dialog used to swing
    364px (the old Fun pane) to 720px (Storage) between two clicks, moving the next item out
    from under the cursor.
 
    A fixed height that SCROLLS, not a min-height sized to the tallest pane: a
    min-height is only correct until a pane outgrows it, which is exactly how the
-   previous 232px stopped working (every pane shipping today is taller). 380
-   clears the second-tallest pane (Email, 365) so seven of the eight never
-   scroll, and is as short as that allows — the sparse panes (Shortcuts, Logs) pay for
-   this in whitespace, so the box is sized to the runner-up rather than to
-   Storage's 610. Storage scrolls, and so does any pane that grows past it,
-   instead of silently re-breaking the invariant.
-   Guarded by e2e/settings.spec.mjs. */
+   previous 232px stopped working (every pane shipping today is taller). Storage
+   scrolls, and so does any pane that grows past it, instead of silently
+   re-breaking the invariant. A basis rather than a height, so in a window too
+   short for the dialog the pane gives way and stays the only thing that
+   scrolls. Guarded by e2e/settings.spec.mjs. */
+.settings-body {
+  display: flex;
+  flex: 0 1 494px;
+  min-height: 0;
+  gap: var(--space-4);
+  align-items: stretch;
+}
 .settings-pane {
   flex: 1;
   min-width: 0;
-  height: 380px;
   overflow-y: auto;
   /* The pane scrolls, so keep content out from under its scrollbar. `stable`
      alone is not enough: it is specified to do NOTHING where the platform draws

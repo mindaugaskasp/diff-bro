@@ -53,7 +53,7 @@ const { isDirty, asking } = draft
 
 <template>
   <DialogShell
-    width="870px"
+    width="1131px"
     tour="settings"
     :should-close-on-escape="false"
     :title="$t('settingsDialog.settings')"
