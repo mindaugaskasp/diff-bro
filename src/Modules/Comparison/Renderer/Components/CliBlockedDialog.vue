@@ -9,7 +9,7 @@ defineProps<{ store: ComparisonStore }>()
 
 <template>
   <DialogShell
-    width="380px"
+    size="small"
     :title="$t('cliBlockedDialog.noFreeTab')"
     @close="store.dismissCliBlocked()"
   >

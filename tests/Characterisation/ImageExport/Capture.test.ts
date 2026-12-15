@@ -192,3 +192,22 @@ describe('the picture last taken', () => {
     expect(await camera.stitch()).toEqual({ refusal: 'empty' })
   })
 })
+
+describe('the still frame over a window walked in strips', () => {
+  it('is a picture of the page laid over all of it, once, and lifted once', async () => {
+    const camera = await openCamera({ contentSize: [1000, 700] })
+    expect(await camera.freeze()).toBeNull()
+    expect(await camera.freeze()).toBeNull()
+    expect(await camera.thaw()).toBeNull()
+    expect(await camera.thaw()).toBeNull()
+    const still = '{"still":true} {"x":0,"y":0,"width":1000,"height":700}'
+    expect(camera.studio.covers).toEqual([`laid ${still}`, `lifted ${still}`])
+  })
+
+  it('is refused where the asking page has no window', async () => {
+    const camera = await openCamera({ hasWindow: false })
+    expect(await camera.freeze()).toEqual({ refusal: 'no-window' })
+    expect(await camera.thaw()).toEqual({ refusal: 'no-window' })
+    expect(camera.studio.covers).toEqual([])
+  })
+})

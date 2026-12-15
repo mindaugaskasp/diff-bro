@@ -264,6 +264,9 @@
   --line: var(--border);
   --dialog-edge: var(--border);
   --tile-edge: var(--border);
+  --card-rim: var(--border);
+  --card-rule: var(--border);
+  --select-ring: var(--border);
   --field-edge: var(--border);
   --btn-rest-edge: var(--btn-edge);
   --btn-off-edge: var(--border);
@@ -460,6 +463,9 @@
   --line: var(--border);
   --dialog-edge: var(--border);
   --tile-edge: var(--border);
+  --card-rim: var(--border);
+  --card-rule: var(--border);
+  --select-ring: var(--border);
   --field-edge: var(--border);
   --btn-rest-edge: var(--btn-edge);
   --btn-off-edge: var(--border);
@@ -498,6 +504,9 @@
   --line: var(--border);
   --dialog-edge: var(--border);
   --tile-edge: var(--border);
+  --card-rim: var(--border);
+  --card-rule: var(--border);
+  --select-ring: var(--border);
   --field-edge: var(--border);
   --tag-l: 0.8;
   --bg: #000000;

@@ -171,11 +171,18 @@ export async function openMainWindow(devUrl?: string): Promise<WindowProbe> {
   return probeOf(openedWindows()[0])
 }
 
-// The quick look window, summoned for the first time.
-export async function openQuickLook(devUrl?: string): Promise<WindowProbe> {
+// The quick look window, summoned for the first time on the platform given.
+export async function openQuickLook(devUrl?: string, platform = 'linux'): Promise<WindowProbe> {
   freshElectron({ devUrl })
-  const { toggleQuickLook } = await import('../../../src/App/MainProcess/QuickLook/toggleQuickLook')
-  toggleQuickLook()
+  const original = Object.getOwnPropertyDescriptor(process, 'platform')
+  Object.defineProperty(process, 'platform', { ['value']: platform, configurable: true })
+  try {
+    const { toggleQuickLook } =
+      await import('../../../src/App/MainProcess/QuickLook/toggleQuickLook')
+    toggleQuickLook()
+  } finally {
+    if (original) Object.defineProperty(process, 'platform', original)
+  }
   return probeOf(openedWindows()[0])
 }
 

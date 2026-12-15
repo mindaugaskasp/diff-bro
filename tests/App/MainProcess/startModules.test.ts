@@ -78,6 +78,8 @@ describe('startModules', () => {
       'quicklook:setShortcut',
       'quicklook:hide',
       'quicklook:open',
+      'quicklook:fit',
+      'quicklook:pointer',
       'app:toggleDevTools',
       'app:quit',
       'app:reportIssue',

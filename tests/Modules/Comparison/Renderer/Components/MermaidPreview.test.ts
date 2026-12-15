@@ -60,7 +60,7 @@ describe('MermaidPreview', () => {
     const preview = mountComponent(MermaidPreview, { desk: diagramsFor({ kept }), code: 'graph' })
     Object.defineProperty(preview.root, 'clientHeight', { configurable: true, value: 1000 })
     const body = preview.find('.mmd-preview-body')
-    expect(body.style.height).toBe('180px')
+    expect(body.style.height).toBe('324px')
     const grip = preview.find('.mmd-grip')
     grip.dispatchEvent(new MouseEvent('pointerdown', { clientY: 300 }))
     await preview.settle()
@@ -68,11 +68,11 @@ describe('MermaidPreview', () => {
     window.dispatchEvent(new MouseEvent('pointermove', { clientY: 250 }))
     window.dispatchEvent(new MouseEvent('pointerup'))
     await preview.settle()
-    expect(body.style.height).toBe('230px')
-    expect(kept.get('mermaidPreview')).toEqual({ height: 230 })
+    expect(body.style.height).toBe('374px')
+    expect(kept.get('mermaidPreview')).toEqual({ height: 374 })
     grip.dispatchEvent(new MouseEvent('dblclick'))
     await preview.settle()
-    expect(body.style.height).toBe('180px')
+    expect(body.style.height).toBe('324px')
   })
 
   it('pans its drawing with the pointer and zooms on the wheel', async () => {

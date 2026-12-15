@@ -72,7 +72,7 @@ async function submit(): Promise<void> {
 </script>
 
 <template>
-  <DialogShell width="360px" :title="title" :should-close-on-escape="false" @close="close">
+  <DialogShell size="small" :title="title" :should-close-on-escape="false" @close="close">
     <form class="dialog-form" @submit.prevent="submit">
       <p class="dialog-note">
         {{

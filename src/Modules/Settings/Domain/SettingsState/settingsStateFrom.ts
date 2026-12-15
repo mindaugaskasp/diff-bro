@@ -34,6 +34,7 @@ type Switches = Pick<
   | 'sidebarCollapsed'
   | 'examplesSeeded'
   | 'closeToTray'
+  | 'quickLookCompact'
 >
 
 // A switch is on by default where only a stated "off" turns it off, and
@@ -50,7 +51,8 @@ function switchesOf(parsed: Fields): Switches {
     autoBackup: parsed['autoBackup'] !== false,
     sidebarCollapsed: parsed['sidebarCollapsed'] === true,
     examplesSeeded: parsed['examplesSeeded'] === true,
-    closeToTray: parsed['closeToTray'] !== false
+    closeToTray: parsed['closeToTray'] !== false,
+    quickLookCompact: parsed['quickLookCompact'] !== false
   }
 }
 

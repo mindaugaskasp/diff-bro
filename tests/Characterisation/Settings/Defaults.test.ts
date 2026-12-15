@@ -36,6 +36,7 @@ describe('settings read from an empty file', () => {
       examplesSeeded: false,
       recentTools: [],
       quickLookShortcut: 'Control+Alt+Space',
+      quickLookCompact: true,
       closeToTray: true,
       userTheme: 'system',
       theme: 'light'
@@ -57,7 +58,8 @@ describe('settings read from a file that states them', () => {
       autoBackup: false,
       sidebarCollapsed: true,
       examplesSeeded: true,
-      closeToTray: false
+      closeToTray: false,
+      quickLookCompact: false
     }
     expect(settingsState(stated)).toMatchObject(stated)
   })
@@ -74,7 +76,8 @@ describe('settings read from a file that states them', () => {
       autoBackup: null,
       sidebarCollapsed: 1,
       examplesSeeded: 'true',
-      closeToTray: 0
+      closeToTray: 0,
+      quickLookCompact: 0
     }
     expect(settingsState(odd)).toMatchObject({
       showRowTags: true,
@@ -87,7 +90,8 @@ describe('settings read from a file that states them', () => {
       autoBackup: true,
       sidebarCollapsed: false,
       examplesSeeded: false,
-      closeToTray: true
+      closeToTray: true,
+      quickLookCompact: true
     })
   })
 
@@ -122,7 +126,7 @@ describe('settings read from a file that states them', () => {
   })
 
   it('carry nothing the app does not know', () => {
-    expect(Object.keys(settingsState({ extra: 1, theme: 'nord' }))).toHaveLength(22)
+    expect(Object.keys(settingsState({ extra: 1, theme: 'nord' }))).toHaveLength(23)
   })
 })
 

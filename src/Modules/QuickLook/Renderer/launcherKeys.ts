@@ -8,8 +8,9 @@ interface Keyed {
   readonly results: ComputedRef<QuickLookRow[]>
   readonly current: ComputedRef<QuickLookRow | null>
   readonly isToolsOpen: Ref<boolean>
+  readonly isLibraryOpen: Ref<boolean>
   readonly selected: Ref<number>
-  readonly toggleTools: () => void
+  readonly toggleFold: (fold: 'tools' | 'library') => void
   readonly choose: (row: number) => void
   readonly open: (row: number) => void
   readonly copy: (row: number) => Promise<void>

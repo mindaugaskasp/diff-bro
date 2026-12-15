@@ -61,14 +61,14 @@ afterEach(() => {
 })
 
 describe('what main does at import', () => {
-  it('applies the headless switches and the crash hooks before anything else', async () => {
+  it('applies the headless switches, the dev profile and the crash hooks before anything else', async () => {
     await launch()
-    expect(events().slice(0, 2)).toEqual(['headless', 'crashHooks'])
+    expect(events().slice(0, 3)).toEqual(['headless', 'dev profile', 'crashHooks'])
   })
 
   it('listens for a file the OS opens before the app is ready', async () => {
     await launch()
-    expect(events()[2]).toBe('on open-file')
+    expect(events()[3]).toBe('on open-file')
   })
 
   it('marks a quit as real before any window closes, and listens for the last window closing', async () => {

@@ -36,6 +36,8 @@ interface Camera {
   save: { path: string } | 'cancelled' | Refused
   readonly captured: Rect[]
   readonly slices: { rect: Rect; isFirst: boolean; scrolledTo: number }[]
+  // The still frame laid over the window and taken away, with where the view stood.
+  readonly still: { held: 'freeze' | 'thaw'; scrolledTo: number }[]
   readonly savedAs: unknown[]
   stitches: number
   copies: number
@@ -123,6 +125,7 @@ const newCamera = (): Camera => ({
   save: { path: '/tmp/out.png' },
   captured: [],
   slices: [],
+  still: [],
   savedAs: [],
   stitches: 0,
   copies: 0,
@@ -168,6 +171,14 @@ function clientOf(camera: Camera): ImageClient {
     },
     forgetImage: async (): ReturnType<ImageClient['forgetImage']> => {
       Object.assign(camera, { forgets: camera.forgets + 1 })
+      return Promise.resolve(ok(null))
+    },
+    freezeView: async (): ReturnType<ImageClient['freezeView']> => {
+      camera.still.push({ held: 'freeze', scrolledTo: currentScroller()?.scrollTop() ?? 0 })
+      return Promise.resolve(ok(null))
+    },
+    thawView: async (): ReturnType<ImageClient['thawView']> => {
+      camera.still.push({ held: 'thaw', scrolledTo: currentScroller()?.scrollTop() ?? 0 })
       return Promise.resolve(ok(null))
     }
   }

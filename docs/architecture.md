@@ -68,7 +68,9 @@ flowchart TB
   same `hardenedPreferences` and `denyNavigation` as the main window (sandbox,
   `contextIsolation`, window-open deny, `will-navigate`); the session-level
   kill switch and permission handler already cover it, and it decrypts through
-  the same `window.api` — key material never reaches it.
+  the same `window.api` — key material never reaches it. On macOS and Windows
+  the window is the full card plus a gutter and lets the pointer through round
+  the card; on Linux it is resized to the card (`launcherRoute.ts`).
 
 ### Directory map
 

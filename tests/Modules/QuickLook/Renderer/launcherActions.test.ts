@@ -11,7 +11,10 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function launcher(hide: () => void = (): void => undefined): ReturnType<typeof useLauncher> & {
+function launcher(
+  hide: () => void = (): void => undefined,
+  isUnreadable = false
+): ReturnType<typeof useLauncher> & {
   readonly opened: { readonly kind: string; readonly id: string }[]
 } {
   const opened: { readonly kind: string; readonly id: string }[] = []
@@ -24,14 +27,22 @@ function launcher(hide: () => void = (): void => undefined): ReturnType<typeof u
     },
     sources: {
       snippetRows: () => [{ kind: 'snippet', id: 'secret', name: 'Secret', isSecret: true }],
-      toolRows: () => [{ kind: 'command', id: 'epoch', name: 'Epoch', panel: 'epoch' }],
-      recentTools: () => []
+      toolRows: () => [
+        { kind: 'command', id: 'epoch', name: 'Epoch', panel: 'epoch', groupKey: 'toolGroups.time' }
+      ],
+      recentTools: () => [],
+      isLibraryUnreadable: () => isUnreadable
     },
     languages: { detect: () => 'plaintext', resolve: (chosen) => chosen },
     handoff: {
       load: async () => Promise.resolve('body'),
       copyText: async () => Promise.resolve({ ok: true }),
       hide
+    },
+    sizing: {
+      isCompact: () => true,
+      fullSize: () => ({ width: 760, height: 480 }),
+      fit: (): void => undefined
     },
     openInMain: (row): void => {
       opened.push(row)
@@ -65,5 +76,36 @@ describe('a summons', () => {
     vi.advanceTimersByTime(CLOSE_ANIM_MS)
     expect([shown.convertTool.value?.id, shown.isClosing.value]).toEqual(['epoch', false])
     expect(hidden).not.toHaveBeenCalled()
+  })
+})
+
+describe('keeping what a tool made', () => {
+  it('shuts the tool and opens the sheet on its output, as a new snippet', () => {
+    const shown = launcher()
+    shown.choose(rowOf(shown, '__tools__'))
+    shown.choose(rowOf(shown, 'epoch'))
+    expect(shown.convertTool.value).toEqual({
+      id: 'epoch',
+      name: 'Epoch',
+      panel: 'epoch',
+      groupKey: 'toolGroups.time'
+    })
+    shown.keepAsSnippet('1700000000', 'plaintext')
+    expect([
+      shown.convertTool.value,
+      shown.lastTool.value?.id,
+      shown.compose.isComposing.value,
+      shown.compose.body.value,
+      shown.compose.language.value,
+      shown.compose.isEditing.value
+    ]).toEqual([null, 'epoch', true, '1700000000', 'plaintext', false])
+  })
+
+  it('keeps nothing and starts no sheet over a library that cannot be read', () => {
+    const shown = launcher(undefined, true)
+    shown.choose(rowOf(shown, 'epoch'))
+    shown.keepAsSnippet('1700000000', 'plaintext')
+    shown.startCompose()
+    expect([shown.convertTool.value?.id, shown.compose.isComposing.value]).toEqual(['epoch', false])
   })
 })

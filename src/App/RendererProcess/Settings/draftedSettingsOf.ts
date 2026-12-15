@@ -16,5 +16,6 @@ export const draftedSettingsOf = (state: DraftedSettings): DraftedSettings => ({
   restoreSession: state.restoreSession,
   autoBackup: state.autoBackup,
   autoBackupHours: state.autoBackupHours,
-  quickLookShortcut: state.quickLookShortcut
+  quickLookShortcut: state.quickLookShortcut,
+  quickLookCompact: state.quickLookCompact
 })

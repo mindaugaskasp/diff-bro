@@ -14,7 +14,7 @@ const name = computed(() =>
 
 <template>
   <DialogShell
-    width="380px"
+    size="small"
     :title="$t('tabEvictDialog.makeRoom')"
     :is-closable="false"
     @close="store.cancelEvict()"

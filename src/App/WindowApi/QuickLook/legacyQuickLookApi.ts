@@ -7,6 +7,11 @@ export interface LegacyQuickLookApi {
   readonly quickLookSetShortcut: (accelerator: unknown) => Promise<LegacyAnswer>
   readonly quickLookHide: () => Promise<void>
   readonly quickLookOpen: (chosen: unknown) => Promise<void>
+  readonly quickLookFit: (size: {
+    readonly width: number
+    readonly height: number
+  }) => Promise<void>
+  readonly quickLookPointer: (pointed: { readonly isOverCard: boolean }) => Promise<void>
 }
 
 // The launcher's channels under the names and shapes the legacy settings and
@@ -25,6 +30,12 @@ export function legacyQuickLookApi(modules: ModuleApi): LegacyQuickLookApi {
     },
     quickLookOpen: async (chosen): Promise<void> => {
       await modules.quickLookOpen(chosen)
+    },
+    quickLookFit: async (size): Promise<void> => {
+      await modules.quickLookFit(size)
+    },
+    quickLookPointer: async (pointed): Promise<void> => {
+      await modules.quickLookPointer(pointed)
     }
   }
 }

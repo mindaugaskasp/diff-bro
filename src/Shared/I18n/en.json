@@ -353,7 +353,12 @@
     "toolsHeader": "Tools",
     "allTools": "All tools",
     "pinned": "Pinned",
-    "recent": "Recent"
+    "recentlyEdited": "Recently edited",
+    "recentTools": "Recent tools",
+    "library": "Library",
+    "noSnippetsYet": "No snippets yet",
+    "libraryUnreadable": "Can't read the library",
+    "noMatch": "No match"
   },
   "toolRow": {
     "unpin": "Unpin",
@@ -739,7 +744,10 @@
     "nameOptional": "Name (optional)",
     "pasteOrTypeTheSnippet": "Paste or type the snippet…",
     "saving": "Saving…",
-    "language": "Language"
+    "language": "Language",
+    "draft": "Draft",
+    "discardDraft": "Discard draft?",
+    "discard": "Discard"
   },
   "quickLookConvert": {
     "esc": "Esc"
@@ -754,19 +762,29 @@
       "create": "Create",
       "show": "Show",
       "hide": "Hide"
-    }
+    },
+    "snippetCount": "{n} snippet | {n} snippets"
   },
   "quickLookFooter": {
-    "navigate": "Navigate",
     "copy": "Copy",
     "openInApp": "Open in Diff Bro",
-    "new": "New",
-    "close": "Close"
+    "snippet": "Snippet · {lang}",
+    "secret": "Secret",
+    "claudePrompt": "Claude prompt",
+    "tool": "Tool · {group}",
+    "tools": "Tools",
+    "library": "Library",
+    "copied": "Copied {name}",
+    "copyRefused": "Couldn't copy",
+    "copyAndClose": "Copy and close",
+    "saveAsSnippet": "Save as snippet"
   },
   "quickLookSearch": {
     "searchSnippetsTools": "Search snippets & tools…",
     "newSnippet": "New snippet",
-    "captureANewSnippet": "Capture a new snippet ({key})"
+    "captureANewSnippet": "Capture a new snippet ({key})",
+    "showLibrary": "Show library",
+    "hideLibrary": "Hide library"
   },
   "replaceDiffDialog": {
     "replaceCurrentComparison": "Replace current comparison?",
@@ -879,6 +897,7 @@
     "playAShutterSoundWhen": "Play a shutter sound when a diff image is captured",
     "quickLookUp": "Quick look-up",
     "aFloatingSearchThatFinds": "A floating search that finds any snippet or saved diff without raising the main window — it works even when Diff Bro is minimized. Click the field, then press the key combination you want.",
+    "startCompact": "Start compact",
     "rotateTheAppThemeDaily": "Rotate the app theme daily — a new random theme each day",
     "offByDefaultWhenOff": "Off by default. When off, Diff Bro uses the theme you picked above. The daily theme is the same all day and changes at midnight.",
     "useTheme": "Use the {name} theme",

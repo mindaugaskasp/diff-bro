@@ -26,7 +26,9 @@ const pageOf = (scaleFactor = 1): Page => ({
     Promise.resolve({
       rows: (scale) => new Uint8Array(area.width * scale * area.height * scale * 4),
       png: () => new Uint8Array(0)
-    })
+    }),
+  freeze: async () => Promise.resolve(),
+  thaw: (): void => undefined
 })
 
 function serviceOver(given: Partial<Desk> = {}): { pictures: ImageCaptureService; desk: Desk } {

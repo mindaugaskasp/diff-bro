@@ -5,9 +5,10 @@
   "prConcurrentLimit": 6,
   "labels": ["dependencies"],
   "rangeStrategy": "bump",
-  "minimumReleaseAge": "7 days",
+  "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
   "automerge": false,
+  "platformAutomerge": false,
   "dependencyDashboard": true,
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
@@ -47,7 +48,7 @@
       "matchPackageNames": ["!electron", "!esbuild", "!fsevents", "!electron-winstaller", "!vue-demi", "!monaco-editor"]
     },
     {
-      "description": "Minor and patch merge themselves once the PR is green; minimumReleaseAge and strict internal checks already hold each one back for a week.",
+      "description": "Minor and patch merge themselves once every check is green: Renovate merges, not GitHub auto-merge, because main has no required checks. minimumReleaseAge and strict internal checks hold each one back three days.",
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "automerge": true
     },

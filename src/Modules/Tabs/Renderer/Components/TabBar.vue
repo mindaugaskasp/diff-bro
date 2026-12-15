@@ -108,33 +108,35 @@ function onTabKey(pressed: KeyboardEvent, tabId: string): void {
         @dragstart="emit('drag', $event, tab.id)"
         @contextmenu.prevent="menu.show(tab.id, { x: $event.clientX, y: $event.clientY })"
       >
-        <input
-          v-if="renamingId === tab.id"
-          ref="nameInput"
-          v-model="draft"
-          class="tab-rename"
-          type="text"
-          spellcheck="false"
-          :maxlength="MAX_TAB_NAME"
-          :aria-label="$t('diffTabBar.renameTab', { name: tabLabel(tab) })"
-          @keyup.enter="rename.commit()"
-          @keyup.escape="renamingId = null"
-          @blur="rename.commit()"
-        />
-        <button
-          v-else
-          class="tab-open"
-          role="tab"
-          :aria-selected="tab.id === store.activeId"
-          :data-tip="$t('diffTabBar.tabTip', { name: tabLabel(tab) })"
-          @click="store.activate(tab.id)"
-          @dblclick="tab.kind === 'snippet' || rename.start(tab)"
-          @auxclick.middle.prevent="store.requestClose(tab.id)"
-          @keydown="onTabKey($event, tab.id)"
-        >
-          <AppIcon v-if="tab.kind === 'snippet'" name="code" class="kind" />
-          <span class="name">{{ tabLabel(tab) }}</span>
-        </button>
+        <span class="tab-label">
+          <button
+            class="tab-open"
+            :class="{ renaming: renamingId === tab.id }"
+            role="tab"
+            :aria-selected="tab.id === store.activeId"
+            :data-tip="$t('diffTabBar.tabTip', { name: tabLabel(tab) })"
+            @click="store.activate(tab.id)"
+            @dblclick="tab.kind === 'snippet' || rename.start(tab)"
+            @auxclick.middle.prevent="store.requestClose(tab.id)"
+            @keydown="onTabKey($event, tab.id)"
+          >
+            <AppIcon v-if="tab.kind === 'snippet'" name="code" class="kind" />
+            <span class="name">{{ tabLabel(tab) }}</span>
+          </button>
+          <input
+            v-if="renamingId === tab.id"
+            ref="nameInput"
+            v-model="draft"
+            class="tab-rename"
+            type="text"
+            spellcheck="false"
+            :maxlength="MAX_TAB_NAME"
+            :aria-label="$t('diffTabBar.renameTab', { name: tabLabel(tab) })"
+            @keyup.enter="rename.commit()"
+            @keyup.escape="renamingId = null"
+            @blur="rename.commit()"
+          />
+        </span>
         <button
           class="tab-close"
           :class="{ unsaved: store.isUnsaved(tab) }"

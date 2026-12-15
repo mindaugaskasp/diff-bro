@@ -32,6 +32,7 @@ interface SettingsStore {
   ['examplesSeeded']: boolean
   recentTools: string[]
   quickLookShortcut: string
+  ['quickLookCompact']: boolean
   ['closeToTray']: boolean
   userTheme: string
   theme: string
@@ -60,6 +61,7 @@ interface SettingsStore {
   setRestoreSession: (isOn: unknown) => void
   setMaximizeDialogs: (isOn: unknown) => void
   setCloseToTray: (isOn: unknown) => void
+  setQuickLookCompact: (isOn: unknown) => void
   setFileSizeLimitMb: (type: string, megabytes: unknown) => void
   setDialogSize: (name: string, size: unknown) => void
   setLimit: (name: string, stated: unknown) => void

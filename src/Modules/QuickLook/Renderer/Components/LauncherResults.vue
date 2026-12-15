@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { dotTags } from '../../Domain/dotTags'
-import { enterHintKey } from '../../Domain/enterHintKey'
 import type { QuickLookRow } from '../../Domain/QuickLookRow'
 import { rowMark } from '../../Domain/rowMark'
 import type { RowPaint } from '../RowPaint'
@@ -14,6 +13,7 @@ const props = defineProps<{
   isCopied: boolean
   copiedIndex: number
   isToolsOpen: boolean
+  isLibraryOpen: boolean
   newKey: string
   paint: RowPaint
 }>()
@@ -21,7 +21,7 @@ const selected = defineModel<number>('selected', { required: true })
 const emit = defineEmits<{ choose: [row: number] }>()
 
 // One click does what Enter does on the row. The second click of a
-// double click is dropped: it opened the tools and shut them again.
+// double click is dropped: it opened a fold and shut it again.
 function activate(row: number, clicked: MouseEvent): void {
   if (clicked.detail > 1) return
   selected.value = row
@@ -31,10 +31,23 @@ function activate(row: number, clicked: MouseEvent): void {
 const rowsEl = ref<HTMLElement | null>(null)
 watch(selected, (row) => rowsEl.value?.children[row]?.scrollIntoView({ block: 'nearest' }))
 
-const ENTER = '↵'
 const mark = (row: QuickLookRow): ReturnType<typeof rowMark> =>
-  rowMark(row, { isToolsOpen: props.isToolsOpen, iconOf: props.paint.iconOf })
-const selectedHint = computed(() => enterHintKey(props.results[selected.value], props.isToolsOpen))
+  rowMark(row, {
+    isToolsOpen: props.isToolsOpen,
+    isLibraryOpen: props.isLibraryOpen,
+    iconOf: props.paint.iconOf
+  })
+const badgesOf = (row: QuickLookRow): string[] => {
+  const badge = mark(row).badge
+  return badge === null ? [] : [badge]
+}
+const COUNT_KEYS = {
+  tools: 'quickLookResults.toolCount',
+  library: 'quickLookResults.snippetCount'
+} as const
+const isCopiedRow = (place: number): boolean => props.isCopied && place === props.copiedIndex
+const iconOf = (row: QuickLookRow, place: number): string =>
+  isCopiedRow(place) ? 'check' : mark(row).icon
 const dotsOf = (row: QuickLookRow): string[] => dotTags(row, props.paint.tagsBeforeMore)
 const tagStyle = (tag: string): Record<string, string | undefined> => ({
   '--tc': props.paint.tagColor(tag) ?? undefined
@@ -47,9 +60,9 @@ const rowKey = (row: QuickLookRow): string =>
   row.kind + row.id + (row.isRecent === true ? ':recent' : '')
 const rowClass = (row: QuickLookRow, place: number): Record<string, boolean> => ({
   sel: place === selected.value,
-  copied: props.isCopied && place === props.copiedIndex,
-  section: row.kind === 'tools',
-  sub: row.kind === 'command' && row.isRecent !== true,
+  copied: isCopiedRow(place),
+  section: row.kind === 'tools' || row.kind === 'library',
+  sub: row.isFolded === true || (row.kind === 'command' && row.isRecent !== true),
   'ql-res-create': row.kind === 'create'
 })
 </script>
@@ -61,6 +74,9 @@ const rowClass = (row: QuickLookRow, place: number): Record<string, boolean> => 
     </li>
     <template v-for="(row, place) in results" :key="rowKey(row)">
       <li v-if="row.kind === 'label'" class="ql-label">{{ $t(row.nameKey ?? '') }}</li>
+      <li v-else-if="row.kind === 'notice'" class="ql-notice" :data-notice="row.id">
+        {{ $t(row.nameKey ?? '') }}
+      </li>
       <li
         v-else
         class="ql-res"
@@ -74,30 +90,28 @@ const rowClass = (row: QuickLookRow, place: number): Record<string, boolean> => 
           :class="mark(row).isBare ? 'bare' : 'glyph-well row-well'"
           :data-hue="mark(row).hue"
         >
-          <AppIcon :name="mark(row).icon" />
+          <AppIcon :name="iconOf(row, place)" />
         </span>
-        <span v-if="row.kind === 'create'" class="ql-name">{{
+        <span v-if="row.kind === 'create' && row.name === ''" class="ql-name">{{
+          $t('quickLookSearch.newSnippet')
+        }}</span>
+        <span v-else-if="row.kind === 'create'" class="ql-name">{{
           $t('quickLookResults.createSnippet', { name: row.name })
         }}</span>
         <span v-else class="ql-name">{{ row.nameKey ? $t(row.nameKey) : row.name }}</span>
+        <span v-for="badge in badgesOf(row)" :key="badge" class="ql-badge" :data-badge="badge">
+          <AppIcon :name="badge" />
+        </span>
         <span v-if="dotsOf(row).length" class="ql-dots" :data-tip="dotsOf(row).join(', ')">
           <span v-for="tag in dotsOf(row)" :key="tag" class="tag-word" :style="tagStyle(tag)">
             <span class="tw-dot"></span>
           </span>
         </span>
         <span v-if="row.kind === 'command'" class="ql-kind">{{ row.action }}</span>
-        <span v-else-if="row.kind === 'tools'" class="ql-kind">{{
-          $t('quickLookResults.toolCount', row.count ?? 0, { named: { n: row.count ?? 0 } })
+        <span v-else-if="row.kind === 'tools' || row.kind === 'library'" class="ql-kind">{{
+          $t(COUNT_KEYS[row.kind], row.count ?? 0, { named: { n: row.count ?? 0 } })
         }}</span>
         <kbd v-else-if="row.kind === 'create'" class="ql-kbd">{{ newKey }}</kbd>
-        <span v-if="place === selected && selectedHint !== null" class="ql-hint">
-          {{ $t(selectedHint) }} <kbd class="ql-kbd">{{ ENTER }}</kbd>
-        </span>
-        <Transition name="ql-copychip">
-          <span v-if="isCopied && place === copiedIndex" class="ql-res-copied" aria-live="polite">
-            <AppIcon name="check" /> {{ $t('common.copied') }}
-          </span>
-        </Transition>
       </li>
     </template>
   </ul>

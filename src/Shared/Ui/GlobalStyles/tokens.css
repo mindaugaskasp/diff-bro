@@ -30,6 +30,11 @@
   --head-band: 49px;
   /* The least a tool's input or output box shrinks to before its panel scrolls. */
   --tool-box-min: 64px;
+  /* DialogShell's sizes; the tools open at --dialog-large (TOOL_DIALOG_SIZE). */
+  --dialog-small: 380px;
+  --dialog-medium: 460px;
+  --dialog-large: 720px;
+  --dialog-huge: 1131px;
   /* Spacing rhythm. Prefer these over ad-hoc pixel padding so panels and
      buttons share one rhythm and never drift apart. */
   --space-1: 4px;
@@ -163,4 +168,9 @@
   --select-wash: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
   --row-hover: color-mix(in srgb, var(--text) 8%, var(--bg-panel));
   --row-h-2: 42px;
+  --launcher-row-h: 40px;
+  /* A floating card's edge; the hard-keyline themes swap it for --border. */
+  --card-rim: var(--hairline);
+  --card-rule: color-mix(in srgb, var(--text) 10%, transparent);
+  --select-ring: transparent;
 }

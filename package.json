@@ -9,7 +9,7 @@
     "node": ">=22.23.5"
   },
   "scripts": {
-    "dev": "electron-vite dev",
+    "dev": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/dev.mjs",
     "build": "node --max-old-space-size=4096 node_modules/electron-vite/bin/electron-vite.js build",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

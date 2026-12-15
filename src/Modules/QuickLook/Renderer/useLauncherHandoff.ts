@@ -1,57 +1,63 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
-import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
 import type { QuickLookRow } from '../Domain/QuickLookRow'
 import type { HandoffPorts } from './HandoffPorts'
 import { useFadeOut } from './useFadeOut'
 
-const HIDE_AFTER_COPY_MS = 350
+const HIDE_AFTER_COPY_MS = 600
+
+export type CopyCue = { readonly name: string } | 'refused' | null
 
 export interface Handoff {
   readonly isClosing: Ref<boolean>
+  readonly copyCue: Ref<CopyCue>
   readonly isCopied: ComputedRef<boolean>
-  // What was taken and on which row, so the cue shows on that row.
-  readonly copiedName: Ref<string>
+  // The row the cue shows on; -1 for a copy that has none.
   readonly copiedIndex: Ref<number>
   copy: (row: number) => Promise<void>
-  confirmLine: (name: string) => void
+  take: (text: string, name: string) => Promise<void>
+  clearCue: () => void
   animateOut: () => void
   // The card fades, then the exit runs in place of the hide.
   fadeOutThen: (exit: () => void) => void
   reset: () => void
 }
 
-// Names what was taken and where, lights the cue, and hides the card
-// after a pause.
-function confirmer(confirming: {
-  readonly copiedName: Ref<string>
-  readonly copiedIndex: Ref<number>
-  readonly flash: () => void
-  readonly animateOut: () => void
-}): (name: string, row: number) => void {
-  const { copiedName, copiedIndex } = confirming
-  return (name, row) => {
-    copiedName.value = name
-    copiedIndex.value = row
-    confirming.flash()
-    setTimeout(confirming.animateOut, HIDE_AFTER_COPY_MS)
+function copier(
+  ports: HandoffPorts,
+  cue: (landed: { readonly cue: CopyCue; readonly row: number }) => void
+): (text: string | null, taken: { name: string; row: number }) => Promise<void> {
+  return async (text, taken) => {
+    const isCopied = text !== null && (await ports.copyText(text)).ok
+    cue(isCopied ? { cue: { name: taken.name }, row: taken.row } : { cue: 'refused', row: -1 })
   }
 }
 
-// The whole body of the row's snippet, copied through main; nothing for
-// a row that is no snippet, a body that will not load, or a refusal.
-function copier(
-  ...[ports, results, confirm]: [
-    HandoffPorts,
-    { readonly ['value']: readonly QuickLookRow[] },
-    (name: string, row: number) => void
-  ]
-): (row: number) => Promise<void> {
-  return async (row) => {
-    const chosen = results.value[row]
-    if (chosen?.kind !== 'snippet') return
-    const text = await ports.load(chosen.id)
-    if (text === null || !(await ports.copyText(text)).ok) return
-    confirm(chosen.name ?? '', row)
+function useCue(animateOut: () => void): {
+  copyCue: Ref<CopyCue>
+  copiedIndex: Ref<number>
+  cue: (landed: { readonly cue: CopyCue; readonly row: number }) => void
+  clearCue: () => void
+  cancelHide: () => void
+} {
+  const copyCue = ref<CopyCue>(null)
+  const copiedIndex = ref(-1)
+  const held: { hide: ReturnType<typeof setTimeout> | undefined } = { hide: undefined }
+  return {
+    copyCue,
+    copiedIndex,
+    cue: (landed): void => {
+      copyCue.value = landed.cue
+      copiedIndex.value = landed.row
+      if (landed.cue !== 'refused') held.hide = setTimeout(animateOut, HIDE_AFTER_COPY_MS)
+    },
+    cancelHide: (): void => {
+      clearTimeout(held.hide)
+    },
+    clearCue: (): void => {
+      clearTimeout(held.hide)
+      copyCue.value = null
+      copiedIndex.value = -1
+    }
   }
 }
 
@@ -65,25 +71,25 @@ export function useLauncherHandoff(
   const animateOut = (): void => {
     fade.fadeOutThen(ports.hide)
   }
-  const feedback = useCopyFeedback()
-  const copiedName = ref('')
-  const copiedIndex = ref(-1)
-  const confirm = confirmer({ copiedName, copiedIndex, flash: feedback.flash, animateOut })
+  const { cue, cancelHide, ...cueing } = useCue(animateOut)
+  const copyAndCue = copier(ports, cue)
   return {
     ...fade,
-    isCopied: computed(() => feedback.copied.value !== false),
-    copiedName,
-    copiedIndex,
+    ...cueing,
+    isCopied: computed(
+      () => typeof cueing.copyCue.value === 'object' && cueing.copyCue.value !== null
+    ),
     animateOut,
-    // A copy of some lines names them, and has no row.
-    confirmLine: (name): void => {
-      confirm(name, -1)
+    copy: async (row): Promise<void> => {
+      const chosen = results.value[row]
+      if (chosen?.kind !== 'snippet') return
+      await copyAndCue(await ports.load(chosen.id), { name: chosen.name ?? '', row })
     },
-    copy: copier(ports, results, confirm),
+    take: (text, name) => copyAndCue(text, { name, row: -1 }),
     reset: (): void => {
+      cancelHide()
       fade.reset()
-      copiedName.value = ''
-      copiedIndex.value = -1
+      cueing.clearCue()
     }
   }
 }

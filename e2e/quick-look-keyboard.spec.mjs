@@ -227,5 +227,7 @@ test("a re-summon starts fresh, not on last time's search", async ({ app, page }
 
   await expect(ql.locator('.ql-input')).toBeVisible()
   await expect(ql.locator('.ql-input')).toHaveValue('')
+  await expect(ql.locator('.ql')).toHaveAttribute('data-size', 'bare')
+  await ql.locator('.ql-input').press('ArrowDown')
   await expect(ql.locator('.ql-res').first()).toHaveClass(/sel/)
 })

@@ -11,7 +11,7 @@ defineEmits<{ choose: [choice: OpenChoice] }>()
 
 <template>
   <DialogShell
-    width="460px"
+    size="medium"
     should-close-on-backdrop
     :title="$t('openWith.prompt.title', { name: prompt.previous })"
     @close="$emit('choose', 'tab')"

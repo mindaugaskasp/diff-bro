@@ -5,6 +5,8 @@ import { appI18n } from './Locale/appI18n'
 import { installUpdateRecovery } from './BundleUpdate/installUpdateRecovery'
 import { installWindowErrorHandlers } from './ErrorLog/installWindowErrorHandlers'
 import { launcherTheme } from './QuickLook/launcherTheme'
+import { pageRoute } from './QuickLook/pageRoute'
+import { launcherGutter } from '../../Modules/QuickLook/renderer'
 import QuickLook from './QuickLook/QuickLook.vue'
 import { vueErrorHandler } from './ErrorLog/vueErrorHandler'
 import '../../Shared/Ui/GlobalStyles/tokens.css'
@@ -17,6 +19,11 @@ const applyTheme = (): void => {
   document.documentElement.dataset['theme'] = launcherTheme()
 }
 applyTheme()
+document.documentElement.dataset['launcherRoute'] = pageRoute()
+document.documentElement.style.setProperty(
+  '--ql-gutter',
+  `${String(launcherGutter(pageRoute()))}px`
+)
 osTheme.onChange(applyTheme)
 window.api.onQuickLookShow(applyTheme)
 

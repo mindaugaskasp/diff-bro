@@ -1,13 +1,17 @@
-import { onBeforeUnmount, onMounted } from 'vue'
-import { TOOL_OUTPUT_OFFER } from './toolOutputOffer'
+import { onActivated, onBeforeUnmount, onDeactivated, onMounted } from 'vue'
+import { type OutputOffer, TOOL_OUTPUT_OFFER } from './toolOutputOffer'
 
-// Offers this panel's output for as long as it is mounted. Taking it back on
-// unmount is the point: a stale offer would let the next tool save this one's output.
+// A stale offer would let the next tool save this one's output, so a kept-alive panel re-offers.
 export function offerToolOutput(read: () => string, language: () => string): void {
-  onMounted(() => {
-    TOOL_OUTPUT_OFFER.value = { read, language }
-  })
-  onBeforeUnmount(() => {
-    TOOL_OUTPUT_OFFER.value = null
-  })
+  const offer: OutputOffer = { read, language }
+  const give = (): void => {
+    TOOL_OUTPUT_OFFER.value = offer
+  }
+  const takeBack = (): void => {
+    if (TOOL_OUTPUT_OFFER.value === offer) TOOL_OUTPUT_OFFER.value = null
+  }
+  onMounted(give)
+  onActivated(give)
+  onDeactivated(takeBack)
+  onBeforeUnmount(takeBack)
 }

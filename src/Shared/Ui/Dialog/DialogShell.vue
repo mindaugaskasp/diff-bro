@@ -14,8 +14,7 @@ import { useDialogResize } from './useDialogResize'
 const props = withDefaults(
   defineProps<{
     title: string
-    // The panel is this component's, so a dialog sizes itself with this prop.
-    width?: string | null
+    size: 'small' | 'medium' | 'large' | 'huge'
     isClosable?: boolean
     // A data-tour name for the panel, so the tour can stroke a dialog it is
     // explaining. The backdrop takes fallthrough attributes, which would anchor
@@ -33,7 +32,6 @@ const props = withDefaults(
     initialSize?: DialogSize | null
   }>(),
   {
-    width: null,
     isClosable: true,
     tour: null,
     shouldCloseOnEscape: true,
@@ -48,10 +46,11 @@ const emit = defineEmits<{ close: []; resize: [size: DialogSize] }>()
 
 const panel = ref<HTMLElement | null>(null)
 const isFilling = computed(() => props.isResizable && props.isMaximized)
+const width = `var(--dialog-${props.size})`
 
 const { style: resizeStyle, beginResize } = useDialogResize({
   panel,
-  width: props.width,
+  width,
   initial: props.initialSize,
   min: props.minSize,
   isMaximized: () => isFilling.value,
@@ -66,7 +65,7 @@ const { onPointerDown: onBackdropDown, onClick: onBackdropClick } = useBackdropC
 
 const panelStyle = computed<StyleValue>(() => {
   if (props.isResizable) return resizeStyle.value
-  return props.width === null ? undefined : { width: props.width }
+  return { width }
 })
 const grips = computed(() => (props.isResizable && !isFilling.value ? RESIZE_GRIPS : []))
 

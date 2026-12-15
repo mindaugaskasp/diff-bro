@@ -6,13 +6,15 @@
 import { type Ref, ref } from 'vue'
 import { detectSnippetLanguage } from '../../../src/App/RendererProcess/Snippets/detectSnippetLanguage'
 import { convertRows } from '../../../src/Modules/QuickLook/Domain/convertRows'
+import { isUnreadableLibrary } from '../../../src/Modules/QuickLook/Domain/isUnreadableLibrary'
 import { snippetRows } from '../../../src/Modules/QuickLook/Domain/snippetRows'
 import { useComposeSheet } from '../../../src/Modules/QuickLook/Renderer/useComposeSheet'
 import { useLauncherHandoff } from '../../../src/Modules/QuickLook/Renderer/useLauncherHandoff'
 import { useLauncherRows } from '../../../src/Modules/QuickLook/Renderer/useLauncherRows'
 import { effectiveLanguage, isSecret, languageOf } from '../../../src/Modules/Snippets/renderer'
-import { toolById } from '../../../src/Modules/TextTools/renderer'
+import { offeredTool } from '../../../src/App/RendererProcess/QuickLook/launcherPorts'
 import { storedSetting } from '../../../src/App/RendererProcess/Persistence/storedSetting'
+import { storedText } from '../../../src/App/RendererProcess/Persistence/storedText'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 import { useRowKeys } from '../../../src/Shared/Ui/Keyboard/useRowKeys'
 
@@ -59,13 +61,14 @@ export interface LauncherRows {
   results: Ref<Row[]>
   current: Ref<Row | null>
   isToolsOpen: Ref<boolean>
-  toggleTools: () => void
+  isLibraryOpen: Ref<boolean>
+  toggleFold: (fold: 'tools' | 'library') => void
   land: (index: number) => void
   reset: () => void
 }
 
 // The rows of a library, with the tools last used as the main window
-// stored them.
+// stored them, and whether the stored library reads as one.
 const recentTools = (): readonly string[] => {
   const ids: unknown = storedSetting('recentTools')
   return Array.isArray(ids) ? (ids as string[]) : []
@@ -80,8 +83,9 @@ export const launcherRows = (
   return useLauncherRows(
     {
       snippetRows: () => snippetRows(library.entries as never[], { languageOf, isSecret }),
-      toolRows: () => convertRows({ translate, toolOf: toolById }),
-      recentTools
+      toolRows: () => convertRows({ translate, toolOf: offeredTool }),
+      recentTools,
+      isLibraryUnreadable: () => isUnreadableLibrary(storedText('snippets'))
     },
     query,
     selected
@@ -133,11 +137,12 @@ export const composeSheet = (
 
 export interface Handoff {
   isClosing: Ref<boolean>
+  copyCue: Ref<{ name: string } | 'refused' | null>
   isCopied: Ref<boolean>
-  copiedName: Ref<string>
   copiedIndex: Ref<number>
   copy: (index: number) => Promise<void>
-  confirmLine: (name: string) => void
+  take: (text: string, name: string) => Promise<void>
+  clearCue: () => void
   animateOut: () => void
   reset: () => void
 }

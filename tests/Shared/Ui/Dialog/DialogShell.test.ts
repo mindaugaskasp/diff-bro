@@ -19,7 +19,7 @@ function pressedOn(target: Element, kind: 'pointerdown' | 'click'): void {
 const mountSelfFocusing = (): Mounted =>
   mountComponent(
     DialogShell,
-    { title: 'Twice' },
+    { size: 'small', title: 'Twice' },
     {
       slots: {
         default: () =>
@@ -42,7 +42,7 @@ describe('DialogShell', () => {
   it('is a labelled modal with a close button, its body and no action row of its own', () => {
     const mounted = mountComponent(
       DialogShell,
-      { title: 'Settings' },
+      { size: 'small', title: 'Settings' },
       { slots: { default: fields } }
     )
     const panel = mounted.find('.dialog')
@@ -50,7 +50,6 @@ describe('DialogShell', () => {
     expect(panel.getAttribute('aria-modal')).toBe('true')
     expect(panel.getAttribute('aria-label')).toBe('Settings')
     expect(panel.hasAttribute('data-tour')).toBe(false)
-    expect(panel.getAttribute('style')).toBeNull()
     expect(mounted.find('.dialog-header h3').textContent).toBe('Settings')
     expect(mounted.find('.dialog-close').getAttribute('aria-label')).toBe('Close')
     expect(mounted.findAll('.dialog-body #first')).toHaveLength(1)
@@ -58,14 +57,18 @@ describe('DialogShell', () => {
     expect(mounted.findAll('.dlg-resize')).toEqual([])
   })
 
-  it('sizes itself by its width, names its panel for the tour, and draws the actions given', () => {
+  it.each(['small', 'medium', 'large', 'huge'] as const)('takes the %s width token', (size) => {
+    const mounted = mountComponent(DialogShell, { size, title: 'Sized' })
+    expect(mounted.find('.dialog').style.width).toBe(`var(--dialog-${size})`)
+  })
+
+  it('names its panel for the tour and draws the actions given', () => {
     const mounted = mountComponent(
       DialogShell,
-      { title: 'Share', width: '480px', tour: 'share-dialog', isClosable: false },
+      { size: 'medium', title: 'Share', tour: 'share-dialog', isClosable: false },
       { slots: { actions: () => h('button', { class: 'ok' }, 'OK') } }
     )
     const panel = mounted.find('.dialog')
-    expect(panel.style.width).toBe('480px')
     expect(panel.dataset['tour']).toBe('share-dialog')
     expect(mounted.findAll('.dialog-close')).toEqual([])
     expect(mounted.find('.dialog-actions .ok').textContent).toBe('OK')
@@ -74,7 +77,7 @@ describe('DialogShell', () => {
   it('takes focus on open: a field asking for it first, then its primary, then itself', () => {
     const asking = mountComponent(
       DialogShell,
-      { title: 'Name it' },
+      { size: 'small', title: 'Name it' },
       {
         slots: {
           default: () => [h('input', { id: 'plain' }), h('input', { id: 'asks', autofocus: true })],
@@ -86,7 +89,7 @@ describe('DialogShell', () => {
     asking.unmount()
     const primary = mountComponent(
       DialogShell,
-      { title: 'Delete?' },
+      { size: 'small', title: 'Delete?' },
       {
         slots: {
           default: () => h('input', { id: 'plain' }),
@@ -101,7 +104,7 @@ describe('DialogShell', () => {
     primary.unmount()
     const bare = mountComponent(
       DialogShell,
-      { title: 'Note' },
+      { size: 'small', title: 'Note' },
       { slots: { actions: () => h('button', { class: 'btn btn-primary', disabled: true }, 'Go') } }
     )
     const panel = bare.find('.dialog')
@@ -116,14 +119,14 @@ describe('DialogShell', () => {
   })
 
   it('closes from its close button', () => {
-    const mounted = mountComponent(DialogShell, { title: 'Settings' })
+    const mounted = mountComponent(DialogShell, { size: 'small', title: 'Settings' })
     mounted.find('.dialog-close').click()
     expect(mounted.emissions('close')).toEqual([[]])
   })
 
   it('counts itself among the open dialogs while it is up', () => {
     const before = OPEN_DIALOG_COUNT.value
-    const mounted = mountComponent(DialogShell, { title: 'Settings' })
+    const mounted = mountComponent(DialogShell, { size: 'small', title: 'Settings' })
     expect(OPEN_DIALOG_COUNT.value).toBe(before + 1)
     mounted.unmount()
     expect(OPEN_DIALOG_COUNT.value).toBe(before)
@@ -132,7 +135,7 @@ describe('DialogShell', () => {
 
 describe('DialogShell and the keyboard', () => {
   it('closes on Escape, keeping the press from anything behind it', () => {
-    const mounted = mountComponent(DialogShell, { title: 'Settings' })
+    const mounted = mountComponent(DialogShell, { size: 'small', title: 'Settings' })
     const behind = vi.fn()
     document.body.addEventListener('keydown', behind)
     const escape = keyDown('Escape')
@@ -143,7 +146,11 @@ describe('DialogShell and the keyboard', () => {
   })
 
   it('stays open on Escape while it holds unsaved input, and on any other key', () => {
-    const mounted = mountComponent(DialogShell, { title: 'Edit', shouldCloseOnEscape: false })
+    const mounted = mountComponent(DialogShell, {
+      size: 'small',
+      title: 'Edit',
+      shouldCloseOnEscape: false
+    })
     mounted.find('.dialog').dispatchEvent(keyDown('Escape'))
     mounted.find('.dialog').dispatchEvent(keyDown('Enter'))
     expect(mounted.emissions('close')).toEqual([])
@@ -153,7 +160,7 @@ describe('DialogShell and the keyboard', () => {
     vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body)
     const mounted = mountComponent(
       DialogShell,
-      { title: 'Form', isClosable: false },
+      { size: 'small', title: 'Form', isClosable: false },
       { slots: { default: fields } }
     )
     mounted.find('#last').focus()
@@ -166,7 +173,7 @@ describe('DialogShell and the keyboard', () => {
 
 describe('DialogShell and its backdrop', () => {
   it('ignores a backdrop press unless it was asked to close on one', () => {
-    const mounted = mountComponent(DialogShell, { title: 'Settings' })
+    const mounted = mountComponent(DialogShell, { size: 'small', title: 'Settings' })
     const backdrop = mounted.find('.dialog-backdrop')
     pressedOn(backdrop, 'pointerdown')
     pressedOn(backdrop, 'click')
@@ -174,7 +181,11 @@ describe('DialogShell and its backdrop', () => {
   })
 
   it('closes on a press that began and ended on the backdrop, not one begun in the panel', () => {
-    const mounted = mountComponent(DialogShell, { title: 'Settings', shouldCloseOnBackdrop: true })
+    const mounted = mountComponent(DialogShell, {
+      size: 'small',
+      title: 'Settings',
+      shouldCloseOnBackdrop: true
+    })
     const backdrop = mounted.find('.dialog-backdrop')
     pressedOn(mounted.find('.dialog'), 'pointerdown')
     pressedOn(backdrop, 'click')
@@ -195,6 +206,7 @@ function dragGrip(mounted: Mounted, offset: { x: number; y: number }): void {
 describe('a resizable DialogShell', () => {
   it('offers every grip, starts at its remembered size, and reports the size a drag leaves', async () => {
     const mounted = mountComponent(DialogShell, {
+      size: 'large',
       title: 'Tool',
       isResizable: true,
       initialSize: { width: 500, height: 400 },
@@ -214,8 +226,15 @@ describe('a resizable DialogShell', () => {
     expect([panel.style.width, panel.style.height]).toEqual(['540px', '420px'])
   })
 
+  it('starts at its size token until it remembers one', () => {
+    const mounted = mountComponent(DialogShell, { size: 'large', title: 'Tool', isResizable: true })
+    const panel = mounted.find('.dialog')
+    expect([panel.style.width, panel.style.height]).toEqual(['var(--dialog-large)', ''])
+  })
+
   it('fills the window with no grips while maximized', () => {
     const mounted = mountComponent(DialogShell, {
+      size: 'large',
       title: 'Tool',
       isResizable: true,
       isMaximized: true
@@ -226,7 +245,11 @@ describe('a resizable DialogShell', () => {
   })
 
   it('cannot be maximized unless it is resizable', () => {
-    const mounted = mountComponent(DialogShell, { title: 'Plain', isMaximized: true })
-    expect(mounted.find('.dialog').getAttribute('style')).toBeNull()
+    const mounted = mountComponent(DialogShell, {
+      size: 'small',
+      title: 'Plain',
+      isMaximized: true
+    })
+    expect(mounted.find('.dialog').getAttribute('style')).toBe('width: var(--dialog-small);')
   })
 })

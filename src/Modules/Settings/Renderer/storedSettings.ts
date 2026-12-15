@@ -22,6 +22,7 @@ export function storedSettings(state: SettingsState): Record<string, unknown> {
     examplesSeeded: state.examplesSeeded,
     recentTools: state.recentTools,
     quickLookShortcut: state.quickLookShortcut,
+    quickLookCompact: state.quickLookCompact,
     closeToTray: state.closeToTray,
     autoCloseOldest: state.autoCloseOldest
   }

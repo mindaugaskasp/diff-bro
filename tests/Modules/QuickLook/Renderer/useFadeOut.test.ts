@@ -4,7 +4,7 @@ import { useLauncherHandoff } from '../../../../src/Modules/QuickLook/Renderer/u
 
 const FADE_MS = 160
 const REDUCED_MS = 20
-const PAUSE_MS = 350
+const PAUSE_MS = 600
 
 let isReduced = false
 

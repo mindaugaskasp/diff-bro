@@ -75,7 +75,7 @@ violated.
 - new format → a `ComparisonAdapter` listed in
   `src/App/RendererProcess/Comparison/adapterFor.ts`, never a special case in
   `DiffViewer`
-- new modal → `DialogShell` + `width` prop; new tool →
+- new modal → `DialogShell` + a `size` (small, medium, large, huge); new tool →
   `src/Modules/TextTools/Domain/ToolRegistry/tools.ts` + `Tool*.vue`
 - anything triggerable → a row in `src/App/RendererProcess/Command/`, not a
   new store action

@@ -11,7 +11,7 @@ const note = ref(props.store.noteTemplate)
 <template>
   <DialogShell
     v-if="store.draft"
-    width="440px"
+    size="medium"
     :title="$t('email.handoffDialog.emailThisDiff')"
     :should-close-on-escape="false"
     @close="store.cancel()"

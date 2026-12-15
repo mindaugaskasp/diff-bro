@@ -29,7 +29,7 @@ function submit(): void {
 <template>
   <DialogShell
     v-if="pending"
-    width="340px"
+    size="small"
     :title="$t('retagDiffDialog.editTags')"
     :should-close-on-escape="false"
     @close="emit('cancel')"

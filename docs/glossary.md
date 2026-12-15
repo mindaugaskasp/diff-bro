@@ -57,8 +57,11 @@ where the concept lives in this repo.
   (`src/Shared/Ui/Row/rowKind.ts`).
 - **Kind** — the short word on a row's second line naming its language or
   format ("Claude prompt", "Spreadsheet").
-- **Shelf** — Quick Look with nothing typed: Pinned, Recent, then the tools used
-  last (`src/Modules/QuickLook/Domain/shelfRows.ts`).
+- **Shelf** — Quick Look with nothing typed: Pinned, the three edited last, the
+  tools used last, then the rest of the library and every tool, each folded
+  (`src/Modules/QuickLook/Domain/shelfRows.ts`).
+- **Compact** — Quick Look summoned as its search field alone, growing to fit
+  what typing finds (Settings ▸ Shortcuts ▸ Start compact, on by default).
 
 ## Text tools
 

@@ -106,6 +106,12 @@ interface WindowApi
   // The launcher hands a row to the main window, and is told when it is
   // summoned and when to fade out before main hides it.
   readonly quickLookOpen: (row: { readonly kind: string; readonly id: string }) => Promise<unknown>
+  // The card's size for a resized launcher; whether the pointer is over it for an overlay one.
+  readonly quickLookFit: (size: {
+    readonly width: number
+    readonly height: number
+  }) => Promise<unknown>
+  readonly quickLookPointer: (pointed: { readonly isOverCard: boolean }) => Promise<unknown>
   readonly onQuickLookShow: (listener: () => void) => void
   readonly onQuickLookDismiss: (listener: () => void) => void
   // The main window: a launcher result to open, a menu action, a terminal command.

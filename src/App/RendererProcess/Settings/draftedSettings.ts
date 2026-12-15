@@ -16,5 +16,6 @@ export const DRAFTED_SETTINGS = [
   'restoreSession',
   'autoBackup',
   'autoBackupHours',
-  'quickLookShortcut'
+  'quickLookShortcut',
+  'quickLookCompact'
 ] as const

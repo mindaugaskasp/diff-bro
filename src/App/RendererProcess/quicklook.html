@@ -16,11 +16,16 @@
       #app {
         background: transparent !important;
       }
-      /* The card is flat (see QuickLook.css): nothing renders outside it, so it
-         fills the window edge to edge. */
+      /* The overlay route keeps a gutter for the card's shadow (launcherGutter.ts). */
       #app {
         padding: 0;
         box-sizing: border-box;
+      }
+      :root[data-launcher-route='overlay'] #app {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: var(--ql-gutter);
       }
     </style>
   </head>

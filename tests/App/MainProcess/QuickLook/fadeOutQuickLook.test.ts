@@ -15,6 +15,7 @@ interface FakeLauncher {
   focus: () => void
   setResizable: () => void
   setBounds: () => void
+  setIgnoreMouseEvents: () => void
   ['getBounds']: () => object
 }
 
@@ -45,6 +46,7 @@ function fakeLauncher(): FakeLauncher {
     focus: (): void => undefined,
     setResizable: (): void => undefined,
     setBounds: (): void => undefined,
+    setIgnoreMouseEvents: (): void => undefined,
     ['getBounds']: () => ({ x: 0, y: 0, width: 760, height: 480 })
   }
   return launcher

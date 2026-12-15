@@ -2,17 +2,19 @@ import { rankedMatches } from '../../../Shared/Ui/Search/rankedMatches'
 import type { Listing } from '../Domain/Listing'
 import type { QuickLookRow } from '../Domain/QuickLookRow'
 import { shelfRows } from '../Domain/shelfRows'
-import { toolsHeader } from '../Domain/toolsHeader'
+import { foldHeader } from '../Domain/foldHeader'
 
 // The list while typing. The row that creates is last, so the selection
 // stays on the best match.
 function searchRows(named: string, listing: Listing): QuickLookRow[] {
   const tools = listing.matchedTools
   return [
-    ...(tools.length > 0 ? [toolsHeader(tools.length, 'quickLook.toolsHeader')] : []),
+    ...(tools.length > 0 ? [foldHeader('tools', tools.length, 'quickLook.toolsHeader')] : []),
     ...(listing.isToolsOpen ? tools : []),
     ...rankedMatches(named, listing.snippets),
-    { kind: 'create', id: '__create__', name: named }
+    ...(listing.isLibraryUnreadable === true
+      ? []
+      : [{ kind: 'create' as const, id: '__create__', name: named }])
   ]
 }
 

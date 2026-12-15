@@ -1,26 +1,24 @@
-import { type BrowserWindow, type Rectangle, screen } from 'electron'
-import { displayForPoint, launcherSize, placeWindow } from '../../../Modules/QuickLook/index'
+import { type BrowserWindow, screen } from 'electron'
+import { displayForPoint, launcherBounds } from '../../../Modules/QuickLook/index'
 import { ensureLauncher } from './ensureLauncher'
 import { fadeOutQuickLook } from './fadeOutQuickLook'
 import { LAUNCHER } from './launcher'
+import { LAUNCHER_ROUTE } from './launcherRoute'
+import { moveLauncher } from './moveLauncher'
 import { noteLauncher } from './noteLauncher'
 
-// A window made unresizable keeps its size on Windows, so it is let go for the write.
-function moveTo(launcher: BrowserWindow, bounds: Rectangle): void {
-  launcher.setResizable(true)
-  launcher.setBounds(bounds)
-  launcher.setResizable(false)
-}
-
-// Onto the display under the pointer, every summons.
+// The card takes the pointer until the page says it has left it.
 function reveal(launcher: BrowserWindow): void {
   LAUNCHER.setFading(false)
   const cursor = screen.getCursorScreenPoint()
   const display = displayForPoint(screen.getAllDisplays(), cursor) ?? screen.getPrimaryDisplay()
-  const size = launcherSize(display.workArea)
-  const bounds = { ...placeWindow(display.workArea, size), ...size }
+  const bounds = launcherBounds(display.workArea, {
+    route: LAUNCHER_ROUTE,
+    current: launcher.getBounds()
+  })
   noteLauncher({ event: 'reveal', cursor, launcher: bounds })
-  moveTo(launcher, bounds)
+  moveLauncher(launcher, bounds)
+  if (LAUNCHER_ROUTE === 'overlay') launcher.setIgnoreMouseEvents(false)
   // Its page keeps its own store: it reads the library again and refocuses.
   launcher.webContents.send('quicklook:show')
   launcher.show()

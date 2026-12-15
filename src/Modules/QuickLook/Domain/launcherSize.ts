@@ -1,6 +1,6 @@
 import type { Size } from './Geometry'
 
-// One card for every job: the launcher never resizes under its reader.
+// The whole card: what a tool, the sheet and the shelf open at.
 const CARD: Size = { width: 760, height: 480 }
 // Air left round the card, so that it never runs edge to edge.
 const SCREEN_MARGIN = 80

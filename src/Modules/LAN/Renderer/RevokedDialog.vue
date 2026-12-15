@@ -7,7 +7,7 @@ defineProps<{ store: LanStore; person: Person }>()
 
 <template>
   <DialogShell
-    width="440px"
+    size="medium"
     :title="$t('lan.stop.toldTitle', { name: person.name })"
     @close="store.dismissRevoked()"
   >

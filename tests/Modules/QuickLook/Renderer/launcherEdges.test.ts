@@ -3,21 +3,23 @@ import { computed, ref } from 'vue'
 import { rowChooser } from '../../../../src/Modules/QuickLook/Renderer/rowChooser'
 import { useLauncherFocus } from '../../../../src/Modules/QuickLook/Renderer/useLauncherFocus'
 
-describe('a tool row that says nothing of its name or panel', () => {
-  it('opens a tool with an empty name and no panel', () => {
-    const convertTool = ref<{ id: string; name: string; panel: string } | null>(null)
+describe('a tool row that says nothing of its name, panel or group', () => {
+  it('opens a tool with an empty name, no panel and no group', () => {
+    const convertTool = ref<{ id: string; name: string; panel: string; groupKey: string } | null>(
+      null
+    )
     const choose = rowChooser({
       results: computed(() => [{ kind: 'command' as const, id: 'json' }]),
       convertTool,
       lastTool: ref(null),
-      toggleTools: vi.fn(),
+      toggleFold: vi.fn(),
       startCompose: vi.fn(),
       canEdit: computed(() => false),
       editCurrent: vi.fn(),
       openInMain: vi.fn()
     })
     choose(0)
-    expect(convertTool.value).toEqual({ id: 'json', name: '', panel: '' })
+    expect(convertTool.value).toEqual({ id: 'json', name: '', panel: '', groupKey: '' })
   })
 })
 

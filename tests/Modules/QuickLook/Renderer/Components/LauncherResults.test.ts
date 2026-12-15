@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { createApp, h, nextTick } from 'vue'
 import type { QuickLookRow } from '../../../../../src/Modules/QuickLook/Domain/QuickLookRow'
 import LauncherResults from '../../../../../src/Modules/QuickLook/Renderer/Components/LauncherResults.vue'
 import type { RowPaint } from '../../../../../src/Modules/QuickLook/Renderer/RowPaint'
+import AppIcon from '../../../../../src/Shared/Ui/Icons/AppIcon.vue'
 import { type Mounted, mountComponent } from '../../../../Shared/Ui/mountComponent'
 
 type Rows = Omit<Mounted<object>, 'setProps' | 'pinia'> & {
@@ -13,6 +14,7 @@ interface Shown {
   readonly results: readonly QuickLookRow[]
   readonly selected?: number
   readonly isToolsOpen?: boolean
+  readonly isLibraryOpen?: boolean
   readonly isCopied?: boolean
 }
 
@@ -41,9 +43,24 @@ const COMMAND: QuickLookRow = {
   action: 'Tool'
 }
 const RECENT: QuickLookRow = { ...COMMAND, isRecent: true }
-const TOOLS: QuickLookRow = { kind: 'tools', id: 'tools', nameKey: 'quickLookFooter.new', count: 3 }
-const LABEL: QuickLookRow = { kind: 'label', id: 'recent', nameKey: 'quickLookFooter.close' }
+const TOOLS: QuickLookRow = {
+  kind: 'tools',
+  id: 'tools',
+  nameKey: 'quickLook.toolsHeader',
+  count: 3
+}
+const LABEL: QuickLookRow = { kind: 'label', id: 'pinned', nameKey: 'quickLook.pinned' }
+const LIBRARY: QuickLookRow = {
+  kind: 'library',
+  id: 'library',
+  nameKey: 'quickLook.library',
+  count: 1
+}
+const NOTICE: QuickLookRow = { kind: 'notice', id: 'no-match', nameKey: 'quickLook.noMatch' }
 const CREATE: QuickLookRow = { kind: 'create', id: 'new', name: 'todo' }
+const SECRET: QuickLookRow = { kind: 'snippet', id: 's3', name: 'Token', isSecret: true }
+const MERMAID: QuickLookRow = { kind: 'snippet', id: 's4', name: 'Flow', lang: 'mermaid' }
+const FOLDED: QuickLookRow = { ...PLAIN, id: 's5', isFolded: true }
 
 function mountRows(shown: Shown): Rows {
   const mounted = mountComponent(LauncherResults, {
@@ -51,6 +68,7 @@ function mountRows(shown: Shown): Rows {
     isCopied: shown.isCopied ?? false,
     copiedIndex: 0,
     isToolsOpen: shown.isToolsOpen ?? false,
+    isLibraryOpen: shown.isLibraryOpen ?? false,
     newKey: '⌘N',
     paint: PAINT,
     selected: shown.selected ?? 0
@@ -58,6 +76,15 @@ function mountRows(shown: Shown): Rows {
   const { root, emissions, find, findAll, settle, unmount } = mounted
   const select = (row: number): Promise<void> => mounted.setProps({ selected: row })
   return { root, emissions, find, findAll, settle, unmount, select }
+}
+
+function iconHtml(name: string): string {
+  const host = document.createElement('div')
+  const app = createApp({ render: () => h(AppIcon, { name }) })
+  app.mount(host)
+  const drawn = host.querySelector('svg')?.innerHTML ?? ''
+  app.unmount()
+  return drawn
 }
 
 const textOf = (element: Element | null | undefined): string =>
@@ -113,7 +140,7 @@ describe('LauncherResults', () => {
 
   it('draws a group label, and the tools header with its count and fold chevron', () => {
     const rows = mountRows({ results: [LABEL, TOOLS], isToolsOpen: true, selected: 5 })
-    expect(textOf(rows.find('li.ql-label'))).toBe('Close')
+    expect(textOf(rows.find('li.ql-label'))).toBe('Pinned')
     const header = rows.find('li.ql-res.section')
     expect(textOf(header.querySelector('.ql-kind'))).toBe('3 tools')
     expect(header.querySelector('.ql-mark')?.classList.contains('bare')).toBe(true)
@@ -136,21 +163,62 @@ describe('LauncherResults', () => {
     expect(textOf(row.querySelector('kbd.ql-kbd'))).toBe('⌘N')
   })
 
-  it('marks the selected row with what Enter does on it', async () => {
-    const rows = mountRows({ results: [SNIPPET, TOOLS] })
-    expect(rows.findAll('li.ql-res').map((row) => row.classList.contains('sel'))).toEqual([
-      true,
-      false
-    ])
-    expect(textOf(rows.find('.ql-hint'))).toBe('Edit ↵')
-    await rows.select(1)
-    expect(textOf(rows.find('.ql-hint'))).toBe('Show ↵')
+  it('offers a new snippet by that name when nothing is typed', () => {
+    const row = mountRows({ results: [{ ...CREATE, name: '' }] }).find('li.ql-res-create')
+    expect(textOf(row.querySelector('.ql-name'))).toBe('New snippet')
   })
 
-  it('shows the copied chip on the copied row', () => {
-    const rows = mountRows({ results: [SNIPPET], isCopied: true })
-    expect(rows.find('li.ql-res').classList.contains('copied')).toBe(true)
-    expect(textOf(rows.find('.ql-res-copied'))).toBe('Copied')
+  it('marks the selected row, with no per-row Enter hint', async () => {
+    const rows = mountRows({ results: [SNIPPET, TOOLS] })
+    const selection = (): boolean[] =>
+      rows.findAll('li.ql-res').map((row) => row.classList.contains('sel'))
+    expect(selection()).toEqual([true, false])
+    await rows.select(1)
+    expect(selection()).toEqual([false, true])
+    expect(rows.findAll('.ql-hint')).toEqual([])
+  })
+
+  it("turns the copied row's well into a check, with no chip", () => {
+    const rows = mountRows({ results: [SNIPPET, PLAIN], isCopied: true })
+    const [copied, other] = rows.findAll('li.ql-res')
+    expect(copied?.classList.contains('copied')).toBe(true)
+    expect(copied?.querySelector('.ql-mark svg')?.innerHTML).toBe(iconHtml('check'))
+    expect(other?.querySelector('.ql-mark svg')?.innerHTML).toBe(iconHtml('file'))
+    expect(rows.findAll('.ql-res-copied')).toEqual([])
+  })
+
+  it('draws a notice as a line of its own', () => {
+    const notice = mountRows({ results: [NOTICE, CREATE], selected: 1 }).find('li.ql-notice')
+    expect(notice.dataset['notice']).toBe('no-match')
+    expect(textOf(notice)).toBe('No match')
+    expect(notice.classList.contains('ql-res')).toBe(false)
+  })
+
+  it('draws a notice with no key blank', () => {
+    expect(textOf(mountRows({ results: [{ kind: 'notice', id: 'x' }] }).find('li.ql-notice'))).toBe(
+      ''
+    )
+  })
+
+  it('trails a secret with a lock and a main-window snippet with an open mark', () => {
+    const rows = mountRows({ results: [SECRET, MERMAID, PLAIN] }).findAll('li.ql-res')
+    expect(rows.map((row) => row.querySelector('.ql-badge')?.getAttribute('data-badge'))).toEqual([
+      'lock',
+      'external-link',
+      undefined
+    ])
+  })
+
+  it('folds the library under a header with its snippet count and chevron', () => {
+    const closed = mountRows({ results: [LIBRARY, FOLDED] })
+    const header = closed.find('li.ql-res.section')
+    expect(textOf(header.querySelector('.ql-name'))).toBe('Library')
+    expect(textOf(header.querySelector('.ql-kind'))).toBe('1 snippet')
+    expect(header.querySelector('.ql-mark svg')?.innerHTML).toBe(iconHtml('chevron-right'))
+    expect(closed.findAll('li.ql-res')[1]?.classList.contains('sub')).toBe(true)
+    const open = mountRows({ results: [{ ...LIBRARY, id: 'open' }], isLibraryOpen: true })
+    const openMark = open.root.querySelector('li.ql-res.section .ql-mark svg')
+    expect(openMark?.innerHTML).toBe(iconHtml('chevron-down'))
   })
 
   it('chooses a row on a single click, and ignores the second click of a double', () => {

@@ -50,7 +50,7 @@ async function save(): Promise<void> {
 
 <template>
   <DialogShell
-    width="720px"
+    size="large"
     :title="$t('imageExport.diffImageDialog.exportAsImage')"
     @close="store.close()"
   >

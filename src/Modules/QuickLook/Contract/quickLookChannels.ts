@@ -1,5 +1,7 @@
+import { fitQuickLookChannel } from './FitQuickLookChannel'
 import { hideQuickLookChannel } from './HideQuickLookChannel'
 import { openInMainChannel } from './OpenInMainChannel'
+import { pointQuickLookChannel } from './PointQuickLookChannel'
 import { setQuickLookShortcutChannel } from './SetQuickLookShortcutChannel'
 import { toggleQuickLookChannel } from './ToggleQuickLookChannel'
 
@@ -8,5 +10,7 @@ export const QUICK_LOOK_CHANNELS = [
   toggleQuickLookChannel,
   setQuickLookShortcutChannel,
   hideQuickLookChannel,
-  openInMainChannel
+  openInMainChannel,
+  fitQuickLookChannel,
+  pointQuickLookChannel
 ] as const

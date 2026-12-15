@@ -5,7 +5,7 @@
 // conversion; only these bindings move.
 import * as own from '../../../src/Modules/QuickLook/renderer'
 import { TAGS_BEFORE_MORE, isSecret } from '../../../src/Modules/Snippets/renderer'
-import { toolById } from '../../../src/Modules/TextTools/renderer'
+import { offeredTool } from '../../../src/App/RendererProcess/QuickLook/launcherPorts'
 import { rowKind } from '../../../src/Shared/Ui/Row/rowKind'
 import { createTranslator } from '../../../src/Shared/I18n/createTranslator'
 import { rankedMatches } from '../../../src/Shared/Ui/Search/rankedMatches'
@@ -29,7 +29,9 @@ export interface Listing {
   matchedTools: readonly Row[]
   snippets: readonly Row[]
   isToolsOpen: boolean
+  isLibraryOpen?: boolean
   recentTools?: readonly string[] | null
+  isLibraryUnreadable?: boolean
 }
 
 // Every row the launcher lists, in order.
@@ -50,13 +52,23 @@ const iconOf = (lang: string): string => (rowKind(lang) as { icon: string }).ico
 export const isInlineEditable = (row: Row | null | undefined): boolean =>
   run(own.isInlineEditable, row)
 export const dotTags = (row: Row): string[] => run(own.dotTags, row, TAGS_BEFORE_MORE)
+export interface Folds {
+  isToolsOpen?: boolean
+  isLibraryOpen?: boolean
+}
+
+const openFolds = (folds: Folds): { isToolsOpen: boolean; isLibraryOpen: boolean } => ({
+  isToolsOpen: folds.isToolsOpen === true,
+  isLibraryOpen: folds.isLibraryOpen === true
+})
+
 export const rowMark = (
   row: Row,
-  isToolsOpen?: boolean
-): { icon: string; hue: string | null; isBare: boolean } =>
-  run(own.rowMark, row, { isToolsOpen: isToolsOpen === true, iconOf })
-export const enterHintKey = (row: Row | null | undefined, isToolsOpen?: boolean): string | null =>
-  isToolsOpen === undefined ? run(own.enterHintKey, row) : run(own.enterHintKey, row, isToolsOpen)
+  folds: Folds = {}
+): { icon: string; hue: string | null; isBare: boolean; badge: string | null } =>
+  run(own.rowMark, row, { ...openFolds(folds), iconOf })
+export const enterHintKey = (row: Row | null | undefined, folds: Folds = {}): string | null =>
+  run(own.enterHintKey, row, openFolds(folds))
 
 // ── the tools ────────────────────────────────────────────────────────────────
 
@@ -66,6 +78,7 @@ export const CONVERT_TOOLS = own.CONVERT_TOOLS as readonly {
   readonly panel: string
 }[]
 
-// The tools as rows a query can find, named in English.
+// The tools as rows a query can find, named in English, hued and grouped as
+// the Tools panel shows them.
 export const convertItems = (): Row[] =>
-  run(own.convertRows, { translate: createTranslator('en'), toolOf: toolById })
+  run(own.convertRows, { translate: createTranslator('en'), toolOf: offeredTool })

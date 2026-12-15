@@ -30,7 +30,7 @@ const groups = computed(() =>
 </script>
 
 <template>
-  <DialogShell width="500px" :title="$t('shortcutsDialog.title')" @close="$emit('close')">
+  <DialogShell size="medium" :title="$t('shortcutsDialog.title')" @close="$emit('close')">
     <i18n-t keypath="keyboardShortcutsDialog.shortcutsForPlatform" tag="p" class="dialog-note">
       <template #platform>
         <strong>{{

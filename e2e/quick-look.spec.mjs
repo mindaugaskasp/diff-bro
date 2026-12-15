@@ -31,6 +31,13 @@ async function summon(app, page) {
   return ql
 }
 
+// A compact summons shows the field alone; the down arrow brings out the shelf.
+async function showShelf(ql) {
+  await expect(ql.locator('.ql')).toHaveAttribute('data-size', 'bare')
+  await ql.locator('.ql-input').press('ArrowDown')
+  await expect(ql.locator('.ql')).toHaveAttribute('data-size', 'full')
+}
+
 // The seeded example snippet must have persisted from the main window before the
 // launcher (a separate Pinia instance) re-reads the shared library.
 async function seededReady(page) {
@@ -52,7 +59,7 @@ async function saveJsonSnippet(page, name) {
   await page.keyboard.press('Escape')
 }
 
-test('a result row has a type icon, no kind label, and the selected one names Enter', async ({
+test('a result row has a type icon, no kind label, and the footer names what Enter does', async ({
   app,
   page
 }) => {
@@ -63,11 +70,11 @@ test('a result row has a type icon, no kind label, and the selected one names En
   const row = ql.locator('.ql-res.sel', { hasText: EXAMPLE_ROW })
   await expect(row.locator('.glyph-well[data-hue="snippet"] .app-icon')).toBeVisible()
   await expect(row).not.toContainText(/snippet/i)
-  await expect(row.locator('.ql-hint')).toHaveText(/Open\s*↵/)
-  await expect(ql.locator('.ql-res:not(.sel) .ql-hint')).toHaveCount(0)
+  await expect(row.locator('.ql-badge[data-badge="external-link"]')).toBeVisible()
+  await expect(ql.locator('.ql-foot-hint').first()).toHaveText(/↵\s*Open in Diff Bro/)
 })
 
-test('the footer lists the keys, and its Enter label follows the selection', async ({
+test('the footer names the selection and lists only the keys that work on it', async ({
   app,
   page
 }) => {
@@ -75,14 +82,19 @@ test('the footer lists the keys, and its Enter label follows the selection', asy
   await saveJsonSnippet(page, 'Footer probe')
   const ql = await summon(app, page)
   const footer = ql.locator('.ql-foot')
-  await expect(footer).toContainText('Navigate')
-  await expect(footer).toContainText('Copy')
-  await expect(footer).toContainText('Close')
+  await expect(footer).toBeHidden()
 
   await ql.locator('.ql-input').fill('Footer probe')
-  await expect(footer).toContainText('Edit')
+  await expect(ql.locator('.ql-foot-crumb')).toHaveText('Snippet · JSON')
+  await expect(ql.locator('.ql-foot-hint')).toHaveText([/Edit/, /Copy/, /Open in Diff Bro/])
+
+  await ql.locator('.ql-input').fill('json')
+  await expect(ql.locator('.ql-foot-crumb')).toHaveText('Tool · Format')
+  await expect(ql.locator('.ql-foot-hint')).toHaveText([/Open/])
+
+  await ql.locator('.ql-input').fill('Footer probe')
   await ql.keyboard.press('Enter')
-  await expect(footer).toBeHidden()
+  await expect(ql.locator('.ql-compose .ql-foot-hint')).toHaveText([/Save/, /Open in Diff Bro/])
 })
 
 test('pinned snippets lead under their label, and typing takes the labels away', async ({
@@ -96,12 +108,13 @@ test('pinned snippets lead under their label, and typing takes the labels away',
   await row.getByRole('button', { name: 'Favorite (pin to top)' }).click()
 
   const ql = await summon(app, page)
+  await showShelf(ql)
   const items = ql.locator('.ql-results > li')
   await expect(items.nth(0)).toHaveClass(/ql-label/)
   await expect(items.nth(0)).toHaveText('Pinned')
   await expect(items.nth(1)).toContainText('Mermaid diagram, v2')
   await expect(items.nth(1)).toHaveClass(/sel/)
-  await expect(ql.locator('.ql-label', { hasText: 'Recent' })).toBeVisible()
+  await expect(ql.locator('.ql-label', { hasText: 'Recently edited' })).toBeVisible()
 
   await ql.keyboard.press('ArrowDown')
   await expect(ql.locator('.ql-res.sel')).toHaveCount(1)
@@ -118,7 +131,8 @@ test('a tool used in the main window is listed by name, above All tools', async 
   await page.keyboard.press('Escape')
 
   const ql = await summon(app, page)
-  await expect(ql.locator('.ql-label', { hasText: 'Tools' })).toBeVisible()
+  await showShelf(ql)
+  await expect(ql.locator('.ql-label', { hasText: 'Recent tools' })).toBeVisible()
   const recent = ql.locator('.ql-res', { hasText: 'Base64' })
   await expect(recent).toHaveCount(1)
   await expect(ql.locator('.ql-res.section')).toContainText('All tools')
@@ -232,7 +246,10 @@ test('Enter opens a snippet in the sheet, and the ← button goes back', async (
   await expect(ql.locator('.ql-input')).toHaveValue('Sheet probe')
 })
 
-test('copying names the snippet, flashes on its row, then closes', async ({ app, page }) => {
+test('copying names the snippet in the footer, ticks its row, then closes', async ({
+  app,
+  page
+}) => {
   await seededReady(page)
   const ql = await summon(app, page)
 
@@ -240,10 +257,8 @@ test('copying names the snippet, flashes on its row, then closes', async ({ app,
   await expect(ql.locator('.ql-res.sel', { hasText: EXAMPLE_ROW })).toBeVisible()
   await ql.keyboard.press('Control+c')
 
-  // The confirmation names what was taken…
-  await expect(ql.locator('.ql-toast')).toContainText(EXAMPLE)
-  // …a "Copied" cue lands on that exact row…
-  await expect(ql.locator('.ql-res.copied .ql-res-copied')).toBeVisible()
+  await expect(ql.locator('.ql-foot-crumb')).toContainText(`Copied ${EXAMPLE}`)
+  await expect(ql.locator('.ql-res.copied .ql-mark .app-icon')).toBeVisible()
 
   // The real clipboard received the snippet body (copyText → main process).
   const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
@@ -308,49 +323,42 @@ test('the + button creates a plaintext snippet under a sentence-cased name', asy
   await expect(ql.locator('.ql-compose-text')).toHaveValue('1. build\n2. ship')
 })
 
-test('the sheet takes the whole card at the same size, and gives it back', async ({
+test('the sheet grows the compact field to the whole card, and Back keeps it whole', async ({
   app,
   page
 }) => {
   const ql = await summon(app, page)
   const bounds = () =>
-    app.evaluate(({ BrowserWindow }) => {
-      const w = BrowserWindow.getAllWindows().find((x) =>
-        x.webContents.getURL().includes('quicklook')
-      )
-      const { width, height } = w.getBounds()
-      return { width, height }
-    })
-  const resting = await bounds()
+    app.evaluate(({ BrowserWindow }) =>
+      BrowserWindow.getAllWindows()
+        .find((x) => x.webContents.getURL().includes('quicklook'))
+        .getBounds()
+    )
+  const card = () => ql.locator('.ql').evaluate((el) => el.getBoundingClientRect().toJSON())
+  await expect(ql.locator('.ql')).toHaveAttribute('data-size', 'bare')
+  const compact = await card()
 
   await ql.locator('.ql-add').click()
   await expect(ql.locator('.ql-compose')).toBeVisible()
-  await expect(ql.locator('.ql-results')).toBeHidden()
   await expect(ql.locator('.ql-search')).toBeHidden()
-  expect(await bounds()).toEqual(resting)
+  await expect(ql.locator('.ql')).toHaveAttribute('data-size', 'full')
+  await expect.poll(async () => (await card()).height).toBeGreaterThan(compact.height)
+  const whole = await bounds()
 
   await ql.locator('.ql-compose-back').click()
   await expect(ql.locator('.ql-results')).toBeVisible()
-  expect(await bounds()).toEqual(resting)
+  await expect(ql.locator('.ql')).toHaveAttribute('data-size', 'full')
+  expect(await bounds()).toEqual(whole)
 })
 
-// The card is deliberately flat: no rim, no drop shadow. Its own background is
-// the only thing separating it from the desktop, so the gutter that used to hold
-// a shadow is gone too and the card fills the window.
-test('the launcher card is flat, with no rim or halo', async ({ app, page }) => {
+test('the launcher card is lifted: a rim and a short shadow', async ({ app, page }) => {
   const ql = await summon(app, page)
-  const box = await ql.locator('.ql').evaluate((el) => {
-    const cs = getComputedStyle(el)
-    const r = el.getBoundingClientRect()
-    return {
-      border: cs.borderTopWidth,
-      shadow: cs.boxShadow,
-      gutter: Math.round(window.innerHeight - r.bottom) + Math.round(r.left)
-    }
+  const card = await ql.locator('.ql').evaluate((el) => {
+    const style = getComputedStyle(el)
+    return { border: style.borderTopWidth, shadow: style.boxShadow }
   })
-  expect(box.border).toBe('0px')
-  expect(box.shadow).toBe('none')
-  expect(box.gutter, 'no leftover gutter once nothing renders into it').toBe(0)
+  expect(card.border).toBe('1px')
+  expect(card.shadow).not.toBe('none')
 })
 
 const appRegion = (locator) =>
@@ -497,8 +505,11 @@ test('an unnamed snippet can be created and then edited in place', async ({ app,
   await expect(ql.locator('.ql-compose')).toBeHidden()
 
   // Renamed in place — sentence-cased, and no second copy left behind. Counted
-  // on the WHOLE list, so the search that selected it cannot flatter the result.
+  // on the WHOLE shelf, the library unfolded, so the search cannot flatter the result.
   await ql.locator('.ql-input').fill('')
+  await showShelf(ql)
+  const library = ql.locator('.ql-res.section', { hasText: 'Library' })
+  if (await library.count()) await library.click()
   await expect(ql.locator('.ql-res', { hasText: 'Auth token' })).toHaveCount(1)
   await expect(ql.locator('.ql-res', { hasText: 'Untitled' })).toHaveCount(0)
 })
@@ -566,6 +577,7 @@ test('arrowing down scrolls the results list to keep the selection visible', asy
   page
 }) => {
   const ql = await summon(app, page)
+  await showShelf(ql)
   const list = ql.locator('.ql-results')
   const before = await list.evaluate((el) => el.scrollTop)
 

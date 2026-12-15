@@ -3,12 +3,14 @@ import { answerInTerminal } from './Cli/answerInTerminal'
 import { APP_TRAY } from './Tray/appTray'
 import { applyHeadlessSwitches } from './Boot/applyHeadlessSwitches'
 import { chooseLaunch } from './Boot/chooseLaunch'
+import { separateDevProfile } from './Boot/separateDevProfile'
 import { CLI } from './Cli/cli'
 import { installCrashHooks } from './ErrorLog/installCrashHooks'
 import { OPEN_WITH_QUEUE } from './Cli/openWithQueue'
 
 // Before app ready, while the command line is mutable.
 applyHeadlessSwitches()
+separateDevProfile()
 installCrashHooks()
 const cold = CLI.parse(process.argv)
 OPEN_WITH_QUEUE.listen()

@@ -27,7 +27,7 @@ const report = (): void => void window.api.reportIssue(store.lastError?.message)
 </script>
 
 <template>
-  <DialogShell width="460px" :title="$t('errorReportDialog.somethingWentWrong')" @close="close">
+  <DialogShell size="medium" :title="$t('errorReportDialog.somethingWentWrong')" @close="close">
     <p class="dialog-note">{{ $t('errorReportDialog.intro') }}</p>
     <p v-if="store.lastError" class="err-msg">{{ store.lastError.message }}</p>
 

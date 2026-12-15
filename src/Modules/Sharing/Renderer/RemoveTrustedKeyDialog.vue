@@ -13,7 +13,7 @@ defineProps<{
 
 <template>
   <DialogShell
-    width="420px"
+    size="medium"
     :title="$t('share.removeTrustedKeyDialog.removeTrustedKey')"
     :is-closable="false"
     @close="store.cancelRemoval()"

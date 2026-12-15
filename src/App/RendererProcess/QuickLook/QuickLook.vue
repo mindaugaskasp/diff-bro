@@ -1,70 +1,77 @@
 <script setup lang="ts">
 // Root of the quick look-up window (src/App/MainProcess/QuickLook/buildLauncher.ts); its logic is the QuickLook module's.
-import { computed, onMounted, useTemplateRef } from 'vue'
+import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import {
   LauncherFooter,
   LauncherResults,
   LauncherSearch,
-  enterHintKey,
+  useClickThrough,
   useLauncher,
-  useLauncherFocus
+  useLauncherFocus,
+  useLauncherView
 } from '../../../Modules/QuickLook/renderer'
-import { QuickLookConvert } from '../../../Modules/TextTools/renderer'
-import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { QuickLookConvert, toolOutput } from '../../../Modules/TextTools/renderer'
 import { isMac } from '../../../Shared/Ui/Keyboard/isMac'
 import { copyText } from '../Clipboard/copyText'
 import { hashFile } from '../TextTools/hashFile'
 import { hashText } from '../TextTools/hashText'
-import { launcherPortsOf, rowPaintOf } from './launcherPorts'
+import { languageName, launcherPortsOf, rowPaintOf } from './launcherPorts'
+import { pageRoute } from './pageRoute'
 import QuickLookCompose from './QuickLookCompose.vue'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 
 const snippets = useSnippetStore()
 const launcher = useLauncher(launcherPortsOf(snippets))
-const { query, selected, results, convertTool, lastTool, copiedName, copiedIndex } = launcher
-const { onKeydown, choose, openFromSheet, dismiss, exitConvert, compose } = launcher
-const { isToolsOpen, isCopied, isClosing } = launcher
-const {
-  isComposing,
-  name: composeName,
-  body: composeBody,
-  language: composeLanguage,
-  resolvedLanguage: composeResolved,
-  canSave: canSaveCompose,
-  isDirty: isComposeDirty,
-  isSaving: isComposeSaving,
-  open: openCompose,
-  cancel: cancelCompose,
-  save: saveCompose
-} = compose
+const { query, selected, results, convertTool, lastTool, copiedIndex, card } = launcher
+const { onKeydown, choose, openFromSheet, dismiss, exitConvert, compose, isDraftKept } = launcher
+const { isToolsOpen, isLibraryOpen, isCopied, isClosing } = launcher
+const { isComposing, name: composeName, body: composeBody, language: composeLanguage } = compose
+const isOverlay = pageRoute() === 'overlay'
+const view = useLauncherView(launcher, { isOverlay, toolOutput })
 const newKey = isMac ? '⌘N' : 'Ctrl+N'
 const paint = rowPaintOf((tag) => snippets.colorOf(tag))
 const input = useTemplateRef('input')
 const composeEl = useTemplateRef('composeEl')
-const enterKey = computed(() => enterHintKey(results.value[selected.value], isToolsOpen.value))
+const cardEl = useTemplateRef<HTMLElement>('cardEl')
 const { focusInput, reclaimKeyboard } = useLauncherFocus({
   input,
   composeEl,
   isComposing,
   convertTool
 })
-// The + and Cmd+N are the same action: whatever was typed becomes the name.
-const addSnippet = (): void => {
-  openCompose({ name: query.value.trim() })
-}
+const passing = useClickThrough(cardEl, {
+  pointer: (isOverCard) => void window.api.quickLookPointer({ isOverCard }),
+  dismiss
+})
 
 onMounted(() => {
   focusInput()
   window.api.onQuickLookShow(() => {
+    passing.forget()
     launcher.refresh()
+    view.enter()
     focusInput()
   })
   window.api.onQuickLookDismiss(dismiss)
+  if (!isOverlay) return
+  document.addEventListener('mousemove', passing.onMove)
+  document.addEventListener('mousedown', passing.onPress)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('mousemove', passing.onMove)
+  document.removeEventListener('mousedown', passing.onPress)
 })
 </script>
 
 <template>
-  <div class="ql" :class="{ closing: isClosing }" @click="reclaimKeyboard">
+  <div
+    ref="cardEl"
+    class="ql"
+    :class="{ closing: isClosing, entering: view.isEntering.value }"
+    :style="view.cardStyle.value"
+    :data-size="card.size.value.kind"
+    @click="reclaimKeyboard"
+  >
     <!-- Mounted once and hidden, never destroyed: backing out to the list must
          not discard what you typed into a tool. -->
     <transition name="ql-panel">
@@ -78,52 +85,72 @@ onMounted(() => {
         :hash-file="hashFile"
         @back="exitConvert"
         @dismiss="dismiss"
+        @take="view.takeToolOutput"
+        @keep="view.keepToolOutput"
       />
     </transition>
-    <template v-if="!convertTool">
-      <QuickLookCompose
-        v-if="isComposing"
-        ref="composeEl"
-        v-model:name="composeName"
-        v-model:body="composeBody"
-        v-model:language="composeLanguage"
-        :resolved-language="composeResolved"
-        :can-save="canSaveCompose"
-        :can-step-back="!isComposeDirty"
-        :is-saving="isComposeSaving"
-        @save="saveCompose"
-        @back="cancelCompose"
-        @dismiss="dismiss"
-        @open="openFromSheet"
-      />
-      <template v-else>
-        <LauncherSearch
-          ref="input"
-          v-model:query="query"
-          :new-key="newKey"
-          @keydown="onKeydown"
-          @add="addSnippet"
+    <LauncherFooter
+      v-if="convertTool"
+      :line="view.toolFooter.value"
+      :is-mac="isMac"
+      :language-name="languageName"
+    />
+    <template v-else>
+      <transition name="ql-sheet">
+        <QuickLookCompose
+          v-if="isComposing"
+          ref="composeEl"
+          v-model:name="composeName"
+          v-model:body="composeBody"
+          v-model:language="composeLanguage"
+          :resolved-language="compose.resolvedLanguage.value"
+          :can-save="compose.canSave.value"
+          :can-step-back="!compose.isDirty.value"
+          :is-saving="compose.isSaving.value"
+          :is-draft-kept="isDraftKept"
+          :is-asking-discard="launcher.discardGuard.isAsking.value"
+          :footer="view.composeFooter"
+          :is-mac="isMac"
+          @save="compose.save"
+          @back="launcher.discardGuard.back"
+          @discard="launcher.discardGuard.discard"
+          @dismiss="dismiss"
+          @open="openFromSheet"
         />
-        <LauncherResults
-          v-model:selected="selected"
-          :results="results"
-          :is-copied="isCopied"
-          :copied-index="copiedIndex"
-          :is-tools-open="isToolsOpen"
-          :new-key="newKey"
-          :paint="paint"
-          @choose="choose"
-        />
-        <LauncherFooter :enter-key="enterKey" :is-mac="isMac" />
-      </template>
+      </transition>
+      <transition name="ql-list">
+        <div v-if="!isComposing" class="ql-list">
+          <LauncherSearch
+            ref="input"
+            v-model:query="query"
+            :new-key="newKey"
+            :shelf="view.shelf.value"
+            :can-add="!launcher.isLibraryUnreadable.value"
+            @keydown="onKeydown"
+            @add="launcher.startCompose"
+            @shelf="view.toggleShelf"
+          />
+          <template v-if="card.size.value.kind !== 'bare'">
+            <LauncherResults
+              v-model:selected="selected"
+              :results="results"
+              :is-copied="isCopied"
+              :copied-index="copiedIndex"
+              :is-tools-open="isToolsOpen"
+              :is-library-open="isLibraryOpen"
+              :new-key="newKey"
+              :paint="paint"
+              @choose="choose"
+            />
+            <LauncherFooter
+              :line="view.rowsFooter.value"
+              :is-mac="isMac"
+              :language-name="languageName"
+            />
+          </template>
+        </div>
+      </transition>
     </template>
-
-    <transition name="ql-toast">
-      <div v-if="isCopied" class="ql-toast" role="status">
-        <AppIcon name="check" class="ok" /> {{ $t('common.copied') }}
-        <strong>{{ copiedName }}</strong>
-      </div>
-    </transition>
   </div>
 </template>
 

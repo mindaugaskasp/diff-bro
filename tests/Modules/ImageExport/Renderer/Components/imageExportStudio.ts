@@ -44,6 +44,8 @@ class ScriptedCamera {
       captureImage: async (): Answer<'captureImage'> => Promise.resolve(err('no-window')),
       appendImageSlice: async (): Answer<'appendImageSlice'> => Promise.resolve(err('no-window')),
       stitchImage: async (): Answer<'stitchImage'> => Promise.resolve(err('empty')),
+      freezeView: async (): Answer<'freezeView'> => Promise.resolve(ok(null)),
+      thawView: async (): Answer<'thawView'> => Promise.resolve(ok(null)),
       copyImage: async (): Answer<'copyImage'> =>
         new Promise((resolve) => {
           this.#pendingCopies.push(() => {

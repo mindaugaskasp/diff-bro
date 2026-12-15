@@ -36,7 +36,7 @@ const isDestructive = computed(() => !isTag.value || (shouldDeleteEntries.value 
 <template>
   <DialogShell
     v-if="pending"
-    width="380px"
+    size="small"
     :title="$t('snippetDeleteDialog.deleteTitle', { name: label })"
     :is-closable="false"
     @close="store.cancelDelete()"

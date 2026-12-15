@@ -60,6 +60,32 @@ describe('LauncherSearch', () => {
     expect(search.emissions('add')).toEqual([[]])
   })
 
+  it('has no shelf chevron unless the card is compact', () => {
+    const search = mountComponent(LauncherSearch, { newKey: '⌘N', query: '' })
+    expect(search.findAll('button.ql-shelf')).toEqual([])
+    expect(search.find('.ql-search').classList.contains('bare')).toBe(false)
+  })
+
+  it('offers to show a hidden shelf from a bare band', () => {
+    const search = mountComponent(LauncherSearch, { newKey: '⌘N', query: '', shelf: 'hidden' })
+    const chevron = search.find('button.ql-shelf')
+    expect(search.find('.ql-search').classList.contains('bare')).toBe(true)
+    expect(chevron.dataset['tip']).toBe('Show library')
+    expect(chevron.getAttribute('aria-label')).toBe('Show library')
+    expect(chevron.getAttribute('aria-expanded')).toBe('false')
+    chevron.click()
+    expect(search.emissions('shelf')).toEqual([[]])
+  })
+
+  it('offers to hide a shown shelf', () => {
+    const search = mountComponent(LauncherSearch, { newKey: '⌘N', query: '', shelf: 'shown' })
+    const chevron = search.find('button.ql-shelf')
+    expect(search.find('.ql-search').classList.contains('bare')).toBe(false)
+    expect(chevron.dataset['tip']).toBe('Hide library')
+    expect(chevron.getAttribute('aria-label')).toBe('Hide library')
+    expect(chevron.getAttribute('aria-expanded')).toBe('true')
+  })
+
   it('focuses and selects the query, or only takes focus back', () => {
     const search = mountComponent(searchHost, {})
     const input = search.find('input.ql-input', HTMLInputElement)

@@ -89,7 +89,8 @@ describe('what the draft holds', () => {
       'restoreSession',
       'autoBackup',
       'autoBackupHours',
-      'quickLookShortcut'
+      'quickLookShortcut',
+      'quickLookCompact'
     ])
   })
 

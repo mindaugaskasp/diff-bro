@@ -31,7 +31,7 @@ function submit(): void {
 
 <template>
   <DialogShell
-    width="440px"
+    size="medium"
     :title="$t('lan.add.title', { name: pairing.name })"
     :should-close-on-escape="false"
     @close="store.cancelPairing()"

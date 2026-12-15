@@ -17,6 +17,8 @@ export interface ComposeLibrary {
     }
   ) => Promise<unknown>
   readonly load: (id: string) => Promise<string | null>
+  // False while the stored library cannot be read: a write would replace it.
+  readonly isWritable?: () => boolean
 }
 
 export interface ComposeLanguages {

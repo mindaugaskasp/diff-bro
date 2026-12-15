@@ -85,7 +85,7 @@ one folder per feature under `src/Modules/`, the shell in `src/App/` — see
 
 ```bash
 npm install
-npm run dev      # run it
+npm run dev      # run it (own seeded profile, beside an installed Diff Bro)
 npm run check    # lint, types, architecture, tests at 100% coverage, build
 ```
 

@@ -1,12 +1,14 @@
+import { foldHeader } from './foldHeader'
 import type { Listing } from './Listing'
 import type { QuickLookRow } from './QuickLookRow'
-import { toolsHeader } from './toolsHeader'
+import { recentlyEdited } from './recentlyEdited'
+import { startRows } from './startRows'
 
 const RECENT_TOOL_ROWS = 3
 const LABEL_KEYS = {
   pinned: 'quickLook.pinned',
-  recent: 'quickLook.recent',
-  tools: 'quickLook.toolsHeader'
+  recent: 'quickLook.recentlyEdited',
+  tools: 'quickLook.recentTools'
 } as const
 
 const label = (id: keyof typeof LABEL_KEYS): QuickLookRow => ({
@@ -29,26 +31,35 @@ function recentToolRows(listing: Listing): QuickLookRow[] {
 function toolRows(listing: Listing): QuickLookRow[] {
   const tools = listing.matchedTools
   if (tools.length === 0) return []
-  const recent = recentToolRows(listing)
-  const nameKey = recent.length > 0 ? 'quickLook.allTools' : 'quickLook.toolsHeader'
+  const nameKey =
+    recentToolRows(listing).length > 0 ? 'quickLook.allTools' : 'quickLook.toolsHeader'
+  return [foldHeader('tools', tools.length, nameKey), ...(listing.isToolsOpen ? tools : [])]
+}
+
+function libraryRows(listing: Listing, rest: readonly QuickLookRow[]): QuickLookRow[] {
+  if (rest.length === 0) return []
   return [
-    ...under('tools', recent),
-    toolsHeader(tools.length, nameKey),
-    ...(listing.isToolsOpen ? tools : [])
+    foldHeader('library', rest.length, 'quickLook.library'),
+    ...(listing.isLibraryOpen === true ? rest.map((row) => ({ ...row, isFolded: true })) : [])
   ]
 }
 
-// The list with nothing typed: the pinned snippets, then the rest, each
-// under its label, then the tools.
 export function shelfRows(listing: Listing): QuickLookRow[] {
+  const unpinned = listing.snippets.filter((row) => row.isFavorite !== true)
+  if (listing.snippets.length === 0 || listing.isLibraryUnreadable === true) {
+    return startRows(listing)
+  }
+  const recent = recentlyEdited(unpinned)
   return [
     ...under(
       'pinned',
       listing.snippets.filter((row) => row.isFavorite === true)
     ),
-    ...under(
-      'recent',
-      listing.snippets.filter((row) => row.isFavorite !== true)
+    ...under('recent', recent),
+    ...under('tools', recentToolRows(listing)),
+    ...libraryRows(
+      listing,
+      unpinned.filter((row) => !recent.includes(row))
     ),
     ...toolRows(listing)
   ]

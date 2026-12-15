@@ -8,7 +8,7 @@ defineEmits<{ confirm: []; cancel: [] }>()
 
 <template>
   <DialogShell
-    width="420px"
+    size="small"
     :title="
       isOverwrite
         ? $t('pasteConfirmDialog.overwritePastedText')
