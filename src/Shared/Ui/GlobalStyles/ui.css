@@ -1,22 +1,6 @@
-/* Shared control classes. Global on purpose: a scoped block in one SFC can't
-   keep another SFC's button the same size, which is how the sidebar ended up
-   with three subtly different "action" buttons. Every button in the app opts
-   into `.btn` (+ a variant/size) and adds only what is genuinely local.
+/* Global so every button keeps one size; a scoped override is layout only. */
 
-   Scoped component rules carry an extra attribute selector, so they still win
-   where a component really needs an override — keep those to layout (width,
-   flex, margin), not to size, radius or color. */
-
-/* --- Horizontal bands ---------------------------------------------------
-   A band is any full-width strip that lays controls out in a row: the top bar,
-   a viewer's own bar, every section header. The rule, app-wide: a band centers
-   its content vertically with flexbox and NEVER fakes alignment with top
-   padding — magic top-padding drifts the moment a font size or line-height
-   changes. Give a band a height (or min-height) and let `align-items:
-   center` place the content; use padding only for horizontal inset.
-
-   `.band-row` additionally pins the height to --band-row, the shared height of
-   the TOP band in each column, so they line up across the divider by construction. */
+/* A band centres by flexbox, never top padding; .band-row lines columns up. */
 .band {
   display: flex;
   align-items: center;
@@ -27,26 +11,14 @@
 .head-band {
   height: var(--head-band);
 }
-/* A band the frameless quick look-up window is dragged by (src/App/MainProcess/QuickLook/buildLauncher.ts
-   carries the `movable` half). A drag region takes the pointer for everything
-   inside it, so every control in one has to opt back out or it goes dead while
-   still looking live — hence the blanket descendant rule rather than a class
-   each band remembers to add. Global for the same reason .band is: three
-   components own a strip and a scoped copy in the third would drift. */
+/* A drag region swallows the pointer, so every control inside opts back out. */
 .drag-band {
   -webkit-app-region: drag;
 }
 .drag-band :is(a, button, input, select, textarea, [contenteditable], [tabindex]) {
   -webkit-app-region: no-drag;
 }
-/* A cluster of controls inside a band, so the toolbar reads as groups rather
-   than one glued-together row. Shared rather than scoped to AppToolbar: the
-   action cluster is rendered by ToolbarOverflow, whose template has two roots
-   (the row and its Teleport), and Vue cannot put a parent's scope id on a
-   fragment — so AppToolbar's scoped copy stopped matching it and the row
-   silently fell back to `display: block` with no gap at all. Descendant-scoped
-   to `.toolbar` because `.group` is also KeyboardShortcutsDialog's section
-   class. */
+/* Global: ToolbarOverflow renders a fragment, which a parent's scope id cannot reach. */
 .toolbar .group {
   display: flex;
   align-items: center;
@@ -57,12 +29,7 @@
 .toolbar .group.actions {
   gap: 6px;
 }
-/* .btn-icon is flat by design for ROW actions — a plate on every one would make
-   the sidebar heavy. A section header's "+" is not a row action though; it is
-   the section's one affirmative action, and it inherited the row treatment by
-   sharing the class. At --text-dim it scored 2.82 on sepia and 2.92 on nord
-   against the header band, under the 3:1 floor. --text clears it on all 14
-   (worst 6.30, nord). Ink only: the flat shape is still right here. */
+/* A header's + at full ink: --text-dim misses 3:1 on sepia and nord. */
 .actions-slot .btn-icon {
   color: var(--text);
 }
@@ -96,11 +63,7 @@
   height: auto;
 }
 
-/* A row you can pick up says so before you try. Keyed on the ATTRIBUTE, not a
-   class, so it is right by construction: a secret snippet sets
-   draggable="false" (its body must not reach a diff pane) and correctly keeps
-   the ordinary cursor, and a diff row picks this up the moment it becomes
-   draggable without anyone remembering to add a class. */
+/* Keyed on the attribute, so a secret snippet's draggable="false" keeps the plain cursor. */
 [draggable='true'] {
   cursor: grab;
 }
@@ -117,11 +80,6 @@
   cursor: text;
 }
 
-/* The neutral workhorse — every action that is not its group's one affirmative
-   choice. It must read as pressable AT REST, on three axes: face, keyline, lift.
-   Flat + dim is the language :disabled speaks, which is why the toolbar looked
-   switched off until hovered. The face is --btn-face and not --bg, which is
-   DARKER than the panel on every dark theme and so read as a recessed well. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -313,11 +271,7 @@
   color: var(--text-on-danger);
   filter: brightness(1.08);
 }
-/* How many of the things behind this button are set — the View options a reader
-   has changed, the columns keying the grid's rows. Height comes from --chip-h,
-   never from padding: that is how the Esc chip drifted to 19px beside a 26px
-   button. Face is the theme's own ink at the press step —
-   --accent as a fill under a label scores under 4.5:1 on five themes. */
+/* Height from --chip-h, never padding; an accent fill under a label misses 4.5:1. */
 .btn-count {
   min-width: var(--chip-h);
   height: var(--chip-h);
@@ -331,33 +285,7 @@
   align-items: center;
   justify-content: center;
 }
-/* --- Popover layer ------------------------------------------------------
-   A panel anchored to a button, dismissed by Escape or a press outside — the
-   View options and the toolbar's overflow menu. Shared because a hand-rolled
-   copy (TagManagePopover.css) already existed, and a scoped one per component
-   is how the sidebar ended up with three different "action" buttons.
-
-   Surface is --bg-elevated, NOT --bg-panel: --bg-raised resolves to --bg-panel
-   on 13 of 14 themes, which is the toolbar's own colour, so a panel hanging off
-   the bar would differ from it by nothing at all. Mixing the panel toward the
-   text lifts it on every theme by construction.
-
-   The 1px --border is load-bearing, not trim. --shadow-rgb is `0 0 0` on all
-   seven dark themes, so --shadow-2 over beacon (#000000), matrix (#020a04) and
-   neon (#090d18) lands on a ground it cannot darken and does not exist; the
-   keyline is the only separation there. contrast and beacon carry a hard
-   keyline by contract anyway.
-
-   --shadow-2 and not --shadow-3: tokens.css names level 2 "a raised element
-   (popovers, cards…)" and level 3 the modal layer. The two older copies reach
-   for 3, which over-states them.
-
-   Stacking: the backdrop sits at 20 and the panel at 21, so both stay UNDER the
-   dialog layer (30) — a popover must never outrank a modal. The backdrop is
-   ABOVE every other toolbar control, because `.toolbar` establishes no stacking
-   context: a press on a second trigger therefore dismisses this panel rather
-   than opening that one, so the two popovers can never both be open. Only the
-   OPEN anchor rises past it, so its own trigger stays hoverable and pressable. */
+/* Popovers: the keyline separates where no shadow shows; 20/21 stays under dialogs. */
 .popover-backdrop {
   position: fixed;
   inset: 0;
@@ -367,12 +295,7 @@
   position: relative;
   display: inline-flex;
 }
-/* The OPEN anchor rises above the backdrop, and it has to carry its trigger up
-   with it: at `z-index: auto` only the panel (21) cleared the backdrop, so the
-   button underneath was covered by it. Hover and `cursor: pointer` then went to
-   the backdrop instead, and the control that was plainly still there stopped
-   reading as pressable the moment it was pressed. Its own press still closes the
-   panel because the anchor — not the backdrop — receives the click. */
+/* The open anchor rises over the backdrop, so its trigger stays hoverable. */
 .anchor:has(> .popover) {
   z-index: 21;
 }
@@ -417,13 +340,7 @@
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-/* Unavailable: dimmed ink and the browser's own disabled box, with the reason
-   below it — not a lower opacity on the same colours, which reads as "loading".
-   --text-hint, NOT --text-dim: dim's 3.0 floor is held against --bg-panel
-   (check-theme-depth's `dim/panel`), and this panel is --bg-elevated, which is
-   the panel mixed 12% toward the text. Dim ink loses that margin on the way up —
-   `make theme-sweep` measured 2.92 on nord and 2.82 on sepia, both under the
-   non-text floor, for a word the reader still has to identify. */
+/* --text-hint, not --text-dim: dim misses 3:1 on this elevated surface. */
 .popover-row:disabled,
 .popover-row.off {
   color: var(--text-hint);
@@ -452,12 +369,7 @@
   flex: none;
 }
 
-/* --- Dialog layer -------------------------------------------------------
-   Every modal is the same box: a dimmed backdrop, a panel with a header row,
-   optional note, body, and a right-aligned action row. A dialog's own stylesheet
-   should only need its width and whatever is genuinely unique to it. The element
-   selectors below are global on purpose — they reach into scoped components
-   without every dialog restating them. */
+/* Global, so a dialog's own stylesheet holds only its width and what is unique. */
 
 .dialog-backdrop {
   position: fixed;
@@ -713,12 +625,7 @@ textarea.tool-box {
   min-height: 0;
   overflow: auto;
 }
-/* Tag ink. A tag colour is picked by the user, so only its LIGHTNESS can be
-   wrong for the ground — and only lightness is changed, to --tag-l, leaving hue
-   and chroma alone. Mixing toward --text instead drains chroma with it: #39c5cf
-   came out near-black and two different greens became one. Declared on the chip,
-   not :root — a custom property resolves var(--tc) where it is DECLARED.
-   check-theme-depth.mjs holds this to the 3.0 non-text floor on all 14. */
+/* Only lightness changes; declared on the chip, where var(--tc) resolves. */
 .tag-word,
 .tag-chip,
 .tglyph {
@@ -756,12 +663,6 @@ textarea.tool-box {
   background: none;
   color: var(--text);
 }
-/* Applied: a SOLID inked pill against an outlined one. Two tints of the same hue
-   were indistinguishable; fill-vs-no-fill reads before the colour does. The
-   label flips to the ground colour, which is dark on light themes and light on
-   dark ones, so it stays legible either way. `.on` is a filter chip you picked;
-   `.etag` is a tag the diff or snippet already carries — applied either way, and
-   the state that actually shows the colour, which an outline could not. */
 .tag-chip.on,
 .tag-chip.etag {
   background: var(--tag-ink);
@@ -775,13 +676,7 @@ textarea.tool-box {
 .tag-chip.on .usb-dot {
   background: var(--bg);
 }
-/* Hover INVERTS the picked pill — the tag's colour on the surface instead of the
-   surface on the tag's colour. Only the interactive pills get it; a field pill
-   is a span with nothing to press. It must set every property .on sets, and sit
-   after it: `button.tag-chip:hover` already outranks `.tag-chip.on`, so a
-   partial rule left .on's ground-coloured label behind on a cleared fill —
-   white-on-white. Same ink/--bg pair as .on, so it is legible by the same
-   check-theme-depth floor. */
+/* Sets everything .on sets: a partial rule left a ground-coloured label on no fill. */
 button.tag-chip:hover {
   background: var(--bg);
   border-color: var(--tag-ink);
@@ -1035,17 +930,7 @@ button.tag-chip:hover .usb-tct {
   border-block: 1px solid var(--border);
   padding-block: var(--space-1);
 }
-/* The status band under a diff: what changed, in words. Shared because the text
-   diff and the diagram diff must read alike — the diagram had it first and the
-   text diff carried a terse `+5 −4` in the toolbar instead, which is the drift
-   this class exists to end. A band (see .band), so its content is flex-centred
-   rather than fake-aligned with padding.
-
-   Counts are the --dg-* hues MIXED TOWARD --text. Those tokens are designed for
-   the 3:1 NON-text floor (a node stroke, a badge) — as plain text on the panel
-   --dg-chg scores 2.73 on light, below even that. Here they carry the numbers a
-   reader actually reads, so they take the same mix --dg-del already uses for
-   nord, at a ratio measured by `make theme-sweep` across all 14. */
+/* Counts mix the --dg-* hues toward the ink: as text they miss 4.5:1. */
 .status-band {
   display: flex;
   align-items: center;
@@ -1085,11 +970,7 @@ button.tag-chip:hover .usb-tct {
   align-items: center;
   gap: var(--space-3);
 }
-/* Syntax roles, shared: the snippet preview card paints them with Monaco's
-   tokens and the Quick Look-up launcher with Prism's, in two different windows.
-   Scoped to either component the other renders spans that match nothing — which
-   is exactly how the launcher's preview stayed monochrome. Colours come from
-   --syn-*, solved per theme against that theme's own ground. */
+/* Global: the snippet preview and the launcher paint these in two windows. */
 .syn-keyword {
   color: var(--syn-keyword);
 }
@@ -1110,16 +991,7 @@ button.tag-chip:hover .usb-tct {
   font-style: italic;
 }
 
-/* Where a dragged row will land. Four lists share it, so it lives here rather
-   than in one of their stylesheets.
-
-   A solid 2px accent RULE, never a glow: matrix (#00ff41), nyan (#ff2ecb) and
-   neon (#22d3ee) turn any accent-tinted shadow into a halo. Drawn with an inset
-   box-shadow rather than a border so the row cannot change height as the
-   pointer crosses it — a list that reflows under the cursor is unusable.
-   Measured against --bg-panel on all 14: weakest is solar at 3.21 (non-text
-   floor 3), strongest matrix at 13.92. Unqualified because the snippet rows are
-   `.row` and the diff rows are `.diff` — the class IS the contract. */
+/* An inset rule, not a border or glow: the row keeps its height and no accent halos. */
 .drop-above {
   box-shadow: inset 0 2px 0 0 var(--accent);
 }
@@ -1153,15 +1025,7 @@ button.tag-chip:hover .usb-tct {
   animation: new-wash 4s ease-in;
 }
 
-/* --- Merge regions ------------------------------------------------------
-   Painted INTO Monaco, so these are global: a scoped stylesheet cannot reach
-   the editor's own DOM.
-
-   Each pane carries its OWN role, so three tints of one colour never have to be
-   told apart. The sides say which side they are; the middle says whether the
-   place still needs an answer. Every colour is a --dg-* role, which
-   check-theme-depth holds to a contrast floor and a pairwise ΔE floor on all
-   twenty themes. */
+/* Merge regions are painted into Monaco's DOM, so they are global. */
 .merge-side-ours {
   background: color-mix(in srgb, var(--dg-del) 13%, transparent);
 }
@@ -1386,11 +1250,7 @@ button.tag-chip:hover .usb-tct {
 }
 
 /* The app's own menus (tab strip right-click, a saved-diff row's More menu). */
-/* A menu floating over the comparison, so it takes the raised surface role and
-   the popover shadow level. The keyline is doing the real work, not the shadow:
-   --shadow-rgb is 0 0 0 on every theme but meridian, linen and bloom, so on the
-   seven dark grounds the drop lands black on near-black and separates nothing.
-   The border carries it everywhere; the shadow is a bonus where it tints. */
+/* The keyline separates, not the shadow: --shadow-rgb is black on the dark grounds. */
 .ctx-backdrop {
   position: fixed;
   inset: 0;

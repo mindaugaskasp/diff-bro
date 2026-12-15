@@ -82,13 +82,7 @@
   color: var(--danger-text);
   font-size: var(--font-sm);
 }
-/* The union source carries :::added / :::removed / :::changed and NO classDef,
-   so every stroke and fill here is ours to theme. A tinted fill does the work
-   colour-blind readers cannot get from a stroke alone.
-   !important is load-bearing, not laziness: mermaid injects its own
-   `#<svgId> .node rect { fill; stroke }
-` into the SVG, and an id selector beats
-   any class chain we can write from outside. */
+/* !important: mermaid's own `#<svgId> .node rect` rule outranks any class chain. */
 .dg-stage :deep(.added > rect),
 .dg-stage :deep(.added > polygon),
 .dg-stage :deep(.added > circle) {

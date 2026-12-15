@@ -13,13 +13,7 @@
   text-align: left;
   white-space: nowrap;
   color: var(--text);
-  /* The virtualization computes its spacers from this exact number, so the row
-     the reader sees and the row the arithmetic assumes must be the SAME one.
-     It used to be a hardcoded 24px beside a GRID_ROW_H of 24 in
-     utils/virtualRows.js — two copies of one fact, which only stayed true while
-     nothing moved either. The component now sets --grid-row-h from the constant
-     AND the diff's zoom, and this reads it. line-height is pinned for the same
-     reason: a taller line would push the row past the height declared here. */
+  /* The spacers assume this height; line-height is pinned so text cannot grow the row. */
   height: var(--grid-row-h);
   line-height: 1;
 }
@@ -74,11 +68,7 @@
   border-top: 5px solid color-mix(in srgb, var(--text-dim) 75%, transparent);
   border-left: 5px solid transparent;
 }
-/* An error cell (#REF!, #DIV/0!) is rimmed, not recoloured: as TEXT the danger
-   tokens fall under 4.5:1 on nord, dark, dim and nyan, and the cell already
-   reads "#REF!" — the rim only has to find it. --danger-bg rather than
-   --danger-border because that is the one that clears 3:1 against the cell on
-   all fourteen (nord's border token sits at 2.24). */
+/* Rimmed, not recoloured: danger ink misses 4.5:1 on four themes; --danger-bg clears 3:1. */
 .grid td.err {
   box-shadow: inset 0 0 0 1.5px var(--danger-bg);
   font-weight: 600;
@@ -102,11 +92,7 @@
   box-shadow: inset 2px 0 0 color-mix(in srgb, var(--text-dim) 70%, transparent);
 }
 
-/* The row under the pointer, marked in BOTH grids — they are two tables, so
-   :hover in one cannot reach the row opposite it. Neither cue touches layout or
-   the row's own background: every row and cell state here is ALREADY a
-   background, so a veil would replace the ghost's stripes rather than sit over
-   them, and a wider border would move the rows the virtualization measures. */
+/* Both grids mark the row with an outline, which leaves its background and height alone. */
 .grid tr.hover {
   outline: 2px solid var(--accent);
   /* Fully INSIDE the row, so the mark sits beside the cell keyline rather than

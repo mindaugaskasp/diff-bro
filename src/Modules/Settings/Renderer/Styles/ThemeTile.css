@@ -1,20 +1,11 @@
-/* One theme in the picker (ThemeTile.vue). The SPECIMEN is the cell: it carries
-   the theme's own ground, so it is opaque and draws its own edge. That matters
-   because --border scores 1.41–1.84 against --bg-raised on twelve of the
-   fourteen themes — the old chip's keyline could not be seen on any of them, so
-   nothing bounded the cell and the grid read as a pile. */
+/* The specimen carries the theme's own ground, so it is opaque and draws its own edge. */
 .theme-tile {
   display: flex;
   flex-direction: column;
   padding: 0;
   overflow: hidden;
   background: var(--bg-raised);
-  /* A KEYLINE at rest, on every theme. The specimen was supposed to bound the
-     cell on its own, but --bg-raised resolves to var(--bg) on 13 of the 14, so
-     the label strip sits on the dialog's own colour — and the specimen only
-     draws an edge when the previewed theme's ground differs from the current
-     one. Unselected nyan on dark measured 1.02. --btn-edge is the token that
-     already clears the 3:1 non-text floor everywhere. */
+  /* A keyline at rest: --btn-edge clears the 3:1 floor where --border does not. */
   border: 1px solid var(--btn-edge);
   border-radius: var(--radius);
   color: var(--text);

@@ -1,12 +1,4 @@
-/* Comparison tabs. A band, so the height comes from the shared control scale
-   rather than from padding — which drifts the moment a font size changes.
-
-   Separation is deliberately layered, because no single cue is strong on all
-   14 themes: the hairline is faintest on light (1.20) and bloom (1.24), while
-   the active tab's surface step is faintest on meridian and matrix (both 1.05).
-   They are weak in DIFFERENT themes, so together a tab boundary always reads.
-   The two keyline themes get the loudest version of it (beacon 14.91,
-   contrast 16.87), which is exactly what they ask for. */
+/* Hairline and surface step together: each is weak on different themes. */
 /* Shares the top bar with the actions (TopBar.css owns the band); gives ground
    first, down to the + and a sliver of track. */
 .diff-tabs {

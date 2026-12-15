@@ -1,8 +1,4 @@
-/* Theme-tied: a subtle strip tinted from the active theme's ACCENT (a helpful
-   suggestion, not a loud warning), so it adopts each theme's identity — blue in
-   Light, pink in Nyan, orange in Solar — instead of a fixed amber. The invalid
-   state tints from danger instead. Colour lives on color-mix lines (allowed by
-   the style-token guard) and theme tokens. */
+/* Tinted from the accent, or from danger when invalid, so it takes each theme's identity. */
 .hint {
   display: flex;
   align-items: center;

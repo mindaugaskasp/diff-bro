@@ -23,11 +23,7 @@
   padding: var(--space-3);
   border-radius: var(--radius);
 }
-/* A pinned diagram brings its whole ground with it, not just a backdrop: every
-   fill drawn INSIDE it — the diff's node rects most of all — resolves against
-   these rather than the app's, so the surface and the labels mermaid drew for
-   it agree. Overriding --bg-panel and --text is also what re-derives
-   --bg-elevated, which is defined in terms of both. */
+/* The ground tokens are redefined, so fills inside a pinned diagram resolve against its paper. */
 .host[data-paper='light'] {
   background: var(--diagram-paper-light);
   --bg: var(--diagram-paper-light);

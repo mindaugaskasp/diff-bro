@@ -1,8 +1,4 @@
-/* Screenshot preview (DiffImageDialog.vue). The picture carries whatever theme
-   it was taken in, so the well around it has to read on all 14: a recessed --bg
-   surface inside the --bg-panel dialog (distinct on every theme), plus a
-   --border keyline on the image itself so a light-theme screenshot still has an
-   edge on the light-ground themes where the well is nearly the same colour. */
+/* A recessed well and a keyline on the image, so a screenshot in any theme keeps an edge. */
 .shot {
   max-height: 52vh;
   overflow: auto;

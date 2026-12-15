@@ -14,33 +14,13 @@
   /* Reading ink: --text-dim put these words under 4.5:1 on four themes. */
   color: var(--text);
   white-space: nowrap;
-  /* Takes the space the key buttons leave, rather than shrink-wrapping its
-     content the way `margin-left: auto` did. That distinction is the whole
-     measurement: useToolbarOverflow reads clientWidth as the space AVAILABLE,
-     and with an auto margin it read the width of whatever was currently shown —
-     so folding one control shrank the box, which "proved" there was no room,
-     which folded the next. The row collapsed to Save alone at any width.
-     Content still sits right; justify-content does it without resizing the box. */
+  /* flex: 1, not an auto margin: the overflow fold reads clientWidth as the space available. */
   flex: 1;
   min-width: 0;
-  /* NOT a scroll container. It was `overflow: auto hidden`, which meant a bar
-     too wide for the window hid its right-hand end — Save, Share and the three
-     icon buttons — behind a hairline track, with nothing to say they had gone.
-     The View menu and the overflow menu are what keep this row inside its width
-     now, and `overflow: visible` is also what lets either panel hang BELOW the
-     bar instead of being clipped by it.
-
-     If something here ever overflows again it will push the document sideways,
-     which e2e/toolbar-width.spec.mjs fails on loudly. That is the point: a
-     silent scroll is how this shipped. */
+  /* Not a scroll container: a silent scroll hid Save and Share; toolbar-width.spec guards it. */
   overflow: visible;
 }
-/* Right-aligns the controls, and NOT `justify-content: flex-end` on the row: an
-   end-justified flex row spills its overflow BACKWARDS, off the start edge,
-   where scrollWidth cannot see it — the measurement went blind and the bar
-   quietly overlapped the key buttons instead of folding. An auto margin resolves
-   to 0 once there is no free space, so the row falls back to flex-start and
-   overflows to the RIGHT, where both the fold logic and the e2e can measure it. */
+/* Not flex-end: an end-justified row overflows backwards, where scrollWidth cannot see it. */
 .options > :first-child {
   margin-left: auto;
 }

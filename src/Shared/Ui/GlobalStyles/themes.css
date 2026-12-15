@@ -1,21 +1,5 @@
-/* Colour themes. Kept separate from tokens.css on purpose: tokens.css holds the
-   theme-independent structure (spacing, radius, type, control heights) that must
-   never change between themes, while THIS file holds only the palette. The theme
-   toggle stamps data-theme on :root; the store persists the choice (see
-   diffStore.applyTheme / utils/themes.js). To add a theme, add a
-   `:root[data-theme='name']` block that redefines every token below — nothing
-   structural, so alignment and sizing stay identical across themes.
-
-   The DEFAULT is Light: it lives on the bare :root, so a theme id with no block
-   (or before JS runs) renders light rather than flashing dark. */
+/* Palette only. Light is the bare :root, so a theme with no block renders light. */
 :root {
-  /* "Signal": the ground is achromatic on purpose — true neutral greys carry
-     every surface and edge, and the ONE saturated colour is spent on the accent,
-     which is the only thing asking for attention. The previous palette tinted
-     chrome, borders, chips, tab underline and primary button all the same
-     indigo, which spread the one colour with a job thin enough to read as
-     wallpaper. The content/diff surface stays pure white — the reading plane
-     the app is about. */
   /* A tag's colour is picked by the user, not the theme, so it cannot be a
      token — it is re-lightened to this in OKLCH (ui.css) with its hue and chroma
      left alone. Light grounds darken the tag; the seven dark ones raise it. */
@@ -23,13 +7,7 @@
   --bg: #ffffff;
   --bg-panel: #eeefef;
   --bg-hover: #e2e4e4;
-  /* Elevated surface for the sidebar section-header bands. Deliberately DERIVED
-     from the panel (not hand-picked per theme): mixing the panel toward the text
-     colour darkens it on a light ground and lightens it on a dark one, so a
-     header reads as "lifted" above the body in every theme by construction.
-     var() inside a custom property is substituted at use time, so this single
-     :root definition re-resolves against each theme's own --bg-panel/--text — a
-     theme block may still override it if its palette needs a different tone. */
+  /* Derived from panel and ink, so a header band lifts on every theme. */
   --bg-elevated: color-mix(in srgb, var(--bg-panel) 88%, var(--text));
   --border: #bcc0c0;
   --text: #141414;
@@ -61,29 +39,17 @@
      dark grounds, so this default serves every dark theme; the light block
      below tints it cool. A theme may override it for a coloured shadow. */
   --shadow-rgb: 0 0 0;
-  /* The ground a diagram brings with it when its theme is pinned away from the
-     app's (the viewer's per-viewing Theme control). The one pair no theme block
-     may re-tint:
-     pinning a diagram light is precisely the request not to follow the palette.
-     Mermaid's two themes are drawn for these two grounds. */
+  /* A pinned diagram's paper, which no theme re-tints. */
   --diagram-paper-light: #ffffff;
   --diagram-paper-dark: #161b22;
-  /* The rest of that paper's ground. A pinned diagram brings its own surface,
-     and the node fills the DIFF computes (fill: var(--bg), and --dg-* mixed
-     into it) have to resolve against THAT surface — resolved against the app's
-     instead, a light diagram on a dark app drew #333 labels on a #0d1117 fill.
-     Shared by all 14: the paper is the paper whatever the app is wearing. */
+  /* The paper's own ink and edges, so a pinned diagram's fills resolve against it. */
   --diagram-ink-light: #141414;
   --diagram-dim-light: #565a5a;
   --diagram-edge-light: #bcc0c0;
   --diagram-ink-dark: #e6edf3;
   --diagram-dim-dark: #8b949e;
   --diagram-edge-dark: #30363d;
-  /* Syntax colours for the snippet preview. Solved per theme against that
-     theme's own --bg and --bg-hover: every one clears 4.5:1, and the five are
-     kept apart in Lab so they read as different colours rather than five
-     shades of one. Comments carry almost no chroma, which is what separates
-     them from `property`. */
+  /* Each clears 4.5:1 on this theme's --bg and --bg-hover. */
   --syn-keyword: #8b35b6;
   --syn-string: #246b41;
   --syn-number: #8b4e18;
@@ -96,15 +62,7 @@
   color-scheme: light;
 }
 
-/* Light opts into the FLOATING-CANVAS surface model (see the surface-role
-   contract in tokens.css). It inverts the two default roles: the app ground
-   becomes the panel tint and a raised card becomes pure white, so white inputs,
-   dialogs and the empty-state format tiles float above a soft cool canvas — the
-   opposite of the dark themes, where the ground is the base surface and a raised
-   card is the lighter panel. No component knows which arrangement is active; it
-   reads --bg-canvas / --bg-raised and the right thing happens on every theme.
-   Scoped to [data-theme='light'] (not the bare :root that carries the palette)
-   so the inversion never leaks onto the dark themes, which don't redefine it. */
+/* Light floats white cards on a tinted canvas (the surface roles in tokens.css). */
 :root[data-theme='light'] {
   --bg-card: var(--bg);
   --bg-canvas: var(--bg-panel);
@@ -535,12 +493,7 @@
   color-scheme: light;
 }
 
-/* Volcano — Beacon's warm twin. The same accessibility-grade contract: a pure
-   black ground, pure white ink, a hard bright keyline, a saturated accent. The
-   only thing swapped is the temperature — the cold sky blue becomes molten
-   amber-red, for readers who find a blue accent glaring at night. The warmth
-   lives in the accent, the keyline and the faint cast on the panel; the INK
-   stays pure white, because that is where the contrast comes from. */
+/* Volcano: Beacon's contract with a warm accent; the ink stays white for contrast. */
 :root[data-theme='volcano'] {
   --line: var(--border);
   --dialog-edge: var(--border);
@@ -573,13 +526,7 @@
   color-scheme: dark;
 }
 
-/* Amber — the MONOCHROME phosphor terminal, and deliberately not Volcano.
-   Volcano is achromatic (black ground, white ink) with one saturated accent and
-   an accessibility-grade keyline; this is the opposite discipline — every piece
-   of chrome, INCLUDING the body text, is one amber hue at low glare, the way a
-   P3 tube actually looked. White ink is what makes Volcano readable; amber ink
-   is what makes this a phosphor. Only the diff and the status colours stay
-   chromatic, because a comparison you cannot read is not a theme choice. */
+/* Amber: monochrome ink included; only the diff and status colours stay chromatic. */
 :root[data-theme='amber'] {
   --tag-l: 0.8;
   --bg: #0f0a02;

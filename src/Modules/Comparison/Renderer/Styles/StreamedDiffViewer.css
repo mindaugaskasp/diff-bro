@@ -21,11 +21,7 @@
   line-height: 1;
 }
 
-/* EVERY row is exactly the height bound inline from ROW_HEIGHT
-   (utils/virtualRows.js). The spacers above and below stand in for the millions
-   of rows that are not rendered and are computed from that number, so a row of
-   any other height makes them lie and the list jumps while scrolling. Nothing
-   here may add height: no borders, no padding, no wrapping. */
+/* Every row is exactly ROW_HEIGHT, or the virtual spacers lie: no border, padding or wrap. */
 .srow {
   display: grid;
   grid-template-columns: 56px 1fr 56px 1fr;
