@@ -93,3 +93,37 @@ describe('the import bans actually match', () => {
     expect(await importBanHits('src/App/MainProcess/startModules.ts', source)).toHaveLength(1)
   })
 })
+
+const HTML_SINK_RULES = new Set(['no-restricted-properties', 'vue/no-restricted-v-bind'])
+
+async function htmlSinkHits(file: string, source: string): Promise<Linter.LintMessage[]> {
+  const [report] = await new ESLint().lintText(source, { filePath: file })
+  return (report?.messages ?? []).filter((message) => HTML_SINK_RULES.has(message.ruleId ?? ''))
+}
+
+// Hard rule 8: every way to hand the page markup, not only v-html.
+describe('the HTML sinks are banned in shipped code', () => {
+  it.each([
+    ['element.innerHTML = markup', 'writing innerHTML'],
+    ['element.outerHTML = markup', 'writing outerHTML'],
+    ['console.log(element.innerHTML)', 'reading innerHTML'],
+    ['const { outerHTML } = element\nconsole.log(outerHTML)', 'destructuring outerHTML'],
+    ["element.insertAdjacentHTML('beforeend', markup)", 'calling insertAdjacentHTML']
+  ])('bans %s (%s)', async (statement) => {
+    const source = `declare const element: HTMLElement\ndeclare const markup: string\n${statement}\n`
+    expect(await htmlSinkHits('src/Shared/Ui/Icons/icons.ts', source)).toHaveLength(1)
+  })
+
+  it('bans binding innerHTML in a template', async () => {
+    const source = [
+      '<script setup lang="ts">',
+      "const markup = 'x'",
+      '</script>',
+      '<template>',
+      '  <div :inner-html="markup" />',
+      '</template>',
+      ''
+    ].join('\n')
+    expect(await htmlSinkHits('src/Shared/Ui/Icons/AppIcon.vue', source)).toHaveLength(1)
+  })
+})

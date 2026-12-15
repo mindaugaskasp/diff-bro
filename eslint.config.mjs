@@ -19,6 +19,13 @@ const WEB_MODULES = banned(
   'DiffBro makes no web requests and runs no web server (hard rule 1).'
 )
 
+const HTML_SINK_MESSAGE =
+  'Markup reaches the page only through Vue text interpolation (hard rule 8).'
+const HTML_SINKS = ['innerHTML', 'outerHTML', 'insertAdjacentHTML'].map((property) => ({
+  property,
+  message: HTML_SINK_MESSAGE
+}))
+
 const NO_NODE_IN_RENDERER = {
   paths: [
     {
@@ -135,6 +142,18 @@ export default [
     files: ['src/**'],
     rules: {
       'no-underscore-dangle': ['error', { allowAfterThis: true, allowFunctionParams: true }]
+    }
+  },
+
+  // Hard rule 8, the sinks v-html shares. Tests keep them: jsdom setup writes the body.
+  {
+    files: ['src/**'],
+    rules: {
+      'no-restricted-properties': ['error', ...HTML_SINKS],
+      'vue/no-restricted-v-bind': [
+        'error',
+        { argument: '/^(innerHTML|outerHTML|inner-html|outer-html)$/', message: HTML_SINK_MESSAGE }
+      ]
     }
   },
 

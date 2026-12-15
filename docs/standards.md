@@ -317,8 +317,9 @@ regression test from decoration.
    compromised renderer can run what it writes once a language is enabled:
    enabling is the fence, not the text.
 
-8. **No injection sinks.** `v-html`, `eval`, `new Function`, `innerHTML`
-   are banned (ESLint-enforced). User-influenced strings render only
+8. **No injection sinks.** `v-html`, `eval`, `new Function`, `innerHTML`,
+   `outerHTML`, `insertAdjacentHTML` and an `innerHTML` binding are banned in
+   `src/` (ESLint-enforced). User-influenced strings render only
    through Vue text interpolation. Zod builds object parsers with the
    `Function` constructor unless it runs jitless, so every schema is built from
    the `z` that `src/Shared/Kernel/z.ts` hands out after switching `jitless` on;
