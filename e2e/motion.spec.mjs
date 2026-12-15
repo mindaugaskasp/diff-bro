@@ -4,6 +4,8 @@ import { test, expect, openSettings, saveSettings, showPanel } from './fixtures.
 // zeroes them, and what moves is opacity or transform. Only a real launch has
 // computed styles and running animations to read.
 
+const aside = (page) => page.locator('aside.saved')
+
 // A probe row in the shared row classes, mounted outside any component.
 async function probeRows(page) {
   await page.evaluate(() => {
@@ -77,6 +79,23 @@ test('a tooltip fades in', async ({ page }) => {
   }))
   expect(fade.name).toMatch(/^tip-in/)
   expect(fade.ms).toBe(80)
+})
+
+// The width animation is for one toggle; toggled straight back, it lagged.
+test('a sidebar toggled straight back snaps rather than animating twice', async ({ page }) => {
+  await page.locator('.usb-grip').hover()
+  await page.getByRole('button', { name: 'Hide the sidebar' }).click()
+  await expect(page.locator('.sidebar-strip')).toHaveCount(1)
+  await page.evaluate(() => {
+    document.querySelector('.sidebar-strip button').click()
+  })
+  await expect(aside(page)).not.toHaveClass(/collapsed/)
+  const after = await aside(page).evaluate((element) => ({
+    width: element.getBoundingClientRect().width,
+    ms: getComputedStyle(element).transitionDuration
+  }))
+  expect(after.width).toBeGreaterThan(200)
+  expect(parseFloat(after.ms)).toBe(0)
 })
 
 async function pickTheme(page, name) {

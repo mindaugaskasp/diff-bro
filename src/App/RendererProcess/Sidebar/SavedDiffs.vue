@@ -15,6 +15,7 @@ import SnippetsPanel from '../Snippets/SnippetsPanel.vue'
 import { useCommands } from '../Command/useCommands'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useSidebarResize } from './useSidebarResize'
+import { useSnapOnRepeat } from './useSnapOnRepeat'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useToolsStore } from '../TextTools/useToolsStore'
 import { useUiStore } from '../Window/useUiStore'
@@ -68,13 +69,18 @@ const scope = computed({
   }
 })
 const snippetStore = useSnippetStore()
+const isSnapping = useSnapOnRepeat(() => settings.sidebarCollapsed)
 </script>
 
 <template>
   <aside
     :ref="observeWidth"
     class="saved"
-    :class="{ collapsed: settings.sidebarCollapsed, resizing: size.resizing.value }"
+    :class="{
+      collapsed: settings.sidebarCollapsed,
+      resizing: size.resizing.value,
+      snapping: isSnapping
+    }"
     :style="settings.sidebarCollapsed ? undefined : { width: `${size.width.value}px` }"
     data-tour="sidebar"
   >
