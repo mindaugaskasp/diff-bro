@@ -3066,8 +3066,9 @@ across 20 themes.
    Surface, Port, Channel, Result), README and the three skills. Stale
    paths in the docs fell from 149 to none that name a real file.
 2. **Two claims were narrowed to what is enforced**: a size cap on every
-   field that crosses IPC is a convention held in review, not a gate (41 of
-   129 channel files carry an uncapped string); mutation targets are a
+   field that crosses IPC is a convention held in review, not a gate (of
+   129 channel requests, 16 carry an uncapped string and 42 an unchecked
+   `z.unknown()` field, 56 in all, recounted 2026-12-15); mutation targets are a
    hand-run rule, as `stryker.config.mjs` breaks on nothing.
 3. **The upgrade test passed**: a v0.22.0 profile (rotated identity, five
    trusted keys, 31 snippets, 23 saved diffs, changed settings, backups)
