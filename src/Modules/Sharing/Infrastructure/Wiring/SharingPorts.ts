@@ -12,5 +12,5 @@ export interface SharingPorts {
   readonly addresses: Addresses
   // The Backup module's configuration archive.
   readonly archive: Archive
-  readonly translate: (key: string) => string
+  readonly translate: (key: string, count?: number) => string
 }

@@ -176,7 +176,8 @@ export function shareFilesOver(world: World): ShareFiles {
   }
 }
 
-export const translate = (key: string): string => `t:${key}`
+export const translate = (key: string, count?: number): string =>
+  count === undefined ? `t:${key}` : `t:${key}:${String(count)}`
 
 // A key of someone else, as the trust store holds it.
 export function trustedPeer(label: string): { identity: KeptIdentity; entry: TrustedKey } {

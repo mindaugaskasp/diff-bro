@@ -13,7 +13,7 @@ export interface SharePorts {
   readonly sealing: Sealing
   readonly files: ShareFiles
   readonly desktop: Desktop
-  readonly translate: (key: string) => string
+  readonly translate: (key: string, count?: number) => string
 }
 
 export interface Sealable {
@@ -32,11 +32,6 @@ export type Written =
 
 const wantedKeys = (given: unknown): unknown[] =>
   Array.from(new Set(Array.isArray(given) ? given : [given]))
-
-const titleFor = (count: number): string =>
-  count > 1
-    ? `Share diff (sealed for ${String(count)} recipients)`
-    : 'Share diff (sealed for one recipient)'
 
 // Sealing a diff for trusted keys and writing it where the person chooses,
 // and opening one that arrived. The sealed path stays in main.
@@ -82,7 +77,8 @@ export class DiffShareService {
     const { sealing, desktop, files, translate } = this.ports
     const defaultName = sealing.shareFilename(file)
     const filterName = translate('fileFilter.sharedDiff')
-    const kind = { title: titleFor(count), filterName, extension: 'diffbro', defaultName }
+    const title = translate('dialog.shareSealedDiff', count)
+    const kind = { title, filterName, extension: 'diffbro', defaultName }
     const picked = await desktop.saveFile(kind)
     if (picked === null) return null
     return files.keepBeside(picked, defaultName, JSON.stringify(file, null, 2))

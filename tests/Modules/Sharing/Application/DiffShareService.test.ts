@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DiffShareService } from '../../../../src/Modules/Sharing/Application/DiffShareService'
 import { sealing } from '../../../../src/Modules/Sharing/Infrastructure/Sealing/sealing'
+import { createTranslator } from '../../../../src/Shared/I18n/createTranslator'
 import {
   type World,
   desktopOver,
@@ -55,6 +56,12 @@ async function receivedFile(sender: World): Promise<{ world: World; path: string
 }
 
 describe('DiffShareService', () => {
+  it('words the save dialog title by how many it is sealed for', () => {
+    const english = createTranslator('en')
+    expect(english('dialog.shareSealedDiff', 1)).toBe('Share diff (sealed for one recipient)')
+    expect(english('dialog.shareSealedDiff', 3)).toBe('Share diff (sealed for 3 recipients)')
+  })
+
   it('seals for trusted keys and writes under a name of its own, beside the one picked', async () => {
     const world = { ...newWorld(), saved: '/out/renamed-by-hand.diffbro' }
     const [ana, ben] = [trustedPeer('Ana'), trustedPeer('Ben')]
@@ -76,7 +83,7 @@ describe('DiffShareService', () => {
     expect(path).toBe(`/out/${sealing.shareFilename(JSON.parse(text))}`)
     expect(world.shown).toEqual([
       {
-        title: 'Share diff (sealed for 2 recipients)',
+        title: 't:dialog.shareSealedDiff:2',
         filterName: 't:fileFilter.sharedDiff',
         extension: 'diffbro',
         defaultName: path.slice('/out/'.length)
@@ -92,7 +99,7 @@ describe('DiffShareService', () => {
     const identity = await storeOver(world).identity()
     const sealable = { entry: entryNow(), fingerprints: ana.entry['fingerprint'], identity }
     expect(await diffsOver(world).sealAndWrite(sealable)).toEqual({ canceled: true })
-    expect(world.shown).toMatchObject([{ title: 'Share diff (sealed for one recipient)' }])
+    expect(world.shown).toMatchObject([{ title: 't:dialog.shareSealedDiff:1' }])
     expect(world.texts.size).toBe(0)
   })
 
