@@ -2139,7 +2139,6 @@
       "title": "Add {name}",
       "onNetwork": "On your network",
       "codeLabel": "Pairing code",
-      "placeholder": "······",
       "paste": "Paste",
       "oneTry": "A wrong code cancels the request.",
       "noCodeOnClipboard": "The clipboard doesn’t hold a pairing code.",

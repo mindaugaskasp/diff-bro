@@ -36,7 +36,54 @@ const submit = (mounted: Shown): void => {
   mounted.find('form').dispatchEvent(new Event('submit'))
 }
 
+const cellTexts = (mounted: Shown): (string | null)[] =>
+  mounted.findAll('.code-cell').map((cell) => cell.textContent)
+
+const nextIndex = (mounted: Shown): number =>
+  mounted.findAll('.code-cell').findIndex((cell) => cell.classList.contains('is-next'))
+
 describe('AddCodeDialog', () => {
+  it('draws six empty boxes in two hidden groups of three, the first one next', () => {
+    const mounted = shown('enter-code')
+    const groups = mounted.findAll('.code-boxes > .code-group')
+    expect(groups.map((group) => group.getAttribute('aria-hidden'))).toEqual(['true', 'true'])
+    expect(groups.map((group) => group.querySelectorAll('.code-cell').length)).toEqual([3, 3])
+    expect(cellTexts(mounted)).toEqual(['', '', '', '', '', ''])
+    expect(nextIndex(mounted)).toBe(0)
+  })
+
+  it('shows each typed character in its box, in capitals, with the box after them next', async () => {
+    const mounted = shown('enter-code')
+    await typeCode(mounted, 'k7m')
+    expect(cellTexts(mounted)).toEqual(['K', '7', 'M', '', '', ''])
+    expect(nextIndex(mounted)).toBe(3)
+  })
+
+  it('fills no box with a space, a dash or a character outside the code', async () => {
+    const mounted = shown('enter-code')
+    await typeCode(mounted, 'a-0 b!')
+    expect(cellTexts(mounted)).toEqual(['A', 'B', '', '', '', ''])
+    expect(nextIndex(mounted)).toBe(2)
+  })
+
+  it('marks no box next once all six are filled', async () => {
+    const mounted = shown('enter-code')
+    await typeCode(mounted, 'abc 234')
+    expect(cellTexts(mounted)).toEqual(['A', 'B', 'C', '2', '3', '4'])
+    expect(nextIndex(mounted)).toBe(-1)
+  })
+
+  it('keeps one labelled field under the boxes', () => {
+    const mounted = shown('enter-code')
+    const input = mounted.find('.code-boxes > input#lan-code.code-input', HTMLInputElement)
+    expect(input.dataset['testid']).toBe('lan-code-input')
+    expect(input.maxLength).toBe(9)
+    expect(input.getAttribute('autocomplete')).toBe('off')
+    expect(input.getAttribute('spellcheck')).toBe('false')
+    expect(input.hasAttribute('placeholder')).toBe(false)
+    expect(mounted.find('label[for="lan-code"]').textContent).toBe('Pairing code')
+  })
+
   it('adds with a whole code once the holder is showing it', async () => {
     const mounted = shown('enter-code')
     expect(mounted.find('.dialog h3').textContent).toBe('Add Ana')

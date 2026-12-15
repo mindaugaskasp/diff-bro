@@ -2,12 +2,18 @@
 import { computed, ref } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import { codeBoxes } from '../Domain/Pairing/codeBoxes'
 import { normalizeCode } from '../Domain/Pairing/normalizeCode'
 import type { LanStore, PairingShown } from './LanStore'
 
 const props = defineProps<{ store: LanStore; pairing: PairingShown }>()
 
+const GROUPS = [
+  [0, 1, 2],
+  [3, 4, 5]
+] as const
 const code = ref('')
+const boxes = computed(() => codeBoxes(code.value))
 const hasPasteFailed = ref(false)
 const isValid = computed(() => normalizeCode(code.value) !== null)
 const isReady = computed(() => props.pairing.stage === 'enter-code')
@@ -34,17 +40,27 @@ function submit(): void {
       <p class="dialog-note">{{ $t('lan.add.onNetwork') }}</p>
       <label class="code-label" for="lan-code">{{ $t('lan.add.codeLabel') }}</label>
       <div class="code-field">
-        <input
-          id="lan-code"
-          v-model="code"
-          class="code-input"
-          maxlength="9"
-          autocomplete="off"
-          spellcheck="false"
-          :placeholder="$t('lan.add.placeholder')"
-          data-testid="lan-code-input"
-          @input="hasPasteFailed = false"
-        />
+        <div class="code-boxes">
+          <input
+            id="lan-code"
+            v-model="code"
+            class="code-input"
+            maxlength="9"
+            autocomplete="off"
+            spellcheck="false"
+            data-testid="lan-code-input"
+            @input="hasPasteFailed = false"
+          />
+          <span v-for="(group, at) in GROUPS" :key="at" class="code-group" aria-hidden="true">
+            <span
+              v-for="index in group"
+              :key="index"
+              class="code-cell"
+              :class="{ 'is-next': index === boxes.nextIndex }"
+              >{{ boxes.characters[index] }}</span
+            >
+          </span>
+        </div>
         <button type="button" class="btn btn-sm paste" @click="paste">
           <AppIcon name="clipboard" />
           {{ $t('lan.add.paste') }}

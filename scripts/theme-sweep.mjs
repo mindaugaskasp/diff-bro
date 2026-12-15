@@ -678,6 +678,24 @@ const SURFACES = [
     }
   },
   {
+    name: 'lan-add-code',
+    open: async (page) => {
+      const pairing = { id: 'x', role: 'adder', stage: 'enter-code', fp: 'b'.repeat(64), name: 'A' }
+      await patchLan(page, { pairing })
+      await page.getByTestId('lan-code-input').fill('k7m')
+      await page.locator('.code-boxes:focus-within .code-cell.is-next').waitFor()
+    },
+    close: async (page) => {
+      await patchLan(page, { pairing: null })
+      await page.getByTestId('lan-code-input').waitFor({ state: 'detached' })
+    },
+    probes: {
+      'typed character': ['.code-boxes .code-cell', TEXT],
+      'empty box edge': ['.code-group:last-child .code-cell:last-child', DIM, 'border'],
+      'next box outline': ['.code-boxes:focus-within .code-cell.is-next', DIM, 'border']
+    }
+  },
+  {
     name: 'share-nearby',
     open: async (page) => {
       await page.getByRole('button', { name: 'Paste mode' }).click()
