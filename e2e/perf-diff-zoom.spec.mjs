@@ -21,6 +21,9 @@ const fontPx = (page) =>
     .first()
     .evaluate((lines) => parseFloat(getComputedStyle(lines).fontSize))
 
+// Timing budgets: measured alone, never beside other tests. `make e2e-perf`.
+test.skip(!process.env.E2E_PERF, 'timing budgets run in their own serial pass')
+
 test('the first zoom step over a large comparison draws no long frame', async ({ app, page }) => {
   test.setTimeout(120_000)
   await openLargeComparison(app, page, pair)

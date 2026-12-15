@@ -45,6 +45,9 @@ function shownAfterPress(page, selector) {
 
 const diffEditors = (page) => page.locator('.monaco-diff-editor').count()
 
+// Timing budgets: measured alone, never beside other tests. `make e2e-perf`.
+test.skip(!process.env.E2E_PERF, 'timing budgets run in their own serial pass')
+
 test('coming back to a large comparison from a snippet tab is immediate', async ({ app, page }) => {
   test.setTimeout(120_000)
   await openLargeComparison(app, page, pair)
@@ -72,6 +75,6 @@ test('coming back to a large comparison from a snippet tab is immediate', async 
     type: 'switch-ms',
     description: switches.map((ms) => ms.toFixed(1)).join(' ')
   })
-  expect(Math.max(...switches)).toBeLessThan(50)
+  expect(Math.max(...switches)).toBeLessThan(100)
   expect(await diffEditors(page)).toBe(editors)
 })

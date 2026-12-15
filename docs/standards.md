@@ -998,6 +998,13 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   at once after the type grew half a pixel). `docker/fonts/dejavu` is mounted
   into the container's font path, and Debian's fontconfig then prefers it, so
   both measure the same text. Never remove the mount to make a spec pass.
+- **Timing budgets run alone.** The `perf-*` specs hold measured budgets (a
+  collapse's style work, the first line of a large file, a tab switch, a
+  keystroke, a zoom frame); beside other tests or on a shared CI runner they
+  measure the contention, not the app. They skip unless `E2E_PERF` is set:
+  `make e2e-perf` runs them on one worker in the container, and release
+  verification runs it. Tighten a budget when the app gets faster; never loosen
+  one to green a run.
 - **A failing E2E keeps its trace.** Playwright clears `test-results/` at the
   START of a run, so a failure's trace is destroyed by the next run — which is
   how three sightings of the same intermittent were lost with nothing to show

@@ -58,7 +58,7 @@ test('picking a theme selects exactly one cell and applies it', async ({ page })
   await page.locator('.theme-tile', { hasText: 'Nord' }).click()
   await expect(page.locator('.theme-tile.active')).toHaveCount(1)
   await expect(page.locator('.theme-tile.active')).toContainText('Nord')
-  expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('nord')
+  await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe('nord')
 })
 
 // Where the platform draws an OVERLAY scrollbar it takes no layout width, so

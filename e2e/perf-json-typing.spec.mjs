@@ -13,6 +13,9 @@ const LARGE = JSON.stringify({
   }))
 })
 
+// Timing budgets: measured alone, never beside other tests. `make e2e-perf`.
+test.skip(!process.env.E2E_PERF, 'timing budgets run in their own serial pass')
+
 test('typing into a large JSON input answers each key promptly', async ({ page }) => {
   test.setTimeout(120_000)
   expect(LARGE.length).toBeGreaterThan(250_000)

@@ -27,6 +27,9 @@ function paintedAfter(page, selector) {
   )
 }
 
+// Timing budgets: measured alone, never beside other tests. `make e2e-perf`.
+test.skip(!process.env.E2E_PERF, 'timing budgets run in their own serial pass')
+
 test('the second side of a large comparison shows its text promptly', async ({ app, page }) => {
   test.setTimeout(120_000)
   await openSide(app, page, 'left', pair.left)

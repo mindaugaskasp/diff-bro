@@ -19,6 +19,9 @@ test.afterEach(async ({ app }) => resumeTracing(app))
 const asideWidth = (page) =>
   page.locator('aside.saved').evaluate((el) => el.getBoundingClientRect().width)
 
+// Timing budgets: measured alone, never beside other tests. `make e2e-perf`.
+test.skip(!process.env.E2E_PERF, 'timing budgets run in their own serial pass')
+
 test('collapsing the sidebar over a large comparison restyles only what moves', async ({
   app,
   page
