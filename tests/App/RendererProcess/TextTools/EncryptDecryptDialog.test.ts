@@ -178,6 +178,13 @@ describe('EncryptDecryptDialog', () => {
     expect(shell.showCryptDialog).toBe(false)
   })
 
+  it('draws its Close as a plain button, no primary beside it', async () => {
+    const { mounted } = mountDialog(() => Promise.resolve(''))
+    await mounted.settle()
+    const actions = [...mounted.find('.dialog > .dialog-actions').querySelectorAll('button')]
+    expect(actions.map((button) => button.className)).toEqual(['btn', 'btn', 'btn'])
+  })
+
   it('opens at the shared tool size and remembers a dragged one', async () => {
     const pinia = createPinia()
     setActivePinia(pinia)

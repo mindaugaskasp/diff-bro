@@ -99,7 +99,7 @@ onMounted(() => {
       >
         {{ $t('textToolDialog.saveAsSnippet') }}
       </button>
-      <button class="btn btn-ghost" @click="close">{{ $t('common.close') }}</button>
+      <button class="btn" @click="close">{{ $t('common.close') }}</button>
     </template>
   </DialogShell>
 </template>

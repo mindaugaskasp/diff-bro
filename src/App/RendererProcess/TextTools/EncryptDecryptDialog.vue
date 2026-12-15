@@ -134,7 +134,7 @@ function close(): void {
       <button class="btn" :disabled="!output" @click="startCopy">
         {{ $t('encryptDecryptDialog.copyOutput') }}
       </button>
-      <button class="btn btn-ghost" @click="close">{{ $t('common.close') }}</button>
+      <button class="btn" @click="close">{{ $t('common.close') }}</button>
     </template>
   </DialogShell>
 </template>

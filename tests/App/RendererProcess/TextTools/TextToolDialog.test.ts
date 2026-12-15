@@ -103,6 +103,15 @@ describe('TextToolDialog', () => {
     expect(shell.textTool).toBeNull()
   })
 
+  it('draws its Close as a plain button, beside a save or alone', async () => {
+    const mounted = mountTool('base64')
+    await mounted.settle()
+    expect(buttonNamed('Close')?.className).toBe('btn')
+    await typeBase64(mounted, 'hi')
+    expect(buttonNamed('Save as snippet')?.className).toBe('btn')
+    expect(buttonNamed('Close')?.className).toBe('btn')
+  })
+
   it('opens at the remembered size and remembers a new one after a drag', async () => {
     const pinia = createPinia()
     setActivePinia(pinia)
