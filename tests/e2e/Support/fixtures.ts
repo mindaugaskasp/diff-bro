@@ -33,11 +33,18 @@ export function withoutLan(dir: string): string {
 export const turnLanOff = (page: Page): Promise<unknown> =>
   page.evaluate(() => window.api.updateSharing({ isEnabled: false }))
 
+// macOS keeps Electron's logs in ~/Library/Logs, shared with every other run and the real app.
+const logDirOf = (profileDir: string): string => join(profileDir, 'logs')
+
 // A throwaway userData dir: a run never touches the developer's own data or lock.
+// Network sharing is off unless a spec asks for it: it opens real sockets on the host's LAN.
 export function freshProfileDir({
-  isFreshInstall = false
-}: { readonly isFreshInstall?: boolean } = {}): string {
+  isFreshInstall = false,
+  hasLan = false
+}: { readonly isFreshInstall?: boolean; readonly hasLan?: boolean } = {}): string {
   const dir = mkdtempSync(join(tmpdir(), 'diffbro-e2e-'))
+  writeFileSync(join(dir, 'log-location.json'), JSON.stringify({ dir: logDirOf(dir) }))
+  if (!hasLan) withoutLan(dir)
   if (!isFreshInstall) writeFileSync(join(dir, 'onboarding.json'), JSON.stringify(SEEN_ONBOARDING))
   return dir
 }
@@ -108,6 +115,7 @@ const NOISE = /cancell?ed|ResizeObserver loop|^Script error\.?$/i
 
 interface Fixtures {
   readonly isFreshInstall: boolean
+  readonly hasLan: boolean
   readonly profileDir: string
   readonly app: ElectronApplication
   readonly page: Page
@@ -115,8 +123,9 @@ interface Fixtures {
 
 export const test = playwrightTest.extend<Fixtures>({
   isFreshInstall: [false, { option: true }],
-  profileDir: async ({ isFreshInstall }, use) => {
-    const dir = freshProfileDir({ isFreshInstall })
+  hasLan: [false, { option: true }],
+  profileDir: async ({ isFreshInstall, hasLan }, use) => {
+    const dir = freshProfileDir({ isFreshInstall, hasLan })
     await use(dir)
     rmSync(dir, { recursive: true, force: true })
   },
@@ -125,7 +134,7 @@ export const test = playwrightTest.extend<Fixtures>({
   app: async ({ profileDir }, use) => {
     const since = Date.now()
     const app = await launchApp(profileDir)
-    const logDir = await app.evaluate(({ app: electronApp }) => electronApp.getPath('logs'))
+    const logDir = logDirOf(profileDir)
     // No DOM snapshots: they cost a third of every run, and a failure keeps its actions and screencast.
     await app.context().tracing.start({ screenshots: true, snapshots: false, sources: true })
     await use(app)

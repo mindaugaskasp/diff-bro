@@ -71,10 +71,14 @@ describe('the shutter on the platform’s own audio', () => {
   })
 
   it('is silent where there is none, and where none is handed in', () => {
+    vi.useFakeTimers()
     vi.stubGlobal('AudioContext', undefined)
-    expect(() => {
-      playShutter()
-      playShutter({ makeAudio: null })
-    }).not.toThrow()
+    playShutter()
+    const platform = vi.fn()
+    vi.stubGlobal('AudioContext', platform)
+    playShutter({ makeAudio: null })
+    expect(platform).not.toHaveBeenCalled()
+    expect(vi.getTimerCount()).toBe(0)
+    vi.useRealTimers()
   })
 })

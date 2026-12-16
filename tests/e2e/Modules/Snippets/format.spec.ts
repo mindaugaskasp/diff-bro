@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { docActions, expect, openNewSnippet, showPanel, test } from '../../Support/fixtures.ts'
+import { insertInEditor } from '../../Support/monaco.ts'
 
 // #286: Format was a menu item enabled only for a JSON, XML or SQL snippet.
 const MINIFIED = '{"user":{"id":42,"roles":["admin","dev"]},"ok":true}'
@@ -9,8 +10,7 @@ async function savePlainTextSnippet(...[page, name, body]: [Page, string, string
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
   await editor.locator('select.lang-select').selectOption('plaintext')
-  await editor.locator('.editor').click()
-  await page.keyboard.insertText(body)
+  await insertInEditor(editor, body)
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
   await showPanel(page, 'snippets')

@@ -8,6 +8,7 @@ import type {
 import type { SettingsStore } from '../../../src/Modules/Runner/Application/Ports/SettingsStore'
 import type { RunnerSettings } from '../../../src/Modules/Runner/Domain/Setting/RunnerSettings'
 import { settingsFrom } from '../../../src/Modules/Runner/Domain/Setting/settingsFrom'
+import { typedPathRefusal } from '../../../src/Modules/Runner/Infrastructure/typedPathRefusal'
 
 export interface Fakes {
   readonly store: SettingsStore & { held: RunnerSettings }
@@ -60,7 +61,12 @@ export function fakes(runners: unknown = null): Fakes {
     programs: [],
     find: () => Promise.resolve(finder.programs),
     isProgram: (path) => finder.programs.some((program) => program.path === path),
-    typedPathRefusal: (path) => (path.startsWith('/') ? null : 'not-absolute')
+    typedPathRefusal: (path) =>
+      typedPathRefusal(path, {
+        platform: 'linux',
+        isProgram: (candidate) => finder.isProgram(candidate),
+        isTrap: () => false
+      })
   }
   return { store, runner, asking, finder }
 }

@@ -223,9 +223,9 @@ describe('a pasted block that is not a key', () => {
   })
 
   it('refuses key material that is not a key', () => {
-    expect(
-      parsedKeyText(encodedPublicKey({ ...next.pub, sign: 'not a key' })).refusal
-    ).toBeDefined()
+    const parsed = parsedKeyText(encodedPublicKey({ ...next.pub, sign: 'not a key' }))
+    expect(Object.keys(parsed)).toEqual(['refusal'])
+    expect(parsed.refusal).toContain('unsupported')
   })
 
   it('takes exactly the size cap, and nothing over it', () => {

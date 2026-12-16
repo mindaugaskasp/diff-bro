@@ -1,5 +1,6 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { fileText } from '../../Support/fileText.ts'
 import { join } from 'node:path'
 import {
   expect,
@@ -72,7 +73,7 @@ test('answers a file out of git’s order, from its row', async () => {
     await page.getByTestId('conflict-theirs-gamma.txt').click()
 
     await expect
-      .poll(() => readFileSync(repo.path('gamma.txt'), 'utf8'), { timeout: 10000 })
+      .poll(() => fileText(repo.path('gamma.txt')), { timeout: 10000 })
       .toBe('one\ntheirs\nthree\n')
     expect(readFileSync(repo.path('alpha.txt'), 'utf8')).toContain('<<<<<<<')
 
@@ -174,7 +175,7 @@ test('opens another row in the three-way view and saves that file', async () => 
     await save.click()
 
     await expect
-      .poll(() => readFileSync(repo.path('beta.txt'), 'utf8'), { timeout: 10000 })
+      .poll(() => fileText(repo.path('beta.txt')), { timeout: 10000 })
       .toBe('one\nours\nthree\n')
     // Saving returns the reader to the list, where the remaining work is.
     await expect(page.getByTestId('conflicts-dialog')).toBeVisible({ timeout: 10000 })
@@ -274,7 +275,7 @@ test('a launch outside any repository cannot write the previous one’s file', a
     await page.getByTestId('merge-save').click()
 
     await expect
-      .poll(() => readFileSync(loosePath, 'utf8'), { timeout: 10000 })
+      .poll(() => fileText(loosePath), { timeout: 10000 })
       .toBe('top\nLOOSE-THEIRS\nbottom\n')
     expect(readFileSync(repo.path('beta.txt'), 'utf8')).toBe(betaBefore)
   } finally {

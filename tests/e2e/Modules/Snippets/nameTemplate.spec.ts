@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { docActions, expect, openNewSnippet, test } from '../../Support/fixtures.ts'
+import { insertInEditor, typeInEditor } from '../../Support/monaco.ts'
 
 // A {{today}} in a snippet name is resolved ONCE, at save: the unit tests own the
 // token table, this the round trip through the encrypted store.
@@ -16,8 +17,7 @@ async function newSnippet(page: Page, name: string): Promise<Locator> {
   await openNewSnippet(page)
   const dialog = page.getByRole('region', { name: 'New snippet' })
   await dialog.getByPlaceholder('Snippet name…').fill(name)
-  await dialog.locator('.editor').click()
-  await page.keyboard.type('some content')
+  await typeInEditor(dialog, 'some content')
   await expect(docActions(page).getByRole('button', { name: 'Save', exact: true })).toBeEnabled()
   return dialog
 }
@@ -42,8 +42,7 @@ test('the template tags list what each saves as, once the text holds a fill-in',
 }) => {
   const dialog = await newSnippet(page, 'Just a name')
   await expect(dialog.locator('.name-templates')).toHaveCount(0)
-  await dialog.locator('.editor').click()
-  await page.keyboard.insertText('Ping {{who}}')
+  await insertInEditor(dialog, 'Ping {{who}}')
 
   const trigger = dialog.locator('.editor-status .tt-trigger')
   await expect(trigger).toBeVisible()

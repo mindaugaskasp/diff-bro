@@ -309,7 +309,10 @@ describe('a sealed diff cannot outlive a week, at either end', () => {
 
   it('opens a week-long diff until the moment it ends', () => {
     const weekLong = sealedFor(lasting(NOW, NOW + WEEK_MS), alice, bobKey)
-    expect(openedBy(weekLong, bob, [aliceKey], NOW + WEEK_MS - 1).entry).toBeDefined()
+    expect(openedBy(weekLong, bob, [aliceKey], NOW + WEEK_MS - 1).entry).toMatchObject({
+      name: 'release notes',
+      expiresAt: NOW + WEEK_MS
+    })
     expect(openedBy(weekLong, bob, [aliceKey], NOW + WEEK_MS).refusal).toBe('expired')
   })
 })

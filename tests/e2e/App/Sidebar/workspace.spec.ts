@@ -8,6 +8,7 @@ import {
   openNewSnippet,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 const nav = (page: Page): Locator => page.getByRole('navigation', { name: 'Sidebar' })
 const navItem = (page: Page, name: string): Locator =>
@@ -137,8 +138,7 @@ test('Home lists a newly created snippet under Today', async ({ page }) => {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Fresh on Home')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('body')
+  await typeInEditor(editor, 'body')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
 
@@ -152,8 +152,7 @@ async function newSnippet(page: Page, name: string): Promise<void> {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type('body')
+  await typeInEditor(editor, 'body')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
 }

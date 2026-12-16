@@ -12,6 +12,8 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { afterTwoFrames } from '../../Support/frames.ts'
+import { focusEditor } from '../../Support/monaco.ts'
 
 test.skip(PYTHON === null, 'needs python3 on the machine')
 
@@ -46,7 +48,7 @@ async function openScript(app: ElectronApplication, page: Page, code: string): P
   await showPanel(page, 'snippets')
   await newSnippetButton(page).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.monaco-editor').first().click()
+  await focusEditor(doc)
   await app.evaluate(({ clipboard }, text) => {
     clipboard.writeText(text)
   }, code)
@@ -68,8 +70,9 @@ async function expectStoppedAndDead(page: Page): Promise<void> {
   await expect(pane(page)).toContainText('Stopped')
   const pid = Number(readFileSync(pidFile(), 'utf8'))
   await expect.poll(() => isAlive(pid)).toBe(false)
+  await afterTwoFrames(page)
   const ticks = await pane(page).locator('.run-out').textContent()
-  await page.waitForTimeout(600)
+  await afterTwoFrames(page)
   expect(await pane(page).locator('.run-out').textContent()).toBe(ticks)
 }
 
@@ -94,7 +97,7 @@ test('Stop stays while the script is rewritten mid-run', async ({ app, page }) =
   const doc = await openScript(app, page, ticker())
   await runButton(page).click()
   await expect(pane(page)).toContainText('tick')
-  await doc.locator('.monaco-editor').first().click()
+  await focusEditor(doc)
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.insertText('shopping list')
   await expect(doc.locator('.view-lines')).toContainText('shopping list')

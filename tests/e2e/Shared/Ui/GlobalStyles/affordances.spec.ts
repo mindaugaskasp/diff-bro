@@ -8,6 +8,7 @@ import {
   test
 } from '../../../Support/fixtures.ts'
 import { boxOf } from '../../../Support/boxOf.ts'
+import { typeInEditor } from '../../../Support/monaco.ts'
 
 // UI defects found by eye; each shipped once, so each fails if it comes back.
 
@@ -307,8 +308,7 @@ test('hovering the primary button moves its keyline, not its fill', async ({ pag
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Primary hover')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('body')
+  await typeInEditor(editor, 'body')
   const cta = page.locator('[data-tour="snippet-save"]')
   await expect(cta).toBeEnabled()
 

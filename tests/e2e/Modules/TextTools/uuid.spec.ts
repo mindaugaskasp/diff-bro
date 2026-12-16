@@ -1,4 +1,5 @@
 import { expect, openMenu, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 // The UUID tool is a rich panel (ToolUuid): generate versions, inspect a pasted
 // UUID, and convert its forms in either direction.
@@ -14,8 +15,8 @@ test('generates a v4 UUID and copies the formatted value', async ({ app, page })
   )
 
   await dlg.locator('.tu-copy').click()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toBe(await field.inputValue())
+  const shown = await field.inputValue()
+  await expect.poll(() => clipboardText(app)).toBe(shown)
 })
 
 test('reverse-converts a pasted 32-hex to canonical and shows its version', async ({ page }) => {

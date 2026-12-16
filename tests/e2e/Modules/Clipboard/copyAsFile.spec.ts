@@ -12,6 +12,8 @@ import {
   openNewSnippet,
   test
 } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // The FileDropList Explorer pastes: the format Electron cannot write and the
 // PowerShell hand-off does, invisible to the mac/Linux flavours.
@@ -118,8 +120,7 @@ async function addSnippet(
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type(body)
+  await typeInEditor(editor, body)
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
   if (isSecret) await markSecret(page, name)
@@ -150,8 +151,7 @@ test('copy content puts text, and no file, on the clipboard', async ({ app, page
   await addSnippet(page, { name: 'E2E text only', body: 'just text' })
   await docActions(page).getByRole('button', { name: 'Copy', exact: true }).click()
 
-  const text = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(text).toBe('just text')
+  await expect.poll(() => clipboardText(app)).toBe('just text')
   expect(await readBackPaths(app)).toEqual([])
 })
 

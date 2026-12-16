@@ -33,6 +33,24 @@ describe('TrustFileGateway', () => {
     expect(await gateway().keys()).toEqual([{ fingerprint: 'fp', extra: 1 }])
   })
 
+  // The trust-store twin of #300: what no longer parses may still be recovered by hand.
+  it.each([['{'], ['{"fingerprint":"fp"}'], ['"keys"']])(
+    'never writes over a file that reads %s, and says why',
+    async (text) => {
+      writeFileSync(world.path, text)
+      await expect(gateway().keep([{ fingerprint: 'fp' }])).rejects.toMatchObject({
+        code: 'trust-store-unreadable'
+      })
+      expect(readFileSync(world.path, 'utf8')).toBe(text)
+    }
+  )
+
+  it('writes over an empty file, which holds nothing to lose', async () => {
+    writeFileSync(world.path, '  \n')
+    await gateway().keep([{ fingerprint: 'fp' }])
+    expect(await gateway().keys()).toEqual([{ fingerprint: 'fp' }])
+  })
+
   it('keeps the keys as a list a person can read', async () => {
     const keys = [{ fingerprint: 'fp', label: 'Ana' }]
     await gateway().keep(keys)

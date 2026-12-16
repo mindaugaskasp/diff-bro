@@ -10,6 +10,7 @@ import {
   snippetMoreMenu,
   test
 } from '../../../Support/fixtures.ts'
+import { typeInEditor } from '../../../Support/monaco.ts'
 
 const palette = (page: Page): Locator => page.locator('.cp')
 
@@ -55,8 +56,7 @@ test('Escape closes ⋯ on a masked secret, where every item is disabled', async
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
   await doc.getByPlaceholder('Snippet name…').fill('Hidden thing')
-  await doc.locator('.editor').click()
-  await page.keyboard.type('secret body')
+  await typeInEditor(doc, 'secret body')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await markSecret(page, 'Hidden thing')
 

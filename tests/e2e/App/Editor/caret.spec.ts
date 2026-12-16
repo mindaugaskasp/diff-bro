@@ -1,11 +1,11 @@
 import { expect, newSnippetButton, showPanel, test } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 test('the snippet editor caret is one quiet pixel in the text ink', async ({ page }) => {
   await showPanel(page, 'snippets')
   await newSnippetButton(page).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.monaco-editor').first().click()
-  await page.keyboard.type('hello')
+  await typeInEditor(doc, 'hello')
   const caret = doc.locator('.monaco-editor .cursor').first()
   await expect(caret).toBeVisible()
   const look = await caret.evaluate((element) => {

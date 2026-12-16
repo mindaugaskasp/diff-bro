@@ -17,12 +17,17 @@ interface Left {
   readonly ok: boolean
 }
 
+// An export that main could not write where the person chose.
+interface Exported extends Left {
+  readonly isUnwritable?: boolean
+}
+
 // What leaves the app, through main. A copied file answers with the name
 // it left under, or null.
 export interface OutletPort {
   copyText: (text: string) => Promise<Left>
   copyFile: (name: string, content: string) => Promise<string | null>
-  exportText: (asked: { text: string; format: string; name: string }) => Promise<Left>
+  exportText: (asked: { text: string; format: string; name: string }) => Promise<Exported>
   patchFileName: (leftName: string) => string
 }
 

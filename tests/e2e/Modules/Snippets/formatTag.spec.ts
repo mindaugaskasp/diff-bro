@@ -6,14 +6,14 @@ import {
   docActions,
   snippetDoc
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // #218: a PHP snippet sat under Untagged while its open document showed a php chip.
 test('a snippet filed under Untagged shows no tag in its head', async ({ page }) => {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Php note')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('<?php echo "hi";')
+  await typeInEditor(editor, '<?php echo "hi";')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await closeSnippet(page)
 

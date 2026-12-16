@@ -36,10 +36,13 @@ describe('SaxenXmlAdapter', () => {
     ])
   })
 
-  it('walks a sink that listens to nothing', () => {
+  it('walks a sink that listens to nothing to the end, where a fault still surfaces', () => {
     expect(() => {
       scanner.scan('<a><b>x</b></a>', {}, 'XML')
     }).not.toThrow()
+    expect(() => {
+      scanner.scan('<a><b>x</b><unclosed attr="x></a>', {}, 'XML')
+    }).toThrow(XlsxError)
   })
 
   it('stops as soon as the sink has enough', () => {

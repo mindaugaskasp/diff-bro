@@ -13,6 +13,7 @@ const isMissing = (fault: unknown): boolean =>
   typeof fault === 'object' && fault !== null && Reflect.get(fault, 'code') === 'ENOENT'
 
 function trustedIn(text: string): Read {
+  if (text.trim() === '') return []
   try {
     const kept: unknown = JSON.parse(text)
     return Array.isArray(kept) ? kept.filter(isRecord) : 'unreadable'
@@ -21,8 +22,8 @@ function trustedIn(text: string): Read {
   }
 }
 
-// trusted-keys.json in the storage folder. A file that is there but is no
-// list reads as no keys, and is never written over.
+// trusted-keys.json in the storage folder. An empty file holds no keys; one that
+// is there but is no list reads as no keys, and is never written over.
 export class TrustFileGateway implements TrustFile {
   public constructor(private readonly path: () => string) {}
 
@@ -31,6 +32,7 @@ export class TrustFileGateway implements TrustFile {
     return read === 'unreadable' ? [] : read
   }
 
+  // A file that is there but no list may still be recovered by hand, so it is never written over.
   public async keep(keys: readonly TrustedKey[]): Promise<void> {
     if ((await this.read()) === 'unreadable') throw new TrustStoreUnreadableError()
     await replaceFile(this.path(), JSON.stringify(keys, null, 2))

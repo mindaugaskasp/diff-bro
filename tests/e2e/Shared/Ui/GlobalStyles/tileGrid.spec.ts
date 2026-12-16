@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { docActions, expect, openNewSnippet, showPanel, test } from '../../../Support/fixtures.ts'
+import { insertInEditor } from '../../../Support/monaco.ts'
 
 const LONG = 'Staging database connection string'
 
@@ -7,8 +8,7 @@ async function pinSnippet(page: Page, name: string): Promise<void> {
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
   await doc.getByPlaceholder('Snippet name…').fill(name)
-  await doc.locator('.editor').click()
-  await page.keyboard.insertText('select 1')
+  await insertInEditor(doc, 'select 1')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await showPanel(page, 'snippets')
   const row = page.locator('.snippets-section .row', { hasText: name }).first()

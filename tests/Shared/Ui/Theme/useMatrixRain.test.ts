@@ -11,6 +11,9 @@ afterEach(() => {
 
 describe('a canvas that hands out no context', () => {
   it('draws nothing and goes away quietly', () => {
+    vi.useFakeTimers()
+    const frames = vi.fn()
+    vi.stubGlobal('requestAnimationFrame', frames)
     const canvas = document.createElement('canvas')
     document.createElement('div').append(canvas)
     Object.defineProperty(canvas, 'getContext', { ['value']: () => null })
@@ -18,9 +21,9 @@ describe('a canvas that hands out no context', () => {
       useMatrixRain(ref(canvas), { fill: false })
       return true
     })
-    expect(() => {
-      unmount()
-    }).not.toThrow()
+    unmount()
+    expect(frames).not.toHaveBeenCalled()
+    expect(vi.getTimerCount()).toBe(0)
   })
 })
 
