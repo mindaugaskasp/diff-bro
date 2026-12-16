@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { blobVector } from '../../../../src/Modules/Merge/Domain/Git/blobVector'
 import { repositoryRootVector } from '../../../../src/Modules/Merge/Domain/Git/repositoryRootVector'
 import { GitGateway } from '../../../../src/Modules/Merge/Infrastructure/GitGateway'
+import { repositoryEnv } from '../repositoryEnv.ts'
 
 const world = { folder: '' }
 const AUTHOR = {
@@ -21,7 +22,7 @@ beforeEach(() => {
   const git = (...args: string[]): void => {
     execFileSync('git', args, {
       cwd: world.folder,
-      env: { ...process.env, ...AUTHOR },
+      env: repositoryEnv(AUTHOR),
       stdio: 'ignore'
     })
   }
