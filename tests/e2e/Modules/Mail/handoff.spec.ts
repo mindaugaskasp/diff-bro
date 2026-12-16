@@ -420,7 +420,9 @@ test('a clipboard key is offered for verification; junk falls through to the pic
     await expect(confirm).toBeVisible()
     await expect(confirm.getByText('Read from your clipboard')).toBeVisible()
     // Recomputed from the material.
-    await expect(confirm.locator('code').first()).toHaveText(fingerprint(peer.sign, peer.box))
+    await expect(confirm.locator('code').first()).toHaveText(
+      fingerprint(peer.sign, peer.box).replaceAll(/(.{4})(?!$)/g, '$1 ')
+    )
 
     await confirm.getByRole('button', { name: 'Choose a file instead…' }).click()
     await expect(confirm).toBeHidden()
@@ -490,7 +492,9 @@ test('Add from clipboard offers the clipboard key, and says when there is none',
     await paste.click()
     const confirm = page.getByRole('dialog', { name: 'Add Trusted Key' })
     await expect(confirm.getByText('Read from your clipboard')).toBeVisible()
-    await expect(confirm.locator('code').first()).toHaveText(fingerprint(peer.sign, peer.box))
+    await expect(confirm.locator('code').first()).toHaveText(
+      fingerprint(peer.sign, peer.box).replaceAll(/(.{4})(?!$)/g, '$1 ')
+    )
   } finally {
     await app.close()
   }

@@ -312,7 +312,7 @@ test('the toolbar export needs a comparison, and covers everything without a sel
   page
 }) => {
   const button = page.getByRole('button', { name: 'Capture', exact: true })
-  await expect(button).toBeDisabled()
+  await expect(button).toHaveCount(0)
 
   await pasteCompare(page, 'alpha\nbravo\ncharlie', 'alpha\nBRAVO!\ncharlie')
   await expect(button).toBeEnabled()

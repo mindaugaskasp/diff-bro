@@ -208,6 +208,7 @@ async function surfaceOf(
 
 // A resting .btn is plain (#144): no plate and no lift until the pointer arrives.
 test('a resting toolbar button is plain, and hover gives it a face', async ({ page }) => {
+  await enterPasteMode(page)
   const selector = '.toolbar .btn:not(:disabled):not(.btn-primary):not(.active)'
   const rest = await surfaceOf(page, selector, '.topbar')
   expect(rest.alpha, `resting background was ${rest.background}`).toBe(0)
@@ -224,6 +225,7 @@ test('a resting toolbar button is plain, and hover gives it a face', async ({ pa
 test('a disabled toolbar button differs from a resting one by more than opacity', async ({
   page
 }) => {
+  await enterPasteMode(page)
   const capture = page.getByRole('button', { name: 'Capture' })
   await expect(capture).toBeDisabled()
 
@@ -238,11 +240,9 @@ test('a disabled toolbar button differs from a resting one by more than opacity'
 
 // The toggle once bound an `active` class that no rule styled, so it had no on-state.
 test('the paste-mode toggle shows an on-state', async ({ page }) => {
-  const toggle = page.getByRole('button', { name: 'Paste mode' })
-  const before = await surfaceOf(page, '.toolbar .btn:not(:disabled)', '.topbar')
-
-  await toggle.click()
+  await enterPasteMode(page)
   await expect(page.getByRole('button', { name: 'File mode' })).toBeVisible()
+  const before = await surfaceOf(page, '.toolbar .btn:not(:disabled):not(.active)', '.topbar')
   // The pointer still hovers, and mid-transition the computed colour is an interpolated oklab().
   await page.mouse.move(0, 0)
   await page.waitForTimeout(250)

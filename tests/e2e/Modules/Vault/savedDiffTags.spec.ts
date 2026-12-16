@@ -1,6 +1,10 @@
 import type { Locator, Page } from '@playwright/test'
 import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 
+// The row no longer says Untagged (#276): its section header does.
+const untaggedSection = (page: Page): Locator =>
+  page.locator('.ts-head[data-path="∅"] + .ts-rows > li.diff')
+
 // The tag lands in the plaintext metadata beside the ciphertext and the row renders from it;
 // the reported bug was a JSON diff showing "Untagged" with a tag applied.
 
@@ -22,15 +26,15 @@ async function saveJsonDiff(...[page, name, tag]: [Page, string, string | null])
   return page.locator('li.diff', { hasText: name })
 }
 
-test('a diff saved with a tag shows that tag, not "Untagged"', async ({ page }) => {
-  const row = await saveJsonDiff(page, 'E2E tagged diff', 'release')
-  await expect(row.getByText('release')).toBeVisible()
-  await expect(row.getByText('Untagged')).toHaveCount(0)
-})
+// Under its tag's own header a row leaves the tag out (design review, finding 11).
+const underTag = (page: Page, tag: string): Locator =>
+  page.locator(`.ts-head[data-path="${tag}"] + .ts-rows > li.diff`)
 
-// The row no longer says Untagged (#276): its section header does.
-const untaggedSection = (page: Page): Locator =>
-  page.locator('.ts-head[data-path="∅"] + .ts-rows > li.diff')
+test('a diff saved with a tag lists under that tag, not "Untagged"', async ({ page }) => {
+  await saveJsonDiff(page, 'E2E tagged diff', 'release')
+  await expect(underTag(page, 'release').filter({ hasText: 'E2E tagged diff' })).toBeVisible()
+  await expect(untaggedSection(page).filter({ hasText: 'E2E tagged diff' })).toHaveCount(0)
+})
 
 test('a diff saved without a tag carries no tag word and lists under Untagged', async ({
   page
@@ -52,6 +56,6 @@ test('a saved diff can be retagged after the fact', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Save tags' }).click()
 
   await expect(dialog).toHaveCount(0)
-  await expect(row.getByText('reviewed')).toBeVisible()
+  await expect(underTag(page, 'reviewed').filter({ hasText: 'E2E retag me' })).toBeVisible()
   await expect(untaggedSection(page).filter({ hasText: 'E2E retag me' })).toHaveCount(0)
 })

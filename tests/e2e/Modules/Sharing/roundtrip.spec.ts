@@ -218,7 +218,7 @@ test('one sealed file opens for every recipient it was addressed to', async () =
     const shareDialog = pageA.getByRole('dialog', { name: 'Share diff' })
 
     for (const name of ['Bob', 'Carol']) await tickRecipient(shareDialog, name)
-    await expect(shareDialog.getByText(/only these 2 can open/)).toBeVisible()
+    await expect(shareDialog.locator('.picked .chip')).toHaveCount(2)
     await shareDialog.getByRole('button', { name: 'Create file' }).click()
     await expect(pageA.getByText(/Sealed shared diff/i)).toBeVisible()
 

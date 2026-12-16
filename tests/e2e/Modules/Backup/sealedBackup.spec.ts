@@ -158,9 +158,8 @@ test('a backup carries a tagged saved diff, and another install restores it', as
     const otherPage = await firstReadyPage(other)
     await stubOpenDialog(other, backupPath)
     await restoreBackup(otherPage)
-    const row = otherPage.locator('li.diff', { hasText: 'E2E kept diff' })
-    await expect(row).toBeVisible()
-    await expect(row.locator('.tag-word')).toHaveText('ops')
+    const underOps = otherPage.locator('.ts-head[data-path="ops"] + .ts-rows > li.diff')
+    await expect(underOps.filter({ hasText: 'E2E kept diff' })).toBeVisible()
   } finally {
     await other.close()
     rmSync(elsewhere, { recursive: true, force: true })

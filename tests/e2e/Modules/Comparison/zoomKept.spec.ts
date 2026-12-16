@@ -38,7 +38,7 @@ test('the zoom comes back after a quit, and Reset sends it back to 100%', async 
       await expect(level(page)).toHaveCount(0)
     })
     await relaunch(profileDir, async (_app, page) => {
-      await expect(page.locator('.toolbar')).toBeVisible()
+      await expect(page.locator('.topbar')).toBeVisible()
       await expect(level(page)).toHaveCount(0)
     })
   } finally {

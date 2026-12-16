@@ -26,6 +26,7 @@ test('sharing my key needs a name of at most 40 characters, typed straight away'
     dialog.getByRole('button', { name: label, exact: true })
   )
   await expect(dialog.locator('.dialog-note')).toHaveCount(0)
+  await name.fill('x')
   await name.fill('')
   for (const action of actions) await expect(action).toBeDisabled()
   await expect(dialog.getByText('Add a name first')).toBeVisible()

@@ -19,10 +19,7 @@ async function centreOf(box: Locator): Promise<{ x: number; y: number }> {
 // A vault-backed tab has nothing to switch the input mode of, and the click would
 // replace what the reader opened.
 test('a saved diff does not offer the paste/file mode toggle', async ({ page }) => {
-  const paste = page.getByRole('button', { name: 'Paste mode' })
-  await expect(paste).toBeVisible()
-
-  await paste.click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

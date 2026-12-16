@@ -26,13 +26,14 @@ test('ignore-whitespace turns a whitespace-only diff into "No differences"', asy
 
 test('the Paste mode button names its destination so the toggle is explicit', async ({ page }) => {
   const toggle = page.locator('.toolbar [data-action="toggle-paste"]')
-  await expect(toggle).toHaveAttribute('aria-label', 'Paste mode')
-  await toggle.click()
+  await expect(toggle).toHaveCount(0)
+  await enterPasteMode(page)
   await expect(page.getByPlaceholder('Paste or type the original text')).toBeVisible()
   await expect(toggle).toHaveAttribute('aria-label', 'File mode')
   await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-label', 'Paste mode')
   await expect(page.getByPlaceholder('Paste or type the original text')).toBeHidden()
+  await expect(page.locator('.start-surface')).toBeVisible()
+  await expect(toggle).toHaveCount(0)
 })
 
 test('Swap flips additions and deletions', async ({ app, page }) => {

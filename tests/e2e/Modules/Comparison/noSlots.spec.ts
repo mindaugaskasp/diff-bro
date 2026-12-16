@@ -101,13 +101,14 @@ test('a snippet dropped on the left half replaces the left side', async ({ app, 
   await expect(paneLabel(page, 'right')).toHaveText('beta.txt')
 })
 
-test('the start is a prompt and three links; the waiting pane labels the loaded side', async ({
+test('the start is a prompt and three tiles; the waiting pane labels the loaded side', async ({
   app,
   page
 }) => {
   const start = page.locator('.start-surface')
   await expect(start.getByRole('button')).toHaveText(['Two files', 'Pasted text', 'New snippet'])
-  await expect(start.locator('kbd, .glyph-well, .start-formats')).toHaveCount(0)
+  await expect(start.locator('.tile .glyph-well')).toHaveCount(3)
+  await expect(start.locator('kbd, .start-formats')).toHaveCount(0)
 
   await openSide(app, page, 'left', file('alpha.txt', 'one\n'))
   await expect(page.locator('.wait-actions .btn')).toHaveText(['Choose file', 'Compare with text'])
