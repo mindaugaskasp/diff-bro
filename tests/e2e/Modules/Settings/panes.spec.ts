@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test'
+import type { ElectronApplication, Locator, Page } from '@playwright/test'
 import { expect, openSettings, openSettingsPage, test } from '../../Support/fixtures.ts'
 
 interface BoxStyle {
@@ -64,7 +64,16 @@ test('the Terminal pane is styled like every other Settings pane', async ({ page
 })
 
 // A dialog that resized between pages moved the next rail item out from under the pointer.
-test('the dialog keeps one height across every pane', async ({ page }) => {
+async function shrinkToMinimum(app: ElectronApplication, page: Page): Promise<void> {
+  const win = await app.browserWindow(page)
+  await win.evaluate((shown: Electron.BrowserWindow) => {
+    const [width = 0, height = 0] = shown.getMinimumSize()
+    shown.setBounds({ width, height })
+  })
+}
+
+test('the dialog keeps one height across every pane', async ({ app, page }) => {
+  await shrinkToMinimum(app, page)
   await openSettings(page)
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   const pages = ['Appearance', 'Behaviour', 'Shortcuts', 'Languages', 'Claude', 'Terminal']
@@ -90,7 +99,8 @@ test('the dialog keeps one height across every pane', async ({ page }) => {
 })
 
 // The thumb was border-grey on a transparent track, invisible exactly when more lay below.
-test('the pane that scrolls says so: a real gutter and a visible bar', async ({ page }) => {
+test('the pane that scrolls says so: a real gutter and a visible bar', async ({ app, page }) => {
+  await shrinkToMinimum(app, page)
   const dialog = await openSettingsPage(page, 'Storage')
 
   const metrics = await dialog.locator('.settings-pane').evaluate((pane) => ({
@@ -140,4 +150,38 @@ test('Escape does not close Settings', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   await page.keyboard.press('Escape')
   await expect(dialog).toBeVisible()
+})
+
+const styleOf = (part: Locator): Promise<{ size: string; ink: string }> =>
+  part.evaluate((element) => ({
+    size: getComputedStyle(element).fontSize,
+    ink: getComputedStyle(element).color
+  }))
+
+test('a setting note sits under its label, smaller and in the meta ink', async ({ page }) => {
+  const dialog = await openSettingsPage(page, 'Behaviour')
+  const toggle = dialog.locator('.setting-toggle').first()
+  const note = dialog.locator('.setting-toggle + .setting-note').first()
+  const [labelBox, noteBox] = await Promise.all([boundsOf(toggle.locator('span')), boundsOf(note)])
+  expect(Math.abs(noteBox.x - labelBox.x)).toBeLessThanOrEqual(1)
+  expect(noteBox.y - (labelBox.y + labelBox.height)).toBeLessThanOrEqual(6)
+  const label = await styleOf(toggle)
+  const shown = await styleOf(note)
+  expect(shown.size).toBe('12px')
+  expect(shown.ink).not.toBe(label.ink)
+})
+
+test('the pane height follows the window, up to 700px; a field stops at 420px', async ({
+  app,
+  page
+}) => {
+  const win = await app.browserWindow(page)
+  await win.evaluate((shown: Electron.BrowserWindow) => {
+    shown.setBounds({ width: 1400, height: 900 })
+  })
+  const dialog = await openSettingsPage(page, 'Shortcuts')
+  const room = await page.evaluate(() => Math.min(innerHeight * 0.72, 700))
+  const body = await boundsOf(dialog.locator('.settings-body'))
+  expect(Math.abs(body.height - room)).toBeLessThanOrEqual(1)
+  expect((await boundsOf(dialog.locator('.capture-field'))).width).toBeLessThanOrEqual(420)
 })

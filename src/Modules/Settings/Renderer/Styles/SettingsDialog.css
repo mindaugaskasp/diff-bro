@@ -9,7 +9,7 @@
 /* One scrolling height for every pane, so the rail never moves under the pointer. */
 .settings-body {
   display: flex;
-  flex: 0 1 529px;
+  flex: 0 1 min(72vh, 700px);
   min-height: 0;
   gap: var(--space-4);
   align-items: stretch;
@@ -24,6 +24,11 @@
   /* Reset, so the webkit bar draws at rest and takes width: a pane says it has more below. */
   scrollbar-width: auto;
   scrollbar-color: auto;
+}
+/* A sparse pane's text fields stop at a readable width. */
+.settings-pane
+  :deep(:is(input[type='text'], input[type='email'], input:not([type]), textarea, .capture-field)) {
+  max-width: 420px;
 }
 .settings-pane::-webkit-scrollbar {
   width: 10px;
@@ -76,11 +81,6 @@ h4:not(:first-child) {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 1px 5px;
-}
-.hint {
-  margin: 6px 0 0;
-  font-size: var(--font-sm);
-  color: var(--text-hint);
 }
 /* Interface rows: label on the left, control on the right — overrides the
    dialog's default column-stacked label layout. */
