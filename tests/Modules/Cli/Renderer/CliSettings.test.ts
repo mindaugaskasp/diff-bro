@@ -92,7 +92,7 @@ async function settingsOver(shim: Shim): Promise<Settings> {
 }
 
 const hints = (mounted: Settings): string[] =>
-  mounted.findAll('p.hint').map((hint) => hint.textContent.trim())
+  mounted.findAll('p.setting-note').map((hint) => hint.textContent.trim())
 
 const buttonsOf = (mounted: Settings): string[] =>
   mounted.findAll('.dialog-actions button').map((button) => button.textContent.trim())

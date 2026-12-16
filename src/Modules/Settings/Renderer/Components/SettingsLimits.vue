@@ -52,7 +52,7 @@ const pictureHeight = limitOf('maxExportHeightPx')
         step="500"
       />
     </label>
-    <p class="hint">
+    <p class="setting-note">
       {{ $t('settingsLimits.higherLimitsLetYouDiff') }}
     </p>
   </section>

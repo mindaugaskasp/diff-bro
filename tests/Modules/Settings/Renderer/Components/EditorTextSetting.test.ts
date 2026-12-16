@@ -91,7 +91,7 @@ describe('EditorTextSetting', () => {
     setting.find('button[aria-label="Zoom in"]').click()
     setting.findAll('button').at(-1)?.click()
     expect(setting.emissions('zoom')).toEqual([[-1], [1], [0]])
-    expect(setting.find('.zoom-row + .hint').textContent).toBe(
+    expect(setting.find('.zoom-row + .setting-note').textContent).toBe(
       'Also Ctrl+, Ctrl− and Ctrl0. Only fonts installed on this computer are listed.'
     )
   })

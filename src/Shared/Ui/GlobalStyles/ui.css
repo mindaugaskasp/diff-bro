@@ -555,6 +555,16 @@
 .dialog-note strong {
   color: var(--text);
 }
+/* A setting's description: under its label, quieter than it. */
+.setting-note {
+  margin: calc(2px - var(--space-2)) 0 var(--space-3);
+  font-size: var(--font-sm);
+  line-height: 1.45;
+  color: var(--text-meta);
+}
+.setting-toggle + .setting-note {
+  margin-left: calc(var(--check-size) + var(--space-3));
+}
 /* A dialog whose body is a <form> (so Enter submits) still wants the dialog's
    own column layout. */
 .dialog-form {

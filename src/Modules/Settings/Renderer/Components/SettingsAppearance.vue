@@ -64,7 +64,7 @@ const pickedLocale = computed({
     <SettingToggle :is-checked="store.rotateThemeDaily" @change="toggleDailyTheme">
       {{ $t('settingsDialog.rotateTheAppThemeDaily') }}
     </SettingToggle>
-    <p class="hint">{{ $t('settingsDialog.offByDefaultWhenOff') }}</p>
+    <p class="setting-note">{{ $t('settingsDialog.offByDefaultWhenOff') }}</p>
 
     <h4>{{ $t('settings.language.label') }}</h4>
     <label class="row">
@@ -75,7 +75,7 @@ const pickedLocale = computed({
         </option>
       </select>
     </label>
-    <p class="hint">{{ $t('settings.language.hint') }}</p>
+    <p class="setting-note">{{ $t('settings.language.hint') }}</p>
 
     <slot />
   </section>

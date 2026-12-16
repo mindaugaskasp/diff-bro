@@ -36,11 +36,6 @@ h4:not(:first-child) {
   border-radius: var(--radius-sm);
   padding: 1px 5px;
 }
-.hint {
-  margin: 6px 0 0;
-  font-size: var(--font-sm);
-  color: var(--text-hint);
-}
 /* A definition list, not a table: the usage line is the term and the summary
    defines it. The syntax column never wraps; the summary does. */
 .cli-list {

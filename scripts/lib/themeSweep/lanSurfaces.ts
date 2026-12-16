@@ -81,7 +81,7 @@ const settingsNetwork: Surface = {
   close: closeSettingsDialog,
   probes: {
     'switch label': ['.network-settings .setting-toggle', TEXT],
-    'switch note': ['.network-settings .dialog-note', TEXT],
+    'switch note': ['.network-settings .setting-note', TEXT],
     'name field': ['.network-settings .name-row input', TEXT]
   }
 }

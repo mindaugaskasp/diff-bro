@@ -23,12 +23,12 @@ const { status, isBusy, error, toggle } = useGitToolSwitch(props.tool)
     >
       {{ $t('gitToolSettings.openGitComparisonsInDiff') }}
     </SettingToggle>
-    <p v-else-if="status" class="hint">{{ $t('gitToolSettings.notOnPath') }}</p>
+    <p v-else-if="status" class="setting-note">{{ $t('gitToolSettings.notOnPath') }}</p>
 
-    <p v-if="status?.isRegistered" class="hint">
+    <p v-if="status?.isRegistered" class="setting-note">
       {{ $t('gitToolSettings.aMergeOpensItsTwo') }}
     </p>
-    <p v-if="error" class="hint">{{ error }}</p>
+    <p v-if="error" class="setting-note">{{ error }}</p>
   </section>
 </template>
 

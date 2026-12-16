@@ -96,7 +96,7 @@ const editorText: Surface = {
   },
   close: closeSettingsDialog,
   probes: {
-    hint: ['.settings-appearance .hint', TEXT],
+    hint: ['.settings-appearance .setting-note', TEXT],
     'zoom level': ['.zoom-level', TEXT],
     'reset button': ['.zoom-controls .btn:not(.btn-icon)', TEXT],
     preview: ['.font-preview', TEXT]

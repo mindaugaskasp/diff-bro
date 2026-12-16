@@ -11,7 +11,7 @@ defineProps<{ store: SettingsStore }>()
     <SettingToggle :is-checked="store.showRowTags" @change="store.setShowRowTags">
       {{ $t('settingsDialog.showTagsOnSidebarRows') }}
     </SettingToggle>
-    <p class="hint">{{ $t('settingsAppearance.rowTagsHint') }}</p>
+    <p class="setting-note">{{ $t('settingsAppearance.rowTagsHint') }}</p>
     <SettingToggle :is-checked="store.nestMultiTag" @change="store.setNestMultiTag">
       {{ $t('settingsDialog.nestMultiTag') }}
     </SettingToggle>
