@@ -7,7 +7,20 @@ async function newComparison(page: Page): Promise<void> {
     .locator('.diff-tabs')
     .getByRole('button', { name: 'New comparison', exact: true })
     .click()
+  await page.locator('.start-surface').getByRole('button', { name: 'Pasted text' }).click()
 }
+
+test('the start screen draws no comparison controls, and the band keeps its height', async ({
+  page
+}) => {
+  const before = await boxOf(page.locator('.topbar'))
+  await expect(page.locator('.start-surface')).toBeVisible()
+  await expect(page.locator('.toolbar [data-action]')).toHaveCount(0)
+  await expect(page.locator('.toolbar').getByRole('button', { name: 'View' })).toHaveCount(0)
+  await page.locator('.start-surface').getByRole('button', { name: 'Pasted text' }).click()
+  await expect(page.locator('.toolbar [data-action="save"]')).toBeVisible()
+  expect((await boxOf(page.locator('.topbar'))).height).toBe(before.height)
+})
 
 test('the tabs and the actions share one row above the comparison', async ({ page }) => {
   await newComparison(page)
@@ -51,4 +64,16 @@ test('every action but Save is its icon, named for assistive tech', async ({ pag
       expect(await button.getAttribute('aria-label')).toBeTruthy()
     }
   }
+})
+
+test('a toolbar glyph is 16px in a 26px button', async ({ page }) => {
+  await newComparison(page)
+  const shapes = await page.locator('.toolbar .btn-square:visible').evaluateAll((buttons) =>
+    buttons.map((button) => {
+      const glyph = button.querySelector('.app-icon')?.getBoundingClientRect()
+      return [glyph?.width, glyph?.height, button.getBoundingClientRect().height]
+    })
+  )
+  expect(shapes.length).toBeGreaterThan(2)
+  for (const shape of shapes) expect(shape).toEqual([16, 16, 26])
 })
