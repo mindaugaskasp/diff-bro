@@ -8,7 +8,12 @@ import type { TSESLint } from '@typescript-eslint/utils'
 import { plugin as diffbro } from '../plugin.ts'
 import { CAST_ALLOWLIST } from '../castAllowlist.ts'
 import { NAMING_CONVENTION } from './namingConvention.ts'
-import { RESTRICTED_SYNTAX, TYPESCRIPT_RULES } from './typescriptRules.ts'
+import {
+  MARKUP_ADOPTER,
+  RESTRICTED_SYNTAX,
+  SOURCE_SYNTAX,
+  TYPESCRIPT_RULES
+} from './typescriptRules.ts'
 
 const TS_FILES = ['**/*.ts', '**/*.mts']
 // A component is `<script setup lang="ts">` by rule.
@@ -73,6 +78,7 @@ export const typescriptConfig: TSESLint.FlatConfig.Config[] = [
     }
   },
   { files: ['src/**/*.ts'], rules: { 'diffbro/naming/filename-matches-export': 'error' } },
+  { files: ['src/**/*.{ts,vue}'], ignores: [MARKUP_ADOPTER], rules: SOURCE_SYNTAX },
   { files: ZOD_ENTRY_FILES, rules: { 'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX] } },
   // D25: tests carry the compiler flags and the naming rules, not the size caps.
   {
