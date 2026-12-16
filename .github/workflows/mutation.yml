@@ -1,0 +1,58 @@
+name: Mutation
+
+# The suites that guard sealing, the vault and the LAN fence, held to the
+# standards' kill floors (stryker.config.ts: 90 for sealing and vault crypto,
+# 80 for a main-process core). Weekly, and on a push to main that touches one
+# of them; never on a pull request, where a run this long would block review.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'src/Modules/Sharing/**'
+      - 'src/Modules/Vault/**'
+      - 'src/Modules/LAN/Infrastructure/**'
+      - 'tests/Modules/Sharing/**'
+      - 'tests/Modules/Vault/**'
+      - 'tests/Modules/LAN/**'
+      - 'stryker.config.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutate:
+    name: mutate (${{ matrix.target.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { name: sealing, glob: 'src/Modules/Sharing/Infrastructure/Sealing/**/*.ts' }
+          - { name: sharing, glob: 'src/Modules/Sharing/{Domain,Application}/**/*.ts' }
+          - { name: vault crypto, glob: 'src/Modules/Vault/Infrastructure/**/*.ts' }
+          - { name: vault, glob: 'src/Modules/Vault/{Domain,Application}/**/*.ts' }
+          - { name: lan fence, glob: 'src/Modules/LAN/Infrastructure/**/*.ts' }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.24.0
+          cache: npm
+      - run: npm install -g npm@11 --no-fund --no-audit
+      - run: npm ci --no-fund
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: Mutate ${{ matrix.target.name }}
+        run: npm run mutate -- '${{ matrix.target.glob }}'
+      - name: Upload the mutation report
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: mutation-${{ strategy.job-index }}
+          path: reports/mutation/
+          if-no-files-found: ignore
+          retention-days: 30
