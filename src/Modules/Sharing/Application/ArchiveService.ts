@@ -1,5 +1,6 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
+import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { IdentityStoreService } from './IdentityStoreService'
 import type { Archive } from './Ports/Archive'
@@ -35,7 +36,8 @@ function restoredOf(parts: Fields, vault: unknown): Restored {
   return { snippets, settings, vault, session: typeof session === 'string' ? session : null }
 }
 
-const isPassphrase = (given: unknown): given is string => typeof given === 'string' && given !== ''
+const isPassphrase = (given: unknown): given is string =>
+  typeof given === 'string' && !isPassphraseTooShort(given)
 const fieldsOf = (given: unknown): Fields =>
   typeof given === 'object' && given !== null ? { ...given } : {}
 
@@ -56,12 +58,13 @@ export class ArchiveService {
     return ok({ path })
   }
 
-  // The same seal as a zip at a path the terminal named.
+  // The same seal as a zip at the path the terminal named.
   public async backupTo(
-    ...[bundle, passphrase, target]: [unknown, unknown, unknown]
+    bundle: unknown,
+    passphrase: unknown
   ): Promise<Result<{ path: string }, string>> {
-    if (!isPassphrase(passphrase) || !isPassphrase(target)) return err('bad-request')
-    const zipped = this.ports.archive.zipArchive(target, await this.sealedBlob(bundle, passphrase))
+    if (!isPassphrase(passphrase)) return err('bad-request')
+    const zipped = this.ports.archive.zipArchive(await this.sealedBlob(bundle, passphrase))
     return zipped.ok ? ok({ path: zipped.value }) : zipped
   }
 

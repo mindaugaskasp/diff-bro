@@ -73,7 +73,8 @@ describe('MAIN_MODULES', () => {
   it('lends the started backup back to the archive and the offer, and starts LAN sharing when asked', () => {
     MAIN_MODULES.register()
     started.asked.length = 0
-    BACKUP_ARCHIVE.archive.zipArchive('/out', 'blob')
+    BACKUP_ARCHIVE.holdTarget('/out')
+    BACKUP_ARCHIVE.archive.zipArchive('blob')
     BACKUP_OFFER.offer()
     MAIN_MODULES.startLan()
     expect(started.asked).toEqual(['zipArchive', 'backupIfDue', 'lanStart'])

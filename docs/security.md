@@ -614,10 +614,13 @@ vault key never travels, and the passphrase is the only thing that opens the
 file. **Expiring diffs are left out**: the reader asked them to die, and
 restoring one months later would quietly undo that.
 
-`diffbro backup` writes the same envelope inside a zip. The destination is a
-path typed into a shell, so it is refused rather than trusted — a directory, a
-missing parent, an existing file, or anywhere inside the app's own data
-directory (`checkDestination`, `src/Modules/Backup`).
+`diffbro backup` writes the same envelope inside a zip. Main keeps the
+destination from the launch argv, like a mergetool's `$MERGED`, and spends it on
+one write: the window sends only the passphrase, which main holds to at least 8
+characters, so it cannot name the file. The destination is a path typed into a
+shell, so it is refused rather than trusted — a network (UNC) path, a
+directory, a missing parent, an existing file, or anywhere inside the app's own
+data directory (`checkDestination`, `src/Modules/Backup`).
 
 ## Snippets
 

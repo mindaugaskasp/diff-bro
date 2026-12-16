@@ -55,8 +55,8 @@ export const useConfigBackupStore = createConfigBackupStore({
   archive: {
     backup: async (parts, passphrase) =>
       writtenOf(await window.api.backupConfig({ bundle: parts, passphrase })),
-    backupTo: async (parts, passphrase, target) =>
-      writtenOf(await window.api.backupConfigTo({ bundle: parts, passphrase, target })),
+    backupTo: async (parts, passphrase) =>
+      writtenOf(await window.api.backupConfigTo({ bundle: parts, passphrase })),
     restore: async (passphrase) => restoredOf(await window.api.restoreConfig({ passphrase }))
   }
 })

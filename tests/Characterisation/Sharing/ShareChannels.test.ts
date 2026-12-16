@@ -341,11 +341,12 @@ describe('the configuration archive', () => {
       refusal: 'bad-target'
     })
     expect(await sharing.backupConfigTo(bundle, 'correct horse', '')).toEqual({
-      refusal: 'bad-request'
+      refusal: 'no-backup-target'
     })
     expect(await sharing.backupConfigTo(bundle, 'correct horse', 7)).toEqual({
-      refusal: 'bad-request'
+      refusal: 'no-backup-target'
     })
+    expect(sharing.script.zipped).toHaveLength(2)
     expect(sharing.script.dialogs).toEqual([])
   })
 })

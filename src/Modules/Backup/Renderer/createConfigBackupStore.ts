@@ -53,8 +53,8 @@ function archiveActions(
       say(writtenNotice(shown, 'configBackupNotices.backedUpTo'))
     },
     // `diffbro backup <path>`: the same seal, written where the terminal said.
-    async runTo(target, passphrase): Promise<Written> {
-      const written = await ports.archive.backupTo(await ports.collect(), passphrase, target)
+    async runTo(passphrase): Promise<Written> {
+      const written = await ports.archive.backupTo(await ports.collect(), passphrase)
       say(writtenNotice(written, 'configBackupNotices.writtenTo'))
       return written
     },
@@ -84,7 +84,7 @@ export function createConfigBackupStore(ports: ConfigBackupPorts): ConfigBackupS
         }
         if (this.mode === 'restore') await this.restore(passphrase)
         else if (this.pendingPath === null) await this.run(passphrase)
-        else await this.runTo(this.pendingPath, passphrase)
+        else await this.runTo(passphrase)
         return 'done'
       }
     }

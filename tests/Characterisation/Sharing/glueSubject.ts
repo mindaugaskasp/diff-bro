@@ -289,8 +289,10 @@ export async function openSharing(profile: string, kept?: Script): Promise<Shari
     importDiff: () => call('share:import'),
     importDiffAt: (path) => call('share:importPath', { path }),
     backupConfig: (bundle, passphrase) => call('config:backup', { bundle, passphrase }),
-    backupConfigTo: (bundle, passphrase, target) =>
-      call('config:backupTo', { bundle, passphrase, target }),
+    backupConfigTo: (bundle, passphrase, target): Promise<Fields> => {
+      if (typeof target === 'string' && target !== '') backupArchive.holdTarget(target)
+      return call('config:backupTo', { bundle, passphrase, target })
+    },
     restoreConfig: (passphrase) => call('config:restore', { passphrase })
   }
 }
