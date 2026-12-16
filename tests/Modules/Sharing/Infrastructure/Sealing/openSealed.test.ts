@@ -148,3 +148,21 @@ describe('openSealed, against a trust store edited by hand', () => {
     })
   })
 })
+
+const cutShort = (tag: string): string =>
+  Buffer.from(tag, 'base64').subarray(0, 4).toString('base64')
+
+describe('openSealed, against a tag cut short', () => {
+  it('refuses the content under a four-byte tag as tampered', () => {
+    const file = sealEntry(entryNow(), sender, recipient)
+    expect(openSealed({ ...file, tag: cutShort(file.tag) }, reader, [trusted])).toEqual({
+      error: 'tampered'
+    })
+  })
+
+  it('refuses a wrapped key under a four-byte tag as tampered', () => {
+    const file = sealEntry(entryNow(), sender, recipient)
+    const keys = file.keys.map((wrapped) => ({ ...wrapped, tag: cutShort(wrapped.tag) }))
+    expect(openSealed({ ...file, keys }, reader, [trusted])).toEqual({ error: 'tampered' })
+  })
+})

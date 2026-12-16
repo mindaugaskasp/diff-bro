@@ -3,6 +3,7 @@ import type { ArchiveCipher, SealedBytes } from '../Application/Ports/ArchiveCip
 
 const SALT_BYTES = 16
 const IV_BYTES = 12
+const TAG_BYTES = 16
 
 export class NodeArchiveCipherGateway implements ArchiveCipher {
   public freshSalt(): Uint8Array {
@@ -17,7 +18,7 @@ export class NodeArchiveCipherGateway implements ArchiveCipher {
   }
 
   public open(key: Uint8Array, sealed: SealedBytes): Uint8Array {
-    const decipher = createDecipheriv('aes-256-gcm', key, sealed.iv)
+    const decipher = createDecipheriv('aes-256-gcm', key, sealed.iv, { authTagLength: TAG_BYTES })
     decipher.setAuthTag(sealed.tag)
     return Buffer.concat([decipher.update(sealed.ciphertext), decipher.final()])
   }
