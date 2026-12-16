@@ -22,24 +22,19 @@ import CommandPalette from '../Command/CommandPalette.vue'
 import { diagramDesk } from '../Comparison/diagramDesk'
 import EncryptDecryptDialog from '../TextTools/EncryptDecryptDialog.vue'
 import ErrorReportDialog from '../ErrorLog/ErrorReportDialog.vue'
-import { PairingDialogs } from '../LAN/lanViews'
-import { ConflictsDialog } from '../Merge/mergeViews'
 import PresentationExit from '../Presentation/PresentationExit.vue'
 import SaveDiffDialog from '../Vault/SaveDiffDialog.vue'
-import SettingsDialog from '../Settings/SettingsDialog.vue'
 import {
   AddTrustedKeyDialog,
   RemoveTrustedKeyDialog,
-  RotateKeyDialog,
   SendFailedDialog,
-  ShareDiffDialog,
-  ShareKeyDialog,
-  TrustedKeysDialog
+  ShareKeyDialog
 } from '../Sharing/sharingViews'
 import { fillDesk } from '../Snippets/snippetDesks'
 import SnippetPassphraseDialog from '../Snippets/SnippetPassphraseDialog.vue'
 import RetagDiffDialog from '../Snippets/SnippetsRetagDiffDialog.vue'
 import TextToolDialog from '../TextTools/TextToolDialog.vue'
+import { lazyDialogs as LazyDialogs } from './lazyDialogs'
 import { useConfigBackupStore } from '../Backup/useConfigBackupStore'
 import { useConflictsStore } from '../Merge/useConflictsStore'
 import { useDiffStore } from '../Comparison/useDiffStore'
@@ -76,16 +71,16 @@ const openWith = useOpenWithStore()
   <PresentationExit v-if="shell.presenting" />
   <SaveDiffDialog v-if="store.showSaveDialog" />
   <ReplaceDiffDialog v-if="store.pendingReplace || store.pendingPick" :store="store" />
-  <ShareDiffDialog v-if="share.entryId || share.draft || share.snippet" />
+  <LazyDialogs.ShareDiffDialog v-if="share.entryId || share.draft || share.snippet" />
   <SendFailedDialog v-if="share.sendFailure" />
   <EmailHandoffDialog v-if="email.draft" :store="email" />
   <DiffImageDialog v-if="imageExport.picture" :store="imageExport" :picture="imageExport.picture" />
-  <TrustedKeysDialog v-if="share.isTrustedOpen" />
+  <LazyDialogs.TrustedKeysDialog v-if="share.isTrustedOpen" />
   <RemoveTrustedKeyDialog v-if="share.pendingRemoval" />
   <ShareKeyDialog v-if="share.isKeyDialogOpen" />
-  <RotateKeyDialog v-if="share.isRotateOpen" />
+  <LazyDialogs.RotateKeyDialog v-if="share.isRotateOpen" />
   <ConfigBackupDialog v-if="configBackup.mode" :store="configBackup" />
-  <SettingsDialog v-if="shell.showSettingsDialog" />
+  <LazyDialogs.SettingsDialog v-if="shell.showSettingsDialog" />
   <KeyboardShortcutsDialog
     v-if="shell.showShortcutsDialog"
     :store="settings"
@@ -124,11 +119,11 @@ const openWith = useOpenWithStore()
     @cancel="paste.cancel()"
   />
   <CliBlockedDialog v-if="store.cliBlocked" :store="store" />
-  <ConflictsDialog v-if="conflicts.isOpen" />
+  <LazyDialogs.ConflictsDialog v-if="conflicts.isOpen" />
   <ComparePromptDialog
     v-if="openWith.prompt"
     :prompt="openWith.prompt"
     @choose="openWith.choose($event)"
   />
-  <PairingDialogs />
+  <LazyDialogs.PairingDialogs />
 </template>

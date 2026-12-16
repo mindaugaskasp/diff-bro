@@ -5,7 +5,7 @@ import { appI18n } from './Locale/appI18n'
 import { installUpdateRecovery } from './BundleUpdate/installUpdateRecovery'
 import { installWindowErrorHandlers } from './ErrorLog/installWindowErrorHandlers'
 import { vueErrorHandler } from './ErrorLog/vueErrorHandler'
-import './Editor/monacoSetup'
+import { warmMonaco } from './Editor/warmMonaco'
 import '../../Shared/Ui/GlobalStyles/tokens.css'
 import '../../Shared/Ui/GlobalStyles/themes.css'
 import '../../Shared/Ui/GlobalStyles/base.css'
@@ -22,4 +22,5 @@ app.use(appI18n)
 app.config.errorHandler = vueErrorHandler(pinia)
 installWindowErrorHandlers(pinia)
 app.mount('#app')
+warmMonaco()
 installUpdateRecovery()

@@ -12,6 +12,11 @@ import { mountComponent } from '../../Shared/Ui/mountComponent'
 import { scrollingRows, stopScrollingRows } from './Vault/sectionHarness'
 import { answeringApi } from './Window/answeringApi'
 
+// The view is under test, not the window's Monaco setup.
+vi.mock('../../../src/App/RendererProcess/Editor/monacoReady', () => ({
+  monacoReady: async (): Promise<void> => Promise.resolve()
+}))
+
 vi.mock('monaco-editor', async (importOriginal) => {
   const fake = await import('./appMonaco')
   return fake.appMonacoModule(await importOriginal())
@@ -24,6 +29,14 @@ vi.mock('../../../src/App/RendererProcess/Comparison/loadMermaid', () => ({
       render: (): Promise<{ svg: string }> => Promise.resolve({ svg: '<svg></svg>' })
     })
 }))
+
+// Loaded ahead, as the window's idle warm-up would, so a lazy view lands in a settle.
+await Promise.all([
+  import('../../../src/App/RendererProcess/Comparison/ComparisonViewers.vue'),
+  import('../../../src/App/RendererProcess/Merge/MergeMergeView.vue'),
+  import('../../../src/App/RendererProcess/Snippets/SnippetDocument.vue'),
+  import('../../../src/App/RendererProcess/ImageExport/SnippetShotStage.vue')
+])
 
 type Shown = ReturnType<typeof mountComponent>
 type Side = Readonly<Record<string, unknown>>
