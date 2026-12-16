@@ -255,11 +255,14 @@ describe('App, the comparison', () => {
     expect(monaco.diffEditors.at(-1)?.layouts).toBe(1)
   })
 
-  it('shows the comparison’s notice', async () => {
+  it('shows the comparison’s notice in a live region that was there before it', async () => {
     const mounted = await mountApp()
+    const region = mounted.find('.content > [role="status"]')
+    expect(region.getAttribute('aria-live')).toBe('polite')
     useDiffStore().notice = 'Saved'
     await mounted.settle()
-    expect(mounted.find('.notice').textContent.trim()).toBe('Saved')
+    expect(mounted.find('.content > [role="status"]')).toBe(region)
+    expect(region.querySelector('.notice')?.textContent.trim()).toBe('Saved')
   })
 
   it('stages a diagram snippet for its picture, drawn by Mermaid', async () => {

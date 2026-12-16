@@ -178,9 +178,11 @@ useWindowFocusRefresh()
           <p v-else-if="store.readingSide" class="pane-status">{{ $t('app.waiting.reading') }}</p>
           <StartSurface v-else />
 
-          <transition name="fade">
-            <div v-if="store.notice" class="notice">{{ store.notice }}</div>
-          </transition>
+          <div class="notice-live" role="status" aria-live="polite">
+            <transition name="fade">
+              <div v-if="store.notice" class="notice">{{ store.notice }}</div>
+            </transition>
+          </div>
           <ProposalUndoNotice />
 
           <DiskChangeNotice :store="store" />
