@@ -436,9 +436,9 @@
     "java": "Java"
   },
   "snippetFormat": {
-    "typeLabel": "Format as",
-    "format": "Format",
-    "invalid": "Not valid {type}."
+    "invalid": "Not valid {type}.",
+    "formatAs": "Format as {type}",
+    "otherType": "Format as another type"
   },
   "rowKind": {
     "claude": "Claude prompt",

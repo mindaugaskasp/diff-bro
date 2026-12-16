@@ -46,7 +46,7 @@ test('the footer picker changes the language, and Auto names what it found', asy
 })
 
 const format = (page: Page): Locator =>
-  docActions(page).getByRole('button', { name: 'Format', exact: true })
+  docActions(page).getByRole('button', { name: 'Format as JSON', exact: true })
 
 test('Format is a button in the top bar, and no longer a ⋯ item', async ({ page }) => {
   const doc = await newSnippet(page, 'Config', '{"replicas":3}')

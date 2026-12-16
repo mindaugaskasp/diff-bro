@@ -23,10 +23,7 @@ test('a plain-text snippet holding JSON is formatted in place, and stays plain t
   page
 }) => {
   await savePlainTextSnippet(page, 'API sample', MINIFIED)
-  const type = docActions(page).getByRole('combobox', { name: 'Format as' })
-  await expect(type).toHaveValue('json')
-
-  await docActions(page).getByRole('button', { name: 'Format', exact: true }).click()
+  await docActions(page).getByRole('button', { name: 'Format as JSON', exact: true }).click()
   await expect(status(page)).toContainText('10 lines')
   await expect(page.locator('.snippet-doc:visible .view-lines')).toContainText('"roles": [')
   await expect(status(page)).toContainText('Plain text')
@@ -35,9 +32,18 @@ test('a plain-text snippet holding JSON is formatted in place, and stays plain t
 
 test('content that is not the chosen type is left alone, with a notice', async ({ page }) => {
   await savePlainTextSnippet(page, 'API sample', MINIFIED)
-  await docActions(page).getByRole('combobox', { name: 'Format as' }).selectOption('xml')
-  await docActions(page).getByRole('button', { name: 'Format', exact: true }).click()
+  await docActions(page).getByRole('button', { name: 'Format as another type' }).click()
+  await page.getByRole('menuitem', { name: 'XML', exact: true }).click()
 
   await expect(page.locator('.notice')).toContainText('Not valid XML')
   await expect(status(page)).toContainText('1 line ·')
+})
+
+test('a snippet in a language no formatter reads shows no Format control', async ({ page }) => {
+  await openNewSnippet(page)
+  const editor = page.getByRole('region', { name: 'New snippet' })
+  await editor.locator('select.lang-select').selectOption('php')
+  await expect(docActions(page).locator('.fmt-split')).toHaveCount(0)
+  await editor.locator('select.lang-select').selectOption('sql')
+  await expect(docActions(page).getByRole('button', { name: 'Format as SQL' })).toBeVisible()
 })

@@ -6,9 +6,15 @@ import type { MenuAction } from './MenuAction'
 const MENU_WIDTH = 232
 
 withDefaults(
-  defineProps<{ label: string; items: readonly MenuAction[]; triggerClass?: string }>(),
+  defineProps<{
+    label: string
+    items: readonly MenuAction[]
+    triggerClass?: string
+    icon?: string
+  }>(),
   {
-    triggerClass: 'row-btn'
+    triggerClass: 'row-btn',
+    icon: 'more-horizontal'
   }
 )
 const emit = defineEmits<{ pick: [action: string] }>()
@@ -51,7 +57,7 @@ const pick = (action: string): void => {
     :aria-label="label"
     @click="toggle"
   >
-    <AppIcon name="more-horizontal" />
+    <AppIcon :name="icon" />
   </button>
   <Teleport to="body">
     <div v-if="openAt" class="ctx-backdrop" @pointerdown="close">
