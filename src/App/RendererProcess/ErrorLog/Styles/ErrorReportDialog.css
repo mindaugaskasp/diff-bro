@@ -1,6 +1,10 @@
+.err-box {
+  position: relative;
+  margin-top: var(--space-3);
+}
 .err-msg {
-  margin: var(--space-3) 0 0;
-  padding: var(--space-3);
+  margin: 0;
+  padding: var(--space-3) calc(var(--control-h-sm) + var(--space-3)) var(--space-3) var(--space-3);
   border: 1px solid var(--danger-border);
   border-radius: var(--radius);
   background: color-mix(in srgb, var(--danger-bg) 12%, transparent);
@@ -10,4 +14,10 @@
   word-break: break-word;
   max-height: 120px;
   overflow-y: auto;
+}
+.err-copy {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  color: var(--text);
 }

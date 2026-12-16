@@ -647,8 +647,7 @@
     "somethingWentWrong": "Something went wrong",
     "revealLog": "Reveal log",
     "reportOnGitHub": "Report on GitHub",
-    "dismiss": "Dismiss",
-    "intro": "Diff Bro hit an unexpected error and wrote it to a log. If it keeps happening, please report it so it can be fixed: copy the log and paste it into the issue.",
+    "intro": "The error is in the log.",
     "copyLog": "Copy log",
     "logIsEmpty": "(the log is empty)"
   },

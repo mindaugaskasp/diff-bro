@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useErrorStore } from './useErrorStore'
 
@@ -29,15 +30,23 @@ const report = (): void => void window.api.reportIssue(store.lastError?.message)
 <template>
   <DialogShell size="medium" :title="$t('errorReportDialog.somethingWentWrong')" @close="close">
     <p class="dialog-note">{{ $t('errorReportDialog.intro') }}</p>
-    <p v-if="store.lastError" class="err-msg">{{ store.lastError.message }}</p>
+    <div v-if="store.lastError" class="err-box">
+      <p class="err-msg">{{ store.lastError.message }}</p>
+      <button
+        type="button"
+        class="btn btn-icon err-copy"
+        :aria-label="$t('errorReportDialog.copyLog')"
+        :data-tip="isCopied ? $t('common.copied') : $t('errorReportDialog.copyLog')"
+        @click="startCopy"
+      >
+        <AppIcon :name="isCopied ? 'check' : 'copy'" />
+      </button>
+    </div>
 
     <template #actions>
       <button class="btn" @click="reveal">{{ $t('errorReportDialog.revealLog') }}</button>
-      <button class="btn" @click="startCopy">
-        {{ isCopied ? $t('common.copied') : $t('errorReportDialog.copyLog') }}
-      </button>
       <button class="btn" @click="report">{{ $t('errorReportDialog.reportOnGitHub') }}</button>
-      <button class="btn btn-primary" @click="close">{{ $t('errorReportDialog.dismiss') }}</button>
+      <button class="btn btn-primary" @click="close">{{ $t('common.close') }}</button>
     </template>
   </DialogShell>
 </template>

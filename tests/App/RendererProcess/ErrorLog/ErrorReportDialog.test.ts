@@ -40,10 +40,17 @@ function mountDialog(logContent: string): {
 
 function buttonNamed(name: string): HTMLButtonElement {
   const found = [...document.body.querySelectorAll('button')].find(
-    (button) => button.textContent.trim() === name
+    (button) => button.textContent.trim() === name || button.ariaLabel === name
   )
   if (!found) throw new Error(`no button named ${name}`)
   return found
+}
+
+async function mountCaught(logContent: string): Promise<ReturnType<typeof mountDialog>> {
+  const opened = mountDialog(logContent)
+  useErrorStore().lastError = { message: 'boom', when: 1 }
+  await opened.mounted.settle()
+  return opened
 }
 
 afterEach(() => {
@@ -51,11 +58,19 @@ afterEach(() => {
 })
 
 describe('ErrorReportDialog', () => {
-  it('says where the error went, and nothing about where it did not', () => {
+  it('says where the error went, in one line', () => {
     const { mounted } = mountDialog('')
-    expect(mounted.find('.dialog-note').textContent).toBe(
-      'Diff Bro hit an unexpected error and wrote it to a log. If it keeps happening, please report it so it can be fixed: copy the log and paste it into the issue.'
-    )
+    expect(mounted.find('.dialog-note').textContent).toBe('The error is in the log.')
+  })
+
+  it('ends on Close, after Reveal log and Report on GitHub', () => {
+    mountDialog('')
+    const actions = [...document.body.querySelectorAll('.dialog-actions button')]
+    expect(actions.map((button) => button.textContent.trim())).toEqual([
+      'Reveal log',
+      'Report on GitHub',
+      'Close'
+    ])
   })
 
   it('shows the last error and reports it by its message', async () => {
@@ -77,18 +92,20 @@ describe('ErrorReportDialog', () => {
 
   it('copies the log, says so, then goes back to the plain label', async () => {
     vi.useFakeTimers()
-    const { asked, mounted } = mountDialog('line one')
-    buttonNamed('Copy log').click()
+    const { asked, mounted } = await mountCaught('line one')
+    const copy = mounted.find('.err-box .err-copy')
+    expect(copy.ariaLabel).toBe('Copy log')
+    copy.click()
     await mounted.settle()
     expect(asked.copied).toEqual(['line one'])
-    expect(buttonNamed('Copied').textContent.trim()).toBe('Copied')
+    expect(copy.dataset['tip']).toBe('Copied')
     vi.advanceTimersByTime(1500)
     await mounted.settle()
-    expect(buttonNamed('Copy log').textContent.trim()).toBe('Copy log')
+    expect(copy.dataset['tip']).toBe('Copy log')
   })
 
   it('copies a placeholder for an empty log', async () => {
-    const { asked, mounted } = mountDialog('')
+    const { asked, mounted } = await mountCaught('')
     buttonNamed('Copy log').click()
     await mounted.settle()
     expect(asked.copied).toEqual(['(the log is empty)'])
@@ -104,7 +121,7 @@ describe('ErrorReportDialog', () => {
     const { mounted } = mountDialog('')
     const store = useErrorStore()
     store.visible = true
-    buttonNamed('Dismiss').click()
+    mounted.find('.dialog-actions .btn-primary').click()
     expect(store.visible).toBe(false)
     store.visible = true
     mounted.find('.dialog-close').click()
