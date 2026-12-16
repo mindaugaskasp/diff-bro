@@ -1,4 +1,5 @@
 export { buildTagTree } from './Domain/TagTree/buildTagTree'
+export { foldedSections } from './Domain/TagTree/foldedSections'
 export { DIFF_DRAG_TYPE } from './Domain/Drag/diffDragType'
 export { docTitleKey } from './Domain/Name/docTitleKey'
 export { dragIdsFrom } from './Domain/Drag/dragIdsFrom'

@@ -53,6 +53,7 @@ const dotOf = (mounted: Mounted, path: string): string | undefined =>
 const ITEMS: readonly Listed[] = [
   { id: 'starred', tags: ['work'], favorite: true },
   { id: 'tagged', tags: ['work/api'] },
+  { id: 'general', tags: ['work'] },
   { id: 'plain', tags: [] },
   { id: 'bare' }
 ]
@@ -91,7 +92,7 @@ describe('TagTree sections', () => {
     const mounted = tree({ items: [{ id: 'both', tags: ['ops', 'api'] }] })
     useSettingsStore().nestMultiTag = true
     await mounted.settle()
-    expect(labels(mounted)).toEqual(['api', 'ops'])
+    expect(labels(mounted)).toEqual(['api / ops'])
     expect(rowsIn(mounted, 'api/ops')).toEqual(['both'])
   })
 })
@@ -113,8 +114,21 @@ describe('TagTree colours', () => {
       colorOf: (path: string) => colors[path] ?? null
     })
     expect(dotOf(mounted, 'ops')).toBe('rgb(255, 0, 0)')
-    expect(dotOf(mounted, 'work')).toBe('rgb(0, 255, 0)')
-    expect(dotOf(mounted, 'misc')).toBeUndefined()
+    expect(dotOf(mounted, 'work/api')).toBe('rgb(0, 255, 0)')
+    expect(dotOf(mounted, 'misc/deep')).toBeUndefined()
+  })
+
+  it('keeps the parent’s colour on a folded header', () => {
+    const colors: Readonly<Record<string, string>> = {
+      analytics: '#0000ff',
+      'analytics/db': '#00ff00'
+    }
+    const mounted = tree({
+      items: [{ id: 'query', tags: ['analytics/db'] }],
+      colorOf: (path: string) => colors[path] ?? null
+    })
+    expect(labels(mounted)).toEqual(['analytics / db'])
+    expect(dotOf(mounted, 'analytics/db')).toBe('rgb(0, 0, 255)')
   })
 })
 
