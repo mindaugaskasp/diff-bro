@@ -41,7 +41,7 @@ test('a new snippet from the sidebar is ready for its name', async ({ page }) =>
 })
 
 test('a new snippet from the start screen is ready for its name', async ({ page }) => {
-  await page.locator('.start-link', { hasText: 'New snippet' }).click()
+  await page.locator('.start-tiles .tile', { hasText: 'New snippet' }).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
   await expect(doc.getByPlaceholder('Snippet name…')).toBeFocused()
 })

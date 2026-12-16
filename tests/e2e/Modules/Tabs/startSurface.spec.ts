@@ -37,3 +37,15 @@ test('New snippet opens a snippet tab in the main view', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'New snippet' })).toBeVisible()
   await expect(strip(page).getByRole('tab')).toHaveCount(1)
 })
+
+test('the three starts are tiles: two in the diff hue, New snippet in the snippet hue', async ({
+  page
+}) => {
+  const tiles = page.locator('.start-surface .tile')
+  await expect(tiles).toHaveText(['Two files', 'Pasted text', 'New snippet'])
+  const hues = await tiles.evaluateAll((found) =>
+    found.map((tile) => tile.querySelector<HTMLElement>('.glyph-well')?.dataset['hue'])
+  )
+  expect(hues).toEqual(['diff', 'diff', 'snippet'])
+  await expect(page.locator('.start-head .meta')).toHaveText('Drop files anywhere, or start here.')
+})

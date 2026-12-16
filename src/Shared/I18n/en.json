@@ -2003,7 +2003,7 @@
   },
   "startSurface": {
     "title": "What are you comparing?",
-    "subtitle": "Drop files anywhere in this window, or start one of these.",
+    "subtitle": "Drop files anywhere, or start here.",
     "twoFiles": "Two files",
     "pastedText": "Pasted text",
     "newSnippet": "New snippet"
