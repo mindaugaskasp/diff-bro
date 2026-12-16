@@ -1,5 +1,6 @@
 import type { ElectronApplication } from '@playwright/test'
 import { expect, openNewSnippet, test } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 async function announceUpdate(app: ElectronApplication, version: string): Promise<void> {
   await app.evaluate(({ BrowserWindow }, announced) => {
@@ -36,8 +37,7 @@ test('restart waits for an unsaved snippet', async ({ app, page }) => {
   await stubRelaunch(app)
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.editor').click()
-  await page.keyboard.type('unsaved work')
+  await typeInEditor(doc, 'unsaved work')
 
   await announceUpdate(app, '9.9.9')
   const notice = page.locator('.update-notice')

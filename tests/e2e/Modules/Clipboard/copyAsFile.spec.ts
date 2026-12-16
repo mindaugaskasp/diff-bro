@@ -12,6 +12,7 @@ import {
   openNewSnippet,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // The FileDropList Explorer pastes: the format Electron cannot write and the
 // PowerShell hand-off does, invisible to the mac/Linux flavours.
@@ -118,8 +119,7 @@ async function addSnippet(
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type(body)
+  await typeInEditor(editor, body)
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
   if (isSecret) await markSecret(page, name)

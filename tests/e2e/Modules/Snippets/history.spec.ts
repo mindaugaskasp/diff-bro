@@ -49,12 +49,17 @@ async function editSnippet(page: Page, name: string, body: string): Promise<void
   await page.keyboard.type(body)
   // The 5 s autosave can land first and leave Save disabled; Escape then returns to viewing.
   const save = docActions(page).getByRole('button', { name: 'Save', exact: true })
-  const isSaved = await save.click({ timeout: 2000 }).then(
-    () => true,
-    () => false
-  )
-  if (!isSaved) await page.keyboard.press('Escape')
-  await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
+  const viewing = page.getByRole('region', { name: 'Snippet', exact: true })
+  await expect(async () => {
+    if (!(await viewing.isVisible())) {
+      const isSaved = await save.click({ timeout: 2000 }).then(
+        () => true,
+        () => false
+      )
+      if (!isSaved) await page.keyboard.press('Escape')
+    }
+    await expect(viewing).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 15_000 })
 }
 
 async function openHistory(page: Page, name: string): Promise<Locator> {

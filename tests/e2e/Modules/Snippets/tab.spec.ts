@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { docActions, editInPlace, expect, paneLabel, test } from '../../Support/fixtures.ts'
+import { focusEditor, typeInEditor } from '../../Support/monaco.ts'
 
 const tabStrip = (page: Page): Locator => page.getByRole('tablist', { name: 'Open comparisons' })
 
@@ -7,8 +8,7 @@ async function newSnippet(...[page, name, body]: [Page, string, string]): Promis
   await page.getByRole('button', { name: /New snippet/ }).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
   await doc.getByPlaceholder('Snippet name…').fill(name)
-  await doc.locator('.editor').click()
-  await page.keyboard.type(body)
+  await typeInEditor(doc, body)
   return doc
 }
 
@@ -49,7 +49,7 @@ test('history docks beside the snippet once it has an earlier version', async ({
   const view = page.getByRole('region', { name: 'Snippet', exact: true })
   await editInPlace(page)
   const edit = page.getByRole('region', { name: 'Edit snippet' })
-  await edit.locator('.editor').click()
+  await focusEditor(edit)
   await page.keyboard.press('End')
   await page.keyboard.type(' and v2')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()

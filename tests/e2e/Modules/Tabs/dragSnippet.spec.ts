@@ -8,6 +8,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 const PROMPT = 'Example — Claude review prompt'
 const strip = (page: Page): Locator => page.getByRole('tablist', { name: 'Open comparisons' })
@@ -56,8 +57,7 @@ test("an unsaved tab drops the text it shows now, under the tab's name", async (
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
   await doc.getByPlaceholder('Snippet name…').fill('Draft notes')
-  await doc.locator('.editor').click()
-  await page.keyboard.type('typed but not saved')
+  await typeInEditor(doc, 'typed but not saved')
   await newComparison(page)
 
   expect(await hasDraggedTabTo(page, 'Draft notes', START)).toBe(true)
@@ -69,8 +69,7 @@ test('a secret snippet tab does not start a drag', async ({ page }) => {
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
   await doc.getByPlaceholder('Snippet name…').fill('Hidden thing')
-  await doc.locator('.editor').click()
-  await page.keyboard.type('secret text')
+  await typeInEditor(doc, 'secret text')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await markSecret(page, 'Hidden thing')
   await newComparison(page)

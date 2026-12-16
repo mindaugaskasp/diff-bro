@@ -10,6 +10,7 @@ import {
   openNewSnippet,
   openSettingsPage
 } from './fixtures.ts'
+import { typeInEditor } from './monaco.ts'
 
 export interface Peer {
   readonly dir: string
@@ -82,8 +83,7 @@ export async function saveSnippet(...[page, name, body]: [Page, string, string])
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
   await doc.getByPlaceholder('Snippet name…').fill(name)
-  await doc.locator('.editor').click()
-  await page.keyboard.type(body)
+  await typeInEditor(doc, body)
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(doc).toBeHidden()
 }

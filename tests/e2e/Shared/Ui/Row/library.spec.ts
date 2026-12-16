@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { docActions, expect, openNewSnippet, showPanel, test } from '../../../Support/fixtures.ts'
 import { boxOf } from '../../../Support/boxOf.ts'
+import { typeInEditor } from '../../../Support/monaco.ts'
 
 // #276: a row is recognised by its mark and its kind before its name is read.
 
@@ -8,8 +9,7 @@ async function seedSnippet(page: Page, name: string): Promise<void> {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type('seeded body')
+  await typeInEditor(editor, 'seeded body')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
 }

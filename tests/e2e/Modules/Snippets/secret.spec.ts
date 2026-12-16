@@ -7,6 +7,7 @@ import {
   openNewSnippet,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // A secret snippet is a claim about what is DRAWN, so it can only be checked in
 // a launched app: jsdom has neither a real Monaco nor a clipboard.
@@ -17,8 +18,7 @@ async function createSecret(page: Page, name = 'Prod API key'): Promise<Locator>
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type(SECRET)
+  await typeInEditor(editor, SECRET)
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await markSecret(page, name)
   // Save closes the editor, so the read-only view is reached by opening the row.
@@ -78,8 +78,7 @@ test('an ordinary snippet is untouched by the feature', async ({ page }) => {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Plain note')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('nothing secret here')
+  await typeInEditor(editor, 'nothing secret here')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
 

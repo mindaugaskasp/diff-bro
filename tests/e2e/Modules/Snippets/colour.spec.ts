@@ -9,6 +9,7 @@ import {
   skipUnlessWindowsMayShow,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // Only a launched app resolves `oklch(from …)` and `color-mix`, so contrast is measured here.
 
@@ -20,8 +21,7 @@ async function seedSnippet(page: Page, name: string): Promise<void> {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type('seeded body')
+  await typeInEditor(editor, 'seeded body')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
 }

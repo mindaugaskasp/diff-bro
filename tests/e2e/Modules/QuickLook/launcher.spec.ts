@@ -7,6 +7,7 @@ import {
   skipUnlessWindowsMayShow,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 skipUnlessWindowsMayShow('summons Quick Look')
 
@@ -47,8 +48,7 @@ async function saveJsonSnippet(page: Page, name: string): Promise<void> {
     .locator('.editor-status')
     .getByRole('combobox', { name: 'Syntax' })
     .selectOption('json')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('{ "keep": true, "count": 42 }')
+  await typeInEditor(editor, '{ "keep": true, "count": 42 }')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await page.keyboard.press('Escape')
 }

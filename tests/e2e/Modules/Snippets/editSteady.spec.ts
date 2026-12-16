@@ -7,6 +7,7 @@ import {
   snippetDoc,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 const boxes = (doc: Locator): Promise<number[][]> =>
   doc.locator('.tag-row .etag, .tag-row .add-pill').evaluateAll((pills) =>
@@ -29,8 +30,7 @@ test('entering edit mode moves and resizes no tag', async ({ page }) => {
     await editor.locator('.taginput').fill(tag)
     await editor.locator('.taginput').press('Enter')
   }
-  await editor.locator('.editor').click()
-  await page.keyboard.type('body')
+  await typeInEditor(editor, 'body')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
 

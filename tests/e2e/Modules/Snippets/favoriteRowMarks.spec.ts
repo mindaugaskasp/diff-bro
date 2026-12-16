@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { docActions, expect, openNewSnippet, showPanel, test } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 test.beforeEach(async ({ page }) => {
   await showPanel(page, 'snippets')
@@ -17,8 +18,7 @@ async function addSnippet(page: Page, name: string): Promise<void> {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type('body text')
+  await typeInEditor(editor, 'body text')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
 }

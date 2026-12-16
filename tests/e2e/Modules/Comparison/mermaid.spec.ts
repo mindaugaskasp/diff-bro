@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, openNewSnippet, showPanel, test } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
+import { insertInEditor } from '../../Support/monaco.ts'
 
 async function openExample(page: Page): Promise<void> {
   await page
@@ -133,8 +134,7 @@ test('an invalid diagram shows its error in the preview, not the error dialog', 
   page
 }) => {
   await openNewSnippet(page)
-  await page.getByRole('region', { name: 'New snippet' }).locator('.editor').click()
-  await page.keyboard.insertText('flowchart T')
+  await insertInEditor(page.getByRole('region', { name: 'New snippet' }), 'flowchart T')
   await expect(page.locator('.mmd-preview .err')).toContainText('Lexical error')
   await expect(page.getByRole('dialog', { name: 'Something went wrong' })).toHaveCount(0)
 })

@@ -8,13 +8,27 @@ import type { TSESLint } from '@typescript-eslint/utils'
 import { plugin as diffbro } from '../plugin.ts'
 import { CAST_ALLOWLIST } from '../castAllowlist.ts'
 import { NAMING_CONVENTION } from './namingConvention.ts'
-import { RESTRICTED_SYNTAX, TYPESCRIPT_RULES } from './typescriptRules.ts'
+import { RESTRICTED_SYNTAX, TYPESCRIPT_RULES, ZOD_ONLY_THROUGH_KERNEL } from './typescriptRules.ts'
 
 const TS_FILES = ['**/*.ts', '**/*.mts']
 // A component is `<script setup lang="ts">` by rule.
 const TS_VUE_FILES = ['src/**/*.vue']
 const TYPED_FILES = [...TS_FILES, ...TS_VUE_FILES]
 const ZOD_ENTRY_FILES = ['src/Shared/Kernel/z.ts', 'tests/Shared/Kernel/z.test.ts']
+
+// A click on `.editor` does not wait for Monaco's hidden input to take focus.
+const RAW_EDITOR_CLICK = {
+  selector:
+    "CallExpression[callee.property.name='click'] CallExpression[callee.property.name='locator'][arguments.0.value='.editor']",
+  message: 'Use focusEditor, typeInEditor or insertInEditor from tests/e2e/Support/monaco.ts.'
+}
+
+// expect.poll fails at once, without retrying, when its callback throws.
+const THROWING_POLL = {
+  selector:
+    "CallExpression[callee.object.name='expect'][callee.property.name='poll'] > ArrowFunctionExpression > CallExpression.body[callee.name='readFileSync']",
+  message: 'A file not yet written throws: poll fileText from tests/e2e/Support/fileText.ts.'
+}
 
 const configsFor = (
   files: string[],
@@ -100,6 +114,24 @@ export const typescriptConfig: TSESLint.FlatConfig.Config[] = [
         'error',
         ...NAMING_CONVENTION,
         { selector: 'parameter', modifiers: ['destructured'], format: ['camelCase', 'PascalCase'] }
+      ],
+      'no-restricted-syntax': [
+        'error',
+        ...RESTRICTED_SYNTAX,
+        ZOD_ONLY_THROUGH_KERNEL,
+        RAW_EDITOR_CLICK,
+        THROWING_POLL
+      ]
+    }
+  },
+  {
+    files: ['tests/e2e/Support/monaco.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...RESTRICTED_SYNTAX,
+        ZOD_ONLY_THROUGH_KERNEL,
+        THROWING_POLL
       ]
     }
   },

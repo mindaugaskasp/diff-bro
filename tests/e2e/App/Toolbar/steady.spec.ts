@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { docActions, editInPlace, expect, openNewSnippet, test } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // #233: a button that appears or goes pushes its right-aligned neighbours, and
 // a tab that grows pushes the tabs after it. Measured, not screenshotted.
@@ -8,8 +9,7 @@ async function saveSnippet(page: Page, name: string, body: string): Promise<void
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
   await doc.getByPlaceholder('Snippet name…').fill(name)
-  await doc.locator('.editor').click()
-  await page.keyboard.type(body)
+  await typeInEditor(doc, body)
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(doc).toBeHidden()
 }

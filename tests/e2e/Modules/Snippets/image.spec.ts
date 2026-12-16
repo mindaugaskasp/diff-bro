@@ -9,7 +9,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
-import { focusEditor } from '../../Support/monaco.ts'
+import { focusEditor, typeInEditor } from '../../Support/monaco.ts'
 
 test.beforeEach(async ({ page }) => {
   await showPanel(page, 'snippets')
@@ -193,8 +193,7 @@ test('a secret snippet offers no capture action', async ({ page }) => {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Prod API key')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('sk-live-DEADBEEF')
+  await typeInEditor(editor, 'sk-live-DEADBEEF')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
   await markSecret(page, 'Prod API key')
@@ -256,8 +255,7 @@ test('only a Mermaid snippet offers capture', async ({ page }) => {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Just some prose')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('nothing to photograph here')
+  await typeInEditor(editor, 'nothing to photograph here')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
 

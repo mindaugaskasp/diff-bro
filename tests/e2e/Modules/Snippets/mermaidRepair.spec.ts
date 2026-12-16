@@ -5,6 +5,7 @@ import {
   snippetMoreMenu,
   test
 } from '../../Support/fixtures.ts'
+import { insertInEditor } from '../../Support/monaco.ts'
 
 // Only a real launch has Mermaid's parser. The input is what Word and Confluence
 // produce: an em-dash arrow and a non-breaking space, neither of which looks wrong.
@@ -14,8 +15,7 @@ test('a diagram broken by a paste is repaired by its own button', async ({ page 
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Pasted flow')
-  await editor.locator('.editor').click()
-  await page.keyboard.insertText(BROKEN)
+  await insertInEditor(editor, BROKEN)
 
   await expect(editor.getByText('Diagram preview', { exact: true })).toBeVisible()
   await expect(editor.locator('.mmd-preview .err')).toBeVisible()
@@ -40,8 +40,7 @@ test('the repair is what gets saved', async ({ app, page }) => {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Saved flow')
-  await editor.locator('.editor').click()
-  await page.keyboard.insertText(BROKEN)
+  await insertInEditor(editor, BROKEN)
   await snippetMoreMenu(page).click()
   await page.getByRole('menuitem', { name: 'Repair', exact: true }).click()
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
@@ -73,8 +72,7 @@ test('a saved diagram asks before Repair replaces it', async ({ page }) => {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Kept flow')
-  await editor.locator('.editor').click()
-  await page.keyboard.insertText(BROKEN)
+  await insertInEditor(editor, BROKEN)
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
 

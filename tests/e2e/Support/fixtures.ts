@@ -33,11 +33,15 @@ export function withoutLan(dir: string): string {
 export const turnLanOff = (page: Page): Promise<unknown> =>
   page.evaluate(() => window.api.updateSharing({ isEnabled: false }))
 
+// macOS keeps Electron's logs in ~/Library/Logs, shared with every other run and the real app.
+const logDirOf = (profileDir: string): string => join(profileDir, 'logs')
+
 // A throwaway userData dir: a run never touches the developer's own data or lock.
 export function freshProfileDir({
   isFreshInstall = false
 }: { readonly isFreshInstall?: boolean } = {}): string {
   const dir = mkdtempSync(join(tmpdir(), 'diffbro-e2e-'))
+  writeFileSync(join(dir, 'log-location.json'), JSON.stringify({ dir: logDirOf(dir) }))
   if (!isFreshInstall) writeFileSync(join(dir, 'onboarding.json'), JSON.stringify(SEEN_ONBOARDING))
   return dir
 }
@@ -125,7 +129,7 @@ export const test = playwrightTest.extend<Fixtures>({
   app: async ({ profileDir }, use) => {
     const since = Date.now()
     const app = await launchApp(profileDir)
-    const logDir = await app.evaluate(({ app: electronApp }) => electronApp.getPath('logs'))
+    const logDir = logDirOf(profileDir)
     // No DOM snapshots: they cost a third of every run, and a failure keeps its actions and screencast.
     await app.context().tracing.start({ screenshots: true, snapshots: false, sources: true })
     await use(app)
