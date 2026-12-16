@@ -1,20 +1,14 @@
 import * as monaco from 'monaco-editor'
-import { effectScope } from 'vue'
 import type { MergeEditor, Workbench } from '../../../Modules/Merge/renderer'
-import { applyMonacoTheme } from '../Editor/applyMonacoTheme'
+import { followEditorTheme } from '../Editor/followEditorTheme'
 import { MONACO_THEME } from '../Editor/monacoTheme'
-import { useEditorText } from '../Editor/useEditorText'
+import { followEditorText } from '../Editor/followEditorText'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 import { MERGE_EDITOR_OPTIONS } from './mergeEditorOptions'
 
 type Editor = monaco.editor.IStandaloneCodeEditor
 
-// The settings store, by the one field read: its type is inferred from
-// JavaScript.
-function themeName(): string {
-  const theme: unknown = Reflect.get(useSettingsStore(), 'theme')
-  return typeof theme === 'string' ? theme : ''
-}
+const themeName = (): string => useSettingsStore().theme
 
 type Drawn = Parameters<MergeEditor['decorate']>[1][number]
 
@@ -35,22 +29,11 @@ function editorDecoration({ range, options }: Drawn): monaco.editor.IModelDeltaD
   }
 }
 
-// The pane follows the zoom and typeface of code text until it is let go.
-function followText(editor: Editor): () => void {
-  const scope = effectScope(true)
-  scope.run(() => {
-    useEditorText({ restingPx: MERGE_EDITOR_OPTIONS.fontSize }).attach(editor, editor)
-  })
-  return (): void => {
-    scope.stop()
-  }
-}
-
 function viewOf(
   editor: Editor
 ): Pick<MergeEditor, 'onScroll' | 'onChange' | 'topOf' | 'height'> &
   Pick<MergeEditor, 'scrollTop' | 'scrollTo' | 'reveal' | 'dispose'> {
-  const stopText = followText(editor)
+  const stopText = followEditorText(editor, editor, MERGE_EDITOR_OPTIONS.fontSize)
   return {
     onScroll: (listener): void => void editor.onDidScrollChange(listener),
     onChange: (listener): void => void editor.onDidChangeModelContent(listener),
@@ -106,7 +89,5 @@ export const mergeWorkbench: Workbench = {
     return mergeEditor(monaco.editor.create(element, options))
   },
   theme: themeName,
-  applyTheme: (): void => {
-    applyMonacoTheme(themeName())
-  }
+  applyTheme: followEditorTheme
 }

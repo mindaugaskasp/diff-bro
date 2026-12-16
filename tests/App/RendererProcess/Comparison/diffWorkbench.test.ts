@@ -202,18 +202,18 @@ describe('diffWorkbench comparing', () => {
   })
 })
 
+const themeCount = (): number => made.calls.filter(([name]) => name === 'setTheme').length
+
 describe('diffWorkbench theme', () => {
-  it('repaints the editors when the app theme changes', async () => {
+  it('defines the editor theme once for many editors, and once per change of the app theme', async () => {
     const settings = useSettingsStore()
-    diffWorkbench()
-    made.calls.length = 0
-    Reflect.set(settings, 'theme', 'nord')
+    for (let opened = 0; opened < 3; opened += 1) {
+      made.editor = fakeDiffEditor(null).editor
+      diffWorkbench().open(document.createElement('div'), VIEW)
+    }
+    expect(themeCount()).toBe(1)
+    settings.theme = 'nord'
     await nextTick()
-    Reflect.set(settings, 'theme', null)
-    await nextTick()
-    expect(made.calls).toEqual([
-      ['setTheme', 'diffbro'],
-      ['setTheme', 'diffbro']
-    ])
+    expect(themeCount()).toBe(2)
   })
 })

@@ -140,6 +140,10 @@ regression test from decoration.
    loader fetches its `.wasm` beside itself; Monaco's ESM imports its own
    TypeScript-only copy instead (`esm/external/@vscode/diff`), which has no
    `fetch` and no wasm. Its network primitives count the same as 0.57's.
+   `dompurify` is also a direct dependency since 2026-12-16, the copy Mermaid
+   and Monaco already ship (`^3.5.1`, nothing added to the bundle): the
+   diagram desk sanitises every Mermaid drawing with it before
+   `MermaidDiagram.vue`, the one file ESLint lets parse markup, adopts it.
 
    **The TypeScript migration's tooling, audited 2026-12-10** (#291,
    `specs/2026-12-10-typescript-migration/plan.md`). "Clean audit" here means
@@ -371,7 +375,7 @@ they are grounds often enough that this is a judgement, not a rubber stamp:
   ships an install script, or drags a transitive tree you cannot audit is
   refused however good it is. Run the network audit and `npm audit` BEFORE
   writing any integration code, not after.
-- **Weigh it against what it replaces.** Eleven production dependencies is the
+- **Weigh it against what it replaces.** Twelve production dependencies is the
   current count; a package that saves twenty lines is rarely worth an audit
   surface. A package that saves a _class of bug_ — timezone arithmetic, zip
   inflation bounds, YAML anchors — usually is.

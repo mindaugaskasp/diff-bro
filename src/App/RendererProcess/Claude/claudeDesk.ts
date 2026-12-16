@@ -6,8 +6,7 @@ import { useVaultStore } from '../Vault/useVaultStore'
 
 type Sides = Parameters<Desk['openComparison']>[0]
 
-// The legacy stores, by the methods a proposal reaches. Their own types are
-// inferred from JavaScript, so each is named here as it is called.
+// The vault, by the methods a proposal reaches.
 interface Vault {
   ['save'](name: string, ttlHours: null, payload: object): Promise<unknown>
   remove(id: string): void

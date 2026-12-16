@@ -6,9 +6,6 @@ import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useVaultStore } from '../Vault/useVaultStore'
 
-// The settings store, by a field: its type is inferred from JavaScript.
-const settingOf = (name: string): unknown => Reflect.get(useSettingsStore(), name)
-
 export const useImageExportStore = createImageExportStore({
   comparison: () => photographedComparison(useDiffStore()),
   savedDiffs: {
@@ -25,8 +22,8 @@ export const useImageExportStore = createImageExportStore({
     load: async (id) => useSnippetStore().load(id)
   },
   settings: {
-    isShutterOn: () => settingOf('shutterSound') === true,
-    maxHeight: () => Number(settingOf('maxExportHeightPx'))
+    isShutterOn: () => useSettingsStore().shutterSound,
+    maxHeight: () => useSettingsStore().maxExportHeightPx
   },
   get camera() {
     return window.api

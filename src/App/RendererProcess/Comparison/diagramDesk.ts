@@ -5,15 +5,12 @@ import { diagramModel } from './diagramModel'
 import { isFullScreen } from '../Presentation/isFullScreen'
 import { persistence } from '../Persistence/persistence'
 import { renderMermaid } from './renderMermaid'
-
-// The settings store, by the one field read: its type is inferred from
-// JavaScript.
-const themeName = (): unknown => Reflect.get(useSettingsStore(), 'theme')
+import { sanitizedSvg } from './sanitizedSvg'
 
 // Drawing a diagram, bound to the app's theme and to Mermaid.
 export const diagramDesk: DiagramDesk = {
-  isDarkApp: () => isDarkTheme(themeName()),
-  draw: renderMermaid,
+  isDarkApp: () => isDarkTheme(useSettingsStore().theme),
+  draw: async (code, mode) => sanitizedSvg(await renderMermaid(code, mode)),
   model: diagramModel,
   isFullScreen,
   persistence

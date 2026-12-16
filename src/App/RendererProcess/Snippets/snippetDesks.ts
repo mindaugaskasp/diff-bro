@@ -11,8 +11,7 @@ import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useUiStore } from '../Window/useUiStore'
 import { vaultStore } from '../Vault/vaultStoreRef'
 
-// The legacy stores, by what the library's composables reach. Their own
-// types are inferred from JavaScript, so each is named here as it is called.
+// The window store, by what the library's composables reach.
 interface Rows {
   sidebarTags: string[]
   ['prefillFillDates']: boolean

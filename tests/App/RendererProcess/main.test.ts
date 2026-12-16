@@ -50,6 +50,10 @@ Reflect.set(window, 'api', {
   }
 })
 document.body.innerHTML = '<div id="app"></div>'
+const idle: (() => void)[] = []
+Reflect.set(window, 'requestIdleCallback', (run: () => void): void => {
+  idle.push(run)
+})
 
 await import('../../../src/App/RendererProcess/main')
 
@@ -62,8 +66,12 @@ describe('the main window', () => {
     expect(document.querySelector('#app .app')).not.toBeNull()
   })
 
-  it('sets Monaco up first and arms the update recovery last', () => {
-    expect(world.order).toEqual(['monaco', 'window', 'update recovery'])
+  it('paints the window and arms the update recovery before Monaco loads, once idle', async () => {
+    expect(world.order).toEqual(['window', 'update recovery'])
+    for (const run of idle) run()
+    await vi.waitFor(() => {
+      expect(world.order).toEqual(['window', 'update recovery', 'monaco'])
+    })
   })
 
   it('speaks the catalogue’s words', () => {

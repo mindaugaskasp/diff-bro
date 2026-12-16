@@ -1,15 +1,14 @@
 <script setup lang="ts">
 // The shell every modal shares: backdrop, header, action row, Escape and a focus trap.
-import { type StyleValue, computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { type StyleValue, computed, onMounted, ref } from 'vue'
 import { presentOf } from '../../Kernel/presentOf'
 import AppIcon from '../Icons/AppIcon.vue'
-import { OPEN_DIALOG_COUNT } from './openDialogCount'
 import type { DialogSize } from './resizeCentered'
 import { RESIZE_GRIPS } from './resizeGrips'
 import { takeFocus } from './takeFocus'
-import { trapTab } from './trapTab'
 import { useBackdropClose } from './useBackdropClose'
 import { useDialogResize } from './useDialogResize'
+import { useModalLayer } from './useModalLayer'
 
 const props = withDefaults(
   defineProps<{
@@ -42,7 +41,12 @@ const props = withDefaults(
     initialSize: null
   }
 )
-const emit = defineEmits<{ close: []; resize: [size: DialogSize] }>()
+// escape: pressed while the dialog keeps Escape for itself (shouldCloseOnEscape off).
+const emit = defineEmits<{
+  close: []
+  resize: [size: DialogSize]
+  escape: [pressed: KeyboardEvent]
+}>()
 
 const panel = ref<HTMLElement | null>(null)
 const isFilling = computed(() => props.isResizable && props.isMaximized)
@@ -69,23 +73,19 @@ const panelStyle = computed<StyleValue>(() => {
 })
 const grips = computed(() => (props.isResizable && !isFilling.value ? RESIZE_GRIPS : []))
 
-function onKeydown(pressed: KeyboardEvent): void {
-  if (pressed.key === 'Escape' && props.shouldCloseOnEscape) {
+useModalLayer({
+  panel,
+  onEscape: (pressed) => {
+    if (!props.shouldCloseOnEscape) {
+      emit('escape', pressed)
+      return
+    }
     pressed.stopPropagation()
     emit('close')
-  } else if (pressed.key === 'Tab' && panel.value) {
-    trapTab(pressed, panel.value)
   }
-}
-
-onMounted(() => {
-  window.addEventListener('keydown', onKeydown, true)
-  OPEN_DIALOG_COUNT.value += 1
-  takeFocus(presentOf(panel.value, 'the dialog panel'))
 })
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown, true)
-  OPEN_DIALOG_COUNT.value = Math.max(0, OPEN_DIALOG_COUNT.value - 1)
+onMounted(() => {
+  takeFocus(presentOf(panel.value, 'the dialog panel'))
 })
 </script>
 

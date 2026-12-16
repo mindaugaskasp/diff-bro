@@ -4,6 +4,7 @@ import { useDiffStore } from '../../../../src/App/RendererProcess/Comparison/use
 import { useShareStore } from '../../../../src/App/RendererProcess/Sharing/useShareStore'
 import { useTabsStore } from '../../../../src/App/RendererProcess/Tabs/useTabsStore'
 import SavedDiffRow from '../../../../src/App/RendererProcess/Vault/SavedDiffRow.vue'
+import { countdownClock } from '../../../../src/App/RendererProcess/Vault/countdownClock'
 import { useStorageFolder } from '../../../../src/App/RendererProcess/Vault/useStorageFolder'
 import { useVaultStore } from '../../../../src/App/RendererProcess/Vault/useVaultStore'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
@@ -98,7 +99,7 @@ describe('SavedDiffRow, a diff of your own', () => {
   it('names its format and how long it has left', async () => {
     const expiresAt = Date.now() + 3 * HOUR
     const mounted = mountRow({ format: 'json', expiresAt })
-    useVaultStore().now = expiresAt - (2 * HOUR + 90_000)
+    countdownClock.value = expiresAt - (2 * HOUR + 90_000)
     await mounted.settle()
     expect(tipOf(mounted, '.row-well')).toBe('Format: json')
     expect(mounted.find('.state-chip').textContent).toBe('2h 1m left')
@@ -220,13 +221,14 @@ describe('SavedDiffRow, new and moved', () => {
 })
 
 describe('SavedDiffRow, dragged', () => {
-  it('carries its id to the pane and its place to the list it reorders in', () => {
+  it('carries its id to the pane and its place to the list it reorders in, by drag or by key', () => {
     const started: unknown[] = []
     const reorder: RowReorderPart = {
       onDragStart: (_moved, row) => started.push(row),
       handlersFor: () => ({}),
       classFor: (group, index) => `in-${group}-${String(index)}`,
-      markerFor: () => ''
+      markerFor: () => '',
+      onRowKey: (_pressed, row) => started.push(['key', row])
     }
     const pinia = createPinia()
     setActivePinia(pinia)
@@ -245,7 +247,13 @@ describe('SavedDiffRow, dragged', () => {
     })
     mounted.find('li.diff').dispatchEvent(press)
     expect([...carried.values()]).toEqual(['["d1"]'])
-    expect(started).toEqual([{ group: 'ownActive', index: 3 }])
+    mounted
+      .find('li.diff')
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true }))
+    expect(started).toEqual([
+      { group: 'ownActive', index: 3 },
+      ['key', { group: 'ownActive', index: 3 }]
+    ])
     expect(mounted.find('li.diff').classList.contains('in-ownActive-3')).toBe(true)
   })
 })

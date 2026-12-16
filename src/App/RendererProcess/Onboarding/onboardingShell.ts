@@ -1,7 +1,6 @@
 import { useUiStore } from '../Window/useUiStore'
 
-// The legacy window store, by what the tours reach. Its own types are
-// inferred from JavaScript, so it is named here as it is called.
+// The window store, by what the tours reach.
 export interface OnboardingShell {
   ['showSettingsDialog']: boolean
   sidebarQuery: string

@@ -85,10 +85,12 @@ function clock({ persistence, desk }: VaultStorePorts): Clock & ThisType<Self> {
       this.entries = savedDiffsFrom(persistence.restore('vault'), untitledDiff())
       this.now = Date.now()
     },
+    // The lists read `now`, so it moves only when something left them.
     tick(): void {
-      this.now = Date.now()
-      const live = this.entries.filter((diff) => isLive(diff, this.now))
+      const now = Date.now()
+      const live = this.entries.filter((diff) => isLive(diff, now))
       if (live.length === this.entries.length) return
+      this.now = now
       this.entries = live
       this.persist()
     }

@@ -198,12 +198,9 @@ describe('mergeWorkbench text size', () => {
 })
 
 describe('mergeWorkbench theme', () => {
-  it('reads the app theme, and nothing when the setting is not a name', () => {
-    const settings = useSettingsStore()
-    Reflect.set(settings, 'theme', 'nord')
+  it('reads the app theme', () => {
+    useSettingsStore().theme = 'nord'
     expect(mergeWorkbench.theme()).toBe('nord')
-    Reflect.set(settings, 'theme', null)
-    expect(mergeWorkbench.theme()).toBe('')
   })
 
   it('tints the editors with the app palette', () => {

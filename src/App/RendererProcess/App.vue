@@ -1,18 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue'
-import {
-  DepsDiffViewer,
-  DiagramDiffViewer,
-  DiffViewer,
-  DiskChangeNotice,
-  FormatHintBanner,
-  MermaidDiagram,
-  PaneLabels,
-  StreamedDiffViewer,
-  StructureDiffViewer
-} from '../../Modules/Comparison/renderer'
-import { SnippetShot } from '../../Modules/ImageExport/renderer'
-import { SpreadsheetDiffViewer } from '../../Modules/Spreadsheet/renderer'
+import { DiskChangeNotice } from '../../Modules/Comparison/renderer'
 import { useSessionPersistence } from '../../Modules/Tabs/renderer'
 import { isMac } from '../../Shared/Ui/Keyboard/isMac'
 import MatrixRain from '../../Shared/Ui/Theme/MatrixRain.vue'
@@ -21,27 +9,20 @@ import { usePasteShortcut } from '../../Shared/Ui/Keyboard/usePasteShortcut'
 import { useTabCycleKeys } from '../../Shared/Ui/Keyboard/useTabCycleKeys'
 import AppDialogs from './Window/AppDialogs.vue'
 import { ProposalBar, ProposalUndoNotice } from './Claude/claudeViews'
-import { codeTokenizer } from './ImageExport/codeTokenizer'
-import StartSurface from './Comparison/ComparisonStartSurface.vue'
-import { comparisonViewerDesk as viewerDesk } from './Comparison/comparisonViewerDesk'
-import { diagramDesk } from './Comparison/diagramDesk'
-import { gridViewerDesk } from './Spreadsheet/gridViewerDesk'
+import { editorViews as EditorViews } from './Editor/editorViews'
+import ComparisonOutlet from './Comparison/ComparisonOutlet.vue'
 import { ReceivedBar } from './LAN/lanViews'
 import { listenToMain } from './WindowApi/listenToMain'
 import MenuBar from './AppMenu/MenuBar.vue'
-import { MergeView } from './Merge/mergeViews'
 import TourLayer from './Onboarding/OnboardingTourLayer.vue'
-import PasteInput from './Comparison/PasteInput.vue'
 import SavedDiffs from './Sidebar/SavedDiffs.vue'
 import { seedFirstRunExamples } from './Onboarding/seedFirstRunExamples'
 import { useDiagramWarmup, useSnippetDiffSync } from './Snippets/snippetComposables'
-import SnippetDocument from './Snippets/SnippetDocument.vue'
 import TopBar from './Toolbar/TopBar.vue'
 import AppUpdatedNotice from './BundleUpdate/UpdatedNotice.vue'
 import { useCommands } from './Command/useCommands'
 import { useDiffStore } from './Comparison/useDiffStore'
 import { useImageExportStore } from './ImageExport/useImageExportStore'
-import { useMergeStore } from './Merge/useMergeStore'
 import { usePasteToCompareStore } from './Comparison/usePasteToCompareStore'
 import { usePresentationKeys } from './Presentation/usePresentationKeys'
 import { useSettingsStore } from './Settings/useSettingsStore'
@@ -50,20 +31,15 @@ import { useTabsStore } from './Tabs/useTabsStore'
 import { useUiStore } from './Window/useUiStore'
 import { useWindowFileDrop } from './Drop/useWindowFileDrop'
 import { useWindowFocusRefresh } from './Window/useWindowFocusRefresh'
-import WaitingForSecond from './Comparison/WaitingForSecond.vue'
-import { useKeptTextViewer } from './Comparison/useKeptTextViewer'
 import AppTooltip from './Window/WindowTooltip.vue'
 
 const store = useDiffStore()
-const merge = useMergeStore()
 const shell = useUiStore()
 const imageExport = useImageExportStore()
 const tabs = useTabsStore()
 tabs.init()
 const settings = useSettingsStore()
 
-const missingSide = computed(() => (store.left ? 'right' : 'left'))
-const loadedSide = computed(() => store.left ?? store.right)
 const { runFromMenu, runCli } = useCommands()
 useTabCycleKeys(runFromMenu)
 
@@ -84,7 +60,6 @@ onMounted(async () => {
 onMounted(seedFirstRunExamples)
 
 const { activeSnippetTab, snippetTabs } = useSnippetTabs()
-const isTextViewerKept = useKeptTextViewer(() => activeSnippetTab.value)
 // Window-level file drops stand down while a document or pane handles its own.
 const isDropSuppressed = computed(
   () =>
@@ -135,67 +110,28 @@ useWindowFocusRefresh()
             v-if="settings.theme === 'matrix' && !store.isReady() && store.mode !== 'paste'"
             is-filling
           />
-          <SnippetDocument
+          <EditorViews.SnippetDocument
             v-for="tab in snippetTabs"
             v-show="tab.id === tabs.activeId"
             :key="tab.id"
             :tab="tab"
           />
+          <ComparisonOutlet :is-snippet-in-front="!!activeSnippetTab" />
 
-          <template v-if="isTextViewerKept">
-            <FormatHintBanner v-if="!activeSnippetTab" :store="store" />
-            <DiffViewer
-              v-show="!activeSnippetTab"
-              :desk="viewerDesk"
-              :is-shown="!activeSnippetTab"
-            />
-          </template>
-          <template v-else-if="activeSnippetTab"></template>
-          <!-- Keyed by file: a second launch must re-seed, not keep stale decorations. -->
-          <MergeView v-else-if="merge.isOpen" :key="merge.fileName" />
-          <PasteInput v-else-if="store.mode === 'paste'" />
-          <template v-else-if="store.isReady()">
-            <DiagramDiffViewer v-if="store.comparableKind() === 'diagram'" :desk="viewerDesk" />
-            <DepsDiffViewer v-else-if="store.comparableKind() === 'deps'" :desk="viewerDesk" />
-            <StructureDiffViewer v-else-if="store.comparableKind() === 'tree'" :desk="viewerDesk" />
-            <StreamedDiffViewer
-              v-else-if="store.comparableKind() === 'streamed'"
-              :desk="viewerDesk"
-            />
-            <SpreadsheetDiffViewer v-else :desk="gridViewerDesk">
-              <template #labels>
-                <PaneLabels class="grid-labels" :store="store" />
-              </template>
-            </SpreadsheetDiffViewer>
-          </template>
-          <WaitingForSecond
-            v-else-if="loadedSide"
-            :name="loadedSide.name"
-            :missing="missingSide"
-            :comparable="store.leftComparable() || store.rightComparable()"
-            @pick="store.pick(missingSide)"
-          />
-          <p v-else-if="store.readingSide" class="pane-status">{{ $t('app.waiting.reading') }}</p>
-          <StartSurface v-else />
-
-          <transition name="fade">
-            <div v-if="store.notice" class="notice">{{ store.notice }}</div>
-          </transition>
+          <div class="notice-live" role="status" aria-live="polite">
+            <transition name="fade">
+              <div v-if="store.notice" class="notice">{{ store.notice }}</div>
+            </transition>
+          </div>
           <ProposalUndoNotice />
 
           <DiskChangeNotice :store="store" />
           <AppUpdatedNotice />
 
-          <SnippetShot
+          <EditorViews.SnippetShotStage
             v-if="imageExport.snippetStage"
-            :store="imageExport"
             :stage="imageExport.snippetStage"
-            :tokenizer="codeTokenizer"
-          >
-            <template #diagram="drawing">
-              <MermaidDiagram :desk="diagramDesk" :debounce="0" v-bind="drawing" />
-            </template>
-          </SnippetShot>
+          />
         </main>
       </div>
     </div>

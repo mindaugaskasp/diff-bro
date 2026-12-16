@@ -7,8 +7,7 @@ import { refusalText } from '../Sharing/refusalText'
 import { storedText } from '../Persistence/storedText'
 import { vaultStore } from '../Vault/vaultStoreRef'
 
-// The legacy UI store, by what the library reaches. Its own type is inferred
-// from JavaScript, so it is named here as it is called.
+// The window store, by what the library reaches.
 interface Rows {
   sidebarTags: string[]
   markNewRow(id: string, panel: string): void
