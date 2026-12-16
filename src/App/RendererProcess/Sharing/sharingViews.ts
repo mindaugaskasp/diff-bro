@@ -1,5 +1,4 @@
-// The Sharing module's views, bound to the app's own stores for the parts of
-// the renderer that are still legacy.
+// The Sharing module's views, bound to the app's own stores.
 export { DEFAULT_TTL_HOURS } from '../../../Modules/Sharing/renderer'
 export { default as AddTrustedKeyDialog } from './SharingAddTrustedKeyDialog.vue'
 export { default as KeysPanel } from './SharingKeysPanel.vue'

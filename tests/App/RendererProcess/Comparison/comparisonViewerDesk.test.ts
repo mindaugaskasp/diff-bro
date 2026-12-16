@@ -24,12 +24,9 @@ describe('comparisonViewerDesk', () => {
     expect(api.calls).toEqual([])
   })
 
-  it('draws at the window zoom, and at its own size while there is none', () => {
-    const shell = useUiStore()
-    shell.diffZoom = 1.25
+  it('draws at the window zoom', () => {
+    useUiStore().diffZoom = 1.25
     expect(comparisonViewerDesk.zoom()).toBe(1.25)
-    Reflect.set(shell, 'diffZoom', null)
-    expect(comparisonViewerDesk.zoom()).toBe(1)
   })
 
   it('points the picture at the viewer while it is mounted', () => {

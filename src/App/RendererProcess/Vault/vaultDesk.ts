@@ -3,8 +3,7 @@ import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useTabsStore } from '../Tabs/useTabsStore'
 import { useUiStore } from '../Window/useUiStore'
 
-// The legacy stores, by what a saved diff reaches. Their own types are
-// inferred from JavaScript, so each is named here as it is called.
+// The library's stores, by what a saved diff reaches.
 interface Snippets {
   registerTags(tags: readonly unknown[], colors?: object): string[]
 }
