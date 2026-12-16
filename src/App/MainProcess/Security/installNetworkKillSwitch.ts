@@ -1,5 +1,5 @@
 import { app, session, type Session } from 'electron'
-import { DEV_URL } from '../Window/devUrl'
+import { devUrl } from '../Window/devUrl'
 
 const LOCAL_SCHEMES = ['file://', 'devtools://', 'blob:', 'data:']
 const DEV_SOCKETS = ['ws://localhost', 'ws://127.0.0.1']
@@ -7,8 +7,10 @@ const DEV_SOCKETS = ['ws://localhost', 'ws://127.0.0.1']
 const NO_DICTIONARY_SOURCE = 'file:///dev/null/'
 
 // Only local schemes load, and the Vite dev server in a dev run.
-const ALLOWED = [...LOCAL_SCHEMES, ...(DEV_URL ? [DEV_URL, ...DEV_SOCKETS] : [])]
-const isAllowed = (url: string): boolean => ALLOWED.some((origin) => url.startsWith(origin))
+function allowedOrigins(): string[] {
+  const served = devUrl()
+  return [...LOCAL_SCHEMES, ...(served ? [served, ...DEV_SOCKETS] : [])]
+}
 
 // The browser process downloads hunspell dictionaries past webRequest, even with
 // the checker off: no language leaves none to fetch, the URL catches a stray one.
@@ -27,7 +29,8 @@ export function installNetworkKillSwitch(): void {
   session.defaultSession.setPermissionRequestHandler((...[, , answer]) => {
     answer(false)
   })
+  const allowed = allowedOrigins()
   session.defaultSession.webRequest.onBeforeRequest((details, answer) => {
-    answer({ cancel: !isAllowed(details.url) })
+    answer({ cancel: !allowed.some((origin) => details.url.startsWith(origin)) })
   })
 }
