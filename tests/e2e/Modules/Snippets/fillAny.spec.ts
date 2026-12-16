@@ -1,13 +1,13 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, newSnippetButton, showPanel, test } from '../../Support/fixtures.ts'
 import { clipboardText } from '../../Support/clipboard.ts'
+import { insertInEditor } from '../../Support/monaco.ts'
 
 async function typeSnippet(page: Page, text: string): Promise<Locator> {
   await showPanel(page, 'snippets')
   await newSnippetButton(page).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.monaco-editor').first().click()
-  await page.keyboard.insertText(text)
+  await insertInEditor(doc, text)
   return doc
 }
 

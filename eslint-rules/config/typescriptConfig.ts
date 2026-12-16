@@ -19,7 +19,7 @@ const ZOD_ENTRY_FILES = ['src/Shared/Kernel/z.ts', 'tests/Shared/Kernel/z.test.t
 // A click on `.editor` does not wait for Monaco's hidden input to take focus.
 const RAW_EDITOR_CLICK = {
   selector:
-    "CallExpression[callee.property.name='click'] CallExpression[callee.property.name='locator'][arguments.0.value='.editor']",
+    "CallExpression[callee.property.name='click'] CallExpression[callee.property.name='locator'][arguments.0.value=/^\\.(monaco-)?editor$/]",
   message: 'Use focusEditor, typeInEditor or insertInEditor from tests/e2e/Support/monaco.ts.'
 }
 

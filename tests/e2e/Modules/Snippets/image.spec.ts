@@ -9,6 +9,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { afterTwoFrames } from '../../Support/frames.ts'
 import { focusEditor, typeInEditor } from '../../Support/monaco.ts'
 
 test.beforeEach(async ({ page }) => {
@@ -172,8 +173,10 @@ test('the live comparison survives the shot, scroll position and all', async ({ 
   await expect(page.locator('.diff-container')).toBeVisible()
 
   await page.locator('.editor.modified .view-line').first().click()
+  const atTop = await modifiedLinesTop(page)
   await page.mouse.wheel(0, 900)
-  await page.waitForTimeout(300)
+  await expect.poll(() => modifiedLinesTop(page)).toBeLessThan(atTop)
+  await afterTwoFrames(page)
   const scrolled = await modifiedLinesTop(page)
 
   const dialog = await shoot(page, DIAGRAM)

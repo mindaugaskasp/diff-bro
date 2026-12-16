@@ -9,6 +9,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { focusEditor } from '../../Support/monaco.ts'
 
 test.skip(PYTHON === null, 'needs python3 on the machine')
 
@@ -34,7 +35,7 @@ async function openScript(app: ElectronApplication, page: Page): Promise<void> {
   await showPanel(page, 'snippets')
   await newSnippetButton(page).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.monaco-editor').first().click()
+  await focusEditor(doc)
   await app.evaluate(({ clipboard }, text) => {
     clipboard.writeText(text)
   }, SCRIPT)
