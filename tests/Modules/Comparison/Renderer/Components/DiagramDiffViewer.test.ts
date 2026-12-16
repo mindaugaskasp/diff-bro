@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Graph } from '../../../../../src/Modules/Comparison/Domain/Diagram/Graph'
 import DiagramDiffViewer from '../../../../../src/Modules/Comparison/Renderer/Components/DiagramDiffViewer.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
@@ -140,11 +140,9 @@ describe('DiagramDiffViewer', () => {
     opened.store.receive('left', { name: 'a.mmd', path: '/a.mmd', content: 'before' })
     opened.store.receive('right', { name: 'b.mmd', path: '/b.mmd', content: 'after' })
     const viewer = mountComponent(DiagramDiffViewer, { desk: opened.desk })
-    await new Promise((resolve) => {
-      setTimeout(resolve, 20)
-    })
+    const drawn = await vi.waitFor(() => viewer.find('.dg-pane svg', SVGElement))
     await viewer.settle()
-    expect(viewer.find('.dg-pane svg', SVGElement).style.width).toBe('')
+    expect(drawn.style.width).toBe('')
   })
 
   it('counts the unchanged nodes it folds away far from a change', async () => {
