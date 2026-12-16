@@ -45,7 +45,7 @@ onMounted(async () => {
           <AppIcon name="copy" />{{ $t('common.copy') }}
         </button>
         <button type="button" class="btn btn-sm" @click="sendKey(store.exportKey)">
-          <AppIcon name="save" />{{ $t('keysPanel.save') }}
+          <AppIcon name="save" />{{ $t('keysPanel.export') }}
         </button>
       </div>
     </section>

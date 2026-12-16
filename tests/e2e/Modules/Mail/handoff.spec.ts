@@ -358,7 +358,7 @@ async function copyToClipboard(app: ElectronApplication, text: string): Promise<
   }, text)
 }
 
-test('Email it opens an UNADDRESSED draft carrying the fingerprint, key staged for pasting', async () => {
+test('Email opens an UNADDRESSED draft carrying the fingerprint, key staged for pasting', async () => {
   test.setTimeout(90_000)
   const dir = freshProfileDir()
   const app = await launchApp(dir)
@@ -370,9 +370,9 @@ test('Email it opens an UNADDRESSED draft carrying the fingerprint, key staged f
     await page.locator('.keys-panel').getByRole('button', { name: 'Share my key' }).click()
     const dialog = page.getByRole('dialog', { name: 'Share my public key' })
     await dialog.getByPlaceholder('e.g. Alice — laptop').fill('E2E mailer')
-    const shownFingerprint = (await dialog.locator('.fp code').innerText()).trim()
+    const shownFingerprint = (await dialog.locator('.fp code').innerText()).replaceAll(' ', '')
 
-    await dialog.getByRole('button', { name: 'Email it' }).click()
+    await dialog.getByRole('button', { name: 'Email', exact: true }).click()
     await expect(dialog).toBeHidden()
 
     const { opened, revealed } = await osCalls(app)

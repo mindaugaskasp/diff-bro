@@ -30,8 +30,8 @@ async function exportKey(
   await stubSaveDialog(app, path)
   await openMenu(page, 'Security', 'My Key', 'Share My Public Key')
   const shareDialog = page.getByRole('dialog', { name: 'Share my public key' })
-  await shareDialog.getByLabel('Name others will see').fill(name)
-  await shareDialog.getByRole('button', { name: /Save to file/ }).click()
+  await shareDialog.getByLabel('Name', { exact: true }).fill(name)
+  await shareDialog.getByRole('button', { name: 'Export…' }).click()
   await expect(page.getByText(/public key was saved/i)).toBeVisible()
   await expect(shareDialog).toBeHidden()
 }
@@ -144,7 +144,7 @@ test('adding your own key is refused', async ({ app, page }) => {
     await openMenu(page, 'Security', 'My Key', 'Share My Public Key')
     const shareDialog = page.getByRole('dialog', { name: 'Share my public key' })
     await shareDialog.getByPlaceholder('e.g. Alice — laptop').fill('Me')
-    await shareDialog.getByRole('button', { name: /Save to file/ }).click()
+    await shareDialog.getByRole('button', { name: 'Export…' }).click()
     await expect(page.getByText(/public key was saved/i)).toBeVisible()
 
     await app.evaluate(({ clipboard }) => {

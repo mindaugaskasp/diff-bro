@@ -25,9 +25,7 @@ const button = (dialog: Dialog, label: string): HTMLButtonElement => {
 }
 
 const handouts = (dialog: Dialog): HTMLButtonElement[] =>
-  ['share.keyDialog.saveToFile', 'share.keyDialog.copyToClipboard', 'share.keyDialog.emailIt'].map(
-    (key) => button(dialog, t(key))
-  )
+  ['keysPanel.export', 'common.copy', 'keysPanel.email'].map((key) => button(dialog, t(key)))
 
 async function rename(dialog: Dialog, label: string): Promise<void> {
   nameField(dialog).value = label
@@ -53,27 +51,47 @@ describe('ShareKeyDialog', () => {
     expect(dialog.findAll('p.fp')).toEqual([])
   })
 
-  it('blocks every hand-out while the name is empty, and says why', async () => {
+  it('blocks every hand-out while the name is empty, and says why once it was typed', async () => {
     const [dialog] = await openDialog()
     await rename(dialog, '  ')
     expect(handouts(dialog).map((shown) => shown.disabled)).toEqual([true, true, true])
     expect(dialog.find('[role="alert"]').textContent).toBe(t('keyName.empty'))
   })
 
+  it('says nothing about a name it opened without until one is typed or Enter pressed', async () => {
+    const [dialog] = await openDialog({ ownLabel: '' })
+    expect(handouts(dialog).every((shown) => shown.disabled)).toBe(true)
+    expect(dialog.findAll('[role="alert"]')).toEqual([])
+    nameField(dialog).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
+    await nextTick()
+    expect(dialog.find('[role="alert"]').textContent).toBe(t('keyName.empty'))
+  })
+
+  it('says straight away when the name it opened with is too long', async () => {
+    const [dialog] = await openDialog({ ownLabel: 'x'.repeat(45) })
+    expect(dialog.find('[role="alert"]').textContent).toBe(t('keyName.tooLong', { max: 40 }))
+  })
+
+  it('carries one field, named Name, and no paragraph of instructions', async () => {
+    const [dialog] = await openDialog()
+    expect(dialog.find('.dialog-body label').textContent.trim()).toBe('Name')
+    expect(dialog.findAll('.dialog-note')).toEqual([])
+  })
+
   it('says when one of the contacts goes by the same name', async () => {
     const [dialog] = await openDialog({
       trusted: [{ fingerprint: 'fp-ben', label: 'Ben', email: null }]
     })
-    expect(dialog.findAll('p.hint')).toHaveLength(1)
+    expect(dialog.findAll('p.hint')).toEqual([])
     await rename(dialog, 'Ben')
     expect(dialog.find('p.hint').textContent).toBe(t('keyName.alsoAContact', { name: 'Ben' }))
     expect(handouts(dialog).every((shown) => !shown.disabled)).toBe(true)
   })
 
   it.each([
-    ['share.keyDialog.saveToFile', 'export', 'shareNotices.keySaved'],
-    ['share.keyDialog.copyToClipboard', 'copy', 'shareNotices.keyCopied'],
-    ['share.keyDialog.emailIt', 'mail', 'shareNotices.keyEmailOpened']
+    ['keysPanel.export', 'export', 'shareNotices.keySaved'],
+    ['common.copy', 'copy', 'shareNotices.keyCopied'],
+    ['keysPanel.email', 'mail', 'shareNotices.keyEmailOpened']
   ])('hands the key out under the name typed: %s', async (label, channel, notice) => {
     const [dialog, world] = await openDialog()
     await rename(dialog, 'Ana desk')
@@ -101,18 +119,18 @@ describe('ShareKeyDialog, while main is at work', () => {
 
   it('stays open to fix a name main refused, and can be tried again', async () => {
     const [dialog, world] = await openDialog({ handoutRefusal: 'name-taken' })
-    button(dialog, t('share.keyDialog.copyToClipboard')).click()
+    button(dialog, t('common.copy')).click()
     await dialog.settle()
     expect(world.notices).toEqual([t('shareNotices.keyNameTaken')])
     expect(world.store.isKeyDialogOpen).toBe(true)
     expect(handouts(dialog).every((shown) => !shown.disabled)).toBe(true)
   })
 
-  it('closes from its ×, and ends its row on Save to file', async () => {
+  it('closes from its ×, and ends its row on Export', async () => {
     const [dialog, world] = await openDialog()
     expect(
       dialog.findAll('.dialog-actions button').map((shown) => shown.textContent.trim())
-    ).toEqual(['Copy to clipboard', 'Email it', 'Save to file…'])
+    ).toEqual(['Copy', 'Email', 'Export…'])
     dialog.find('.dialog-close').click()
     expect(world.store.isKeyDialogOpen).toBe(false)
     expect(world.main.asked).toEqual([])

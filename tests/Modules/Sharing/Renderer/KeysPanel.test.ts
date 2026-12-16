@@ -38,7 +38,7 @@ describe('KeysPanel, this machine’s key', () => {
   it.each([
     ['keysPanel.email', 'mail', 'shareNotices.keyEmailOpened'],
     ['common.copy', 'copy', 'shareNotices.keyCopied'],
-    ['keysPanel.save', 'export', 'shareNotices.keySaved']
+    ['keysPanel.export', 'export', 'shareNotices.keySaved']
   ])('hands the key out under its name: %s', async (label, channel, notice) => {
     const [panel, world] = await openPanel()
     button(panel.find('.key-card'), t(label)).click()

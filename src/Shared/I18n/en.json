@@ -1513,18 +1513,9 @@
     "keyDialog": {
       "eGAliceLaptop": "e.g. Alice — laptop",
       "shareMyPublicKey": "Share my public key",
-      "securityAddTrustedKey": "Security → Trusted Keys → Add Trusted Key…",
-      "nameOthersWillSee": "Name others will see",
-      "shownToWhoeverImportsThis": "Shown to whoever imports this key, so they recognize it's from you. Not secret, and not part of the key's identity.",
       "fingerprint": "Fingerprint {fp}",
-      "saveToFile": "Save to file…",
-      "copyToClipboard": "Copy to clipboard",
-      "intro": "This is {your} public key — hand it to the other person so they can receive diffs you share. To receive {their} diffs, use {menu} on the file {they} send you. You never import your own key.",
-      "your": "your",
-      "their": "their",
-      "they": "they",
-      "emailIt": "Email it",
-      "emailItTip": "Open your mail app with the key file on the clipboard, ready to paste"
+      "emailItTip": "Open your mail app with the key file on the clipboard, ready to paste",
+      "name": "Name"
     },
     "trustedKeyRow": {
       "nameExampleCom": "name{'@'}example.com",
@@ -2083,7 +2074,7 @@
     "addFromClipboardTip": "Add a key someone sent you as text — copy it first",
     "yourKey": "Your key",
     "email": "Email",
-    "save": "Export as file",
+    "export": "Export…",
     "add": "Add",
     "trusted": "Trusted · {n}",
     "shareWithSomeone": "Share diffs with someone",
