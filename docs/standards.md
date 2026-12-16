@@ -221,7 +221,8 @@ regression test from decoration.
      claude.ai allowlist (`isClaudeUrl.ts`), a URL snippet's link against an
      http(s)-only scheme check (`isSafeExternalUrl.ts`). The scheme check is the
      fence: openExternal will otherwise open a local file, run a script handler,
-     or launch another application. It reaches `openExternal` through the port
+     or launch another application. The confirmation shows, and openExternal
+     receives, the parser's `href`, host in punycode, never the raw string. It reaches `openExternal` through the port
      `Links/linkPortsOf.ts` takes from the mail lender.
    - **The mail hand-off** — `Mail/mailLent.ts` lends the call to
      `src/Modules/Mail` (`MailHandoffService`). The `mailto:` is BUILT in main
