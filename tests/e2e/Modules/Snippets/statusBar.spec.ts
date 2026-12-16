@@ -7,6 +7,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { focusEditor, insertInEditor } from '../../Support/monaco.ts'
 
 async function openSnippet(page: Page): Promise<Locator> {
   await showPanel(page, 'snippets')
@@ -45,7 +46,7 @@ test('while editing, the bar follows the caret', async ({ page }) => {
   await openSnippet(page)
   await editInPlace(page)
   const edit = page.getByRole('region', { name: 'Edit snippet' })
-  await edit.locator('.editor').click()
+  await focusEditor(edit)
   await page.keyboard.press('End')
   const caretAt = async (): Promise<{ line: number; col: number }> => {
     const match = /Ln (\d+), Col (\d+)/.exec((await statusBar(page).textContent()) ?? '')
@@ -83,8 +84,7 @@ test('the name field no longer carries its own template-tags link', async ({ pag
 test('a Mermaid hexagon is not a template tag, and copies without a fill-in', async ({ page }) => {
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.editor').click()
-  await page.keyboard.insertText('flowchart TD\n  A{{Decide}} --> B')
+  await insertInEditor(doc, 'flowchart TD\n  A{{Decide}} --> B')
   await expect(statusBar(page)).toContainText('Mermaid')
   await expect(statusBar(page).getByRole('button', { name: /template tag/i })).toHaveCount(0)
 
@@ -95,8 +95,7 @@ test('a Mermaid hexagon is not a template tag, and copies without a fill-in', as
 test('a snippet with no fill-ins shows no template tags control', async ({ page }) => {
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.editor').click()
-  await page.keyboard.insertText('kubectl rollout restart deployment/api')
+  await insertInEditor(doc, 'kubectl rollout restart deployment/api')
   await expect(statusBar(page)).toContainText(/1 line/)
   await expect(statusBar(page).getByRole('button', { name: /template tag/i })).toHaveCount(0)
 

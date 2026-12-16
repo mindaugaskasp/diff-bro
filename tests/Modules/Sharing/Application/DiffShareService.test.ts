@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { DiffShareService } from '../../../../src/Modules/Sharing/Application/DiffShareService'
 import { sealing } from '../../../../src/Modules/Sharing/Infrastructure/Sealing/sealing'
@@ -80,7 +81,9 @@ describe('DiffShareService', () => {
     expect(written).toMatchObject({ ok: true, recipients: [ben.entry, ana.entry] })
     const [[path, text] = ['', '']] = [...world.texts]
     expect(written).toMatchObject({ path })
-    expect(path).toBe(`/out/${sealing.shareFilename(JSON.parse(text))}`)
+    const ciphertext: unknown = Reflect.get(Object(JSON.parse(text)), 'ciphertext')
+    const digest = createHash('sha256').update(String(ciphertext)).digest('hex')
+    expect(path).toBe(`/out/${digest.slice(0, 32)}.diffbro`)
     expect(world.shown).toEqual([
       {
         title: 't:dialog.shareSealedDiff:2',
@@ -167,6 +170,38 @@ describe('DiffShareService', () => {
     await rotationOver(world).rotate()
     world.readable.add(path)
     expect(await diffsOver(world).droppedDiff(path)).toMatchObject({ ok: true, from: 'Ana' })
+  })
+
+  it('signs with the new key after a rotation, which the old key cannot verify', async () => {
+    const sender = { ...newWorld(), saved: '/out/x.diffbro' }
+    const before = (await storeOver(sender).identity()).pub
+    const receiver = newWorld()
+    const own = (await storeOver(receiver).identity()).pub
+    sender.trusted = [{ ...own, label: 'Ben' }]
+    await rotationOver(sender).rotate()
+    const identity = await storeOver(sender).identity()
+    const after = identity.pub
+    const sealable = { entry: entryNow(), fingerprints: own.fingerprint, identity }
+    const written = await diffsOver(sender).sealAndWrite(sealable)
+    if (!written.ok) throw new Error('not written')
+    receiver.texts.set(written.path, sender.texts.get(written.path) ?? '')
+    receiver.readable.add(written.path)
+    const openedTrusting = async (signer: object): Promise<unknown> => {
+      receiver.trusted = [{ ...signer, label: 'Ana' }]
+      return diffsOver(receiver).droppedDiff(written.path)
+    }
+
+    expect(after.fingerprint).not.toBe(before.fingerprint)
+    expect(await openedTrusting(before)).toEqual({
+      error: 'unknown-signer',
+      signer: after.fingerprint
+    })
+    // The old keys under the new fingerprint: refused before any signature is checked.
+    expect(await openedTrusting({ ...before, fingerprint: after.fingerprint })).toEqual({
+      error: 'bad-trusted-key',
+      from: 'Ana'
+    })
+    expect(await openedTrusting(after)).toMatchObject({ ok: true, signer: after.fingerprint })
   })
 
   it('refuses a file that was renamed before any crypto runs on it', async () => {

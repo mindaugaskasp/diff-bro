@@ -15,6 +15,7 @@ import {
   test
 } from '../../Support/fixtures.ts'
 import { ELECTRON_BINARY, MAIN_ENTRY, launchEnv } from '../../Support/secondLaunch.ts'
+import { runSecondInstance } from '../../Support/runSecondInstance.ts'
 
 skipUnlessWindowsMayShow('a second instance raises the main window')
 
@@ -30,20 +31,8 @@ interface CliOutput {
 }
 
 // Run FROM a directory when one is named: the only way to exercise a relative path.
-function runCli(profileDir: string, args: readonly string[], cwd?: string): Promise<void> {
-  const env = launchEnv(profileDir)
-  return new Promise((resolve) => {
-    const child = spawn(ELECTRON_BINARY, [MAIN_ENTRY, `--user-data-dir=${profileDir}`, ...args], {
-      env,
-      stdio: 'ignore',
-      ...(cwd === undefined ? {} : { cwd })
-    })
-    child.on('exit', () => {
-      resolve()
-    })
-    setTimeout(resolve, 8000)
-  })
-}
+const runCli = (profileDir: string, args: readonly string[], cwd?: string): Promise<void> =>
+  runSecondInstance(profileDir, cwd ?? process.cwd(), args)
 
 // The output is what matters here. Answers are piped in and stdin ended, the way
 // `cat x | cmd` gives it; a stream left open makes the read wait forever.

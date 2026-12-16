@@ -1,4 +1,5 @@
 import { type Pinia, createPinia } from 'pinia'
+import { ok } from '../../../../../src/Shared/Kernel/ok'
 import { createSnippetStore } from '../../../../../src/Modules/Snippets/Renderer/Library/createSnippetStore'
 import type {
   SnippetStore,
@@ -24,14 +25,17 @@ const refuseCall = (): never => {
 function portsOver(kept: Kept, writes: unknown[]): SnippetStorePorts {
   return {
     client: { exportSnippets: refuseCall, importSnippets: refuseCall },
-    cipher: { seal: refuseCall, open: refuseCall },
+    cipher: {
+      seal: async (text) => Promise.resolve(ok({ iv: 'iv', ['data']: text })),
+      open: async (box) => Promise.resolve(ok(box.data))
+    },
     persistence: {
       restore: () => ({ tags: kept.tags ?? {}, entries: kept.entries ?? [] }),
       persist: (_name, library): void => void writes.push(library)
     },
     desk: {
       detect: () => 'text',
-      bindingOf: refuseCall,
+      bindingOf: (bound) => Object.values(bound).join('|'),
       pickTextFile: refuseCall,
       trustedKeys: refuseCall,
       refusalText: refuseCall,

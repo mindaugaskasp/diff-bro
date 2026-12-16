@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { diffWorkbooks } from '../../../../src/Modules/Spreadsheet/renderer'
+import { t } from '../../../../src/Shared/Ui/Locale/t'
 import { fileAt, openComparison } from '../../../Characterisation/Comparison/storeSubject'
 
 const WORKBOOK = { path: '/tmp/book.xlsx', name: 'book.xlsx', kind: 'spreadsheet', sheets: [] }
@@ -11,6 +13,25 @@ describe('a side that holds no text', () => {
     await store.exportDiff()
     expect(world.exports.map((one) => one.name)).toEqual(['book.xlsx-vs-b.txt'])
     expect(world.exports[0]?.text).toContain('only line')
+  })
+})
+
+describe('an export main could not write where the person chose', () => {
+  it('says so, for the page and for the change register alike', async () => {
+    const { store, world } = openComparison()
+    world.exportAnswer = { ok: false, error: 'not-written' }
+    store.receive('left', fileAt('a.txt', 'one'))
+    store.receive('right', fileAt('b.txt', 'two'))
+    await store.exportDiff()
+    const onPage = store.notice
+    store.showNotice('')
+    const sheets = diffWorkbooks(
+      [{ name: 'S', rows: [['K'], ['a']] }],
+      [{ name: 'S', rows: [['K'], ['b']] }]
+    )
+    await store.exportChangeRegister(sheets)
+    const notWritten = t('exportNotices.notWritten')
+    expect([onPage, store.notice]).toEqual([notWritten, notWritten])
   })
 })
 

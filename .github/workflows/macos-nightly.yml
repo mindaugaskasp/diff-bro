@@ -1,0 +1,51 @@
+name: macOS nightly
+
+# The macOS-only window lifecycle (the app alive with no main window, the
+# appearance pane's native bits) cannot exist on Linux, so those specs skip in
+# every other job and were proven only by hand. A runner has no one's screen to
+# put a window on, so they run here with real windows, beside the unit suite on
+# the platform the release is built for.
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  darwin:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.24.0
+          cache: npm
+      - run: npm install -g npm@11 --no-fund --no-audit
+      - run: npm ci --no-fund
+      - name: Unit tests on macOS
+        run: npx vitest run
+      - name: Fetch the Electron binary
+        run: node -e "require('electron')"
+      - run: npm run build
+      # Found by what the spec says of itself, so a new darwin-gated spec joins without an edit here.
+      - name: The darwin-gated e2e specs, with real windows
+        env:
+          E2E_VISIBLE: '1'
+          E2E_WORKERS: '1'
+        run: |
+          specs=$(grep -rlE "platform (!==|===) 'darwin'" tests/e2e --include='*.spec.ts')
+          echo "$specs"
+          npx playwright test $specs
+      - name: Upload traces
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: macos-nightly
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14

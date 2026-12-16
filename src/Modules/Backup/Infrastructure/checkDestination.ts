@@ -7,6 +7,9 @@ function isInside(child: string, parent: string): boolean {
   return between === '' || (!between.startsWith('..') && !isAbsolute(between))
 }
 
+// A UNC or device path makes the OS reach a file server before anything is written.
+const isNetworkPath = (path: string): boolean => /^[\\/]{2}/.test(path)
+
 function existingProblem(target: string): string | null {
   if (!existsSync(target)) return null
   return statSync(target).isDirectory()
@@ -25,6 +28,9 @@ function parentProblem(parent: string): string | null {
 export function checkDestination(target: string, appDirectory: string): string | null {
   if (target.trim() === '') return 'backup needs a path to write to.'
   const absolute = resolve(target)
+  if (isNetworkPath(target) || isNetworkPath(absolute)) {
+    return 'That is a network path — pick a folder on this computer.'
+  }
   if (isInside(absolute, resolve(appDirectory))) {
     return 'That path is inside Diff Bro’s own data directory — pick somewhere else.'
   }

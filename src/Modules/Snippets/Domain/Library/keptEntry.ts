@@ -21,7 +21,8 @@ function optionalFields(kept: Fields): Partial<SnippetEntry> {
   return {
     ...Object.fromEntries([...texts, ...numbers].map((name) => [name, kept[name]])),
     ...(Array.isArray(kept['vars']) ? { vars: textsOf(kept['vars']) } : {}),
-    ...(typeof kept['favorite'] === 'boolean' ? { ['favorite']: kept['favorite'] } : {})
+    ...(typeof kept['favorite'] === 'boolean' ? { ['favorite']: kept['favorite'] } : {}),
+    ...(kept['binding'] === 2 ? { binding: 2 as const } : {})
   }
 }
 

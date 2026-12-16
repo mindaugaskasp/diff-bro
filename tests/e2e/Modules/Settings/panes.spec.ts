@@ -89,6 +89,15 @@ test('the dialog keeps one height across every pane', async ({ page }) => {
   expect(isScrolling).toBe(true)
 })
 
+// 3a406d5e grew the pane and left the dialog short of the height asked for, as the
+// header and actions keep theirs. The share of the window is the design's, not a pixel count.
+test('at the default window the dialog takes most of the window height', async ({ page }) => {
+  await openSettings(page)
+  const dialog = page.getByRole('dialog', { name: 'Settings' })
+  const viewportHeight = await page.evaluate(() => innerHeight)
+  expect((await boundsOf(dialog)).height / viewportHeight).toBeGreaterThan(0.65)
+})
+
 // The thumb was border-grey on a transparent track, invisible exactly when more lay below.
 test('the pane that scrolls says so: a real gutter and a visible bar', async ({ page }) => {
   const dialog = await openSettingsPage(page, 'Storage')

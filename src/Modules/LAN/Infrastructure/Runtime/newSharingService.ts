@@ -1,7 +1,7 @@
 import type { Runtime } from '../../Application/Runtime'
 import { SharingService } from '../../Application/SharingService'
 import type { TrustedSendersService } from '../../Application/TrustedSendersService'
-import { connectTo } from '../Connection/connectTo'
+import { connectToPeer } from '../Connection/connectToPeer'
 import { frameCrypto } from '../FrameCrypto/frameCrypto'
 import type { LanPorts } from './LanPorts'
 import { OfferInboxGateway } from '../Storage/OfferInboxGateway'
@@ -26,7 +26,7 @@ export function newSharingService({ ports, senders, ...said }: Wiring): SharingS
     inbox: new OfferInboxGateway(() => profileFile('lan-inbox')),
     pending: new PendingNoticesGateway(() => profileFile('lan-notices.json')),
     crypto: frameCrypto,
-    connect: ports.connect ?? connectTo,
+    connect: ports.connect ?? connectToPeer,
     sockets: ports.sockets,
     tellWindows,
     ...said,

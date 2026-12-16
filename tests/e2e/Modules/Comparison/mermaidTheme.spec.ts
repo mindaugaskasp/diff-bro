@@ -10,6 +10,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { afterTwoFrames } from '../../Support/frames.ts'
 import { boxOf } from '../../Support/boxOf.ts'
 
 // jsdom renders no SVG; a computed background and a resolved label fill are measurable here.
@@ -187,7 +188,7 @@ test('the diagram never sits on a ground it was not drawn for', async ({ app, pa
   const host = editor.locator('.mmd-preview .host')
   await expect(editor.locator('.mmd-preview .mermaid-diagram svg').first()).toBeVisible()
   expect(await host.getAttribute('data-paper')).toBeNull()
-  await page.waitForTimeout(400)
+  await afterTwoFrames(page)
 
   const probe = await page.evaluateHandle(() => {
     const samples: InkSample[] = []
@@ -209,7 +210,12 @@ test('the diagram never sits on a ground it was not drawn for', async ({ app, pa
 
   await themeButton(editor, 'Light').click()
   await expect(host).toHaveAttribute('data-paper', 'light')
-  await page.waitForTimeout(1200)
+  // Done once the diagram has been redrawn for the light paper: its latest ink reads on it.
+  const latest = async (): Promise<number> => {
+    const last = await probe.evaluate((running) => running.samples.at(-1) ?? null)
+    return last === null ? 0 : contrastBetween(last.ink, last.ground)
+  }
+  await expect.poll(latest).toBeGreaterThan(3)
 
   const samples = await probe.evaluate((running) => {
     window.clearInterval(running.timer)

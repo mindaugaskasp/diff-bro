@@ -204,9 +204,12 @@ function outletOf(world: World): OutletPort {
       if (world.isClipboardWorking) world.copiedFiles.push({ name, content })
       return Promise.resolve(world.isClipboardWorking ? name : null)
     },
-    exportText: async (asked): Promise<{ ok: boolean }> => {
+    exportText: async (asked): Promise<{ ok: boolean; isUnwritable: boolean }> => {
       world.exports.push(asked)
-      return Promise.resolve({ ok: world.exportAnswer?.['ok'] === true })
+      return Promise.resolve({
+        ok: world.exportAnswer?.['ok'] === true,
+        isUnwritable: world.exportAnswer?.['error'] === 'not-written'
+      })
     },
     patchFileName
   }

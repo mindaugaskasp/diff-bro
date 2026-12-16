@@ -124,6 +124,13 @@ describe('what it hears', () => {
     expect(wire.sent).toEqual([])
   })
 
+  it('drops a packet from the loopback: another program on this machine is no peer', async () => {
+    const { wire, peers } = await openedWire()
+    wire.receive(theirs(), '127.0.0.1')
+    wire.receive(theirs(), '::1')
+    expect(peers).toEqual([])
+  })
+
   it('ignores bytes that are no packet', async () => {
     const { wire, peers } = await openedWire()
     wire.receive(Buffer.from('nope'), '192.168.1.9')

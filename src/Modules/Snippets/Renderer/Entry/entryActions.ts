@@ -4,10 +4,12 @@ import { formatTagFor } from '../../Domain/Tag/formatTagFor'
 import type { SnippetEntry } from '../../Domain/Library/SnippetEntry'
 import { createEntry } from './createEntry'
 import { editedFields } from './editedFields'
+import { entryBinding } from './entryBinding'
+import { isRebound } from './isRebound'
 import type { Box } from '../Library/SnippetDesk'
 import type { EntryActions, SnippetSelf, SnippetStorePorts } from '../Library/SnippetStore'
 
-type Writing = Pick<EntryActions, 'create' | 'update'>
+type Writing = Pick<EntryActions, 'create' | 'update' | 'setSnippetSecret'>
 type Opening = Pick<EntryActions, 'load' | 'loadVersion'>
 type Placing = Pick<EntryActions, 'remove' | 'toggleFavorite' | 'reorder'>
 
@@ -28,7 +30,35 @@ const entryById = (entries: readonly SnippetEntry[], id: string | null): Identif
   entries.find((kept): kept is Identified => kept.id === id)
 
 function bindingFor({ desk }: SnippetStorePorts, entry: Identified): string {
-  return desk.bindingOf(entry.id, entry.aadSalt ?? '', entry.createdAt ?? 0)
+  return entryBinding(desk, entry)
+}
+
+// An entry is moved to the binding that holds its flag before the flag changes.
+async function isBoundTo(
+  ...[self, ports, entry, isSecretAsked]: [
+    SnippetSelf,
+    SnippetStorePorts,
+    Identified,
+    boolean | undefined
+  ]
+): Promise<boolean> {
+  const isSecret = isSecretAsked ?? entry.secret
+  if (entry.binding === 2 && entry.secret === isSecret) return true
+  return isRebound(self, ports, entry, isSecret)
+}
+
+// What an opened entry's content tells: dropped when it did not open under a
+// key that works, else what it says of itself kept, and an older entry moved
+// to the binding that holds its flag.
+async function keepOpened(
+  ...[self, ports, entry, content]: [SnippetSelf, SnippetStorePorts, Identified, string | null]
+): Promise<void> {
+  if (content === null) {
+    self.remove(entry.id)
+    return
+  }
+  keepDerived(self, entry, derivedFrom(entry, content, ports.desk.detect))
+  if (entry.binding !== 2 && (await isRebound(self, ports, entry, entry.secret))) self.persist()
 }
 
 function creating(ports: SnippetStorePorts): Pick<EntryActions, 'create'> & ThisType<SnippetSelf> {
@@ -47,7 +77,7 @@ function editing(ports: SnippetStorePorts): Pick<EntryActions, 'update'> & ThisT
   return {
     async update(id, change): Promise<void> {
       const entry = entryById(this.entries, id)
-      if (!entry) return
+      if (!entry || !(await isBoundTo(this, ports, entry, change.isSecret))) return
       const sealed = await cipher.seal(change.content, bindingFor(ports, entry))
       if (!sealed.ok) {
         this.keyError = sealed.error
@@ -67,8 +97,20 @@ function editing(ports: SnippetStorePorts): Pick<EntryActions, 'update'> & ThisT
   }
 }
 
+function masking(
+  ports: SnippetStorePorts
+): Pick<EntryActions, 'setSnippetSecret'> & ThisType<SnippetSelf> {
+  return {
+    async setSnippetSecret(id, isSecret): Promise<void> {
+      const entry = entryById(this.entries, id)
+      if (entry?.secret === isSecret || !entry) return
+      if (await isRebound(this, ports, entry, isSecret)) this.persist()
+    }
+  }
+}
+
 function opening(ports: SnippetStorePorts): Opening & ThisType<SnippetSelf> {
-  const { cipher, desk } = ports
+  const { cipher } = ports
   return {
     async load(id): Promise<string | null> {
       const entry = entryById(this.entries, id)
@@ -76,9 +118,7 @@ function opening(ports: SnippetStorePorts): Opening & ThisType<SnippetSelf> {
       const opened = await cipher.open(boxOf(entry), bindingFor(ports, entry))
       this.keyError = opened.ok ? null : opened.error
       if (!opened.ok) return null
-      // It does not open under a key that works: tampered or corrupted.
-      if (opened.value === null) this.remove(entry.id)
-      else keepDerived(this, entry, derivedFrom(entry, opened.value, desk.detect))
+      await keepOpened(this, ports, entry, opened.value)
       return opened.value
     },
     async loadVersion(id, index): Promise<string | null> {
@@ -135,5 +175,11 @@ function placing(): Placing & ThisType<SnippetSelf> {
 export function entryActions(
   ports: SnippetStorePorts
 ): Writing & Opening & Placing & ThisType<SnippetSelf> {
-  return { ...creating(ports), ...editing(ports), ...opening(ports), ...placing() }
+  return {
+    ...creating(ports),
+    ...editing(ports),
+    ...masking(ports),
+    ...opening(ports),
+    ...placing()
+  }
 }

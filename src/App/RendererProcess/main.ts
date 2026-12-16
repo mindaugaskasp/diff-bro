@@ -6,6 +6,7 @@ import { installUpdateRecovery } from './BundleUpdate/installUpdateRecovery'
 import { installWindowErrorHandlers } from './ErrorLog/installWindowErrorHandlers'
 import { vueErrorHandler } from './ErrorLog/vueErrorHandler'
 import { warmMonaco } from './Editor/warmMonaco'
+import { installStoreFailureNotice } from './Window/installStoreFailureNotice'
 import '../../Shared/Ui/GlobalStyles/tokens.css'
 import '../../Shared/Ui/GlobalStyles/themes.css'
 import '../../Shared/Ui/GlobalStyles/base.css'
@@ -21,6 +22,7 @@ app.use(appI18n)
 // Set before the mount, so even a startup failure logs.
 app.config.errorHandler = vueErrorHandler(pinia)
 installWindowErrorHandlers(pinia)
+installStoreFailureNotice(pinia)
 app.mount('#app')
 warmMonaco()
 installUpdateRecovery()

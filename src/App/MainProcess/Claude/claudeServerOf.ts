@@ -1,6 +1,11 @@
 import { type ServerPorts, inboxDirectoryOf, mcpSession } from '../../../Modules/Claude/index'
 import { diffLines, toUnifiedDiff } from '../../../Modules/Comparison/index'
-import { diffBinding, openText, snippetBinding } from '../../../Modules/Vault/index'
+import {
+  diffBinding,
+  openText,
+  snippetBinding,
+  snippetBindingV2
+} from '../../../Modules/Vault/index'
 import { inboxOf } from './inboxOf'
 import type { LegacyClaudeServer } from './LegacyClaude'
 
@@ -21,7 +26,15 @@ function libraryOf(legacy: LegacyClaudeServer): Library {
     snippetsText: () => legacy.snippetsText(),
     vaultText: () => legacy.vaultText(),
     openedText: (key, entry, aad) => openText(key, entry, aad),
-    snippetAad: (entry) => snippetBinding(entry['id'], entry['aadSalt'], entry['createdAt']),
+    snippetAad: (entry) =>
+      entry['binding'] === 2
+        ? snippetBindingV2({
+            id: entry['id'],
+            salt: entry['aadSalt'],
+            createdAt: entry['createdAt'],
+            isSecret: entry['secret'] === true
+          })
+        : snippetBinding(entry['id'], entry['aadSalt'], entry['createdAt']),
     diffAad: (entry) =>
       diffBinding(entry['id'], entry['createdAt'], entry['expiresAt'], entry['from'])
   }

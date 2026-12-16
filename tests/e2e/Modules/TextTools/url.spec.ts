@@ -1,4 +1,5 @@
 import { expect, openMenu, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 // The URL tool is a rich panel (ToolUrl): explicit encode/decode with a
 // component/full-URI toggle, and an editable query-param table that rebuilds the URL live.
@@ -38,6 +39,5 @@ test('the editable query-param table rebuilds the URL live and copies it', async
   await expect(rebuilt).toHaveText('https://x.io/p?q=a%20%26%20b&utm=a')
 
   await dlg.locator('.tur-params .tur-copy').click()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toBe('https://x.io/p?q=a%20%26%20b&utm=a')
+  await expect.poll(() => clipboardText(app)).toBe('https://x.io/p?q=a%20%26%20b&utm=a')
 })

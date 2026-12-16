@@ -28,6 +28,11 @@ describe('NodeCipherGateway', () => {
     expect(cipher.open(key, cipher.seal(key, ''))).toBe('')
   })
 
+  it('refuses a tag cut short, though GCM would check the bytes it has', () => {
+    const sealed = cipher.seal(key, 'secret')
+    expect(() => cipher.open(key, { ...sealed, tag: sealed.tag.subarray(0, 4) })).toThrow()
+  })
+
   it('refuses a tag, a ciphertext or a key that is not the one sealed with', () => {
     const sealed = cipher.seal(key, 'secret')
     expect(() => cipher.open(key, { ...sealed, tag: flipFirstBit(sealed.tag) })).toThrow()

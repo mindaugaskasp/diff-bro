@@ -1,7 +1,6 @@
 import type { PathRefusal, ProgramFinder } from '../Application/Ports/ProgramFinder'
 import { isTrap } from '../Domain/Program/isTrap'
 import type { Language } from '../Domain/Language/Language'
-import { newestFirst } from '../Domain/Program/newestFirst'
 import type { Program } from '../Domain/Program/Program'
 import { candidatePaths } from './candidatePaths'
 import type { Files } from './Files'
@@ -16,7 +15,8 @@ export interface Finding {
 }
 
 // Finds installed interpreters without a shell: PATH plus fixed folders, read
-// from the disk, and each one found asked for its version.
+// from the disk, and each one found asked for its version. They stay in PATH
+// order, so the first, the one adopted, is the one a shell would run.
 export class ProgramFinderGateway implements ProgramFinder {
   public constructor(private readonly finding: Finding) {}
 
@@ -32,9 +32,7 @@ export class ProgramFinderGateway implements ProgramFinder {
         version: await versionOf(path, language)
       }))
     )
-    return newestFirst(
-      probed.flatMap(({ path, version }) => (version === null ? [] : [{ path, version }]))
-    )
+    return probed.flatMap(({ path, version }) => (version === null ? [] : [{ path, version }]))
   }
 
   public isProgram(path: string): boolean {

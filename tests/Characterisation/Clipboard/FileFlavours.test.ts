@@ -395,7 +395,7 @@ describe('the PowerShell hand-off', () => {
 
   it('runs powershell single-threaded, with no profile and no prompt', () => {
     const { command, args } = decodeCommand()
-    expect(command).toBe('powershell.exe')
+    expect(command).toBe(String.raw`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`)
     expect(args.slice(0, 4)).toEqual(['-NoProfile', '-NonInteractive', '-STA', '-EncodedCommand'])
     expect(args).toHaveLength(5)
   })

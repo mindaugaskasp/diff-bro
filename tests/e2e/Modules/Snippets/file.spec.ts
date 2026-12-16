@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
@@ -13,6 +13,8 @@ import {
   stubSaveDialog,
   test
 } from '../../Support/fixtures.ts'
+import { fileText } from '../../Support/fileText.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 const more = (page: Page): Locator =>
   docActions(page).getByRole('button', { name: 'More snippet actions' })
@@ -30,8 +32,8 @@ async function newSnippet(
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
   await doc.getByPlaceholder('Snippet name…').fill(name)
-  await doc.locator('.editor').click()
-  await page.keyboard.type(body)
+  await typeInEditor(doc, body)
+  await expect(doc.locator('.view-lines')).toContainText(body)
   if (isSecret) {
     await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
     await markSecret(page, name)
@@ -58,7 +60,7 @@ test('Save as file writes what the tab shows to the path the user picks', async 
     await more(page).click()
     await page.getByRole('menuitem', { name: /Export as file/ }).click()
 
-    await expect.poll(() => readFileSync(out, 'utf-8')).toBe('unsaved but on screen')
+    await expect.poll(() => fileText(out)).toBe('unsaved but on screen')
     const options = await app.evaluate((): unknown => Reflect.get(globalThis, '__saveOpts'))
     expect(defaultPathOf(options)).toBe('Release-notes.txt')
   } finally {
@@ -73,7 +75,7 @@ test('the File menu saves the snippet in front as a file too', async ({ app, pag
     await newSnippet(page, { name: 'From the menu', body: 'menu body' })
     await stubSaveDialog(app, out)
     await openMenu(page, 'File', 'Export', 'Snippet as File')
-    await expect.poll(() => readFileSync(out, 'utf-8')).toBe('menu body')
+    await expect.poll(() => fileText(out)).toBe('menu body')
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

@@ -14,6 +14,7 @@ import {
   snippetDoc,
   test
 } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 import { focusEditor } from '../../Support/monaco.ts'
 import { boxOf } from '../../Support/boxOf.ts'
 
@@ -49,12 +50,17 @@ async function editSnippet(page: Page, name: string, body: string): Promise<void
   await page.keyboard.type(body)
   // The 5 s autosave can land first and leave Save disabled; Escape then returns to viewing.
   const save = docActions(page).getByRole('button', { name: 'Save', exact: true })
-  const isSaved = await save.click({ timeout: 2000 }).then(
-    () => true,
-    () => false
-  )
-  if (!isSaved) await page.keyboard.press('Escape')
-  await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
+  const viewing = page.getByRole('region', { name: 'Snippet', exact: true })
+  await expect(async () => {
+    if (!(await viewing.isVisible())) {
+      const isSaved = await save.click({ timeout: 2000 }).then(
+        () => true,
+        () => false
+      )
+      if (!isSaved) await page.keyboard.press('Escape')
+    }
+    await expect(viewing).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 15_000 })
 }
 
 async function openHistory(page: Page, name: string): Promise<Locator> {
@@ -117,7 +123,7 @@ test('two edits become two versions, each diffed against its predecessor', async
   })
   await dialog.getByRole('button', { name: 'Copy this version' }).click()
   await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible()
-  expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe('replicas: 1')
+  await expect.poll(() => clipboardText(app)).toBe('replicas: 1')
 })
 
 test('a name-only edit adds no version', async ({ page }) => {
@@ -154,7 +160,7 @@ test("a secret snippet's history opens masked, copies masked, reveals on demand"
   })
   await dialog.getByRole('button', { name: 'Copy this version' }).click()
   await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible()
-  expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe('sk-live-OLD')
+  await expect.poll(() => clipboardText(app)).toBe('sk-live-OLD')
   await expect(dialog.locator('.secret-mask')).toBeVisible()
 
   await dialog.getByRole('button', { name: 'Show', exact: true }).click()

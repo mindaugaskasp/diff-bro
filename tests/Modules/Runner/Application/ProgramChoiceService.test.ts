@@ -47,14 +47,22 @@ describe('ProgramChoiceService', () => {
     })
   })
 
-  it('checks a typed path before asking, and asks before running it', async () => {
+  it.each([
+    ['a bare name', 'php', 'not-absolute'],
+    ['a network share', '//host/share/php', 'not-absolute'],
+    ['an absolute path that is no program', '/bin/nothing', 'not-a-program']
+  ])('refuses %s before asking anything', async (...[, path, error]) => {
     const ports = fakes()
+    ports.finder.programs = [{ path: '/bin/php', version: '8.3.6' }]
     const choice = new ProgramChoiceService(ports)
-    expect(await choice.usePath({ language: 'php', path: 'php' }, 'a')).toEqual({
-      ok: false,
-      error: 'not-absolute'
-    })
+    expect(await choice.usePath({ language: 'php', path }, 'a')).toEqual({ ok: false, error })
     expect(ports.asking.asked).toEqual([])
+  })
+
+  it('asks before running a typed program', async () => {
+    const ports = fakes()
+    ports.finder.programs = [{ path: '/bin/php', version: '8.3.6' }]
+    const choice = new ProgramChoiceService(ports)
     expect(await choice.usePath({ language: 'php', path: '/bin/php' }, 'a')).toEqual({
       ok: true,
       value: { kind: 'canceled' }

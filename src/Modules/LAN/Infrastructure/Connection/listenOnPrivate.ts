@@ -1,10 +1,12 @@
 import { type Server, type Socket, createServer } from 'node:net'
+import { networkInterfaces } from 'node:os'
 import type { ConnectionHandlers } from '../../Application/Ports/Connection'
 import type { Listener } from '../../Application/Ports/Sockets'
 import { Admission } from '../../Domain/Throttle/Admission'
 import { boundPort } from './boundPort'
 import { connectionOver } from './connectionOver'
 import { admitPrivate } from './admitPrivate'
+import { isPrivateAddress } from '../PrivateAddress/isPrivateAddress'
 import { SOCKET_LIMITS } from './socketLimits'
 
 function listenOne(
@@ -14,7 +16,7 @@ function listenOne(
 ): Promise<Server> {
   return new Promise((resolve, reject) => {
     const server = createServer({ pauseOnConnect: true }, (socket) => {
-      admitPrivate(socket, onSocket)
+      admitPrivate(socket, onSocket, networkInterfaces)
     })
     server.maxConnections = SOCKET_LIMITS.maxConnections
     server.once('error', reject)
@@ -72,13 +74,14 @@ async function boundServers(
   return { servers, port }
 }
 
-// One listener per private address, never 0.0.0.0.
+// One listener per private address, never 0.0.0.0, whatever it is handed.
 export async function listenOnPrivate(
   addresses: readonly string[],
   handlers: ConnectionHandlers
 ): Promise<Listener> {
   const sockets = new Set<Socket>()
-  const { servers, port } = await boundServers(addresses, admitter(handlers, sockets))
+  const bindable = addresses.filter((address) => isPrivateAddress(address))
+  const { servers, port } = await boundServers(bindable, admitter(handlers, sockets))
   return {
     port: servers.length > 0 ? port : null,
     close: (): Promise<unknown> => {

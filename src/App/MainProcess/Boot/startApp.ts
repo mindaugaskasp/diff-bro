@@ -2,6 +2,8 @@ import { CLI_ROUTE } from '../Cli/cliRoute'
 import type { ColdStart } from '../Cli/ColdStart'
 import { installMenu } from '../AppMenu/installMenu'
 import { installNetworkKillSwitch } from '../Security/installNetworkKillSwitch'
+import { join } from 'node:path'
+import { serveBundle } from '../Security/serveBundle'
 import { launchSteps } from './launchSteps'
 import { logStepFailure } from './logStepFailure'
 import { MAIN_LOCALE } from '../Locale/mainLocale'
@@ -15,8 +17,10 @@ import { windowSteps } from './windowSteps'
 const chooseLocale = (): string => MAIN_LOCALE.chosen(VAULT.settings()['locale'])
 
 export function startApp(start: ColdStart): void {
-  // Not a step: if the kill switch fails, nothing else may run.
+  // Not steps: if the kill switch fails nothing else may run, and with no
+  // bundle there is no page.
   installNetworkKillSwitch()
+  serveBundle(join(__dirname, '../renderer'))
   runSteps(
     [
       ['locale', chooseLocale],

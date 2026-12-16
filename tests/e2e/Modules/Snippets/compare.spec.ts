@@ -16,6 +16,7 @@ import {
   test
 } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
+import { focusEditor, typeInEditor } from '../../Support/monaco.ts'
 
 test.beforeEach(async ({ page }) => {
   await showPanel(page, 'snippets')
@@ -68,8 +69,7 @@ test('editing a compared snippet updates the diff without a reload', async ({ pa
   const make = page.getByRole('region', { name: 'New snippet' })
   await make.getByPlaceholder('Snippet name…').fill('Live target')
   // Typed, not pasted: the OS clipboard sometimes did not land under CI's parallel workers.
-  await make.locator('.editor').click()
-  await page.keyboard.type('before-the-edit')
+  await typeInEditor(make, 'before-the-edit')
   const save = docActions(page).getByRole('button', { name: 'Save', exact: true })
   await expect(save).toBeEnabled()
   await save.click()
@@ -85,7 +85,7 @@ test('editing a compared snippet updates the diff without a reload', async ({ pa
   await page.locator('.snippets-section .row', { hasText: 'Live target' }).first().click()
   await editInPlace(page)
   const edit = page.getByRole('region', { name: 'Edit snippet' })
-  await edit.locator('.editor').click()
+  await focusEditor(edit)
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('LIVE-EDIT-MARKER')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
@@ -113,8 +113,7 @@ test('a secret snippet is not draggable', async ({ page }) => {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Prod API key')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('sk-live-DEADBEEF')
+  await typeInEditor(editor, 'sk-live-DEADBEEF')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await markSecret(page, 'Prod API key')
   await closeSnippet(page)

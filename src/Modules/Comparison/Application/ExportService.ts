@@ -22,12 +22,16 @@ export class ExportService {
   public async exportFile(
     asked: ExportAsked,
     caller: unknown
-  ): Promise<Result<{ path: string }, 'bad-args' | 'cancelled'>> {
+  ): Promise<Result<{ path: string }, 'bad-args' | 'cancelled' | 'not-written'>> {
     const target = this.desk.exportTarget(asked.format, asked.name)
     if (typeof asked.text !== 'string' || target === null) return err('bad-args')
     const path = await this.desk.saveFile(target, caller)
     if (path === null) return err('cancelled')
-    await this.files.keepText(path, asked.text)
-    return ok({ path })
+    // A folder the person cannot write to is theirs to fix, not a fault to report.
+    const isKept = await this.files.keepText(path, asked.text).then(
+      () => true,
+      () => false
+    )
+    return isKept ? ok({ path }) : err('not-written')
   }
 }

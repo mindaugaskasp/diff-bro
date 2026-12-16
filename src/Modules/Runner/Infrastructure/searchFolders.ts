@@ -40,14 +40,9 @@ function windowsFolders(machine: Machine): string[] {
   if (language === 'curl') {
     return [win32.join(env['SystemRoot'] ?? WINDOWS, 'System32'), ...managers]
   }
-  if (language === 'php') {
-    return [
-      String.raw`C:\php`,
-      String.raw`C:\xampp\php`,
-      String.raw`C:\laragon\bin\php\*`,
-      ...managers
-    ]
-  }
+  // PHP's own installers use folders at the root of C:, which any user may
+  // create; Browse… still reaches them.
+  if (language === 'php') return managers
   return [...windowsPythonFolders(machine), ...managers]
 }
 

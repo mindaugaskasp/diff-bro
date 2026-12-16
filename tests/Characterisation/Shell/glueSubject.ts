@@ -124,9 +124,9 @@ export interface HeadlessLaunch {
   readonly hardwareAccelerationOffs: number
 }
 
-// A launch with DIFFBRO_DOCKER as given, or unset.
+// An unpackaged launch with DIFFBRO_DOCKER as given, or unset.
 export async function launchHeadless(docker?: string): Promise<HeadlessLaunch> {
-  const { app } = freshElectron({ docker })
+  const { app } = freshElectron({ docker, isPackaged: false })
   ;(await loadSecurity()).applyHeadlessSwitches()
   return {
     switches: [...app.commandLine.switches],

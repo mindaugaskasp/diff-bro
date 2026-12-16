@@ -1,4 +1,5 @@
 import { expect, openMenu, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 // The XML tool is a rich panel (ToolXml): Pretty/Minify, an XPath-subset filter,
 // and a collapsible element tree that reads attributes on the tag.
@@ -28,8 +29,7 @@ test('formats, filters via XPath, minifies and copies', async ({ app, page }) =>
   await dlg.locator('.seg-opt', { hasText: 'Minify' }).click()
   await expect(dlg.locator('.txm-text')).toHaveText(SRC)
   await dlg.locator('.txm-copy').click()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toBe(SRC)
+  await expect.poll(() => clipboardText(app)).toBe(SRC)
 })
 
 test('reports malformed XML with its location', async ({ page }) => {

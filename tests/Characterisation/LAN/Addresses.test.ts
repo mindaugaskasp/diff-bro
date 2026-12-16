@@ -24,6 +24,7 @@ describe('a private address', () => {
     ['fec0::1'],
     ['ff02::fb'],
     ['::ffff:8.8.8.8'],
+    ['2001:db8::ffff:10.0.0.1'],
     ['::ffff:999.1.1.1']
   ])('is not %s', (address) => {
     expect(isPrivateAddress(address)).toBe(false)
@@ -90,6 +91,28 @@ describe('the addresses sharing may bind to', () => {
     ])
   })
 
+  it.each([
+    ['utun3'],
+    ['tun0'],
+    ['tap1'],
+    ['wg0'],
+    ['ppp0'],
+    ['ipsec0'],
+    ['tailscale0'],
+    ['zt7nnig26'],
+    ['docker0'],
+    ['br-4f2c1d'],
+    ['veth12ab'],
+    ['virbr0'],
+    ['vmnet8'],
+    ['vboxnet0'],
+    ['bridge100'],
+    ['vEthernet (WSL)']
+  ])('leave out the tunnel or virtual interface %s', (name) => {
+    const table = { [name]: [{ address: '10.8.0.2', family: 'IPv4', internal: false }] }
+    expect(privateInterfaceAddresses(table)).toEqual([])
+  })
+
   it.each([[null], [undefined], [{}], [{ en0: null }], [{ en0: undefined }], [{ en0: [] }]])(
     'are none for a table of %j',
     (table) => {
@@ -104,7 +127,7 @@ describe('where a peer is reached', () => {
     expect(reachableAt('192.168.1.9', '192.168.1.1')).toBe('192.168.1.9')
   })
 
-  it.each([['8.8.8.8'], [''], [undefined], [null], ['nope']])(
+  it.each([['8.8.8.8'], [''], [undefined], [null], ['nope'], ['127.0.0.1'], ['::1']])(
     'is where its packet came from when it named %j',
     (named) => {
       expect(reachableAt(named, '192.168.1.1')).toBe('192.168.1.1')

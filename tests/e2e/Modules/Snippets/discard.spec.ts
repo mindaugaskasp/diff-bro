@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, openNewSnippet, test } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // Closing a new snippet that holds typed content must not silently throw it
 // away. There is no Cancel any more: the tab's own close guard asks.
@@ -11,8 +12,7 @@ test('closing a new snippet with typed content asks before discarding', async ({
   const doc = page.getByRole('region', { name: 'New snippet' })
   await expect(doc).toBeVisible()
 
-  await doc.locator('.editor').click()
-  await page.keyboard.type('do not lose me')
+  await typeInEditor(doc, 'do not lose me')
 
   await closeTab(page)
   const ask = page.getByRole('dialog', { name: 'Close snippet?' })

@@ -1610,8 +1610,15 @@
     "signedByTrustedKey": "Signed by trusted key “{label}”.",
     "libraryUnreadable": "Can’t read the snippet library, so this change isn’t saved."
   },
+  "storeNotices": {
+    "notSaved": "Couldn’t save that change to the data folder."
+  },
+  "exportNotices": {
+    "notWritten": "Couldn’t write the file there. Choose a folder you can save to."
+  },
   "vaultNotices": {
-    "untitledDiff": "Untitled diff"
+    "untitledDiff": "Untitled diff",
+    "vaultUnreadable": "Can’t read the saved diffs, so this change isn’t saved."
   },
   "emailNotices": {
     "couldNotOpenYourMail": "Could not open your mail app.",
@@ -1654,6 +1661,7 @@
     "thatFileIsNotA": "That file is not a valid public key.",
     "thatFileIsNotA2": "That file is not a valid Diff Bro public key.",
     "couldNotAddThatKey": "Could not add that key.",
+    "trustStoreUnreadable": "Can’t read the trusted keys, so this key isn’t added.",
     "keyEmailOpened": "Your mail app is opening — the key file is on the clipboard, paste it into the message.",
     "keyEmailNoMailApp": "No mail app answered. The key file is on the clipboard and revealed — attach it to a message yourself.",
     "keyEmailFailed": "Couldn't prepare the key email.",

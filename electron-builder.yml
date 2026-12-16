@@ -40,6 +40,9 @@ electronFuses:
   onlyLoadAppFromAsar: true
   enableEmbeddedAsarIntegrityValidation: false
   enableCookieEncryption: true
+  # The pages are served from the diffbro:// bundle scheme, never file://, so a
+  # file:// page needs no privileges beyond a browser's.
+  grantFileProtocolExtraPrivileges: false
   # Required on Apple silicon: patching the fuse wire rewrites the Electron
   # binary and thereby breaks the linker-signed ad-hoc signature it ships with.
   # `mac.identity: null` means electron-builder signs nothing afterwards, so

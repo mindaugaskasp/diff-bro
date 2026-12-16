@@ -14,6 +14,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { focusEditor } from '../../Support/monaco.ts'
 
 test.skip(PYTHON === null, 'needs python3 on the machine')
 
@@ -29,7 +30,7 @@ async function runScript(app: ElectronApplication, page: Page): Promise<Locator>
   await showPanel(page, 'snippets')
   await newSnippetButton(page).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.monaco-editor').first().click()
+  await focusEditor(doc)
   await app.evaluate(({ clipboard }, text) => {
     clipboard.writeText(text)
   }, '#!/usr/bin/env python3\nprint("hello")')
@@ -72,7 +73,7 @@ test('the run output zooms on its own while it has focus, and both levels outliv
       expect(await fontPx(lines)).toBe(documentPx)
       await expect(documentLevel(page)).toHaveText('100%')
 
-      await doc.locator('.monaco-editor').first().click()
+      await focusEditor(doc)
       await clickAppMenuItem(app, 'Zoom In')
       await expect(documentLevel(page)).toHaveText('110%')
       await expect.poll(() => fontPx(lines)).toBeGreaterThan(documentPx)

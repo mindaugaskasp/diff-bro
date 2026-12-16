@@ -153,6 +153,17 @@ describe('FileReadService.read', () => {
 })
 
 describe('FileReadService.clipboardFiles', () => {
+  it('reads nothing, and leaves the gate shut, unless the person just pressed paste', async () => {
+    const world = newWorld()
+    world.disk.set('/a.txt', Buffer.from('a'))
+    world.clipboardPaths = ['/a.txt']
+    world.isPasteGesture = false
+    const { reads, gate } = serviceOver(world)
+    expect(await reads.clipboardFiles(CALLER)).toEqual([])
+    expect(gate.mayRead('/a.txt')).toBe(false)
+    expect(world.asked).toEqual([['paste gesture', CALLER]])
+  })
+
   it('reads two at most, skipping what is no file or lies in the profile, and allows what it read', async () => {
     const world = newWorld()
     for (const path of ['/a.txt', '/b.txt', '/c.txt', '/profile/key'])

@@ -6,6 +6,7 @@ import {
   skipUnlessWindowsMayShow,
   test
 } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 skipUnlessWindowsMayShow('summons Quick Look')
 
@@ -96,7 +97,7 @@ test('Cmd/Ctrl+Enter copies a tool result and closes; Cmd/Ctrl+S keeps it as a s
   await launcher.locator('.ql-input').fill('url')
   await launcher.keyboard.press('Enter')
   await launcher.keyboard.press('Control+Enter')
-  expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe('a%20b')
+  await expect.poll(() => clipboardText(app)).toBe('a%20b')
   await expect.poll(() => isLauncherShown(app)).toBe(false)
 })
 

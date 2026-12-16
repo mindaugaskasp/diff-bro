@@ -9,6 +9,7 @@ import {
   resumeTracing,
   settle
 } from '../../Support/perfBudget.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 let pair: LargePair | undefined
 test.beforeAll(() => {
@@ -57,8 +58,7 @@ test('coming back to a large comparison from a snippet tab is immediate', async 
   await openLargeComparison(app, page, pair)
   await showPanel(page, 'snippets')
   await newSnippetButton(page).click()
-  await snippetDoc(page).locator('.editor').click()
-  await page.keyboard.type('select 1')
+  await typeInEditor(snippetDoc(page), 'select 1')
   const tabs = page.locator('.diff-tabs .tab')
   await expect(tabs).toHaveCount(2)
   await settle(500)

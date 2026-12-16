@@ -66,6 +66,29 @@ describe('the listener', () => {
     await none.close()
   })
 
+  it('never binds the wildcard or an address that is not private', async () => {
+    const none = await listenOnPrivate(['0.0.0.0', '::'], { onFrame: idle })
+    expect(none.port).toBeNull()
+    await none.close()
+  })
+
+  it('admits one address again as each of its connections closes', async () => {
+    const frames: Frame[] = []
+    const gone: Connection[] = []
+    const port = await listening({
+      onFrame: (frame) => frames.push(frame),
+      onClose: (connection) => gone.push(connection)
+    })
+    for (let round = 1; round <= 5; round += 1) {
+      const { socket, closed } = await dial(port)
+      socket.write(encodeFrame(ACK))
+      await until(() => frames.length === round)
+      socket.destroy()
+      await closed
+      await until(() => gone.length === round)
+    }
+  })
+
   // An address this machine does not hold cannot be bound, and is passed over.
   it('passes over an address it cannot bind, and keeps one port for the rest', async () => {
     const server = await listenOnPrivate(['10.255.255.254', LOOPBACK], { onFrame: idle })

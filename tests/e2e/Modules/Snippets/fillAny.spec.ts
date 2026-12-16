@@ -1,12 +1,13 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, newSnippetButton, showPanel, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
+import { insertInEditor } from '../../Support/monaco.ts'
 
 async function typeSnippet(page: Page, text: string): Promise<Locator> {
   await showPanel(page, 'snippets')
   await newSnippetButton(page).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.monaco-editor').first().click()
-  await page.keyboard.insertText(text)
+  await insertInEditor(doc, text)
   return doc
 }
 
@@ -18,16 +19,14 @@ test('the document copy asks for placeholders, in any language', async ({ app, p
   await copyButton(page).click()
   await page.locator('.fill-row', { hasText: 'person' }).getByRole('textbox').fill('Ada')
   await page.getByRole('button', { name: 'Copy filled' }).click()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toBe('const who = "Ada"')
+  await expect.poll(() => clipboardText(app)).toBe('const who = "Ada"')
 })
 
 test('leaving a placeholder blank copies it as written', async ({ app, page }) => {
   await typeSnippet(page, 'Hello {{person}}')
   await copyButton(page).click()
   await page.getByRole('button', { name: 'Copy filled' }).click()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toBe('Hello {{person}}')
+  await expect.poll(() => clipboardText(app)).toBe('Hello {{person}}')
 })
 
 test('text with no placeholders copies straight away', async ({ app, page }) => {

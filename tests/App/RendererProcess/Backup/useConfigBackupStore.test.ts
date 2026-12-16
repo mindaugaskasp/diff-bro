@@ -54,7 +54,7 @@ describe('the bundle a backup hands main', () => {
       backupConfigTo: answering({ ok: true, value: { path: '/c' } })
     })
     await keepTaggedLibrary()
-    await useConfigBackupStore().runTo('/c', 'long enough phrase')
+    await useConfigBackupStore().runTo('long enough phrase')
     const request: unknown = api.callsTo('backupConfigTo')[0]?.[0]
     expect(structuredClone(request)).toMatchObject({
       bundle: { vault: { diffs: [{ name: 'Diff', tags: ['work'] }] } }

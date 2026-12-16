@@ -70,21 +70,21 @@ describe('backing up the configuration', () => {
 
   it('writes where the terminal said, and says so or says why not', async () => {
     const given: unknown[] = []
-    sharing.onBackupTo((_bundle, passphrase, target) => {
-      given.push([passphrase, target])
+    sharing.onBackupTo((_bundle, passphrase) => {
+      given.push(passphrase)
       return { ok: true, path: '/tmp/out.zip' }
     })
-    expect(await backupStore().runTo('/tmp/out.zip', 'correct horse')).toEqual({
+    expect(await backupStore().runTo('correct horse')).toEqual({
       ok: true,
       path: '/tmp/out.zip'
     })
-    expect(given).toEqual([['correct horse', '/tmp/out.zip']])
+    expect(given).toEqual(['correct horse'])
     expect(notice()).toBe('Backed up to /tmp/out.zip')
     sharing.onBackupTo(() => ({ error: 'That file already exists.' }))
-    await backupStore().runTo('/tmp/out.zip', 'correct horse')
+    await backupStore().runTo('correct horse')
     expect(notice()).toBe('That file already exists.')
     sharing.onBackupTo(() => ({}))
-    await backupStore().runTo('/tmp/out.zip', 'correct horse')
+    await backupStore().runTo('correct horse')
     expect(notice()).toBe('Backup failed.')
   })
 

@@ -10,7 +10,8 @@ export async function createEntry(
 ): Promise<Result<string, string>> {
   const { cipher, desk } = ports
   const bound = { id: crypto.randomUUID(), aadSalt: crypto.randomUUID(), createdAt: Date.now() }
-  const binding = desk.bindingOf(bound.id, bound.aadSalt, bound.createdAt)
+  const { id, aadSalt: salt, createdAt } = bound
+  const binding = desk.bindingOf({ id, salt, createdAt, isSecret: draft.isSecret === true })
   const sealed = await cipher.seal(draft.content, binding)
   if (!sealed.ok) return sealed
   const format = formatTagFor(draft.language, draft.content, desk.detect)

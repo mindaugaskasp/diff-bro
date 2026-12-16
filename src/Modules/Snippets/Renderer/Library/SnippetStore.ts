@@ -103,7 +103,7 @@ export interface ReaderActions {
 export interface EntryActions {
   // The new snippet's id, or null when the key cannot be had.
   create: (draft: NewSnippet) => Promise<string | null>
-  // The binding never changes, so an edit never re-keys.
+  // An edit re-keys only to bind a changed secret flag.
   update: (id: string | null, change: SnippetEdit) => Promise<void>
   // The content, or null when it cannot be had. One that does not open
   // under a key that works is dropped; a key that cannot be had drops none.
@@ -115,7 +115,8 @@ export interface EntryActions {
   // The id of the row that moved.
   reorder: (group: string, fromIndex: number, toIndex: number) => string | null
   setSnippetColor: (id: string | null, color: string | null) => void
-  setSnippetSecret: (id: string | null, isSecret: boolean) => void
+  // Seals the content and every version again, under a binding that holds the flag.
+  setSnippetSecret: (id: string | null, isSecret: boolean) => Promise<void>
 }
 
 export interface TagActions {

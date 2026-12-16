@@ -56,8 +56,11 @@ regression test from decoration.
   - `check:i18n` / `check:rawtext` — the catalogue and the raw-text guard.
 - `.githooks/pre-commit` runs oxlint, ESLint and Prettier `--check` on staged
   files; `.githooks/pre-push` runs `vue-tsc -b`, the architecture and unused-code
-  checks and the unit tests. `npm install` points git at them. They find Node
-  through nvm when `PATH` has none, and refuse rather than skip.
+  checks and the unit tests, unless every commit being pushed has the tree a
+  passing `npm run check` stamped (`scripts/markChecked.ts`, read in
+  `scripts/hooks/prePush.ts`): a later edit, an uncommitted file or another
+  commit misses the stamp and the steps run. `npm install` points git at them.
+  They find Node through nvm when `PATH` has none, and refuse rather than skip.
 - `npm test` / `npm run test:coverage` / any `check:*` above /
   `npm run format` — individually. `npm run mutate -- <glob>` runs StrykerJS on
   one module by hand; it is never part of `check`.
@@ -225,7 +228,8 @@ regression test from decoration.
      claude.ai allowlist (`isClaudeUrl.ts`), a URL snippet's link against an
      http(s)-only scheme check (`isSafeExternalUrl.ts`). The scheme check is the
      fence: openExternal will otherwise open a local file, run a script handler,
-     or launch another application. It reaches `openExternal` through the port
+     or launch another application. The confirmation shows, and openExternal
+     receives, the parser's `href`, host in punycode, never the raw string. It reaches `openExternal` through the port
      `Links/linkPortsOf.ts` takes from the mail lender.
    - **The mail hand-off** — `Mail/mailLent.ts` lends the call to
      `src/Modules/Mail` (`MailHandoffService`). The `mailto:` is BUILT in main

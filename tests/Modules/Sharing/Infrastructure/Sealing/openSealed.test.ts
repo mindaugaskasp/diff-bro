@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { SealedFile } from '../../../../../src/Modules/Sharing/Domain/Sealing/SealedFile'
 import { MAX_TTL_MS } from '../../../../../src/Modules/Sharing/Domain/Expiry/maxTtlMs'
 import { SHARE_FORMAT } from '../../../../../src/Modules/Sharing/Domain/Sealing/shareFormat'
+import { fingerprintOf } from '../../../../../src/Modules/Sharing/Infrastructure/PublicKey/fingerprintOf'
 import { audienceOf } from '../../../../../src/Modules/Sharing/Infrastructure/Sealing/audienceOf'
 import { openSealed } from '../../../../../src/Modules/Sharing/Infrastructure/Sealing/openSealed'
 import { sealBindings } from '../../../../../src/Modules/Sharing/Infrastructure/Sealing/sealBindings'
@@ -14,16 +15,16 @@ const pem = { type: 'spki', format: 'pem' } as const
 const secretPem = { type: 'pkcs8', format: 'pem' } as const
 
 const signing = generateKeyPairSync('ed25519')
+const senderBoxing = generateKeyPairSync('x25519')
 const boxing = generateKeyPairSync('x25519')
+const senderSign = signing.publicKey.export(pem).toString()
+const senderBox = senderBoxing.publicKey.export(pem).toString()
+const senderFp = fingerprintOf(senderSign, senderBox)
 const sender = {
   priv: { sign: signing.privateKey.export(secretPem).toString() },
-  fingerprint: 'fp-ana'
+  fingerprint: senderFp
 }
-const trusted = {
-  fingerprint: 'fp-ana',
-  label: 'Ana',
-  sign: signing.publicKey.export(pem).toString()
-}
+const trusted = { fingerprint: senderFp, label: 'Ana', sign: senderSign, box: senderBox }
 const reader = {
   priv: { box: boxing.privateKey.export(secretPem).toString() },
   pub: { fingerprint: 'fp-ben' }
@@ -74,7 +75,7 @@ describe('openSealed, against a sender the reader trusts', () => {
     expect(openSealed(handMade, reader, [trusted])).toMatchObject({
       ok: true,
       entry,
-      signer: 'fp-ana'
+      signer: senderFp
     })
   })
 
@@ -111,5 +112,57 @@ describe('openSealed, against a sender the reader trusts', () => {
     expect(
       openSealed({ ...file, ciphertext: bytes.toString('base64') }, reader, [trusted])
     ).toEqual({ error: 'tampered' })
+  })
+})
+
+describe('openSealed, against a trust store edited by hand', () => {
+  it('refuses an entry whose fingerprint does not belong to the keys it holds', () => {
+    const someoneElse = generateKeyPairSync('x25519').publicKey.export(pem).toString()
+    const relabelled = { ...trusted, box: someoneElse }
+    const file = sealEntry(entryNow(), sender, recipient)
+    expect(openSealed(file, reader, [relabelled])).toEqual({
+      error: 'bad-trusted-key',
+      from: 'Ana'
+    })
+  })
+
+  it('refuses an entry whose keys will not parse', () => {
+    const broken = { ...trusted, box: 'not a key' }
+    const file = sealEntry(entryNow(), sender, recipient)
+    expect(openSealed(file, reader, [broken])).toEqual({
+      error: 'bad-trusted-key',
+      from: 'Ana'
+    })
+  })
+
+  it('refuses an agreement key in the signing slot, fingerprint and all, without throwing', () => {
+    const boxAsSign = {
+      ...trusted,
+      sign: senderBox,
+      fingerprint: fingerprintOf(senderBox, senderBox)
+    }
+    const file = sealEntry(entryNow(), { ...sender, fingerprint: boxAsSign.fingerprint }, recipient)
+    expect(openSealed(file, reader, [boxAsSign])).toEqual({
+      error: 'bad-trusted-key',
+      from: 'Ana'
+    })
+  })
+})
+
+const cutShort = (tag: string): string =>
+  Buffer.from(tag, 'base64').subarray(0, 4).toString('base64')
+
+describe('openSealed, against a tag cut short', () => {
+  it('refuses the content under a four-byte tag as tampered', () => {
+    const file = sealEntry(entryNow(), sender, recipient)
+    expect(openSealed({ ...file, tag: cutShort(file.tag) }, reader, [trusted])).toEqual({
+      error: 'tampered'
+    })
+  })
+
+  it('refuses a wrapped key under a four-byte tag as tampered', () => {
+    const file = sealEntry(entryNow(), sender, recipient)
+    const keys = file.keys.map((wrapped) => ({ ...wrapped, tag: cutShort(wrapped.tag) }))
+    expect(openSealed({ ...file, keys }, reader, [trusted])).toEqual({ error: 'tampered' })
   })
 })

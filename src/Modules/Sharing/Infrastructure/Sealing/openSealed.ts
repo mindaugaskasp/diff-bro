@@ -2,6 +2,7 @@ import { createPublicKey, verify } from 'node:crypto'
 import { isShareShaped } from '../../Domain/Sealing/isShareShaped'
 import type { SealedFile } from '../../Domain/Sealing/SealedFile'
 import { ttlRefusal } from '../../Domain/Expiry/ttlRefusal'
+import { fingerprintOf } from '../PublicKey/fingerprintOf'
 import { audienceOf } from './audienceOf'
 import type { Opened } from './Opened'
 import { type Envelope, type Reader, openedEnvelope } from './openedEnvelope'
@@ -11,6 +12,7 @@ export interface TrustedSigner {
   readonly fingerprint?: unknown
   readonly label?: unknown
   readonly sign?: unknown
+  readonly box?: unknown
 }
 
 const refusalOf = (error: string, told: { from?: string; signer?: string } = {}): Opened => ({
@@ -59,6 +61,15 @@ function entryOf(envelope: Envelope, trusted: TrustedSigner, now: number): Opene
   }
 }
 
+// A stored fingerprint is a claim: it vouches only for the keys it is computed from.
+function isComputedFromKeys(trusted: TrustedSigner): boolean {
+  try {
+    return fingerprintOf(String(trusted.sign), String(trusted.box)) === trusted.fingerprint
+  } catch {
+    return false
+  }
+}
+
 function verdictOn(
   envelope: Envelope,
   audience: string,
@@ -66,6 +77,7 @@ function verdictOn(
 ): Opened {
   const trusted = known.trusted.find((key) => key.fingerprint === envelope.signer)
   if (!trusted) return refusalOf('unknown-signer', { signer: String(envelope.signer) })
+  if (!isComputedFromKeys(trusted)) return refusalOf('bad-trusted-key', { from: labelOf(trusted) })
   return signatureRefusal(envelope, audience, trusted) ?? entryOf(envelope, trusted, known.now)
 }
 

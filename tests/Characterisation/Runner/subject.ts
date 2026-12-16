@@ -13,7 +13,6 @@ import { isRunnableLanguage } from '../../../src/Modules/Runner/Domain/Language/
 import { isStopAfterMinutes as moduleIsStopAfter } from '../../../src/Modules/Runner/Domain/Setting/isStopAfterMinutes'
 import { isTrap as moduleIsTrap } from '../../../src/Modules/Runner/Domain/Program/isTrap'
 import type { Language } from '../../../src/Modules/Runner/Domain/Language/Language'
-import { newestFirst as moduleNewestFirst } from '../../../src/Modules/Runner/Domain/Program/newestFirst'
 import type { RunnerSettings } from '../../../src/Modules/Runner/Domain/Setting/RunnerSettings'
 import { runRefusal } from '../../../src/Modules/Runner/Domain/Invocation/runRefusal'
 import { settingsFrom as moduleSettingsFrom } from '../../../src/Modules/Runner/Domain/Setting/settingsFrom'
@@ -95,10 +94,6 @@ export function candidatePaths(machine: Machine, names: Files['names']): string[
 
 export function isTrap(path: string, platform: string, files: Files): boolean {
   return moduleIsTrap(path, { platform, isProgram: files.isProgram })
-}
-
-export function newestFirst(programs: readonly Program[]): Program[] {
-  return moduleNewestFirst(programs)
 }
 
 export function detectPrograms(

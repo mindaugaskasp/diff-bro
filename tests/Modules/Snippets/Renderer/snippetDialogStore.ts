@@ -24,7 +24,7 @@ function deskOver(world: Pick<DialogWorld, 'diffs' | 'forgottenTags'>): SnippetS
     [...diffs].filter(([, tags]) => tags.includes(tag)).map(([name]) => name)
   return {
     detect: () => 'plaintext',
-    bindingOf: (id) => id,
+    bindingOf: ({ id }) => id,
     pickTextFile: notInThisTest,
     trustedKeys: notInThisTest,
     refusalText: (code) => code,

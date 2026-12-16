@@ -1,0 +1,104 @@
+name: Nightly
+
+# What a pull request cannot afford to run, on main once a night:
+# - the theme sweep (every surface's contrast in all 20 themes) and the timing
+#   budgets, each alone on one worker so they measure the app, not contention;
+# - the whole e2e suite three times over, to surface an intermittent before it
+#   lands in someone's pull request. A PR still runs with no retries.
+on:
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+  DIFFBRO_DOCKER: '1'
+
+jobs:
+  sweep-and-budgets:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.24.0
+          cache: npm
+      - run: npm install -g npm@11 --no-fund --no-audit
+      - run: npm ci --no-fund
+      - name: Fetch the Electron binary
+        run: node -e "require('electron')"
+      - name: Install Electron runtime libraries
+        run: bash scripts/e2e-runtime-libs.sh
+      - name: Start one virtual display
+        run: bash scripts/e2e-displays.sh 1
+      - run: npm run build
+      - name: Theme sweep
+        env:
+          DISPLAY: ':100'
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/themeSweep.ts
+      - name: Timing budgets
+        env:
+          E2E_WORKERS: '1'
+          E2E_PERF: '1'
+        run: npx playwright test '\.perf\.spec\.ts$'
+      - name: Upload traces
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: nightly-budgets
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  flake-hunt:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22.24.0
+          cache: npm
+      - run: npm install -g npm@11 --no-fund --no-audit
+      - run: npm ci --no-fund
+      - name: Fetch the Electron binary
+        run: node -e "require('electron')"
+      - name: Install Electron runtime libraries
+        run: bash scripts/e2e-runtime-libs.sh
+      - name: Start a virtual display per worker
+        run: bash scripts/e2e-displays.sh
+      - run: npm run build
+      - name: Every spec three times
+        id: repeat
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: flake.json
+        run: npx playwright test --repeat-each=3 --reporter=json,line
+      - name: Summarise what failed and how often
+        if: always()
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/flakeSummary.ts flake.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Open an issue for the flakes
+        if: failure() && steps.repeat.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/flakeSummary.ts flake.json > flake.md
+          echo "" >> flake.md
+          echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> flake.md
+          gh issue create --title "Nightly e2e: a spec failed under --repeat-each=3" --body-file flake.md
+      - name: Upload traces
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: nightly-flakes
+          path: |
+            flake.json
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

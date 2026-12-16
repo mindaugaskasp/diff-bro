@@ -2,6 +2,7 @@ import type { BackupModule } from '../../../Modules/Backup/index'
 import type { startSharing } from '../../../Modules/Sharing/index'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
+import type { Result } from '../../../Shared/Kernel/Result'
 
 type Archive = Parameters<typeof startSharing>[0]['archive']
 type Opened = Awaited<ReturnType<Archive['openConfig']>>
@@ -16,8 +17,9 @@ function fieldsOf(opened: Awaited<ReturnType<BackupModule['openConfig']>>): Open
   return ok(typeof bundle === 'object' ? Object.fromEntries(Object.entries(bundle)) : {})
 }
 
-// The configuration archive as Sharing asks for it, from the Backup module.
-export function configArchiveOf(backup: ConfigArchive): Archive {
+// The configuration archive as Sharing asks for it, from the Backup module. A
+// zip goes only to the destination the terminal named, taken once.
+export function configArchiveOf(backup: ConfigArchive, takeTarget: () => string | null): Archive {
   return {
     sealConfig: async (bundle, passphrase) => backup.sealConfig(bundle, passphrase),
     // scrypt refused every non-string the window could send, as a wrong passphrase.
@@ -25,6 +27,9 @@ export function configArchiveOf(backup: ConfigArchive): Archive {
       typeof passphrase === 'string'
         ? fieldsOf(await backup.openConfig(blob, passphrase))
         : err('wrong-passphrase'),
-    zipArchive: (target, blob) => backup.zipArchive(target, blob)
+    zipArchive: (blob): Result<string, string> => {
+      const target = takeTarget()
+      return target === null ? err('no-backup-target') : backup.zipArchive(target, blob)
+    }
   }
 }

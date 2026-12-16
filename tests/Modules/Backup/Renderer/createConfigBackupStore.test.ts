@@ -22,8 +22,8 @@ function deskWith(): Desk {
         calls.push(`backup ${passphrase}`)
         return Promise.resolve({ kind: 'cancelled' })
       },
-      backupTo: (_parts, passphrase, target) => {
-        calls.push(`backupTo ${target} ${passphrase}`)
+      backupTo: (_parts, passphrase) => {
+        calls.push(`backupTo ${passphrase}`)
         return Promise.resolve({ kind: 'failed' })
       },
       restore: (passphrase) => {
@@ -62,6 +62,6 @@ describe('submitting the configuration backup dialog', () => {
     await expect(desk.store.submit('12345678')).resolves.toBe('done')
     desk.store.pendingPath = '/tmp/out.zip'
     await expect(desk.store.submit('12345678')).resolves.toBe('done')
-    expect(desk.calls).toEqual(['backup 12345678', 'backupTo /tmp/out.zip 12345678'])
+    expect(desk.calls).toEqual(['backup 12345678', 'backupTo 12345678'])
   })
 })

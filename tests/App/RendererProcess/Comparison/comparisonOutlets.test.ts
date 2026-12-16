@@ -42,9 +42,12 @@ describe('comparisonOutlet', () => {
     recordingApi({ exportDiffFile: answering({ ok: true }) })
     const written = await comparisonOutlet.exportText(asked)
     recordingApi({ exportDiffFile: answering(undefined) })
-    expect([written, await comparisonOutlet.exportText(asked)]).toEqual([
-      { ok: true },
-      { ok: false }
+    const unanswered = await comparisonOutlet.exportText(asked)
+    recordingApi({ exportDiffFile: answering({ ok: false, error: 'not-written' }) })
+    expect([written, unanswered, await comparisonOutlet.exportText(asked)]).toEqual([
+      { ok: true, isUnwritable: false },
+      { ok: false, isUnwritable: false },
+      { ok: false, isUnwritable: true }
     ])
   })
 })

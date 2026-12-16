@@ -181,7 +181,7 @@ describe('useSnippetInlineEdit: the ways into editing', () => {
 
   it('starts editing on a press in the content, unless it is masked', async () => {
     const { draft, edit } = await existingEdit()
-    useSnippetStore().setSnippetSecret(useSnippetStore().entries[0]?.id ?? null, true)
+    await useSnippetStore().setSnippetSecret(useSnippetStore().entries[0]?.id ?? null, true)
     edit.onContentPointerDown()
     expect(draft.editMode.value).toBe(false)
     draft.toggleReveal()

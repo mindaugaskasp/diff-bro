@@ -3,7 +3,7 @@ import type { Heard } from '../../Application/Ports/Sockets'
 import { announcementsFrom } from './announcementsFrom'
 import { decodePacket } from './decodePacket'
 import { encodeQuery } from './encodeQuery'
-import { isPrivateAddress } from '../PrivateAddress/isPrivateAddress'
+import { isPeerAddress } from '../PrivateAddress/isPeerAddress'
 import { isServiceQuestion } from './isServiceQuestion'
 import { MDNS } from './mdns'
 import { reachableAt } from './reachableAt'
@@ -96,7 +96,7 @@ function answerer(announce: () => Promise<unknown>): { soon: () => void; cancel:
 // A packet from an address that is not private is dropped unread.
 function hear(socket: Socket, onQuestion: () => void, onPeer: MulticastOpening['onPeer']): void {
   socket.on('message', (bytes, { address: source }) => {
-    if (!isPrivateAddress(source)) return
+    if (!isPeerAddress(source)) return
     const packet = decodePacket(bytes)
     if (isServiceQuestion(packet)) {
       onQuestion()

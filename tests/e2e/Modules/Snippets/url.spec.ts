@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { docActions, expect, openNewSnippet, test } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // A URL snippet never leaves the machine, so a shared bundle can never carry a
 // link somebody else's click would open.
@@ -8,8 +9,7 @@ async function newUrlSnippet(...[page, name, url]: [Page, string, string]): Prom
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
   await editor.locator('select').selectOption('url')
-  await editor.locator('.editor').click()
-  await page.keyboard.type(url)
+  await typeInEditor(editor, url)
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
 }

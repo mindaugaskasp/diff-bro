@@ -6,6 +6,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 test.beforeEach(async ({ page }) => {
   await showPanel(page, 'snippets')
@@ -51,8 +52,7 @@ test('a draggable row shows a grab handle, a secret one does not', async ({ page
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill('Vault token')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('token=abc123')
+  await typeInEditor(editor, 'token=abc123')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await markSecret(page, 'Vault token')
 

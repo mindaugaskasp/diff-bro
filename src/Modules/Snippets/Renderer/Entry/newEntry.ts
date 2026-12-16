@@ -21,6 +21,7 @@ export function newEntry(draft: NewSnippet, sealed: Sealed): SnippetEntry {
   const language = draft.language === undefined || draft.language === '' ? 'auto' : draft.language
   return {
     ...bound,
+    binding: 2,
     name: cleanName(draft.name),
     updatedAt: bound.createdAt,
     language,
