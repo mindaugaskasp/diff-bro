@@ -59,7 +59,7 @@ describe('the own-key routes', () => {
     const { routes } = startSharing(portsOver(folder))
     const answer = await routeOf(routes, ownFingerprintChannel.name).answer({})
     expect(Reflect.get(Object(answer), 'ok')).toBe(true)
-    expect(Reflect.get(Object(answer), 'value')).toMatch(/\S/)
+    expect(Reflect.get(Object(answer), 'value')).toMatch(/^[0-9a-f]{32}$/)
   })
 
   it('answer nothing, quietly, while the identity will not load', async () => {

@@ -1,11 +1,6 @@
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import {
-  openSealedWith,
-  pairingKeyText,
-  parsePairingKey,
-  ttlRefusal
-} from '../../../src/Modules/Sharing/index'
+import { openSealedWith, pairingKeyText, parsePairingKey } from '../../../src/Modules/Sharing/index'
 import { newIdentity, trustedOf } from '../Sharing/sealingSubject'
 import { call, closeLender, loadLender, nameMachine, openWindow, world } from './lenderSubject'
 
@@ -43,7 +38,7 @@ describe('what the LAN module is lent: Sharing', () => {
     expect(call(lender, 'pairingKeyText', sender.pub)).toBe(text)
     expect(call(lender, 'parsePairingKey', text)).toEqual(parsePairingKey(text))
     const expired = { name: 'n', createdAt: Date.now(), expiresAt: Date.now() - 1, snapshot: {} }
-    expect(call(lender, 'ttlError', expired)).toBe(ttlRefusal(expired))
+    expect(call(lender, 'ttlError', expired)).toBe('expired')
   })
 
   it('lends Sharing’s sealing, which opens for its recipient', async () => {
