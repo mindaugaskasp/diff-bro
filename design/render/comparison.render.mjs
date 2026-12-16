@@ -1,4 +1,4 @@
-import { test, openSide, clickAppMenuItem, setViewOption } from '../../e2e/fixtures.mjs'
+import { test, openSide, clickAppMenuItem, setViewOption } from '../../tests/e2e/Support/fixtures.ts'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

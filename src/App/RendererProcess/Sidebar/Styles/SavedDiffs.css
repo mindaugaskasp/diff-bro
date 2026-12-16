@@ -41,8 +41,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: var(--space-1);
-  /* No top padding: the search row IS the band row. The bottom is the air the
-     shelf grip needs, held at 10px by e2e/tag-shelf-resize. */
+  /* No top padding: the search row IS the band row; the bottom is the shelf grip's air. */
   padding: 0 var(--space-3) var(--space-2);
   background: var(--bg-panel);
 }

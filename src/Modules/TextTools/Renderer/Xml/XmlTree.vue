@@ -27,8 +27,8 @@ const pad = computed(() => ({ paddingLeft: `${String(props.depth * STEP_PX + GUT
       </span>
       <span class="xt-punct">&lt;</span><span class="xt-tag">{{ node.name }}</span
       ><span v-for="[k, v] in node.attrs" :key="k" class="xt-attr">
-        <span class="xt-key">{{ k }}</span
-        ><span class="xt-punct">=</span><span class="xt-val">"{{ v }}"</span></span
+        <span class="xt-key">{{ k }}</span><span class="xt-punct">=</span
+        ><span class="xt-val">"{{ v }}"</span></span
       ><span class="xt-punct">&gt;</span>
       <span v-if="hasChildren && !isOpen" class="xt-count">{{ node.children.length }}</span>
       <span v-else-if="node.text" class="xt-text">{{ node.text }}</span>

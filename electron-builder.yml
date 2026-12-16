@@ -84,7 +84,7 @@ win:
   # The trade-off: GitHub's /releases/latest/download/<name> shortcut needs a
   # filename that never changes, so it cannot be used any more. README links to
   # the releases page instead, and the Homebrew cask builds its URL from the
-  # tag (see scripts/gen-homebrew-cask.mjs, which must stay in sync with the
+  # tag (see scripts/genHomebrewCask.ts, which must stay in sync with the
   # mac name below).
   artifactName: diff-bro-Setup-v${version}.${ext}
 mac:
@@ -100,7 +100,7 @@ mac:
     - dmg
     - zip
   # Applies to both artifacts: diff-bro-v<version>.dmg / .zip. The Homebrew cask
-  # generator (scripts/gen-homebrew-cask.mjs) hardcodes the .dmg name — keep the
+  # generator (scripts/genHomebrewCask.ts) hardcodes the .dmg name — keep the
   # two in step if this template ever changes.
   artifactName: diff-bro-v${version}.${ext}
   category: public.app-category.developer-tools
@@ -157,7 +157,7 @@ nsis:
   # buildResources auto-detection, for the same reason dmg.background is (a
   # silent fallback to NSIS's stock art ships a wrong-looking installer). Both
   # are 24-bit BMPs rendered from the SVGs in resources/ — regenerate with
-  # `npm run render:brand` (scripts/render-brand-assets.mjs), never hand-edit
+  # `npm run render:brand` (scripts/renderBrandAssets.ts), never hand-edit
   # the .bmp (it also re-renders icon.png from logo.svg). installerHeader
   # (150x57) rides the inner-page header; installerSidebar (164x314) is the
   # welcome/finish panel. The installer/uninstaller and header icons default to

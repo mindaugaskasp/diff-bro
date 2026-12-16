@@ -1,9 +1,9 @@
 // A side is good only if the REAL adapter registry picks the format it claims to be.
 import { describe, expect, it } from 'vitest'
-import { externalDiffs, savedDiffs } from '../../scripts/lib/seedData.mjs'
+import type { SeededDiff } from '../../scripts/lib/seed/fixtureTypes.ts'
+import { externalDiffs, savedDiffs } from '../../scripts/lib/seedFixtures.ts'
 import { adapterFor as resolveAdapter } from '../../src/App/RendererProcess/Comparison/adapterFor'
 
-type SeededDiff = ReturnType<typeof savedDiffs>[number] | ReturnType<typeof externalDiffs>[number]
 type SeededSide = SeededDiff['payload']['left']
 
 const NOW = Date.UTC(2026, 6, 1)

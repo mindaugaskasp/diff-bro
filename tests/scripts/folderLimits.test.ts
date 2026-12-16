@@ -4,7 +4,7 @@ import {
   crowdedFolders,
   folderSizes,
   strayRootFiles
-} from '../../scripts/lib/folderLimits.mjs'
+} from '../../scripts/lib/folderLimits.ts'
 
 const filesIn = (folder: string, count: number): string[] =>
   Array.from({ length: count }, (...[, index]) => `${folder}/file${String(index)}.ts`)

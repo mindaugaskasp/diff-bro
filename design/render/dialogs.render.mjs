@@ -5,7 +5,7 @@ import {
   clickAppMenuItem,
   openSettings,
   saveSettings
-} from '../../e2e/fixtures.mjs'
+} from '../../tests/e2e/Support/fixtures.ts'
 import { mkdirSync } from 'node:fs'
 
 // #144 slice 10: the sheet, quiet fields and pinned actions.

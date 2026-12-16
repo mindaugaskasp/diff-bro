@@ -5,10 +5,10 @@ export interface AdapterOptions {
   readonly adapters: readonly string[]
 }
 
-const RAW_IPC: Readonly<Record<string, readonly string[]>> = {
-  ipcMain: ['handle', 'handleOnce', 'on', 'once'],
-  ipcRenderer: ['invoke', 'send', 'sendSync', 'on', 'once']
-}
+const RAW_IPC: ReadonlyMap<string, readonly string[]> = new Map([
+  ['ipcMain', ['handle', 'handleOnce', 'on', 'once']],
+  ['ipcRenderer', ['invoke', 'send', 'sendSync', 'on', 'once']]
+])
 
 function nameOf(node: TSESTree.Node): string | undefined {
   if (node.type === AST_NODE_TYPES.Identifier) return node.name
@@ -40,7 +40,7 @@ export const channelRequiresSchemas = createRule<[AdapterOptions], 'rawIpc'>({
       const owner = nameOf(node.object)
       const method = nameOf(node)
       if (owner === undefined || method === undefined) return
-      if (!(RAW_IPC[owner] ?? []).includes(method)) return
+      if (!(RAW_IPC.get(owner) ?? []).includes(method)) return
       context.report({ node, messageId: 'rawIpc', data: { owner, method } })
     }
     return { MemberExpression: check }

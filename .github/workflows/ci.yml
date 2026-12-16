@@ -62,7 +62,7 @@ jobs:
         run: npm ci --no-fund 2>&1 | tee npm-ci.log
       - name: Guard against unexpected install warnings
         shell: bash
-        run: node scripts/check-install-warnings.mjs npm-ci.log
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/checkInstallWarnings.ts npm-ci.log
       - name: The whole gate
         if: runner.os != 'Windows'
         run: npm run check
@@ -98,11 +98,11 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           npx electron-builder --win --dir --publish never
-          node scripts/mcp-smoke.mjs "dist/win-unpacked/Diff Bro.exe"
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/mcpSmoke.ts "dist/win-unpacked/Diff Bro.exe"
       # The GUI launch of the same package: e2e runs build/ from the repo, so a file
       # the package leaves out or a Windows-only startup step is invisible to it.
       - name: Packaged app starts clean
-        run: node scripts/packaged-smoke.mjs dist
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/packagedSmoke.ts dist
 
   # One bundle for every shard: building in each shard was most of its fixed cost.
   e2e-build:
@@ -128,7 +128,7 @@ jobs:
   #
   # E2E is the behavioural source of truth. It gates pull requests, and it runs
   # again on the merge commit: that is the commit a release tags, and the release
-  # reuses this result instead of re-running it (scripts/release-verified.mjs).
+  # reuses this result instead of re-running it (scripts/releaseVerified.ts).
   e2e:
     needs: e2e-build
     runs-on: ubuntu-22.04
@@ -189,7 +189,7 @@ jobs:
           DISPLAY: ':100'
         run: |
           npx electron-builder --linux dir --publish never
-          node scripts/packaged-smoke.mjs dist
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/packagedSmoke.ts dist
       # Report + per-failure traces (with screenshots) for inspection after the run.
       - name: Upload Playwright report and traces
         if: always()

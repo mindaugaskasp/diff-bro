@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { knipFindingKeys } from '../../scripts/lib/knipFindings.mjs'
+import { knipFindingKeys } from '../../scripts/lib/knipFindings.ts'
 
 describe('knipFindingKeys', () => {
   it('keys a finding by kind, file and name, without its position', () => {
@@ -36,5 +36,10 @@ describe('knipFindingKeys', () => {
 
   it('is empty for a clean report', () => {
     expect(knipFindingKeys({ issues: [] })).toEqual([])
+  })
+
+  it('keeps a finding it cannot read as a key, so the check still fails on it', () => {
+    const report = { issues: [{ file: 'a.ts', exports: [{ symbol: 'odd' }] }] }
+    expect(knipFindingKeys(report)).toEqual(['exports a.ts {"symbol":"odd"}'])
   })
 })

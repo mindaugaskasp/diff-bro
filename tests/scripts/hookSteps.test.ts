@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { PRE_PUSH_STEPS, isSupportedNode, preCommitSteps } from '../../scripts/lib/hookSteps.mjs'
+import { PRE_PUSH_STEPS, isSupportedNode, preCommitSteps } from '../../scripts/lib/hookSteps.ts'
 
-const stepNamed = (staged: string[], name: string): string[] | undefined =>
+const stepNamed = (staged: string[], name: string): readonly string[] | undefined =>
   preCommitSteps(staged).find((step) => step.name === name)?.args
 
 describe('preCommitSteps', () => {
@@ -22,7 +22,12 @@ describe('preCommitSteps', () => {
   })
 
   it('keeps JavaScript away from oxlint, which holds no rule for it', () => {
-    expect(stepNamed(['scripts/check-unused.mjs'], 'oxlint')).toBeUndefined()
+    expect(stepNamed(['e2e/fixtures.mjs'], 'oxlint')).toBeUndefined()
+  })
+
+  it('lints a root config written as .mts', () => {
+    expect(stepNamed(['playwright.config.mts'], 'oxlint')).toContain('playwright.config.mts')
+    expect(stepNamed(['playwright.config.mts'], 'eslint')).toContain('playwright.config.mts')
   })
 
   it('sends a component under the new layout to oxlint', () => {
@@ -32,13 +37,29 @@ describe('preCommitSteps', () => {
   })
 
   it('holds only the formatted scope to Prettier', () => {
-    const staged = ['scripts/check-unused.mjs', 'docs/standards.md', 'eslint.config.mjs']
-    expect(stepNamed(staged, 'prettier')).toEqual(['--check', 'eslint.config.mjs'])
+    const staged = [
+      'design/render/121-proposals.render.mjs',
+      'docs/standards.md',
+      'eslint.config.ts',
+      'playwright.config.mts'
+    ]
+    expect(stepNamed(staged, 'prettier')).toEqual([
+      '--check',
+      'eslint.config.ts',
+      'playwright.config.mts'
+    ])
+  })
+
+  it('holds a script to Prettier, as `npm run format` writes it', () => {
+    expect(stepNamed(['scripts/checkUnused.ts'], 'prettier')).toEqual([
+      '--check',
+      'scripts/checkUnused.ts'
+    ])
   })
 
   it('lints a script but leaves a document alone', () => {
-    const staged = ['scripts/check-unused.mjs', 'docs/standards.md']
-    expect(stepNamed(staged, 'eslint')?.at(-1)).toBe('scripts/check-unused.mjs')
+    const staged = ['scripts/checkUnused.ts', 'docs/standards.md']
+    expect(stepNamed(staged, 'eslint')?.at(-1)).toBe('scripts/checkUnused.ts')
   })
 
   it('never passes a build artefact to a linter', () => {

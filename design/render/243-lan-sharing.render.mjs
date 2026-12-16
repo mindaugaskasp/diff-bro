@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { mkdirSync } from 'node:fs'
-import { test } from '../../e2e/fixtures.mjs'
-import { SNIPPETS } from '../../scripts/lib/seedData.mjs'
+import { test } from '../../tests/e2e/Support/fixtures.ts'
+import { SNIPPETS } from '../../scripts/lib/seedFixtures.ts'
 
 // #243: LAN sharing, every approved state drawn over the live app (macOS emulated, so the gear and bell show).
 const OUT = 'design/render/out/243'

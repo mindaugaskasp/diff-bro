@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { BUNDLE_ID, caskText } from '../../scripts/lib/homebrewCask.mjs'
+import { BUNDLE_ID, caskText } from '../../scripts/lib/homebrewCask.ts'
 
 const cask = caskText({ version: '1.2.3', sha256: 'ab'.repeat(32) })
 

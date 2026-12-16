@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs'
-import { test, showPanel, clickAppMenuItem } from '../../e2e/fixtures.mjs'
-import { SNIPPETS, savedDiffs, externalDiffs } from '../../scripts/lib/seedData.mjs'
+import { test, showPanel, clickAppMenuItem } from '../../tests/e2e/Support/fixtures.ts'
+import { SNIPPETS, savedDiffs, externalDiffs } from '../../scripts/lib/seedFixtures.ts'
 import { CSS, ICON, KIND } from './overlays/276.mjs'
 
 // #276, drawn over the app as it stood before the build; each patch skips what the app now renders itself.

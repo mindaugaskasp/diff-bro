@@ -7,6 +7,11 @@ const RAW = [{ messageId: 'rawIpc' }]
 runTypescript('channel-requires-schema', channelRequiresSchemas, {
   valid: [
     {
+      code: 'open.constructor.name; value.toString.length',
+      filename: 'src/Modules/LAN/Infrastructure/PeerGateway.ts',
+      options
+    },
+    {
       code: 'legacy.ipcMain.handle(name, listener)',
       filename: '/repo/src/App/MainProcess/startModules.ts',
       options

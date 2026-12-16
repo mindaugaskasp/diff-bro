@@ -1,8 +1,8 @@
 import { join } from 'node:path'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { randomBytes } from 'node:crypto'
-import { test, launchApp, freshUserDataDir, firstReadyPage } from '../../e2e/fixtures.mjs'
-import { SNIPPETS } from '../../scripts/lib/seedData.mjs'
+import { test, launchApp, freshProfileDir, firstReadyPage } from '../../tests/e2e/Support/fixtures.ts'
+import { SNIPPETS } from '../../scripts/lib/seedFixtures.ts'
 
 // #262: adding nearby people from the Share dialog. Real components opened through their stores;
 // only the new parts are patched in, by cloning real elements so they keep the shipped styles.
@@ -360,7 +360,7 @@ test('262 LAN add from Share', async () => {
         const [ben] = NEARBY.splice(0, 1)
         PEOPLE.splice(1, 0, { label: ben.name, fingerprint: ben.fp, online: true })
       }
-      const dir = freshUserDataDir()
+      const dir = freshProfileDir()
       await seed(dir)
       const app = await launchApp(dir)
       try {

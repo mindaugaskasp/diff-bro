@@ -12,7 +12,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # from the workers that need it.
 default_workers() {
   node --input-type=module -e \
-    "import('file://$HERE/../e2e/workerEnv.mjs').then((m) => process.stdout.write(String(m.DEFAULT_WORKERS)))"
+    "import('file://$HERE/../tests/e2e/Support/workerEnv.ts').then((m) => process.stdout.write(String(m.DEFAULT_WORKERS)))"
 }
 
 E2E_WORKERS="${1:-${E2E_WORKERS:-$(default_workers)}}"

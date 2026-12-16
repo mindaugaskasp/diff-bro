@@ -1,4 +1,4 @@
-// seed-worker.cjs loads these under Node's own ESM loader, where an extensionless import is unresolvable.
+// seedWorker.ts runs under Electron's own ESM loader, where an extensionless import is unresolvable.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,8 +9,9 @@ import { newIdentityKeys } from '../../src/Modules/Sharing/Infrastructure/Identi
 import { shareFilename } from '../../src/Modules/Sharing/Infrastructure/Sealing/shareFilename'
 import { z } from '../../src/Shared/Kernel/z'
 
+const ROOT = resolve('.')
 const SRC = resolve('src')
-const WORKER = resolve('scripts/seed-worker.cjs')
+const WORKER = resolve('scripts/seedWorker.ts')
 const RELATIVE_IMPORT = /(?:from|import)\s*\(?\s*['"](\.[^'"]*)['"]/g
 
 // A type-only import is stripped before the file runs, so it loads nothing.
@@ -20,7 +21,7 @@ const loadedSource = (file: string): string =>
 const relativeSpecifiers = (file: string): string[] =>
   [...loadedSource(file).matchAll(RELATIVE_IMPORT)].map((match) => match[1] ?? '')
 
-function unresolvableImports(entry: string): string[] {
+function unresolvableImports(start: string): string[] {
   const unresolvable: string[] = []
   const seen = new Set<string>()
   const visit = (file: string): void => {
@@ -29,15 +30,17 @@ function unresolvableImports(entry: string): string[] {
     for (const specifier of relativeSpecifiers(file)) {
       const target = resolve(dirname(file), specifier)
       if (extname(specifier) && existsSync(target)) visit(target)
-      else unresolvable.push(`${relative(SRC, file)} imports '${specifier}'`)
+      else unresolvable.push(`${relative(ROOT, file)} imports '${specifier}'`)
     }
   }
-  visit(join(SRC, entry))
+  visit(start)
   return unresolvable
 }
 
 const workerEntries = (): string[] =>
-  [...readFileSync(WORKER, 'utf8').matchAll(/load\('([^']+)'\)/g)].map((match) => match[1] ?? '')
+  [...readFileSync(WORKER, 'utf8').matchAll(/from '\.\.\/src\/([^']+)'/g)].map(
+    (match) => match[1] ?? ''
+  )
 
 describe('the src modules make local-seed loads standalone', () => {
   it('finds the entry modules the worker imports', () => {
@@ -55,7 +58,11 @@ describe('the src modules make local-seed loads standalone', () => {
   })
 
   it.for(workerEntries())('%s resolves without a bundler', (entry) => {
-    expect(unresolvableImports(entry)).toEqual([])
+    expect(unresolvableImports(join(SRC, entry))).toEqual([])
+  })
+
+  it('the worker and the scripts it loads resolve without a bundler', () => {
+    expect(unresolvableImports(WORKER)).toEqual([])
   })
 })
 

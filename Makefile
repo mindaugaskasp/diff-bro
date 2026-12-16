@@ -10,7 +10,7 @@ SERVICE := node
 VNC_URL := http://localhost:6080/vnc.html
 
 # Local e2e parallelism. CI is deliberately NOT this: it reads DEFAULT_WORKERS in
-# e2e/workerEnv.mjs, and docker-compose.yml passes E2E_WORKERS through only when
+# tests/e2e/Support/workerEnv.ts, and docker-compose.yml passes E2E_WORKERS through only when
 # the host sets one — which is what this does, for `make e2e` alone. Each worker
 # holds a full Electron (~400 MB) and its own Xvfb, so raise it against cores AND
 # the memory Docker Desktop is given: over-subscribing shows up as 30s timeouts
@@ -20,10 +20,9 @@ E2E_WORKERS ?= 6
 
 export E2E_WORKERS
 
-# seed-local imports the Sharing module's newIdentityKeys.ts so the demo keys are
-# in the app's own format; package.json has no "type", so Node warns about
-# re-parsing it as ESM.
-SEED_NODE_FLAGS := --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
+# A script that imports src/ (seedLocal.ts, themeSweep.ts, genHomebrewCask.ts) loads
+# .ts files from a package.json with no "type", so Node warns about re-parsing them as ESM.
+SCRIPT_NODE_FLAGS := --disable-warning=MODULE_TYPELESS_PACKAGE_JSON
 
 # One-shot container for build/lint/test work: no display, no entrypoint.
 RUN_NPM := docker compose run --rm --entrypoint npm $(SERVICE)
@@ -148,9 +147,9 @@ e2e: up ## Build + drive the app end-to-end with Playwright in the running conta
 
 # Timing budgets run alone: one worker, nothing else loading the machine. The
 # e2e target and CI skip them; release verification runs this.
-e2e-perf: up ## Build + run the perf-* timing budgets serially in the container
+e2e-perf: up ## Build + run the *.perf.spec.ts timing budgets serially in the container
 	@docker compose exec -T $(SERVICE) bash scripts/e2e-displays.sh 1
-	@docker compose exec -T -e E2E_WORKERS=1 -e E2E_PERF=1 $(SERVICE) sh -c "npm run build && npx playwright test e2e/perf-"
+	@docker compose exec -T -e E2E_WORKERS=1 -e E2E_PERF=1 $(SERVICE) sh -c "npm run build && npx playwright test '\.perf\.spec\.ts$$'"
 
 lint: ## Run ESLint in the container
 	$(RUN_NPM) -- run lint
@@ -195,7 +194,7 @@ package-mac: ## Build the macOS DMG -> dist/ (must run natively on macOS)
 
 # Regenerate the Homebrew cask (packaging/homebrew/diff-bro.rb) with the current tag version
 brew-cask: ## Regenerate the Homebrew cask for the current (or VERSION=x.y.z) release
-	node scripts/gen-homebrew-cask.mjs $(VERSION) $(if $(DMG),--dmg $(DMG),)
+	node $(SCRIPT_NODE_FLAGS) scripts/genHomebrewCask.ts $(VERSION) $(if $(DMG),--dmg $(DMG),)
 
 # Refreshes docs/screenshots (the README images) by driving the app's own
 # Electron with Playwright (page.screenshot). Runs INSIDE the up container for the
@@ -206,11 +205,11 @@ brew-cask: ## Regenerate the Homebrew cask for the current (or VERSION=x.y.z) re
 # Images land on the host via the bind mount. SHOTS="name ..." for a subset.
 theme-sweep: up ## Measure every surface's contrast across all 20 themes
 	docker compose exec -T $(SERVICE) npm run build
-	docker compose exec -T $(SERVICE) node scripts/theme-sweep.mjs
+	docker compose exec -T $(SERVICE) node $(SCRIPT_NODE_FLAGS) scripts/themeSweep.ts
 
 screenshots: up ## Refresh README screenshots (auto-drives the app in the container). SHOTS="name ..." for a subset
 	docker compose exec -T $(SERVICE) npm run build
-	docker compose exec -T $(SERVICE) node scripts/recapture-screenshots.mjs $(SHOTS)
+	docker compose exec -T $(SERVICE) node scripts/recaptureScreenshots.ts $(SHOTS)
 
 # The one target that runs on the HOST rather than in the container: it seeds
 # YOUR install, whose vault key lives behind this machine's keychain. Quit Diff
@@ -227,14 +226,14 @@ local-seed: ## Fill your local install with test data (host-only; quit the app f
 		echo "error: host dependencies are not installed — run 'npm install' here first."; \
 		exit 1; }
 	npm run build
-	env -u ELECTRON_RUN_AS_NODE node $(SEED_NODE_FLAGS) scripts/seed-local.mjs
+	env -u ELECTRON_RUN_AS_NODE node $(SCRIPT_NODE_FLAGS) scripts/seedLocal.ts
 
 local-seed-many: ## Same, but with 30 trusted keys — the scale the picker is built for
 	@[ -x node_modules/.bin/electron-vite ] || { \
 		echo "error: host dependencies are not installed — run 'npm install' here first."; \
 		exit 1; }
 	npm run build
-	env -u ELECTRON_RUN_AS_NODE node $(SEED_NODE_FLAGS) scripts/seed-local.mjs --many-keys
+	env -u ELECTRON_RUN_AS_NODE node $(SCRIPT_NODE_FLAGS) scripts/seedLocal.ts --many-keys
 
 local-seed-clean: ## Remove everything local-seed added (host-only; quit the app first)
-	env -u ELECTRON_RUN_AS_NODE node $(SEED_NODE_FLAGS) scripts/seed-local.mjs --clean
+	env -u ELECTRON_RUN_AS_NODE node $(SCRIPT_NODE_FLAGS) scripts/seedLocal.ts --clean

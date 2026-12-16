@@ -5,7 +5,7 @@ import {
   openNewSnippet,
   docActions,
   clickAppMenuItem
-} from '../../e2e/fixtures.mjs'
+} from '../../tests/e2e/Support/fixtures.ts'
 import { installKit } from './kit.mjs'
 import { NAMES, overlay121 } from './overlays/121.mjs'
 

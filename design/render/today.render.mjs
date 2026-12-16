@@ -6,7 +6,7 @@ import {
   docActions,
   clickAppMenuItem,
   openMenu
-} from '../../e2e/fixtures.mjs'
+} from '../../tests/e2e/Support/fixtures.ts'
 
 // Today's app, surface by surface: the baseline every redesign is drawn against.
 const OUT = 'design/render/out/today'

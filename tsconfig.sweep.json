@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "tsBuildInfoFile": "node_modules/.cache/tsc/sweep/tsconfig.tsbuildinfo",
+    "outDir": "node_modules/.cache/tsc/sweep",
+    "allowImportingTsExtensions": true
+  },
+  "files": [],
+  "include": ["scripts/themeSweep.ts", "scripts/lib/themeSweep/**/*.ts"],
+  "references": [
+    {
+      "path": "./tsconfig.domain.json"
+    },
+    {
+      "path": "./tsconfig.main.json"
+    },
+    {
+      "path": "./tsconfig.tooling.json"
+    }
+  ]
+}

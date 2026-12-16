@@ -12,13 +12,14 @@ file below is imported into context automatically.
 
 ## Working here
 
-- **`src/` and `tests/` are TypeScript only.** A `.js`, `.mjs`, `.cjs` or
-  `.jsx` file there fails ESLint, and no inline comment can switch that off.
-  New code goes in a module (`src/Modules/<Name>/`), the shell (`src/App/`) or
-  `src/Shared/`, under the import rules, class rules and naming vocabulary in
-  the standards. `scripts/` and `e2e/` stay JavaScript until their own
-  conversion (the follow-up to #291); the decisions behind the layout are in
-  `specs/2026-12-10-typescript-migration/plan.md`.
+- **`src/`, `tests/` and `scripts/` are TypeScript only.** A `.js`, `.mjs`,
+  `.cjs` or `.jsx` file there fails ESLint, and no inline comment can switch
+  that off. New code goes in a module (`src/Modules/<Name>/`), the shell
+  (`src/App/`) or `src/Shared/`, under the import rules, class rules and naming
+  vocabulary in the standards. E2E specs live in `tests/e2e/`, mirroring `src/`
+  (`Modules/<Name>/`, `App/<Concern>/`, `Shared/Ui/<Area>/`; helpers in
+  `Support/`). The decisions are in `specs/2026-12-10-typescript-migration/plan.md`
+  and `specs/2026-12-16-scripts-e2e-typescript/plan.md`.
 - **Never `git commit` unless explicitly asked.**
 - **Run `npm run check` before declaring any task done** — oxlint, ESLint,
   types, the style, theme, architecture, unused-code, mirror, case, folder and
@@ -50,7 +51,7 @@ file below is imported into context automatically.
 
   ```sh
   npm run build
-  env -u ELECTRON_RUN_AS_NODE npx playwright test e2e/<spec>
+  env -u ELECTRON_RUN_AS_NODE npx playwright test tests/e2e/<path>.spec.ts
   ```
 
   - `env -u ELECTRON_RUN_AS_NODE` is **not optional** — the agent shell exports
@@ -63,13 +64,13 @@ file below is imported into context automatically.
     unaffected. Never run e2e with visible windows. A spec whose scenario has
     to show one (summoning Quick Look, a second instance or CLI delivery
     raising the main window, an ordinary launch) calls
-    `skipUnlessWindowsMayShow` from `e2e/fixtures.mjs` and skips on a Mac; it
+    `skipUnlessWindowsMayShow` from `tests/e2e/Support/fixtures.ts` and skips on a Mac; it
     runs in Docker. `E2E_VISIBLE=1` lifts both, so set it only when the
     maintainer asks.
 
 - **A spec that skips off macOS proves nothing.** `window-all-closed` quits the
   app on Linux, so "alive with no main window" is unreachable there and
-  `e2e/quick-look-window-recovery.spec.mjs` guards itself with
+  `tests/e2e/Modules/QuickLook/windowRecovery.spec.ts` guards itself with
   `test.skip(process.platform !== 'darwin', …)`; it needs real windows, so it
   also waits for `E2E_VISIBLE=1`. Verify those red→green by hand:
   `git stash push -- src/App/MainProcess/ && npm run build`, run, restore.

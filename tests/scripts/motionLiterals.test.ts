@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { motionLiterals } from '../../scripts/lib/motionLiterals.mjs'
+import { motionLiterals } from '../../scripts/lib/motionLiterals.ts'
 
 const literalsOf = (css: string): string[] =>
   motionLiterals(css).map((found: { literal: string }) => found.literal)

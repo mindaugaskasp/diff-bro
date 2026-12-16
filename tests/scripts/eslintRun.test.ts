@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { eslintJsonCommand } from '../../scripts/lib/eslintRun.mjs'
+import { eslintJsonCommand } from '../../scripts/lib/eslintRun.ts'
 
 const rawTextGuard = (): { command: string; args: string[] } =>
-  eslintJsonCommand({ config: 'eslint.i18n.mjs', targets: ['src/renderer/src'] })
+  eslintJsonCommand({ config: 'eslint.i18n.ts', targets: ['src/renderer/src'] })
 
 // `npx` is a .cmd on Windows, which execFileSync cannot spawn: the release died on JSON.parse(undefined).
 describe('eslintJsonCommand', () => {
@@ -25,7 +25,7 @@ describe('eslintJsonCommand', () => {
   it('keeps the flags the guard depends on, and its targets', () => {
     const { args } = rawTextGuard()
     expect(args).toContain('--no-config-lookup')
-    expect(args).toContain('eslint.i18n.mjs')
+    expect(args).toContain('eslint.i18n.ts')
     expect(args).toContain('src/renderer/src')
     expect(args[args.indexOf('-f') + 1]).toBe('json')
   })

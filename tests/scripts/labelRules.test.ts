@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { labelProblems } from '../../scripts/lib/labelRules.mjs'
+import { labelProblems } from '../../scripts/lib/labelRules.ts'
 
 describe('labelProblems', () => {
   it('passes Title Case menu items, small words lower', () => {

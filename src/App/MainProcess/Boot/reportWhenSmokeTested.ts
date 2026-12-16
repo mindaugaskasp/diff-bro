@@ -3,7 +3,7 @@ import { logFolder } from '../ErrorLog/logFolder'
 
 const SETTLE_MS = 3000
 
-// scripts/packaged-smoke.mjs only: once the renderer is up and startup has
+// scripts/packagedSmoke.ts only: once the renderer is up and startup has
 // settled, report what main answers and where it logs, and quit.
 export function reportWhenSmokeTested(
   onceReady: (listener: () => void) => void,

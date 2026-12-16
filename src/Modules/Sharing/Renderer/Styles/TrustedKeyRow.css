@@ -64,7 +64,7 @@
 }
 /* Unset reads as an invitation, set reads as a fact — same control either way.
    --text-hint, not --text-dim: this is a call to action the reader must be able
-   to read, and dim scores 3.44 on sepia and 3.99 on solar (theme-sweep.mjs). */
+   to read, and dim scores 3.44 on sepia and 3.99 on solar (themeSweep.ts). */
 .mail {
   display: flex;
   align-items: center;

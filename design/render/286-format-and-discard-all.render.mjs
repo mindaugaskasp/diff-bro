@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs'
-import { test, showPanel, openNewSnippet, docActions, expect } from '../../e2e/fixtures.mjs'
+import { test, showPanel, openNewSnippet, docActions, expect } from '../../tests/e2e/Support/fixtures.ts'
 
 // #286 and #287, drawn over the app as it stood before either was built.
 const OUT = 'design/render/out/286'

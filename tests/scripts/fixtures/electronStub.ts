@@ -1,5 +1,5 @@
-// Stands in for `electron` when seed-worker.cjs runs under plain Node: loaded with --import, it
-// answers every `require('electron')` with this file, and keeps keys unwrapped as Electron does
+// Stands in for `electron` when seedWorker.ts runs under plain Node: loaded with --import, it
+// answers every import of `electron` with this file, and keeps keys unwrapped as Electron does
 // when no keychain is available.
 import { registerHooks } from 'node:module'
 

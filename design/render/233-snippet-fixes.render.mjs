@@ -10,7 +10,7 @@ import {
   openSettingsPage,
   setViewOption,
   clickAppMenuItem
-} from '../../e2e/fixtures.mjs'
+} from '../../tests/e2e/Support/fixtures.ts'
 import { installKit } from './kit.mjs'
 
 // #233: eight snippet fixes, each drawn as today → proposed on the live app.

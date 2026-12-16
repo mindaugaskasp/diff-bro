@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { preloadChannels } from '../../scripts/lib/packagedSmoke.mjs'
+import { preloadChannels } from '../../scripts/lib/packagedSmoke.ts'
 
 const BUNDLE = `
 const openLinkChannel = defineChannel({

@@ -104,7 +104,7 @@ Three things the template assumes you know:
 - **Theme table** — real parsed values. `contrast`/`beacon`/`volcano` carry hard
   keylines, `matrix`/`nyan`/`neon` halo any accent glow, 8 of 20 are
   light-ground. Drop the table only when there is no visual surface.
-- **Seed data** — `seed-local.mjs` ships `.xlsx`/`.yaml`/`.xml`/`.json` and no
+- **Seed data** — `seedLocal.ts` ships `.xlsx`/`.yaml`/`.xml`/`.json` and no
   `.csv`/`.tsv`. A format missing there is one nobody opens by hand on the Mac.
 - **Docs impact** — every "yes" becomes a numbered step.
 

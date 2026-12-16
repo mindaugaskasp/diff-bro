@@ -1,4 +1,4 @@
-import { test, expect, showPanel, openNewSnippet, docActions } from '../../e2e/fixtures.mjs'
+import { test, expect, showPanel, openNewSnippet, docActions } from '../../tests/e2e/Support/fixtures.ts'
 import { mkdirSync } from 'node:fs'
 import { readFileSync } from 'node:fs'
 
