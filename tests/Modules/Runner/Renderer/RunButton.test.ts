@@ -36,6 +36,18 @@ describe('RunButton', () => {
     expect(asked.at(-1)).toEqual(['stopRun', 'run-1'])
   })
 
+  // #217: editing the script mid-run so it no longer reads as an enabled language hid Stop.
+  it('keeps Stop while a run goes on, even once the text no longer reads as a language that runs', async () => {
+    const { find, asked, draft, settle } = mountButton()
+    find('button').click()
+    await settle()
+    draft.language.value = 'php'
+    await settle()
+    expect(find('button').getAttribute('aria-label')).toBe('Stop')
+    find('button').click()
+    expect(asked.at(-1)).toEqual(['stopRun', 'run-1'])
+  })
+
   it('cannot run a secret snippet, and says why', async () => {
     const { find, draft, settle } = mountButton()
     draft.secret.value = true
