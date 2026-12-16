@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CommandPalette from '../../../../src/App/RendererProcess/Command/CommandPalette.vue'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
@@ -20,6 +20,7 @@ beforeEach(() => {
 
 afterEach(() => {
   Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  vi.restoreAllMocks()
 })
 
 async function mountPalette(scope: 'all' | 'tools'): Promise<Mounted> {
@@ -157,6 +158,7 @@ describe('CommandPalette', () => {
   })
 
   it('keeps Tab and a press on the list from moving focus out of the search', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body)
     const mounted = await mountPalette('all')
     const tab = press(mounted, 'Tab')
     expect(tab.defaultPrevented).toBe(true)

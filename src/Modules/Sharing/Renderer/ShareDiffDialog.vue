@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { Nearby, NearbyPeer } from './Nearby'
 import NearbyPeople from './NearbyPeople.vue'
@@ -36,11 +36,10 @@ const close = (): void => {
   props.store.dismiss()
 }
 
-// DialogShell takes Escape on the window in the capture phase and stops it,
-// so the search field never sees it: this dialog opts out of that and owns
-// the two-stage Escape itself, wherever focus is inside it.
+// The picker's two-stage Escape, wherever focus is inside the dialog: the
+// shell hands it over rather than closing.
 function onEscape(event: KeyboardEvent): void {
-  if (event.key !== 'Escape' || !isPicking.value || props.nearby.pairing) return
+  if (props.nearby.pairing) return
   event.stopPropagation()
   if (recipients.value.length === 0) close()
   else picker.isKeyConsumed(event, { onClose: close })
@@ -53,12 +52,8 @@ async function refresh(preferred?: string | null): Promise<void> {
 }
 
 onMounted(async () => {
-  window.addEventListener('keydown', onEscape, true)
   ownFingerprint.value = (await props.store.ownKey()).fingerprint
   await refresh()
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onEscape, true)
 })
 
 watch(
@@ -93,6 +88,7 @@ function submit(): void {
     :title="$t(store.snippet ? 'lan.share.titleSnippet' : 'share.diffDialog.shareDiff')"
     :should-close-on-escape="false"
     @close="close"
+    @escape="onEscape"
   >
     <form class="dialog-form" @submit.prevent="submit">
       <div class="field-label">{{ $t('share.diffDialog.sealFor') }}</div>
