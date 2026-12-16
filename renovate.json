@@ -1,6 +1,10 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", ":semanticCommitTypeAll(chore)"],
+  "extends": [
+    "config:recommended",
+    ":semanticCommitTypeAll(chore)",
+    "helpers:pinGitHubActionDigests"
+  ],
   "schedule": ["before 6am on monday"],
   "prConcurrentLimit": 6,
   "labels": ["dependencies"],
@@ -65,6 +69,11 @@
       "description": "Minor and patch merge themselves once every check is green: Renovate merges, not GitHub auto-merge, because main has no required checks. minimumReleaseAge and strict internal checks hold each one back three days.",
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "automerge": true
+    },
+    {
+      "description": "Ships in the app: never merges itself. Each update needs the network audit of docs/standards.md, hard rule 2, before it is merged.",
+      "matchDepTypes": ["dependencies"],
+      "automerge": false
     },
     {
       "description": "allowScripts in package.json is version-pinned: the new version must be re-approved with `npm install-scripts approve` in the same PR.",
