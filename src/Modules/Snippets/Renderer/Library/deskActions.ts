@@ -1,3 +1,4 @@
+import { t } from '../../../../Shared/Ui/Locale/t'
 import { KEPT_AS } from './keptAs'
 import { keptLibrary } from './keptLibrary'
 import type { DeskActions, SnippetSelf, SnippetStorePorts } from './SnippetStore'
@@ -8,7 +9,12 @@ type Confirming = Pick<DeskActions, 'requestDelete' | 'confirmDelete' | 'cancelD
 
 function keeping(ports: SnippetStorePorts): Keeping & ThisType<SnippetSelf> {
   return {
+    // A library that did not parse is never written over: it may still be recovered.
     persist(): void {
+      if (ports.desk.isLibraryUnreadable?.() === true) {
+        ports.desk.notify?.(t('snippetNotices.libraryUnreadable'))
+        return
+      }
       ports.persistence.persist(KEPT_AS, { tags: this.tags, entries: this.entries })
     },
     reload(): void {

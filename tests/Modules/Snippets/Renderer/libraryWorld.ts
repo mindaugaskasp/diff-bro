@@ -19,6 +19,7 @@ export interface LibraryWorld {
   readonly openedBoxes: Box[]
   readonly bindings: string[]
   readonly persistCount: () => number
+  readonly notices: string[]
 }
 
 interface Kept {
@@ -28,9 +29,11 @@ interface Kept {
   readonly picked?: Picked
   // The keychain refuses, so nothing seals.
   readonly isLocked?: boolean
+  // What the file holds does not parse as a library.
+  readonly isUnreadable?: boolean
 }
 
-type Sealing = Omit<LibraryWorld, 'store' | 'persistCount'>
+type Sealing = Omit<LibraryWorld, 'store' | 'persistCount' | 'notices'>
 
 function sealerOver({ texts, bindings }: Sealing, isLocked: boolean): Cipher['seal'] {
   return (text, bound): Promise<Result<Box, string>> => {
@@ -50,8 +53,14 @@ function openerOver({ texts, openedBoxes, bindings }: Sealing): Cipher['open'] {
   }
 }
 
-function deskOver(picked: Picked): SnippetStorePorts['desk'] {
+function deskOver(
+  ...[picked, isUnreadable, notices]: [Picked, boolean, string[]]
+): SnippetStorePorts['desk'] {
   return {
+    isLibraryUnreadable: () => isUnreadable,
+    notify: (text): void => {
+      notices.push(text)
+    },
     detect: () => 'plaintext',
     bindingOf: (id, salt, createdAt) => `${id}|${salt}|${createdAt.toString()}`,
     pickTextFile: () => Promise.resolve(picked),
@@ -78,6 +87,7 @@ export function openLibraryWorld(kept: Kept = {}): LibraryWorld {
   }
   const stored = { tags: kept.tags ?? {}, entries: kept.entries ?? [] }
   let persisted = 0
+  const notices: string[] = []
   const ports: SnippetStorePorts = {
     client: {
       exportSnippets: () => Promise.resolve(ok({ path: '/out/snippets' })),
@@ -90,10 +100,10 @@ export function openLibraryWorld(kept: Kept = {}): LibraryWorld {
         persisted += 1
       }
     },
-    desk: deskOver(kept.picked ?? null)
+    desk: deskOver(kept.picked ?? null, kept.isUnreadable === true, notices)
   }
   const store = createSnippetStore(ports)(createPinia())
-  return { ...sealing, store, persistCount: () => persisted }
+  return { ...sealing, store, persistCount: () => persisted, notices }
 }
 
 export const keptSnippet = (fields: Partial<SnippetEntry> & { name: string }): SnippetEntry => ({
