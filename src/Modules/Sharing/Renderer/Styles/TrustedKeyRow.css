@@ -106,7 +106,6 @@
   font-family: var(--font-mono);
   font-size: var(--font-xs);
   color: var(--text-hint);
-  overflow-wrap: anywhere;
 }
 .inline-edit {
   width: 100%;

@@ -42,7 +42,7 @@ describe('ShareKeyDialog', () => {
     expect(field.value).toBe('Ana laptop')
     expect(document.activeElement).toBe(field)
     expect([field.selectionStart, field.selectionEnd]).toEqual([0, 10])
-    expect(dialog.find('p.fp code').textContent).toBe('fp-own')
+    expect(dialog.find('p.fp code').textContent).toBe('fp-o wn')
     expect(dialog.find('.key-name-hint .count').textContent).toBe(
       t('keyName.counter', { n: 10, max: 40 })
     )

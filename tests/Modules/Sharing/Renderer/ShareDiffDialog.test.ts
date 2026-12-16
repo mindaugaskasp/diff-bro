@@ -71,11 +71,11 @@ describe('ShareDiffDialog, before any key is trusted', () => {
     const { mounted } = await openDialog([])
     expect(titleOf(mounted)).toBe('Share diff — one-time setup')
     expect(mounted.findAll('code').map((code) => code.textContent)).toEqual([
-      'fp-own',
+      'fp-o wn',
       '.diffbrokey'
     ])
     expect(mounted.find('.dialog-note').textContent).toBe(
-      'Shared diffs are sealed for one recipient, using your public key (fp-own).'
+      'Shared diffs are sealed for one recipient, using your public key (fp-o wn).'
     )
   })
 

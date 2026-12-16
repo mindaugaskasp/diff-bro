@@ -4,6 +4,7 @@ import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { distinctKeyName } from '../Domain/KeyName/distinctKeyName'
 import { nameHolder } from '../Domain/KeyName/nameHolder'
 import { normalizeKeyName } from '../Domain/KeyName/normalizeKeyName'
+import FingerprintText from './FingerprintText.vue'
 import KeyNameHint from './KeyNameHint.vue'
 import type { SharingStore } from './SharingStore'
 import { useKeyName } from './useKeyName'
@@ -54,8 +55,8 @@ function chooseFileInstead(): void {
           <strong>{{ $t('share.addTrustedKeyDialog.someoneElses') }}</strong>
         </template>
         <template #fp
-          ><code>{{ store.pendingKey?.fingerprint }}</code></template
-        >
+          ><code><FingerprintText :fingerprint="fingerprint() ?? ''" /></code
+        ></template>
       </i18n-t>
       <i18n-t
         v-if="store.pendingKey?.vouchedBy"

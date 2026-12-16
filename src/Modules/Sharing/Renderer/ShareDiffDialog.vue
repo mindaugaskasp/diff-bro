@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import FingerprintText from './FingerprintText.vue'
 import type { Nearby, NearbyPeer } from './Nearby'
 import NearbyPeople from './NearbyPeople.vue'
 import type { Recipient } from './Recipient'
@@ -141,8 +142,8 @@ function submit(): void {
     <p class="dialog-note">
       <i18n-t keypath="share.diffDialog.sealedIntro" tag="span">
         <template #fp
-          ><code>{{ ownFingerprint }}</code></template
-        >
+          ><code><FingerprintText :fingerprint="ownFingerprint" /></code
+        ></template>
       </i18n-t>
     </p>
 

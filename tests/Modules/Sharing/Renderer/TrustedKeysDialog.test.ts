@@ -32,7 +32,7 @@ describe('TrustedKeysDialog', () => {
     expect(dialog.find('[role="dialog"]').getAttribute('aria-label')).toBe(
       t('share.trustedKeysDialog.trustedKeys')
     )
-    expect(dialog.findAll('li.key .fp').map((print) => print.textContent)).toEqual(['fp-ana'])
+    expect(dialog.findAll('li.key .fp').map((print) => print.textContent)).toEqual(['fp-a na'])
     expect(dialog.findAll('p.empty')).toEqual([])
   })
 

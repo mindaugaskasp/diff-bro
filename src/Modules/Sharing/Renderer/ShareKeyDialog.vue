@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { nameHolder } from '../Domain/KeyName/nameHolder'
+import FingerprintText from './FingerprintText.vue'
 import KeyNameHint from './KeyNameHint.vue'
 import type { SharingStore } from './SharingStore'
 import { useKeyName } from './useKeyName'
@@ -80,8 +81,8 @@ const close = (): void => {
 
     <i18n-t v-if="fingerprint" keypath="share.keyDialog.fingerprint" tag="p" class="fp">
       <template #fp
-        ><code>{{ fingerprint }}</code></template
-      >
+        ><code><FingerprintText :fingerprint="fingerprint" /></code
+      ></template>
     </i18n-t>
 
     <template #actions>

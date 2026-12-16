@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import FingerprintText from './FingerprintText.vue'
 import type { SharingStore } from './SharingStore'
 
 const props = defineProps<{ store: SharingStore }>()
@@ -40,8 +41,8 @@ const close = (): void => {
     <template v-if="replacedBy">
       <i18n-t keypath="share.rotateKeyDialog.doneNote" tag="p" class="dialog-note">
         <template #fp
-          ><strong class="fp">{{ replacedBy }}</strong></template
-        >
+          ><strong class="fp"><FingerprintText :fingerprint="replacedBy" /></strong
+        ></template>
       </i18n-t>
     </template>
 

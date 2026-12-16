@@ -45,7 +45,7 @@ async function rename(dialog: Dialog, label: string): Promise<void> {
 describe('AddTrustedKeyDialog, the key offered', () => {
   it('shows its fingerprint and the name it came with, ready to add', async () => {
     const [dialog] = await openDialog()
-    expect(dialog.find('.dialog-note code').textContent).toBe('fp-ana')
+    expect(dialog.find('.dialog-note code').textContent).toBe('fp-a na')
     expect(nameField(dialog).value).toBe('Ana')
     expect(dialog.findAll('.vouch, .clip-source')).toEqual([])
     expect(addButton(dialog).disabled).toBe(false)
@@ -140,7 +140,7 @@ describe('AddTrustedKeyDialog, adding', () => {
     await dialog.settle()
     expect(world.main.asked).toEqual([['trust', 'Ana K']])
     expect(world.notices).toEqual([
-      t('shareNotices.nowTrusting', { label: 'Ana K', fingerprint: 'fp-ana' })
+      t('shareNotices.nowTrusting', { label: 'Ana K', fingerprint: 'fp-a na' })
     ])
     expect(world.store.pendingKey).toBeNull()
   })

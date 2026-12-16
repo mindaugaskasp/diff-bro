@@ -36,10 +36,11 @@
   color: var(--text);
 }
 .key-fp {
+  max-width: 19ch;
+  line-height: 1.5;
   font-family: var(--font-mono);
   font-size: var(--font-sm);
   color: var(--text-meta);
-  overflow-wrap: anywhere;
 }
 .key-actions {
   display: flex;

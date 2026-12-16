@@ -11,7 +11,7 @@ const ANA = { fingerprint: 'fp-ana', label: 'Ana', email: null }
 const BEN = { fingerprint: 'fp-ben', label: 'Ben', email: null }
 
 async function openPanel(changes: Partial<KeyMain> = {}): Promise<[Panel, KeyWorld]> {
-  const world = openKeyWorld({ ownFingerprint: 'a1b2 c3d4', ...changes })
+  const world = openKeyWorld({ ownFingerprint: 'a1b2c3d4', ...changes })
   const panel = mountComponent(KeysPanel, { store: world.store }, { pinia: world.pinia })
   await panel.settle()
   return [panel, world]
@@ -32,7 +32,7 @@ describe('KeysPanel, this machine’s key', () => {
     const [panel] = await openPanel()
     expect(panel.find('.key-fp').textContent).toBe('a1b2 c3d4')
     const lit = [...panel.find('.key-mark').children].map((cell) => cell.classList.contains('on'))
-    expect(lit).toEqual(identiconCells('a1b2 c3d4'))
+    expect(lit).toEqual(identiconCells('a1b2c3d4'))
   })
 
   it.each([
@@ -93,7 +93,7 @@ describe('KeysPanel, with trusted keys', () => {
     expect(panel.findAll('.first-swap')).toEqual([])
     expect(panel.find('.trusted h3').textContent).toBe(t('keysPanel.trusted', { n: 2 }))
     await panel.setProps({ search: 'ben' })
-    expect(panel.findAll('li.key .fp').map((print) => print.textContent)).toEqual(['fp-ben'])
+    expect(panel.findAll('li.key .fp').map((print) => print.textContent)).toEqual(['fp-b en'])
   })
 
   it('adds another key, from a file or the clipboard', async () => {

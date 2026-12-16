@@ -18,7 +18,12 @@ test('the toolbar carries no key buttons; Keys is a sidebar segment (#263)', asy
 test('before any swap, the panel shows your key and how sharing starts', async ({ page }) => {
   await showPanel(page, 'keys')
   await expect(page.getByText('Your key', { exact: true })).toBeVisible()
-  await expect(page.locator('.key-fp')).toHaveText(/[0-9a-f]{4}/i)
+  await expect(page.locator('.key-fp')).toHaveText(/^([0-9a-f]{4} ){7}[0-9a-f]{4}$/)
+  const lines = await page.locator('.key-fp').evaluate((print) => {
+    const height = Number.parseFloat(getComputedStyle(print).lineHeight)
+    return Math.round(print.getBoundingClientRect().height / height)
+  })
+  expect(lines, 'two lines of four groups, never an orphan').toBe(2)
   await expect(page.getByRole('heading', { name: 'Share diffs with someone' })).toBeVisible()
 })
 

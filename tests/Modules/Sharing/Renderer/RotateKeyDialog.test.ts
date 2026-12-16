@@ -71,7 +71,7 @@ describe('RotateKeyDialog, replacing the key', () => {
     expect(replaceButton(dialog).disabled).toBe(true)
     release()
     await dialog.settle()
-    expect(dialog.find('.dialog-note strong.fp').textContent).toBe('fp-next')
+    expect(dialog.find('.dialog-note strong.fp').textContent).toBe('fp-n ext')
     expect(dialog.find('.retired .dialog-note').textContent).toBe(
       t('share.rotateKeyDialog.retiredKept', 1)
     )
