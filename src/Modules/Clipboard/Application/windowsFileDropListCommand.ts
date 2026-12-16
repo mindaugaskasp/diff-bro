@@ -13,10 +13,12 @@ const SCRIPT = [
   '[System.Windows.Forms.Clipboard]::SetFileDropList($paths)'
 ].join('\n')
 
-// Electron cannot write the real CF_HDROP; this subprocess is fenced by hard rule 7.
-export function windowsFileDropListCommand(): Command {
+// Electron cannot write the real CF_HDROP; this subprocess is fenced by hard
+// rule 7. By absolute path: a bare name is searched for in the working directory first.
+export function windowsFileDropListCommand(systemRoot: string | undefined): Command {
+  const root = systemRoot ?? String.raw`C:\Windows`
   return {
-    command: 'powershell.exe',
+    command: `${root}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe`,
     args: [
       '-NoProfile',
       '-NonInteractive',

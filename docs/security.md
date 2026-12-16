@@ -68,7 +68,11 @@ reachable, so git cannot be asked to open a socket on the app's behalf.
 The fence around it, because a repository someone cloned is untrusted input and
 repo-local config has been an execution vector before:
 
-- `execFile` with a FIXED argv, never a shell.
+- `execFile` with a FIXED argv, never a shell, and git named by an absolute path
+  found in an absolute `PATH` folder (`gitProgram`): Windows looks for a bare
+  program name in the child's working directory first, and that directory is the
+  repository, so a cloned `git.exe` would otherwise run. PowerShell, for Copy as
+  file, is named by its path under `%SystemRoot%` for the same reason.
 - **No renderer reaches git at all.** There is no `git:*` IPC handler: the only
   caller is the CLI, whose arguments main parsed itself, and the file it reads
   out of a revision is staged and vouched for (`vouchFor`, in
