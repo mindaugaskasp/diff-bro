@@ -17,11 +17,14 @@ import type {
   SnippetStorePorts
 } from '../../../src/Modules/Snippets/Renderer/Library/SnippetStore'
 import { snippetBinding } from '../../../src/Modules/Vault/Domain/snippetBinding'
+import { snippetBindingV2 } from '../../../src/Modules/Vault/Domain/snippetBindingV2'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { detectSnippetLanguage } from '../../../src/App/RendererProcess/Snippets/detectSnippetLanguage'
 import { err } from '../../../src/Shared/Kernel/err'
 import { ok } from '../../../src/Shared/Kernel/ok'
+
+type Bound = Parameters<SnippetStorePorts['desk']['bindingOf']>[0]
 
 type Fields = Readonly<Record<string, unknown>>
 const detect = (content: string): string => detectSnippetLanguage(content)
@@ -145,7 +148,10 @@ const ports = {
   },
   desk: {
     detect,
-    bindingOf: snippetBinding,
+    bindingOf: ({ id, salt, createdAt, isSecret }: Bound): string =>
+      isSecret === undefined
+        ? snippetBinding(id, salt, createdAt)
+        : snippetBindingV2({ id, salt, createdAt, isSecret }),
     pickTextFile: () => Promise.resolve(pickedFile()),
     trustedKeys: () => Promise.resolve(world.main.trusted),
     refusalText: (code: string) => refusalText(code, 'shareErrors.importFailed'),
@@ -221,7 +227,7 @@ export interface Library {
   toggleFavorite(id: string | null): void
   reorder(group: string, from: number, until: number): void
   setColor(id: string | null, color: string | null): void
-  setSecret(id: string | null, isSecret: boolean): void
+  setSecret(id: string | null, isSecret: boolean): Promise<void>
   // ── tags ──
   registerTags(names: readonly unknown[] | null, colors?: object): string[]
   touchTag(name: string): void
@@ -389,9 +395,7 @@ function entriesActionsOf(
     setColor: (id, color): void => {
       store.setSnippetColor(id, color)
     },
-    setSecret: (id, isSecret): void => {
-      store.setSnippetSecret(id, isSecret)
-    }
+    setSecret: async (id, isSecret): Promise<void> => store.setSnippetSecret(id, isSecret)
   }
 }
 

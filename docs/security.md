@@ -667,7 +667,13 @@ data directory (`checkDestination`, `src/Modules/Backup`).
 
 ## Snippets
 
-The snippet library is encrypted at rest with the same vault key (no expiry). A
+The snippet library is encrypted at rest with the same vault key (no expiry).
+Each box is bound to its id, salt and creation time, and from binding v2
+(`snippetBindingV2`, `binding: 2` on the entry) to its **secret** flag as well, so
+a `snippets.json` edited to unmask a snippet no longer opens, in the window or
+for Claude. Changing the flag seals the content and every version again; an
+older entry is moved to v2 the first time it opens. Entries still on the older
+binding (never opened since) open as before. A
 snippet can be dragged into the diff pane to be compared; a **secret** one
 cannot, for the same reason it has no image export — the mask exists so the
 plaintext is not on screen, and a diff pane is the largest screen there is. Only

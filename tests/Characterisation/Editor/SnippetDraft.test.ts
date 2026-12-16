@@ -365,12 +365,12 @@ describe('useSnippetDraft — secret follows the library', () => {
     const draft = useSnippetDraft(hostFor({ id }))
     expect(draft.masked.value).toBe(false)
 
-    snippets.setSnippetSecret(id, true)
+    await snippets.setSnippetSecret(id, true)
     expect(draft.secret.value).toBe(true)
     expect(draft.masked.value).toBe(true)
     expect(draft.isDirty.value).toBe(false)
 
-    snippets.setSnippetSecret(id, false)
+    await snippets.setSnippetSecret(id, false)
     expect(draft.masked.value).toBe(false)
   })
 
@@ -382,7 +382,7 @@ describe('useSnippetDraft — secret follows the library', () => {
   it('opens a secret masked, and shows it only while its owner asks', async () => {
     const snippets = useSnippetStore()
     const id = await snippets.create({ name: 'Key', content: 'body' })
-    snippets.setSnippetSecret(id, true)
+    await snippets.setSnippetSecret(id, true)
     const draft = useSnippetDraft(hostFor({ id }))
     expect(draft.revealed.value).toBe(false)
     expect(draft.masked.value).toBe(true)

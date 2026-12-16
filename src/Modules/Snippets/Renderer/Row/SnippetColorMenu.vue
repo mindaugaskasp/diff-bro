@@ -25,7 +25,7 @@ function pick(color: string | null): void {
   close()
 }
 function toggleSecret(): void {
-  props.store.setSnippetSecret(props.anchor.id, !isSecretEntry.value)
+  void props.store.setSnippetSecret(props.anchor.id, !isSecretEntry.value)
   close()
 }
 

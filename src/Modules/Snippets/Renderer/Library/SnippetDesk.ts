@@ -23,8 +23,14 @@ interface TaggedDiffs {
 // What the library reaches of the rest of the window.
 export interface SnippetDesk {
   readonly detect: (content: string) => string
-  // What a box is bound to: the vault's rule, which main checks against.
-  readonly bindingOf: (...bound: [id: string, salt: string, createdAt: number]) => string
+  // What a box is bound to: the vault's rule, which main checks against. With
+  // the secret flag, the binding that holds it; without, the older one.
+  readonly bindingOf: (bound: {
+    readonly id: string
+    readonly salt: string
+    readonly createdAt: number
+    readonly isSecret?: boolean | undefined
+  }) => string
   // The file the person picked, or null when the picker was closed.
   readonly pickTextFile: () => Promise<{
     readonly name?: unknown
