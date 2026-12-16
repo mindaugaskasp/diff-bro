@@ -22,8 +22,7 @@ const PAINT: RowPaint = {
   tagColor: (tag) => (tag === 'work' ? '#ff0000' : null),
   iconOf: (lang) => (lang === 'json' ? 'braces' : 'file'),
   rowColorHex: (color) => (color === 'red' ? '#e5484d' : null),
-  rowColorId: (color) => color ?? null,
-  tagsBeforeMore: 2
+  rowColorId: (color) => color ?? null
 }
 
 const SNIPPET: QuickLookRow = {
@@ -111,24 +110,31 @@ describe('LauncherResults', () => {
     expect(textOf(mountRows({ results: [] }).find('.ql-empty'))).toBe('No snippet or tool matches.')
   })
 
-  it('draws a snippet with its kind icon, its colour and its tags as dots', () => {
+  it('draws a snippet with its kind icon, its colour, its first tag as a word and +N', () => {
     const row = mountRows({ results: [SNIPPET] }).find('li.ql-res')
     expect(row.dataset['color']).toBe('red')
     expect(row.style.getPropertyValue('--snip-color')).toBe('#e5484d')
     expect(row.querySelector('.ql-mark')?.className).toContain('glyph-well row-well')
     expect(row.querySelector('.ql-mark')?.getAttribute('data-hue')).toBe('snippet')
     expect(textOf(row.querySelector('.ql-name'))).toBe('Payload')
-    const dots = row.querySelector('.ql-dots')
-    expect(dots?.getAttribute('data-tip')).toBe('work, api')
-    const tinted = [...(dots?.querySelectorAll<HTMLElement>('.tag-word') ?? [])]
-    expect(tinted.map((dot) => dot.style.getPropertyValue('--tc'))).toEqual(['#ff0000', ''])
+    expect(row.querySelector('.ql-tags')?.getAttribute('data-tip')).toBe('work, api, later')
+    const words = [...row.querySelectorAll<HTMLElement>('.ql-tags .tag-word')]
+    expect(words.map((word) => word.style.getPropertyValue('--tc'))).toEqual(['#ff0000'])
+    expect(textOf(row.querySelector('.ql-tags .tw-label'))).toBe('work')
+    expect(textOf(row.querySelector('.ql-tags .tw-more'))).toBe('+2')
   })
 
-  it('leaves a plain snippet uncoloured and dotless', () => {
+  it('draws a single tag with no count after it', () => {
+    const row = mountRows({ results: [{ ...SNIPPET, tags: ['work'] }] }).find('li.ql-res')
+    expect(textOf(row.querySelector('.ql-tags .tw-label'))).toBe('work')
+    expect(row.querySelector('.ql-tags .tw-more')).toBeNull()
+  })
+
+  it('leaves a plain snippet uncoloured and with no tags', () => {
     const row = mountRows({ results: [PLAIN] }).find('li.ql-res')
     expect(row.hasAttribute('data-color')).toBe(false)
     expect(row.getAttribute('style')).toBeNull()
-    expect(row.querySelector('.ql-dots')).toBeNull()
+    expect(row.querySelector('.ql-tags')).toBeNull()
   })
 
   it('names a tool from the catalogue, with its action, indented unless recent', () => {

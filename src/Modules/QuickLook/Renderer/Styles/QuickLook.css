@@ -123,11 +123,21 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ql-dots {
+/* The first tag as the sidebar draws it, then a count; never wider than a short word. */
+.ql-tags {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: var(--space-1);
+  max-width: 96px;
+  font-size: var(--font-xs);
+  color: var(--text-meta);
+}
+.ql-tags .tag-word {
+  flex: 0 1 auto;
+}
+.ql-tags .tw-more {
+  flex: none;
 }
 .ql-kind {
   flex: none;

@@ -7,6 +7,4 @@ export interface RowPaint {
   // The colour a reader picked for a snippet: its hex, and its name.
   readonly rowColorHex: (color: string | null | undefined) => string | null
   readonly rowColorId: (color: string | null | undefined) => string | null
-  // How many tags a row shows before it says how many more.
-  readonly tagsBeforeMore: number
 }
