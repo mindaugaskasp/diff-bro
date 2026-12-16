@@ -91,12 +91,18 @@ const newComparison = (): void => void tabs.newTab({ paste: true })
 
     <div class="section-body">
       <slot name="lead" />
-      <div v-if="!hasOwn" class="empty empty-cta">
+      <template v-if="!hasOwn">
         <p class="empty-note"><AppIcon name="inbox" /> {{ $t('savedDiffsSection.empty') }}</p>
-        <button class="btn btn-primary btn-sm" :disabled="!tabs.canAdd" @click.stop="newComparison">
-          <AppIcon name="plus" /> {{ $t('savedDiffsSection.newComparisonCta') }}
-        </button>
-      </div>
+        <div class="empty-cta">
+          <button
+            class="btn btn-primary btn-sm"
+            :disabled="!tabs.canAdd"
+            @click.stop="newComparison"
+          >
+            <AppIcon name="plus" /> {{ $t('savedDiffsSection.newComparisonCta') }}
+          </button>
+        </div>
+      </template>
       <!-- Filtered to nothing has to say so; a blank box reads as broken. -->
       <p v-else-if="!items.length" class="empty small">
         {{ $t('savedDiffsSection.noSavedDiffsMatchTry') }}

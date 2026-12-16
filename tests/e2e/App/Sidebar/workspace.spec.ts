@@ -71,6 +71,28 @@ test('an empty Received list centres its note, as an empty Mine does', async ({ 
   expect(await emptyOffCentre(page)).toBeLessThanOrEqual(2)
 })
 
+// Where the empty note's words are drawn, so switching sides can be held still.
+const emptyWordsAt = (page: Page): Promise<{ readonly left: number; readonly top: number }> =>
+  page.locator('.diffs-panel .empty-note').evaluate((line) => {
+    const range = document.createRange()
+    range.selectNodeContents(line)
+    const { left, top } = range.getBoundingClientRect()
+    return { left, top }
+  })
+
+test('switching Mine and Received leaves the empty note where it was', async ({ page }) => {
+  await navItem(page, 'Diffs').click()
+  const mine = await emptyWordsAt(page)
+  await page.getByRole('button', { name: /^Received/ }).click()
+  await expect(page.getByRole('button', { name: /^Received/ })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
+  const received = await emptyWordsAt(page)
+  expect(Math.abs(received.top - mine.top)).toBeLessThanOrEqual(0.5)
+  expect(Math.abs(received.left - mine.left)).toBeLessThanOrEqual(0.5)
+})
+
 const emptyLibrary = test.extend({
   profileDir: async ({ isFreshInstall }, use) => {
     const dir = freshProfileDir({ isFreshInstall })
