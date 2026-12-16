@@ -10,6 +10,7 @@ import { takeFocus } from './takeFocus'
 import { trapTab } from './trapTab'
 import { useBackdropClose } from './useBackdropClose'
 import { useDialogResize } from './useDialogResize'
+import { useFocusReturn } from './useFocusReturn'
 
 const props = withDefaults(
   defineProps<{
@@ -44,6 +45,7 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ close: []; resize: [size: DialogSize] }>()
 
+useFocusReturn()
 const panel = ref<HTMLElement | null>(null)
 const isFilling = computed(() => props.isResizable && props.isMaximized)
 const width = `var(--dialog-${props.size})`

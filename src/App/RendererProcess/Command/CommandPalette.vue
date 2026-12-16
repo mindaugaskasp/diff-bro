@@ -5,6 +5,7 @@ import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useBackdropClose } from '../../../Shared/Ui/Dialog/useBackdropClose'
+import { useFocusReturn } from '../../../Shared/Ui/Dialog/useFocusReturn'
 import { useRowKeys } from '../../../Shared/Ui/Keyboard/useRowKeys'
 import { buildMenus } from '../AppMenu/buildMenus'
 import { flattenCommands } from './flattenCommands'
@@ -13,6 +14,7 @@ import { useCommands } from './useCommands'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useUiStore } from '../Window/useUiStore'
 
+useFocusReturn()
 const shell = useUiStore()
 const settings = useSettingsStore()
 const { runFromMenu } = useCommands()

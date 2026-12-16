@@ -30,6 +30,18 @@ async function mountPalette(scope: 'all' | 'tools'): Promise<Mounted> {
   return mounted
 }
 
+describe('the palette and focus', () => {
+  it('gives focus back to what held it when it closes', async () => {
+    const opener = document.body.appendChild(document.createElement('button'))
+    opener.focus()
+    const mounted = await mountPalette('all')
+    expect(document.activeElement?.className).toBe('cp-input')
+    mounted.unmount()
+    expect(document.activeElement).toBe(opener)
+    opener.remove()
+  })
+})
+
 async function search(mounted: Mounted, query: string): Promise<void> {
   const input = mounted.find('input.cp-input', HTMLInputElement)
   input.value = query

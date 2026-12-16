@@ -41,6 +41,15 @@ describe('MermaidViewerDialog', () => {
     expect(panelWidth(viewer)).toBe(`${String(window.innerWidth * 0.92)}px`)
   })
 
+  it('gives focus back to what opened it when it closes', async () => {
+    const opener = document.body.appendChild(document.createElement('button'))
+    opener.focus()
+    const viewer = await openViewer({ name: 'Flow', code: 'graph TD' })
+    viewer.unmount()
+    expect(document.activeElement).toBe(opener)
+    opener.remove()
+  })
+
   it('is a labelled modal that takes focus and keeps Tab inside it', async () => {
     const viewer = await openViewer({ name: 'Flow', code: 'graph TD' })
     const panel = viewer.find('.panel')

@@ -124,6 +124,21 @@ describe('DialogShell', () => {
     expect(mounted.emissions('close')).toEqual([[]])
   })
 
+  it('gives focus back to what held it when it closes, if that is still on the page', () => {
+    const opener = document.body.appendChild(document.createElement('button'))
+    opener.focus()
+    const mounted = mountComponent(DialogShell, { size: 'small', title: 'Settings' })
+    expect(document.activeElement).not.toBe(opener)
+    mounted.unmount()
+    expect(document.activeElement).toBe(opener)
+    mountComponent(DialogShell, { size: 'small', title: 'Settings' }).unmount()
+    opener.remove()
+    const gone = mountComponent(DialogShell, { size: 'small', title: 'Settings' })
+    expect(() => {
+      gone.unmount()
+    }).not.toThrow()
+  })
+
   it('counts itself among the open dialogs while it is up', () => {
     const before = OPEN_DIALOG_COUNT.value
     const mounted = mountComponent(DialogShell, { size: 'small', title: 'Settings' })
