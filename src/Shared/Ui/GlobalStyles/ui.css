@@ -638,10 +638,6 @@ textarea.tool-box {
   min-height: var(--tool-box-min);
   resize: none;
 }
-/* A fill box takes the free height; its siblings keep the minimum. */
-.tool-panel:has(> .tool-box--fill) > .tool-box:not(.tool-box--fill) {
-  flex-grow: 0;
-}
 /* A box under a title row: the row keeps its height and the body scrolls. */
 .tool-box--titled {
   display: flex;

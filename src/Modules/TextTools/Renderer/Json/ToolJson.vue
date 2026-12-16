@@ -145,7 +145,7 @@ offerToolOutput(
             :class="span.role && `syn-${span.role}`"
           >{{ span.text }}</span></div></pre>
         </div>
-        <div class="tjs-tree tool-box tool-box--fill"><JsonTree :tree="shownTree" /></div>
+        <div class="tjs-tree tool-box"><JsonTree :tree="shownTree" /></div>
       </template>
     </template>
   </div>

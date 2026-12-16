@@ -38,7 +38,7 @@ for (const tool of FILLING_TOOLS) {
     test.info().annotations.push({ type: 'fill', description: JSON.stringify(fill) })
     expect(fill.empty, 'free height under the last row').toBeLessThanOrEqual(2)
     expect(fill.isScrolling, 'the body scrolls at the shared size').toBe(false)
-    expectShares(tool, fill)
+    expectShares(fill)
     expect(fill.resizable, 'a filling box has no drag handle').toEqual([])
   })
 }
