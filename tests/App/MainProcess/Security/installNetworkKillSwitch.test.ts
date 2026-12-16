@@ -93,7 +93,8 @@ function requestVerdict(session: SessionFake, url: string): unknown[] {
 
 const expectFenced = (session: SessionFake): void => {
   expect(requestVerdict(session, 'https://example.com/')).toEqual([{ cancel: true }])
-  expect(requestVerdict(session, 'file:///app/index.html')).toEqual([{ cancel: false }])
+  expect(requestVerdict(session, 'diffbro://bundle/index.html')).toEqual([{ cancel: false }])
+  expect(requestVerdict(session, 'file:///etc/hosts')).toEqual([{ cancel: true }])
   expect(answerOf(session, 'permission request', {}, 'media')).toEqual([false])
   expect(answerOf(session, 'permission check', {}, 'clipboard-read')).toEqual([false])
   expect(answerOf(session, 'device permission', { deviceType: 'usb' })).toEqual([false])

@@ -1,9 +1,9 @@
 import { BrowserWindow, type BrowserWindowConstructorOptions, Menu } from 'electron'
-import { join } from 'node:path'
 import appIcon from '../../../../resources/icon.png?asset'
 import { contextMenuRows } from './contextMenuRows'
 import { denyNavigation } from '../Security/denyNavigation'
 import { PASTE_GESTURES } from '../Comparison/pasteGestures'
+import { bundleUrl } from './bundleUrl'
 import { devUrl } from './devUrl'
 import { hardenedPreferences } from '../Security/hardenedPreferences'
 import { type SavedWindowState, savedWindowState } from './savedWindowState'
@@ -60,7 +60,7 @@ function optionsOf(saved: SavedWindowState, isShown: boolean): BrowserWindowCons
 function openPage(window: BrowserWindow): void {
   const served = devUrl()
   if (served) void window.loadURL(served)
-  else void window.loadFile(join(__dirname, '../renderer/index.html'))
+  else void window.loadURL(bundleUrl('index.html'))
 }
 
 // The main window. Hidden for a launch at sign-in: built, so the shortcut and

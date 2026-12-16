@@ -7,8 +7,8 @@ renderer never sees key material.
 ## Offline guarantee
 
 The app never makes network requests. A session-level kill-switch cancels every
-request that isn't `file://` / `devtools://` / `blob:` / `data:` (dev mode also
-allows the local Vite server), backed by a strict CSP, `sandbox: true`,
+request that isn't the app's own `diffbro://bundle/` / `devtools://` / `blob:` /
+`data:` (dev mode also allows the local Vite server), backed by a strict CSP, `sandbox: true`,
 `contextIsolation`, a deny-all permission handler, and a `will-navigate` block.
 The request filter and the permission handlers (requests, checks, devices, and
 the HID, serial and USB choosers, each answered with no device) are installed on
@@ -170,6 +170,13 @@ single-instance, so the launch itself returns immediately; a script that exited
 there would tell git the conflict was resolved before anyone had looked at it.
 
 ## File access (compromised-renderer threat model)
+
+The pages are served from a privileged custom scheme, `diffbro://bundle`
+(`registerBundleScheme`, `serveBundle`), which answers only for files inside the
+renderer bundle, never from `file://`. A page's origin is therefore the bundle,
+not the whole disk: `fetch('file:///…')` is refused (it is cross-origin, and the
+kill switch cancels `file://` outright), and the `grantFileProtocolExtraPrivileges`
+fuse is off in packaged builds (`tests/e2e/App/Security/fileProtocol.spec.ts`).
 
 All filesystem access lives in the main process; the renderer only asks. Because
 the threat model assumes the renderer can be compromised, `file:read` will not

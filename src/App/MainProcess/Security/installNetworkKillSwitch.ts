@@ -1,7 +1,9 @@
 import { app, session, type Session } from 'electron'
 import { devUrl } from '../Window/devUrl'
+import { BUNDLE_SCHEME } from './bundleScheme'
 
-const LOCAL_SCHEMES = ['file://', 'devtools://', 'blob:', 'data:']
+// file:// is not among them: a page reaches the disk through main alone.
+const LOCAL_SCHEMES = [`${BUNDLE_SCHEME.origin}/`, 'devtools://', 'blob:', 'data:']
 const DEV_SOCKETS = ['ws://localhost', 'ws://127.0.0.1']
 // The dictionary downloader's base URL, somewhere the network cannot reach.
 const NO_DICTIONARY_SOURCE = 'file:///dev/null/'
