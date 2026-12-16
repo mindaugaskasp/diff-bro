@@ -103,7 +103,6 @@
   border-radius: var(--radius);
   background: var(--btn-rest-face);
   color: var(--text);
-  font-family: inherit;
   font-size: var(--font-md);
   font-weight: 500;
   line-height: 1;
@@ -217,7 +216,6 @@
   border-radius: var(--radius);
   background: var(--btn-rest-face);
   color: var(--text);
-  font-family: inherit;
   font-size: var(--font-sm);
   font-weight: 500;
   cursor: pointer;
@@ -584,7 +582,6 @@
   border-radius: var(--radius);
   color: var(--text);
   padding: 6px 8px;
-  font-family: inherit;
   font-size: var(--font-md);
 }
 /* :where keeps this at the specificity of the rule above, so a field styled on purpose still wins. */
@@ -1283,7 +1280,6 @@ button.tag-chip:hover .usb-tct {
   border: 0;
   background: transparent;
   color: var(--text);
-  font-family: inherit;
   font-size: var(--font-md);
   text-align: left;
   gap: var(--space-2);

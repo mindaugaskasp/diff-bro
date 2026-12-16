@@ -89,7 +89,6 @@
   cursor: pointer;
   font-size: var(--font-md);
   line-height: 1;
-  font-family: inherit;
 }
 .tbtn:hover {
   border-color: var(--accent);
