@@ -75,7 +75,8 @@ describe('diffbro mcp: what it never does', () => {
     await becomeReady()
     expect(requestAnswer('https://example.com/')).toEqual({ cancel: true })
     expect(requestAnswer('wss://example.com/')).toEqual({ cancel: true })
-    expect(requestAnswer('file:///tmp/x')).toEqual({ cancel: false })
+    expect(requestAnswer('file:///tmp/x')).toEqual({ cancel: true })
+    expect(requestAnswer('diffbro://bundle/index.html')).toEqual({ cancel: false })
     expect(permissionAnswer()).toBe(false)
   })
 
