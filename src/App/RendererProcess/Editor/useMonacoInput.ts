@@ -1,10 +1,8 @@
 import { type Ref, onBeforeUnmount, onMounted, watch } from 'vue'
-import { applyMonacoTheme } from './applyMonacoTheme'
 import { applyTransform } from './applyTransform'
 import { type Cursor, type InputWiring, MonacoInput } from './MonacoInput'
 import { replaceKeepingUndo } from './replaceKeepingUndo'
 import { setEditorLanguage } from './setEditorLanguage'
-import { useSettingsStore } from '../Settings/useSettingsStore'
 
 function followInput(input: MonacoInput, wiring: InputWiring): void {
   watch(wiring.container, (element) => {
@@ -24,9 +22,6 @@ function followInput(input: MonacoInput, wiring: InputWiring): void {
       input.current()?.updateOptions({ readOnly: isReadOnly })
     })
   }
-  // After the flush: the theme probes the live palette once data-theme is
-  // stamped.
-  watch(() => useSettingsStore().theme, applyMonacoTheme, { flush: 'post' })
 }
 
 interface InputControls {

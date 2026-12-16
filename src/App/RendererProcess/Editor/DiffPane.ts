@@ -1,10 +1,9 @@
 import * as monaco from 'monaco-editor'
 import { type Ref, ref } from 'vue'
 import { diffEditorOptions, diffLineStats } from '../../../Modules/Comparison/renderer'
-import { applyMonacoTheme } from './applyMonacoTheme'
 import { followEditorText } from './followEditorText'
+import { followEditorTheme } from './followEditorTheme'
 import { MONACO_THEME } from './monacoTheme'
-import { useSettingsStore } from '../Settings/useSettingsStore'
 
 // Side by side only where the panel is wide enough for two readable panes.
 const PANE_VIEW = {
@@ -36,7 +35,7 @@ export class DiffPane {
   public create(): void {
     const element = this.wiring.container.value
     if (this.editor || !element) return
-    applyMonacoTheme(useSettingsStore().theme)
+    followEditorTheme()
     const editor = monaco.editor.createDiffEditor(
       element,
       diffEditorOptions({ theme: MONACO_THEME, ...PANE_VIEW })

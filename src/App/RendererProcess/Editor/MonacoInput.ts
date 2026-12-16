@@ -1,11 +1,10 @@
 import * as monaco from 'monaco-editor'
 import { type Ref, ref } from 'vue'
-import { applyMonacoTheme } from './applyMonacoTheme'
 import { detectIndent } from './detectIndent'
 import { MONACO_THEME } from './monacoTheme'
 import { followEditorText } from './followEditorText'
+import { followEditorTheme } from './followEditorTheme'
 import { setEditorLanguage } from './setEditorLanguage'
-import { useSettingsStore } from '../Settings/useSettingsStore'
 
 type Editor = monaco.editor.IStandaloneCodeEditor
 
@@ -60,11 +59,10 @@ export class MonacoInput {
     return this.wiring.readOnly?.value === true
   }
 
-  // The theme is defined first: the editor's option only names it.
   public create(): void {
     const element = this.wiring.container.value
     if (this.editor || !element) return
-    applyMonacoTheme(useSettingsStore().theme)
+    followEditorTheme()
     const editor = monaco.editor.create(element, {
       ...EDITOR_OPTIONS,
       value: this.wiring.content.value,

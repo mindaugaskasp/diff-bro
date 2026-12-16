@@ -1,6 +1,6 @@
 import * as monaco from 'monaco-editor'
 import type { MergeEditor, Workbench } from '../../../Modules/Merge/renderer'
-import { applyMonacoTheme } from '../Editor/applyMonacoTheme'
+import { followEditorTheme } from '../Editor/followEditorTheme'
 import { MONACO_THEME } from '../Editor/monacoTheme'
 import { followEditorText } from '../Editor/followEditorText'
 import { useSettingsStore } from '../Settings/useSettingsStore'
@@ -8,12 +8,7 @@ import { MERGE_EDITOR_OPTIONS } from './mergeEditorOptions'
 
 type Editor = monaco.editor.IStandaloneCodeEditor
 
-// The settings store, by the one field read: its type is inferred from
-// JavaScript.
-function themeName(): string {
-  const theme: unknown = Reflect.get(useSettingsStore(), 'theme')
-  return typeof theme === 'string' ? theme : ''
-}
+const themeName = (): string => useSettingsStore().theme
 
 type Drawn = Parameters<MergeEditor['decorate']>[1][number]
 
@@ -94,7 +89,5 @@ export const mergeWorkbench: Workbench = {
     return mergeEditor(monaco.editor.create(element, options))
   },
   theme: themeName,
-  applyTheme: (): void => {
-    applyMonacoTheme(themeName())
-  }
+  applyTheme: followEditorTheme
 }

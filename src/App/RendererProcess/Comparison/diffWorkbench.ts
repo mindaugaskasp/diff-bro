@@ -1,16 +1,14 @@
 import * as monaco from 'monaco-editor'
-import { watch } from 'vue'
 import {
   type DiffEditor,
   type DiffWorkbench,
   diffEditorOptions
 } from '../../../Modules/Comparison/renderer'
 import { useEditorText } from '../Editor/useEditorText'
-import { applyMonacoTheme } from '../Editor/applyMonacoTheme'
+import { followEditorTheme } from '../Editor/followEditorTheme'
 import { MONACO_THEME } from '../Editor/monacoTheme'
 import { useTabScroll } from '../../../Modules/Tabs/renderer'
 import { useTabsStore } from '../Tabs/useTabsStore'
-import { useSettingsStore } from '../Settings/useSettingsStore'
 import { cameraScroller, diffPaneScroller } from '../../../Modules/ImageExport/renderer'
 import { editorPane } from '../ImageExport/editorPane'
 
@@ -24,13 +22,6 @@ interface Following {
   readonly text: Pick<ReturnType<typeof useEditorText>, 'attach'>
   // Puts a tab back where it was scrolled to, once the diff has laid out.
   readonly restoreScroll: (pane: { setScrollTop: (top: number) => void }) => void
-}
-
-// The settings store, by the one field read: its type is inferred from
-// JavaScript.
-function themeName(): string {
-  const theme: unknown = Reflect.get(useSettingsStore(), 'theme')
-  return typeof theme === 'string' ? theme : ''
 }
 
 let modelCount = 0
@@ -137,19 +128,17 @@ function diffEditor(
 }
 
 // Makes the diff editor for a viewer. It is called in the viewer's setup:
-// the editor follows the zoom, the typeface, the theme and the tab.
+// the editor follows the zoom, the typeface and the tab.
 export function diffWorkbench(): DiffWorkbench {
   const following: Following = {
     text: useEditorText(),
     restoreScroll: useTabScroll(useTabsStore())
   }
-  // After the theme is stamped on the document: the palette is read live.
-  watch(themeName, applyMonacoTheme, { flush: 'post' })
   return {
     open(host, view): DiffEditor {
       // Defined before the editor exists: an unknown theme name leaves the
       // editor on its stock palette without a word.
-      applyMonacoTheme(themeName())
+      followEditorTheme()
       const options = diffEditorOptions({ theme: MONACO_THEME, ...view })
       const editor = monaco.editor.createDiffEditor(host, options)
       following.text.attach(editor, editor.getModifiedEditor())
