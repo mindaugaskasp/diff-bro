@@ -93,6 +93,15 @@ describe('SnippetRow acting', () => {
     expect(useUiStore().rowColorMenu).toEqual({ id: 's1', x: 12, y: 34 })
   })
 
+  it('opens the colour menu under the row from the keyboard, which gives no pointer', () => {
+    const mounted = rowFor(listedSnippet('s1'))
+    const row = mounted.find('li.row')
+    row.getBoundingClientRect = (): DOMRect =>
+      DOMRect.fromRect({ x: 40, y: 100, width: 200, height: 20 })
+    row.dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }))
+    expect(useUiStore().rowColorMenu).toEqual({ id: 's1', x: 40, y: 120 })
+  })
+
   it('copies the snippet and says so', async () => {
     const mounted = rowFor(listedSnippet('s1', { name: 'Greeting' }))
     button(mounted, 'Copy to clipboard').click()

@@ -221,13 +221,14 @@ describe('SavedDiffRow, new and moved', () => {
 })
 
 describe('SavedDiffRow, dragged', () => {
-  it('carries its id to the pane and its place to the list it reorders in', () => {
+  it('carries its id to the pane and its place to the list it reorders in, by drag or by key', () => {
     const started: unknown[] = []
     const reorder: RowReorderPart = {
       onDragStart: (_moved, row) => started.push(row),
       handlersFor: () => ({}),
       classFor: (group, index) => `in-${group}-${String(index)}`,
-      markerFor: () => ''
+      markerFor: () => '',
+      onRowKey: (_pressed, row) => started.push(['key', row])
     }
     const pinia = createPinia()
     setActivePinia(pinia)
@@ -246,7 +247,13 @@ describe('SavedDiffRow, dragged', () => {
     })
     mounted.find('li.diff').dispatchEvent(press)
     expect([...carried.values()]).toEqual(['["d1"]'])
-    expect(started).toEqual([{ group: 'ownActive', index: 3 }])
+    mounted
+      .find('li.diff')
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true }))
+    expect(started).toEqual([
+      { group: 'ownActive', index: 3 },
+      ['key', { group: 'ownActive', index: 3 }]
+    ])
     expect(mounted.find('li.diff').classList.contains('in-ownActive-3')).toBe(true)
   })
 })

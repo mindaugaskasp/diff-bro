@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import {
   RowMeta,
   isSecret,
@@ -13,7 +13,9 @@ import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { injectRowReorder } from '../../../Shared/Ui/Row/injectRowReorder'
 import { rowKind } from '../../../Shared/Ui/Row/rowKind'
 import ShowInFolderButton from '../../../Shared/Ui/Control/ShowInFolderButton.vue'
+import { presentOf } from '../../../Shared/Kernel/presentOf'
 import { revealStore } from '../Vault/revealStore'
+import { colorMenuAnchor } from './colorMenuAnchor'
 import { useSnippetRowActions } from './snippetComposables'
 import { useRowTags } from '../Sidebar/useRowTags'
 import { useSnippetStore } from './useSnippetStore'
@@ -51,8 +53,10 @@ const isClaude = computed(() => lang.value === 'claude')
 const isUrl = computed(() => lang.value === 'url')
 const { shown: shownTags } = useRowTags(() => ownTags(props.entry))
 const colorHex = computed(() => rowColorHex(props.entry.color))
+const row = useTemplateRef<HTMLElement>('row')
 const openColorMenu = (pressed: MouseEvent): void => {
-  shell.rowColorMenu = { id: props.entry.id ?? '', x: pressed.clientX, y: pressed.clientY }
+  const anchor = colorMenuAnchor(pressed, presentOf(row.value, 'the snippet row'))
+  shell.rowColorMenu = { id: props.entry.id ?? '', ...anchor }
 }
 
 // Both payloads on one drag: the pane reads the compare type, a sibling row
@@ -65,6 +69,7 @@ function onDragStart(dragged: DragEvent): void {
 
 <template>
   <li
+    ref="row"
     class="row"
     :class="[rowState, reorder.classFor(group, index)]"
     :data-new-row="isNew ? entry.id : null"
@@ -74,6 +79,7 @@ function onDragStart(dragged: DragEvent): void {
     :draggable="!isSecret(entry)"
     @dragstart="onDragStart($event)"
     @contextmenu.prevent="openColorMenu($event)"
+    @keydown="reorder.onRowKey($event, { group, index })"
     v-on="reorder.handlersFor(group, index)"
   >
     <button

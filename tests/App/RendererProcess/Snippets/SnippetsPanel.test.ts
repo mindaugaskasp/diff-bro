@@ -99,6 +99,9 @@ describe('SnippetsPanel listing', () => {
   })
 })
 
+const altKey = (key: string): KeyboardEvent =>
+  new KeyboardEvent('keydown', { key, altKey: true, bubbles: true, cancelable: true })
+
 describe('SnippetsPanel reordering', () => {
   it('moves a row dropped below another and marks it moved', async () => {
     const mounted = panel(LIBRARY)
@@ -122,6 +125,16 @@ describe('SnippetsPanel reordering', () => {
     drag(rowOf(mounted, 'b'), 'drop')
     await mounted.settle()
     expect(names(mounted)).toEqual(['B', 'A', 'C'])
+  })
+
+  it('moves a focused row a place down on Alt+Down, and back up on Alt+Up', async () => {
+    const mounted = panel(LIBRARY)
+    rowOf(mounted, 'a').querySelector('button')?.dispatchEvent(altKey('ArrowDown'))
+    await mounted.settle()
+    expect(names(mounted)).toEqual(['Starred', 'Work note', 'Bravo', 'Alpha', 'Charlie'])
+    rowOf(mounted, 'a').dispatchEvent(altKey('ArrowUp'))
+    await mounted.settle()
+    expect(names(mounted)).toEqual(['Starred', 'Work note', 'Alpha', 'Bravo', 'Charlie'])
   })
 
   it('orders the library once per render, not once per row', () => {

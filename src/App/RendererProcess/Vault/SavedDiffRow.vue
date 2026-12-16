@@ -91,6 +91,7 @@ function onMore(action: string): void {
     ]"
     :data-new-row="isNew ? entry.id : null"
     draggable="true"
+    @keydown="reorder.onRowKey($event, { group, index })"
     @dragstart="onDragStart"
     v-on="reorder.handlersFor(group, index)"
   >
