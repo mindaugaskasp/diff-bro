@@ -1,8 +1,14 @@
 import type { Page } from '@playwright/test'
-import { clickAppMenuItem, expect, setViewOption, test } from '../../Support/fixtures.ts'
+import {
+  clickAppMenuItem,
+  enterPasteMode,
+  expect,
+  setViewOption,
+  test
+} from '../../Support/fixtures.ts'
 
 async function pasteCompare(...[page, left, right]: [Page, string, string]): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

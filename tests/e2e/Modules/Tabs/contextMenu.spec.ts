@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 
 // The part that matters: one discard prompt for a close that takes several tabs.
 
@@ -14,7 +14,7 @@ async function savedTabs(page: Page, count: number): Promise<void> {
     if (i > 0) {
       await page.locator('.diff-tabs').getByRole('button', { name: 'New comparison' }).click()
     }
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill(`left ${String(i)}`)
     await page.getByPlaceholder('Paste or type the changed text').fill(`right ${String(i)}`)
     await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -98,7 +98,7 @@ test('a bulk close over unsaved work asks once, and counts', async ({ page }) =>
   await savedTabs(page, 1)
   for (const text of ['first', 'second']) {
     await page.locator('.diff-tabs').getByRole('button', { name: 'New comparison' }).click()
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill(text)
     await page.getByPlaceholder('Paste or type the changed text').fill(`${text} changed`)
     await page.getByRole('button', { name: 'Compare', exact: true }).click()

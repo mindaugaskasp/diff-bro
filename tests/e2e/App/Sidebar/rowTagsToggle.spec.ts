@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import {
   docActions,
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -40,7 +41,7 @@ async function seedDiff(...[page, name, tags]: [Page, string, readonly string[]]
   if (!(await left.isVisible().catch(() => false))) {
     // A comparison starts in its own tab: Paste mode is off while a snippet is in front.
     await page.getByRole('button', { name: 'New comparison' }).click()
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
   }
   await left.fill(`before ${name}`)
   await page.getByPlaceholder('Paste or type the changed text').fill(`after ${name}`)

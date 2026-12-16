@@ -1,12 +1,12 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 
 // The tag lands in the plaintext metadata beside the ciphertext and the row renders from it;
 // the reported bug was a JSON diff showing "Untagged" with a tag applied.
 
 // Two .json sides, so the diff's format is json: the tag that used to be swallowed.
 async function saveJsonDiff(...[page, name, tag]: [Page, string, string | null]): Promise<Locator> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('{\n  "a": 1\n}')
   await page.getByPlaceholder('Paste or type the changed text').fill('{\n  "a": 2\n}')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

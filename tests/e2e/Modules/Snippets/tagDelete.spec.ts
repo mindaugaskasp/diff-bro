@@ -1,5 +1,12 @@
 import type { Locator, Page } from '@playwright/test'
-import { docActions, expect, openNewSnippet, showPanel, test } from '../../Support/fixtures.ts'
+import {
+  docActions,
+  enterPasteMode,
+  expect,
+  openNewSnippet,
+  showPanel,
+  test
+} from '../../Support/fixtures.ts'
 
 test.beforeEach(async ({ page }) => {
   await showPanel(page, 'snippets')
@@ -11,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 async function saveTaggedDiff(...[page, name, tag]: [Page, string, string]): Promise<void> {
   // A comparison starts in its own tab: Paste mode is off while a snippet is in front.
   await page.getByRole('button', { name: 'New comparison' }).click()
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('{\n  "a": 1\n}')
   await page.getByPlaceholder('Paste or type the changed text').fill('{\n  "a": 2\n}')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

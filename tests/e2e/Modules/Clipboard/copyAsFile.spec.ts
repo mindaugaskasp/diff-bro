@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import {
   docActions,
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -169,7 +170,7 @@ test('copying the diff as a file writes a patch, not the diff text', async ({ ap
 
   const left = page.getByPlaceholder('Paste or type the original text')
   if (!(await left.isVisible().catch(() => false))) {
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
   }
   await left.fill('one\ntwo\n')
   await page.getByPlaceholder('Paste or type the changed text').fill('one\nTWO\n')

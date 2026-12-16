@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { rmSync } from 'node:fs'
 import {
   docActions,
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -146,7 +147,7 @@ async function seedDiffs(page: Page, labels: readonly string[]): Promise<void> {
     // A saved tab drops the mode toggle, so each diff needs a fresh comparison;
     // through the menu, since the tab strip hides itself with one tab open.
     await openMenu(page, 'File', 'New Comparison')
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill(`before ${label}`)
     await page.getByPlaceholder('Paste or type the changed text').fill(`after ${label}`)
     await page.getByRole('button', { name: 'Compare', exact: true }).click()

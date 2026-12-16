@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 
 // A tall export walks the view strip by strip; the reader's place in the diff is
 // theirs, and a wheel over the dialog moves the dialog, never the diff under it.
@@ -22,7 +22,7 @@ const editorTop = (page: Page): Promise<string> =>
 test('the export leaves the diff where the reader had it, and a wheel over the dialog does not move it', async ({
   page
 }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(LEFT)
   await page.getByPlaceholder('Paste or type the changed text').fill(RIGHT)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -50,7 +50,7 @@ test('a still frame covers the window while a tall export walks the diff, and le
   app,
   page
 }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(LEFT)
   await page.getByPlaceholder('Paste or type the changed text').fill(RIGHT)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

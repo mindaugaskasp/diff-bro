@@ -1,8 +1,8 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, showPanel, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, showPanel, test } from '../../Support/fixtures.ts'
 
 async function loadDiff(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('one\ntwo\nthree')
   await page.getByPlaceholder('Paste or type the changed text').fill('one\ntwo CHANGED\nthree')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

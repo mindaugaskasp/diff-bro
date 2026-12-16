@@ -1,11 +1,18 @@
 import type { Locator, Page } from '@playwright/test'
-import { clickAppMenuItem, expect, pickTag, showPanel, test } from '../../Support/fixtures.ts'
+import {
+  clickAppMenuItem,
+  enterPasteMode,
+  expect,
+  pickTag,
+  showPanel,
+  test
+} from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
 
 // Each tab holds its own comparison and only the one on screen owns a Monaco editor.
 
 async function compare(page: Page, left: string, right: string): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -367,7 +374,7 @@ test('the close confirmation calls a renamed tab by its name', async ({ page }) 
 
 // The label watcher once listed pasteLeft but not pasteRight.
 test('a tab retitles from either paste pane', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await expect(tabs(page)).toHaveCount(0)
 
   await page.getByPlaceholder('Paste or type the changed text').fill('right-hand side only')

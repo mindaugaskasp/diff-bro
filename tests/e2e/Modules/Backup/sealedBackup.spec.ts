@@ -3,6 +3,7 @@ import { existsSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -126,7 +127,7 @@ async function restoreBackup(page: Page): Promise<void> {
 }
 
 async function keepTaggedDiff(...[page, name, tag]: [Page, string, string]): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(`before ${name}`)
   await page.getByPlaceholder('Paste or type the changed text').fill(`after ${name}`)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

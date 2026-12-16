@@ -1,6 +1,7 @@
 import type { Locator } from '@playwright/test'
 import { rmSync } from 'node:fs'
 import {
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -45,7 +46,7 @@ test('a saved diff persists across a relaunch and reopens', async () => {
     let app = await launchApp(profileDir)
     let page = await firstReadyPage(app)
 
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill('one\ntwo')
     await page.getByPlaceholder('Paste or type the changed text').fill('one\nZULU')
     await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -81,7 +82,7 @@ test('a filter that matches nothing says so in each panel', async () => {
   const app = await launchApp(dir)
   try {
     const page = await firstReadyPage(app)
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill('alpha')
     await page.getByPlaceholder('Paste or type the changed text').fill('beta')
     await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -111,7 +112,7 @@ test('a diff can be kept for as long as a week', async () => {
   const app = await launchApp(dir)
   try {
     const page = await firstReadyPage(app)
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill('alpha')
     await page.getByPlaceholder('Paste or type the changed text').fill('beta')
     await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -140,7 +141,7 @@ test('a diff can be kept for as long as a week', async () => {
 })
 
 test('a saved diff row can be dragged into the comparison column', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('alpha')
   await page.getByPlaceholder('Paste or type the changed text').fill('beta')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

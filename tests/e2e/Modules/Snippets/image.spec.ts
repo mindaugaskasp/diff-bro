@@ -3,6 +3,7 @@ import {
   closeSnippet,
   docActions,
   editInPlace,
+  enterPasteMode,
   expect,
   markSecret,
   openNewSnippet,
@@ -165,7 +166,7 @@ test('a captured snippet carries its name and is cropped to itself', async ({ ap
 test('the live comparison survives the shot, scroll position and all', async ({ page }) => {
   const left = Array.from({ length: 200 }, (_slot, i) => `line ${String(i + 1)}`).join('\n')
   const right = left.replace('line 40', 'line 40 CHANGED')
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

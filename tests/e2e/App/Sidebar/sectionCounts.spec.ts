@@ -1,9 +1,9 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, pickTag, showPanel, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, pickTag, showPanel, test } from '../../Support/fixtures.ts'
 
 // A panel with no match shows zero: that is the answer to "why is this empty".
 async function saveTaggedDiff(page: Page, name: string, tag: string): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

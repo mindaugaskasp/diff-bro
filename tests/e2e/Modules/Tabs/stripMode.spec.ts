@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, openSide, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, openSide, test } from '../../Support/fixtures.ts'
 
 // The strip once asked the active tab "anything in THIS mode?" and every other
 // tab "anything at all?", so a mode switch hid a loaded comparison.
@@ -24,7 +24,7 @@ test('switching to paste mode on a file comparison keeps its tab, and + opens a 
     await expect(page.locator('.diff-container')).toBeVisible()
     await expect(tabs(page)).toHaveCount(1)
 
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await expect(tabs(page)).toHaveCount(1)
     await expect(tabs(page).first()).toContainText('alpha.txt')
 

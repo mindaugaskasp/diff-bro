@@ -7,6 +7,7 @@ import { decodePublicKey } from '../../../../src/Modules/Sharing/Infrastructure/
 import { encodePublicKey } from '../../../../src/Modules/Sharing/Infrastructure/PublicKey/encodePublicKey.ts'
 import { fingerprintOf as fingerprint } from '../../../../src/Modules/Sharing/Infrastructure/PublicKey/fingerprintOf.ts'
 import {
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -100,7 +101,7 @@ const teammates = (count: number): Recipient[] =>
 async function compareAndShare(page: Page): Promise<Locator> {
   const left = page.getByPlaceholder('Paste or type the original text')
   if (!(await left.isVisible().catch(() => false))) {
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
   }
   await left.fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')

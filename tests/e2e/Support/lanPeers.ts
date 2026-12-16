@@ -3,6 +3,7 @@ import { rmSync } from 'node:fs'
 import {
   closeSettings,
   docActions,
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -89,7 +90,7 @@ export async function saveSnippet(...[page, name, body]: [Page, string, string])
 }
 
 export async function shareDiff(page: Page): Promise<Locator> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

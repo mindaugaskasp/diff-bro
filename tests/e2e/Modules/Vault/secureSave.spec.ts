@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { clickAppMenuItem, expect, test } from '../../Support/fixtures.ts'
+import { clickAppMenuItem, enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 
 interface Shape {
   readonly x: number
@@ -9,7 +9,7 @@ interface Shape {
 }
 
 async function openSaveDialog(page: Page): Promise<Locator> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('a\n')
   await page.getByPlaceholder('Paste or type the changed text').fill('b\n')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

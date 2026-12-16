@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, showPanel, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, showPanel, test } from '../../Support/fixtures.ts'
 
 interface DialogFit {
   readonly width: number
@@ -97,7 +97,7 @@ test('a dialog is a sheet with quiet fields', async ({ page }) => {
 })
 
 test('a form dialog keeps its buttons in view on a short window', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('{\n  "a": 1\n}')
   await page.getByPlaceholder('Paste or type the changed text').fill('{\n  "a": 2\n}')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

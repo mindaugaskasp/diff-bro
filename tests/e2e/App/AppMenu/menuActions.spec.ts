@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test'
-import { expect, openMenu, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, openMenu, test } from '../../Support/fixtures.ts'
 
 // Native accelerators cannot be synthesised through the renderer, so this drives
 // the in-app menu bar, which shares the native menu's action table.
 async function pasteCompare(page: Page, left: string, right: string): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

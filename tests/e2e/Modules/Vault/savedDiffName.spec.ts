@@ -1,10 +1,10 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 
 const NAME = 'Release 2.0 (payments) ↔ app.config.json and everything downstream'
 
 async function openSaveDialog(page: Page): Promise<Locator> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('a\n')
   await page.getByPlaceholder('Paste or type the changed text').fill('b\n')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

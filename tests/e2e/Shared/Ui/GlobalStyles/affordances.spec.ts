@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import {
+  enterPasteMode,
   expect,
   newSnippetButton,
   openMenu,
@@ -93,7 +94,7 @@ test('hovering an icon button shows a visible tooltip', async ({ page }) => {
 
 // The actions crowded the name at rest, delete was a bare ✕, and "kept" said nothing.
 test('saved-diff actions stay out of the way until the row is hovered', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('a')
   await page.getByPlaceholder('Paste or type the changed text').fill('b')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

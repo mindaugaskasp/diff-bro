@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, paneLabel, test } from '../../../Support/fixtures.ts'
+import { enterPasteMode, expect, paneLabel, test } from '../../../Support/fixtures.ts'
 
 // These float over code, so a translucent hover face lets the code run behind the label.
 const settledFaceOf = (control: Locator): Promise<string> =>
@@ -17,7 +17,7 @@ const expectOpaqueWash = async (control: Locator): Promise<void> => {
 }
 
 async function compare(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('one\ntwo')
   await page.getByPlaceholder('Paste or type the changed text').fill('one\nTWO')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

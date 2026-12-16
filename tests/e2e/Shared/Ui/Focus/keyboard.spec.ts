@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import {
   clickAppMenuItem,
   docActions,
+  enterPasteMode,
   expect,
   markSecret,
   newSnippetButton,
@@ -47,7 +48,7 @@ test('a new snippet from the start screen is ready for its name', async ({ page 
 })
 
 test('paste mode starts in the original text', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await expect(page.getByPlaceholder('Paste or type the original text')).toBeFocused()
 })
 

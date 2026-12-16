@@ -2,7 +2,13 @@ import type { Locator, Page } from '@playwright/test'
 import { readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { clickAppMenuItem, expect, stubSaveDialog, test } from '../../Support/fixtures.ts'
+import {
+  clickAppMenuItem,
+  enterPasteMode,
+  expect,
+  stubSaveDialog,
+  test
+} from '../../Support/fixtures.ts'
 
 // capturePage runs in MAIN and a copy puts a bitmap on the OS clipboard; jsdom has
 // neither a compositor nor a clipboard.
@@ -14,7 +20,7 @@ async function saveDiff(
   ...[page, name, texts]: [Page, string, (readonly [string, string])?]
 ): Promise<void> {
   const [left, right] = texts ?? ['alpha\nbravo\ncharlie', 'alpha\nBRAVO!\ncharlie']
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -107,7 +113,7 @@ test('the screenshot is of the saved diff, and excludes the app chrome', async (
     .locator('.diff-tabs')
     .getByRole('button', { name: 'New comparison', exact: true })
     .click()
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('zulu')
   await page.getByPlaceholder('Paste or type the changed text').fill('zulu\nyankee')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -250,7 +256,7 @@ test('the exported picture actually carries the diff highlighting', async ({ app
 })
 
 async function pasteCompare(...[page, left, right]: [Page, string, string]): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -397,7 +403,7 @@ test('two genuinely identical sides still say so', async ({ page }) => {
 // The menu path never touches the pointer, so the Capture tip stays up over the
 // region; it is teleported to <body>, out of `.capturing`'s reach.
 test('a hovering tooltip is not photographed with the diff', async ({ app, page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('alpha\nbeta')
   await page.getByPlaceholder('Paste or type the changed text').fill('alpha\nGAMMA')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -80,7 +81,7 @@ test('two peers exchange keys, share a sealed diff, and import it', async () => 
     await addTrusted(appA, pageA, keyB)
     await addTrusted(appB, pageB, keyA)
 
-    await pageA.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(pageA)
     await pageA.getByPlaceholder('Paste or type the original text').fill('release v1')
     await pageA.getByPlaceholder('Paste or type the changed text').fill('release v2')
     await pageA.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -201,7 +202,7 @@ test('one sealed file opens for every recipient it was addressed to', async () =
     await addTrusted(appB, pageB, keyA)
     await addTrusted(appC, pageC, keyA)
 
-    await pageA.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(pageA)
     await pageA.getByPlaceholder('Paste or type the original text').fill('team before')
     await pageA.getByPlaceholder('Paste or type the changed text').fill('team after')
     await pageA.getByRole('button', { name: 'Compare', exact: true }).click()

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, showPanel, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, showPanel, test } from '../../Support/fixtures.ts'
 
 test.beforeEach(async ({ page }) => {
   await showPanel(page, 'snippets')
@@ -33,7 +33,7 @@ test('neither the toolbar nor the app menu carries Clear, and Cmd+K does nothing
   app,
   page
 }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('one')
   await page.getByPlaceholder('Paste or type the changed text').fill('two')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

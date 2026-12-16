@@ -1,5 +1,5 @@
 import type { ElectronApplication } from '@playwright/test'
-import { expect, showPanel, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, showPanel, test } from '../../Support/fixtures.ts'
 
 async function captureReveals(app: ElectronApplication): Promise<void> {
   await app.evaluate(({ shell }) => {
@@ -34,7 +34,7 @@ test('a snippet row reveals the encrypted snippet store', async ({ app, page }) 
 
 test('a saved diff row reveals the encrypted vault store', async ({ app, page }) => {
   await captureReveals(app)
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

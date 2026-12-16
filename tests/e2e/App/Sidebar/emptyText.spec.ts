@@ -1,4 +1,4 @@
-import { expect, showPanel, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, showPanel, test } from '../../Support/fixtures.ts'
 
 // Store getters drive the v-if; this pins what the reader sees so a getter tweak
 // cannot leave stale help text above their own diffs.
@@ -9,7 +9,7 @@ test('the Saved diffs helper text disappears after saving one diff', async ({ pa
   const emptyText = saved.locator('.empty-note')
   await expect(emptyText).toBeVisible()
 
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('a')
   await page.getByPlaceholder('Paste or type the changed text').fill('b')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
