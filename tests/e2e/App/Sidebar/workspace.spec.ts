@@ -3,6 +3,7 @@ import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   docActions,
+  enterPasteMode,
   expect,
   freshProfileDir,
   openNewSnippet,
@@ -160,7 +161,7 @@ async function newSnippet(page: Page, name: string): Promise<void> {
 async function saveDiff(page: Page, name: string): Promise<void> {
   // A comparison starts in its own tab: Paste mode is off while a snippet is in front.
   await page.getByRole('button', { name: 'New comparison' }).click()
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

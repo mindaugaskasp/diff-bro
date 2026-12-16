@@ -1,6 +1,13 @@
 import { chmodSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, firstReadyPage, freshProfileDir, launchApp, test } from '../../Support/fixtures.ts'
+import {
+  enterPasteMode,
+  expect,
+  firstReadyPage,
+  freshProfileDir,
+  launchApp,
+  test
+} from '../../Support/fixtures.ts'
 
 const EMPTY = '{"entries":[]}'
 
@@ -14,7 +21,7 @@ test('a save the data folder refuses is said to have failed', async () => {
   try {
     const page = await firstReadyPage(app)
     chmodSync(dir, 0o555)
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill('one')
     await page.getByPlaceholder('Paste or type the changed text').fill('two')
     await page.getByRole('button', { name: 'Compare', exact: true }).click()

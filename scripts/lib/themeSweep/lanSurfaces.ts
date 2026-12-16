@@ -68,7 +68,9 @@ const shareNearby: Surface = {
   probes: {
     heading: ['.nearby-head', TEXT],
     name: ['.nearby-row:not(.off) .rc-name', TEXT],
-    'needs update': ['.nearby-row.off .rc-net', DIM]
+    'needs update': ['.nearby-row.off .rc-net', DIM],
+    'recipient name': ['.recipients .recipient .rc-name', TEXT],
+    'recipient status': ['.recipients .recipient .rc-net:not(.on)', TEXT]
   }
 }
 
@@ -81,7 +83,7 @@ const settingsNetwork: Surface = {
   close: closeSettingsDialog,
   probes: {
     'switch label': ['.network-settings .setting-toggle', TEXT],
-    'switch note': ['.network-settings .dialog-note', TEXT],
+    'switch note': ['.network-settings .setting-note', TEXT],
     'name field': ['.network-settings .name-row input', TEXT]
   }
 }

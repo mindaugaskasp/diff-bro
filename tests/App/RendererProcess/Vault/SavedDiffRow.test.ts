@@ -206,6 +206,26 @@ describe('SavedDiffRow, opened', () => {
   })
 })
 
+describe('SavedDiffRow, in a tag section', () => {
+  it('leaves out the tags its section already names', () => {
+    setActivePinia(createPinia())
+    const vault = useVaultStore()
+    vault.entries = [savedDiffOf('d1', { name: 'Bump', tags: ['backend', 'xml'] })]
+    const [entry] = vault.entries
+    if (!entry) throw new Error('the vault holds no diff')
+    const words = (section: string): string[] =>
+      [
+        ...mountComponent(
+          SavedDiffRow,
+          { entry, section },
+          { api: LOCKED.api }
+        ).root.querySelectorAll('.tw-label')
+      ].map((label) => label.textContent)
+    expect(words('')).toEqual(['backend', 'xml'])
+    expect(words('backend/xml')).toEqual([])
+  })
+})
+
 describe('SavedDiffRow, new and moved', () => {
   it('wears the new badge until it is pressed', async () => {
     const mounted = mountRow({}, { api: LOCKED.api }, () => {

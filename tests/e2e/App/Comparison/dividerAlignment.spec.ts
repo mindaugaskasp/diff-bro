@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, paneLabel, showPanel, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, paneLabel, showPanel, test } from '../../Support/fixtures.ts'
 
 const rightEdge = (locator: Locator): Promise<number> =>
   locator.first().evaluate((element) => element.getBoundingClientRect().right)
@@ -11,7 +11,7 @@ const expectLabelInsideDivider = async (page: Page, divider: number): Promise<vo
 }
 
 test('in a comparison the left label ends just inside the pane divider', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('one\ntwo')
   await page.getByPlaceholder('Paste or type the changed text').fill('one\nTWO')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

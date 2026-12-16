@@ -4,6 +4,7 @@ import SharingAddTrustedKeyDialog from '../../../../src/App/RendererProcess/Shar
 import { useShareStore } from '../../../../src/App/RendererProcess/Sharing/useShareStore'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 import { sharingApi } from './sharingApi'
+import { groupedFingerprint } from '../../../../src/Modules/Sharing/Domain/PublicKey/groupedFingerprint'
 
 const OFFERED = {
   key: { format: 'diffbro-key-v2', sign: 'sign', box: 'box' },
@@ -20,7 +21,7 @@ describe('SharingAddTrustedKeyDialog', () => {
     share.pendingKey = OFFERED
     const mounted = mountComponent(SharingAddTrustedKeyDialog, {}, { pinia, api: sharingApi() })
     await mounted.settle()
-    expect(mounted.find('.dialog-note code').textContent).toBe('AB12-CD34')
+    expect(mounted.find('.dialog-note code').textContent).toBe(groupedFingerprint('AB12-CD34'))
     mounted.find('.dialog-actions .btn-ghost').click()
     expect(share.pendingKey).toBeNull()
   })

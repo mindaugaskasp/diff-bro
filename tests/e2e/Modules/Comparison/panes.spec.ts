@@ -1,4 +1,4 @@
-import { expect, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 
 const numberedLines = (count: number): string =>
   Array.from({ length: count }, (_unused, index) => `line ${String(index)}`).join('\n')
@@ -6,7 +6,7 @@ const numberedLines = (count: number): string =>
 // Monaco adds a diff overview ruler to the modified side only, which made the
 // right scrollbar visibly wider than the left.
 test('both panes carry the same scrollbar furniture', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   const many = numberedLines(60)
   await page.getByPlaceholder('Paste or type the original text').fill(many)
   await page
@@ -31,7 +31,7 @@ test('both panes carry the same scrollbar furniture', async ({ page }) => {
 
 // Pinned so a future change to the ruler cannot quietly steal width from one side.
 test('the two panes are the same width', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('one\ntwo')
   await page.getByPlaceholder('Paste or type the changed text').fill('one\nTWO')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -53,7 +53,7 @@ test('the two panes are the same width', async ({ page }) => {
 
 // Monaco's 14px default read as a slab down each pane.
 test('the pane scrollbars are slim, and the same on both sides', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   const many = numberedLines(80)
   await page.getByPlaceholder('Paste or type the original text').fill(many)
   await page

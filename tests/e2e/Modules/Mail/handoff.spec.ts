@@ -7,6 +7,7 @@ import { decodePublicKey } from '../../../../src/Modules/Sharing/Infrastructure/
 import { encodePublicKey } from '../../../../src/Modules/Sharing/Infrastructure/PublicKey/encodePublicKey.ts'
 import { fingerprintOf as fingerprint } from '../../../../src/Modules/Sharing/Infrastructure/PublicKey/fingerprintOf.ts'
 import {
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -100,7 +101,7 @@ const teammates = (count: number): Recipient[] =>
 async function compareAndShare(page: Page): Promise<Locator> {
   const left = page.getByPlaceholder('Paste or type the original text')
   if (!(await left.isVisible().catch(() => false))) {
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
   }
   await left.fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')
@@ -358,7 +359,7 @@ async function copyToClipboard(app: ElectronApplication, text: string): Promise<
   }, text)
 }
 
-test('Email it opens an UNADDRESSED draft carrying the fingerprint, key staged for pasting', async () => {
+test('Email opens an UNADDRESSED draft carrying the fingerprint, key staged for pasting', async () => {
   test.setTimeout(90_000)
   const dir = freshProfileDir()
   const app = await launchApp(dir)
@@ -370,9 +371,9 @@ test('Email it opens an UNADDRESSED draft carrying the fingerprint, key staged f
     await page.locator('.keys-panel').getByRole('button', { name: 'Share my key' }).click()
     const dialog = page.getByRole('dialog', { name: 'Share my public key' })
     await dialog.getByPlaceholder('e.g. Alice — laptop').fill('E2E mailer')
-    const shownFingerprint = (await dialog.locator('.fp code').innerText()).trim()
+    const shownFingerprint = (await dialog.locator('.fp code').innerText()).replaceAll(' ', '')
 
-    await dialog.getByRole('button', { name: 'Email it' }).click()
+    await dialog.getByRole('button', { name: 'Email', exact: true }).click()
     await expect(dialog).toBeHidden()
 
     const { opened, revealed } = await osCalls(app)
@@ -419,7 +420,9 @@ test('a clipboard key is offered for verification; junk falls through to the pic
     await expect(confirm).toBeVisible()
     await expect(confirm.getByText('Read from your clipboard')).toBeVisible()
     // Recomputed from the material.
-    await expect(confirm.locator('code').first()).toHaveText(fingerprint(peer.sign, peer.box))
+    await expect(confirm.locator('code').first()).toHaveText(
+      fingerprint(peer.sign, peer.box).replaceAll(/(.{4})(?!$)/g, '$1 ')
+    )
 
     await confirm.getByRole('button', { name: 'Choose a file instead…' }).click()
     await expect(confirm).toBeHidden()
@@ -489,7 +492,9 @@ test('Add from clipboard offers the clipboard key, and says when there is none',
     await paste.click()
     const confirm = page.getByRole('dialog', { name: 'Add Trusted Key' })
     await expect(confirm.getByText('Read from your clipboard')).toBeVisible()
-    await expect(confirm.locator('code').first()).toHaveText(fingerprint(peer.sign, peer.box))
+    await expect(confirm.locator('code').first()).toHaveText(
+      fingerprint(peer.sign, peer.box).replaceAll(/(.{4})(?!$)/g, '$1 ')
+    )
   } finally {
     await app.close()
   }

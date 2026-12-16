@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 
 const bar = (page: Page): Locator => page.locator('.topbar')
 const track = (page: Page): Locator => page.locator('.diff-tabs .track')
@@ -9,7 +9,7 @@ const chevrons = (page: Page): Locator => page.locator('.diff-tabs .scroll')
 async function addTabs(page: Page, count: number): Promise<void> {
   for (let i = 0; i < count; i++) {
     if (i > 0) await bar(page).getByRole('button', { name: 'New comparison' }).click()
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill(`left ${String(i)}`)
     await page.getByPlaceholder('Paste or type the changed text').fill(`right ${String(i)}`)
     await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -47,7 +47,7 @@ test('a single tab is sized to its name, not to the floor', async ({ page }) => 
   expect(only).toBeLessThan(126)
 
   await bar(page).getByRole('button', { name: 'New comparison' }).click()
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('a second one')
   await expect(tabs(page)).toHaveCount(2)
   expect(Math.min(...(await tabWidths(page)))).toBeGreaterThan(90)

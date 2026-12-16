@@ -1,6 +1,7 @@
 import { toRaw } from 'vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { keyNameNotice } from '../Domain/KeyName/keyNameNotice'
+import { groupedFingerprint } from '../Domain/PublicKey/groupedFingerprint'
 import type { KeyActions, PendingKey, Self, SharingStorePorts } from './SharingStore'
 
 type Offering = Pick<KeyActions, 'receiveDroppedKey' | 'pasteKey' | 'addKey'>
@@ -83,7 +84,9 @@ function confirming({ client, desk }: SharingStorePorts): Confirming & ThisType<
         return
       }
       const { label: name, fingerprint } = answer.value
-      desk.showNotice(t('shareNotices.nowTrusting', { label: name, fingerprint }))
+      desk.showNotice(
+        t('shareNotices.nowTrusting', { label: name, fingerprint: groupedFingerprint(fingerprint) })
+      )
       this.lastAdded = fingerprint
       this.openKeysPanel()
     },

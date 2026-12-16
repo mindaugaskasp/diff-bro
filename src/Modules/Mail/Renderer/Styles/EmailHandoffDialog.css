@@ -44,7 +44,6 @@
 }
 textarea {
   resize: vertical;
-  font-family: inherit;
 }
 /* --warning-bg as a fill bar, never --warning-border as a hairline: that token
    scores 2.74 on contrast, under the 3:1 non-text floor. */

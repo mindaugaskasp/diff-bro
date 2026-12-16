@@ -3,6 +3,7 @@ import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   closeComparison,
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -25,7 +26,7 @@ const addTab = (page: Page): Locator =>
   page.locator('.diff-tabs').getByRole('button', { name: 'New comparison', exact: true })
 
 async function compare(page: Page, left: string, right: string): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

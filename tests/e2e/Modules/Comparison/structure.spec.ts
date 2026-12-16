@@ -2,7 +2,14 @@ import type { ElectronApplication, Page } from '@playwright/test'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, openSide, openViewMenu, setViewOption, test } from '../../Support/fixtures.ts'
+import {
+  enterPasteMode,
+  expect,
+  openSide,
+  openViewMenu,
+  setViewOption,
+  test
+} from '../../Support/fixtures.ts'
 
 // Structure-aware comparison: the two documents are compared as data, so key
 // order and formatting stop counting and a change is reported where it happened.
@@ -79,7 +86,7 @@ test('a structural change is reported on its own key, with both values', async (
 test('the structure toggle keeps its slot when the two sides are not both structured', async ({
   page
 }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('just some prose')
   await page.getByPlaceholder('Paste or type the changed text').fill('some other prose')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

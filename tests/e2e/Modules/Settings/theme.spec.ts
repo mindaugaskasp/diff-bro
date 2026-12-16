@@ -1,5 +1,6 @@
 import { rmSync } from 'node:fs'
 import {
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -41,7 +42,7 @@ test('a chosen theme applies at once and persists across a relaunch', async () =
 
 // With no Monaco theme defined, every dark theme drew Monaco's stock #1e1e1e and its stock bands.
 test('the diff editor is painted by the theme, not by Monaco stock', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('one\ntwo\nthree')
   await page.getByPlaceholder('Paste or type the changed text').fill('one\nTWO!\nthree')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

@@ -212,7 +212,7 @@ describe('trusting a key that was offered', () => {
     await store.confirmKey('Ben K')
     await untilSettled()
     expect(main.asked).toEqual([['trustKey', KEY, 'Ben K'], ['trustedKeys']])
-    expect(desk.notices).toEqual(['Now trusting "Ben K" (fp-ben).'])
+    expect(desk.notices).toEqual(['Now trusting "Ben K" (fp-b en).'])
     expect(desk.sidebar).toEqual([
       ['panel', 'keys'],
       ['collapsed', false]

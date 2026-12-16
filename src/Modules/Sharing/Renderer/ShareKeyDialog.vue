@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { nameHolder } from '../Domain/KeyName/nameHolder'
+import FingerprintText from './FingerprintText.vue'
 import KeyNameHint from './KeyNameHint.vue'
 import type { SharingStore } from './SharingStore'
 import { useKeyName } from './useKeyName'
@@ -10,6 +11,8 @@ const props = defineProps<{ store: SharingStore }>()
 const label = ref('')
 const fingerprint = ref('')
 const isBusy = ref(false)
+// An empty name is pointed out once it was typed into, not on opening.
+const isNameTouched = ref(false)
 const nameInput = ref<HTMLInputElement | null>(null)
 const { problem, count, message } = useKeyName(label)
 const isBlocked = computed(() => isBusy.value || problem.value !== null)
@@ -47,46 +50,30 @@ const close = (): void => {
     :should-close-on-escape="false"
     @close="close"
   >
-    <i18n-t keypath="share.keyDialog.intro" tag="p" class="dialog-note">
-      <template #your
-        ><strong>{{ $t('share.keyDialog.your') }}</strong></template
-      >
-      <template #their
-        ><em>{{ $t('share.keyDialog.their') }}</em></template
-      >
-      <template #menu
-        ><strong>{{ $t('share.keyDialog.securityAddTrustedKey') }}</strong></template
-      >
-      <template #they
-        ><em>{{ $t('share.keyDialog.they') }}</em></template
-      >
-    </i18n-t>
-
     <label>
-      {{ $t('share.keyDialog.nameOthersWillSee') }}
+      {{ $t('share.keyDialog.name') }}
       <input
         ref="nameInput"
         v-model="label"
         type="text"
         spellcheck="false"
         :placeholder="$t('share.keyDialog.eGAliceLaptop')"
+        @input="isNameTouched = true"
+        @keydown.enter="isNameTouched = true"
       />
     </label>
-    <KeyNameHint :count="count" :message="message" />
+    <KeyNameHint :count="count" :message="isNameTouched || problem !== 'empty' ? message : ''" />
     <p v-if="contact" class="hint">{{ $t('keyName.alsoAContact', { name: contact.label }) }}</p>
-    <p class="hint">
-      {{ $t('share.keyDialog.shownToWhoeverImportsThis') }}
-    </p>
 
     <i18n-t v-if="fingerprint" keypath="share.keyDialog.fingerprint" tag="p" class="fp">
       <template #fp
-        ><code>{{ fingerprint }}</code></template
-      >
+        ><code><FingerprintText :fingerprint="fingerprint" /></code
+      ></template>
     </i18n-t>
 
     <template #actions>
       <button class="btn" :disabled="isBlocked" @click="handOut(store.copyKey)">
-        {{ $t('share.keyDialog.copyToClipboard') }}
+        {{ $t('common.copy') }}
       </button>
       <button
         class="btn"
@@ -94,10 +81,10 @@ const close = (): void => {
         :data-tip="$t('share.keyDialog.emailItTip')"
         @click="handOut(store.emailKey)"
       >
-        {{ $t('share.keyDialog.emailIt') }}
+        {{ $t('keysPanel.email') }}
       </button>
       <button class="btn btn-primary" :disabled="isBlocked" @click="handOut(store.exportKey)">
-        {{ $t('share.keyDialog.saveToFile') }}
+        {{ $t('keysPanel.export') }}
       </button>
     </template>
   </DialogShell>

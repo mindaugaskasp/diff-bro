@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -30,8 +31,8 @@ async function exportKey(
   await stubSaveDialog(app, path)
   await openMenu(page, 'Security', 'My Key', 'Share My Public Key')
   const shareDialog = page.getByRole('dialog', { name: 'Share my public key' })
-  await shareDialog.getByLabel('Name others will see').fill(name)
-  await shareDialog.getByRole('button', { name: /Save to file/ }).click()
+  await shareDialog.getByLabel('Name', { exact: true }).fill(name)
+  await shareDialog.getByRole('button', { name: 'Export…' }).click()
   await expect(page.getByText(/public key was saved/i)).toBeVisible()
   await expect(shareDialog).toBeHidden()
 }
@@ -80,7 +81,7 @@ test('two peers exchange keys, share a sealed diff, and import it', async () => 
     await addTrusted(appA, pageA, keyB)
     await addTrusted(appB, pageB, keyA)
 
-    await pageA.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(pageA)
     await pageA.getByPlaceholder('Paste or type the original text').fill('release v1')
     await pageA.getByPlaceholder('Paste or type the changed text').fill('release v2')
     await pageA.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -144,7 +145,7 @@ test('adding your own key is refused', async ({ app, page }) => {
     await openMenu(page, 'Security', 'My Key', 'Share My Public Key')
     const shareDialog = page.getByRole('dialog', { name: 'Share my public key' })
     await shareDialog.getByPlaceholder('e.g. Alice — laptop').fill('Me')
-    await shareDialog.getByRole('button', { name: /Save to file/ }).click()
+    await shareDialog.getByRole('button', { name: 'Export…' }).click()
     await expect(page.getByText(/public key was saved/i)).toBeVisible()
 
     await app.evaluate(({ clipboard }) => {
@@ -201,7 +202,7 @@ test('one sealed file opens for every recipient it was addressed to', async () =
     await addTrusted(appB, pageB, keyA)
     await addTrusted(appC, pageC, keyA)
 
-    await pageA.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(pageA)
     await pageA.getByPlaceholder('Paste or type the original text').fill('team before')
     await pageA.getByPlaceholder('Paste or type the changed text').fill('team after')
     await pageA.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -217,7 +218,7 @@ test('one sealed file opens for every recipient it was addressed to', async () =
     const shareDialog = pageA.getByRole('dialog', { name: 'Share diff' })
 
     for (const name of ['Bob', 'Carol']) await tickRecipient(shareDialog, name)
-    await expect(shareDialog.getByText(/only these 2 can open/)).toBeVisible()
+    await expect(shareDialog.locator('.picked .chip')).toHaveCount(2)
     await shareDialog.getByRole('button', { name: 'Create file' }).click()
     await expect(pageA.getByText(/Sealed shared diff/i)).toBeVisible()
 

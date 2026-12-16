@@ -10,7 +10,6 @@ import {
 } from '../../../Modules/QuickLook/renderer'
 import {
   SNIPPET_LANGUAGES,
-  TAGS_BEFORE_MORE,
   effectiveLanguage,
   isSecret,
   languageOf,
@@ -98,6 +97,5 @@ export const rowPaintOf = (tagColor: RowPaint['tagColor']): RowPaint => ({
   tagColor,
   iconOf: (lang) => rowKind(lang).icon,
   rowColorHex,
-  rowColorId,
-  tagsBeforeMore: TAGS_BEFORE_MORE
+  rowColorId
 })

@@ -31,7 +31,7 @@ function commitName(): void {
     <SettingToggle :is-checked="store.isEnabled" @change="store.update({ isEnabled: $event })">
       {{ $t('lan.settings.share') }}
     </SettingToggle>
-    <p class="dialog-note">{{ $t('lan.settings.shareNote') }}</p>
+    <p class="setting-note">{{ $t('lan.settings.shareNote') }}</p>
     <SettingToggle
       :is-checked="store.isVisible"
       :is-disabled="!store.isEnabled"
@@ -39,7 +39,7 @@ function commitName(): void {
     >
       {{ $t('lan.settings.visible') }}
     </SettingToggle>
-    <p class="dialog-note">{{ $t('lan.settings.visibleNote') }}</p>
+    <p class="setting-note">{{ $t('lan.settings.visibleNote') }}</p>
     <SettingToggle
       :is-checked="store.hasPopups"
       :is-disabled="!store.isEnabled"
@@ -47,7 +47,7 @@ function commitName(): void {
     >
       {{ $t('lan.settings.popups') }}
     </SettingToggle>
-    <p class="dialog-note">{{ $t('lan.settings.popupsNote') }}</p>
+    <p class="setting-note">{{ $t('lan.settings.popupsNote') }}</p>
     <label class="name-row" :class="{ off: !store.isEnabled }">
       <span class="name-label">{{ $t('lan.settings.name') }}</span>
       <input

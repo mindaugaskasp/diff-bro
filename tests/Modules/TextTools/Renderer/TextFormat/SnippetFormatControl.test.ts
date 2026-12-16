@@ -1,31 +1,41 @@
 import { describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
 import SnippetFormatControl from '../../../../../src/Modules/TextTools/Renderer/TextFormat/SnippetFormatControl.vue'
 import { mountPart } from '../ToolPanel/toolPanel'
 
+const mainButton = (control: ReturnType<typeof mountPart>): HTMLButtonElement =>
+  control.find('.fmt-main', HTMLButtonElement)
+const chooser = (control: ReturnType<typeof mountPart>): HTMLButtonElement =>
+  control.find('button[aria-haspopup="menu"]', HTMLButtonElement)
+
 describe('SnippetFormatControl', () => {
-  it('offers each format type, with the one given picked', () => {
+  it('is one control that says what it formats as', () => {
     const control = mountPart(SnippetFormatControl, { type: 'json' })
-    const select = control.find('select', HTMLSelectElement)
-    expect(select.getAttribute('aria-label')).toBe('Format as')
-    expect(select.value).toBe('json')
-    expect(select.options.length).toBeGreaterThan(1)
+    expect(mainButton(control).textContent.trim()).toBe('Format as JSON')
+    expect(chooser(control).ariaLabel).toBe('Format as another type')
+    expect(control.findAll('select')).toEqual([])
   })
 
-  it('reports a picked type and asks to format', async () => {
+  it('formats as the type it names in one press', () => {
+    const control = mountPart(SnippetFormatControl, { type: 'sql' })
+    mainButton(control).click()
+    expect(control.emissions('update:type')).toEqual([])
+    expect(control.emissions('format')).toEqual([[]])
+  })
+
+  it('formats as another type picked from its chevron', async () => {
     const control = mountPart(SnippetFormatControl, { type: 'json' })
-    const select = control.find('select', HTMLSelectElement)
-    select.value = 'xml'
-    select.dispatchEvent(new Event('change'))
-    await nextTick()
-    control.find('button').click()
+    chooser(control).click()
+    await control.settle()
+    const rows = control.findAll('.ctx-item')
+    expect(rows.map((row) => row.textContent.trim())).toEqual(['JSON', 'XML', 'SQL'])
+    rows[1]?.click()
     expect(control.emissions('update:type')).toEqual([['xml']])
     expect(control.emissions('format')).toEqual([[]])
   })
 
-  it('holds both controls while disabled', () => {
+  it('holds both halves while disabled', () => {
     const control = mountPart(SnippetFormatControl, { type: 'json', isDisabled: true })
-    expect(control.find('select', HTMLSelectElement).disabled).toBe(true)
-    expect(control.find('button', HTMLButtonElement).disabled).toBe(true)
+    expect(mainButton(control).disabled).toBe(true)
+    expect(chooser(control).disabled).toBe(true)
   })
 })

@@ -69,15 +69,17 @@ const startSurface: Surface = {
   open: async (page) => {
     const plus = page.locator('.diff-tabs .add')
     if ((await plus.getAttribute('aria-pressed')) !== 'true') await plus.click()
-    await page.locator('.start-link').first().waitFor()
+    await page.locator('.start-tiles .tile').first().waitFor()
   },
   close: stayOpen,
   probes: {
     heading: ['.start-head h2', TEXT],
     subtitle: ['.start-head .meta', TEXT],
-    link: ['.start-link', TEXT],
-    'link face, hovered': ['.start-link', HOVER_STEP, 'step', 'hover'],
-    'link, hovered': ['.start-link', TEXT, 'text', 'hover']
+    'tile name': ['.start-tiles .tile .row-2-name', TEXT],
+    'diff glyph on its well': ['.start-tiles .glyph-well[data-hue="diff"]', TEXT],
+    'snippet glyph on its well': ['.start-tiles .glyph-well[data-hue="snippet"]', TEXT],
+    'tile face, hovered': ['.start-tiles .tile', HOVER_STEP, 'step', 'hover'],
+    'tile name, hovered': ['.start-tiles .tile', TEXT, 'text', 'hover']
   }
 }
 

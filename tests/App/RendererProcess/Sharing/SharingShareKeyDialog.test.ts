@@ -3,6 +3,7 @@ import SharingShareKeyDialog from '../../../../src/App/RendererProcess/Sharing/S
 import { useShareStore } from '../../../../src/App/RendererProcess/Sharing/useShareStore'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 import { OWN_FINGERPRINT, sharingApi } from './sharingApi'
+import { groupedFingerprint } from '../../../../src/Modules/Sharing/Domain/PublicKey/groupedFingerprint'
 
 describe('SharingShareKeyDialog', () => {
   it('names this machine’s key and closes the app’s key dialog', async () => {
@@ -10,7 +11,7 @@ describe('SharingShareKeyDialog', () => {
     const share = useShareStore()
     share.isKeyDialogOpen = true
     await mounted.settle()
-    expect(mounted.find('.fp').textContent).toContain(OWN_FINGERPRINT)
+    expect(mounted.find('.fp').textContent).toContain(groupedFingerprint(OWN_FINGERPRINT))
     mounted.find('.dialog-close').click()
     expect(share.isKeyDialogOpen).toBe(false)
   })

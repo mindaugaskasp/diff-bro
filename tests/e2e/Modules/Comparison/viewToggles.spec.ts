@@ -1,8 +1,14 @@
 import type { Page } from '@playwright/test'
-import { clickAppMenuItem, expect, setViewOption, test } from '../../Support/fixtures.ts'
+import {
+  clickAppMenuItem,
+  enterPasteMode,
+  expect,
+  setViewOption,
+  test
+} from '../../Support/fixtures.ts'
 
 async function pasteCompare(...[page, left, right]: [Page, string, string]): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -20,13 +26,14 @@ test('ignore-whitespace turns a whitespace-only diff into "No differences"', asy
 
 test('the Paste mode button names its destination so the toggle is explicit', async ({ page }) => {
   const toggle = page.locator('.toolbar [data-action="toggle-paste"]')
-  await expect(toggle).toHaveAttribute('aria-label', 'Paste mode')
-  await toggle.click()
+  await expect(toggle).toHaveCount(0)
+  await enterPasteMode(page)
   await expect(page.getByPlaceholder('Paste or type the original text')).toBeVisible()
   await expect(toggle).toHaveAttribute('aria-label', 'File mode')
   await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-label', 'Paste mode')
   await expect(page.getByPlaceholder('Paste or type the original text')).toBeHidden()
+  await expect(page.locator('.start-surface')).toBeVisible()
+  await expect(toggle).toHaveCount(0)
 })
 
 test('Swap flips additions and deletions', async ({ app, page }) => {

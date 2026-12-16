@@ -29,6 +29,11 @@
 .toolbar .group.actions {
   gap: 6px;
 }
+/* A toolbar glyph at the sidebar nav's size, in the same 26px box. */
+.toolbar .btn .app-icon {
+  width: var(--font-xl);
+  height: var(--font-xl);
+}
 /* A header's + at full ink: --text-dim misses 3:1 on sepia and nord. */
 .actions-slot .btn-icon {
   color: var(--text);
@@ -103,7 +108,6 @@
   border-radius: var(--radius);
   background: var(--btn-rest-face);
   color: var(--text);
-  font-family: inherit;
   font-size: var(--font-md);
   font-weight: 500;
   line-height: 1;
@@ -217,7 +221,6 @@
   border-radius: var(--radius);
   background: var(--btn-rest-face);
   color: var(--text);
-  font-family: inherit;
   font-size: var(--font-sm);
   font-weight: 500;
   cursor: pointer;
@@ -552,6 +555,16 @@
 .dialog-note strong {
   color: var(--text);
 }
+/* A setting's description: under its label, quieter than it. */
+.setting-note {
+  margin: calc(2px - var(--space-2)) 0 var(--space-3);
+  font-size: var(--font-sm);
+  line-height: 1.45;
+  color: var(--text-meta);
+}
+.setting-toggle + .setting-note {
+  margin-left: calc(var(--check-size) + var(--space-3));
+}
 /* A dialog whose body is a <form> (so Enter submits) still wants the dialog's
    own column layout. */
 .dialog-form {
@@ -584,7 +597,6 @@
   border-radius: var(--radius);
   color: var(--text);
   padding: 6px 8px;
-  font-family: inherit;
   font-size: var(--font-md);
 }
 /* :where keeps this at the specificity of the rule above, so a field styled on purpose still wins. */
@@ -625,10 +637,6 @@ textarea.tool-box {
   flex: 1 1 var(--tool-box-min);
   min-height: var(--tool-box-min);
   resize: none;
-}
-/* A fill box takes the free height; its siblings keep the minimum. */
-.tool-panel:has(> .tool-box--fill) > .tool-box:not(.tool-box--fill) {
-  flex-grow: 0;
 }
 /* A box under a title row: the row keeps its height and the body scrolls. */
 .tool-box--titled {
@@ -1283,7 +1291,6 @@ button.tag-chip:hover .usb-tct {
   border: 0;
   background: transparent;
   color: var(--text);
-  font-family: inherit;
   font-size: var(--font-md);
   text-align: left;
   gap: var(--space-2);

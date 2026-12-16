@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import {
   docActions,
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -40,7 +41,7 @@ async function seedDiff(...[page, name, tags]: [Page, string, readonly string[]]
   if (!(await left.isVisible().catch(() => false))) {
     // A comparison starts in its own tab: Paste mode is off while a snippet is in front.
     await page.getByRole('button', { name: 'New comparison' }).click()
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
   }
   await left.fill(`before ${name}`)
   await page.getByPlaceholder('Paste or type the changed text').fill(`after ${name}`)
@@ -71,6 +72,14 @@ test('the toggle takes the tag word off both kinds of row, and puts it back', as
   test.setTimeout(120_000)
   await seedSnippet(page, 'Rollback runbook', ['ops'])
   await seedDiff(page, 'E2E tagged diff', ['ops'])
+  // Starred, so each row sits under Favorites: under its own tag's header a row leaves the tag out.
+  const diffRow = page.locator('li.diff', { hasText: 'E2E tagged diff' })
+  await diffRow.hover()
+  await diffRow.locator('.star').click()
+  await showPanel(page, 'snippets')
+  const snippetRow = page.locator('.snippets-section .row', { hasText: 'Rollback runbook' }).first()
+  await snippetRow.hover()
+  await snippetRow.locator('.star').click()
 
   const expectTagWords = async (isShown: boolean): Promise<void> => {
     await showPanel(page, 'snippets')

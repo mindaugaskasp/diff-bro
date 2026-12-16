@@ -84,7 +84,7 @@ describe('TrustedKeyList', () => {
     world.store.lastAdded = 'fp-ben'
     await nextTick()
     const marked = table.findAll('li.key.added').map((row) => row.querySelector('.fp')?.textContent)
-    expect(marked).toEqual(['fp-ben'])
+    expect(marked).toEqual(['fp-b en'])
   })
 })
 

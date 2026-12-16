@@ -22,9 +22,11 @@ test('sharing my key needs a name of at most 40 characters, typed straight away'
   const name = dialog.getByPlaceholder('e.g. Alice — laptop')
   await expect(name).toBeFocused()
 
-  const actions = ['Save to file…', 'Copy to clipboard', 'Email it'].map((label) =>
-    dialog.getByRole('button', { name: label })
+  const actions = ['Export…', 'Copy', 'Email'].map((label) =>
+    dialog.getByRole('button', { name: label, exact: true })
   )
+  await expect(dialog.locator('.dialog-note')).toHaveCount(0)
+  await name.fill('x')
   await name.fill('')
   for (const action of actions) await expect(action).toBeDisabled()
   await expect(dialog.getByText('Add a name first')).toBeVisible()
@@ -77,7 +79,7 @@ test('a key name stored before the 40-character cap reopens the naming dialog', 
 
   await openKeys(page)
   const dialog = page.getByRole('dialog', { name: 'Share my public key' })
-  for (const action of ['Email', 'Copy', 'Export as file']) {
+  for (const action of ['Email', 'Copy', 'Export…']) {
     await page.locator('.keys-panel').getByRole('button', { name: action, exact: true }).click()
     await expect(dialog).toBeVisible()
     await expect(dialog.getByText('Keep the name to 40 characters or fewer')).toBeVisible()

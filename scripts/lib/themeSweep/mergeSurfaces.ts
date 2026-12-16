@@ -1,7 +1,7 @@
 import { DIM, SEPARATOR, TEXT } from './floors.ts'
 import { lockfileText } from './lockfileText.ts'
 import { openConflictList, openMerge } from './mergeLaunch.ts'
-import { clearComparison } from './pageSteps.ts'
+import { clearComparison, enterPasteMode } from './pageSteps.ts'
 import type { Surface } from './Surface.ts'
 
 const updateNotice: Surface = {
@@ -67,7 +67,7 @@ const mergeView: Surface = {
 const depsDiff: Surface = {
   name: 'deps-diff',
   open: async (page) => {
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     const names = page.getByPlaceholder('Name this side')
     await names.first().fill('package-lock.json')
     await names.nth(1).fill('package-lock.json')

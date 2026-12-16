@@ -33,7 +33,7 @@ for (const tool of FILLING_TOOLS) {
     const fill = await launcher.evaluate(measureFill, { ...IN_LAUNCHER, boxes: tool.boxes })
     test.info().annotations.push({ type: 'fill', description: JSON.stringify(fill) })
     expect(fill.empty, 'free height under the last row').toBeLessThanOrEqual(2)
-    expectShares(tool, fill)
+    expectShares(fill)
     expect(fill.resizable, 'a filling box has no drag handle').toEqual([])
   })
 }

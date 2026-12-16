@@ -1,6 +1,13 @@
 import type { Page } from '@playwright/test'
 import { MAX_TABS } from '../../../../src/Modules/Tabs/Domain/Capacity/maxTabs.ts'
-import { expect, openMenu, openSettingsPage, saveSettings, test } from '../../Support/fixtures.ts'
+import {
+  enterPasteMode,
+  expect,
+  openMenu,
+  openSettingsPage,
+  saveSettings,
+  test
+} from '../../Support/fixtures.ts'
 
 // Opt-in, because a comparison evicted without being asked is work silently lost.
 // Filling the strip through the UI is slow, and there is no faster honest way.
@@ -19,7 +26,7 @@ async function addComparison(
   { shouldSave = false, left = `left ${String(index)}` }: ComparisonOptions = {}
 ): Promise<void> {
   if (index > 0) await openMenu(page, 'File', 'New Comparison')
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(`right ${String(index)}`)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

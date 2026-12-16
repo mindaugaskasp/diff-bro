@@ -22,7 +22,11 @@ interface RecentSources {
   readonly query: string
 }
 
-export type RecentTile = HomeTile & { readonly kind: HomeEntryKind; readonly at: number }
+type RecentTile = HomeTile & {
+  readonly kind: HomeEntryKind
+  readonly formatKey: string
+  readonly at: number
+}
 
 export interface RecentDay {
   readonly key: string

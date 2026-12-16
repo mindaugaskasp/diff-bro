@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, openSettingsPage, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, openSettingsPage, test } from '../../Support/fixtures.ts'
 
 // Main writes a backup off the back of a real store write; only a launch shows it.
 
@@ -7,7 +7,7 @@ async function saveKeptDiff(page: Page, name: string): Promise<void> {
   // The button toggles, so a second call must not switch paste mode back off.
   const left = page.getByPlaceholder('Paste or type the original text')
   if (!(await left.isVisible().catch(() => false))) {
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
   }
   await left.fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')
@@ -50,7 +50,7 @@ test('the storage pane reports what backups cost and offers the age back', async
   await saveKeptDiff(page, 'Uses space')
   await openSettingsPage(page, 'Storage')
 
-  const line = page.locator('.hint', { hasText: 'on disk' })
+  const line = page.locator('.setting-note', { hasText: 'on disk' })
   await expect(line).toBeVisible()
   const shown = await line.innerText()
   expect(shown).toMatch(/\d+(\.\d+)?\s?(B|KB|MB)/)

@@ -22,6 +22,7 @@
   /* Hint chips (kbd glyphs). Predefined so a font-size change can never
      silently resize them the way padding-derived boxes did. */
   --chip-h: 20px;
+  --check-size: 14px;
   --control-h: 30px;
   /* Sidebar section headers and the snippet Content bar share it across the divider. */
   --band-row: 52px;

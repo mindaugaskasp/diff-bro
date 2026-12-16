@@ -58,12 +58,12 @@ const uninstall = (): Promise<void> => run(() => props.client.removeShim({}))
       v-if="status?.isInstalled && !status.isOnPath"
       keypath="cliSettings.notOnPath"
       tag="p"
-      class="hint"
+      class="setting-note"
     >
       <template #cmd><code>diffbro</code></template>
     </i18n-t>
-    <p v-if="status?.isStale" class="hint">{{ $t('cliSettings.outOfDate') }}</p>
-    <p v-if="error" class="hint">{{ error }}</p>
+    <p v-if="status?.isStale" class="setting-note">{{ $t('cliSettings.outOfDate') }}</p>
+    <p v-if="error" class="setting-note">{{ error }}</p>
 
     <h4>{{ $t('cliSettings.commands') }}</h4>
     <dl class="cli-list">
@@ -74,7 +74,7 @@ const uninstall = (): Promise<void> => run(() => props.client.removeShim({}))
         <dd>{{ $t(command.summaryKey) }}</dd>
       </template>
     </dl>
-    <i18n-t keypath="cliSettings.helpHint" tag="p" class="hint">
+    <i18n-t keypath="cliSettings.helpHint" tag="p" class="setting-note">
       <template #cmd><code>diffbro help &lt;command&gt;</code></template>
     </i18n-t>
 

@@ -45,11 +45,11 @@ const everyHours = computed({
         </option>
       </select>
     </label>
-    <p v-if="store.autoBackup" class="hint">
+    <p v-if="store.autoBackup" class="setting-note">
       {{ $t('backupSettings.takenAfterASaveNever') }}
     </p>
 
-    <p v-if="latest" class="hint">
+    <p v-if="latest" class="setting-note">
       {{
         $t(
           isJustNow(latest.at) ? 'backupSettings.lastBackupJustNow' : 'backupSettings.lastBackup',
@@ -61,7 +61,7 @@ const everyHours = computed({
         )
       }}
     </p>
-    <p v-else class="hint">{{ $t('backupSettings.noBackupsYet') }}</p>
+    <p v-else class="setting-note">{{ $t('backupSettings.noBackupsYet') }}</p>
 
     <div v-if="backups.length" class="prune">
       <SegmentedControl
@@ -105,7 +105,7 @@ const everyHours = computed({
       </div>
     </template>
 
-    <p v-if="restored" class="hint">
+    <p v-if="restored" class="setting-note">
       {{ $t('backupSettings.restored', { diffs: restored.diffs, snippets: restored.snippets }) }}
     </p>
   </section>

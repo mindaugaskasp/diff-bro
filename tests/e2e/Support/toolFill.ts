@@ -6,7 +6,6 @@ export interface FillingTool {
   readonly alias: string
   readonly fields: readonly (readonly [string, string])[]
   readonly boxes: readonly string[]
-  readonly fill?: string
 }
 
 export interface Fill {
@@ -23,7 +22,6 @@ const JWT =
   'SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'
 
 // `boxes` are the boxes that share the free height; every other row keeps its size.
-// With a `fill`, that one box takes the free height and the rest keep the minimum.
 export const FILLING_TOOLS: readonly FillingTool[] = [
   {
     tile: 'Base64',
@@ -35,15 +33,13 @@ export const FILLING_TOOLS: readonly FillingTool[] = [
     tile: 'JSON',
     alias: 'JSON',
     fields: [['JSON', '{"a":1,"b":[1,2]}']],
-    boxes: ['.hl-text', '.tjs-block', '.tjs-tree'],
-    fill: '.tjs-tree'
+    boxes: ['.hl-text', '.tjs-block', '.tjs-tree']
   },
   {
     tile: 'XML',
     alias: 'XML',
     fields: [['XML', '<a><b x="1">t</b></a>']],
-    boxes: ['.txm-in', '.txm-block', '.txm-tree'],
-    fill: '.txm-tree'
+    boxes: ['.txm-in', '.txm-block', '.txm-tree']
   },
   { tile: 'JWT', alias: 'JWT Decode', fields: [['JWT', JWT]], boxes: ['.tj-in', '.tj-block'] },
   { tile: 'URL', alias: 'URL', fields: [['URL or text', 'a b&c']], boxes: ['.tur-in', '.tur-out'] },
@@ -113,15 +109,7 @@ export function measureFill({
 export const spread = (heights: readonly number[]): number =>
   Math.max(...heights) - Math.min(...heights)
 
-// Equal shares, or the fill box over the rest held at the minimum.
-export function expectShares(tool: FillingTool, fill: Fill): void {
-  const named = `box heights ${fill.heights.join(', ')}`
-  if (tool.fill === undefined) {
-    expect(spread(fill.heights), named).toBeLessThanOrEqual(2)
-    return
-  }
-  const place = tool.boxes.indexOf(tool.fill)
-  const rest = fill.heights.filter((_height, other) => other !== place)
-  for (const height of rest) expect(Math.abs(height - fill.min), named).toBeLessThanOrEqual(2)
-  expect(fill.heights[place], named).toBeGreaterThan(Math.max(...rest) + 20)
+// The boxes share the free height equally.
+export function expectShares(fill: Fill): void {
+  expect(spread(fill.heights), `box heights ${fill.heights.join(', ')}`).toBeLessThanOrEqual(2)
 }

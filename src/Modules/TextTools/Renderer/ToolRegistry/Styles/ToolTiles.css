@@ -68,8 +68,3 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
-.tt-empty {
-  margin: 0;
-  font-size: var(--font-sm);
-  color: var(--text-meta);
-}

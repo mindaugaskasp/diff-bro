@@ -45,6 +45,7 @@ const cryptSwitch: Surface = {
   },
   probes: {
     'picked mode': ['.dialog .seg-opt.on', TEXT],
+    'picked mode on its track': ['.dialog .seg-opt.on', HOVER_STEP, 'step'],
     'other mode': ['.dialog .seg-opt:not(.on)', TEXT],
     'mode wash, hovered': ['.dialog .seg-opt:not(.on)', HOVER_STEP, 'step', 'hover'],
     'mode label, hovered': ['.dialog .seg-opt:not(.on)', TEXT, 'text', 'hover'],

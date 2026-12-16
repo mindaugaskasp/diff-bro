@@ -99,7 +99,6 @@
   border: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: inherit;
   font-size: var(--font-md);
 }
 .diff-tabs .tab-rename:focus {

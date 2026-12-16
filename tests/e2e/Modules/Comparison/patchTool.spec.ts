@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   clickAppMenuItem,
+  enterPasteMode,
   expect,
   openNewSnippet,
   paneLabel,
@@ -33,7 +34,7 @@ async function applyPatch(app: ElectronApplication, dir: string): Promise<void> 
 test('Patch opens beside an unsaved comparison and leaves it alone', async ({ app, page }, {
   outputDir
 }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('mine')
   await page.getByPlaceholder('Paste or type the changed text').fill('MINE')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

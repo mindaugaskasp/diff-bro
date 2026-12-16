@@ -33,7 +33,7 @@ async function stubOpen(app: ElectronApplication, filePath: string): Promise<voi
 
 export async function loadPair(session: ShotSession, pair: FilePair): Promise<void> {
   await stubOpen(session.app, pair.before)
-  await session.page.locator('.start-link', { hasText: 'Two files' }).click()
+  await session.page.locator('.start-tiles .tile', { hasText: 'Two files' }).click()
   await stubOpen(session.app, pair.after)
   await session.page.locator('.wait-slot.open').click()
 }

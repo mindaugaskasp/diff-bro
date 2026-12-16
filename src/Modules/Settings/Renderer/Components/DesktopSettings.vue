@@ -24,11 +24,11 @@ async function setAtLogin(isOn: boolean): Promise<void> {
     <SettingToggle :is-checked="store.closeToTray" @change="store.setCloseToTray">
       {{ $t('settingsDialog.keepRunningInTheTray') }}
     </SettingToggle>
-    <p class="hint">{{ $t('settingsDialog.keepRunningHint') }}</p>
+    <p class="setting-note">{{ $t('settingsDialog.keepRunningHint') }}</p>
     <SettingToggle :is-checked="isAtLogin" @change="setAtLogin">
       {{ $t('settingsDialog.startWhenISignIn') }}
     </SettingToggle>
-    <p class="hint">{{ $t('settingsDialog.startWhenISignInHint') }}</p>
+    <p class="setting-note">{{ $t('settingsDialog.startWhenISignInHint') }}</p>
   </section>
 </template>
 

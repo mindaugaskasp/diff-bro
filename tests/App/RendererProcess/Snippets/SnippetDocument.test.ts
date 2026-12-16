@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useSnippetStore } from '../../../../src/App/RendererProcess/Snippets/useSnippetStore'
+import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 import { monaco, resetMonaco } from '../../../Characterisation/Editor/fakeMonaco'
 import {
   actionNamed,
@@ -22,14 +23,38 @@ afterEach(() => {
 })
 
 describe('SnippetDocument: a new snippet', () => {
-  it('opens for editing, named as new, and asks for content', async () => {
+  it('opens for editing, named as new, with nothing yet said wrong', async () => {
     const { mounted } = await openDocument({ editing: { id: null } })
     expect(mounted.find('section.snippet-doc').ariaLabel).toBe('New snippet')
     expect(mounted.findAll('.editor-area.editing')).toHaveLength(1)
+    expect(mounted.findAll('.required-hint')).toEqual([])
+    expect(monaco.editors).toHaveLength(1)
+  })
+
+  it('asks for content once a save of the empty body was tried', async () => {
+    const { mounted } = await openDocument({ editing: { id: null } })
+    useUiStore().requestSnippetSave()
+    await mounted.settle()
     expect(mounted.find('.required-hint').textContent.trim()).toBe(
       'A snippet needs content to save.'
     )
-    expect(monaco.editors).toHaveLength(1)
+  })
+
+  it('asks for content once what was typed is removed', async () => {
+    const { mounted } = await openDocument({ editing: { id: null } })
+    monaco.editors[0]?.typeText('draft')
+    await mounted.settle()
+    expect(mounted.findAll('.required-hint')).toEqual([])
+    monaco.editors[0]?.setValue('')
+    await mounted.settle()
+    expect(mounted.findAll('.required-hint')).toHaveLength(1)
+  })
+
+  it('takes no save tried on another tab as its own', async () => {
+    const { mounted } = await openDocument({ editing: { id: null }, isBehind: true })
+    useUiStore().requestSnippetSave()
+    await mounted.settle()
+    expect(mounted.findAll('.required-hint')).toEqual([])
   })
 
   it('asks for a name once it has content', async () => {

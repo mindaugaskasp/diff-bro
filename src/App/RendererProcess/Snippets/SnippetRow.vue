@@ -7,6 +7,7 @@ import {
   ownTags,
   rowColorHex,
   rowColorId,
+  tagsOffSection,
   useSnippetDrag
 } from '../../../Modules/Snippets/renderer'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
@@ -30,8 +31,10 @@ const props = withDefaults(
     // Which reorderable group this row is in, and where in the full group.
     group?: string
     index?: number | undefined
+    // The tag section it is listed under, whose tags the row need not repeat.
+    section?: string
   }>(),
-  { isFavorite: false, group: '', index: -1 }
+  { isFavorite: false, group: '', index: -1, section: '' }
 )
 
 const store = useSnippetStore()
@@ -51,7 +54,7 @@ const kind = computed(() => rowKind(lang.value))
 const isDiagram = computed(() => lang.value === 'mermaid')
 const isClaude = computed(() => lang.value === 'claude')
 const isUrl = computed(() => lang.value === 'url')
-const { shown: shownTags } = useRowTags(() => ownTags(props.entry))
+const { shown: shownTags } = useRowTags(() => tagsOffSection(ownTags(props.entry), props.section))
 const colorHex = computed(() => rowColorHex(props.entry.color))
 const row = useTemplateRef<HTMLElement>('row')
 const openColorMenu = (pressed: MouseEvent): void => {

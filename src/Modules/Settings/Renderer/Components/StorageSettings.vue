@@ -38,7 +38,7 @@ const reset = (): Promise<void> => whileBusy(props.folder.reset)
         {{ $t('storageSettings.changeFolder') }}
       </button>
     </div>
-    <p class="hint">{{ $t('storageSettings.changingTheFolderRestartsDiff') }}</p>
+    <p class="setting-note">{{ $t('storageSettings.changingTheFolderRestartsDiff') }}</p>
 
     <BackupSettings :store="store" :shelf="shelf" />
 
@@ -46,13 +46,13 @@ const reset = (): Promise<void> => whileBusy(props.folder.reset)
     <SettingToggle :is-checked="store.restoreSession" @change="$emit('keepSession', $event)">
       {{ $t('storageSettings.reopenTheComparisonsThatWere') }}
     </SettingToggle>
-    <p class="hint">{{ $t('storageSettings.onByDefaultTurningIt') }}</p>
+    <p class="setting-note">{{ $t('storageSettings.onByDefaultTurningIt') }}</p>
 
     <h4>{{ $t('storageSettings.whenTheStripIsFull') }}</h4>
     <SettingToggle :is-checked="store.autoCloseOldest" @change="store.setAutoCloseOldest">
       {{ $t('storageSettings.closeTheOldestComparison') }}
     </SettingToggle>
-    <p class="hint">{{ $t('storageSettings.offByDefaultAnUnsaved') }}</p>
+    <p class="setting-note">{{ $t('storageSettings.offByDefaultAnUnsaved') }}</p>
   </section>
 </template>
 

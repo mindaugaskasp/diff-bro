@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import FingerprintText from './FingerprintText.vue'
 import type { Nearby, NearbyPeer } from './Nearby'
 import NearbyPeople from './NearbyPeople.vue'
 import type { Recipient } from './Recipient'
@@ -21,7 +22,7 @@ const props = defineProps<{
 const recipients = ref<Recipient[]>([])
 const ownFingerprint = ref('')
 const picker = useRecipientPicker(recipients)
-const { isOffered, reachable, noteKey } = useShareNetwork(
+const { isOffered, reachable, isEveryoneReachable, noteKey } = useShareNetwork(
   picker,
   () => props.store.snippet !== null,
   props.nearby
@@ -109,15 +110,12 @@ function submit(): void {
         />
       </RecipientPicker>
       <p v-if="noteKey" class="dialog-note">{{ $t(noteKey) }}</p>
-      <p v-else class="dialog-note">
-        {{ $t('share.diffDialog.sealedFor', picker.picked.value.length) }}
-        {{ $t('share.diffDialog.sameExpiry') }}
-      </p>
       <ShareButtons
         :picker="picker"
         :is-network="isOffered"
         :is-snippet="store.snippet !== null"
         :is-sending="store.isSending"
+        :is-everyone-reachable="isEveryoneReachable"
         @send="store.sendTo(picker.selected.value)"
         @email="emailIt"
         @file="makeFile"
@@ -137,8 +135,8 @@ function submit(): void {
     <p class="dialog-note">
       <i18n-t keypath="share.diffDialog.sealedIntro" tag="span">
         <template #fp
-          ><code>{{ ownFingerprint }}</code></template
-        >
+          ><code><FingerprintText :fingerprint="ownFingerprint" /></code
+        ></template>
       </i18n-t>
     </p>
 

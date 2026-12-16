@@ -7,7 +7,6 @@
   border: 0;
   background: transparent;
   color: var(--text-meta);
-  font-family: inherit;
   font-size: var(--font-sm);
   text-decoration: underline;
   text-underline-offset: 3px;

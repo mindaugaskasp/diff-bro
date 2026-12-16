@@ -29,7 +29,7 @@ describe('TrustedKeyRow', () => {
   it('shows the name, the fingerprint and an invitation to add an address', () => {
     const row = mountComponent(TrustedKeyRow, { entry: ANA })
     expect(row.find('button.label').textContent.trim()).toBe('Ana')
-    expect(row.find('.fp').textContent).toBe('fp-ana')
+    expect(row.find('.fp').textContent).toBe('fp-a na')
     expect(row.find('button.mail').textContent.trim()).toBe(t('trustedKeyRow.addEmail'))
     expect(row.find('button.mail').classList.contains('set')).toBe(false)
     expect(row.findAll('.added-badge')).toEqual([])

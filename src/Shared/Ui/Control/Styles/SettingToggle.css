@@ -8,7 +8,13 @@
   margin-bottom: var(--space-2);
   cursor: pointer;
   font-size: var(--font-md);
-  color: var(--text-meta);
+  color: var(--text);
+}
+.setting-toggle input {
+  flex: none;
+  width: var(--check-size);
+  height: var(--check-size);
+  margin: 0;
 }
 
 .setting-toggle.disabled {

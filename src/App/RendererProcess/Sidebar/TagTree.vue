@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="TEntry extends TagEntry">
 import { computed, toRef } from 'vue'
-import { buildTagTree } from '../../../Modules/Snippets/renderer'
+import { buildTagTree, foldedSections } from '../../../Modules/Snippets/renderer'
 import type { TagEntry, TagNode } from '../../../Shared/Ui/Sidebar/TagNode'
 import TagSection from '../../../Shared/Ui/Sidebar/TagSection.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
@@ -39,6 +39,7 @@ const tree = computed(() =>
     tagsOf: props.tagsOf
   })
 )
+const sectionsShown = computed(() => foldedSections(tree.value.sections))
 const special = (...[path, labelKey, entries]: [string, string, TEntry[]]): TagNode<TEntry> => ({
   path,
   label: t(labelKey),
@@ -70,11 +71,11 @@ function branchColor(node: Branch): string {
       <template #row="slotProps"><slot name="row" v-bind="slotProps" /></template>
     </TagSection>
     <TagSection
-      v-for="node in tree.sections"
+      v-for="node in sectionsShown"
       :key="node.path"
       :node="node"
       :sections="sections"
-      :inherited="branchColor(node)"
+      :inherited="branchColor(node.foldedFrom ?? node)"
       @manage="$emit('manage', $event)"
     >
       <template #row="slotProps"><slot name="row" v-bind="slotProps" /></template>

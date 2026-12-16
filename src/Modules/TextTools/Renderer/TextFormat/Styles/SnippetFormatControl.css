@@ -1,0 +1,13 @@
+/* One control: the act and the choice of type share a face. */
+.fmt-split {
+  display: inline-flex;
+  align-items: center;
+}
+.fmt-main {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.fmt-split :deep(.fmt-more) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}

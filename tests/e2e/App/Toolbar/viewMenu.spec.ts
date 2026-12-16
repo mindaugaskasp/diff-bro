@@ -1,6 +1,7 @@
 import type { ElectronApplication, JSHandle, Page } from '@playwright/test'
 import {
   clickAppMenuItem,
+  enterPasteMode,
   expect,
   openViewMenu,
   saveSettings,
@@ -12,7 +13,7 @@ import { boxOf } from '../../Support/boxOf.ts'
 // these controls used to carry are computed styles jsdom does not have.
 
 async function pasteCompare(page: Page, left: string, right: string): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

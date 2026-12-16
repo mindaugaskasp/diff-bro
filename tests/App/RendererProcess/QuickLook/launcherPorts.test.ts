@@ -136,11 +136,7 @@ describe('how a row of the launcher is painted', () => {
       paint.tagColor('work'),
       paint.tagColor('x')
     ]).toEqual(['database', 'file-text', '#123456', null])
-    expect([paint.rowColorHex('nope'), paint.rowColorId('nope'), paint.tagsBeforeMore]).toEqual([
-      null,
-      null,
-      3
-    ])
+    expect([paint.rowColorHex('nope'), paint.rowColorId('nope')]).toEqual([null, null])
   })
 })
 

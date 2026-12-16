@@ -18,7 +18,6 @@ const groups = computed(() => toolTileGroups(props.tools, props.store.pinned))
 
 <template>
   <div class="tool-tiles">
-    <p v-if="!groups.length" class="tt-empty">{{ $t('tools.section.noToolsMatchTryRemoving') }}</p>
     <section v-for="group in groups" :key="group.key" class="tt-group">
       <h3 class="tt-head">
         <AppIcon v-if="group.key === 'pinned'" name="star-filled" class="tt-star" />

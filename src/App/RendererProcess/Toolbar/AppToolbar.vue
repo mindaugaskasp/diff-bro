@@ -16,6 +16,7 @@ import { useCommands } from '../Command/useCommands'
 import { useConflictsStore } from '../Merge/useConflictsStore'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useImageExportStore } from '../ImageExport/useImageExportStore'
+import { useMergeStore } from '../Merge/useMergeStore'
 import { useTabsStore } from '../Tabs/useTabsStore'
 import { useUiStore } from '../Window/useUiStore'
 
@@ -26,7 +27,18 @@ const conflicts = useConflictsStore()
 const claude = useClaudeStore()
 const { run } = useCommands()
 const tabs = useTabsStore()
+const merge = useMergeStore()
 const isOnSnippet = computed(() => isSnippetTab(tabs.activeTab))
+// The start screen has nothing for the comparison's controls to act on.
+const hasComparison = computed(
+  () =>
+    store.left !== null ||
+    store.right !== null ||
+    store.readingSide !== null ||
+    store.mode === 'paste' ||
+    merge.isOpen
+)
+const isComparing = computed(() => !isOnSnippet.value && hasComparison.value)
 
 // Only off the resting size: a permanent "100%" would spend width the bar
 // does not have to say nothing has happened.
@@ -87,11 +99,11 @@ const actionState = computed(() => ({
         >
           <AppIcon name="maximize" />
         </button>
-        <ViewOptionsMenu v-if="!isOnSnippet" :store="store" />
+        <ViewOptionsMenu v-if="isComparing" :store="store" />
       </div>
       <span class="divider" />
       <div id="toolbar-doc-actions" class="group doc-actions" />
-      <ToolbarOverflow v-if="!isOnSnippet" :state="actionState" />
+      <ToolbarOverflow v-if="isComparing" :state="actionState" />
       <NotificationBell />
       <button
         v-if="isMac"

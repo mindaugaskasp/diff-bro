@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, toRef } from 'vue'
-import { SnippetFormatControl } from '../../../Modules/TextTools/renderer'
+import { SnippetFormatControl, isFormattableLanguage } from '../../../Modules/TextTools/renderer'
 import ActionMenu from '../../../Shared/Ui/Menu/ActionMenu.vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
@@ -90,6 +90,7 @@ const formatControl = useSnippetFormat({
   }
 })
 const canFormat = computed(() => formatControl.canFormat.value && !props.isMasked)
+const isFormattable = computed(() => isFormattableLanguage(props.language))
 
 // The parent owns the clipboard write and flashes only once it succeeded.
 defineExpose({
@@ -101,6 +102,7 @@ defineExpose({
 
 <template>
   <SnippetFormatControl
+    v-if="isFormattable"
     v-model:type="formatControl.type.value"
     :is-disabled="!canFormat"
     @format="formatControl.format"

@@ -20,8 +20,9 @@ test('back on a comparison, the controls come back', async ({ page }) => {
   await showPanel(page, 'snippets')
   await page.locator('li.row', { hasText: 'Example — Claude review' }).first().click()
   await page.getByRole('button', { name: 'New comparison' }).click()
+  await page.locator('.start-surface').getByRole('button', { name: 'Pasted text' }).click()
   await expect(
-    page.locator('.toolbar').getByRole('button', { name: 'Paste mode', exact: true })
+    page.locator('.toolbar').getByRole('button', { name: 'File mode', exact: true })
   ).toBeEnabled()
   await expect(
     page.locator('.toolbar').getByRole('button', { name: 'View', exact: true })

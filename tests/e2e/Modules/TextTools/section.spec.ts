@@ -106,5 +106,7 @@ test('the panel search filters tools by name and by kind', async ({ page }) => {
   await expect(names(page)).toHaveText(['Base64', 'URL'])
 
   await page.getByPlaceholder('Find a tool').fill('zzzz')
-  await expect(page.locator('.tt-empty')).toContainText('No tools match')
+  await expect(page.locator('.no-matches')).toContainText('No matches')
+  await page.locator('.no-matches').getByRole('button', { name: 'Clear search' }).click()
+  await expect(page.getByPlaceholder('Find a tool')).toHaveValue('')
 })

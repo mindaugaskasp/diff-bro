@@ -37,8 +37,16 @@ export async function setTheme(page: Page, label: string): Promise<void> {
   await closeSettingsDialog(page)
 }
 
+// The start surface offers Pasted text; once a comparison is up, the toolbar's Paste mode does.
+export async function enterPasteMode(page: Page): Promise<void> {
+  const start = page.locator('.start-surface').getByRole('button', { name: 'Pasted text' })
+  const toggle = page.locator('.toolbar').getByRole('button', { name: 'Paste mode' })
+  await start.or(toggle).first().waitFor()
+  await ((await start.isVisible()) ? start : toggle).click()
+}
+
 export async function compareTexts(page: Page, original: string, changed: string): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(original)
   await page.getByPlaceholder('Paste or type the changed text').fill(changed)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

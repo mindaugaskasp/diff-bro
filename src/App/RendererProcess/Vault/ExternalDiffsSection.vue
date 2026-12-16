@@ -13,6 +13,7 @@ import { useDiffRows } from './useDiffRows'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useShareStore } from '../Sharing/useShareStore'
 import { useUiStore } from '../Window/useUiStore'
+import SidebarNoMatches from '../../../Shared/Ui/Sidebar/SidebarNoMatches.vue'
 import { useVaultStore } from './useVaultStore'
 
 const props = withDefaults(defineProps<{ search?: string; tags?: readonly string[] }>(), {
@@ -75,9 +76,10 @@ const startImport = (): void => void share.importShared()
 
       <ul v-else class="rows" :class="{ reordering: reorder.isReordering.value }">
         <!-- Filtered to nothing has to say so; a blank box reads as broken. -->
-        <li v-if="!rows.length" class="empty small">
+        <li v-if="!rows.length && tags.length" class="empty small">
           {{ $t('externalDiffsSection.noSharedDiffsMatchTry') }}
         </li>
+        <li v-else-if="!rows.length"><SidebarNoMatches @clear="shell.sidebarQuery = ''" /></li>
         <SavedDiffRow
           v-for="row in rows"
           :key="row.entry.id"

@@ -1,6 +1,13 @@
 import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, firstReadyPage, freshProfileDir, launchApp, test } from '../../Support/fixtures.ts'
+import {
+  enterPasteMode,
+  expect,
+  firstReadyPage,
+  freshProfileDir,
+  launchApp,
+  test
+} from '../../Support/fixtures.ts'
 
 // The saved-diff twin of #300: a vault that no longer parses may still be recovered by hand.
 const DAMAGED = '{ "entries": [ { "id": "d1", "name": "Release'
@@ -13,7 +20,7 @@ test('a vault that does not parse is never written over, and the window says so'
   const app = await launchApp(dir)
   try {
     const page = await firstReadyPage(app)
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill('one')
     await page.getByPlaceholder('Paste or type the changed text').fill('two')
     await page.getByRole('button', { name: 'Compare', exact: true }).click()

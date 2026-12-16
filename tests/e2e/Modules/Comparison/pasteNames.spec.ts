@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 
 // A pasted side has no filename; a name given here has to reach the pane
 // labels, the tab and a saved diff.
@@ -19,7 +19,7 @@ async function pasteNamed(
   page: Page,
   { left, right, leftName, rightName }: NamedPaste
 ): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   const names = page.getByPlaceholder('Name this side…')

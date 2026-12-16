@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -103,7 +104,7 @@ test('a diff sealed before rotation still opens after it', async () => {
     }, bobKey)
     expect(fingerprint).toMatch(/^[0-9a-f]{32}$/)
 
-    await alicePage.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(alicePage)
     await alicePage.getByPlaceholder('Paste or type the original text').fill('before rotation')
     await alicePage.getByPlaceholder('Paste or type the changed text').fill('after rotation')
     await alicePage.getByRole('button', { name: 'Compare', exact: true }).click()

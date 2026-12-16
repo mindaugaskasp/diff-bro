@@ -2,13 +2,13 @@ import type { Page } from '@playwright/test'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { clickAppMenuItem, expect, openSide, test } from '../../Support/fixtures.ts'
+import { clickAppMenuItem, enterPasteMode, expect, openSide, test } from '../../Support/fixtures.ts'
 
 // Chromium's own zoom scaled the whole window and let the bar run past its
 // minimum width; zoom now scales the comparison and nothing else.
 
 async function pasteCompare(...[page, left, right]: [Page, string, string]): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(left)
   await page.getByPlaceholder('Paste or type the changed text').fill(right)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

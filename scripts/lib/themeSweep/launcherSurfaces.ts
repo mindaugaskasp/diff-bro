@@ -20,6 +20,8 @@ const launcherRows: Surface = {
     'icon on its well': ['.ql-res .glyph-well', DIM],
     'tool count': ['.ql-res.section .ql-kind', TEXT],
     'name on the selected row': ['.ql-res.sel .ql-name', TEXT],
+    'tag word': ['.ql-res:not(.sel) .ql-tags .tw-label', TEXT],
+    'tag word on the selected row': ['.ql-res.sel .ql-tags .tw-label', TEXT],
     'footer crumb': ['.ql-foot-crumb', TEXT],
     'footer label': ['.ql-foot-hint', TEXT],
     'footer key': ['.ql-foot .ql-kbd', TEXT],

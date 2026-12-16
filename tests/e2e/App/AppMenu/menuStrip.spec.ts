@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
 
 const strip = (page: Page): Locator => page.locator('.menubar')
@@ -62,7 +62,7 @@ test('Escape and a click elsewhere close it', async ({ page }) => {
 })
 
 test('the strip gives way to a presentation', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('a\n')
   await page.getByPlaceholder('Paste or type the changed text').fill('b\n')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

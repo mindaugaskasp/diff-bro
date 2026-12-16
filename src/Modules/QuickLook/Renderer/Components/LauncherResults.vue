@@ -48,7 +48,7 @@ const COUNT_KEYS = {
 const isCopiedRow = (place: number): boolean => props.isCopied && place === props.copiedIndex
 const iconOf = (row: QuickLookRow, place: number): string =>
   isCopiedRow(place) ? 'check' : mark(row).icon
-const dotsOf = (row: QuickLookRow): string[] => dotTags(row, props.paint.tagsBeforeMore)
+const tagsOf = (row: QuickLookRow): string[] => dotTags(row, Number.POSITIVE_INFINITY)
 const tagStyle = (tag: string): Record<string, string | undefined> => ({
   '--tc': props.paint.tagColor(tag) ?? undefined
 })
@@ -102,10 +102,17 @@ const rowClass = (row: QuickLookRow, place: number): Record<string, boolean> => 
         <span v-for="badge in badgesOf(row)" :key="badge" class="ql-badge" :data-badge="badge">
           <AppIcon :name="badge" />
         </span>
-        <span v-if="dotsOf(row).length" class="ql-dots" :data-tip="dotsOf(row).join(', ')">
-          <span v-for="tag in dotsOf(row)" :key="tag" class="tag-word" :style="tagStyle(tag)">
+        <span v-if="tagsOf(row).length" class="ql-tags" :data-tip="tagsOf(row).join(', ')">
+          <span
+            v-for="tag in tagsOf(row).slice(0, 1)"
+            :key="tag"
+            class="tag-word"
+            :style="tagStyle(tag)"
+          >
             <span class="tw-dot"></span>
+            <span class="tw-label">{{ tag }}</span>
           </span>
+          <span v-if="tagsOf(row).length > 1" class="tw-more">+{{ tagsOf(row).length - 1 }}</span>
         </span>
         <span v-if="row.kind === 'command'" class="ql-kind">{{ row.action }}</span>
         <span v-else-if="row.kind === 'tools' || row.kind === 'library'" class="ql-kind">{{

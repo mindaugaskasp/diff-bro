@@ -71,11 +71,11 @@ describe('ShareDiffDialog, before any key is trusted', () => {
     const { mounted } = await openDialog([])
     expect(titleOf(mounted)).toBe('Share diff — one-time setup')
     expect(mounted.findAll('code').map((code) => code.textContent)).toEqual([
-      'fp-own',
+      'fp-o wn',
       '.diffbrokey'
     ])
     expect(mounted.find('.dialog-note').textContent).toBe(
-      'Shared diffs are sealed for one recipient, using your public key (fp-own).'
+      'Shared diffs are sealed for one recipient, using your public key (fp-o wn).'
     )
   })
 
@@ -101,25 +101,13 @@ describe('ShareDiffDialog, before any key is trusted', () => {
 })
 
 describe('ShareDiffDialog, picking', () => {
-  it('titles itself by what is shared, and notes the file’s expiry', async () => {
+  it('titles itself by what is shared, under no paragraph of its own', async () => {
     const { world, mounted } = await openDialog([ANA, BEN])
     expect(titleOf(mounted)).toBe('Share diff')
-    expect(mounted.find('.dialog-note').textContent).toContain(
-      'It expires at the same moment as your local copy.'
-    )
+    expect(mounted.findAll('.dialog-note')).toEqual([])
     world.store.shareSnippet({ id: 'snippet-1' })
     await mounted.settle()
     expect(titleOf(mounted)).toBe('Share snippet')
-  })
-
-  it('counts the people picked in the note, and asks for one while none is', async () => {
-    const { mounted } = await openDialog([ANA, BEN])
-    const note = (): string => mounted.find('.dialog-note').textContent
-    expect(note()).toContain('Pick who can open it.')
-    await pick(mounted, 'Ana')
-    expect(note()).toContain('only the chosen recipient can open it')
-    await pick(mounted, 'Ben')
-    expect(note()).toContain('One file only these 2 can open')
   })
 
   it('picks the only key there is', async () => {
@@ -157,7 +145,7 @@ describe('ShareDiffDialog, picking', () => {
     await pick(mounted, 'Ana')
     await click(mounted, 'Email this diff')
     world.store.shareEntry('entry-1')
-    await click(mounted, 'Create file')
+    await click(mounted, 'Create file…')
     await pick(mounted, 'Ben')
     await click(mounted, 'Add an address…')
     await click(mounted, 'Add recipient…')
@@ -180,12 +168,21 @@ describe('ShareDiffDialog, picking', () => {
 })
 
 describe('ShareDiffDialog, on the network', () => {
-  it('sends to who is picked, and locks who cannot be reached', async () => {
+  it('sends to who is picked when everyone picked is online', async () => {
     const { world, mounted } = await openDialog([ANA, BEN], online)
-    expect(mounted.findAll('input[type="checkbox"]:disabled').length).toBe(1)
+    expect(mounted.findAll('input[type="checkbox"]:disabled')).toEqual([])
     await pick(mounted, 'Ana')
     await click(mounted, 'Send now')
     expect(world.main.asked).toEqual([['send', ['fp-ana']]])
+  })
+
+  it('lets an offline person be picked, and then makes a file the way out', async () => {
+    const { world, mounted } = await openDialog([ANA, BEN], online)
+    await pick(mounted, 'Ben')
+    const primary = mounted.find('.dialog-actions .btn-primary')
+    expect(primary.textContent.trim()).toBe('Create file…')
+    await click(mounted, 'Send now')
+    expect(world.main.asked).toEqual([])
   })
 
   it('says when this machine is on no network', async () => {

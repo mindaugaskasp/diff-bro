@@ -35,7 +35,7 @@ describe('SendFailedDialog', () => {
 
   it('makes a file for the people missed instead', async () => {
     const { world, mounted } = openFailed(false)
-    buttonNamed(mounted, 'Create file')?.click()
+    buttonNamed(mounted, 'Create file…')?.click()
     await mounted.settle()
     expect(world.main.asked).toEqual([['seal', 'entry-1', ['fp-ben']]])
     expect(world.store.sendFailure).toBeNull()
@@ -43,7 +43,7 @@ describe('SendFailedDialog', () => {
 
   it('offers no file for a snippet, which goes no other way', () => {
     const { mounted } = openFailed(true)
-    expect(buttonNamed(mounted, 'Create file')).toBeUndefined()
+    expect(buttonNamed(mounted, 'Create file…')).toBeUndefined()
   })
 
   it('lets the failure go from Close and from the header', async () => {

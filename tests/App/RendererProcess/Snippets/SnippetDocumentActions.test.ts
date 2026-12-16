@@ -55,7 +55,7 @@ describe('SnippetDocument: formatting and repair', () => {
     const { mounted } = await openDocument({
       editing: { id: null, initialContent: '{"a":1}', initialLanguage: 'json' }
     })
-    buttonReading(mounted, '#toolbar-doc-actions button', 'Format').click()
+    buttonReading(mounted, '#toolbar-doc-actions button', 'Format as JSON').click()
     await mounted.settle()
     expect(mounted.find('.es-counts').textContent).toContain('3 lines')
   })

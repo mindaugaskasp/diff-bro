@@ -28,7 +28,6 @@ h4:not(:first-child) {
   border-radius: var(--radius);
   padding: 6px 9px;
   font-size: var(--font-md);
-  font-family: inherit;
 }
 .field input {
   height: var(--control-h);

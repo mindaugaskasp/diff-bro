@@ -5,7 +5,7 @@ import { useSnippetStore } from '../../../../src/App/RendererProcess/Snippets/us
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 
 const link = (mounted: ReturnType<typeof mountComponent>, place: number): HTMLElement =>
-  mounted.findAll('.start-link')[place] ?? document.createElement('button')
+  mounted.findAll('.start-tiles .tile')[place] ?? document.createElement('button')
 
 describe('ComparisonStartSurface', () => {
   it('starts a new, unsaved snippet', () => {

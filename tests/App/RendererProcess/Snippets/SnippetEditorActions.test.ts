@@ -36,7 +36,19 @@ describe('SnippetEditorActions: the buttons a snippet has', () => {
   it('offers compare, copy, history and save to a plain snippet', () => {
     const mounted = mountActions({ canCompare: true })
     const names = mounted.findAll('button[aria-label]').map((button) => button.ariaLabel)
-    expect(names).toEqual(['Compare with…', 'Copy', 'More snippet actions', 'History', 'Save'])
+    expect(names).toEqual([
+      'Format as another type',
+      'Compare with…',
+      'Copy',
+      'More snippet actions',
+      'History',
+      'Save'
+    ])
+  })
+
+  it.each(['mermaid', 'php', 'markdown'])('offers no Format to a %s snippet', (language) => {
+    const mounted = mountActions({ language })
+    expect(mounted.findAll('.fmt-split')).toEqual([])
   })
 
   it('asks for each action its button names', () => {
@@ -142,32 +154,28 @@ describe('SnippetEditorActions: the More menu', () => {
 describe('SnippetEditorActions: format and copy feedback', () => {
   it('formats the content and hands the result up', () => {
     const mounted = mountActions({ content: '{"a":1}', language: 'json' })
-    const format = mounted
-      .findAll('button')
-      .find((button) => button.textContent.trim() === 'Format')
-    format?.click()
+    mounted.find('.fmt-main').click()
     expect(mounted.emissions('replaceContent')).toEqual([['{\n  "a": 1\n}']])
   })
 
   it('holds the format while a secret is masked, or while there is nothing to format', async () => {
     const mounted = mountActions({ content: '{"a":1}', isSecret: true, isMasked: true })
-    expect(mounted.find('.btn-select select', HTMLSelectElement).disabled).toBe(true)
+    expect(mounted.find('.fmt-main', HTMLButtonElement).disabled).toBe(true)
     await mounted.setProps({ isMasked: false, content: '  ' })
-    expect(mounted.find('.btn-select select', HTMLSelectElement).disabled).toBe(true)
+    expect(mounted.find('.fmt-main', HTMLButtonElement).disabled).toBe(true)
     await mounted.setProps({ content: '{}' })
-    expect(mounted.find('.btn-select select', HTMLSelectElement).disabled).toBe(false)
+    expect(mounted.find('.fmt-main', HTMLButtonElement).disabled).toBe(false)
   })
 
   it('takes a format type the reader picks', async () => {
     const mounted = mountActions({ content: '<a><b>1</b></a>', language: 'json' })
-    const select = mounted.find('.btn-select select', HTMLSelectElement)
-    select.value = 'xml'
-    select.dispatchEvent(new Event('change'))
+    buttonNamed(mounted, 'Format as another type').click()
     await mounted.settle()
-    const format = mounted
-      .findAll('button')
-      .find((button) => button.textContent.trim() === 'Format')
-    format?.click()
+    mounted
+      .findAll('.ctx-item')
+      .find((row) => row.textContent.trim() === 'XML')
+      ?.click()
+    await mounted.settle()
     expect(mounted.emissions('replaceContent')).toEqual([['<a>\n  <b>1</b>\n</a>']])
   })
 

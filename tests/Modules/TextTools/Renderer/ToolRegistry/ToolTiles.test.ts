@@ -62,14 +62,4 @@ describe('ToolTiles', () => {
     })
     expect(tiles.find('.tt-tile').dataset['tip']).toBe('Base64')
   })
-
-  it('says no tool matches when there are none', () => {
-    const world = openToolsWorld()
-    const tiles = mountPart(ToolTiles, {
-      tools: [],
-      store: world.store,
-      runCommand: world.runCommand
-    })
-    expect(textOf(tiles.find('.tt-empty'))).toBe('No tools match — try removing a filter.')
-  })
 })

@@ -22,7 +22,7 @@ const buttonNamed = (shown: Shown, name: string): HTMLElement => {
 }
 
 const hints = (shown: Shown): string[] =>
-  shown.findAll('p.hint').map((hint) => hint.textContent.trim())
+  shown.findAll('p.setting-note').map((hint) => hint.textContent.trim())
 
 describe('BackupSettings', () => {
   it('asks how often to back up while backups are on, and keeps the step picked', async () => {

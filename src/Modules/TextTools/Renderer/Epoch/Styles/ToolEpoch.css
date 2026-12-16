@@ -105,6 +105,10 @@
   border-radius: var(--radius);
   padding: var(--space-2) var(--space-3);
 }
+/* In a lane's column, flex: 1 would grow the field down the free height. */
+.te-lane > .te-input {
+  flex: none;
+}
 .te-input:focus-visible {
   outline: none;
   border-color: var(--accent);

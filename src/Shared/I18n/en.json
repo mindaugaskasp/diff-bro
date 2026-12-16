@@ -324,8 +324,7 @@
       "all": "All tools",
       "recent": "Recent",
       "other": "Other tools",
-      "searchEveryTool": "Search every tool",
-      "noToolsMatchTryRemoving": "No tools match — try removing a filter."
+      "searchEveryTool": "Search every tool"
     },
     "fallbackTitle": "Tools",
     "alias": {
@@ -436,9 +435,9 @@
     "java": "Java"
   },
   "snippetFormat": {
-    "typeLabel": "Format as",
-    "format": "Format",
-    "invalid": "Not valid {type}."
+    "invalid": "Not valid {type}.",
+    "formatAs": "Format as {type}",
+    "otherType": "Format as another type"
   },
   "rowKind": {
     "claude": "Claude prompt",
@@ -647,8 +646,7 @@
     "somethingWentWrong": "Something went wrong",
     "revealLog": "Reveal log",
     "reportOnGitHub": "Report on GitHub",
-    "dismiss": "Dismiss",
-    "intro": "Diff Bro hit an unexpected error and wrote it to a log. If it keeps happening, please report it so it can be fixed: copy the log and paste it into the issue.",
+    "intro": "The error is in the log.",
     "copyLog": "Copy log",
     "logIsEmpty": "(the log is empty)"
   },
@@ -970,7 +968,8 @@
     "scope": "Search inside a tag",
     "scopeTip": "Search inside a tag (#)",
     "clearSearch": "Clear search",
-    "clearTheSearchBox": "Clear the search box"
+    "clearTheSearchBox": "Clear the search box",
+    "noMatches": "No matches"
   },
   "snippetDeleteDialog": {
     "theyKeepTheRestOf": "They keep the rest of their tags.",
@@ -1497,7 +1496,7 @@
       "shareDiffOneTimeSetup": "Share diff — one-time setup",
       "sealFor": "Seal for",
       "emailThisDiff": "Email this diff",
-      "createFile": "Create file",
+      "createFile": "Create file…",
       "addAnAddress": "Add an address…",
       "giveThemYourKey": "Give them your key",
       "nameItAndSendIt": "Name it and send it — they import it to receive your diffs.",
@@ -1506,25 +1505,14 @@
       "addTheirKey2": "Add their key…",
       "asSoonAsTheirKey": "As soon as their key is added you can pick them as a recipient — this dialog updates automatically.",
       "sealedIntro": "Shared diffs are sealed for one recipient, using your public key ({fp}).",
-      "sealedFor": "Pick who can open it. The file is signed so any modification — including its expiry time — is rejected. | The file is encrypted so only the chosen recipient can open it, and signed so any modification — including its expiry time — is rejected. | One file only these {n} can open, signed so any modification — including its expiry time — is rejected.",
-      "sameExpiry": "It expires at the same moment as your local copy.",
       "openTheirKey": "Open the {ext} file they sent you."
     },
     "keyDialog": {
       "eGAliceLaptop": "e.g. Alice — laptop",
       "shareMyPublicKey": "Share my public key",
-      "securityAddTrustedKey": "Security → Trusted Keys → Add Trusted Key…",
-      "nameOthersWillSee": "Name others will see",
-      "shownToWhoeverImportsThis": "Shown to whoever imports this key, so they recognize it's from you. Not secret, and not part of the key's identity.",
       "fingerprint": "Fingerprint {fp}",
-      "saveToFile": "Save to file…",
-      "copyToClipboard": "Copy to clipboard",
-      "intro": "This is {your} public key — hand it to the other person so they can receive diffs you share. To receive {their} diffs, use {menu} on the file {they} send you. You never import your own key.",
-      "your": "your",
-      "their": "their",
-      "they": "they",
-      "emailIt": "Email it",
-      "emailItTip": "Open your mail app with the key file on the clipboard, ready to paste"
+      "emailItTip": "Open your mail app with the key file on the clipboard, ready to paste",
+      "name": "Name"
     },
     "trustedKeyRow": {
       "nameExampleCom": "name{'@'}example.com",
@@ -1910,9 +1898,9 @@
       "earlier": "Earlier"
     },
     "kind": {
-      "diff": "diff",
-      "received": "received",
-      "snippet": "snippet"
+      "diff": "Diff",
+      "received": "Received",
+      "snippet": "Snippet"
     },
     "delete": "Delete",
     "deleteItem": "Delete {name}"
@@ -2011,7 +1999,7 @@
   },
   "startSurface": {
     "title": "What are you comparing?",
-    "subtitle": "Drop files anywhere in this window, or start one of these.",
+    "subtitle": "Drop files anywhere, or start here.",
     "twoFiles": "Two files",
     "pastedText": "Pasted text",
     "newSnippet": "New snippet"
@@ -2091,7 +2079,7 @@
     "addFromClipboardTip": "Add a key someone sent you as text — copy it first",
     "yourKey": "Your key",
     "email": "Email",
-    "save": "Export as file",
+    "export": "Export…",
     "add": "Add",
     "trusted": "Trusted · {n}",
     "shareWithSomeone": "Share diffs with someone",
@@ -2268,10 +2256,9 @@
       "failed": "Couldn’t send",
       "couldNotSend": "Couldn’t send",
       "couldNotSendNote": "They’re not on your network any more. Create a file or email it instead.",
-      "onNetwork": "On your network",
-      "notOnNetwork": "Not on this network",
+      "online": "Online",
+      "offline": "Offline",
       "noNetwork": "Not connected to a network.",
-      "dropped": "No one picked is on your network now.",
       "nearby": "Nearby"
     },
     "stop": {

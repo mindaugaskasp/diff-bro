@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
+  enterPasteMode,
   expect,
   openSettings,
   saveSettings,
@@ -51,7 +52,7 @@ const trustAPeer = (page: Page, label: string): Promise<string | undefined> =>
   )
 
 async function saveAndSeal(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -118,7 +119,7 @@ test('a cancelled seal leaves no record behind', async ({ app, page }) => {
 test('the file button keeps its button classes in another language', async ({ page }) => {
   await turnLanOff(page)
   await trustAPeer(page, PEER)
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

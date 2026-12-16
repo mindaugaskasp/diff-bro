@@ -1,5 +1,12 @@
 import type { Locator, Page } from '@playwright/test'
-import { docActions, expect, openNewSnippet, showPanel, test } from '../../../Support/fixtures.ts'
+import {
+  docActions,
+  enterPasteMode,
+  expect,
+  openNewSnippet,
+  showPanel,
+  test
+} from '../../../Support/fixtures.ts'
 import { boxOf } from '../../../Support/boxOf.ts'
 import { typeInEditor } from '../../../Support/monaco.ts'
 
@@ -15,7 +22,7 @@ async function seedSnippet(page: Page, name: string): Promise<void> {
 }
 
 async function seedDiff(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(`before ${name}`)
   await page.getByPlaceholder('Paste or type the changed text').fill(`after ${name}`)
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

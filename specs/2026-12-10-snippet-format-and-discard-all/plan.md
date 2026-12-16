@@ -184,19 +184,20 @@ Slice 2
 
 ## Decisions
 
-| date       | decision                                                                            | why                                                       | rejected                                  |
-| ---------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------- |
-| 2026-12-10 | 1. Formatting never changes the snippet's language                                  | Nothing changes that was not asked for                    | Set language; set it only from plain text |
-| 2026-12-10 | 2. A select beside a Format button                                                  | Maintainer's choice                                       | Split button; menu                        |
-| 2026-12-10 | 3. Types JSON, XML, SQL; starts on the language, else the content's look, else JSON | The three formatters that exist                           | JSON and XML only                         |
-| 2026-12-10 | 4. No confirmation for Format                                                       | It is an unsaved edit                                     | Keep the dialog                           |
-| 2026-12-10 | 5. Controls in the top bar (F1)                                                     | Maintainer's choice                                       | Status bar                                |
-| 2026-12-10 | 6. Discard all confirms first, Undo still follows                                   | Maintainer's choice                                       | Undo only; Select all                     |
-| 2026-12-10 | 7. Discard all is a text button; the count becomes a chip so it fits (D1)           | Maintainer's choice, and the overlap they flagged         | Icon button                               |
-| 2026-12-10 | 8. Discard all shows with two or more proposals, and not while selecting            | One proposal has its own Discard; selecting has Discard N | Always shown                              |
-| 2026-12-10 | 9. The select keeps the reader's choice while the same snippet is open              | Formatting twice should not need re-picking               | Re-derive on every edit                   |
-| 2026-12-10 | 10. Mermaid's Repair keeps its menu item and its confirmation                       | Not asked for; a repair's effect is less obvious          | Move it beside Format                     |
-| 2026-12-10 | 11. One spec and one tag for both issues                                            | Two small changes asked for together                      | Two specs                                 |
+| date       | decision                                                                                                                  | why                                                       | rejected                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------- |
+| 2026-12-10 | 1. Formatting never changes the snippet's language                                                                        | Nothing changes that was not asked for                    | Set language; set it only from plain text |
+| 2026-12-10 | 2. A select beside a Format button                                                                                        | Maintainer's choice                                       | Split button; menu                        |
+| 2026-12-10 | 3. Types JSON, XML, SQL; starts on the language, else the content's look, else JSON                                       | The three formatters that exist                           | JSON and XML only                         |
+| 2026-12-10 | 4. No confirmation for Format                                                                                             | It is an unsaved edit                                     | Keep the dialog                           |
+| 2026-12-10 | 5. Controls in the top bar (F1)                                                                                           | Maintainer's choice                                       | Status bar                                |
+| 2026-12-10 | 6. Discard all confirms first, Undo still follows                                                                         | Maintainer's choice                                       | Undo only; Select all                     |
+| 2026-12-10 | 7. Discard all is a text button; the count becomes a chip so it fits (D1)                                                 | Maintainer's choice, and the overlap they flagged         | Icon button                               |
+| 2026-12-10 | 8. Discard all shows with two or more proposals, and not while selecting                                                  | One proposal has its own Discard; selecting has Discard N | Always shown                              |
+| 2026-12-10 | 9. The select keeps the reader's choice while the same snippet is open                                                    | Formatting twice should not need re-picking               | Re-derive on every edit                   |
+| 2026-12-10 | 10. Mermaid's Repair keeps its menu item and its confirmation                                                             | Not asked for; a repair's effect is less obvious          | Move it beside Format                     |
+| 2026-12-10 | 11. One spec and one tag for both issues                                                                                  | Two small changes asked for together                      | Two specs                                 |
+| 2026-12-16 | 2 and 3 narrowed (design review D2): shown only for JSON, XML, SQL or plain text, as one split control "Format as JSON ▾" | A select naming a language read as the snippet's language | the select beside a button                |
 
 Decisions 8 to 11 are mine and have not been asked.
 

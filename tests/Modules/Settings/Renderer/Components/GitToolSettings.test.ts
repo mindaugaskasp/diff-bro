@@ -31,7 +31,7 @@ describe('GitToolSettings', () => {
   it('shows nothing to switch until main has said where git is', () => {
     const settings = mountComponent(GitToolSettings, { tool: gitAnswering(null).tool })
     expect(settings.findAll('input')).toHaveLength(0)
-    expect(settings.findAll('p.hint')).toHaveLength(0)
+    expect(settings.findAll('p.setting-note')).toHaveLength(0)
     expect(settings.findAll('.dialog-note code').map((code) => code.textContent)).toEqual([
       'git difftool',
       'git mergetool'
@@ -43,7 +43,7 @@ describe('GitToolSettings', () => {
     const settings = mountComponent(GitToolSettings, { tool })
     await settings.settle()
     expect(settings.findAll('input')).toHaveLength(0)
-    expect(settings.find('p.hint').textContent).toBe(
+    expect(settings.find('p.setting-note').textContent).toBe(
       'git isn’t on your PATH, so there is nothing to register.'
     )
   })
@@ -58,7 +58,7 @@ describe('GitToolSettings', () => {
     await settings.settle()
     expect(git.turns).toEqual([true])
     expect(box.checked).toBe(true)
-    expect(settings.find('p.hint').textContent).toContain(REGISTERED_HINT)
+    expect(settings.find('p.setting-note').textContent).toContain(REGISTERED_HINT)
   })
 
   it('names a refusal main could name, and leaves the switch as git has it', async () => {
@@ -67,7 +67,7 @@ describe('GitToolSettings', () => {
     await settings.settle()
     settings.find('input[type="checkbox"]').click()
     await settings.settle()
-    expect(settings.findAll('p.hint').map((hint) => hint.textContent.trim())).toEqual([
+    expect(settings.findAll('p.setting-note').map((hint) => hint.textContent.trim())).toEqual([
       expect.stringContaining(REGISTERED_HINT),
       'git refused the configuration.'
     ])

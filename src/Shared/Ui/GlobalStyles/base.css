@@ -20,6 +20,13 @@ body,
   font-size: 14px;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 /* Minimal, theme-aware scrollbars — the OS default (a bright, chunky bar) reads
    as a foreign element against the dark panels. Applies to every scroll
    container app-wide (Firefox/standard properties + the Chromium pseudo-elements

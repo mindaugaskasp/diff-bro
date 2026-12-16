@@ -29,10 +29,19 @@ function rowFor(entry: SnippetEntry, props: Readonly<Record<string, unknown>> = 
   return mountComponent(SnippetRow, { entry, ...props }, { api, pinia })
 }
 
+const words = (mounted: Mounted): string[] =>
+  [...mounted.root.querySelectorAll('.tw-label')].map((label) => label.textContent)
+
 const button = (mounted: Mounted, label: string): HTMLElement =>
   mounted.find(`button[aria-label="${label}"]`)
 
 describe('SnippetRow drawing', () => {
+  it('leaves out the tags its tag section already names', () => {
+    const entry = listedSnippet('s1', { tags: ['backend', 'db', 'go'] })
+    expect(words(rowFor(entry))).toEqual(['backend', 'db', 'go'])
+    expect(words(rowFor(entry, { section: 'backend/db' }))).toEqual(['go'])
+  })
+
   it('shows the name, its kind and a plain star', () => {
     const mounted = rowFor(listedSnippet('s1', { name: 'Greeting' }))
     expect(mounted.find('.nm').textContent).toBe('Greeting')

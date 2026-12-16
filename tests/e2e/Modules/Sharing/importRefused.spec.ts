@@ -41,8 +41,8 @@ async function ownKey(app: ElectronApplication, page: Page): Promise<Recipient> 
   await stubSaveDialog(app, path)
   await openMenu(page, 'Security', 'My Key', 'Share My Public Key')
   const shareDialog = page.getByRole('dialog', { name: 'Share my public key' })
-  await shareDialog.getByLabel('Name others will see').fill('Me')
-  await shareDialog.getByRole('button', { name: /Save to file/ }).click()
+  await shareDialog.getByLabel('Name', { exact: true }).fill('Me')
+  await shareDialog.getByRole('button', { name: 'Export…' }).click()
   await expect(page.getByText(/public key was saved/i)).toBeVisible()
   const { sign, box } = decodePublicKey(readFileSync(path, 'utf8'))
   return { fingerprint: fingerprintOf(String(sign), String(box)), box: String(box) }

@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { keyNameProblem } from '../Domain/KeyName/keyNameProblem'
+import FingerprintText from './FingerprintText.vue'
 import KeyIdenticon from './KeyIdenticon.vue'
 import type { SharingStore } from './SharingStore'
 import TrustedKeyList from './TrustedKeyList.vue'
@@ -33,7 +34,7 @@ onMounted(async () => {
         <KeyIdenticon :fingerprint="fingerprint" class="key-mark" />
         <span class="key-text">
           <span class="key-title">{{ $t('keysPanel.yourKey') }}</span>
-          <span class="key-fp">{{ fingerprint }}</span>
+          <FingerprintText class="key-fp" :fingerprint="fingerprint" />
         </span>
       </div>
       <div class="key-actions">
@@ -44,7 +45,7 @@ onMounted(async () => {
           <AppIcon name="copy" />{{ $t('common.copy') }}
         </button>
         <button type="button" class="btn btn-sm" @click="sendKey(store.exportKey)">
-          <AppIcon name="save" />{{ $t('keysPanel.save') }}
+          <AppIcon name="save" />{{ $t('keysPanel.export') }}
         </button>
       </div>
     </section>

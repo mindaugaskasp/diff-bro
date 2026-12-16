@@ -1,6 +1,7 @@
 import type { Locator } from '@playwright/test'
 import { rmSync } from 'node:fs'
 import {
+  enterPasteMode,
   expect,
   firstReadyPage,
   freshProfileDir,
@@ -18,10 +19,7 @@ async function centreOf(box: Locator): Promise<{ x: number; y: number }> {
 // A vault-backed tab has nothing to switch the input mode of, and the click would
 // replace what the reader opened.
 test('a saved diff does not offer the paste/file mode toggle', async ({ page }) => {
-  const paste = page.getByRole('button', { name: 'Paste mode' })
-  await expect(paste).toBeVisible()
-
-  await paste.click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('before')
   await page.getByPlaceholder('Paste or type the changed text').fill('after')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -45,7 +43,7 @@ test('a saved diff persists across a relaunch and reopens', async () => {
     let app = await launchApp(profileDir)
     let page = await firstReadyPage(app)
 
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill('one\ntwo')
     await page.getByPlaceholder('Paste or type the changed text').fill('one\nZULU')
     await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -81,7 +79,7 @@ test('a filter that matches nothing says so in each panel', async () => {
   const app = await launchApp(dir)
   try {
     const page = await firstReadyPage(app)
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill('alpha')
     await page.getByPlaceholder('Paste or type the changed text').fill('beta')
     await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -95,10 +93,12 @@ test('a filter that matches nothing says so in each panel', async () => {
 
     const saved = page.locator('.sidebar-section[data-section="saved"]')
     await expect(saved.locator('li.diff')).toHaveCount(0)
-    await expect(saved.getByText(/try removing a filter/)).toBeVisible()
+    await expect(saved.locator('.no-matches')).toContainText('No matches')
     // The query is the sidebar's, so the next panel answers it too.
     await showPanel(page, 'snippets')
-    await expect(page.getByText('No snippets match — try removing a filter.')).toBeVisible()
+    await expect(page.locator('.snippets-section .no-matches')).toBeVisible()
+    await page.locator('.no-matches').getByRole('button', { name: 'Clear search' }).click()
+    await expect(page.getByPlaceholder('Search snippets, or # for a tag')).toHaveValue('')
   } finally {
     await app.close()
     rmSync(dir, { recursive: true, force: true })
@@ -111,7 +111,7 @@ test('a diff can be kept for as long as a week', async () => {
   const app = await launchApp(dir)
   try {
     const page = await firstReadyPage(app)
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill('alpha')
     await page.getByPlaceholder('Paste or type the changed text').fill('beta')
     await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -140,7 +140,7 @@ test('a diff can be kept for as long as a week', async () => {
 })
 
 test('a saved diff row can be dragged into the comparison column', async ({ page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('alpha')
   await page.getByPlaceholder('Paste or type the changed text').fill('beta')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

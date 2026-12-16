@@ -57,12 +57,10 @@
   flex: 1 1 auto;
   min-width: 0;
 }
-/* The one modifier beside the search box (Tools: search every tool). A
-   persistent control beside an input, so it keeps the neutral face and keyline. */
+/* The one control beside the search box (Tools: the tools palette), flat like
+   every header affordance: a boxed twin of the field read as a second search. */
 .usb-star {
   flex: 0 0 auto;
-  background: var(--btn-face);
-  border-color: var(--btn-edge);
 }
 .usb-scroll {
   flex: 1;

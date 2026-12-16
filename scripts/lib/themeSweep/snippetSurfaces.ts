@@ -2,9 +2,10 @@ import { DIM, HOVER_STEP, TEXT } from './floors.ts'
 import {
   closeReviewSnippet,
   closeSettingsDialog,
+  closeSnippetTab,
   openReviewSnippet,
   openSettingsPage,
-  stayOpen
+  showPanel
 } from './pageSteps.ts'
 import type { Surface } from './Surface.ts'
 
@@ -30,16 +31,19 @@ const snippetInlineEdit: Surface = {
 const snippetFormat: Surface = {
   name: 'snippet-format',
   open: async (page) => {
-    await openReviewSnippet(page)
-    await page.locator('#toolbar-doc-actions .btn-select').waitFor()
+    await showPanel(page, 'snippets')
+    await page.locator('[data-tour="snippet-new"]').click()
+    const doc = page.getByRole('region', { name: 'New snippet' })
+    await doc.locator('.monaco-editor').first().click()
+    await page.keyboard.insertText('{"replicas":3}')
+    await page.locator('#toolbar-doc-actions .fmt-main:not(:disabled)').waitFor()
   },
-  close: stayOpen,
+  close: closeSnippetTab,
   probes: {
-    'type select label': ['#toolbar-doc-actions .btn-select select', TEXT],
-    'type select chevron': ['#toolbar-doc-actions .btn-select .app-icon', DIM],
-    'Format label': ['#toolbar-doc-actions .btn-select + .btn', TEXT],
-    'select, hovered': ['#toolbar-doc-actions .btn-select select', HOVER_STEP, 'step', 'hover'],
-    'select label, hovered': ['#toolbar-doc-actions .btn-select select', TEXT, 'text', 'hover']
+    'Format as label': ['#toolbar-doc-actions .fmt-main', TEXT],
+    'type chevron': ['#toolbar-doc-actions .fmt-more', DIM],
+    'Format as, hovered': ['#toolbar-doc-actions .fmt-main', HOVER_STEP, 'step', 'hover'],
+    'Format as label, hovered': ['#toolbar-doc-actions .fmt-main', TEXT, 'text', 'hover']
   }
 }
 
@@ -96,7 +100,7 @@ const editorText: Surface = {
   },
   close: closeSettingsDialog,
   probes: {
-    hint: ['.settings-appearance .hint', TEXT],
+    hint: ['.settings-appearance .setting-note', TEXT],
     'zoom level': ['.zoom-level', TEXT],
     'reset button': ['.zoom-controls .btn:not(.btn-icon)', TEXT],
     preview: ['.font-preview', TEXT]

@@ -51,10 +51,9 @@ test('tag paths become nested sections, and a parent counts what is inside it', 
 }) => {
   test.setTimeout(120_000)
   await setNesting(page, false)
-  await expect(section(page, 'ops').locator('.ts-count')).toHaveText('3')
   await expect(section(page, 'ops/k8s').locator('.ts-count')).toHaveText('3')
   await expect(section(page, 'ops/k8s/prod').locator('.ts-count')).toHaveText('2')
-  await expect(section(page, 'data').locator('.ts-count')).toHaveText('1')
+  await expect(section(page, 'data/prod').locator('.ts-count')).toHaveText('1')
   await expect(rowsUnder(page, 'ops/k8s/prod').filter({ hasText: 'Postgres vacuum' })).toHaveCount(
     1
   )
@@ -82,10 +81,10 @@ test('# scopes the list to one branch, and the chip takes it off', async ({ page
   const chip = page.locator('.usb-top .scope-chip')
   await expect(chip).toContainText('data/prod')
   await expect(page.locator('.snippets-section .row')).toHaveCount(1)
-  await expect(section(page, 'ops')).toHaveCount(0)
+  await expect(section(page, 'ops/k8s')).toHaveCount(0)
 
   await chip.getByRole('button').click()
-  await expect(section(page, 'ops')).toBeVisible()
+  await expect(section(page, 'ops/k8s')).toBeVisible()
 })
 
 test('clicking the empty search lists the tags; typing narrows them and the rows', async ({
@@ -119,10 +118,20 @@ test('by default an item with several tags is listed once, under them nested', a
 })
 
 test('a closed section stays closed after a reload', async ({ page }) => {
-  await section(page, 'data').click()
-  await expect(section(page, 'data')).toHaveAttribute('aria-expanded', 'false')
+  const vacuumed = section(page, 'data/prod/ops/k8s/prod')
+  await vacuumed.click()
+  await expect(vacuumed).toHaveAttribute('aria-expanded', 'false')
   await page.reload()
   await showPanel(page, 'snippets')
-  await expect(section(page, 'data')).toHaveAttribute('aria-expanded', 'false')
-  await expect(section(page, 'ops')).toHaveAttribute('aria-expanded', 'true')
+  await expect(vacuumed).toHaveAttribute('aria-expanded', 'false')
+  await expect(section(page, 'ops/k8s')).toHaveAttribute('aria-expanded', 'true')
+})
+
+test('a tag with no rows of its own and one tag inside folds into one header', async ({ page }) => {
+  test.setTimeout(120_000)
+  await setNesting(page, false)
+  await expect(section(page, 'ops')).toHaveCount(0)
+  await expect(section(page, 'ops/k8s').locator('.ts-label')).toHaveText('ops / k8s')
+  await expect(section(page, 'ops/k8s/prod').locator('.ts-label')).toHaveText('prod')
+  await expect(section(page, 'data/prod').locator('.ts-label')).toHaveText('data / prod')
 })

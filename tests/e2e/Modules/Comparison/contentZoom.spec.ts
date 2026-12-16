@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import {
   clickAppMenuItem,
+  enterPasteMode,
   expect,
   openNewSnippet,
   openSide,
@@ -145,7 +146,7 @@ test('the snippet diagram preview follows the zoom', async ({ app, page }) => {
 })
 
 test('the paste boxes follow the zoom', async ({ app, page }) => {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await expectScaled(app, page.getByPlaceholder('Paste or type the original text'))
 })
 

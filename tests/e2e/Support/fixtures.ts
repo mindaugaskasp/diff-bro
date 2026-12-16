@@ -365,6 +365,14 @@ export async function openSide(
 
 export { expect }
 
+// The start surface offers Pasted text; once a comparison is up, the toolbar's Paste mode does.
+export async function enterPasteMode(page: Page): Promise<void> {
+  const start = page.locator('.start-surface').getByRole('button', { name: 'Pasted text' })
+  const toggle = page.locator('.toolbar').getByRole('button', { name: 'Paste mode' })
+  await start.or(toggle).first().waitFor()
+  await ((await start.isVisible()) ? start : toggle).click()
+}
+
 // Not by role: the empty-state call to action shares the accessible name.
 export const newSnippetButton = (page: Page): Locator => page.locator('[data-tour="snippet-new"]')
 

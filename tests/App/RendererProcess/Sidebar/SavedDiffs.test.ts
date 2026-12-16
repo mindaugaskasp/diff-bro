@@ -97,6 +97,16 @@ describe('SavedDiffs panels', () => {
   })
 })
 
+describe('SavedDiffs, the Tools panel', () => {
+  it('clears the search when nothing matched', async () => {
+    const mounted = sidebar('tools')
+    useUiStore().sidebarQuery = 'zzzz'
+    await mounted.settle()
+    mounted.find('.no-matches button').click()
+    expect(useUiStore().sidebarQuery).toBe('')
+  })
+})
+
 describe('SavedDiffs searching', () => {
   it('searches the open panel with what is typed', async () => {
     const mounted = sidebar('snippets')

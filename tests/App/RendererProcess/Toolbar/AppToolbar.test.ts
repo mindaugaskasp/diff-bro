@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useClaudeStore } from '../../../../src/App/RendererProcess/Claude/useClaudeStore'
 import { useDiffStore } from '../../../../src/App/RendererProcess/Comparison/useDiffStore'
 import { useConflictsStore } from '../../../../src/App/RendererProcess/Merge/useConflictsStore'
+import { useMergeStore } from '../../../../src/App/RendererProcess/Merge/useMergeStore'
 import { useTabsStore } from '../../../../src/App/RendererProcess/Tabs/useTabsStore'
 import AppToolbar from '../../../../src/App/RendererProcess/Toolbar/AppToolbar.vue'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
@@ -43,13 +44,39 @@ afterEach(() => {
 })
 
 describe('AppToolbar', () => {
-  it('shows only the view options and the document actions on an empty comparison', async () => {
+  it('draws nothing to act on at the start screen', async () => {
     const mounted = mountToolbar()
     await mounted.settle()
     expect(mounted.findAll('[data-testid="toolbar-present"]')).toEqual([])
     expect(mounted.findAll('[data-testid="toolbar-conflicts"]')).toEqual([])
     expect(mounted.findAll('.zoom-level')).toEqual([])
     expect(mounted.findAll('[data-testid="toolbar-settings"]')).toEqual([])
+    expect(mounted.findAll('[aria-haspopup]')).toEqual([])
+    expect(actionIds()).toEqual([])
+  })
+
+  it.each([
+    [
+      'one side is loaded',
+      (): void => {
+        useDiffStore().receive('left', { name: 'a.txt', content: 'one' })
+      }
+    ],
+    [
+      'a side is being read',
+      (): void => void Object.assign(useDiffStore(), { readingSide: 'left' })
+    ],
+    [
+      'paste mode is on',
+      (): void => {
+        useDiffStore().togglePasteMode()
+      }
+    ],
+    ['a merge is open', (): void => void Object.assign(useMergeStore(), { isOpen: true })]
+  ])('offers the document actions once %s', async (_case, begin) => {
+    const mounted = mountToolbar()
+    begin()
+    await mounted.settle()
     expect(actionIds()).toContain('save')
   })
 
@@ -107,8 +134,10 @@ describe('AppToolbar', () => {
     const mounted = mountToolbar()
     const tabs = useTabsStore()
     tabs.init()
+    placeBothSides()
     useClaudeStore().reviewing = { [String(tabs.activeId)]: 'proposal-1' }
     await mounted.settle()
+    expect(actionIds()).toContain('share-current')
     expect(actionIds()).not.toContain('save')
   })
 

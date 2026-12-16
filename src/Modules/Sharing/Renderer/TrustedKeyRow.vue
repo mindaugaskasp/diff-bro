@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { vFocus } from '../../../Shared/Ui/Focus/vFocus'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import FingerprintText from './FingerprintText.vue'
 import type { Recipient } from './Recipient'
 
 const props = withDefaults(defineProps<{ entry: Recipient; isJustAdded?: boolean }>(), {
@@ -55,7 +56,7 @@ function cancel(): void {
         {{ entry.label }}
       </button>
 
-      <span class="fp">{{ entry.fingerprint }}</span>
+      <FingerprintText class="fp" :fingerprint="entry.fingerprint" />
 
       <input
         v-if="editing === 'email'"

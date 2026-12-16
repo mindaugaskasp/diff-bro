@@ -47,7 +47,7 @@ const pickedFamily = computed({
 
 <template>
   <h4>{{ $t('editorText.title') }}</h4>
-  <p class="hint">{{ $t('editorText.hint') }}</p>
+  <p class="setting-note">{{ $t('editorText.hint') }}</p>
   <label class="row">
     <span>{{ $t('editorText.font') }}</span>
     <select v-model="pickedFamily" :aria-label="$t('editorText.fontLabel')">
@@ -76,7 +76,7 @@ const pickedFamily = computed({
       <button class="btn btn-sm" @click="emit('zoom', 0)">{{ $t('shortcutCapture.reset') }}</button>
     </span>
   </div>
-  <p class="hint">{{ $t('editorText.shortcuts', { mod }) }}</p>
+  <p class="setting-note">{{ $t('editorText.shortcuts', { mod }) }}</p>
   <div
     class="font-preview"
     :style="{ fontFamily: previewFace, '--diff-zoom': zoom }"

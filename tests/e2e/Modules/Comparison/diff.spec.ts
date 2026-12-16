@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, openSide, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, openSide, test } from '../../Support/fixtures.ts'
 import { afterTwoFrames } from '../../Support/frames.ts'
 
 // jsdom has no layout, so the diff editor and its onDidUpdateDiff stats are only
@@ -9,7 +9,7 @@ import { afterTwoFrames } from '../../Support/frames.ts'
 test('paste-compare diffs two texts and reports the change stats', async ({ page }) => {
   await expect(page.getByText('What are you comparing?')).toBeVisible()
 
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('alpha\ngamma')
   await page.getByPlaceholder('Paste or type the changed text').fill('alpha\nZEBRA\ngamma')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

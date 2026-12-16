@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   closeComparison,
+  enterPasteMode,
   expect,
   openSide,
   paneLabel,
@@ -95,7 +96,7 @@ test('the status bar is the same height for a grid diff as for a text diff', asy
   writeFileSync(rightPath, RIGHT)
 
   try {
-    await page.getByRole('button', { name: 'Paste mode' }).click()
+    await enterPasteMode(page)
     await page.getByPlaceholder('Paste or type the original text').fill('one\ntwo')
     await page.getByPlaceholder('Paste or type the changed text').fill('one\nTWO')
     await page.getByRole('button', { name: 'Compare', exact: true }).click()

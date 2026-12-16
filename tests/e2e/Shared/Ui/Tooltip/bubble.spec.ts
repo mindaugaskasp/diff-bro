@@ -1,12 +1,12 @@
 import type { Locator, Page } from '@playwright/test'
-import { expect, test } from '../../../Support/fixtures.ts'
+import { enterPasteMode, expect, test } from '../../../Support/fixtures.ts'
 import { boxOf } from '../../../Support/boxOf.ts'
 
 // The app draws its own tooltips (data-tip): a frameless Electron window often
 // never draws a native `title`, and only a real launch shows the bubble appear.
 
 async function compare(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('alpha\nbravo')
   await page.getByPlaceholder('Paste or type the changed text').fill('alpha\nBRAVO')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
@@ -38,7 +38,7 @@ test('icon-only controls carry both a tooltip and an accessible name', async ({ 
 
 // The OS hid a native tip on click and wrapped long text; the app's own has to do both.
 async function savedDiffRow(page: Page): Promise<Locator> {
-  await page.getByRole('button', { name: 'Paste mode' }).click()
+  await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('one\ntwo')
   await page.getByPlaceholder('Paste or type the changed text').fill('one\nTWO')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()

@@ -232,7 +232,8 @@ describe('who can be reached on the network', () => {
       isOffered: true,
       reachable: ['aa', 'bb'],
       noteKey: null,
-      selected: ['aa']
+      selected: ['aa'],
+      isEveryoneReachable: true
     })
   })
 
@@ -242,7 +243,8 @@ describe('who can be reached on the network', () => {
       isOffered: false,
       reachable: null,
       noteKey: null,
-      selected: ['zz']
+      selected: ['zz'],
+      isEveryoneReachable: false
     })
   })
 
@@ -254,35 +256,31 @@ describe('who can be reached on the network', () => {
     })
   })
 
-  it('unpicks whoever cannot be reached when the dialog opens, saying nothing', () => {
+  it('keeps whoever cannot be reached picked, saying only that not everyone can be sent to', () => {
     const network = openNetwork(online, { selected: ['aa', 'cc'] })
-    expect(network.view()).toMatchObject({ selected: ['aa'], noteKey: null })
+    expect(network.view()).toMatchObject({
+      selected: ['aa', 'cc'],
+      noteKey: null,
+      isEveryoneReachable: false
+    })
   })
 
-  it('says so when the last one picked drops off the network', async () => {
+  it('keeps someone picked who drops off the network', async () => {
     const network = openNetwork(online, { selected: ['aa'] })
     await network.change({ reachable: ['bb'] })
-    expect(network.view()).toMatchObject({ selected: [], noteKey: 'lan.share.dropped' })
+    expect(network.view()).toMatchObject({
+      selected: ['aa'],
+      noteKey: null,
+      isEveryoneReachable: false
+    })
+    await network.change({ reachable: ['aa'] })
+    expect(network.view().isEveryoneReachable).toBe(true)
   })
 
-  it('says nothing while someone picked is still there, or once someone is picked again', async () => {
-    const network = openNetwork(online, { selected: ['aa', 'bb'] })
-    await network.change({ reachable: ['bb'] })
-    expect(network.view()).toMatchObject({ selected: ['bb'], noteKey: null })
-    await network.change({ reachable: [] })
-    expect(network.view().noteKey).toBe('lan.share.dropped')
-    await network.select(['bb'])
-    expect(network.view().noteKey).toBeNull()
-    await network.select([])
-    expect(network.view().noteKey).toBeNull()
-  })
-
-  it('says there is no network before it says who dropped', async () => {
+  it('says when there is no network at all', async () => {
     const network = openNetwork(online, { selected: ['aa'] })
     await network.change({ isOnline: false, reachable: [] })
-    expect(network.view()).toMatchObject({ noteKey: 'lan.share.noNetwork', selected: [] })
-    await network.change({ isOnline: true })
-    expect(network.view().noteKey).toBe('lan.share.dropped')
+    expect(network.view()).toMatchObject({ noteKey: 'lan.share.noNetwork', selected: ['aa'] })
   })
 
   it('unpicks no one when the network stops being offered', async () => {
@@ -292,7 +290,8 @@ describe('who can be reached on the network', () => {
       isOffered: false,
       reachable: null,
       noteKey: null,
-      selected: ['aa']
+      selected: ['aa'],
+      isEveryoneReachable: false
     })
   })
 })
