@@ -9,6 +9,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   # `npm run check`, split so its parts run side by side, on the platforms the
   # app ships on. macOS is NOT here: the release build covers it, and it would

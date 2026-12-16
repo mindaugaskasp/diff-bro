@@ -7,6 +7,10 @@ on:
     tags:
       - 'v*.*.*'
 
+# Read-only by default; a job that writes says so in its own block.
+permissions:
+  contents: read
+
 jobs:
   # Always runs. The audit is never reused: an advisory can appear after CI ran.
   # The tests are reused only when CI passed every job on the tagged commit itself
@@ -219,8 +223,7 @@ jobs:
     needs: build
     if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
-    # Explicit here rather than relying on the repo's default token
-    # permissions, which may be read-only.
+    # contents: write creates the release and uploads its assets.
     permissions:
       contents: write
     steps:
