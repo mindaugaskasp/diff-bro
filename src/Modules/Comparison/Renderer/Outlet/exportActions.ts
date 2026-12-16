@@ -20,6 +20,15 @@ function pageOf(self: ComparisonSelf): { text: string; name: string } | string {
   return { text: page.value, name: `${left.name}-vs-${right.name}` }
 }
 
+// What an export says: where it went, that it could not go there, or nothing for a closed dialog.
+function exportedNotice(
+  exported: { ok: boolean; isUnwritable?: boolean },
+  savedKey: string
+): string {
+  if (exported.ok) return savedKey
+  return exported.isUnwritable === true ? 'exportNotices.notWritten' : ''
+}
+
 const registerName = (self: ComparisonSelf): string =>
   `${self.left?.name ?? 'left'}-vs-${self.right?.name ?? 'right'}-changes`
 
@@ -32,8 +41,9 @@ export function exportActions(ports: ComparisonStorePorts): Exporting & ThisType
         this.showNotice(t(page))
         return
       }
-      const { ok: isSaved } = await ports.outlet.exportText({ ...page, format: 'html' })
-      if (isSaved) this.showNotice(t('diffNotices.exportedDiffToHTML'))
+      const exported = await ports.outlet.exportText({ ...page, format: 'html' })
+      const notice = exportedNotice(exported, 'diffNotices.exportedDiffToHTML')
+      if (notice !== '') this.showNotice(t(notice))
     },
     // The changes of a grid as a table a reviewer takes away.
     async exportChangeRegister({ count, text }): Promise<void> {
@@ -42,8 +52,9 @@ export function exportActions(ports: ComparisonStorePorts): Exporting & ThisType
         return
       }
       const asked = { text, format: 'csv', name: registerName(this) }
-      const { ok: isSaved } = await ports.outlet.exportText(asked)
-      if (isSaved) this.showNotice(t('diffNotices.exportedChanges', { n: count }))
+      const exported = await ports.outlet.exportText(asked)
+      const notice = exportedNotice(exported, 'diffNotices.exportedChanges')
+      if (notice !== '') this.showNotice(t(notice, { n: count }))
     }
   }
 }

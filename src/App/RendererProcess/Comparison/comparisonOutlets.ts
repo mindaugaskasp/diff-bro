@@ -13,6 +13,9 @@ export const comparisonOutlet: OutletPort = {
     const copied = await window.api.copyAsFile(name, content)
     return copied['ok'] === true && typeof copied['name'] === 'string' ? copied['name'] : null
   },
-  exportText: async (asked) => ({ ok: (await window.api.exportDiffFile(asked))?.['ok'] === true }),
+  exportText: async (asked) => {
+    const answer = await window.api.exportDiffFile(asked)
+    return { ok: answer?.['ok'] === true, isUnwritable: answer?.['error'] === 'not-written' }
+  },
   patchFileName
 }

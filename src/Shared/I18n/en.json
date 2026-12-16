@@ -1610,6 +1610,9 @@
     "signedByTrustedKey": "Signed by trusted key “{label}”.",
     "libraryUnreadable": "Can’t read the snippet library, so this change isn’t saved."
   },
+  "exportNotices": {
+    "notWritten": "Couldn’t write the file there. Choose a folder you can save to."
+  },
   "vaultNotices": {
     "untitledDiff": "Untitled diff",
     "vaultUnreadable": "Can’t read the saved diffs, so this change isn’t saved."
