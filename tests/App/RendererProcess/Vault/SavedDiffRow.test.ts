@@ -4,6 +4,7 @@ import { useDiffStore } from '../../../../src/App/RendererProcess/Comparison/use
 import { useShareStore } from '../../../../src/App/RendererProcess/Sharing/useShareStore'
 import { useTabsStore } from '../../../../src/App/RendererProcess/Tabs/useTabsStore'
 import SavedDiffRow from '../../../../src/App/RendererProcess/Vault/SavedDiffRow.vue'
+import { countdownClock } from '../../../../src/App/RendererProcess/Vault/countdownClock'
 import { useStorageFolder } from '../../../../src/App/RendererProcess/Vault/useStorageFolder'
 import { useVaultStore } from '../../../../src/App/RendererProcess/Vault/useVaultStore'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
@@ -98,7 +99,7 @@ describe('SavedDiffRow, a diff of your own', () => {
   it('names its format and how long it has left', async () => {
     const expiresAt = Date.now() + 3 * HOUR
     const mounted = mountRow({ format: 'json', expiresAt })
-    useVaultStore().now = expiresAt - (2 * HOUR + 90_000)
+    countdownClock.value = expiresAt - (2 * HOUR + 90_000)
     await mounted.settle()
     expect(tipOf(mounted, '.row-well')).toBe('Format: json')
     expect(mounted.find('.state-chip').textContent).toBe('2h 1m left')

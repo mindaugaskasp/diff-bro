@@ -8,6 +8,7 @@ import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { injectRowReorder } from '../../../Shared/Ui/Row/injectRowReorder'
 import { rowKind } from '../../../Shared/Ui/Row/rowKind'
 import { t } from '../../../Shared/Ui/Locale/t'
+import { countdownClock } from './countdownClock'
 import { diffLifetime } from './diffLifetime'
 import { hasOpenedSavedDiff } from './hasOpenedSavedDiff'
 import { revealStore } from './revealStore'
@@ -41,7 +42,7 @@ const isNew = computed(() => shell.lastCreatedRowId === props.entry.id)
 const formatKey = computed(() => rowFormatKey(props.entry))
 const kind = computed(() => rowKind(formatKey.value))
 const { shown: shownTags } = useRowTags(() => rowTags(props.entry))
-const lifetime = computed(() => diffLifetime(props.entry.expiresAt, vault.now))
+const lifetime = computed(() => diffLifetime(props.entry.expiresAt, countdownClock.value))
 
 const title = computed(() => {
   const sender = props.entry.from
