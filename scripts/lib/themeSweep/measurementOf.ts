@@ -21,6 +21,7 @@ export interface Measurement {
 const shadowColour = (boxShadow: string): number[] =>
   parseColour(/^(rgba?|color)\([^)]*\)/.exec(boxShadow)?.[0] ?? '')
 
+// Without a baseline, the step is the face against what is behind it.
 export function measurementOf(styles: ProbeStyles, baseline?: Rgb): Measurement {
   const behind = groundOf(styles.grounds)
   const own = parseColour(styles.background)
@@ -34,6 +35,6 @@ export function measurementOf(styles: ProbeStyles, baseline?: Rgb): Measurement 
     shadow: against(shadowColour(styles.boxShadow)),
     outline: against(styles.outlineStyle === 'none' ? [] : parseColour(styles.outlineColor)),
     face: surface,
-    step: baseline ? contrastRatio(baseline, surface) : null
+    step: contrastRatio(baseline ?? behind, surface)
   }
 }

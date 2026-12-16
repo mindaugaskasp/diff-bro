@@ -9,10 +9,9 @@
 .sidebar-nav :deep(.seg-field) {
   flex: 1;
 }
-/* A quiet track; the open place is lifted onto the ground, not filled with accent. */
+/* The track sits on the panel here, not on a raised sheet. */
 .sidebar-nav :deep(.seg) {
   flex: 1;
-  border-color: var(--field-edge);
   background: color-mix(in srgb, var(--text) 7%, var(--bg-panel));
 }
 .sidebar-nav :deep(.seg-opt) {
@@ -25,8 +24,4 @@
 .sidebar-nav :deep(.seg-opt .app-icon) {
   width: var(--font-xl);
   height: var(--font-xl);
-}
-.sidebar-nav :deep(.seg-opt.on) {
-  background: var(--bg);
-  color: var(--text);
 }

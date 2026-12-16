@@ -26,6 +26,7 @@ const sidebarHome: Surface = {
   probes: {
     'segment glyph': ['.sidebar-nav .seg-opt:not(.on)', DIM],
     'segment glyph, open': ['.sidebar-nav .seg-opt.on', DIM],
+    'open segment on its track': ['.sidebar-nav .seg-opt.on', HOVER_STEP, 'step'],
     'edge handle glyph': ['.sidebar-handle', DIM],
     'day label': ['.home-day', TEXT],
     'recent name': ['.home-row .row-2-name', TEXT],
