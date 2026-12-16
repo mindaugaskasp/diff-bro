@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { PRE_PUSH_STEPS, isSupportedNode, preCommitSteps } from '../../scripts/lib/hookSteps.ts'
+import {
+  PRE_PUSH_STEPS,
+  isSupportedNode,
+  preCommitSteps,
+  stepEnv
+} from '../../scripts/lib/hookSteps.ts'
 
 const stepNamed = (staged: string[], name: string): readonly string[] | undefined =>
   preCommitSteps(staged).find((step) => step.name === name)?.args
@@ -87,5 +92,23 @@ describe('isSupportedNode', () => {
     ['20.19.0', false]
   ])('%s → %s', (version, isSupported) => {
     expect(isSupportedNode(version)).toBe(isSupported)
+  })
+})
+
+describe('stepEnv', () => {
+  it('drops what git hands a hook, so a step that runs git acts on its own repository', () => {
+    const inherited = {
+      PATH: '/usr/bin',
+      HOME: '/home/me',
+      GIT_DIR: '/repo/.git/worktrees/agent',
+      GIT_INDEX_FILE: '/repo/.git/worktrees/agent/index',
+      GIT_WORK_TREE: '/repo',
+      GIT_PREFIX: ''
+    }
+    expect(stepEnv(inherited)).toEqual({ PATH: '/usr/bin', HOME: '/home/me' })
+  })
+
+  it('keeps a variable that only mentions git', () => {
+    expect(stepEnv({ MY_GIT_HELPER: 'x' })).toEqual({ MY_GIT_HELPER: 'x' })
   })
 })

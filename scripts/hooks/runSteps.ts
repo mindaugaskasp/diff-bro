@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { type Step, isSupportedNode } from '../lib/hookSteps.ts'
+import { type Step, isSupportedNode, stepEnv } from '../lib/hookSteps.ts'
 import { packageBin } from '../lib/packageBin.ts'
 
 const root = fileURLToPath(new URL('../..', import.meta.url))
@@ -26,6 +26,7 @@ export function runSteps(hook: string, steps: readonly Step[]): void {
   for (const step of steps) {
     const run = spawnSync(process.execPath, [...entryOf(step), ...step.args], {
       cwd: root,
+      env: stepEnv(process.env),
       stdio: 'inherit'
     })
     if (run.status !== 0) failStep(hook, step, run.status)
