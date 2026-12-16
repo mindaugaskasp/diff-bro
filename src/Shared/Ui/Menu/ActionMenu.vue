@@ -11,10 +11,12 @@ withDefaults(
     items: readonly MenuAction[]
     triggerClass?: string
     icon?: string
+    isDisabled?: boolean
   }>(),
   {
     triggerClass: 'row-btn',
-    icon: 'more-horizontal'
+    icon: 'more-horizontal',
+    isDisabled: false
   }
 )
 const emit = defineEmits<{ pick: [action: string] }>()
@@ -53,6 +55,7 @@ const pick = (action: string): void => {
     :class="triggerClass"
     aria-haspopup="menu"
     :aria-expanded="openAt !== null"
+    :disabled="isDisabled"
     :data-tip="label"
     :aria-label="label"
     @click="toggle"

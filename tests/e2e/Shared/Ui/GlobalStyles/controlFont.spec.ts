@@ -1,4 +1,4 @@
-import { expect, test } from '../../Support/fixtures.ts'
+import { expect, test } from '../../../Support/fixtures.ts'
 
 test('a form control with no font rule of its own takes the app typeface', async ({ page }) => {
   const families = await page.evaluate(() => {

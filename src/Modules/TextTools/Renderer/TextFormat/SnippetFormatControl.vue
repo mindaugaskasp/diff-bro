@@ -35,7 +35,7 @@ function formatAs(picked: string): void {
       :label="$t('snippetFormat.otherType')"
       :items="choices"
       trigger-class="btn btn-sm btn-square fmt-more"
-      :disabled="isDisabled"
+      :is-disabled="isDisabled"
       @pick="formatAs"
     />
   </span>

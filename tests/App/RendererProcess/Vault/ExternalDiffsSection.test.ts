@@ -41,7 +41,7 @@ afterEach(() => {
 
 function mountSection(
   entries: SavedDiff[],
-  props: { search?: string } = {},
+  props: { search?: string; tags?: string[] } = {},
   options: MountOptions = {}
 ): Shown {
   return mountComponent(ExternalDiffsSection, props, {
