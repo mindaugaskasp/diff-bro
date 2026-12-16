@@ -1,4 +1,5 @@
 import { expect, openMenu, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 // Base64 is a rich panel (ToolBase64): an Encode/Decode toggle with live output,
 // URL-safe alphabet, MIME wrap, and byte counts.
@@ -12,8 +13,7 @@ test('encodes live, decodes back via the toggle, and copies', async ({ app, page
   await expect(dlg.locator('.tb-text')).toHaveText('RGlmZiBCcm8=')
 
   await dlg.locator('.tb-copy').click()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toBe('RGlmZiBCcm8=')
+  await expect.poll(() => clipboardText(app)).toBe('RGlmZiBCcm8=')
 
   await dlg.locator('.seg-opt', { hasText: 'Decode' }).click()
   await dlg.getByLabel('Base64 input').fill('RGlmZiBCcm8=')

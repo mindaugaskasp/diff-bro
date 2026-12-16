@@ -304,6 +304,28 @@ describe('the verbs main answers itself', () => {
     expect(commandsSent(page)).toEqual([{ name: 'clipboard-save', text: 'copied text' }])
   })
 
+  it('holds `backup`’s destination in main, where the zip alone reads it', async () => {
+    const routing = await startRouting()
+    routing.registerCliIpc()
+    const page = newPage()
+    rendererReady(page)
+    routing.routeCliArgv([EXE, 'backup', 'out.zip'], '/work')
+    expect(commandsSent(page)).toEqual([{ name: 'backup', path: atWork('out.zip') }])
+    const { BACKUP_ARCHIVE: backupArchive } =
+      await import('../../../src/App/MainProcess/Backup/backupArchive')
+    const zippedTo: string[] = []
+    backupArchive.lend({
+      sealConfig: async () => Promise.resolve('sealed'),
+      openConfig: async () => Promise.resolve({ ok: true, value: {} }),
+      zipArchive: (target) => {
+        zippedTo.push(target)
+        return { ok: true, value: target }
+      }
+    })
+    backupArchive.archive.zipArchive('blob')
+    expect(zippedTo).toEqual([atWork('out.zip')])
+  })
+
   it('delivers a new snippet as the launching process built it, never parsed again', async () => {
     const routing = await startRouting()
     routing.registerCliIpc()

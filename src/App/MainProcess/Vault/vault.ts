@@ -2,6 +2,7 @@ import { app, dialog, safeStorage, shell } from 'electron'
 import { startVault } from '../../../Modules/Vault/index'
 import { BACKUP_OFFER } from '../Backup/backupOffer'
 import { t } from '../Locale/t'
+import { isKeychainProtecting } from '../Security/isKeychainProtecting'
 
 async function pickFolder(title: string): Promise<string | null> {
   const picked = await dialog.showOpenDialog({
@@ -21,7 +22,7 @@ function relaunch(): void {
 export const VAULT = startVault({
   profile: () => app.getPath('userData'),
   keychain: {
-    isAvailable: () => safeStorage.isEncryptionAvailable(),
+    isAvailable: isKeychainProtecting,
     wrap: (text) => safeStorage.encryptString(text),
     unwrap: (wrapped) => safeStorage.decryptString(Buffer.from(wrapped))
   },

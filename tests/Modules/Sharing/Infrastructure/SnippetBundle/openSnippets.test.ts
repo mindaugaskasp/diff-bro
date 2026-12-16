@@ -93,4 +93,14 @@ describe('openSnippets, for a file whose passphrase is right', () => {
       error: 'wrong-passphrase'
     })
   })
+
+  it('refuses a tag cut short as a wrong passphrase, though GCM would check the bytes it has', async () => {
+    const sealed = await sealSnippets(BUNDLE, secret, sender)
+    const tag = Buffer.from(sealed.tag, 'base64').subarray(0, 4)
+    await expect(openSnippets({ ...sealed, tag: tag.toString('base64') }, secret)).resolves.toEqual(
+      {
+        error: 'wrong-passphrase'
+      }
+    )
+  })
 })

@@ -15,6 +15,8 @@ export interface Envelope {
 }
 
 const bytesOf = (text: unknown): Buffer => Buffer.from(String(text), 'base64')
+// A shorter tag would be checked as far as it goes, which is not far.
+const TAG = { authTagLength: 16 } as const
 
 function contentKeyOf(
   file: SealedFile,
@@ -26,7 +28,7 @@ function contentKeyOf(
     publicKey: createPublicKey(file.epk)
   })
   const wrapKey = sealBindings.wrapKey(secret, bytesOf(mine.salt))
-  const unwrap = createDecipheriv('aes-256-gcm', wrapKey, bytesOf(mine.iv))
+  const unwrap = createDecipheriv('aes-256-gcm', wrapKey, bytesOf(mine.iv), TAG)
   unwrap.setAAD(sealBindings.wrappedKey(reader.pub.fingerprint, audience))
   unwrap.setAuthTag(bytesOf(mine.tag))
   return Buffer.concat([unwrap.update(bytesOf(mine.key)), unwrap.final()])
@@ -43,7 +45,8 @@ export function openedEnvelope(
   const decipher = createDecipheriv(
     'aes-256-gcm',
     contentKeyOf(file, reader, bound),
-    bytesOf(file.iv)
+    bytesOf(file.iv),
+    TAG
   )
   decipher.setAAD(sealBindings.content(bound.audience))
   decipher.setAuthTag(bytesOf(file.tag))

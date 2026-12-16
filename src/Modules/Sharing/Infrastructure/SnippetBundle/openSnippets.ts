@@ -8,6 +8,7 @@ type Fields = Readonly<Record<string, unknown>>
 
 const bytesOf = (text: unknown): Buffer => Buffer.from(String(text), 'base64')
 const refusalOf = (error: string): OpenedSnippets => ({ error })
+const TAG_BYTES = 16
 
 // The file's own shape, before any crypto runs on it.
 function sealedFields(file: unknown): Fields | null {
@@ -20,7 +21,9 @@ function sealedFields(file: unknown): Fields | null {
 }
 
 function envelopeOf(file: Fields, key: Uint8Array): Fields {
-  const decipher = createDecipheriv('aes-256-gcm', key, bytesOf(file['iv']))
+  const decipher = createDecipheriv('aes-256-gcm', key, bytesOf(file['iv']), {
+    authTagLength: TAG_BYTES
+  })
   decipher.setAuthTag(bytesOf(file['tag']))
   const opened = Buffer.concat([decipher.update(bytesOf(file['ciphertext'])), decipher.final()])
   const envelope: unknown = JSON.parse(opened.toString())

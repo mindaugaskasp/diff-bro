@@ -72,7 +72,7 @@ describe('FileCopyService', () => {
     const desk = deskOn('win32', staging)
     await expect(desk.service.copyPath(String.raw`C:\stage\x.txt`)).resolves.toEqual(ok(null))
     const [command, args, options] = desk.runs[0] ?? []
-    expect(command).toBe('powershell.exe')
+    expect(command).toBe(String.raw`C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe`)
     expect(args?.join(' ')).not.toContain('x.txt')
     expect(options).toEqual({
       env: { PATH: '/bin', DIFFBRO_CLIP_PATH: String.raw`C:\stage\x.txt` },

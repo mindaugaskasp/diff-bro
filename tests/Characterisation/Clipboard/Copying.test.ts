@@ -124,7 +124,7 @@ describe('putting a staged path on the pasteboard on Windows', () => {
     await copyPath(String.raw`C:\staged\x.txt`)
     delete process.env['DIFFBRO_TEST_MARK']
     const [run] = powershell.runs()
-    expect(run?.command).toBe('powershell.exe')
+    expect(run?.command).toMatch(/\\System32\\WindowsPowerShell\\v1\.0\\powershell\.exe$/)
     expect(run?.args.slice(0, 4)).toEqual([
       '-NoProfile',
       '-NonInteractive',

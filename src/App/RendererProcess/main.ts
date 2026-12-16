@@ -5,6 +5,7 @@ import { appI18n } from './Locale/appI18n'
 import { installUpdateRecovery } from './BundleUpdate/installUpdateRecovery'
 import { installWindowErrorHandlers } from './ErrorLog/installWindowErrorHandlers'
 import { vueErrorHandler } from './ErrorLog/vueErrorHandler'
+import { installStoreFailureNotice } from './Window/installStoreFailureNotice'
 import './Editor/monacoSetup'
 import '../../Shared/Ui/GlobalStyles/tokens.css'
 import '../../Shared/Ui/GlobalStyles/themes.css'
@@ -21,5 +22,6 @@ app.use(appI18n)
 // Set before the mount, so even a startup failure logs.
 app.config.errorHandler = vueErrorHandler(pinia)
 installWindowErrorHandlers(pinia)
+installStoreFailureNotice(pinia)
 app.mount('#app')
 installUpdateRecovery()

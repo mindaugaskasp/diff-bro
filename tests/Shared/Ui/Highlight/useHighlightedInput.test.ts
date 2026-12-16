@@ -59,15 +59,16 @@ describe('useHighlightedInput', () => {
     expect(input.overlayEl.value.scrollLeft).toBe(17)
   })
 
-  it('survives a scroll before either element is mounted', () => {
+  it('survives a scroll before either element is mounted, and syncs once both are', () => {
     const { input } = inputOf()
-    expect(() => {
-      input.onScroll()
-    }).not.toThrow()
-    input.textareaEl.value = document.createElement('textarea')
-    expect(() => {
-      input.onScroll()
-    }).not.toThrow()
+    input.onScroll()
+    const textarea = document.createElement('textarea')
+    input.textareaEl.value = textarea
+    input.onScroll()
+    input.overlayEl.value = document.createElement('div')
+    textarea.scrollTop = 9
+    input.onScroll()
+    expect(input.overlayEl.value.scrollTop).toBe(9)
   })
 
   // Transparent text makes a composition invisible until it commits.

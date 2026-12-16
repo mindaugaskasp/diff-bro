@@ -1,4 +1,5 @@
 import { expect, openMenu, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 // The JSON tool is a rich panel (ToolJson): Pretty/Minify/Sort, a JSONPath-subset
 // filter, and a syntax-colored collapsible tree.
@@ -23,8 +24,7 @@ test('formats, filters via JSONPath, minifies and copies', async ({ app, page })
   await dlg.locator('.seg-opt', { hasText: 'Minify' }).click()
   await expect(dlg.locator('.tjs-text')).toContainText('{"id":1,"name":"Ada"')
   await dlg.locator('.tjs-copy').click()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toContain('{"id":1,')
+  await expect.poll(() => clipboardText(app)).toContain('{"id":1,')
 })
 
 test('reports invalid JSON', async ({ page }) => {

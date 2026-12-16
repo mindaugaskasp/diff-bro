@@ -13,6 +13,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // The tag word on a row can be turned off; the tags themselves still filter and search.
 
@@ -26,8 +27,7 @@ async function seedSnippet(
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type('seeded body')
+  await typeInEditor(editor, 'seeded body')
   for (const tag of tags) {
     await editor.getByPlaceholder('add a tag…').fill(tag)
     await editor.getByPlaceholder('add a tag…').press('Enter')

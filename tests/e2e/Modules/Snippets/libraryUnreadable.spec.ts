@@ -9,6 +9,7 @@ import {
   openNewSnippet,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // A snippet library that no longer parses may still be recovered by hand, so
 // nothing the app does may write over it (#300).
@@ -25,8 +26,7 @@ test('a library that does not parse is never written over, and the window says s
     await openNewSnippet(page)
     const editor = page.getByRole('region', { name: 'New snippet' })
     await editor.getByPlaceholder('Snippet name…').fill('Written over')
-    await editor.locator('.editor').click()
-    await page.keyboard.type('anything')
+    await typeInEditor(editor, 'anything')
     await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
 
     await expect(

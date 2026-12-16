@@ -18,6 +18,7 @@ import {
   test
 } from '../../Support/fixtures.ts'
 import { ELECTRON_BINARY, MAIN_ENTRY, launchEnv } from '../../Support/secondLaunch.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // Only a real second process can show it reading what the app wrote, under the grant it signed.
 
@@ -103,8 +104,7 @@ async function createSnippet(
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type(body)
+  await typeInEditor(editor, body)
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
   if (isSecret) await markSecret(page, name)

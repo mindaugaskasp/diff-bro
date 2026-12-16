@@ -96,6 +96,11 @@ vi.mock('../../../src/App/MainProcess/Vault/vault', () => ({
   VAULT: { settings: (): Fields => ({ fileSizeLimitsMb: world.script.sizeLimitsMb }) }
 }))
 
+// The person's paste is main's to see; these suites read the clipboard as if it was just pressed.
+vi.mock('../../../src/App/MainProcess/Comparison/pasteGestures', () => ({
+  PASTE_GESTURES: { watch: (): void => undefined, hasFreshPaste: (): boolean => true }
+}))
+
 vi.mock('../../../src/Modules/Clipboard/index', async (original) => ({
   ...(await original<object>()),
   clipboardFilePaths: (): string[] => world.script.clipboardPaths

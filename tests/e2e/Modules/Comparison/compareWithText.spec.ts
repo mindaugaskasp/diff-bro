@@ -15,6 +15,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { focusEditor, typeInEditor } from '../../Support/monaco.ts'
 
 let dir = ''
 const file = (name: string, text: string): string => {
@@ -140,8 +141,7 @@ test('a snippet compared with text stays linked to the library', async ({ page }
   await openNewSnippet(page)
   const make = page.getByRole('region', { name: 'New snippet' })
   await make.getByPlaceholder('Snippet name…').fill('Live target')
-  await make.locator('.editor').click()
-  await page.keyboard.type('before-the-edit')
+  await typeInEditor(make, 'before-the-edit')
   const save = docActions(page).getByRole('button', { name: 'Save', exact: true })
   await expect(save).toBeEnabled()
   await save.click()
@@ -154,7 +154,7 @@ test('a snippet compared with text stays linked to the library', async ({ page }
   await page.locator('.snippets-section .row', { hasText: 'Live target' }).first().click()
   await editInPlace(page)
   const edit = page.getByRole('region', { name: 'Edit snippet' })
-  await edit.locator('.editor').click()
+  await focusEditor(edit)
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('LIVE-EDIT-MARKER')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()

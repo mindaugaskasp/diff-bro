@@ -95,6 +95,7 @@ vi.mock('electron', () => ({
   },
   safeStorage: {
     isEncryptionAvailable: (): boolean => world.script.hasKeychain,
+    ['getSelectedStorageBackend']: (): string => 'gnome_libsecret',
     encryptString: (text: string): Buffer =>
       Buffer.from(WRAPPED_PREFIX + Buffer.from(text).toString('hex')),
     decryptString: (wrapped: Buffer): string => {
@@ -289,8 +290,10 @@ export async function openSharing(profile: string, kept?: Script): Promise<Shari
     importDiff: () => call('share:import'),
     importDiffAt: (path) => call('share:importPath', { path }),
     backupConfig: (bundle, passphrase) => call('config:backup', { bundle, passphrase }),
-    backupConfigTo: (bundle, passphrase, target) =>
-      call('config:backupTo', { bundle, passphrase, target }),
+    backupConfigTo: (bundle, passphrase, target): Promise<Fields> => {
+      if (typeof target === 'string' && target !== '') backupArchive.holdTarget(target)
+      return call('config:backupTo', { bundle, passphrase, target })
+    },
     restoreConfig: (passphrase) => call('config:restore', { passphrase })
   }
 }

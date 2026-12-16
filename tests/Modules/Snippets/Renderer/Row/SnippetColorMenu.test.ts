@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import SnippetColorMenu from '../../../../../src/Modules/Snippets/Renderer/Row/SnippetColorMenu.vue'
 import { type Mounted, type PropsOf, mountComponent } from '../../../../Shared/Ui/mountComponent'
@@ -81,21 +81,25 @@ describe('SnippetColorMenu', () => {
     expect(menu.emissions('close')).toEqual([[]])
   })
 
-  it('marks a plain row secret, and closes', () => {
+  it('marks a plain row secret, and closes', async () => {
     const { world, menu } = openMenu('teal-row')
     expect(secretItem(menu).getAttribute('aria-checked')).toBe('false')
     expect(secretItem(menu).querySelectorAll('svg')).toHaveLength(1)
     secretItem(menu).click()
-    expect(rowOf(world, 'teal-row')['secret']).toBe(true)
+    await vi.waitFor(() => {
+      expect(rowOf(world, 'teal-row')['secret']).toBe(true)
+    })
     expect(menu.emissions('close')).toEqual([[]])
   })
 
-  it('shows a secret row checked, and unmasks it', () => {
+  it('shows a secret row checked, and unmasks it', async () => {
     const { world, menu } = openMenu('secret-row')
     expect(secretItem(menu).getAttribute('aria-checked')).toBe('true')
     expect(secretItem(menu).querySelectorAll('svg')).toHaveLength(2)
     secretItem(menu).click()
-    expect(rowOf(world, 'secret-row')['secret']).toBe(false)
+    await vi.waitFor(() => {
+      expect(rowOf(world, 'secret-row')['secret']).toBe(false)
+    })
   })
 
   it('moves the cursor to whatever the pointer is over', async () => {
@@ -112,11 +116,13 @@ describe('SnippetColorMenu', () => {
     }
   })
 
-  it('works from the keyboard: End then Enter toggles Secret, Escape closes', () => {
+  it('works from the keyboard: End then Enter toggles Secret, Escape closes', async () => {
     const { world, menu } = openMenu('teal-row')
     press(menu, 'End')
     press(menu, 'Enter')
-    expect(rowOf(world, 'teal-row')['secret']).toBe(true)
+    await vi.waitFor(() => {
+      expect(rowOf(world, 'teal-row')['secret']).toBe(true)
+    })
     press(menu, 'Escape')
     expect(menu.emissions('close')).toEqual([[], []])
   })

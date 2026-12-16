@@ -409,7 +409,7 @@ onPosix('turning a language on', () => {
     expect(runnersOnDisk()).toBeNull()
   })
 
-  it('adopts the newest program found, and tells the window what was found', async () => {
+  it('adopts the first program found, and tells the window what was found', async () => {
     const python = program('python3', 'Python 99.1.0')
     dialogs.answers.push(true)
     const answer = await enable('python')
@@ -566,7 +566,7 @@ onPosix('looking for programs again', () => {
     expect(callsOf(python)).toEqual([])
   })
 
-  it('lists what it found, newest first, and changes nothing', async () => {
+  it('lists what it found, in PATH order, and changes nothing', async () => {
     const kept = join(bin, 'kept')
     const python = program('python3', 'Python 99.1.0')
     enableOnDisk('python', kept, { version: '3.1.4' })

@@ -1,9 +1,10 @@
 import { BrowserWindow, type BrowserWindowConstructorOptions, Menu } from 'electron'
-import { join } from 'node:path'
 import appIcon from '../../../../resources/icon.png?asset'
 import { contextMenuRows } from './contextMenuRows'
 import { denyNavigation } from '../Security/denyNavigation'
-import { DEV_URL } from './devUrl'
+import { PASTE_GESTURES } from '../Comparison/pasteGestures'
+import { bundleUrl } from './bundleUrl'
+import { devUrl } from './devUrl'
 import { hardenedPreferences } from '../Security/hardenedPreferences'
 import { type SavedWindowState, savedWindowState } from './savedWindowState'
 import { trackWindowState } from './trackWindowState'
@@ -57,8 +58,9 @@ function optionsOf(saved: SavedWindowState, isShown: boolean): BrowserWindowCons
 }
 
 function openPage(window: BrowserWindow): void {
-  if (DEV_URL) void window.loadURL(DEV_URL)
-  else void window.loadFile(join(__dirname, '../renderer/index.html'))
+  const served = devUrl()
+  if (served) void window.loadURL(served)
+  else void window.loadURL(bundleUrl('index.html'))
 }
 
 // The main window. Hidden for a launch at sign-in: built, so the shortcut and
@@ -70,6 +72,7 @@ export function createWindow({
   const window = new BrowserWindow(optionsOf(saved, isShown))
   pinZoom(window)
   denyNavigation(window.webContents)
+  PASTE_GESTURES.watch(window.webContents)
   wirePage(window)
   // Alt still reveals it; the menu stays installed so its accelerators work.
   if (process.platform !== 'darwin') window.setMenuBarVisibility(false)

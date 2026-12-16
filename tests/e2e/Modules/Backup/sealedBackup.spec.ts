@@ -17,8 +17,11 @@ import {
 } from '../../Support/fixtures.ts'
 
 // The crypto is unit-tested; this proves the menu → dialog → file round-trip, the theme its witness.
-test('backing up then restoring recovers the saved settings', async ({ app, page }) => {
-  const backupPath = join(tmpdir(), `diffbro-e2e-cfg-${String(Date.now())}.diffbroconf`)
+// A backup written beside the profile goes when the profile does.
+const backupIn = (profileDir: string): string => join(profileDir, 'backup.diffbroconf')
+
+test('backing up then restoring recovers the saved settings', async ({ app, page, profileDir }) => {
+  const backupPath = backupIn(profileDir)
 
   await openSettings(page)
   await page.getByRole('button', { name: 'Use the Neon theme' }).click()
@@ -44,8 +47,8 @@ test('backing up then restoring recovers the saved settings', async ({ app, page
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'neon')
 })
 
-test('restore rejects a wrong passphrase', async ({ app, page }) => {
-  const backupPath = join(tmpdir(), `diffbro-e2e-cfg-wrong-${String(Date.now())}.diffbroconf`)
+test('restore rejects a wrong passphrase', async ({ app, page, profileDir }) => {
+  const backupPath = backupIn(profileDir)
 
   await stubSaveDialog(app, backupPath)
   await openMenu(page, 'Security', 'Configuration', 'Back Up')
@@ -65,9 +68,10 @@ test('restore rejects a wrong passphrase', async ({ app, page }) => {
 // Restore once destroyed the outgoing identity; it must retire it so unopened diffs still open.
 test('restoring an identity retires the outgoing key instead of destroying it', async ({
   app,
-  page
+  page,
+  profileDir
 }) => {
-  const backupPath = join(tmpdir(), `diffbro-e2e-cfg-identity-${String(Date.now())}.diffbroconf`)
+  const backupPath = backupIn(profileDir)
   const fingerprintOf = (): Promise<string | null | undefined> =>
     page.evaluate(async () => {
       const answer = await window.api.ownFingerprint({})

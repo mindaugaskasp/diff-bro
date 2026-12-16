@@ -109,6 +109,14 @@ describe('writing a frame', () => {
     expect(FRAME_LIMITS).toEqual({ header: 8 * 1024, item: 25 * 1024 * 1024 })
   })
 
+  // Every field is under its cap in characters, but a character can be three bytes.
+  it('refuses a header whose bytes run past the cap, though each field is within its own', () => {
+    const key = `dbk1:${'€'.repeat(4091)}`
+    const header = { type: 'add-request', key, name: 'Ana', commit: `${'A'.repeat(43)}=` }
+    expect(isValidHeader(header)).toBe(true)
+    expect(() => encodeFrame(header)).toThrow('frame-too-large')
+  })
+
   it('writes two lengths, each before what it announces', () => {
     const header = { type: 'item', fp: ANA }
     const frame = encodeFrame(header, Buffer.from('body'))

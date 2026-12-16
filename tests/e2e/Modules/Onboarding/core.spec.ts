@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, firstReadyPage, freshProfileDir, launchApp, test } from '../../Support/fixtures.ts'
+import { afterTwoFrames } from '../../Support/frames.ts'
 import { expectRinged } from '../../Support/onboardingTour.ts'
 import { storedEntries } from '../../Support/storedEntries.ts'
 
@@ -105,7 +106,8 @@ test('Skip on the offer takes it away for good', async () => {
       await expect(offer(page)).toHaveCount(0)
     })
     await withProfile(dir, async (page) => {
-      await page.waitForTimeout(300)
+      await expect(page.locator('.start-surface')).toBeVisible()
+      await afterTwoFrames(page)
       await expect(offer(page)).toHaveCount(0)
     })
   } finally {
@@ -124,7 +126,8 @@ test('a finished tour is not offered again, and its sample tab is not restored',
       await expect(page.locator('.tour-done')).toBeVisible()
     })
     await withProfile(dir, async (page) => {
-      await page.waitForTimeout(300)
+      await expect(page.locator('.start-surface')).toBeVisible()
+      await afterTwoFrames(page)
       await expect(offer(page)).toHaveCount(0)
       await expect(page.locator('.pane-label')).toHaveCount(0)
       await search(page).fill('conf')
@@ -141,7 +144,8 @@ test('an existing profile is offered nothing', async () => {
   writeFileSync(join(dir, 'onboarding.json'), JSON.stringify(old))
   try {
     await withProfile(dir, async (page) => {
-      await page.waitForTimeout(300)
+      await expect(page.locator('.start-surface')).toBeVisible()
+      await afterTwoFrames(page)
       await expect(offer(page)).toHaveCount(0)
       await expect(coach(page)).toHaveCount(0)
       await expect(page.getByRole('dialog')).toHaveCount(0)

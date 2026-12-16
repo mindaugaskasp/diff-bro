@@ -1,5 +1,6 @@
 import type { Locator } from '@playwright/test'
 import { expect, openNewSnippet, test } from '../../Support/fixtures.ts'
+import { insertInEditor, typeInEditor } from '../../Support/monaco.ts'
 
 interface GutterShape {
   readonly inset: number
@@ -35,8 +36,7 @@ const measure = (doc: Locator): Promise<GutterShape> =>
 test('text stands clear of the line numbers, with no rule between them', async ({ page }) => {
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.editor').first().click()
-  await page.keyboard.type('Review this diff')
+  await typeInEditor(doc, 'Review this diff')
   const shape = await measure(doc)
   expect(shape.gap).toBeGreaterThanOrEqual(16)
   expect(shape.rule).toBe('none')
@@ -49,8 +49,7 @@ test('a long file widens the gutter and keeps every digit clear of both edges', 
   await page.setViewportSize({ width: 1280, height: 420 })
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.editor').first().click()
-  await page.keyboard.insertText('\n'.repeat(1234))
+  await insertInEditor(doc, '\n'.repeat(1234))
   await expect(doc.locator('.editor-status')).toContainText('1235 lines')
   const shape = await measure(doc)
   expect(shape.digits).toHaveLength(4)

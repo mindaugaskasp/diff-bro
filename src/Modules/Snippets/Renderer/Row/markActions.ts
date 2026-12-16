@@ -1,7 +1,7 @@
 import { rowColorId } from '../../Domain/RowColor/rowColorId'
 import type { EntryActions, SnippetSelf } from '../Library/SnippetStore'
 
-type Marking = Pick<EntryActions, 'setSnippetColor' | 'setSnippetSecret'>
+type Marking = Pick<EntryActions, 'setSnippetColor'>
 
 // What a row's colour becomes: a name, null to clear it, or undefined when
 // the ask is refused or changes nothing.
@@ -24,12 +24,6 @@ export function markActions(): Marking & ThisType<SnippetSelf> {
       if (!entry || next === undefined) return
       if (next === null) Reflect.deleteProperty(entry, 'color')
       else entry.color = next
-      this.persist()
-    },
-    setSnippetSecret(id, isSecret): void {
-      const entry = this.entries.find((kept) => kept.id === id)
-      if (!entry) return
-      entry.secret = isSecret
       this.persist()
     }
   }

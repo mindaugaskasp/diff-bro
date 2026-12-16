@@ -19,9 +19,9 @@ const PERMISSIONS = [
 ]
 
 const LOCAL = [
-  'file:///app/out/renderer/index.html',
+  'diffbro://bundle/index.html',
   'devtools://devtools/bundled/inspector.html',
-  'blob:file:///6f1c2a4e-0000-4000-8000-000000000000',
+  'blob:diffbro://bundle/6f1c2a4e-0000-4000-8000-000000000000',
   'data:text/plain;base64,aGk='
 ]
 

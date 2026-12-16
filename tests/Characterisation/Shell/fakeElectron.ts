@@ -52,6 +52,9 @@ interface SessionFake {
   }
   permissionAsker: Listener | null
   setPermissionRequestHandler(listener: Listener): void
+  setPermissionCheckHandler(listener: Listener): void
+  setDevicePermissionHandler(listener: Listener): void
+  on(event: string, listener: Listener): void
   setSpellCheckerEnabled(enable: boolean): void
   setSpellCheckerLanguages(languages: readonly string[]): void
   setSpellCheckerDictionaryDownloadURL(url: string): void
@@ -109,6 +112,9 @@ const sessionOf = (): SessionFake => ({
   setPermissionRequestHandler(listener): void {
     this.permissionAsker = listener
   },
+  setPermissionCheckHandler: (): void => undefined,
+  setDevicePermissionHandler: (): void => undefined,
+  on: (): void => undefined,
   setSpellCheckerEnabled: (): void => undefined,
   setSpellCheckerLanguages: (): void => undefined,
   setSpellCheckerDictionaryDownloadURL: (): void => undefined

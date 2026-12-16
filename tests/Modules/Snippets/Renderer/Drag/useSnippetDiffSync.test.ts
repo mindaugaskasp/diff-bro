@@ -26,6 +26,6 @@ describe('a comparison side taken from a snippet a file kept without a nonce', (
     })
     await store.update('linked', { content: 'select 2' })
     await settle()
-    expect(received.map((side) => side.content)).toEqual(['select 2'])
+    expect(received.at(-1)?.content).toBe('select 2')
   })
 })

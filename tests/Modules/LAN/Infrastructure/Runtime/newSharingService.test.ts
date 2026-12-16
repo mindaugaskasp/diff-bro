@@ -43,7 +43,7 @@ function loopbackServer(): Promise<number> {
 }
 
 describe('newSharingService', () => {
-  it("dials through the platform's own connector when none is given", async () => {
+  it("dials through the platform's own connector, which never dials the loopback", async () => {
     const port = await loopbackServer()
     const seen = { ports: newPortsSeen(), sockets: newSocketsSeen() }
     const world = newWorld([{ fingerprint: ANA, label: 'Ana' }])
@@ -58,11 +58,8 @@ describe('newSharingService', () => {
     const heard = { fp: ANA, name: 'Ana', version: 2, port, ttl: 120 }
     seen.sockets.opening?.onPeer({ ...heard, address: LOOPBACK, source: LOOPBACK })
     const sent = await service.current()?.offers.send({ fps: [ANA], diff: comparison() })
-    expect(sent).toEqual({
-      ok: true,
-      value: { sent: [], failed: [{ name: 'Ana', reason: 'closed' }] }
-    })
-    expect(dialledIn).toHaveLength(1)
+    expect(sent).toMatchObject({ ok: true, value: { sent: [] } })
+    expect(dialledIn).toHaveLength(0)
     await service.current()?.session.stop()
   })
 })

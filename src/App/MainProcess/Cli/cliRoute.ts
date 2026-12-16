@@ -1,6 +1,7 @@
 import { app, clipboard } from 'electron'
 import { resolve } from 'node:path'
 import { REVISION_ERROR_KEYS, isRevisionSide } from '../../../Modules/Merge/index'
+import { BACKUP_ARCHIVE } from '../Backup/backupArchive'
 import { CLI } from './cli'
 import { CLI_DELIVERY } from './cliDelivery'
 import { COMPARISON } from '../Comparison/comparison'
@@ -111,6 +112,13 @@ const ROUTED_HERE: ReadonlyMap<string, (command: Command) => void> = new Map([
     'merge',
     (command: Command): void => {
       void showMerge(String(fieldOf(command, 'merged')))
+    }
+  ],
+  [
+    'backup',
+    (command: Command): void => {
+      BACKUP_ARCHIVE.holdTarget(String(fieldOf(command, 'path')))
+      CLI_DELIVERY.deliver(command)
     }
   ],
   [

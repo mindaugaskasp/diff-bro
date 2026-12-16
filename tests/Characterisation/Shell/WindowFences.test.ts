@@ -79,13 +79,13 @@ describe.each(WINDOWS)('%s', (_name, open) => {
 })
 
 describe('what a window loads', () => {
-  it('is the bundled page in a packaged build, never a URL', async () => {
+  it('is the bundled page in a packaged build, served by the bundle scheme, never a file', async () => {
     const main = await openMainWindow()
-    expect(main.loadedUrl).toBeNull()
-    expect(main.loadedFile).toMatch(/[/\\]renderer[/\\]index\.html$/)
+    expect(main.loadedFile).toBeNull()
+    expect(main.loadedUrl).toBe('diffbro://bundle/index.html')
     const quickLook = await openQuickLook()
-    expect(quickLook.loadedUrl).toBeNull()
-    expect(quickLook.loadedFile).toMatch(/[/\\]renderer[/\\]quicklook\.html#native$/)
+    expect(quickLook.loadedFile).toBeNull()
+    expect(quickLook.loadedUrl).toBe('diffbro://bundle/quicklook.html#native')
   })
 
   it('tells the quick look page how its card changes size', async () => {
@@ -94,8 +94,8 @@ describe('what a window loads', () => {
       ['darwin', 'overlay'],
       ['win32', 'overlay']
     ] as const) {
-      expect((await openQuickLook(undefined, platform)).loadedFile).toMatch(
-        `quicklook.html#${route}`
+      expect((await openQuickLook(undefined, platform)).loadedUrl).toBe(
+        `diffbro://bundle/quicklook.html#${route}`
       )
       expect((await openQuickLook(DEV_SERVER, platform)).loadedUrl).toBe(
         `${DEV_SERVER}/quicklook.html#${route}`

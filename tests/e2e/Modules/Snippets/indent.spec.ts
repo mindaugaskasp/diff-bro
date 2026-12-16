@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, openNewSnippet, test } from '../../Support/fixtures.ts'
+import { focusEditor, typeInEditor } from '../../Support/monaco.ts'
 
 const editorLines = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
@@ -12,8 +13,7 @@ const editorLines = (page: Page): Promise<string[]> =>
 
 async function typeThenEnter(page: Page, line: string): Promise<void> {
   await openNewSnippet(page)
-  await page.getByRole('region', { name: 'New snippet' }).locator('.editor').click()
-  await page.keyboard.type(line)
+  await typeInEditor(page.getByRole('region', { name: 'New snippet' }), line)
   await page.keyboard.press('Enter')
   await page.keyboard.type('z')
 }
@@ -36,8 +36,7 @@ test('Enter inside braces indents and keeps the closing brace below', async ({ p
 test('a YAML snippet indents by two, the way YAML is written', async ({ page }) => {
   await openNewSnippet(page)
   await page.locator('.snippet-doc:visible select.lang-select').selectOption('yaml')
-  await page.getByRole('region', { name: 'New snippet' }).locator('.editor').click()
-  await page.keyboard.type('parent:')
+  await typeInEditor(page.getByRole('region', { name: 'New snippet' }), 'parent:')
   await page.keyboard.press('Enter')
   await page.keyboard.type('z')
   await expect.poll(() => editorLines(page)).toEqual(['parent:', '  z'])
@@ -48,13 +47,13 @@ test('pasted code indented by two keeps its own width when its language is set',
   page
 }) => {
   await openNewSnippet(page)
-  await page.getByRole('region', { name: 'New snippet' }).locator('.editor').click()
+  await focusEditor(page.getByRole('region', { name: 'New snippet' }))
   await app.evaluate(({ clipboard }) => {
     clipboard.writeText('if a:\n  b = 1\n  c = 2\nif d:')
   })
-  await page.keyboard.press('Control+v')
+  await page.keyboard.press('ControlOrMeta+v')
   await page.locator('.snippet-doc:visible select.lang-select').selectOption('python')
-  await page.getByRole('region', { name: 'New snippet' }).locator('.editor').click()
+  await focusEditor(page.getByRole('region', { name: 'New snippet' }))
   await page.keyboard.press('Control+End')
   await page.keyboard.press('Enter')
   await page.keyboard.type('z')

@@ -1,4 +1,4 @@
-import type { ElectronApplication } from '@playwright/test'
+import type { ElectronApplication, Page } from '@playwright/test'
 import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -26,11 +26,35 @@ const copyFiles = (app: ElectronApplication, paths: readonly string[]): Promise<
     paths.map((path) => `file://${path}`)
   )
 
+// Main reads the clipboard's files only after it saw the person's own paste key
+// arrive from the OS (before-input-event). Playwright's keys reach the page
+// past that, so the test stands in for the OS there, then presses in the page.
+const pressPaste = async (app: ElectronApplication, page: Page): Promise<void> => {
+  await app.evaluate(({ BrowserWindow }) => {
+    const chord = { type: 'keyDown', key: 'v', control: true, meta: true, alt: false }
+    for (const open of BrowserWindow.getAllWindows()) {
+      open.webContents.emit('before-input-event', {}, chord)
+    }
+  })
+  await page.keyboard.press('ControlOrMeta+v')
+}
+
+test('copied files are not read without the person’s own paste key press', async ({
+  app,
+  page
+}) => {
+  const { left } = twoFiles()
+  await copyFiles(app, [left])
+  await page.keyboard.press('ControlOrMeta+v')
+  await expect(page.getByRole('dialog', { name: 'Paste detected' })).toBeVisible()
+  await expect(page.locator('.pane-labels')).toHaveCount(0)
+})
+
 test('pasting two copied files compares them as files, not their names', async ({ app, page }) => {
   const { left, right } = twoFiles()
   await copyFiles(app, [left, right])
 
-  await page.keyboard.press('ControlOrMeta+v')
+  await pressPaste(app, page)
 
   // Copied files are unambiguous, so no "paste text?" prompt comes first.
   await expect(page.getByRole('dialog', { name: 'Paste detected' })).toBeHidden()
@@ -44,7 +68,7 @@ test('pasting one copied file fills the first free side', async ({ app, page }) 
   const { left } = twoFiles()
   await copyFiles(app, [left])
 
-  await page.keyboard.press('ControlOrMeta+v')
+  await pressPaste(app, page)
 
   await expect(page.getByRole('dialog', { name: 'Paste detected' })).toBeHidden()
   await expect(page.locator('.pane-labels')).toContainText('alpha.txt')

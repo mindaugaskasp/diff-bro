@@ -215,7 +215,7 @@ export function fileFlavours(spec: {
 }
 
 export function windowsFileDropListCommand(): { command: string; args: string[] } {
-  return moduleDropCommand()
+  return moduleDropCommand(undefined)
 }
 
 export const WIN_CLIP_PATH_ENV: string = MODULE_PATH_ENV

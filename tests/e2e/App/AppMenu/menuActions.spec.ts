@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { enterPasteMode, expect, openMenu, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 // Native accelerators cannot be synthesised through the renderer, so this drives
 // the in-app menu bar, which shares the native menu's action table.
@@ -26,7 +27,7 @@ test('Edit → Copy → Diff as Patch reaches the clipboard', async ({ app, page
   await pasteCompare(page, 'one\ntwo', 'one\nTWO')
   await openMenu(page, 'Edit', 'Copy', 'Diff as Patch')
   await expect(page.getByText('Unified diff copied to clipboard.')).toBeVisible()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toContain('@@')
+  await expect.poll(() => clipboardText(app)).toContain('@@')
+  const clip = await clipboardText(app)
   expect(clip).toContain('+TWO')
 })

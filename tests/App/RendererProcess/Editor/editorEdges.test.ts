@@ -1,3 +1,4 @@
+import * as monaco from 'monaco-editor'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
@@ -24,9 +25,13 @@ afterEach(() => {
 
 describe('an editor with no model yet', () => {
   it('is given no language, and no indent', () => {
-    expect(() => {
-      setEditorLanguage({ ['getModel']: () => null }, 'json')
-    }).not.toThrow()
+    const setModelLanguage = vi.fn()
+    Reflect.set(monaco.editor, 'setModelLanguage', setModelLanguage)
+    const getModel = vi.fn(() => null)
+    setEditorLanguage({ getModel }, 'json')
+    Reflect.deleteProperty(monaco.editor, 'setModelLanguage')
+    expect(setModelLanguage).not.toHaveBeenCalled()
+    expect(getModel).toHaveBeenCalledTimes(2)
   })
 })
 

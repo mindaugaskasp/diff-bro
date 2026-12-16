@@ -7,13 +7,13 @@ import {
   snippetMoreMenu,
   test
 } from '../../Support/fixtures.ts'
+import { insertInEditor } from '../../Support/monaco.ts'
 
 async function newSnippet(...[page, name, body]: [Page, string, string]): Promise<Locator> {
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
   await doc.getByPlaceholder('Snippet name…').fill(name)
-  await doc.locator('.editor').click()
-  await page.keyboard.insertText(body)
+  await insertInEditor(doc, body)
   return doc
 }
 

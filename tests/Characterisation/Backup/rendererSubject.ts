@@ -14,7 +14,7 @@ export interface BackupStore {
   readonly open: (mode: 'backup' | 'restore') => void
   readonly close: () => void
   readonly run: (passphrase: string) => Promise<unknown>
-  readonly runTo: (target: string, passphrase: string) => Promise<unknown>
+  readonly runTo: (passphrase: string) => Promise<unknown>
   readonly restore: (passphrase: string) => Promise<unknown>
 }
 
@@ -36,7 +36,7 @@ export interface Settings {
 export type Bundle = Record<string, unknown> & { readonly settings: Record<string, unknown> }
 
 type Answering = (...given: unknown[]) => unknown
-type BackupAnswering = (bundle: Bundle, passphrase: unknown, target?: unknown) => unknown
+type BackupAnswering = (bundle: Bundle, passphrase: unknown) => unknown
 
 // Sharing's channels for the configuration archive: the suite answers them
 // in the words main used to answer in.
@@ -60,8 +60,8 @@ function installChannels(): void {
   ;(window as unknown as { api: unknown }).api = {
     backupConfig: ({ bundle, passphrase }: Fields): Promise<unknown> =>
       Promise.resolve(channelAnswer(channels.backupConfig(bundle, passphrase))),
-    backupConfigTo: ({ bundle, passphrase, target }: Fields): Promise<unknown> =>
-      Promise.resolve(channelAnswer(channels.backupConfigTo(bundle, passphrase, target))),
+    backupConfigTo: ({ bundle, passphrase }: Fields): Promise<unknown> =>
+      Promise.resolve(channelAnswer(channels.backupConfigTo(bundle, passphrase))),
     restoreConfig: ({ passphrase }: Fields): Promise<unknown> =>
       Promise.resolve(channelAnswer(channels.restoreConfig(passphrase)))
   }
@@ -108,8 +108,8 @@ export function backupStore(): BackupStore {
     open: store.open,
     close: store.close,
     run: store.run,
-    runTo: async (target, passphrase): Promise<unknown> => {
-      const written = await store.runTo(target, passphrase)
+    runTo: async (passphrase): Promise<unknown> => {
+      const written = await store.runTo(passphrase)
       return written.kind === 'written' ? { ok: true, path: written.path } : { ok: false }
     },
     restore: store.restore

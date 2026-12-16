@@ -227,6 +227,7 @@ describe('trusting a key that was offered', () => {
   it.each([
     ['not-a-key', textOf('shareNotices.couldNotAddThatKey')],
     ['own-key', textOf('shareNotices.couldNotAddThatKey')],
+    ['trust-store-unreadable', textOf('shareNotices.trustStoreUnreadable')],
     ...NAME_REFUSALS
   ])('says why it was not trusted, and forgets the offer: %s', async (refusal, said) => {
     const { store, main, desk } = openWorld()

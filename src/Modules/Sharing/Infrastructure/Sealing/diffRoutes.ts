@@ -49,9 +49,7 @@ export function diffRoutes({ store, diffs, archive }: ServiceSet): Route[] {
     route(importDiffChannel, async () => openedAnswer(await diffs.pickedDiff())),
     route(importDiffAtChannel, async ({ path }) => openedAnswer(await diffs.droppedDiff(path))),
     route(backupConfigChannel, ({ bundle, passphrase }) => archive.backup(bundle, passphrase)),
-    route(backupConfigToChannel, ({ bundle, passphrase, target }) =>
-      archive.backupTo(bundle, passphrase, target)
-    ),
+    route(backupConfigToChannel, ({ bundle, passphrase }) => archive.backupTo(bundle, passphrase)),
     route(restoreConfigChannel, ({ passphrase }) => archive.restore(passphrase))
   ]
 }

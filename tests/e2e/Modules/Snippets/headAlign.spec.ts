@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, openNewSnippet, showPanel, test } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 const bottomOf = async (locator: Locator): Promise<number> => {
   const box = await boxOf(locator)
@@ -133,8 +134,7 @@ test('"Saves as" sits inside the name field, and an empty name says it needs one
   await name.fill(`${'A very long standup title that fills the whole field '.repeat(3)}{{today}}`)
   await expect(hint).toBeHidden()
 
-  await doc.locator('.editor').click()
-  await page.keyboard.type('some content')
+  await typeInEditor(doc, 'some content')
   await name.fill('')
   await expect(doc.getByPlaceholder('A snippet needs a name to save.')).toBeVisible()
   await expect(doc.locator('.doc-name .ghost-field')).toHaveClass(/invalid/)

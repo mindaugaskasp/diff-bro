@@ -7,6 +7,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 test.beforeEach(async ({ page }) => {
   await showPanel(page, 'snippets')
@@ -35,8 +36,7 @@ async function saveTaggedSnippet(...[page, name, tag]: [Page, string, string]): 
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type('seeded body')
+  await typeInEditor(editor, 'seeded body')
   await editor.getByPlaceholder('add a tag…').fill(tag)
   await editor.getByPlaceholder('add a tag…').press('Enter')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()

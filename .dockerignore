@@ -9,3 +9,5 @@ test-results
 /core
 # Stryker's sandboxes: a run stopped early leaves gigabytes behind.
 .stryker-tmp
+# Agent worktrees, each with its own node_modules: gigabytes the image never needs.
+.claude

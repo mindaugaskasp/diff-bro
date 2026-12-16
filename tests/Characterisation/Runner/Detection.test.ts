@@ -9,7 +9,6 @@ import {
   detectPrograms,
   diskFiles,
   isTrap,
-  newestFirst,
   programForEnable,
   searchDirs,
   typedPathRefusal
@@ -106,9 +105,6 @@ describe('the folders searched for a program, with no shell asked', () => {
       String.raw`C:\ProgramData\chocolatey\bin`
     ])
     expect(searchDirs(machine({ ...windows, language: 'php' }))).toEqual([
-      String.raw`C:\php`,
-      String.raw`C:\xampp\php`,
-      String.raw`C:\laragon\bin\php\*`,
       String.raw`C:\Users\me\scoop\shims`,
       String.raw`C:\ProgramData\chocolatey\bin`
     ])
@@ -152,13 +148,13 @@ describe('the paths a program could be at', () => {
     expect(found.some((path) => path.includes('*'))).toBe(false)
   })
 
-  it('find the PHP of Laragon under each version folder, and the curl Windows ships', () => {
+  it('find the curl Windows ships, and no PHP in a folder at the root of C:', () => {
     const windows = machine({ platform: 'win32', home: String.raw`C:\Users\me`, language: 'php' })
     expect(
       candidatePaths(windows, (directory) =>
         directory === String.raw`C:\laragon\bin\php` ? ['php-8.3.6-Win32'] : []
       )
-    ).toContain(String.raw`C:\laragon\bin\php\php-8.3.6-Win32\php.exe`)
+    ).not.toContain(String.raw`C:\laragon\bin\php\php-8.3.6-Win32\php.exe`)
     expect(candidatePaths({ ...windows, language: 'curl' }, () => [])).toContain(
       String.raw`C:\Windows\System32\curl.exe`
     )
@@ -226,7 +222,7 @@ describe('the programs found', () => {
     expect(await detectPrograms({ ...linux, language: 'php' }, files, versions({}))).toEqual([])
   })
 
-  it('are newest first, each version part compared as a number', async () => {
+  it('keep the order they were found in, PATH first, whatever their versions', async () => {
     const files = disk({ programs: ['/usr/bin/python3', '/home/me/.pyenv/shims/python3'] })
     const found = await detectPrograms(
       linux,
@@ -234,21 +230,9 @@ describe('the programs found', () => {
       versions({ '/usr/bin/python3': '3.9.6', '/home/me/.pyenv/shims/python3': '3.12.1' })
     )
     expect(found).toEqual([
-      { path: '/home/me/.pyenv/shims/python3', version: '3.12.1' },
-      { path: '/usr/bin/python3', version: '3.9.6' }
+      { path: '/usr/bin/python3', version: '3.9.6' },
+      { path: '/home/me/.pyenv/shims/python3', version: '3.12.1' }
     ])
-    const mixed = ['3.9.6', '3.12.1', '3.11.9', '3.12.0', '4.0.0'].map((version) => ({
-      path: version,
-      version
-    }))
-    expect(newestFirst(mixed).map((program) => program.version)).toEqual([
-      '4.0.0',
-      '3.12.1',
-      '3.12.0',
-      '3.11.9',
-      '3.9.6'
-    ])
-    expect(mixed[0]?.version).toBe('3.9.6')
   })
 
   // A symlink, or a merged /bin, reaches one file twice.
@@ -330,7 +314,7 @@ describe('the program a language is turned on with', () => {
     ).toEqual({ path: '/usr/bin/python3' })
   })
 
-  it('is the newest found, and says so when a remembered one has gone', async () => {
+  it('is the first found, and says so when a remembered one has gone', async () => {
     const searching = {
       isProgram: (): boolean => false,
       detect: (): Promise<typeof found> => Promise.resolve(found),

@@ -4,6 +4,8 @@ import type { Version } from '../History/Version'
 export interface SnippetEntry {
   id?: string
   aadSalt?: string
+  // 2 when the box's binding holds the secret flag; absent for the older one.
+  binding?: 2
   name: string
   createdAt?: number
   // The last edit: plain, so touching it never seals again.

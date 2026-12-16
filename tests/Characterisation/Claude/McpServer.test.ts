@@ -18,6 +18,8 @@ import {
   toolLine,
   world
 } from './mcpSubject'
+import { snippetBindingV2 } from '../../../src/Modules/Vault/Domain/snippetBindingV2'
+import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { SCOPES, diffEntry, keepGrant, proposalsOf, snippetEntry } from './subject'
 
 afterEach(closeMcp)
@@ -26,6 +28,14 @@ const propose = (changes: Readonly<Record<string, unknown>>): string =>
   toolLine('propose_snippet', { name: 'n', content: 'c', ...changes })
 
 const KEY = randomBytes(32)
+
+// A snippet sealed under the binding that holds its flag, kept as one that is not secret.
+function boundSnippet(id: string, isSecret: boolean): Record<string, unknown> {
+  const aad = snippetBindingV2({ id, salt: `s-${id}`, createdAt: 1, isSecret })
+  const box = sealText(KEY, `body ${id}`, aad)
+  const entry = { id, aadSalt: `s-${id}`, createdAt: 1, name: `name ${id}`, tags: [] }
+  return { ...entry, binding: 2, ['secret']: false, ...box }
+}
 const EVERYTHING = {
   isEnabled: true,
   scopes: Object.fromEntries(SCOPES.map((scope) => [scope, true]))
@@ -65,7 +75,8 @@ describe('diffbro mcp: what it never does', () => {
     await becomeReady()
     expect(requestAnswer('https://example.com/')).toEqual({ cancel: true })
     expect(requestAnswer('wss://example.com/')).toEqual({ cancel: true })
-    expect(requestAnswer('file:///tmp/x')).toEqual({ cancel: false })
+    expect(requestAnswer('file:///tmp/x')).toEqual({ cancel: true })
+    expect(requestAnswer('diffbro://bundle/index.html')).toEqual({ cancel: false })
     expect(permissionAnswer()).toBe(false)
   })
 
@@ -180,6 +191,19 @@ describe('diffbro mcp: the library it reads', () => {
     const [snippets, diffs] = repliesOf(launched).map(toldOf)
     expect(namesOf(snippets)).toEqual(['name snip'])
     expect(namesOf(diffs)).toEqual(['diff kept'])
+  })
+
+  it('reads a snippet sealed under the binding that holds its flag, and never one whose flag was flipped', async () => {
+    const launched = await startMcp()
+    grantEverything()
+    const entries = [boundSnippet('open', false), boundSnippet('unmasked', true)]
+    world.stores.set('snippets', JSON.stringify({ entries }))
+    await becomeReady()
+    await send(launched, toolLine('get_snippet', { id: 'open' }))
+    await send(launched, toolLine('get_snippet', { id: 'unmasked' }))
+    const [opened, flipped] = repliesOf(launched).map(toldOf)
+    expect(JSON.stringify(opened)).toContain('body open')
+    expect(JSON.stringify(flipped)).not.toContain('body unmasked')
   })
 
   it('keeps a proposed snippet’s language only when the editor knows it, and refuses too deep a tag', async () => {

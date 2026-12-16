@@ -12,6 +12,7 @@ import {
   saveSettings,
   test
 } from '../../Support/fixtures.ts'
+import { fileText } from '../../Support/fileText.ts'
 
 // The session is sealed in main and read back before the window takes input, so
 // these relaunch one profile themselves rather than use the per-test `app` fixture.
@@ -98,7 +99,7 @@ test('turning the setting off forgets the session and stops storing one', async 
     await saveSettings(page)
 
     await compare(page, 'more-left', 'more-right')
-    await expect.poll(() => readFileSync(sessionPath(profileDir), 'utf-8')).not.toContain('data')
+    await expect.poll(() => fileText(sessionPath(profileDir))).not.toContain('data')
     await app.close()
 
     app = await launchApp(profileDir)

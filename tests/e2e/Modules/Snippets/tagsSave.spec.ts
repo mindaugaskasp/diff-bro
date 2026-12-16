@@ -8,6 +8,7 @@ import {
   snippetDoc,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 const docSaveButton = (page: Page): Locator =>
   docActions(page).getByRole('button', { name: 'Save', exact: true })
@@ -25,8 +26,7 @@ async function saveSnippet(
     await doc.locator('.taginput').fill(tag)
     await doc.locator('.taginput').press('Enter')
   }
-  await doc.locator('.editor').click()
-  await page.keyboard.type('body')
+  await typeInEditor(doc, 'body')
   await docSaveButton(page).click()
   await expect(doc).toBeHidden()
   await closeSnippet(page)

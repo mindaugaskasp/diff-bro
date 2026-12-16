@@ -24,7 +24,7 @@ export type Restored =
 // trusted keys in main, where they never leave.
 interface ArchiveChannels {
   readonly backup: (parts: ArchiveParts, passphrase: string) => Promise<Written>
-  readonly backupTo: (parts: ArchiveParts, passphrase: string, target: string) => Promise<Written>
+  readonly backupTo: (parts: ArchiveParts, passphrase: string) => Promise<Written>
   readonly restore: (passphrase: string) => Promise<Restored>
 }
 
@@ -49,7 +49,7 @@ export interface ConfigBackupActions {
   open: (mode: 'backup' | 'restore') => void
   close: () => void
   run: (passphrase: string) => Promise<void>
-  runTo: (target: string, passphrase: string) => Promise<Written>
+  runTo: (passphrase: string) => Promise<Written>
   restore: (passphrase: string) => Promise<void>
   // What the dialog's form does. 'kept-open' when the passphrase was refused.
   submit: (passphrase: string) => Promise<'done' | 'kept-open'>

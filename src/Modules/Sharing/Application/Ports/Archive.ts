@@ -6,6 +6,6 @@ type Fields = Readonly<Record<string, unknown>>
 export interface Archive {
   sealConfig(bundle: Fields, passphrase: string): Promise<string>
   openConfig(blob: string, passphrase: unknown): Promise<Result<Fields, string>>
-  // Refuses a path it may not write.
-  zipArchive(target: string, blob: string): Result<string, string>
+  // Writes where the terminal's `diffbro backup <path>` named, or refuses.
+  zipArchive(blob: string): Result<string, string>
 }

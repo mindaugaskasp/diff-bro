@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { IdentityUnavailableError } from '../../../../src/Modules/Sharing/Domain/Identity/IdentityUnavailableError'
 import { KEY_FORMAT } from '../../../../src/Modules/Sharing/Domain/PublicKey/keyFormat'
+import { newIdentityKeys } from '../../../../src/Modules/Sharing/Infrastructure/Identity/newIdentityKeys'
 import { WRAPPED, type World, newWorld, storeOver } from './sharingWorld'
 
 type Half = World['privateHalf'] | World['publicHalf']
@@ -59,6 +60,25 @@ describe('IdentityStoreService', () => {
     expect(upgraded.pub).toEqual({ ...made.pub, format: KEY_FORMAT, label: 'Ana' })
     expect(JSON.parse(textOf(world.publicHalf))).toEqual(upgraded.pub)
     expect(world.changes).toBe(2)
+  })
+
+  it('takes its public keys from the private ones, whatever identity.pub was edited to say', async () => {
+    const world = newWorld()
+    const made = await storeOver(world).identity()
+    const stranger = newIdentityKeys().pub
+    const planted = { ...made.pub, sign: stranger.sign, box: stranger.box, label: 'Ana' }
+    world.publicHalf = { content: JSON.stringify(planted) }
+    const loaded = await storeOver(world).identity()
+    expect(loaded.pub).toEqual({ ...made.pub, label: 'Ana' })
+    expect(JSON.parse(textOf(world.publicHalf))).toEqual(loaded.pub)
+  })
+
+  it('says a private half holding keys that will not parse is unavailable', async () => {
+    const world = newWorld()
+    const made = await storeOver(world).identity()
+    world.privateHalf = { content: Buffer.from(WRAPPED + JSON.stringify({ sign: 'x', box: 'y' })) }
+    world.publicHalf = { content: JSON.stringify(made.pub) }
+    await expect(storeOver(world).identity()).rejects.toBeInstanceOf(IdentityUnavailableError)
   })
 
   it('reads back the retired keys it kept, and none before', async () => {

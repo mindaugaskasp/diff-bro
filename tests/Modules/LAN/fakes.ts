@@ -8,6 +8,7 @@ import type {
 import type { Identity, Sharing } from '../../../src/Modules/LAN/Application/Ports/Sharing'
 import type { Header } from '../../../src/Modules/LAN/Domain/Frame/Header'
 import type { TrustedKey } from '../../../src/Modules/LAN/Domain/Delivery/TrustedKey'
+import { ttlRefusal } from '../../../src/Modules/Sharing/Domain/Expiry/ttlRefusal'
 
 export const ANA = 'aa'.repeat(16)
 export const BEN = 'bb'.repeat(16)
@@ -78,7 +79,7 @@ export function sharingOver(world: World, own: Keys): Sharing {
       const label = world.trusted.find((known) => known.fingerprint === found?.signer)?.label
       return Promise.resolve(found && label !== undefined ? { ...found, from: label } : null)
     },
-    ttlFault: () => null,
+    ttlFault: (entry) => ttlRefusal(entry, NOW),
     isSecretSnippet: (snippetId) => world.secretIds.includes(snippetId)
   }
 }

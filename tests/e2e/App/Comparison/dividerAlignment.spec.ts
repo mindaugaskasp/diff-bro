@@ -16,8 +16,9 @@ test('in a comparison the left label ends just inside the pane divider', async (
   await page.getByPlaceholder('Paste or type the changed text').fill('one\nTWO')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
   await expect(page.locator('.monaco-diff-editor')).toBeVisible()
-  await page.waitForTimeout(400)
-  await expectLabelInsideDivider(page, await rightEdge(page.locator('.editor.original')))
+  await expect(async () => {
+    await expectLabelInsideDivider(page, await rightEdge(page.locator('.editor.original')))
+  }).toPass()
 })
 
 test('while waiting for the second side the label ends just inside the divider', async ({

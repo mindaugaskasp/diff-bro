@@ -15,6 +15,11 @@ describe('NodeArchiveCipherGateway', () => {
     }
   })
 
+  it('refuses a tag cut short, though GCM would check the bytes it has', () => {
+    const sealed = cipher.seal(KEY, Buffer.from('plaintext'))
+    expect(() => cipher.open(KEY, { ...sealed, tag: sealed.tag.subarray(0, 4) })).toThrow()
+  })
+
   it('opens what it sealed, under a fresh nonce and salt each time', () => {
     const first = cipher.seal(KEY, Buffer.from('plaintext'))
     const second = cipher.seal(KEY, Buffer.from('plaintext'))

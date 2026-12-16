@@ -8,6 +8,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // #121: tags are paths, and the Snippets list is sections by tag, nested three deep.
 async function snippetWith(
@@ -16,8 +17,7 @@ async function snippetWith(
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await editor.locator('.editor').click()
-  await page.keyboard.type('body')
+  await typeInEditor(editor, 'body')
   for (const tag of tags) {
     await editor.getByPlaceholder('add a tag…').fill(tag)
     await editor.getByPlaceholder('add a tag…').press('Enter')

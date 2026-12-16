@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 async function pasteCompare(...[page, left, right]: [Page, string, string]): Promise<void> {
   await enterPasteMode(page)
@@ -19,8 +20,8 @@ test('Copy diff writes a unified patch to the OS clipboard', async ({ app, page 
   await copy.click()
   await expect(page.getByText('Unified diff copied to clipboard.')).toBeVisible()
 
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toMatch(/^--- /m)
+  await expect.poll(() => clipboardText(app)).toMatch(/^--- /m)
+  const clip = await clipboardText(app)
   expect(clip).toMatch(/^\+\+\+ /m)
   expect(clip).toMatch(/^@@ .* @@$/m)
   expect(clip).toContain('+BETA')

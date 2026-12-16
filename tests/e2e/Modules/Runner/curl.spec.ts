@@ -14,6 +14,7 @@ import {
   test
 } from '../../Support/fixtures.ts'
 import { rememberProgram } from '../../Support/runnerPrograms.ts'
+import { insertInEditor } from '../../Support/monaco.ts'
 
 test.skip(process.platform === 'win32', 'the fake curl is a shell script')
 
@@ -58,8 +59,7 @@ test.afterEach(async () => {
 async function runSnippet(text: string): Promise<void> {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
-  await editor.locator('.editor').click()
-  await page.keyboard.insertText(text)
+  await insertInEditor(editor, text)
   await docActions(page).getByRole('button', { name: 'Run', exact: true }).click()
 }
 
@@ -79,8 +79,7 @@ test('shell syntax is refused with a reason, and nothing runs', async () => {
 test('a line runs only its own curl command, continuations included', async () => {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
-  await editor.locator('.editor').click()
-  await page.keyboard.insertText('curl https://a.test\ncurl -X POST \\\n  https://b.test')
+  await insertInEditor(editor, 'curl https://a.test\ncurl -X POST \\\n  https://b.test')
   await editor.locator('.line-numbers').filter({ hasText: /^2$/ }).hover()
   await page.getByRole('button', { name: 'Run lines 2–3' }).click()
   await expect(outputPane(page)).toContainText('Lines 2–3')

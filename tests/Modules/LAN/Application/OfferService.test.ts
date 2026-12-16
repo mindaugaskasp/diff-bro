@@ -66,6 +66,12 @@ describe('OfferService', () => {
     ['no one to send to', { fps: [], diff: comparison() }, 'bad-request'],
     ['nothing to send', { fps: [ANA] }, 'bad-request'],
     ['an entry that is not one', { fps: [ANA], diff: comparison({ name: '' }) }, 'bad-request'],
+    ['an entry already over', { fps: [ANA], diff: comparison({ expiresAt: NOW }) }, 'bad-request'],
+    [
+      'an entry kept past a week',
+      { fps: [ANA], diff: comparison({ expiresAt: NOW + 8 * 24 * 3_600_000 }) },
+      'bad-request'
+    ],
     ['a snippet it cannot check', { fps: [ANA], snippet: { name: 'n', content: 'c' } }, 'secret'],
     ['someone not trusted', { fps: [ANA, BEN], diff: comparison() }, 'unknown-recipient']
   ])('refuses %s, and dials no one', async (_name, request, fault) => {

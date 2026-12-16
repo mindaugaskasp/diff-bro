@@ -12,6 +12,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 interface RowDrag {
   readonly fromIndex: number
@@ -57,8 +58,7 @@ async function seedSnippets(page: Page, labels: readonly string[]): Promise<void
     await openNewSnippet(page)
     const editor = page.getByRole('region', { name: 'New snippet' })
     await editor.getByPlaceholder('Snippet name…').fill(label)
-    await editor.locator('.editor').click()
-    await page.keyboard.type(`body of ${label}`)
+    await typeInEditor(editor, `body of ${label}`)
     await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
     await expect(editor).toBeHidden()
   }

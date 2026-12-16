@@ -7,6 +7,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { afterTwoFrames } from '../../Support/frames.ts'
 import { type Box } from '../../Support/boxOf.ts'
 
 test.beforeEach(async ({ page }) => {
@@ -105,10 +106,16 @@ async function expectNoPaleSliver(
   ).toBeLessThan(SPAN)
 }
 
+// A sliver can only be missed on an editor that has not painted its lines yet.
+async function editorPainted(page: Page): Promise<void> {
+  await expect(page.locator('.snippet-doc:visible .view-line').first()).toBeVisible()
+  await afterTwoFrames(page)
+}
+
 test('the snippet editor shows no pale sliver in view mode', async ({ app, page }) => {
   await page.locator('li.row').first().click()
   await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
-  await page.waitForTimeout(700)
+  await editorPainted(page)
   await expectNoPaleSliver(app, page, 'view mode')
 })
 
@@ -123,7 +130,7 @@ test('the snippet editor shows no pale sliver on a tinted light ground', async (
 
   await page.locator('li.row').first().click()
   await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
-  await page.waitForTimeout(700)
+  await editorPainted(page)
   await expectNoPaleSliver(app, page, 'sepia view mode')
 })
 
@@ -132,6 +139,6 @@ test('the snippet editor shows no pale sliver in edit mode', async ({ app, page 
   await editInPlace(page)
   await expect(page.getByRole('region', { name: 'Edit snippet' })).toBeVisible()
   await page.locator('.snippet-doc .editor').first().click()
-  await page.waitForTimeout(700)
+  await editorPainted(page)
   await expectNoPaleSliver(app, page, 'edit mode')
 })

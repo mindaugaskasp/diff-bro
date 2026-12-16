@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { enterPasteMode, expect, openSide, test } from '../../Support/fixtures.ts'
+import { afterTwoFrames } from '../../Support/frames.ts'
 
 // jsdom has no layout, so the diff editor and its onDidUpdateDiff stats are only
 // exercised here.
@@ -57,10 +58,15 @@ test('a change on disk raises a dismissible label', async ({ app, page }) => {
 // swapped under it; unhandled, that raised the report dialog's scrim over the app.
 test('a diff worker losing a race with a model swap raises no dialog', async ({ page }) => {
   await page.evaluate(() => {
+    // Added after the app's own listener, so it runs once the app has judged the rejection.
+    window.addEventListener('unhandledrejection', () => {
+      document.documentElement.dataset['e2eRejectionSeen'] = 'yes'
+    })
     // The shape the handler actually sees, not a synthetic call into the store.
     void Promise.reject(new Error('no diff result available'))
   })
-  await page.waitForTimeout(500)
+  await expect(page.locator('html')).toHaveAttribute('data-e2e-rejection-seen', 'yes')
+  await afterTwoFrames(page)
 
   await expect(page.locator('.dialog-backdrop')).toHaveCount(0)
   await expect(page.locator('.err-msg')).toHaveCount(0)

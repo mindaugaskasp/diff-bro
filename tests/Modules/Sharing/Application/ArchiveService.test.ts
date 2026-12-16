@@ -24,9 +24,15 @@ interface Vault {
   readonly sealed: { bundle: Fields; passphrase: string }[]
   readonly zipped: { target: string; blob: string }[]
   opensTo: Result<Fields, string>
+  target: string | null
 }
 
-const newVault = (): Vault => ({ sealed: [], zipped: [], opensTo: err('wrong-passphrase') })
+const newVault = (): Vault => ({
+  sealed: [],
+  zipped: [],
+  opensTo: err('wrong-passphrase'),
+  target: '/out/b.zip'
+})
 
 function archiveOver(world: World, vault: Vault = newVault()): ArchiveService {
   const store = storeOver(world)
@@ -40,9 +46,11 @@ function archiveOver(world: World, vault: Vault = newVault()): ArchiveService {
         return Promise.resolve('sealed-blob')
       },
       openConfig: () => Promise.resolve(vault.opensTo),
-      zipArchive: (target, blob): Result<string, string> => {
+      zipArchive: (blob): Result<string, string> => {
+        const { target } = vault
+        if (target === null) return err('no-backup-target')
         vault.zipped.push({ target, blob })
-        return target.endsWith('.zip') ? ok(target) : err('bad-target')
+        return ok(target)
       }
     },
     vetting: vettingWith(addresses),
@@ -95,20 +103,17 @@ describe('ArchiveService', () => {
   it('seals a bundle that is nothing as one holding nothing', async () => {
     const world = { ...newWorld(), saved: '/out/b.diffbroconf' }
     const vault = newVault()
-    await archiveOver(world, vault).backup(null, 'pass')
+    await archiveOver(world, vault).backup(null, 'correct horse')
     expect(vault.sealed[0]?.bundle).toMatchObject({ snippets: null, settings: null, trusted: [] })
   })
 
-  it.each([[''], [undefined], [7]])(
+  it.each([[''], [undefined], [7], ['seven!!']])(
     'asks for nothing under the passphrase %j',
     async (passphrase) => {
       const world = { ...newWorld(), saved: '/out/b.diffbroconf' }
       const archive = archiveOver(world)
       expect(await archive.backup({}, passphrase)).toEqual({ ok: false, error: 'bad-request' })
-      expect(await archive.backupTo({}, passphrase, '/out/b.zip')).toEqual({
-        ok: false,
-        error: 'bad-request'
-      })
+      expect(await archive.backupTo({}, passphrase)).toEqual({ ok: false, error: 'bad-request' })
       expect(world.shown).toEqual([])
     }
   )
@@ -116,7 +121,7 @@ describe('ArchiveService', () => {
   it('makes no identity and seals nothing when the dialog is closed', async () => {
     const world = newWorld()
     const vault = newVault()
-    expect(await archiveOver(world, vault).backup({}, 'pass')).toEqual({
+    expect(await archiveOver(world, vault).backup({}, 'correct horse')).toEqual({
       ok: false,
       error: 'cancelled'
     })
@@ -128,17 +133,17 @@ describe('ArchiveService', () => {
     const world = newWorld()
     const vault = newVault()
     const archive = archiveOver(world, vault)
-    expect(await archive.backupTo({ session: 's' }, 'pass', '/out/b.zip')).toEqual({
+    expect(await archive.backupTo({ session: 's' }, 'correct horse')).toEqual({
       ok: true,
       value: { path: '/out/b.zip' }
     })
     expect(vault.zipped).toEqual([{ target: '/out/b.zip', blob: 'sealed-blob' }])
     expect(vault.sealed[0]?.bundle).toMatchObject({ session: 's' })
-    expect(await archive.backupTo({}, 'pass', '/out/b.txt')).toEqual({
+    vault.target = null
+    expect(await archive.backupTo({}, 'correct horse')).toEqual({
       ok: false,
-      error: 'bad-target'
+      error: 'no-backup-target'
     })
-    expect(await archive.backupTo({}, 'pass', '')).toEqual({ ok: false, error: 'bad-request' })
     expect(world.shown).toEqual([])
   })
 

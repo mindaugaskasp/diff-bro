@@ -11,6 +11,7 @@ import {
   setViewOption,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // View ▸ Zoom scales what is being read, on every surface that draws a document.
 const ZOOMED_TWICE = 1.25
@@ -82,8 +83,7 @@ async function newSnippet(page: Page, language: string): Promise<Locator> {
 test('the rendered Markdown view follows the zoom', async ({ app, page }) => {
   const editor = await newSnippet(page, 'markdown')
   await page.getByRole('button', { name: 'Plain', exact: true }).click()
-  await editor.locator('.editor').click()
-  await page.keyboard.type('# Title')
+  await typeInEditor(editor, '# Title')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Enter')
   await page.keyboard.type('A paragraph to read.')
@@ -139,8 +139,7 @@ test('a diagram comparison and its change list follow the zoom', async ({ app, p
 
 test('the snippet diagram preview follows the zoom', async ({ app, page }) => {
   const editor = await newSnippet(page, 'mermaid')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('flowchart TD\nA --> B')
+  await typeInEditor(editor, 'flowchart TD\nA --> B')
   const drawing = page.locator('.mmd-preview-body svg').first()
   await expect(drawing).toBeVisible({ timeout: 20000 })
   await expectDrawnLarger(app, drawing)

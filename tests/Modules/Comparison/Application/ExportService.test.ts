@@ -41,6 +41,22 @@ describe('ExportService', () => {
     }
   )
 
+  // A folder the person cannot write to is theirs to fix, not an app fault to report.
+  it('answers not-written when the file cannot be written where the person chose', async () => {
+    const world = newWorld()
+    world.savePath = '/locked/diff.html'
+    const service = new ExportService(
+      {
+        ...filesOver(world),
+        keepText: async (): Promise<void> => Promise.reject(new Error('EACCES'))
+      },
+      deskOver(world)
+    )
+    expect(await service.exportFile({ text: 'x', format: 'html' }, CALLER)).toEqual(
+      err('not-written')
+    )
+  })
+
   it('refuses a format main has no target for', async () => {
     const world = newWorld()
     world.target = null

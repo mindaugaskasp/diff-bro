@@ -7,9 +7,12 @@ renderer never sees key material.
 ## Offline guarantee
 
 The app never makes network requests. A session-level kill-switch cancels every
-request that isn't `file://` / `devtools://` / `blob:` / `data:` (dev mode also
-allows the local Vite server), backed by a strict CSP, `sandbox: true`,
+request that isn't the app's own `diffbro://bundle/` / `devtools://` / `blob:` /
+`data:` (dev mode also allows the local Vite server), backed by a strict CSP, `sandbox: true`,
 `contextIsolation`, a deny-all permission handler, and a `will-navigate` block.
+The request filter and the permission handlers (requests, checks, devices, and
+the HID, serial and USB choosers, each answered with no device) are installed on
+the default session and on every session made later (`session-created`).
 The spellchecker is off in every session, with no languages and its dictionary
 download URL pointed off the network, because Chromium downloads dictionaries
 from the browser process, past the kill switch.
@@ -32,8 +35,17 @@ opens two sockets in the main process:
 - **Delivery:** one TCP listener on a random port.
 
 The TCP listener binds only to private interface addresses (RFC 1918,
-link-local), never `0.0.0.0`, and a connection from any other address is
-dropped before it is read. The mDNS socket has to listen on UDP 5353 on every
+link-local), never `0.0.0.0`: `listenOnPrivate` itself drops any other address
+it is handed. A connection from any other address is dropped before it is read.
+The loopback is never a peer: an announcement from it is dropped, an address in
+it is never dialled (`isPeerAddress`), because any program on this machine could
+answer there. A connection is admitted only from the subnet of the interface it
+came in on (`isOnLink`), so a private address routed in from another network is
+dropped unread. Tunnel and virtual interfaces (VPNs such as `utun`/`wg`/`tun`,
+container and VM bridges such as `docker0`/`vmnet`/`vboxnet`, macOS Internet
+Sharing's `bridge`) are never bound or announced on; Node reports no interface
+flags, so they are known by name. An IPv6 /64 counts as one address for the
+four-connection cap. The mDNS socket has to listen on UDP 5353 on every
 interface, because macOS and Windows deliver multicast only to a wildcard bind.
 It processes a packet only when it comes from a private address. The
 announcement carries the name you chose (by default the computer's name), your
@@ -68,7 +80,11 @@ reachable, so git cannot be asked to open a socket on the app's behalf.
 The fence around it, because a repository someone cloned is untrusted input and
 repo-local config has been an execution vector before:
 
-- `execFile` with a FIXED argv, never a shell.
+- `execFile` with a FIXED argv, never a shell, and git named by an absolute path
+  found in an absolute `PATH` folder (`gitProgram`): Windows looks for a bare
+  program name in the child's working directory first, and that directory is the
+  repository, so a cloned `git.exe` would otherwise run. PowerShell, for Copy as
+  file, is named by its path under `%SystemRoot%` for the same reason.
 - **No renderer reaches git at all.** There is no `git:*` IPC handler: the only
   caller is the CLI, whose arguments main parsed itself, and the file it reads
   out of a revision is staged and vouched for (`vouchFor`, in
@@ -155,6 +171,13 @@ there would tell git the conflict was resolved before anyone had looked at it.
 
 ## File access (compromised-renderer threat model)
 
+The pages are served from a privileged custom scheme, `diffbro://bundle`
+(`registerBundleScheme`, `serveBundle`), which answers only for files inside the
+renderer bundle, never from `file://`. A page's origin is therefore the bundle,
+not the whole disk: `fetch('file:///…')` is refused (it is cross-origin, and the
+kill switch cancels `file://` outright), and the `grantFileProtocolExtraPrivileges`
+fuse is off in packaged builds (`tests/e2e/App/Security/fileProtocol.spec.ts`).
+
 All filesystem access lives in the main process; the renderer only asks. Because
 the threat model assumes the renderer can be compromised, `file:read` will not
 serve an arbitrary path: a path is readable only after it was returned by the
@@ -164,6 +187,13 @@ open dialog or registered from a **real** OS drag-drop (the preload,
 merely invents is refused, and reads under `userData` are denied outright — so a
 compromised renderer can't turn `file:read` into an arbitrary-file-read primitive
 (SSH keys, tokens, or the key files themselves on installs with no OS keychain).
+
+Files a file manager copied are read (`clipboard:readFiles`) only on the person's
+own paste: main watches the window's `before-input-event`, which carries real
+key presses from the OS and nothing a page can make up, and answers the request
+only within two seconds of a Ctrl or Cmd+V there, once per press
+(`pasteGestures.ts`). Otherwise the window could read whatever file sits on the
+OS clipboard whenever it liked.
 
 ### Show in folder
 
@@ -194,7 +224,11 @@ extension.
 ## Saved diffs (vault)
 
 Saved comparisons are AES-256-GCM encrypted at rest with an install-specific key
-held by the OS keychain (`safeStorage`). The entry's plaintext metadata is bound
+held by the OS keychain (`safeStorage`). On Linux, Chromium's `basic_text`
+fallback (used when no secret service is running) encrypts under a key compiled
+into Chromium, so it counts as no keychain (`isKeychainProtecting`): new keys are
+kept marked plain rather than appearing protected. Keys it wrapped before still
+open. The entry's plaintext metadata is bound
 as GCM AAD, so tampering (e.g. extending an expiry) makes the entry
 undecryptable. Every entry auto-expires — default 1 h, up to a week (or is
 kept until you delete it).
@@ -235,6 +269,16 @@ recoverable corruption — the main process surfaces a distinct
 file**. The renderer keeps every saved diff and snippet intact and shows a
 "try again once it's unlocked" notice, rather than purging entries or minting a
 new identity (which would silently break every peer's trust).
+
+**The key files are checked against each other.** `identity.pub` is taken from
+`identity.key` on every load: its public keys and fingerprint are derived from
+the private ones and the file is rewritten if it says otherwise, so an edited
+`identity.pub` cannot hand out someone else's key. A trusted key's stored
+fingerprint is recomputed from its two keys before it vouches for a signature
+(`bad-trusted-key` otherwise). `trusted-keys.json` that is there but does not
+read as a list is never written over (`trust-store-unreadable`), so a damaged
+file keeps its bytes for recovery. The key files and the trust store are
+written owner-only (`0o600`) and atomically, like the stores.
 
 ## Sharing diffs (sealed `.diffbro` files)
 
@@ -409,8 +453,9 @@ app reaches that command.
 ## Running a snippet
 
 Off by default. Settings ▸ Integrations ▸ Languages enables PHP, Python or curl: main
-asks first, then looks for the program itself and takes the newest version it
-finds, or opens its own file dialog when it finds none. Every program must
+asks first, then looks for the program itself and takes the first it finds in
+`PATH` order (the one a shell would run), or opens its own file dialog when it
+finds none. Every program must
 answer `--version` as that language.
 
 Detection runs only after that confirm, or from Find again while the language is
@@ -419,7 +464,9 @@ candidate. Main reads the `PATH` dirs and fixed per-OS dirs with `fs` (Homebrew
 included, since an app started from the macOS Dock gets a minimal `PATH`); it
 never starts a shell to search. It skips, without running them, the Windows
 Store's `WindowsApps\python.exe` alias and macOS's `/usr/bin/python3` when the
-Command Line Tools are missing: each opens an installer.
+Command Line Tools are missing: each opens an installer. On Windows it does not
+look in folders at the root of `C:` (`C:\php`, `C:\xampp`, `C:\laragon`), which
+any user of the machine may create; Browse… still reaches them.
 
 Turning a language off keeps its program, and turning it on again reuses it. If
 it has gone, main looks again and says which one it found.
@@ -513,7 +560,10 @@ kind travel inside the sealed envelope.
   answering on another person's address gets the ciphertext, which they cannot
   open, and the sender is told the send failed.
 - **Replay an item.** An item already waiting, opened or declined is refused
-  until it would have expired. An entry dated in the future is refused, so the
+  until it would have expired. It is recognised by the bytes GCM authenticates
+  (nonce, tag and ciphertext), so reordering its recipient list or adding a
+  field does not make it new; a share with a field the format does not have is
+  refused outright. An entry dated in the future is refused, so the
   one-week ceiling holds from now.
 - **Silence someone.** A sender's allowance is charged only after their
   signature checks out. Frames that fail are charged to the address they came
@@ -614,14 +664,23 @@ vault key never travels, and the passphrase is the only thing that opens the
 file. **Expiring diffs are left out**: the reader asked them to die, and
 restoring one months later would quietly undo that.
 
-`diffbro backup` writes the same envelope inside a zip. The destination is a
-path typed into a shell, so it is refused rather than trusted — a directory, a
-missing parent, an existing file, or anywhere inside the app's own data
-directory (`checkDestination`, `src/Modules/Backup`).
+`diffbro backup` writes the same envelope inside a zip. Main keeps the
+destination from the launch argv, like a mergetool's `$MERGED`, and spends it on
+one write: the window sends only the passphrase, which main holds to at least 8
+characters, so it cannot name the file. The destination is a path typed into a
+shell, so it is refused rather than trusted — a network (UNC) path, a
+directory, a missing parent, an existing file, or anywhere inside the app's own
+data directory (`checkDestination`, `src/Modules/Backup`).
 
 ## Snippets
 
-The snippet library is encrypted at rest with the same vault key (no expiry). A
+The snippet library is encrypted at rest with the same vault key (no expiry).
+Each box is bound to its id, salt and creation time, and from binding v2
+(`snippetBindingV2`, `binding: 2` on the entry) to its **secret** flag as well, so
+a `snippets.json` edited to unmask a snippet no longer opens, in the window or
+for Claude. Changing the flag seals the content and every version again; an
+older entry is moved to v2 the first time it opens. Entries still on the older
+binding (never opened since) open as before. A
 snippet can be dragged into the diff pane to be compared; a **secret** one
 cannot, for the same reason it has no image export — the mask exists so the
 plaintext is not on screen, and a diff pane is the largest screen there is. Only
