@@ -7,6 +7,7 @@ import {
   skipUnlessWindowsMayShow,
   test
 } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 import { typeInEditor } from '../../Support/monaco.ts'
 
 skipUnlessWindowsMayShow('summons Quick Look')
@@ -301,8 +302,7 @@ test('copying names the snippet in the footer, ticks its row, then closes', asyn
   await expect(launcher.locator('.ql-foot-crumb')).toContainText(`Copied ${EXAMPLE}`)
   await expect(launcher.locator('.ql-res.copied .ql-mark .app-icon')).toBeVisible()
 
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toContain('flowchart')
+  await expect.poll(() => clipboardText(app)).toContain('flowchart')
 
   await expect.poll(() => isLauncherShown(app), { timeout: 6000 }).toBe(false)
 })

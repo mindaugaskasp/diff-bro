@@ -5,6 +5,7 @@ import {
   snippetMoreMenu,
   test
 } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 import { insertInEditor } from '../../Support/monaco.ts'
 
 // Only a real launch has Mermaid's parser. The input is what Word and Confluence
@@ -62,8 +63,8 @@ test('the repair is what gets saved', async ({ app, page }) => {
   // The name stays put across the flash; only the visible word swaps.
   await expect(copy).toHaveClass(/copied/)
 
-  const saved = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(saved).toContain('A[Start] --> B[End]')
+  await expect.poll(() => clipboardText(app)).toContain('A[Start] --> B[End]')
+  const saved = await clipboardText(app)
   expect(saved).not.toContain('—')
   expect(saved).not.toContain(' ')
 })

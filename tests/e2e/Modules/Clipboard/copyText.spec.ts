@@ -1,4 +1,5 @@
 import { expect, showPanel, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 test.beforeEach(async ({ page }) => {
   await showPanel(page, 'snippets')
@@ -15,7 +16,7 @@ test('copying a snippet writes its content to the OS clipboard', async ({ app, p
   await page.getByRole('button', { name: 'Copy to clipboard' }).click()
   await expect(page.locator('.sidebar-notice')).toContainText('Copied Snippet')
 
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toContain('flowchart TD')
+  await expect.poll(() => clipboardText(app)).toContain('flowchart TD')
+  const clip = await clipboardText(app)
   expect(clip).toContain('Encrypted at rest, like every snippet')
 })

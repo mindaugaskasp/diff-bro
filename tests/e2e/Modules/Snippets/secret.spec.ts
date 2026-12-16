@@ -7,6 +7,7 @@ import {
   openNewSnippet,
   test
 } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 import { typeInEditor } from '../../Support/monaco.ts'
 
 // A secret snippet is a claim about what is DRAWN, so it can only be checked in
@@ -46,7 +47,7 @@ test('a saved secret is masked on screen but copies in full', async ({ app, page
   await copy.click()
   // The name stays put across the flash; only the visible word swaps.
   await expect(copy).toHaveClass(/copied/)
-  expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe(SECRET)
+  await expect.poll(() => clipboardText(app)).toBe(SECRET)
 })
 
 test('Show reveals the contents, and Hide puts them back', async ({ page }) => {

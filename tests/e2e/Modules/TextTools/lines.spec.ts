@@ -1,4 +1,5 @@
 import { expect, openMenu, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 // The Lines tool is a rich panel (ToolLines): clean up (trim/drop/dedupe), sort,
 // and build a list (per-line find/replace, wrap, join).
@@ -22,8 +23,7 @@ test('builds a SQL IN-clause list from a messy UUID paste and copies it', async 
   await expect(dlg.locator('.tln-count')).toContainText('1 dup')
 
   await dlg.locator('.tln-copy').click()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toBe('"1a2b",\n"3c4d",\n"5e6f"')
+  await expect.poll(() => clipboardText(app)).toBe('"1a2b",\n"3c4d",\n"5e6f"')
 })
 
 test('explodes a delimited line into a wrapped list', async ({ page }) => {

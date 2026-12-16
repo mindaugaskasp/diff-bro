@@ -12,6 +12,7 @@ import {
   openNewSnippet,
   test
 } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 import { typeInEditor } from '../../Support/monaco.ts'
 
 // The FileDropList Explorer pastes: the format Electron cannot write and the
@@ -150,8 +151,7 @@ test('copy content puts text, and no file, on the clipboard', async ({ app, page
   await addSnippet(page, { name: 'E2E text only', body: 'just text' })
   await docActions(page).getByRole('button', { name: 'Copy', exact: true }).click()
 
-  const text = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(text).toBe('just text')
+  await expect.poll(() => clipboardText(app)).toBe('just text')
   expect(await readBackPaths(app)).toEqual([])
 })
 

@@ -14,6 +14,7 @@ import {
   snippetDoc,
   test
 } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 import { focusEditor } from '../../Support/monaco.ts'
 import { boxOf } from '../../Support/boxOf.ts'
 
@@ -122,7 +123,7 @@ test('two edits become two versions, each diffed against its predecessor', async
   })
   await dialog.getByRole('button', { name: 'Copy this version' }).click()
   await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible()
-  expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe('replicas: 1')
+  await expect.poll(() => clipboardText(app)).toBe('replicas: 1')
 })
 
 test('a name-only edit adds no version', async ({ page }) => {
@@ -159,7 +160,7 @@ test("a secret snippet's history opens masked, copies masked, reveals on demand"
   })
   await dialog.getByRole('button', { name: 'Copy this version' }).click()
   await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible()
-  expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toBe('sk-live-OLD')
+  await expect.poll(() => clipboardText(app)).toBe('sk-live-OLD')
   await expect(dialog.locator('.secret-mask')).toBeVisible()
 
   await dialog.getByRole('button', { name: 'Show', exact: true }).click()
