@@ -37,3 +37,18 @@ test("the native calendar takes the theme's colour scheme", async ({ page }) => 
   expect(await schemeUnder('light')).toBe('light')
   expect(await schemeUnder('matrix')).toBe('dark')
 })
+
+test('the Unix timestamp field is one control high, never stretched by the fill', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1100, height: 760 })
+  await openMenu(page, 'Tools', 'Generate', 'Epoch / Date')
+  const dlg = page.getByRole('dialog', { name: 'Epoch' })
+  const heights = await Promise.all(
+    ['Unix timestamp', 'Date and time, as YYYY-MM-DD HH:MM'].map(async (label) => {
+      const box = await dlg.getByLabel(label).boundingBox()
+      return box?.height
+    })
+  )
+  expect(heights).toEqual([30, 30])
+})
