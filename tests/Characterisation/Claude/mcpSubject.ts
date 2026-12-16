@@ -96,6 +96,9 @@ vi.mock('electron', () => ({
       setPermissionRequestHandler: (listener: Listener): void => {
         world.security.permissionAsker = listener
       },
+      setPermissionCheckHandler: (): void => undefined,
+      setDevicePermissionHandler: (): void => undefined,
+      on: (): void => undefined,
       setSpellCheckerEnabled: (): void => undefined,
       setSpellCheckerLanguages: (): void => undefined,
       setSpellCheckerDictionaryDownloadURL: (): void => undefined

@@ -20,17 +20,42 @@ function silenceSpellchecker(target: Session): void {
   target.setSpellCheckerDictionaryDownloadURL(NO_DICTIONARY_SOURCE)
 }
 
-// The offline guarantee (docs/standards.md, rule 1); never weaken it. Every
-// request is blocked at the session, and every permission denied: nothing
-// here needs one.
-export function installNetworkKillSwitch(): void {
-  app.on('session-created', silenceSpellchecker)
-  silenceSpellchecker(session.defaultSession)
-  session.defaultSession.setPermissionRequestHandler((...[, , answer]) => {
+// Nothing here needs a permission or a device, asked for or merely checked.
+function denyPermissions(target: Session): void {
+  target.setPermissionRequestHandler((...[, , answer]) => {
     answer(false)
   })
-  const allowed = allowedOrigins()
-  session.defaultSession.webRequest.onBeforeRequest((details, answer) => {
+  target.setPermissionCheckHandler(() => false)
+  target.setDevicePermissionHandler(() => false)
+  target.on('select-hid-device', (event, _details, choose) => {
+    event.preventDefault()
+    choose()
+  })
+  target.on('select-serial-port', (...[event, , , choose]) => {
+    event.preventDefault()
+    choose('')
+  })
+  target.on('select-usb-device', (event, _details, choose) => {
+    event.preventDefault()
+    choose()
+  })
+}
+
+function fence(target: Session, allowed: readonly string[]): void {
+  silenceSpellchecker(target)
+  denyPermissions(target)
+  target.webRequest.onBeforeRequest((details, answer) => {
     answer({ cancel: !allowed.some((origin) => details.url.startsWith(origin)) })
   })
+}
+
+// The offline guarantee (docs/standards.md, rule 1); never weaken it. Every
+// session, the default one and any made later, blocks every request but a
+// local one and denies every permission.
+export function installNetworkKillSwitch(): void {
+  const allowed = allowedOrigins()
+  app.on('session-created', (made) => {
+    fence(made, allowed)
+  })
+  fence(session.defaultSession, allowed)
 }

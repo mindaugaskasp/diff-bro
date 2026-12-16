@@ -10,6 +10,9 @@ The app never makes network requests. A session-level kill-switch cancels every
 request that isn't `file://` / `devtools://` / `blob:` / `data:` (dev mode also
 allows the local Vite server), backed by a strict CSP, `sandbox: true`,
 `contextIsolation`, a deny-all permission handler, and a `will-navigate` block.
+The request filter and the permission handlers (requests, checks, devices, and
+the HID, serial and USB choosers, each answered with no device) are installed on
+the default session and on every session made later (`session-created`).
 The spellchecker is off in every session, with no languages and its dictionary
 download URL pointed off the network, because Chromium downloads dictionaries
 from the browser process, past the kill switch.
