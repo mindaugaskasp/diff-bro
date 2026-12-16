@@ -1610,6 +1610,9 @@
     "signedByTrustedKey": "Signed by trusted key “{label}”.",
     "libraryUnreadable": "Can’t read the snippet library, so this change isn’t saved."
   },
+  "storeNotices": {
+    "notSaved": "Couldn’t save that change to the data folder."
+  },
   "exportNotices": {
     "notWritten": "Couldn’t write the file there. Choose a folder you can save to."
   },
