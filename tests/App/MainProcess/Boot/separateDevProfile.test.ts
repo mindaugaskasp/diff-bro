@@ -18,7 +18,9 @@ vi.mock('electron', () => ({
 
 async function runWith(devUrl: string | undefined): Promise<void> {
   vi.resetModules()
-  vi.doMock('../../../../src/App/MainProcess/Window/devUrl', () => ({ DEV_URL: devUrl }))
+  vi.doMock('../../../../src/App/MainProcess/Window/devUrl', () => ({
+    devUrl: (): string | undefined => devUrl
+  }))
   const { separateDevProfile } =
     await import('../../../../src/App/MainProcess/Boot/separateDevProfile')
   separateDevProfile()

@@ -3,6 +3,7 @@ import type { CbcInput, SealedText, TextCipher } from '../Application/Ports/Text
 
 const SALT_BYTES = 16
 const GCM_IV_BYTES = 12
+const TAG_BYTES = 16
 
 export class NodeCipherGateway implements TextCipher {
   public freshSalt(): Uint8Array {
@@ -17,7 +18,7 @@ export class NodeCipherGateway implements TextCipher {
   }
 
   public open(key: Uint8Array, sealed: SealedText): string {
-    const decipher = createDecipheriv('aes-256-gcm', key, sealed.iv)
+    const decipher = createDecipheriv('aes-256-gcm', key, sealed.iv, { authTagLength: TAG_BYTES })
     decipher.setAuthTag(sealed.tag)
     return Buffer.concat([decipher.update(sealed.ciphertext), decipher.final()]).toString('utf8')
   }

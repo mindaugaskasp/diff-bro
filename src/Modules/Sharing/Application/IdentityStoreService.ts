@@ -75,17 +75,30 @@ export class IdentityStoreService {
     }
   }
 
-  // An older-format identity is brought to the current format and a 128-bit
-  // fingerprint with the same key material. Its name and record are kept.
+  // The public keys are taken from the private ones, so an identity.pub edited
+  // by hand cannot hand out someone else's. An older-format identity is brought
+  // to the current format and a 128-bit fingerprint; its name and record are kept.
   private async upgradedIdentity(identity: KeptIdentity): Promise<KeptIdentity> {
-    const { pub } = identity
-    const fingerprint = this.ports.crypto.fingerprintOf(pub.sign, pub.box)
-    if (pub.format === KEY_FORMAT && pub.fingerprint === fingerprint) return identity
-    const current = { priv: identity.priv, pub: { ...pub, format: KEY_FORMAT, fingerprint } }
+    const { sign, box } = this.derivedHalves(identity.priv)
+    const fingerprint = this.ports.crypto.fingerprintOf(sign, box)
+    const pub = { ...identity.pub, format: KEY_FORMAT, sign, box, fingerprint }
+    if (isSamePublicHalf(identity.pub, pub)) return identity
+    const current = { priv: identity.priv, pub }
     await this.keep(current)
     return current
   }
+
+  private derivedHalves(priv: KeptIdentity['priv']): { sign: string; box: string } {
+    try {
+      return this.ports.crypto.publicHalvesOf(priv)
+    } catch {
+      throw new IdentityUnavailableError()
+    }
+  }
 }
+
+const isSamePublicHalf = (kept: KeptIdentity['pub'], derived: KeptIdentity['pub']): boolean =>
+  (['format', 'sign', 'box', 'fingerprint'] as const).every((name) => kept[name] === derived[name])
 
 function isOpeningKey(entry: unknown): entry is KeptIdentity {
   const field = (half: string, name: string): unknown =>

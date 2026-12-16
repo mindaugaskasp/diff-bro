@@ -58,10 +58,11 @@ export class FileCopyService {
   // a renderer supplied reaches a command string. A missing PowerShell or
   // Constrained Language Mode fails here, closed.
   private async copyPathWindows(path: string): Promise<Result<null, CopyPathError>> {
-    const { command, args } = windowsFileDropListCommand()
+    const environment = this.ports.environment()
+    const { command, args } = windowsFileDropListCommand(environment['SystemRoot'])
     try {
       await this.ports.runProgram(command, args, {
-        env: { ...this.ports.environment(), [WIN_CLIP_PATH_ENV]: path },
+        env: { ...environment, [WIN_CLIP_PATH_ENV]: path },
         timeout: POWERSHELL_TIMEOUT_MS
       })
       return ok(null)

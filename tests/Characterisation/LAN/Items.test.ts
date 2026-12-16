@@ -231,7 +231,7 @@ afterEach(() => {
 })
 
 const arrival = (index: number, changes: object = {}): Parameters<typeof keepOffer>[1] => ({
-  sealed: { sealed: `item ${String(index)}` },
+  sealed: { ciphertext: Buffer.from(`item ${String(index)}`).toString('base64') },
   fromFp: ANA,
   now: NOW + index,
   ...changes
@@ -263,7 +263,7 @@ describe('the inbox of received items', () => {
       id,
       fromFp: ANA,
       receivedAt: NOW + 1,
-      sealed: { sealed: 'item 1' }
+      sealed: { ciphertext: Buffer.from('item 1').toString('base64') }
     })
     expect(offersIn(inbox)).toHaveLength(1)
     expect(readdirSync(inbox).toSorted()).toEqual([`${id}.json`, `${id}.meta.json`].toSorted())

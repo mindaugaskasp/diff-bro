@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, statSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { IdentityFilesGateway } from '../../../../../src/Modules/Sharing/Infrastructure/Identity/IdentityFilesGateway'
@@ -35,7 +35,9 @@ describe('IdentityFilesGateway', () => {
     expect(readFileSync(fileAt('identity.pub'), 'utf8')).toBe('{"sign":"s"}')
     if (process.platform !== 'win32') {
       expect(statSync(fileAt('identity.key')).mode % 0o1000).toBe(0o600)
+      expect(statSync(fileAt('identity.pub')).mode % 0o1000).toBe(0o600)
     }
+    expect(readdirSync(world.folder).toSorted()).toEqual(['identity.key', 'identity.pub'])
   })
 
   it('keeps the retired keys in their own file, and removes it', async () => {

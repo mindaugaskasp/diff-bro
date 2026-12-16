@@ -360,6 +360,7 @@ export interface EnvModule {
 export async function loadEnv(url: string | undefined): Promise<EnvModule> {
   vi.resetModules()
   vi.stubEnv(DEV_URL_VARIABLE, url)
+  vi.doMock('electron', () => ({ app: { isPackaged: false } }))
   const loaded = await import('../../../src/App/MainProcess/Window/devUrl')
-  return { devUrl: (): string | undefined => loaded.DEV_URL }
+  return { devUrl: loaded.devUrl }
 }

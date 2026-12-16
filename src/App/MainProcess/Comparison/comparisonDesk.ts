@@ -4,6 +4,7 @@ import type { ComparisonPorts } from '../../../Modules/Comparison/index'
 import { exportTarget } from '../../../Modules/ImageExport/index'
 import { fieldOf } from '../Legacy/fieldOf'
 import { pageMatcherOf } from '../Window/pageMatcherOf'
+import { PASTE_GESTURES } from './pasteGestures'
 import { t } from '../Locale/t'
 import { VAULT } from '../Vault/vault'
 
@@ -71,6 +72,7 @@ export const COMPARISON_DESK: Desk = {
       textOf: (format) => clipboard.read(format),
       bytesOf: (format) => clipboard.readBuffer(format)
     }),
+  isPasteGesture: (caller) => PASTE_GESTURES.hasFreshPaste(fieldOf(caller, 'sender')),
   sizeLimitMb: (fileType) => fieldOf(VAULT.settings()['fileSizeLimitsMb'], fileType),
   exportTarget
 }

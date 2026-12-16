@@ -1,12 +1,19 @@
-import { execFileSync } from 'node:child_process'
+import type * as ChildProcess from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { basename, isAbsolute, join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { blobVector } from '../../../../src/Modules/Merge/Domain/Git/blobVector'
 import { repositoryRootVector } from '../../../../src/Modules/Merge/Domain/Git/repositoryRootVector'
 import { GitGateway } from '../../../../src/Modules/Merge/Infrastructure/GitGateway'
 import { repositoryEnv } from '../repositoryEnv.ts'
+
+vi.mock('node:child_process', async (importOriginal) => {
+  const real = await importOriginal<typeof ChildProcess>()
+  const spied = vi.fn(real.execFile)
+  return { ...real, execFile: spied, default: { ...real, execFile: spied } }
+})
 
 const world = { folder: '' }
 const AUTHOR = {
@@ -64,6 +71,33 @@ describe('GitGateway', () => {
   it('does not hand git a GIT_DIR it was launched with', async () => {
     process.env['GIT_DIR'] = '/nowhere/at/all'
     expect((await new GitGateway().run(repositoryRootVector(), world.folder)).isDone).toBe(true)
+  })
+
+  it('runs git by an absolute path, never a bare name Windows would look for in the repository', async () => {
+    vi.mocked(execFile).mockClear()
+    const gateway = new GitGateway()
+    await gateway.run(repositoryRootVector(), world.folder)
+    await gateway.runBytes(blobVector('HEAD', 'blob.bin'), world.folder)
+    const programs = vi.mocked(execFile).mock.calls.map(([program]) => program)
+    expect(programs).toHaveLength(2)
+    for (const program of programs) expect(isAbsolute(program)).toBe(true)
+  })
+
+  it('runs nothing when PATH holds no git', async () => {
+    vi.mocked(execFile).mockClear()
+    vi.stubEnv('PATH', tmpdir())
+    const gateway = new GitGateway()
+    expect(await gateway.run(repositoryRootVector(), world.folder)).toEqual({
+      isDone: false,
+      output: '',
+      complaint: 'git was not found on PATH'
+    })
+    expect(await gateway.runBytes(blobVector('HEAD', 'blob.bin'), world.folder)).toEqual({
+      isDone: false,
+      bytes: new Uint8Array(0)
+    })
+    expect(execFile).not.toHaveBeenCalled()
+    vi.unstubAllEnvs()
   })
 
   it('hands a blob back as the bytes it holds', async () => {

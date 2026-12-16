@@ -29,6 +29,8 @@ interface Kept {
   readonly picked?: Picked
   // The keychain refuses, so nothing seals.
   readonly isLocked?: boolean
+  // The keychain refuses to open, too; a box named refused… never opens.
+  readonly isOpenRefused?: boolean
   // What the file holds does not parse as a library.
   readonly isUnreadable?: boolean
 }
@@ -45,8 +47,9 @@ function sealerOver({ texts, bindings }: Sealing, isLocked: boolean): Cipher['se
   }
 }
 
-function openerOver({ texts, openedBoxes, bindings }: Sealing): Cipher['open'] {
+function openerOver({ texts, openedBoxes, bindings }: Sealing, isRefused: boolean): Cipher['open'] {
   return (box, bound): Promise<Result<string | null, string>> => {
+    if (isRefused || box.data.startsWith('refused')) return Promise.resolve(err('locked'))
     openedBoxes.push(box)
     bindings.push(bound)
     return Promise.resolve(ok(texts.get(box.data) ?? null))
@@ -62,7 +65,10 @@ function deskOver(
       notices.push(text)
     },
     detect: () => 'plaintext',
-    bindingOf: (id, salt, createdAt) => `${id}|${salt}|${createdAt.toString()}`,
+    bindingOf: ({ id, salt, createdAt, isSecret }) =>
+      [id, salt, createdAt, ...(isSecret === undefined ? [] : [isSecret ? 'secret' : 'open'])].join(
+        '|'
+      ),
     pickTextFile: () => Promise.resolve(picked),
     trustedKeys: () => Promise.resolve([]),
     refusalText: (code) => code,
@@ -93,7 +99,10 @@ export function openLibraryWorld(kept: Kept = {}): LibraryWorld {
       exportSnippets: () => Promise.resolve(ok({ path: '/out/snippets' })),
       importSnippets: () => Promise.resolve(err('cancelled'))
     },
-    cipher: { seal: sealerOver(sealing, kept.isLocked === true), open: openerOver(sealing) },
+    cipher: {
+      seal: sealerOver(sealing, kept.isLocked === true),
+      open: openerOver(sealing, kept.isOpenRefused === true)
+    },
     persistence: {
       restore: () => structuredClone(stored),
       persist: (): void => {

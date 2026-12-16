@@ -31,9 +31,9 @@ function archiveOf(asked: string[], waiting: (() => void)[]): Archive {
       asked.push(`backup ${passphrase}`)
       return written('/b.zip')
     },
-    backupTo: (_parts, passphrase, target): Promise<Written> => {
-      asked.push(`backupTo ${target} ${passphrase}`)
-      return written(target)
+    backupTo: (_parts, passphrase): Promise<Written> => {
+      asked.push(`backupTo ${passphrase}`)
+      return written('/home/ana/conf.zip')
     },
     restore: (passphrase): ReturnType<Archive['restore']> => {
       asked.push(`restore ${passphrase}`)
@@ -98,7 +98,7 @@ describe('ConfigBackupDialog', () => {
     await desk.mounted.settle()
     desk.finishBackup()
     await desk.mounted.settle()
-    expect(desk.asked).toEqual(['backupTo /home/ana/conf.zip long enough'])
+    expect(desk.asked).toEqual(['backupTo long enough'])
     expect(desk.store.mode).toBeNull()
   })
 

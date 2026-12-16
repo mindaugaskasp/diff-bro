@@ -14,7 +14,7 @@ export interface Choice {
   readonly notice?: 'redetected'
 }
 
-// A remembered program that is still there, else the newest found, else the
+// A remembered program that is still there, else the first found, else the
 // one the user picks.
 export async function programForEnable({
   known,
@@ -23,7 +23,7 @@ export async function programForEnable({
   pick
 }: EnableAsked): Promise<Choice> {
   if (known !== null && isProgram(known)) return { path: known }
-  const [newest] = await detect()
-  if (!newest) return { path: await pick() }
-  return known === null ? { path: newest.path } : { path: newest.path, notice: 'redetected' }
+  const [first] = await detect()
+  if (!first) return { path: await pick() }
+  return known === null ? { path: first.path } : { path: first.path, notice: 'redetected' }
 }

@@ -183,6 +183,13 @@ vi.mock('../../../src/App/MainProcess/Boot/separateDevProfile', () => ({
 vi.mock('../../../src/App/MainProcess/Boot/applyHeadlessSwitches', () => ({
   applyHeadlessSwitches: noting('headless')
 }))
+// The bundle scheme is tested on its own; here it is registered and served unseen.
+vi.mock('../../../src/App/MainProcess/Security/registerBundleScheme', () => ({
+  registerBundleScheme: (): void => undefined
+}))
+vi.mock('../../../src/App/MainProcess/Security/serveBundle', () => ({
+  serveBundle: (): void => undefined
+}))
 vi.mock('../../../src/App/MainProcess/ErrorLog/installCrashHooks', () => ({
   installCrashHooks: noting('crashHooks')
 }))

@@ -6,10 +6,10 @@ describe('BACKUP_ARCHIVE', () => {
     const { archive } = BACKUP_ARCHIVE
     await expect(archive.sealConfig({}, 'pass')).rejects.toThrow('has not started')
     await expect(archive.openConfig('blob', 'pass')).rejects.toThrow('has not started')
-    expect(() => archive.zipArchive('/out.zip', 'blob')).toThrow('has not started')
+    expect(() => archive.zipArchive('blob')).toThrow('has not started')
   })
 
-  it('passes each use to the archive the Backup module lends', async () => {
+  it('passes each use to the archive the Backup module lends, zipping once to the held target', async () => {
     const asked: unknown[][] = []
     BACKUP_ARCHIVE.lend({
       sealConfig: async (...given) => {
@@ -22,13 +22,15 @@ describe('BACKUP_ARCHIVE', () => {
       },
       zipArchive: (...given) => {
         asked.push(['zip', ...given])
-        return { ok: true, value: '/out.zip' }
+        return { ok: true, value: given[0] }
       }
     })
     const { archive } = BACKUP_ARCHIVE
     await expect(archive.sealConfig({ a: 1 }, 'pass')).resolves.toBe('sealed')
     await expect(archive.openConfig('blob', 'pass')).resolves.toEqual({ ok: true, value: {} })
-    expect(archive.zipArchive('/out.zip', 'blob')).toEqual({ ok: true, value: '/out.zip' })
+    BACKUP_ARCHIVE.holdTarget('/out.zip')
+    expect(archive.zipArchive('blob')).toEqual({ ok: true, value: '/out.zip' })
+    expect(archive.zipArchive('blob')).toEqual({ ok: false, error: 'no-backup-target' })
     expect(asked).toEqual([
       ['seal', { a: 1 }, 'pass'],
       ['open', 'blob', 'pass'],

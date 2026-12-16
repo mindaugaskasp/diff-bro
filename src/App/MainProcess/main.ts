@@ -2,6 +2,7 @@ import { app } from 'electron'
 import { answerInTerminal } from './Cli/answerInTerminal'
 import { APP_TRAY } from './Tray/appTray'
 import { applyHeadlessSwitches } from './Boot/applyHeadlessSwitches'
+import { registerBundleScheme } from './Security/registerBundleScheme'
 import { chooseLaunch } from './Boot/chooseLaunch'
 import { separateDevProfile } from './Boot/separateDevProfile'
 import { CLI } from './Cli/cli'
@@ -10,6 +11,7 @@ import { OPEN_WITH_QUEUE } from './Cli/openWithQueue'
 
 // Before app ready, while the command line is mutable.
 applyHeadlessSwitches()
+registerBundleScheme()
 separateDevProfile()
 installCrashHooks()
 const cold = CLI.parse(process.argv)

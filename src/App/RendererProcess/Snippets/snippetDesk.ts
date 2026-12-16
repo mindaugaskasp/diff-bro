@@ -1,6 +1,6 @@
 import { isUnreadableLibrary } from '../../../Modules/QuickLook/renderer'
 import type { SnippetDesk } from '../../../Modules/Snippets/renderer'
-import { snippetBinding } from '../../../Modules/Vault/renderer'
+import { snippetBinding, snippetBindingV2 } from '../../../Modules/Vault/renderer'
 import { useUiStore } from '../Window/useUiStore'
 import { detectSnippetLanguage } from './detectSnippetLanguage'
 import { refusalText } from '../Sharing/refusalText'
@@ -34,7 +34,10 @@ const savedDiffs: SnippetDesk['savedDiffs'] = {
 
 export const snippetDesk: SnippetDesk = {
   detect: (content) => detectSnippetLanguage(content),
-  bindingOf: (id, salt, createdAt) => snippetBinding(id, salt, createdAt),
+  bindingOf: ({ id, salt, createdAt, isSecret }) =>
+    isSecret === undefined
+      ? snippetBinding(id, salt, createdAt)
+      : snippetBindingV2({ id, salt, createdAt, isSecret }),
   pickTextFile: () => window.api.openFile('snippets'),
   trustedKeys: async () => {
     const trusted = await window.api.trustedKeys({})

@@ -196,8 +196,9 @@ describe('DiffShareService', () => {
       error: 'unknown-signer',
       signer: after.fingerprint
     })
+    // The old keys under the new fingerprint: refused before any signature is checked.
     expect(await openedTrusting({ ...before, fingerprint: after.fingerprint })).toEqual({
-      error: 'bad-signature',
+      error: 'bad-trusted-key',
       from: 'Ana'
     })
     expect(await openedTrusting(after)).toMatchObject({ ok: true, signer: after.fingerprint })

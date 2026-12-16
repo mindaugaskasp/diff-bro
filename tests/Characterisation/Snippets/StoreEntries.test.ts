@@ -407,22 +407,17 @@ describe('a secret snippet', () => {
     expect(library.entry(id)).toMatchObject({ secret: false, aadSalt: salt })
   })
 
-  it('is marked and unmarked from its row without touching the content, and that is kept', async () => {
+  it('is marked and unmarked from its row, sealed again under the flag, and that is kept', async () => {
     const id = await library.create({ name: 'key', content: 'sk-1' })
-    const before = library.entry(id)
-    library.setSecret(id, true)
-    expect(library.entry(id)).toMatchObject({
-      secret: true,
-      ['data']: before.data,
-      updatedAt: before.updatedAt
-    })
+    const { ['data']: sealedBefore, updatedAt } = library.entry(id)
+    await library.setSecret(id, true)
+    expect(library.entry(id)).toMatchObject({ secret: true, updatedAt })
+    expect(library.entry(id).data).not.toBe(sealedBefore)
     const fresh = library.reopen()
     expect(fresh.entry(id).secret).toBe(true)
-    fresh.setSecret(id, false)
+    await fresh.setSecret(id, false)
     expect(fresh.reopen().entry(id).secret).toBe(false)
-    expect(() => {
-      fresh.setSecret('no-such-id', true)
-    }).not.toThrow()
+    await expect(fresh.setSecret('no-such-id', true)).resolves.toBeUndefined()
   })
 })
 

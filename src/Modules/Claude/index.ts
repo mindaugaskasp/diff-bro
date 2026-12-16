@@ -25,6 +25,8 @@ import { verifyGrant } from './Infrastructure/verifyGrant'
 import { type InboxWatch, watchInbox } from './Infrastructure/watchInbox'
 
 export type { Inbox } from './Application/Ports/Inbox'
+export { MAX_MESSAGE_BYTES } from './Domain/Protocol/maxMessageBytes'
+export { cappedLines } from './Infrastructure/cappedLines'
 export { forwardLaunches } from './Infrastructure/forwardLaunches'
 export { inboxDirectoryOf } from './Infrastructure/inboxDirectoryOf'
 

@@ -19,8 +19,19 @@ const SEEN = 'seen.json'
 const FILE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.json$/
 const FINGERPRINT = /^[0-9a-f]{32}$/
 
-const digestOf = (sealed: unknown): string =>
-  createHash('sha256').update(JSON.stringify(sealed)).digest('hex')
+const AUTHENTICATED = ['iv', 'tag', 'ciphertext'] as const
+
+// The bytes GCM authenticates, decoded: the outer object's field order, a list
+// reordered or a field added would otherwise make a replay read as new.
+function digestOf(sealed: unknown): string {
+  const fields = fieldsOf(sealed)
+  const hash = createHash('sha256')
+  for (const name of AUTHENTICATED) {
+    const bytes = Buffer.from(String(fields[name]), 'base64')
+    hash.update(`${name}:${String(bytes.length)}:`).update(bytes)
+  }
+  return hash.digest('hex')
+}
 
 function fieldsOf(found: unknown): Readonly<Record<string, unknown>> {
   return typeof found === 'object' && found !== null ? { ...found } : {}

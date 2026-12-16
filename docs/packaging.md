@@ -24,6 +24,9 @@ the packaged binary at pack time:
 - `runAsNode`, `enableNodeCliInspectArguments`, `enableNodeOptionsEnvironmentVariable`
   **off** — stops `ELECTRON_RUN_AS_NODE=1 "Diff Bro.exe" script.js` turning the
   installed, trusted binary into a generic Node interpreter (a LOLBin).
+- `grantFileProtocolExtraPrivileges` **off** — the pages are served from the
+  `diffbro://bundle` scheme (`serveBundle.ts`), not `file://`, so a `file://`
+  page gets no more than a browser would give it.
 - `onlyLoadAppFromAsar` **on** — the runtime refuses to load app code from
   anywhere but the ASAR.
 - `enableCookieEncryption` **on**.

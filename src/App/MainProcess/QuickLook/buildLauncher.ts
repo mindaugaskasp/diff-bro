@@ -1,12 +1,12 @@
 import { BrowserWindow } from 'electron'
-import { join } from 'node:path'
 import {
   launcherGutter,
   launcherSize,
   launcherSpaceBehavior
 } from '../../../Modules/QuickLook/index'
 import { denyNavigation } from '../Security/denyNavigation'
-import { DEV_URL } from '../Window/devUrl'
+import { bundleUrl } from '../Window/bundleUrl'
+import { devUrl } from '../Window/devUrl'
 import { hardenedPreferences } from '../Security/hardenedPreferences'
 import { LAUNCHER_ROUTE } from './launcherRoute'
 
@@ -54,8 +54,8 @@ export function buildLauncher(onBlur: (launcher: BrowserWindow) => void): Browse
   launcher.on('blur', () => {
     onBlur(launcher)
   })
-  if (DEV_URL) void launcher.loadURL(`${DEV_URL}/quicklook.html#${LAUNCHER_ROUTE}`)
-  else
-    void launcher.loadFile(join(__dirname, '../renderer/quicklook.html'), { hash: LAUNCHER_ROUTE })
+  const served = devUrl()
+  if (served) void launcher.loadURL(`${served}/quicklook.html#${LAUNCHER_ROUTE}`)
+  else void launcher.loadURL(bundleUrl('quicklook.html', LAUNCHER_ROUTE))
   return launcher
 }

@@ -8,7 +8,8 @@ const TAG_BYTES = 16
 export function openText(key: Uint8Array, box: Partial<Box>, bound: string): string | null {
   try {
     const sealed = Buffer.from(String(box.data), 'base64')
-    const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(String(box.iv), 'base64'))
+    const nonce = Buffer.from(String(box.iv), 'base64')
+    const decipher = createDecipheriv('aes-256-gcm', key, nonce, { authTagLength: TAG_BYTES })
     decipher.setAAD(Buffer.from(bound))
     decipher.setAuthTag(sealed.subarray(sealed.length - TAG_BYTES))
     const opened = [
