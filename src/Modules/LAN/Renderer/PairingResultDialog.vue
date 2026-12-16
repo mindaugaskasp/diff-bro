@@ -12,7 +12,7 @@ const ended = computed(() => pairingEndText(props.pairing))
 <template>
   <DialogShell
     v-if="ended"
-    width="440px"
+    size="medium"
     :title="$t(ended.title, { name: pairing.name })"
     @close="store.dismissPairing()"
   >

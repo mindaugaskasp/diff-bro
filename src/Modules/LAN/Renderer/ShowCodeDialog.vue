@@ -23,7 +23,7 @@ async function copy(): Promise<void> {
 
 <template>
   <DialogShell
-    width="440px"
+    size="medium"
     :title="$t('lan.code.title', { name: pairing.name })"
     :should-close-on-escape="false"
     @close="store.cancelPairing()"

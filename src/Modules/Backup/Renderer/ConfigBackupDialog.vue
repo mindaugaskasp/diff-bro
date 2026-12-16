@@ -29,7 +29,7 @@ async function submit(): Promise<void> {
 
 <template>
   <DialogShell
-    width="380px"
+    size="small"
     :title="
       isBackup
         ? $t('configBackupDialog.backUpConfiguration')

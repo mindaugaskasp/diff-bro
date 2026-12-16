@@ -76,12 +76,26 @@
   border-bottom-color: var(--accent);
   font-weight: 600;
 }
-/* Renaming in place: same box as the label it replaces, so the tab does not
-   resize while it is being typed in. */
+/* Renaming in place: the field lies over the label, which keeps its box, so
+   neither the tab nor the text moves; a short name's field reaches over its neighbours. */
+.diff-tabs .tab-label {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+.diff-tabs .tab-open.renaming {
+  visibility: hidden;
+}
 .diff-tabs .tab-rename {
-  width: 20ch;
-  height: var(--control-h);
-  padding: 0 var(--space-3);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  min-width: calc(20ch + var(--space-3) + var(--space-2));
+  height: 100%;
+  padding: 0 var(--space-2) 0 var(--space-3);
   border: 0;
   background: var(--bg);
   color: var(--text);

@@ -53,7 +53,8 @@ describe('the snippets of the library, as rows', () => {
         color: 'teal',
         isFavorite: true,
         language: 'auto',
-        lang: 'sql'
+        lang: 'sql',
+        updatedAt: 1
       }
     ])
   })
@@ -72,17 +73,35 @@ describe('the snippets of the library, as rows', () => {
       color: null,
       isFavorite: false,
       language: 'plaintext',
-      lang: ''
+      lang: '',
+      updatedAt: 1
     })
+  })
+
+  it('carry when each was last edited, else when it was made, else the oldest of all', () => {
+    const rows = snippetRows(
+      [
+        { id: 'edited', name: 'e', createdAt: 2, updatedAt: 9 },
+        { id: 'made', name: 'm', createdAt: 3 },
+        { id: 'undated', name: 'u' }
+      ],
+      languageOf
+    )
+    expect(rows.map((row) => [row['id'], row['updatedAt']])).toEqual([
+      ['made', 3],
+      ['edited', 9],
+      ['undated', 0]
+    ])
   })
 })
 
 const tool = (id: string): Row => ({ kind: 'command', id, name: id })
-const snippet = (id: string, isFavorite = false): Row => ({
+const snippet = (id: string, isFavorite = false, updatedAt = 0): Row => ({
   kind: 'snippet',
   id,
   name: id,
-  isFavorite
+  isFavorite,
+  updatedAt
 })
 const FIVE_TOOLS = ['base64', 'json', 'uuid', 'hash', 'jwt'].map((id) => tool(id))
 const shelf = (over: Partial<Listing> = {}): Row[] =>
@@ -96,15 +115,47 @@ const shelf = (over: Partial<Listing> = {}): Row[] =>
   })
 
 describe('the list with nothing typed', () => {
-  it('is the pinned snippets, then the rest, each under its label, then the tools shut', () => {
+  it('is the pinned snippets, then those edited last, each under its label, then the tools shut', () => {
     expect(shelf()).toEqual([
       { kind: 'label', id: 'pinned', nameKey: 'quickLook.pinned' },
       snippet('pinned', true),
-      { kind: 'label', id: 'recent', nameKey: 'quickLook.recent' },
+      { kind: 'label', id: 'recent', nameKey: 'quickLook.recentlyEdited' },
       snippet('new'),
       snippet('old'),
       { kind: 'tools', id: '__tools__', nameKey: 'quickLook.toolsHeader', count: 5 }
     ])
+  })
+
+  it('keeps three edited last, the newest edit first, and folds the rest under the library', () => {
+    const snippets = [1, 5, 3, 4, 2].map((edited) => snippet(`s${String(edited)}`, false, edited))
+    const listed = shelf({ snippets: [...snippets, snippet('pinned', true, 0)] })
+    expect(shape(listed)).toEqual([
+      '[pinned]',
+      'pinned',
+      '[recent]',
+      's5',
+      's4',
+      's3',
+      '__library__',
+      '__tools__'
+    ])
+    expect(listed[6]).toEqual({
+      kind: 'library',
+      id: '__library__',
+      nameKey: 'quickLook.library',
+      count: 2
+    })
+  })
+
+  it('opens the library under its header, each row in it marked as folded', () => {
+    const snippets = [1, 5, 3, 4, 2].map((edited) => snippet(`s${String(edited)}`, false, edited))
+    const listed = shelf({ snippets, isLibraryOpen: true })
+    const header = listed.findIndex((row) => row['kind'] === 'library')
+    expect(listed.slice(header + 1, header + 3)).toEqual([
+      { ...snippet('s1', false, 1), isFolded: true },
+      { ...snippet('s2', false, 2), isFolded: true }
+    ])
+    expect(listed.filter((row) => row['isFolded'] === true)).toHaveLength(2)
   })
 
   it('has no label for a group that is empty, and is the same for a query of spaces', () => {
@@ -136,7 +187,7 @@ describe('the list with nothing typed', () => {
       'json',
       'uuid'
     ])
-    expect(listed[5]).toEqual({ kind: 'label', id: 'tools', nameKey: 'quickLook.toolsHeader' })
+    expect(listed[5]).toEqual({ kind: 'label', id: 'tools', nameKey: 'quickLook.recentTools' })
   })
 
   it('opens every tool under the header, those last used among them', () => {
@@ -144,6 +195,32 @@ describe('the list with nothing typed', () => {
     const header = listed.findIndex((row) => row['kind'] === 'tools')
     expect(listed.slice(header + 1)).toEqual(FIVE_TOOLS)
     expect(shelf({ recentTools: null, isToolsOpen: true }).slice(-5)).toEqual(FIVE_TOOLS)
+  })
+
+  it('is a start screen for a library with nothing in it: why, the row that creates, the tools', () => {
+    const listed = shelf({ snippets: [], recentTools: ['jwt'] })
+    expect(shape(listed)).toEqual([
+      'empty',
+      '__create__',
+      '[tools]',
+      'base64',
+      'json',
+      'uuid',
+      'hash',
+      'jwt'
+    ])
+    expect(listed.slice(0, 3)).toEqual([
+      { kind: 'notice', id: 'empty', nameKey: 'quickLook.noSnippetsYet' },
+      { kind: 'create', id: '__create__', name: '' },
+      { kind: 'label', id: 'tools', nameKey: 'quickLook.toolsHeader' }
+    ])
+  })
+
+  it('says a library it could not read cannot be read, and offers nothing that writes over it', () => {
+    const listed = shelf({ isLibraryUnreadable: true, matchedTools: [] })
+    expect(listed).toEqual([
+      { kind: 'notice', id: 'unreadable', nameKey: 'quickLook.libraryUnreadable' }
+    ])
   })
 
   it('has no tools at all where none is on offer', () => {
@@ -199,12 +276,12 @@ describe('where the selection may land', () => {
   const label = { kind: 'label' }
   const row = { kind: 'snippet' }
 
-  it('is any row but a label', () => {
-    expect([isSelectableRow(row), isSelectableRow(label), isSelectableRow(undefined)]).toEqual([
-      true,
-      false,
-      false
-    ])
+  it('is any row but a label or a notice', () => {
+    expect(
+      [row, label, { kind: 'notice' }, { kind: 'create' }, undefined].map((one) =>
+        isSelectableRow(one)
+      )
+    ).toEqual([true, false, false, true, false])
   })
 
   it('is the row asked for or the next that can hold it', () => {
@@ -235,28 +312,51 @@ const savedRow = (over: Row = {}): Row => ({
 })
 
 describe('what a row leads with', () => {
-  it('is the icon of its kind in the snippet hue, for a snippet', () => {
-    expect(rowMark(savedRow())).toEqual({ icon: 'braces', hue: 'snippet', isBare: false })
+  it('is the icon of its kind in the snippet hue, for a snippet, with no mark after it', () => {
+    expect(rowMark(savedRow())).toEqual({
+      icon: 'braces',
+      hue: 'snippet',
+      isBare: false,
+      badge: null
+    })
     expect(rowMark(savedRow({ lang: '' })).icon).toBe('file-text')
   })
 
-  it('is its own icon on a plain well for a tool, and a plus for the row that creates', () => {
-    expect(rowMark({ kind: 'command', icon: 'hash' })).toEqual({
-      icon: 'hash',
-      hue: null,
-      isBare: false
-    })
-    expect(rowMark({ kind: 'create' }, true)).toEqual({ icon: 'plus', hue: null, isBare: false })
+  it('trails a lock on a secret, and the way out on a snippet Enter takes to the main window', () => {
+    expect(
+      [
+        savedRow({ isSecret: true }),
+        savedRow({ isSecret: true, lang: 'mermaid' }),
+        savedRow({ lang: 'mermaid' }),
+        savedRow({ lang: 'claude' })
+      ].map((row) => rowMark(row).badge)
+    ).toEqual(['lock', 'lock', 'external-link', 'external-link'])
   })
 
-  it('is a bare chevron for the tools, turned as they open', () => {
-    expect(rowMark({ kind: 'tools' })).toEqual({ icon: 'chevron-right', hue: null, isBare: true })
-    expect(rowMark({ kind: 'tools' }, false).icon).toBe('chevron-right')
-    expect(rowMark({ kind: 'tools' }, true)).toEqual({
-      icon: 'chevron-down',
-      hue: null,
-      isBare: true
+  it('is its own icon on a well of its group for a tool, and a plus for the row that creates', () => {
+    expect(rowMark({ kind: 'command', icon: 'hash', hue: 'generate' })).toEqual({
+      icon: 'hash',
+      hue: 'generate',
+      isBare: false,
+      badge: null
     })
+    expect(rowMark({ kind: 'command', icon: 'hash' }).hue).toBeNull()
+    expect(rowMark({ kind: 'create' }, { isToolsOpen: true })).toEqual({
+      icon: 'plus',
+      hue: null,
+      isBare: false,
+      badge: null
+    })
+  })
+
+  it('is a bare chevron for the tools and the library, each turned as it opens', () => {
+    const shut = { icon: 'chevron-right', hue: null, isBare: true, badge: null }
+    const open = { ...shut, icon: 'chevron-down' }
+    expect(rowMark({ kind: 'tools' })).toEqual(shut)
+    expect(rowMark({ kind: 'tools' }, { isLibraryOpen: true })).toEqual(shut)
+    expect(rowMark({ kind: 'tools' }, { isToolsOpen: true })).toEqual(open)
+    expect(rowMark({ kind: 'library' }, { isToolsOpen: true })).toEqual(shut)
+    expect(rowMark({ kind: 'library' }, { isLibraryOpen: true })).toEqual(open)
   })
 })
 
@@ -303,25 +403,31 @@ describe('what Enter does on a row, in the words of the catalogue', () => {
       enterHintKey({ kind: 'create' })
     ]).toEqual([
       'quickLookResults.enter.edit',
-      'quickLookResults.enter.open',
-      'quickLookResults.enter.open',
+      'quickLookFooter.openInApp',
+      'quickLookFooter.openInApp',
       'quickLookResults.enter.open',
       'quickLookResults.enter.create'
     ])
   })
 
-  it('shows the tools or hides them, and says nothing for no row or a label', () => {
+  it('shows a fold or hides it, each by its own state, and says nothing for no row, a label or a notice', () => {
     expect([
       enterHintKey({ kind: 'tools' }),
-      enterHintKey({ kind: 'tools' }, false),
-      enterHintKey({ kind: 'tools' }, true),
+      enterHintKey({ kind: 'tools' }, { isLibraryOpen: true }),
+      enterHintKey({ kind: 'tools' }, { isToolsOpen: true }),
+      enterHintKey({ kind: 'library' }, { isToolsOpen: true }),
+      enterHintKey({ kind: 'library' }, { isLibraryOpen: true }),
       enterHintKey(null),
       enterHintKey(undefined),
-      enterHintKey({ kind: 'label' })
+      enterHintKey({ kind: 'label' }),
+      enterHintKey({ kind: 'notice' })
     ]).toEqual([
       'quickLookResults.enter.show',
       'quickLookResults.enter.show',
       'quickLookResults.enter.hide',
+      'quickLookResults.enter.show',
+      'quickLookResults.enter.hide',
+      null,
       null,
       null,
       null
@@ -344,13 +450,21 @@ describe('the tools the launcher offers', () => {
     expect(ids(rank('date', offered))).toContain('epoch')
   })
 
-  it('take their icon and the word for what they do from the tools themselves', () => {
+  it('take their icon, the word for what they do and their group from the tools themselves', () => {
     const marks = convertItems().map((row) => [row['id'], row['icon'], row['action']])
     expect(marks.filter(([id]) => ['base64', 'jwt', 'uuid'].includes(String(id)))).toEqual([
       ['base64', 'binary', 'Encode'],
       ['jwt', 'shield-check', 'Decode'],
       ['uuid', 'hash', 'Generate']
     ])
+    expect(
+      convertItems().every(
+        (row) =>
+          typeof row['groupKey'] === 'string' &&
+          row['groupKey'].startsWith('toolGroups.') &&
+          typeof row['hue'] === 'string'
+      )
+    ).toBe(true)
     expect(
       convertItems().every((row) => typeof row['name'] === 'string' && row['name'] !== '')
     ).toBe(true)

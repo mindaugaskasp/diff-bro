@@ -8,6 +8,8 @@ type ImageApi = Pick<
   | 'copyImage'
   | 'saveImage'
   | 'forgetImage'
+  | 'freezeView'
+  | 'thawView'
   | 'sendToPeers'
   | 'openLink'
   | 'openClaudeLink'
@@ -24,6 +26,8 @@ export function imageApi(modules: ModuleApi): ImageApi {
     copyImage: modules.copyImage,
     saveImage: modules.saveImage,
     forgetImage: modules.forgetImage,
+    freezeView: modules.freezeView,
+    thawView: modules.thawView,
     sendToPeers: modules.sendToPeers,
     openLink: modules.openLink,
     openClaudeLink: modules.openClaudeLink

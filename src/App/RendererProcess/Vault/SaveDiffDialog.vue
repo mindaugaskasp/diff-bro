@@ -44,7 +44,7 @@ async function onSubmit(): Promise<void> {
 </script>
 
 <template>
-  <DialogShell width="340px" :title="title" :should-close-on-escape="false" @close="cancel">
+  <DialogShell size="small" :title="title" :should-close-on-escape="false" @close="cancel">
     <form class="dialog-form" @submit.prevent="onSubmit">
       <label>
         {{ $t('saveDiffDialog.name') }}

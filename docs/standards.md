@@ -35,7 +35,9 @@ regression test from decoration.
 
 ## Commands
 
-- `npm run dev` — run natively. `make test-env` / `npm run docker:up` — full
+- `npm run dev` — run natively, in its own `diffbro-dev` profile beside the
+  installed app's, seeded with `make local-seed`'s library on first use
+  (`DIFFBRO_DEV_NO_SEED=1` skips it; delete the folder to start again). `make test-env` / `npm run docker:up` — full
   app in Docker with noVNC at http://localhost:6080/vnc.html (loopback only).
 - `npm run check` — `check:static`, then `test:coverage`, then `build`.
   **Run it before declaring any task done.** `check:static` runs, in order:
@@ -559,9 +561,9 @@ export const mailHandoffChannel = defineChannel({
 - `defineChannel` (`src/Shared/Ipc`) is the only way to get a channel. A channel
   takes one request object. A string, array or byte field that carries what a
   file or another machine supplied gets a `.max()`; review holds that, no gate
-  does. Of the 129 channels, 16 requests carry an uncapped `z.string()` (21
+  does. Of the 133 channels, 16 requests carry an uncapped `z.string()` (21
   fields) and 42 take `z.unknown()` fields the schema does not check at all
-  (64 fields), so 56 leave a size to the handler. Counted 2026-12-15.
+  (64 fields), so 56 leave a size to the handler. Counted 2026-12-16.
 - Main answers it with `route(channel, answer)` in the module's
   `Infrastructure/`. `registerChannels` parses the request with the channel's
   schema before `answer` runs: a request that fails it is rejected with
@@ -658,6 +660,8 @@ a directory move passes CI while silently removing enforcement.
   literal. Reduced motion is ONE block in `base.css` that zeroes the
   durations, so a component never writes its own. What moves is opacity or
   transform; a background repainted every frame is what a wash used to cost.
+  The one exception is the compact Quick Look card, whose height eases inside a
+  still window because a native resize stutters (D1, D16 of the v0.24 spec).
   `make theme-sweep` (scripts/theme-sweep.mjs) is how a NEW surface is checked:
   it drives the app through all 20, reads the COMPUTED colours off the live DOM
   and holds each pair to a floor declared per probe. `check:themes` holds the
@@ -790,8 +794,11 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   glyphs used as _prose_ (⌘ in a shortcut label, ↔ in a diff name, the − on the
   deletions count) stay text; only standalone/interactive icons are SVG.
 - Every modal is a `DialogShell` (backdrop, header, `#actions` slot, Escape,
-  focus trap). Its panel is DialogShell's, so a dialog sizes itself with the
-  `width` prop — scoped CSS cannot reach into a child. `:should-close-on-escape="false"`
+  focus trap). Its panel is DialogShell's, so a dialog picks its width with the
+  `size` prop, never a pixel value: `small` (380, a confirmation or one-field
+  prompt), `medium` (460, a form, a share or pairing flow, a list), `large`
+  (720, a work surface; the tools open at it) or `huge` (1131, Settings), read
+  from the `--dialog-*` tokens. Height follows the content. `:should-close-on-escape="false"`
   for dialogs holding unsaved input. A new tool is an entry in the registry
   (`src/Modules/TextTools/Domain/ToolRegistry/tools.ts`), a `Tool*.vue` panel, and a case in `TextToolDialog` /
   `QuickLookConvert` — never another dialog component. Every tool is a panel:
@@ -1055,8 +1062,8 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   derived keys) that must keep opening, byte for byte as they are. A test
   copies one before anything that could write to it, and a golden file is
   never regenerated to make a test pass.
-- **Node 22.23.5+** (`.nvmrc` `22.23.5`, `engines` `>=22.23.5`,
-  `node:22.23.5-bookworm-slim`, CI's `node-version: 22.23.5` — keep all four
+- **Node 22.24.0+** (`.nvmrc` `22.24.0`, `engines` `>=22.24.0`,
+  `node:22.24.0-bookworm-slim`, CI's `node-version: 22.24.0` — keep all four
   in step). On an older major `npm install`
   warns `EBADENGINE` for the app and for `@electron/rebuild` / `node-abi`,
   which genuinely require it. Fix the local Node (`nvm use`); never widen

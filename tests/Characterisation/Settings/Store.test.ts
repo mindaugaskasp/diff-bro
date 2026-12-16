@@ -55,6 +55,7 @@ const SWITCHES = [
   ['setAutoCloseOldest', 'autoCloseOldest', false],
   ['setAutoBackup', 'autoBackup', true],
   ['setCloseToTray', 'closeToTray', true],
+  ['setQuickLookCompact', 'quickLookCompact', true],
   ['setSidebarCollapsed', 'sidebarCollapsed', false]
 ] as const
 
@@ -95,13 +96,15 @@ describe('a switch, set', () => {
     settings.setAutoCloseOldest('yes')
     settings.setAutoBackup(1)
     settings.setCloseToTray('true')
+    settings.setQuickLookCompact(1)
     settings.setSidebarCollapsed(1)
     expect([
       settings.autoCloseOldest,
       settings.autoBackup,
       settings.closeToTray,
+      settings.quickLookCompact,
       settings.sidebarCollapsed
-    ]).toEqual([false, false, false, false])
+    ]).toEqual([false, false, false, false, false])
   })
 
   it('is read as its default from a file that states something else than a switch', () => {
@@ -425,7 +428,7 @@ describe('the settings, in a backup', () => {
     expect([backup['theme'], backup['maximizeDialogs'], Object.keys(backup).length]).toEqual([
       'nord',
       true,
-      21
+      22
     ])
   })
 

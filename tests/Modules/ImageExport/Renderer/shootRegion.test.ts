@@ -41,3 +41,44 @@ describe('lines picked at the very end of a long view', () => {
     ])
   })
 })
+
+const tallView = (start: number): void => {
+  const held = { scrollTop: start }
+  registerScroller({
+    contentHeight: () => 2000,
+    viewportHeight: () => 500,
+    scrollTop: () => held.scrollTop,
+    scrollTo: (top): void => {
+      held.scrollTop = top
+    },
+    selection: () => null,
+    viewportElement: () => null
+  })
+}
+
+describe('a view taller than its pane', () => {
+  it('is walked under a still frame, laid where the reader stood and lifted once they stand there again', async () => {
+    const studio = openStudio()
+    studio.stageColumn(undefined, { top: 140, height: 500 })
+    tallView(700)
+    studio.comparison.receive('left', fileAt('a.txt'))
+    studio.comparison.receive('right', fileAt('b.txt'))
+    await studio.exportCurrent()
+    expect(studio.camera.slices.length).toBeGreaterThan(1)
+    expect(studio.camera.still).toEqual([
+      { held: 'freeze', scrolledTo: 700 },
+      { held: 'thaw', scrolledTo: 700 }
+    ])
+  })
+
+  it('is lifted from a walk main refuses part-way', async () => {
+    const studio = openStudio()
+    studio.stageColumn(undefined, { top: 140, height: 500 })
+    tallView(0)
+    studio.camera.refusedSlice = 1
+    studio.comparison.receive('left', fileAt('a.txt'))
+    studio.comparison.receive('right', fileAt('b.txt'))
+    await studio.exportCurrent()
+    expect(studio.camera.still.map((step) => step.held)).toEqual(['freeze', 'thaw'])
+  })
+})

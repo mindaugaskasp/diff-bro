@@ -9,7 +9,15 @@
 // Diff Bro must be closed: a second launch hands its argv to the running app.
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -373,6 +381,8 @@ function runWorker(payload) {
     result = JSON.parse(readFileSync(resultPath, 'utf-8'))
   } catch {
     throw new Error('could not start Diff Bro — is it already running? Quit it and try again.')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
   }
   if (result.error) throw new Error(result.error)
   return result

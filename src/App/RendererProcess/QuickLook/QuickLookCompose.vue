@@ -1,7 +1,11 @@
 <script setup lang="ts">
 // Highlighted textarea (useHighlightedInput), never Monaco: it would cost the instant summon.
 import { computed, nextTick, toRef } from 'vue'
-import { composeKeyAction } from '../../../Modules/QuickLook/renderer'
+import {
+  type FooterLine,
+  LauncherFooter,
+  composeKeyAction
+} from '../../../Modules/QuickLook/renderer'
 import { LanguageSelect } from '../../../Modules/Snippets/renderer'
 import {
   JiraRendered,
@@ -13,6 +17,7 @@ import FormatToolbar from '../../../Shared/Ui/Markup/FormatToolbar.vue'
 import { useHighlightedInput } from '../../../Shared/Ui/Highlight/useHighlightedInput'
 import { useTextareaMarkup } from '../../../Shared/Ui/Markup/useTextareaMarkup'
 import SnippetNameField from '../Snippets/SnippetNameField.vue'
+import { languageName } from './launcherPorts'
 
 const props = withDefaults(
   defineProps<{
@@ -20,13 +25,25 @@ const props = withDefaults(
     isSaving?: boolean
     canStepBack?: boolean
     resolvedLanguage?: string
+    isDraftKept?: boolean
+    isAskingDiscard?: boolean
+    footer: FooterLine
+    isMac?: boolean
   }>(),
-  { canSave: false, isSaving: false, canStepBack: false, resolvedLanguage: 'plaintext' }
+  {
+    canSave: false,
+    isSaving: false,
+    canStepBack: false,
+    resolvedLanguage: 'plaintext',
+    isDraftKept: false,
+    isAskingDiscard: false,
+    isMac: false
+  }
 )
 const name = defineModel<string>('name', { required: true })
 const body = defineModel<string>('body', { required: true })
 const language = defineModel<string>('language', { required: true })
-const emit = defineEmits<{ save: []; back: []; dismiss: []; open: [] }>()
+const emit = defineEmits<{ save: []; back: []; discard: []; dismiss: []; open: [] }>()
 
 const { textareaEl, overlayEl, lines, isPlain, onScroll, onCompositionStart, onCompositionEnd } =
   useHighlightedInput({ text: body, language: toRef(props, 'resolvedLanguage') })
@@ -88,6 +105,13 @@ defineExpose({ focus: () => nextTick(() => textareaEl.value?.focus()) })
         input-class="ql-compose-name"
         :placeholder="$t('quickLookCompose.nameOptional')"
       />
+      <span v-if="isDraftKept" class="ql-compose-draft">{{ $t('quickLookCompose.draft') }}</span>
+      <template v-if="isAskingDiscard">
+        <span class="ql-compose-ask" role="status">{{ $t('quickLookCompose.discardDraft') }}</span>
+        <button class="btn btn-sm btn-danger ql-compose-discard" @click="emit('discard')">
+          {{ $t('quickLookCompose.discard') }}
+        </button>
+      </template>
       <button class="btn btn-primary btn-sm" :disabled="!canSave" @click="emit('save')">
         <AppIcon name="check" /> {{ isSaving ? $t('quickLookCompose.saving') : $t('common.save') }}
       </button>
@@ -129,14 +153,21 @@ defineExpose({ focus: () => nextTick(() => textareaEl.value?.focus()) })
       </div>
     </div>
 
-    <div class="ql-compose-foot band drag-band">
-      <LanguageSelect
-        v-model="language"
-        class="ql-compose-lang"
-        :resolved="resolvedLanguage"
-        :label="$t('quickLookCompose.language')"
-      />
-    </div>
+    <LauncherFooter
+      class="ql-compose-foot drag-band"
+      :line="footer"
+      :is-mac="isMac"
+      :language-name="languageName"
+    >
+      <template #lead>
+        <LanguageSelect
+          v-model="language"
+          class="ql-compose-lang"
+          :resolved="resolvedLanguage"
+          :label="$t('quickLookCompose.language')"
+        />
+      </template>
+    </LauncherFooter>
   </div>
 </template>
 

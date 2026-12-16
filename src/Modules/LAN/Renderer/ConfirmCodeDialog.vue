@@ -17,7 +17,7 @@ function close(): void {
 
 <template>
   <DialogShell
-    width="440px"
+    size="medium"
     :title="$t(isHolder ? 'lan.confirm.title' : 'lan.confirm.waitingTitle', { name: pairing.name })"
     :should-close-on-escape="false"
     @close="close"

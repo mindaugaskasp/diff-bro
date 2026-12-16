@@ -8,7 +8,7 @@ const emit = defineEmits<{ answer: [choice: 'save' | 'discard' | 'keep'] }>()
 
 <template>
   <DialogShell
-    width="380px"
+    size="small"
     :title="$t('settingsDialog.unsaved.title')"
     @close="emit('answer', 'keep')"
   >

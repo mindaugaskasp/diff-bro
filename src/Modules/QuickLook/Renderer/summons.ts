@@ -15,6 +15,7 @@ interface Parts {
     readonly cancel: () => void
   }
   readonly resets: readonly (() => void)[]
+  readonly start: (hasWork: boolean) => void
 }
 
 // A summons reads the library again and starts afresh, except where the
@@ -25,7 +26,9 @@ export function summons(parts: Parts): () => void {
   return () => {
     parts.reload()
     parts.unfade()
-    if (compose.isDirty.value || tools.convertTool.value !== null) return
+    const hasWork = compose.isDirty.value || tools.convertTool.value !== null
+    parts.start(hasWork)
+    if (hasWork) return
     query.value = ''
     for (const reset of [...parts.resets, tools.exitConvert, compose.cancel]) reset()
   }

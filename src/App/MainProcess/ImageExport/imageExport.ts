@@ -9,13 +9,15 @@ import {
 import { writeFile } from 'node:fs/promises'
 import { startImageExport } from '../../../Modules/ImageExport/index'
 import { pageMatcherOf } from '../Window/pageMatcherOf'
+import { type CoveredWindow, freezeFrame, thawFrame } from './frozenFrame'
 import { pickImageTarget } from './pickImageTarget'
 
 // A window as the camera asks it, by the members used.
-interface PhotographedWindow {
-  ['getContentSize'](): number[]
+interface PhotographedWindow extends CoveredWindow {
   ['getBounds'](): Rectangle
-  readonly webContents: { capturePage(area: Rectangle): Promise<NativeImage> }
+  readonly webContents: CoveredWindow['webContents'] & {
+    capturePage(area?: Rectangle): Promise<NativeImage>
+  }
 }
 
 type Page = NonNullable<ReturnType<Parameters<typeof startImageExport>[0]['pageOf']>>
@@ -48,6 +50,10 @@ function pageOf(shown: PhotographedWindow): Page {
         rows: (scaleFactor) => image.toBitmap({ scaleFactor }),
         png: (scaleFactor) => image.toPNG({ scaleFactor })
       }
+    },
+    freeze: async () => freezeFrame(shown),
+    thaw: (): void => {
+      thawFrame(shown)
     }
   }
 }

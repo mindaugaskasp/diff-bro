@@ -177,6 +177,9 @@ vi.mock(
     )
 )
 
+vi.mock('../../../src/App/MainProcess/Boot/separateDevProfile', () => ({
+  separateDevProfile: noting('dev profile')
+}))
 vi.mock('../../../src/App/MainProcess/Boot/applyHeadlessSwitches', () => ({
   applyHeadlessSwitches: noting('headless')
 }))

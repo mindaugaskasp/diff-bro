@@ -59,12 +59,20 @@ describe('the quick look window', () => {
     ])
   })
 
-  it('is placed, then sized, then shown and focused, off macOS', async () => {
+  it('is the card and a gutter for its shadow where it lets clicks through', async () => {
+    for (const platform of ['darwin', 'win32']) {
+      const chrome = chromeOf(await summonedOn({ platform }))
+      expect([chrome['width'], chrome['height']]).toEqual([800, 520])
+    }
+  })
+
+  it('is placed, then sized, then takes the pointer, then shown and focused, off macOS', async () => {
     const launcher = await summonedOn({ platform: 'win32' })
     expect(launcher.steps).toEqual([
       'setResizable true',
-      'setBounds {"x":340,"y":118,"width":760,"height":480}',
+      'setBounds {"x":320,"y":98,"width":800,"height":520}',
       'setResizable false',
+      'setIgnoreMouseEvents false',
       'show',
       'focus'
     ])

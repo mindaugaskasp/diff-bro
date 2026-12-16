@@ -16,6 +16,7 @@ interface Acting {
   readonly tools: ReturnType<typeof launcherTools>
   readonly compose: ReturnType<typeof useComposeSheet>
   readonly handoff: ReturnType<typeof useLauncherHandoff>
+  readonly start: (hasWork: boolean) => void
 }
 
 interface Actions {
@@ -23,8 +24,25 @@ interface Actions {
   open: (row: number) => void
   openFromSheet: () => Promise<void>
   startCompose: () => void
+  keepAsSnippet: (content: string, language: string) => void
   // A summons of the launcher.
   refresh: () => void
+}
+
+// New sheets, never over a library that could not be read: a save would replace it.
+function sheetStarters(acting: Acting): Pick<Actions, 'startCompose' | 'keepAsSnippet'> {
+  const { rows, compose } = acting
+  const isWritable = (): boolean => !rows.isLibraryUnreadable.value
+  return {
+    startCompose: (): void => {
+      if (isWritable()) compose.open({ name: acting.query.value.trim() })
+    },
+    keepAsSnippet: (content, language): void => {
+      if (!isWritable()) return
+      acting.tools.exitConvert()
+      compose.open({ content, language })
+    }
+  }
 }
 
 // What the launcher does with a row: choose it, open it in the main
@@ -36,11 +54,10 @@ export function launcherActions(acting: Acting): Actions {
       ports.openInMain({ kind: row.kind, id: row.id })
     })
   }
-  const startCompose = (): void => {
-    compose.open({ name: acting.query.value.trim() })
-  }
+  const { startCompose, keepAsSnippet } = sheetStarters(acting)
   return {
     startCompose,
+    keepAsSnippet,
     choose: rowChooser({ ...rows, ...acting.tools, startCompose, ...compose, openInMain }),
     open: (place): void => {
       const row = rows.results.value[place]

@@ -101,6 +101,8 @@ export interface Studio {
   readonly copied: Kept[]
   readonly dialogs: Fields[]
   readonly written: { path: string; bytes: string }[]
+  // The still frame laid over the window and lifted, in order.
+  readonly covers: string[]
 }
 
 // A picture as it was kept: its size, the scale it is shown at, and the
@@ -122,7 +124,8 @@ const newStudio = (): Studio => ({
   shots: [],
   copied: [],
   dialogs: [],
-  written: []
+  written: [],
+  covers: []
 })
 
 const world: { studio: Studio; handlers: Map<string, Listener> } = {
@@ -196,15 +199,43 @@ const keptOf = ({ width, height, scaleFactor, strips }: Kept): Kept => ({
 const pageWindow = {
   ['getContentSize']: (): [number, number] => world.studio.contentSize,
   ['getBounds']: (): Rect => ({ x: 0, y: 0, width: 1200, height: 800 }),
+  on: (): void => undefined,
+  off: (): void => undefined,
   webContents: {
-    capturePage: async (area: Rect): Promise<object> => {
+    on: (): void => undefined,
+    off: (): void => undefined,
+    capturePage: async (area?: Rect): Promise<object> => {
+      if (!area) return Promise.resolve({ still: true })
       world.studio.shots.push(area)
       return Promise.resolve(shotOf(area, world.studio.shots.length))
+    }
+  },
+  contentView: {
+    addChildView: (view: { describe: () => string }): void => {
+      world.studio.covers.push(`laid ${view.describe()}`)
+    },
+    removeChildView: (view: { describe: () => string }): void => {
+      world.studio.covers.push(`lifted ${view.describe()}`)
     }
   }
 }
 
+class StillView {
+  private image: unknown = null
+  private bounds: Rect | null = null
+  public setImage(image: unknown): void {
+    this.image = image
+  }
+  public setBounds(bounds: Rect): void {
+    this.bounds = bounds
+  }
+  public describe(): string {
+    return `${JSON.stringify(this.image)} ${JSON.stringify(this.bounds)}`
+  }
+}
+
 vi.mock('electron', () => ({
+  ImageView: StillView,
   ['BrowserWindow']: {
     fromWebContents: (): object | null => (world.studio.hasWindow ? pageWindow : null),
     // Main now finds the asking window among those open, by its page.
@@ -275,6 +306,8 @@ export interface Camera {
   copy: () => Promise<Refused | null>
   save: (name: unknown) => Promise<{ path: string } | { isCancelled: true } | Refused>
   forget: () => Promise<void>
+  freeze: () => Promise<Refused | null>
+  thaw: () => Promise<Refused | null>
 }
 
 type Answer = { ok: true; ['value']: unknown } | { ok: false; error: string }
@@ -312,6 +345,8 @@ export async function openCamera(given: Partial<Studio> = {}): Promise<Camera> {
     save: async (name) => savedAnswer(await ask('image:save', { name })),
     forget: async (): Promise<void> => {
       await ask('image:forget')
-    }
+    },
+    freeze: async () => refusalOf(await ask('image:freeze')),
+    thaw: async () => refusalOf(await ask('image:thaw'))
   }
 }

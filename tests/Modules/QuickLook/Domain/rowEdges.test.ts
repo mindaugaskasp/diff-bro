@@ -26,10 +26,13 @@ describe('a tool its own module has not', () => {
   it('is left out of the launcher', () => {
     const rows = convertRows({
       translate: (key) => key,
-      toolOf: (id) => (id === 'json' ? { icon: 'braces', kindKey: 'tools.kind.format' } : undefined)
+      toolOf: (id) =>
+        id === 'json'
+          ? { icon: 'braces', kindKey: 'tools.kind.format', hue: 'format', groupKey: 'g.format' }
+          : undefined
     })
-    expect(rows.map((row) => [row.id, row.icon, row.action])).toEqual([
-      ['json', 'braces', 'tools.kind.format']
+    expect(rows.map((row) => [row.id, row.icon, row.action, row.hue, row.groupKey])).toEqual([
+      ['json', 'braces', 'tools.kind.format', 'format', 'g.format']
     ])
   })
 })

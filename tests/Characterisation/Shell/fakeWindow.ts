@@ -54,7 +54,7 @@ export interface WindowFake {
   on(channel: string, listener: Listener): WindowFake
   once(channel: string, listener: Listener): WindowFake
   loadURL(url: string): Promise<void>
-  loadFile(path: string): Promise<void>
+  loadFile(path: string, options?: { readonly hash?: string }): Promise<void>
   show(): void
   hide(): void
   destroy(): void
@@ -68,6 +68,7 @@ export interface WindowFake {
   setResizable(): void
   setAlwaysOnTop(): void
   setVisibleOnAllWorkspaces(): void
+  setIgnoreMouseEvents(): void
   setBounds(bounds: Bounds): void
   ['getBounds'](): Bounds
   ['getNormalBounds'](): Bounds
@@ -173,8 +174,8 @@ function windowOf(options: WindowOptions): WindowFake {
       this.loadedUrl = url
       return Promise.resolve()
     },
-    async loadFile(path): Promise<void> {
-      this.loadedFile = path
+    async loadFile(path, loading): Promise<void> {
+      this.loadedFile = loading?.hash === undefined ? path : `${path}#${loading.hash}`
       return Promise.resolve()
     },
     show(): void {
@@ -202,6 +203,7 @@ function windowOf(options: WindowOptions): WindowFake {
     setResizable: recorder('setResizable'),
     setAlwaysOnTop: recorder('setAlwaysOnTop'),
     setVisibleOnAllWorkspaces: recorder('setVisibleOnAllWorkspaces'),
+    setIgnoreMouseEvents: recorder('setIgnoreMouseEvents'),
     setBounds(bounds): void {
       this.bounds = bounds
       this.steps.push(stepOf('setBounds', [bounds]))

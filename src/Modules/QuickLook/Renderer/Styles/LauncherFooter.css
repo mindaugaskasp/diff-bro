@@ -9,12 +9,24 @@
   white-space: nowrap;
   overflow: hidden;
 }
+.ql-foot-crumb {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-meta);
+}
+.ql-foot-hints {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-4);
+  overflow: hidden;
+}
 .ql-foot-hint {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-}
-.ql-foot-hint .ql-kbd:last-of-type {
-  margin-right: 2px;
 }

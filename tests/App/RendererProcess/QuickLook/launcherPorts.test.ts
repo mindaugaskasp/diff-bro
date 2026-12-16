@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   handoffPorts,
+  languageName,
   launcherPortsOf,
   launcherSources,
+  offeredTool,
   rowPaintOf
 } from '../../../../src/App/RendererProcess/QuickLook/launcherPorts'
+import { toolHue } from '../../../../src/Modules/TextTools/renderer'
 
 const library = {
   entries: [
@@ -47,6 +50,62 @@ describe('what the launcher lists', () => {
     expect(sources.recentTools()).toEqual(['json', 'xml'])
     localStorage.setItem('diffbro.settings', JSON.stringify({ recentTools: 'json' }))
     expect(sources.recentTools()).toEqual([])
+  })
+})
+
+describe('a tool as the launcher offers it', () => {
+  it('is the tool hued and grouped as the Tools panel shows it', () => {
+    const offered = offeredTool('uuid')
+    expect(offered?.hue).toBe(toolHue('uuid'))
+    expect(offered?.groupKey).toMatch(/\S/u)
+    expect(offered?.icon).toMatch(/\S/u)
+  })
+
+  it('is nothing for an id no tool has', () => {
+    expect(offeredTool('nope')).toBeUndefined()
+  })
+})
+
+describe('whether the library can be read', () => {
+  it('is readable with nothing stored, and with a library stored', () => {
+    const sources = launcherSources(library)
+    expect(sources.isLibraryUnreadable()).toBe(false)
+    localStorage.setItem('diffbro.snippets', JSON.stringify({ entries: [] }))
+    expect(sources.isLibraryUnreadable()).toBe(false)
+  })
+
+  it('is unreadable when what is stored does not parse, which leaves the window none', () => {
+    localStorage.setItem('diffbro.snippets', '{not json')
+    expect(launcherSources({ ...library, entries: [] }).isLibraryUnreadable()).toBe(true)
+  })
+
+  it('is not read again while the window holds snippets, for those were read', () => {
+    localStorage.setItem('diffbro.snippets', '{not json')
+    expect(launcherSources(library).isLibraryUnreadable()).toBe(false)
+  })
+})
+
+describe('the library the launcher writes to', () => {
+  it('is the window’s own, written to only while the stored library reads', () => {
+    const reload = vi.fn()
+    const { library: writing } = launcherPortsOf({ ...library, reload })
+    expect([writing.create, writing.update, writing.load, writing.reload]).toEqual([
+      library.create,
+      library.update,
+      library.load,
+      reload
+    ])
+    expect(writing.isWritable?.()).toBe(true)
+    localStorage.setItem('diffbro.snippets', '{ not json')
+    expect(writing.isWritable?.()).toBe(false)
+  })
+})
+
+describe('the name of a language', () => {
+  it('is its name in the catalogue, and plain text for one it does not know', () => {
+    expect(languageName('json')).toBe('JSON')
+    expect(languageName('')).toBe(languageName('plaintext'))
+    expect(languageName('klingon')).toBe(languageName('plaintext'))
   })
 })
 

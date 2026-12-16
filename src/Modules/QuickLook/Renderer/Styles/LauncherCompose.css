@@ -7,9 +7,27 @@
 }
 
 .ql-compose-head {
+  flex: none;
   gap: var(--space-2);
   padding: 0 var(--space-3);
-  height: calc(var(--band-row) + var(--space-2));
+  height: calc(var(--band-row) + var(--space-4));
+}
+.ql-compose-ask {
+  flex: none;
+  font-size: var(--font-sm);
+  color: var(--text-meta);
+}
+.ql-compose-draft {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: var(--chip-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--favorite) 18%, var(--bg-raised));
+  color: var(--text);
+  font-size: var(--font-xs);
+  font-weight: 500;
 }
 .ql-compose-back {
   flex: none;
@@ -26,11 +44,6 @@
   font-size: var(--font-lg);
   font-weight: 600;
   color: var(--text);
-}
-
-.ql-compose-foot {
-  gap: var(--space-3);
-  padding: var(--space-1) var(--space-4) var(--space-3);
 }
 
 .ql-compose-body {

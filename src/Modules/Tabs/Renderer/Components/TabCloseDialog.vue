@@ -20,7 +20,7 @@ const keys = computed(() => closePromptKeys(risky.value))
 
 <template>
   <DialogShell
-    :width="isMany ? '400px' : '340px'"
+    size="small"
     :title="$t(keys.titleKey)"
     :is-closable="false"
     @close="store.cancelClose()"

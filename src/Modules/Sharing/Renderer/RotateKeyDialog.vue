@@ -36,7 +36,7 @@ const close = (): void => {
 </script>
 
 <template>
-  <DialogShell width="460px" :title="$t('share.rotateKeyDialog.replaceMyKey')" @close="close">
+  <DialogShell size="medium" :title="$t('share.rotateKeyDialog.replaceMyKey')" @close="close">
     <template v-if="replacedBy">
       <i18n-t keypath="share.rotateKeyDialog.doneNote" tag="p" class="dialog-note">
         <template #fp

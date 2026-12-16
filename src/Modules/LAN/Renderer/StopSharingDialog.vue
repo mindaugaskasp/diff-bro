@@ -12,7 +12,7 @@ const waitingCount = computed(
 
 <template>
   <DialogShell
-    width="460px"
+    size="medium"
     :title="$t('lan.stop.title', { name: person.name })"
     @close="store.cancelStop()"
   >

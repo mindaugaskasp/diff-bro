@@ -7,7 +7,7 @@ defineProps<{ store: SharingStore }>()
 
 <template>
   <DialogShell
-    width="440px"
+    size="medium"
     :title="$t('lan.share.couldNotSend')"
     @close="store.closeSendFailure()"
   >

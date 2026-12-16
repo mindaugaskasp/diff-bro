@@ -73,12 +73,21 @@ describe('the fade before the launcher hides', () => {
   })
 
   it('a copy confirms, then fades the launcher out', async () => {
-    const { copy, copiedName, isClosing, hide } = handoff()
+    const { copy, copyCue, isClosing, hide } = handoff()
     await copy(0)
-    expect(copiedName.value).toBe('Alpha')
+    expect(copyCue.value).toEqual({ name: 'Alpha' })
     vi.advanceTimersByTime(900)
     expect(isClosing.value).toBe(true)
     vi.advanceTimersByTime(CLOSE_ANIM_MS)
     expect(hide).toHaveBeenCalledTimes(1)
+  })
+  it('a summons in the pause after a copy keeps the card it brought back', async () => {
+    const { copy, reset, isClosing, hide } = handoff()
+    await copy(0)
+    vi.advanceTimersByTime(300)
+    reset()
+    vi.advanceTimersByTime(2000)
+    expect(isClosing.value).toBe(false)
+    expect(hide).not.toHaveBeenCalled()
   })
 })

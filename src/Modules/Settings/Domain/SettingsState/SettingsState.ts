@@ -26,6 +26,7 @@ interface StoredSettings {
   // The tools last used, the latest first.
   recentTools: string[]
   quickLookShortcut: string
+  ['quickLookCompact']: boolean
   ['closeToTray']: boolean
 }
 

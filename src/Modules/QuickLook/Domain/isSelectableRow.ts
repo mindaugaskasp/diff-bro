@@ -1,4 +1,5 @@
-// The selection lands on any row but a label.
+const UNSELECTABLE = new Set(['label', 'notice'])
+
 export function isSelectableRow(row: { readonly kind: string } | undefined): boolean {
-  return row !== undefined && row.kind !== 'label'
+  return row !== undefined && !UNSELECTABLE.has(row.kind)
 }

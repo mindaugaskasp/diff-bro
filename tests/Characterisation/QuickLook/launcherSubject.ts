@@ -24,22 +24,34 @@ export interface Launcher {
   results: Ref<Row[]>
   current: Ref<Row | null>
   isToolsOpen: Ref<boolean>
+  isLibraryOpen: Ref<boolean>
   isCopied: Ref<boolean>
   isClosing: Ref<boolean>
-  copiedName: Ref<string>
-  convertTool: Ref<{ id: string; name: string; panel: string } | null>
-  lastTool: Ref<{ id: string; name: string; panel: string } | null>
+  copyCue: Ref<{ name: string } | 'refused' | null>
+  copiedIndex: Ref<number>
+  isDraftKept: Ref<boolean>
+  card: {
+    size: Ref<{ kind: 'bare' | 'fit' | 'full'; rows?: number }>
+    isCompact: Ref<boolean>
+    showFull: () => void
+    collapse: () => void
+  }
+  convertTool: Ref<{ id: string; name: string; panel: string; groupKey: string } | null>
+  lastTool: Ref<{ id: string; name: string; panel: string; groupKey: string } | null>
   compose: {
     isComposing: Ref<boolean>
     isDirty: Ref<boolean>
     name: Ref<string>
     body: Ref<string>
+    language: Ref<string>
     editingId: Ref<string | null>
   }
   choose: (row: number) => void
   open: (row: number) => void
   openFromSheet: () => Promise<void>
   copy: (row: number) => Promise<void>
+  take: (text: string, name: string) => Promise<void>
+  keepAsSnippet: (content: string, language: string) => void
   dismiss: () => void
   refresh: () => void
   exitConvert: () => void

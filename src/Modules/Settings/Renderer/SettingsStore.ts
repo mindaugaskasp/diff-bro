@@ -39,6 +39,7 @@ export interface StrictSwitches {
   setAutoCloseOldest: (isOn: unknown) => void
   setAutoBackup: (isOn: unknown) => void
   setCloseToTray: (isOn: unknown) => void
+  setQuickLookCompact: (isOn: unknown) => void
 }
 
 export interface SidebarActions {

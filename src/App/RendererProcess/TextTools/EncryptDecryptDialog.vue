@@ -50,6 +50,7 @@ function close(): void {
 
 <template>
   <DialogShell
+    size="large"
     is-resizable
     :is-maximized="settings.maximizeDialogs"
     :should-close-on-backdrop="!isHoldingInput"

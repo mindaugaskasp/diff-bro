@@ -14,6 +14,7 @@ export async function saveDraft(
   ...[library, editingId, draft]: [ComposeLibrary, string | null, Draft]
 ): Promise<string | null> {
   const { isContentChanged, ...fields } = draft
+  if (library.isWritable?.() === false) return null
   if (editingId === null) return library.create({ ...fields, tags: [] })
   await library.update(editingId, { ...fields, isContentChanged })
   return editingId

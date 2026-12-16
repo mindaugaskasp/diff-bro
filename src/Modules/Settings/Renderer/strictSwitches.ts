@@ -14,6 +14,11 @@ export function strictSwitches(): StrictSwitches & ThisType<SettingsSelf> {
     setCloseToTray(isOn): void {
       this.closeToTray = isOn === true
       this.persist()
+    },
+    // The launcher reads it at each summons.
+    setQuickLookCompact(isOn): void {
+      this.quickLookCompact = isOn === true
+      this.persist()
     }
   }
 }

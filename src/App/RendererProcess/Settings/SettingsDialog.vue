@@ -17,6 +17,7 @@ import {
   StorageSettings
 } from '../../../Modules/Settings/renderer'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
+import SettingToggle from '../../../Shared/Ui/Control/SettingToggle.vue'
 import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import { backupShelf } from '../Backup/backupShelf'
 import { ClaudeSettings } from '../Claude/claudeViews'
@@ -53,7 +54,7 @@ const { isDirty, asking } = draft
 
 <template>
   <DialogShell
-    width="1131px"
+    size="huge"
     tour="settings"
     :should-close-on-escape="false"
     :title="$t('settingsDialog.settings')"
@@ -93,6 +94,12 @@ const { isDirty, asking } = draft
             {{ $t('settingsDialog.aFloatingSearchThatFinds') }}
           </p>
           <ShortcutCapture :store="settings" :desk="shortcutDesk" />
+          <SettingToggle
+            :is-checked="settings.quickLookCompact"
+            @change="settings.setQuickLookCompact"
+          >
+            {{ $t('settingsDialog.startCompact') }}
+          </SettingToggle>
         </section>
 
         <DesktopSettings v-else-if="nav.page === 'desktop'" :store="settings" :login="loginItem" />

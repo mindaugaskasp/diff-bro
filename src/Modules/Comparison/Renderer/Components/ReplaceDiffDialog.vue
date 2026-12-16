@@ -39,7 +39,7 @@ async function replace(): Promise<void> {
 
 <template>
   <DialogShell
-    width="420px"
+    size="small"
     :title="$t('replaceDiffDialog.replaceCurrentComparison')"
     @close="cancel"
   >

@@ -62,21 +62,31 @@
   transition: none;
 }
 
-/* Drag-to-heighten: hit area on the top edge, unmarked until pointed at. */
+/* Drag-to-heighten: the top edge, marked by a handle at its middle. */
 .mmd-grip {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   z-index: 1;
-  height: 5px;
+  height: var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: row-resize;
   user-select: none;
   touch-action: none;
 }
-.mmd-grip:hover,
-.mmd-preview.resizing .mmd-grip {
-  background: color-mix(in srgb, var(--accent) 45%, transparent);
+.mmd-grip::after {
+  content: '';
+  width: var(--control-h);
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--btn-edge);
+}
+.mmd-grip:hover::after,
+.mmd-preview.resizing .mmd-grip::after {
+  background: var(--accent);
 }
 .mmd-preview.resizing {
   user-select: none;

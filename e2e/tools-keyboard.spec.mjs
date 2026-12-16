@@ -73,10 +73,13 @@ test('the launcher arrow chain reaches a tool, and the back button returns', asy
   await ql.waitForLoadState('domcontentloaded')
   await expect(ql.locator('.ql-input')).toBeVisible()
 
-  // ↓ to the collapsed Tools header, → to expand it.
+  // ↓ brings out the shelf, ↓ again to the collapsed Tools header, → to expand it.
+  await ql.keyboard.press('ArrowDown')
   const headerIndex = await ql
     .locator('.ql-res')
-    .evaluateAll((rows) => rows.findIndex((r) => r.classList.contains('section')))
+    .evaluateAll((rows) =>
+      rows.findIndex((r) => r.classList.contains('section') && r.textContent.includes('Tools'))
+    )
   for (let i = 0; i < headerIndex; i++) await ql.keyboard.press('ArrowDown')
   await expect(ql.locator('.ql-res.sel')).toContainText('Tools')
   await ql.keyboard.press('ArrowRight')
@@ -109,6 +112,13 @@ test('a tall tool panel scrolls with the arrow keys in the launcher', async ({ a
     page.evaluate(() => window.api.quickLookToggle())
   ])
   await ql.waitForLoadState('domcontentloaded')
+  await ql.locator('.ql-input').fill('Lines')
+  await ql.locator('.ql-input').press('ArrowRight')
+
+  const panel = ql.locator('.qc-panel')
+  await expect(panel).toBeVisible()
+  await expect(ql.locator('.ql')).toHaveAttribute('data-size', 'full')
+  // Shrunk once the panel has opened at full size, which a compact card fits the window to.
   await app.evaluate(({ BrowserWindow }) => {
     const launcher = BrowserWindow.getAllWindows().find((window) =>
       window.webContents.getURL().includes('quicklook')
@@ -116,17 +126,16 @@ test('a tall tool panel scrolls with the arrow keys in the launcher', async ({ a
     launcher.setMinimumSize(320, 200)
     launcher.setSize(760, 240)
   })
-  await ql.locator('.ql-input').fill('Lines')
-  await ql.locator('.ql-input').press('ArrowRight')
-
-  const panel = ql.locator('.qc-panel')
-  await expect(panel).toBeVisible()
+  await expect.poll(() => panel.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
   const room = await panel.evaluate((el) => el.scrollHeight - el.clientHeight)
   expect(room, 'the panel should overflow the launcher window').toBeGreaterThan(0)
 
   for (let i = 0; i < 12; i++) await ql.keyboard.press('ArrowDown')
   await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
 
+  const scrolled = await panel.evaluate((el) => el.scrollTop)
   await ql.keyboard.press('PageUp')
+  await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeLessThan(scrolled)
+  for (let i = 0; i < 4; i++) await ql.keyboard.press('PageUp')
   await expect.poll(() => panel.evaluate((el) => Math.round(el.scrollTop))).toBe(0)
 })

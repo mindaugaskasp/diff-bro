@@ -48,7 +48,7 @@ async function takeRow(index: number, side: string): Promise<void> {
 
 <template>
   <DialogShell
-    width="720px"
+    size="large"
     :title="$t('merge.conflictsTitle')"
     v-bind="testHook"
     @close="conflicts.dismiss()"

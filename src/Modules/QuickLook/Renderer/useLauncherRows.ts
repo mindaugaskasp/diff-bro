@@ -1,5 +1,6 @@
 import { type ComputedRef, type Ref, computed, ref, watch } from 'vue'
 import { rankedMatches } from '../../../Shared/Ui/Search/rankedMatches'
+import type { Fold } from '../Domain/foldHeader'
 import type { QuickLookRow } from '../Domain/QuickLookRow'
 import { selectableIndex } from '../Domain/selectableIndex'
 import type { LauncherSources } from './LauncherSources'
@@ -9,32 +10,45 @@ export interface LauncherRows {
   readonly results: ComputedRef<QuickLookRow[]>
   readonly current: ComputedRef<QuickLookRow | null>
   readonly isToolsOpen: Ref<boolean>
-  toggleTools: () => void
+  readonly isLibraryOpen: Ref<boolean>
+  readonly isLibraryUnreadable: Ref<boolean>
+  toggleFold: (fold: Fold) => void
   land: (row: number) => void
   reset: () => void
 }
 
-function rowsOf(...[sources, query, isToolsOpen]: [LauncherSources, Ref<string>, Ref<boolean>]): {
+interface Folds {
+  readonly isToolsOpen: Ref<boolean>
+  readonly isLibraryOpen: Ref<boolean>
+}
+
+function rowsOf(...[sources, query, folds]: [LauncherSources, Ref<string>, Folds]): {
   results: ComputedRef<QuickLookRow[]>
   toolRows: ComputedRef<QuickLookRow[]>
+  isUnreadable: Ref<boolean>
   reread: () => void
 } {
   const toolRows = computed(() => rankedMatches(query.value, sources.toolRows()))
   const recentTools = ref(sources.recentTools())
+  const isUnreadable = ref(sources.isLibraryUnreadable())
   const results = computed(() =>
     listedRows({
       query: query.value,
       matchedTools: toolRows.value,
       snippets: sources.snippetRows(),
-      isToolsOpen: isToolsOpen.value,
-      recentTools: recentTools.value
+      isToolsOpen: folds.isToolsOpen.value,
+      isLibraryOpen: folds.isLibraryOpen.value,
+      recentTools: recentTools.value,
+      isLibraryUnreadable: isUnreadable.value
     })
   )
   return {
     results,
     toolRows,
+    isUnreadable,
     reread: (): void => {
       recentTools.value = sources.recentTools()
+      isUnreadable.value = sources.isLibraryUnreadable()
     }
   }
 }
@@ -69,25 +83,29 @@ function followQuery(following: Following): void {
 export function useLauncherRows(
   ...[sources, query, selected]: [LauncherSources, Ref<string>, Ref<number>]
 ): LauncherRows {
-  const isToolsOpen = ref(false)
-  const { results, toolRows, reread } = rowsOf(sources, query, isToolsOpen)
+  const folds = { isToolsOpen: ref(false), isLibraryOpen: ref(false) }
+  const { results, toolRows, isUnreadable, reread } = rowsOf(sources, query, folds)
   const land = (row: number): void => {
     Object.assign(selected, { value: selectableIndex(results.value, row) })
   }
-  followQuery({ query, toolRows, isToolsOpen, results, selected, land })
+  const isOpen = (fold: Fold): Ref<boolean> =>
+    fold === 'tools' ? folds.isToolsOpen : folds.isLibraryOpen
+  followQuery({ query, toolRows, isToolsOpen: folds.isToolsOpen, results, selected, land })
   return {
     results,
     current: computed(() => results.value[selected.value] ?? null),
-    isToolsOpen,
+    ...folds,
+    isLibraryUnreadable: isUnreadable,
     land,
-    toggleTools: (): void => {
-      isToolsOpen.value = !isToolsOpen.value
-      if (isToolsOpen.value) return
-      Object.assign(selected, { value: results.value.findIndex((row) => row.kind === 'tools') })
+    toggleFold: (fold): void => {
+      isOpen(fold).value = !isOpen(fold).value
+      if (isOpen(fold).value) return
+      Object.assign(selected, { value: results.value.findIndex((row) => row.kind === fold) })
     },
     reset: (): void => {
       reread()
-      isToolsOpen.value = false
+      folds.isToolsOpen.value = false
+      folds.isLibraryOpen.value = false
       land(0)
     }
   }

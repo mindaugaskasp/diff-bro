@@ -79,13 +79,13 @@ Everything in detail: [features](docs/features.md).
 
 ## Build from source
 
-Needs **Node 22.23.5+**. The app is strict TypeScript: Electron, Vue 3 and Pinia,
+Needs **Node 22.24.0+**. The app is strict TypeScript: Electron, Vue 3 and Pinia,
 one folder per feature under `src/Modules/`, the shell in `src/App/` — see
 [Architecture](docs/architecture.md).
 
 ```bash
 npm install
-npm run dev      # run it
+npm run dev      # run it (own seeded profile, beside an installed Diff Bro)
 npm run check    # lint, types, architecture, tests at 100% coverage, build
 ```
 

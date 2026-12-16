@@ -266,8 +266,8 @@ describe('zoom', () => {
 })
 
 describe('the preview under the editor', () => {
-  it('is 180 high unless asked, never under 120, and leaves the editor three tenths of the column', () => {
-    expect([PREVIEW_H, PREVIEW_MIN]).toEqual([180, 120])
+  it('is 324 high unless asked, never under 120, and leaves the editor three tenths of the column', () => {
+    expect([PREVIEW_H, PREVIEW_MIN]).toEqual([324, 120])
     expect(clampPreviewHeight(200, 1000)).toBe(200)
     expect(clampPreviewHeight(50, 1000)).toBe(120)
     expect(clampPreviewHeight(900, 1000)).toBe(700)
@@ -279,7 +279,7 @@ describe('the preview under the editor', () => {
   it('rounds what is asked, and falls back for what is no number', () => {
     expect(clampPreviewHeight('250.6', 1000)).toBe(251)
     for (const odd of ['x', Number.NaN, undefined, Infinity])
-      expect(clampPreviewHeight(odd, 1000)).toBe(180)
+      expect(clampPreviewHeight(odd, 1000)).toBe(324)
   })
 
   it('reads the height kept from last time, whatever was stored', () => {
@@ -287,7 +287,7 @@ describe('the preview under the editor', () => {
     expect(storedPreviewHeight('{"height":10}')).toBe(120)
     expect(storedPreviewHeight('{"height":99999}')).toBe(99_999)
     for (const odd of [null, '{}', 'null', 'garbage', '{"height":"x"}'])
-      expect(storedPreviewHeight(odd)).toBe(180)
+      expect(storedPreviewHeight(odd)).toBe(324)
   })
 })
 

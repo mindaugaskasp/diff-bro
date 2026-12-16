@@ -42,7 +42,7 @@ const close = (): void => {
 
 <template>
   <DialogShell
-    width="420px"
+    size="medium"
     :title="$t('share.keyDialog.shareMyPublicKey')"
     :should-close-on-escape="false"
     @close="close"

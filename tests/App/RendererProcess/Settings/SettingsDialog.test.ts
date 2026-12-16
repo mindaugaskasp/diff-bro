@@ -86,6 +86,20 @@ describe('SettingsDialog', () => {
     expect(firstHeading(mounted)).toBe(heading)
   })
 
+  it('starts Quick look-up compact until the switch on the shortcuts pane is turned off', async () => {
+    const mounted = await mountOn('shortcuts')
+    const toggle = mounted
+      .findAll('.settings-pane .setting-toggle')
+      .find((row) => row.textContent.includes('Start compact'))
+    const box = toggle?.querySelector('input')
+    if (!box) throw new Error('no Start compact switch')
+    expect(box.checked).toBe(true)
+    box.checked = false
+    box.dispatchEvent(new Event('change'))
+    await mounted.settle()
+    expect(useSettingsStore().quickLookCompact).toBe(false)
+  })
+
   it('moves between pages and groups from its own navigation', async () => {
     const mounted = await mountOn('appearance')
     buttonNamed('Integrations').click()

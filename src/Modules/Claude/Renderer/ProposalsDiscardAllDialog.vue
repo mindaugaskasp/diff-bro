@@ -6,11 +6,7 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>()
 </script>
 
 <template>
-  <DialogShell
-    width="420px"
-    :title="$t('claude.proposals.discardAllTitle')"
-    @close="emit('cancel')"
-  >
+  <DialogShell size="small" :title="$t('claude.proposals.discardAllTitle')" @close="emit('cancel')">
     <p class="dialog-note">{{ $t('claude.proposals.discardAllNote', { n: count }) }}</p>
     <template #actions>
       <span class="spacer" />

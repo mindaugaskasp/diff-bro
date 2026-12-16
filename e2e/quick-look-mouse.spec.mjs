@@ -20,12 +20,15 @@ async function summon(app, page) {
   return ql
 }
 
+const toolsFold = (ql) => ql.locator('.ql-res.section', { hasText: 'Tools' })
+
 const row = (ql, name) => ql.locator('.ql-res:not(.ql-res-create)', { hasText: name })
 
 test('one click opens the Tools section and then a tool', async ({ app, page }) => {
   const ql = await summon(app, page)
 
-  await ql.locator('.ql-res.section').click()
+  await ql.locator('.ql-shelf').click()
+  await toolsFold(ql).click()
   await expect(ql.locator('.ql-res.sub').first()).toBeVisible()
 
   await ql.locator('.ql-input').fill('base64')
@@ -61,7 +64,8 @@ test('one click on a snippet hands it to the main window', async ({ app, page })
 test('a double-click opens a row once, not twice', async ({ app, page }) => {
   const ql = await summon(app, page)
 
-  await ql.locator('.ql-res.section').dblclick()
+  await ql.locator('.ql-shelf').click()
+  await toolsFold(ql).dblclick()
   await expect(ql.locator('.ql-res.sub').first()).toBeVisible()
 
   await ql.locator('.ql-input').fill('Doubled into being')

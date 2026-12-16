@@ -1,14 +1,21 @@
 import { BrowserWindow } from 'electron'
 import { join } from 'node:path'
-import { launcherSize, launcherSpaceBehavior } from '../../../Modules/QuickLook/index'
+import {
+  launcherGutter,
+  launcherSize,
+  launcherSpaceBehavior
+} from '../../../Modules/QuickLook/index'
 import { denyNavigation } from '../Security/denyNavigation'
 import { DEV_URL } from '../Window/devUrl'
 import { hardenedPreferences } from '../Security/hardenedPreferences'
+import { LAUNCHER_ROUTE } from './launcherRoute'
 
 function newLauncher(): BrowserWindow {
+  const card = launcherSize()
+  const gutter = launcherGutter(LAUNCHER_ROUTE) * 2
   return new BrowserWindow({
-    // The card is flat and fills the window, so these are its exact dimensions.
-    ...launcherSize(),
+    width: card.width + gutter,
+    height: card.height + gutter,
     show: false,
     frame: false,
     // Summoned over another app: without this macOS spends the first click on
@@ -45,7 +52,8 @@ export function buildLauncher(onBlur: (launcher: BrowserWindow) => void): Browse
   launcher.on('blur', () => {
     onBlur(launcher)
   })
-  if (DEV_URL) void launcher.loadURL(`${DEV_URL}/quicklook.html`)
-  else void launcher.loadFile(join(__dirname, '../renderer/quicklook.html'))
+  if (DEV_URL) void launcher.loadURL(`${DEV_URL}/quicklook.html#${LAUNCHER_ROUTE}`)
+  else
+    void launcher.loadFile(join(__dirname, '../renderer/quicklook.html'), { hash: LAUNCHER_ROUTE })
   return launcher
 }

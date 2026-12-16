@@ -85,13 +85,28 @@ describe('what a window loads', () => {
     expect(main.loadedFile).toMatch(/[/\\]renderer[/\\]index\.html$/)
     const quickLook = await openQuickLook()
     expect(quickLook.loadedUrl).toBeNull()
-    expect(quickLook.loadedFile).toMatch(/[/\\]renderer[/\\]quicklook\.html$/)
+    expect(quickLook.loadedFile).toMatch(/[/\\]renderer[/\\]quicklook\.html#native$/)
+  })
+
+  it('tells the quick look page how its card changes size', async () => {
+    for (const [platform, route] of [
+      ['linux', 'native'],
+      ['darwin', 'overlay'],
+      ['win32', 'overlay']
+    ] as const) {
+      expect((await openQuickLook(undefined, platform)).loadedFile).toMatch(
+        `quicklook.html#${route}`
+      )
+      expect((await openQuickLook(DEV_SERVER, platform)).loadedUrl).toBe(
+        `${DEV_SERVER}/quicklook.html#${route}`
+      )
+    }
   })
 
   it('is the dev server in a dev run', async () => {
     const main = await openMainWindow(DEV_SERVER)
     expect(main.loadedUrl).toBe(DEV_SERVER)
     expect(main.loadedFile).toBeNull()
-    expect((await openQuickLook(DEV_SERVER)).loadedUrl).toBe(`${DEV_SERVER}/quicklook.html`)
+    expect((await openQuickLook(DEV_SERVER)).loadedUrl).toBe(`${DEV_SERVER}/quicklook.html#native`)
   })
 })

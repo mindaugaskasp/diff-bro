@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { HashClient } from '../../../../../src/Modules/TextTools/Contract/HashClient'
 import QuickLookConvert from '../../../../../src/Modules/TextTools/Renderer/QuickLook/QuickLookConvert.vue'
+import { toolHue } from '../../../../../src/Modules/TextTools/Domain/ToolRegistry/toolHue'
 import { ok } from '../../../../../src/Shared/Kernel/ok'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
 import { type Panel, copyText, mountPart } from '../ToolPanel/toolPanel'
@@ -30,8 +31,8 @@ const openTool = (panel: string): Panel =>
     hashFile
   })
 
-const press = (target: Element, key: string): KeyboardEvent => {
-  const pressed = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+const press = (target: Element, key: string, chord: KeyboardEventInit = {}): KeyboardEvent => {
+  const pressed = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...chord })
   target.dispatchEvent(pressed)
   return pressed
 }
@@ -53,8 +54,38 @@ describe('QuickLookConvert', () => {
   it('focuses the panel itself when a tool it does not know has no field', async () => {
     const tool = openTool('unknown')
     await tool.settle()
-    expect(tool.find('svg.qc-ico', SVGElement).innerHTML).toContain('path')
+    expect(tool.find('.qc-ico svg', SVGElement).innerHTML).toContain('path')
     expect(document.activeElement).toBe(tool.find('.qc-panel'))
+  })
+
+  it('heads the tool with its icon in a well hued by its group, and Esc as a key', () => {
+    const tool = openTool('jwt')
+    const well = tool.find('.qc-head .qc-ico')
+    expect(well.classList.contains('glyph-well')).toBe(true)
+    expect(well.dataset['hue']).toBe(toolHue('jwt'))
+    expect(tool.find('.qc-head kbd.ql-kbd').textContent).toBe('Esc')
+  })
+
+  it('takes the output on Cmd or Ctrl and Enter, and keeps it on Cmd or Ctrl and S', () => {
+    const tool = openTool('lines')
+    const panel = tool.find('.qc-panel')
+    const taken = press(panel, 'Enter', { metaKey: true })
+    const kept = press(panel, 's', { ctrlKey: true })
+    expect([taken.defaultPrevented, kept.defaultPrevented]).toEqual([true, true])
+    expect(tool.emissions('take')).toEqual([[]])
+    expect(tool.emissions('keep')).toEqual([[]])
+  })
+
+  it('leaves other chords and a bare Enter to the panel', () => {
+    const tool = openTool('lines')
+    const panel = tool.find('.qc-panel')
+    const pressed = [
+      press(panel, 'Enter'),
+      press(panel, 'a', { metaKey: true }),
+      press(panel, 's', { ctrlKey: true, altKey: true })
+    ]
+    expect(pressed.map((key) => key.defaultPrevented)).toEqual([false, false, false])
+    expect([tool.emissions('take'), tool.emissions('keep')]).toEqual([[], []])
   })
 
   it('takes focus again each time it is shown, and not when hidden', async () => {

@@ -15,7 +15,7 @@ const isMenuOpen = ref(false)
 
 <template>
   <DialogShell
-    width="460px"
+    size="medium"
     :should-close-on-escape="!isMenuOpen"
     :title="
       $t(isSnippet ? 'lan.items.sharedSnippet' : 'lan.items.sharedDiff', { name: offer.from })

@@ -15,6 +15,8 @@ export interface Page {
   readonly scaleFactor: () => number
   // Null where the page gave nothing back.
   readonly shoot: (area: Rect) => Promise<Shot | null>
+  readonly freeze: () => Promise<void>
+  readonly thaw: () => void
 }
 
 // A finished picture, held in main.

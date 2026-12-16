@@ -27,7 +27,7 @@ onBeforeUnmount(() => {
 
 <template>
   <DialogShell
-    width="480px"
+    size="medium"
     :title="$t('share.trustedKeysDialog.trustedKeys')"
     :should-close-on-escape="false"
     @close="close"

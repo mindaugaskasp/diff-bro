@@ -204,9 +204,10 @@ describe('a summons', () => {
     expect([
       library.reload.mock.calls.length,
       launcher.query.value,
-      launcher.copiedName.value
-    ]).toEqual([1, '', ''])
-    expect(launcher.isToolsOpen.value).toBe(false)
+      launcher.copyCue.value,
+      launcher.copiedIndex.value
+    ]).toEqual([1, '', null, -1])
+    expect([launcher.isToolsOpen.value, launcher.isLibraryOpen.value]).toEqual([false, false])
   })
 
   it('keeps a draft with work in it, or a tool in use, and still reads the library', async () => {
@@ -216,8 +217,13 @@ describe('a summons', () => {
     await nextTick()
     launcher.choose(launcher.results.value.length - 1)
     launcher.compose.body.value = 'half a thought'
+    expect(launcher.isDraftKept.value).toBe(false)
     launcher.refresh()
-    expect([launcher.compose.isComposing.value, launcher.query.value]).toEqual([true, 'draft'])
+    expect([
+      launcher.compose.isComposing.value,
+      launcher.query.value,
+      launcher.isDraftKept.value
+    ]).toEqual([true, 'draft', true])
     launcher.compose.body.value = ''
     launcher.compose.name.value = 'draft'
     const other = launcherOver(libraryOf(LIBRARY))
@@ -320,9 +326,118 @@ describe('the keys of the launcher', () => {
     const launcher = launcherOver(libraryOf([entry('pinned', { favorite: true }), entry('plain')]))
     expect(launcher.current.value?.['id']).toBe('pinned')
     launcher.onKeydown(keyDown('ArrowDown'))
+    expect(launcher.current.value?.['id']).toBe('pinned')
+    launcher.onKeydown(keyDown('ArrowDown'))
     expect(launcher.current.value?.['id']).toBe('plain')
     launcher.onKeydown(keyDown('ArrowUp'))
     expect(launcher.current.value?.['id']).toBe('pinned')
+  })
+})
+
+const sizeOf = (launcher: Launcher): string => launcher.card.size.value.kind
+
+describe('the card', () => {
+  it('starts at the field alone, and the down arrow there brings out the shelf, selecting nothing new', () => {
+    const launcher = launcherOver(libraryOf(LIBRARY))
+    const selected = launcher.selected.value
+    expect(sizeOf(launcher)).toBe('bare')
+    const down = { key: 'ArrowDown', preventDefault: vi.fn() }
+    launcher.onKeydown(down)
+    expect([sizeOf(launcher), launcher.selected.value]).toEqual(['full', selected])
+    expect(down.preventDefault).toHaveBeenCalledTimes(1)
+    launcher.onKeydown(keyDown('ArrowDown'))
+    expect(launcher.selected.value).toBe(selected + 1)
+  })
+
+  it('grows to fit what is typed, and goes back to the field alone as it empties', async () => {
+    const launcher = launcherOver(libraryOf(LIBRARY))
+    launcher.query.value = 'notes'
+    await nextTick()
+    expect(launcher.card.size.value).toEqual({ kind: 'fit', rows: 2 })
+    launcher.query.value = ''
+    await nextTick()
+    expect(sizeOf(launcher)).toBe('bare')
+  })
+
+  it('is the whole card throughout where Start compact is off', async () => {
+    localStorage.setItem('diffbro.settings', JSON.stringify({ quickLookCompact: false }))
+    const launcher = launcherOver(libraryOf(LIBRARY))
+    launcher.query.value = 'notes'
+    await nextTick()
+    launcher.query.value = ''
+    await nextTick()
+    launcher.refresh()
+    expect([launcher.card.isCompact.value, sizeOf(launcher)]).toEqual([false, 'full'])
+  })
+
+  it('is the whole card while a tool is open, and comes back whole on a summons that keeps it', async () => {
+    const launcher = launcherOver(libraryOf(LIBRARY))
+    pick(launcher, '__tools__')
+    pick(launcher, 'json')
+    await nextTick()
+    expect(sizeOf(launcher)).toBe('full')
+    launcher.refresh()
+    expect(sizeOf(launcher)).toBe('full')
+    launcher.exitConvert()
+    launcher.refresh()
+    expect(sizeOf(launcher)).toBe('bare')
+  })
+
+  it('is put back to the field alone as it hides, ready for the next summons', async () => {
+    const launcher = launcherOver(libraryOf(LIBRARY))
+    launcher.card.showFull()
+    launcher.dismiss()
+    await vi.advanceTimersByTimeAsync(160)
+    expect([main.hidden, sizeOf(launcher)]).toEqual([1, 'bare'])
+  })
+})
+
+describe('the cue of a copy', () => {
+  it('names what was copied on its row, and goes as the selection or the query moves', async () => {
+    const launcher = launcherOver(libraryOf(LIBRARY))
+    const row = rowOf(launcher, 'notes')
+    await launcher.copy(row)
+    expect([launcher.copyCue.value, launcher.copiedIndex.value]).toEqual([{ name: 'notes' }, row])
+    launcher.selected.value = rowOf(launcher, 'flow')
+    await nextTick()
+    expect([launcher.copyCue.value, launcher.copiedIndex.value]).toEqual([null, -1])
+    await launcher.copy(row)
+    launcher.query.value = 'n'
+    await nextTick()
+    expect(launcher.copyCue.value).toBeNull()
+  })
+
+  it('puts the card away after the pause', async () => {
+    const launcher = launcherOver(libraryOf(LIBRARY))
+    await launcher.copy(rowOf(launcher, 'notes'))
+    await vi.advanceTimersByTimeAsync(600 + 160)
+    expect(main.hidden).toBe(1)
+  })
+})
+
+describe('the output of a tool', () => {
+  it('is copied under the name of the tool, with no row', async () => {
+    const launcher = launcherOver(libraryOf(LIBRARY))
+    await launcher.take('{"a": 1}', 'JSON')
+    expect([main.copied, launcher.copyCue.value, launcher.copiedIndex.value]).toEqual([
+      ['{"a": 1}'],
+      { name: 'JSON' },
+      -1
+    ])
+  })
+
+  it('is kept as a new snippet: the tool shuts and the sheet opens on it', () => {
+    const launcher = launcherOver(libraryOf(LIBRARY))
+    pick(launcher, '__tools__')
+    pick(launcher, 'json')
+    launcher.keepAsSnippet('{"a": 1}', 'json')
+    expect([
+      launcher.convertTool.value,
+      launcher.compose.isComposing.value,
+      launcher.compose.body.value,
+      launcher.compose.language.value,
+      launcher.compose.editingId.value
+    ]).toEqual([null, true, '{"a": 1}', 'json', null])
   })
 })
 

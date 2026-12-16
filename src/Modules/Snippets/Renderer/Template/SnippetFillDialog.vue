@@ -13,7 +13,7 @@ const marker = '{{…}}'
 
 <template>
   <DialogShell
-    width="440px"
+    size="medium"
     tour="fill-dialog"
     :title="$t('snippetFillDialog.fillInTitle', { name })"
     :should-close-on-escape="false"

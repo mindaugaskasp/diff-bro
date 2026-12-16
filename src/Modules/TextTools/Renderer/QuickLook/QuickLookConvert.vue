@@ -3,6 +3,8 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { CopyText } from '../../../../Shared/Ports/CopyText'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { isStepBack } from '../../../../Shared/Ui/Keyboard/isStepBack'
+import { isChord } from '../../../../Shared/Ui/Keyboard/rowChords'
+import { toolHue } from '../../Domain/ToolRegistry/toolHue'
 import type { HashClient } from '../../Contract/HashClient'
 import ToolBase64 from '../Base64/ToolBase64.vue'
 import ToolEpoch from '../Epoch/ToolEpoch.vue'
@@ -27,7 +29,7 @@ const props = withDefaults(
   }>(),
   { isVisible: true }
 )
-const emit = defineEmits<{ back: []; dismiss: [] }>()
+const emit = defineEmits<{ back: []; dismiss: []; take: []; keep: [] }>()
 
 const PANEL_ICONS: ReadonlyMap<string, string> = new Map([
   ['epoch', 'clock'],
@@ -42,6 +44,15 @@ const PANEL_ICONS: ReadonlyMap<string, string> = new Map([
   ['xml', 'code']
 ])
 const headIcon = computed(() => PANEL_ICONS.get(props.tool.panel) ?? 'wrench')
+const headHue = computed(() => toolHue(props.tool.panel))
+
+function onChord(pressed: KeyboardEvent): void {
+  const isTake = isChord(pressed, 'enter')
+  if (!isTake && !isChord(pressed, 's')) return
+  pressed.preventDefault()
+  if (isTake) emit('take')
+  else emit('keep')
+}
 
 const panelEl = ref<HTMLElement | null>(null)
 const { onKeydown: onPanelKeys } = usePanelScroll(panelEl)
@@ -67,7 +78,7 @@ watch(
 </script>
 
 <template>
-  <div class="qc" @keydown.escape="$emit('dismiss')" @keydown.left="stepBack">
+  <div class="qc" @keydown.escape="$emit('dismiss')" @keydown.left="stepBack" @keydown="onChord">
     <div class="qc-head band">
       <button
         class="btn btn-icon qc-back"
@@ -77,9 +88,11 @@ watch(
       >
         <AppIcon name="chevron-left" />
       </button>
-      <AppIcon :name="headIcon" class="qc-ico" />
+      <span class="glyph-well row-well qc-ico" :data-hue="headHue">
+        <AppIcon :name="headIcon" />
+      </span>
       <span class="qc-name">{{ tool.name }}</span>
-      <span class="qc-kbd">{{ $t('quickLookConvert.esc') }}</span>
+      <kbd class="ql-kbd">{{ $t('quickLookConvert.esc') }}</kbd>
     </div>
 
     <div ref="panelEl" class="qc-panel" tabindex="-1" @keydown="onPanelKeys">

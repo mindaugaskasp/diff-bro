@@ -1,11 +1,13 @@
-/* Moved out of QuickLook.css with the markup: scoped styles cannot reach a
-   child component, so the band carries its own sheet. */
 /* The search is the hero of the card: tall, large type, no box around it. */
 .ql-search {
+  flex: none;
   gap: var(--space-3);
   padding: 0 var(--space-4);
   height: calc(var(--band-row) + var(--space-4));
-  border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  border-bottom: 1px solid var(--card-rule);
+}
+.ql-search.bare {
+  border-bottom-color: transparent;
 }
 .ql-search-ico {
   color: var(--text-dim);

@@ -43,7 +43,7 @@ function chooseFileInstead(): void {
 
 <template>
   <DialogShell
-    width="360px"
+    size="small"
     :title="$t('share.addTrustedKeyDialog.addTrustedKey')"
     :should-close-on-escape="false"
     @close="store.cancelKey()"

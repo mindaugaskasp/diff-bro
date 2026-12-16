@@ -2,12 +2,14 @@ import {
   type LauncherPorts,
   type RowPaint,
   convertRows,
+  isUnreadableLibrary,
   snippetRows,
   type useComposeSheet,
   type useLauncherHandoff,
   type useLauncherRows
 } from '../../../Modules/QuickLook/renderer'
 import {
+  SNIPPET_LANGUAGES,
   TAGS_BEFORE_MORE,
   effectiveLanguage,
   isSecret,
@@ -16,11 +18,13 @@ import {
   rowColorId
 } from '../../../Modules/Snippets/renderer'
 import { rowKind } from '../../../Shared/Ui/Row/rowKind'
-import { toolById } from '../../../Modules/TextTools/renderer'
+import { TOOL_GROUPS, toolById, toolHue } from '../../../Modules/TextTools/renderer'
 import { storedSetting } from '../Persistence/storedSetting'
+import { storedText } from '../Persistence/storedText'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { detectSnippetLanguage } from '../Snippets/detectSnippetLanguage'
 import type { useSnippetStore } from '../Snippets/useSnippetStore'
+import { launcherSizing } from './launcherSizing'
 
 type Library = Parameters<typeof useComposeSheet>[0]['library'] & {
   readonly entries: ReturnType<typeof useSnippetStore>['entries']
@@ -33,11 +37,25 @@ function storedRecentTools(): readonly string[] {
   return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string') : []
 }
 
+const GROUP_OF = new Map(TOOL_GROUPS.flatMap((group) => group.ids.map((id) => [id, group])))
+
+export function offeredTool(
+  id: string
+): { icon: string; kindKey: string; hue: string; groupKey: string } | undefined {
+  const tool = toolById(id)
+  const group = GROUP_OF.get(id)
+  return tool && group
+    ? { icon: tool.icon, kindKey: tool.kindKey, hue: toolHue(id), groupKey: group.labelKey }
+    : undefined
+}
+
 // What the launcher's rows are made of.
 export const launcherSources = (library: Library): Parameters<typeof useLauncherRows>[0] => ({
   snippetRows: () => snippetRows(library.entries, { languageOf, isSecret }),
-  toolRows: () => convertRows({ translate: t, toolOf: toolById }),
-  recentTools: storedRecentTools
+  toolRows: () => convertRows({ translate: t, toolOf: offeredTool }),
+  recentTools: storedRecentTools,
+  isLibraryUnreadable: () =>
+    library.entries.length === 0 && isUnreadableLibrary(storedText('snippets'))
 })
 
 const composeLanguages = { detect: detectSnippetLanguage, resolve: effectiveLanguage }
@@ -56,14 +74,24 @@ export const handoffPorts = (library: Library): Parameters<typeof useLauncherHan
 export const launcherPortsOf = (
   library: Library & { readonly reload: () => void }
 ): LauncherPorts => ({
-  library,
+  library: {
+    create: library.create,
+    update: library.update,
+    load: library.load,
+    reload: library.reload,
+    isWritable: (): boolean => !isUnreadableLibrary(storedText('snippets'))
+  },
   sources: launcherSources(library),
   languages: composeLanguages,
   handoff: handoffPorts(library),
+  sizing: launcherSizing(),
   openInMain: (row): void => {
     void window.api.quickLookOpen({ kind: row.kind, id: row.id })
   }
 })
+
+export const languageName = (lang: string): string =>
+  t(SNIPPET_LANGUAGES.find((language) => language.id === lang)?.labelKey ?? 'language.plaintext')
 
 // How a row of the launcher is painted, as the sidebar paints it.
 export const rowPaintOf = (tagColor: RowPaint['tagColor']): RowPaint => ({

@@ -10,12 +10,15 @@ import {
   launcherRows
 } from './composablesSubject'
 
-const stored = vi.hoisted(() => ({ settings: {} }))
+const stored = vi.hoisted((): { settings: object; library: string | null } => ({
+  settings: {},
+  library: null
+}))
 vi.mock('../../../src/App/RendererProcess/Persistence/storedJson', () => ({
   ['storedJson']: (): unknown => stored.settings
 }))
 vi.mock('../../../src/App/RendererProcess/Persistence/storedText', () => ({
-  ['storedText']: (): null => null
+  ['storedText']: (name: string): string | null => (name === 'snippets' ? stored.library : null)
 }))
 vi.mock('../../../src/App/RendererProcess/Persistence/storeText', () => ({
   ['storeText']: (): void => undefined
@@ -235,6 +238,7 @@ const rowsOf = (
 describe('the rows of the launcher', () => {
   beforeEach(() => {
     stored.settings = {}
+    stored.library = null
   })
 
   it('rest the selection on the first row, never on the label above it', () => {
@@ -274,11 +278,52 @@ describe('the rows of the launcher', () => {
 
   it('put the selection back on the tools header as the tools close', () => {
     const rows = rowsOf([entry('a')])
-    rows.toggleTools()
+    rows.toggleFold('tools')
     expect(rows.isToolsOpen.value).toBe(true)
     rows.selected.value = rows.results.value.length - 1
-    rows.toggleTools()
+    rows.toggleFold('tools')
     expect([rows.isToolsOpen.value, rows.current.value?.['kind']]).toEqual([false, 'tools'])
+  })
+
+  it('fold all but the three edited last under the library, and put the selection back on it as it closes', () => {
+    const rows = rowsOf(
+      ['a', 'b', 'c', 'd', 'e'].map((id, age) => entry(id, { updatedAt: 9 - age }))
+    )
+    const header = rows.results.value.findIndex((row) => row['kind'] === 'library')
+    expect(rows.results.value[header]).toMatchObject({ id: '__library__', count: 2 })
+    rows.toggleFold('library')
+    expect(rows.isLibraryOpen.value).toBe(true)
+    expect(rows.results.value.slice(header + 1, header + 3)).toMatchObject([
+      { id: 'd', isFolded: true },
+      { id: 'e', isFolded: true }
+    ])
+    rows.selected.value = header + 2
+    rows.toggleFold('library')
+    expect([rows.isLibraryOpen.value, rows.current.value?.['kind']]).toEqual([false, 'library'])
+    rows.toggleFold('library')
+    rows.toggleFold('tools')
+    rows.reset()
+    expect([rows.isLibraryOpen.value, rows.isToolsOpen.value]).toEqual([false, false])
+  })
+
+  it('start an empty library on the row that creates, under a word on why', () => {
+    const rows = rowsOf([])
+    expect(rows.results.value[0]).toEqual({
+      kind: 'notice',
+      id: 'empty',
+      nameKey: 'quickLook.noSnippetsYet'
+    })
+    expect(rows.current.value).toEqual({ kind: 'create', id: '__create__', name: '' })
+  })
+
+  it('say the stored library cannot be read where it is no library, read again on reset', () => {
+    stored.library = '{"entries": ['
+    const rows = rowsOf([entry('a')])
+    expect(rows.results.value[0]?.['id']).toBe('unreadable')
+    stored.library = '{"entries": []}'
+    expect(rows.results.value[0]?.['id']).toBe('unreadable')
+    rows.reset()
+    expect(rows.results.value[0]).toMatchObject({ kind: 'label', id: 'recent' })
   })
 
   it('land on the row asked for or the next that can hold it, and go to the top on reset', () => {
@@ -287,7 +332,7 @@ describe('the rows of the launcher', () => {
     expect(rows.current.value?.['id']).toBe('a')
     rows.land(9)
     expect(rows.current.value?.['kind']).toBe('tools')
-    rows.toggleTools()
+    rows.toggleFold('tools')
     rows.reset()
     expect([rows.isToolsOpen.value, rows.current.value?.['id']]).toEqual([false, 'a'])
   })
@@ -612,11 +657,11 @@ describe('taking a snippet with a copy', () => {
     await taking.copy(0)
     expect([
       main.copied,
-      taking.copiedName.value,
+      taking.copyCue.value,
       taking.copiedIndex.value,
       taking.isCopied.value
-    ]).toEqual([['body of s1'], 'Deploy', 0, true])
-    await vi.advanceTimersByTimeAsync(349)
+    ]).toEqual([['body of s1'], { name: 'Deploy' }, 0, true])
+    await vi.advanceTimersByTimeAsync(599)
     expect(taking.isClosing.value).toBe(false)
     await vi.advanceTimersByTimeAsync(1)
     expect([taking.isClosing.value, main.hidden]).toEqual([true, 0])
@@ -624,16 +669,32 @@ describe('taking a snippet with a copy', () => {
     expect([taking.isClosing.value, main.hidden]).toEqual([true, 1])
   })
 
-  it('copies nothing for a tool, a missing row, a body that will not load, or a refused clipboard', async () => {
+  it('copies nothing and says nothing for a tool or a missing row', async () => {
     const taking = handoff(library, rows)
     await taking.copy(1)
     await taking.copy(9)
+    await vi.advanceTimersByTimeAsync(2000)
+    expect([main.copied, taking.copyCue.value, main.hidden]).toEqual([[], null, 0])
+  })
+
+  it('says a copy was refused where the body will not load or the clipboard refuses it, and stays', async () => {
+    const taking = handoff(library, rows)
     await taking.copy(2)
-    expect(main.copied).toEqual([])
+    expect([main.copied, taking.copyCue.value, taking.isCopied.value]).toEqual([
+      [],
+      'refused',
+      false
+    ])
     main.isRefusing = true
     await taking.copy(0)
     await vi.advanceTimersByTimeAsync(2000)
-    expect([main.copied, taking.copiedName.value, main.hidden]).toEqual([['body of s1'], '', 0])
+    expect([
+      main.copied,
+      taking.copyCue.value,
+      taking.copiedIndex.value,
+      taking.isClosing.value,
+      main.hidden
+    ]).toEqual([['body of s1'], 'refused', -1, false, 0])
   })
 
   it('fades once however often it is asked to while it fades', async () => {
@@ -644,18 +705,40 @@ describe('taking a snippet with a copy', () => {
     expect(main.hidden).toBe(1)
   })
 
-  it('names a copied range with no row, and hides after the same pause', async () => {
+  it('takes the output of a tool under its name with no row, and hides after the same pause', async () => {
     const taking = handoff(library, rows)
-    taking.confirmLine('lines 3–5')
-    expect([taking.copiedName.value, taking.copiedIndex.value, taking.isCopied.value]).toEqual([
-      'lines 3–5',
-      -1,
-      true
-    ])
-    await vi.advanceTimersByTimeAsync(509)
+    await taking.take('{"a": 1}', 'JSON')
+    expect([
+      main.copied,
+      taking.copyCue.value,
+      taking.copiedIndex.value,
+      taking.isCopied.value
+    ]).toEqual([['{"a": 1}'], { name: 'JSON' }, -1, true])
+    await vi.advanceTimersByTimeAsync(759)
     expect(main.hidden).toBe(0)
     await vi.advanceTimersByTimeAsync(1)
     expect(main.hidden).toBe(1)
+  })
+
+  it('says a refused take was refused, and stays', async () => {
+    main.isRefusing = true
+    const taking = handoff(library, rows)
+    await taking.take('text', 'JSON')
+    await vi.advanceTimersByTimeAsync(2000)
+    expect([taking.copyCue.value, main.hidden]).toEqual(['refused', 0])
+  })
+
+  it('drops the cue when the reader moves on, and stays for them', async () => {
+    const taking = handoff(library, rows)
+    await taking.copy(0)
+    taking.clearCue()
+    expect([taking.copyCue.value, taking.copiedIndex.value, taking.isCopied.value]).toEqual([
+      null,
+      -1,
+      false
+    ])
+    await vi.advanceTimersByTimeAsync(760)
+    expect(main.hidden).toBe(0)
   })
 
   it('forgets what was taken on reset', async () => {
@@ -663,8 +746,8 @@ describe('taking a snippet with a copy', () => {
     await taking.copy(0)
     taking.animateOut()
     taking.reset()
-    expect([taking.copiedName.value, taking.copiedIndex.value, taking.isClosing.value]).toEqual([
-      '',
+    expect([taking.copyCue.value, taking.copiedIndex.value, taking.isClosing.value]).toEqual([
+      null,
       -1,
       false
     ])

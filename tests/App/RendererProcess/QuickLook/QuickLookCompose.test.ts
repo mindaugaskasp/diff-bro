@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { FooterLine } from '../../../../src/Modules/QuickLook/Domain/FooterLine'
 import QuickLookCompose from '../../../../src/App/RendererProcess/QuickLook/QuickLookCompose.vue'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 
@@ -10,12 +11,23 @@ interface SheetState {
   readonly canSave?: boolean
   readonly canStepBack?: boolean
   readonly isSaving?: boolean
+  readonly isDraftKept?: boolean
+  readonly isMac?: boolean
+}
+
+const FOOTER: FooterLine = {
+  crumb: null,
+  hints: [
+    { key: 'modS', labelKey: 'common.save' },
+    { key: 'modEnter', labelKey: 'quickLookFooter.openInApp' }
+  ]
 }
 
 function mountSheet(state: SheetState = {}): Sheet {
   return mountComponent(QuickLookCompose, {
     name: 'Greeting',
     language: 'auto',
+    footer: FOOTER,
     ...state,
     body: state.body ?? 'hello'
   })
@@ -43,6 +55,32 @@ describe('QuickLookCompose', () => {
     expect(sheet.emissions('update:body')).toEqual([['hi there']])
     expect(sheet.emissions('update:name')).toEqual([['Hi']])
     expect(sheet.emissions('update:language')).toEqual([['json']])
+  })
+
+  it('keeps the language picker on the left of its footer, and the keys on the right', () => {
+    const sheet = mountSheet()
+    const foot = sheet.find('.ql-compose-foot')
+    expect(foot.querySelector('select.ql-compose-lang')).not.toBeNull()
+    expect(foot.querySelector('.ql-foot-crumb')).toBeNull()
+    expect(sheet.findAll('.ql-foot-hint').map((hint) => hint.textContent.trim())).toEqual([
+      'Ctrl+S Save',
+      'Ctrl+↵ Open in Diff Bro'
+    ])
+  })
+
+  it('spells the footer keys with ⌘ on a Mac', () => {
+    const sheet = mountSheet({ isMac: true })
+    expect(sheet.findAll('.ql-foot-hint .ql-kbd').map((key) => key.textContent)).toEqual([
+      '⌘S',
+      '⌘↵'
+    ])
+  })
+
+  it('marks a draft kept from an earlier summons', async () => {
+    const sheet = mountSheet()
+    expect(sheet.findAll('.ql-compose-draft')).toEqual([])
+    await sheet.setProps({ isDraftKept: true })
+    expect(sheet.find('.ql-compose-head .ql-compose-draft').textContent).toBe('Draft')
   })
 
   it('steps back and saves from its buttons', () => {

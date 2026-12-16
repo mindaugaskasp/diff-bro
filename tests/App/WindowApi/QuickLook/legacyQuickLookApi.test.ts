@@ -29,6 +29,16 @@ describe('legacyQuickLookApi', () => {
     ])
   })
 
+  it('tells main the card size and whether the pointer is over the card', async () => {
+    const { api, sent } = answering({ ok: true, value: null })
+    await expect(api.quickLookFit({ width: 640, height: 70 })).resolves.toBeUndefined()
+    await expect(api.quickLookPointer({ isOverCard: true })).resolves.toBeUndefined()
+    expect(sent).toEqual([
+      ['quicklook:fit', { width: 640, height: 70 }],
+      ['quicklook:pointer', { isOverCard: true }]
+    ])
+  })
+
   it('answers a new binding in the shape the shortcut setting reads', async () => {
     const bound = answering({ ok: true, value: null })
     await expect(bound.api.quickLookSetShortcut('Alt+K')).resolves.toEqual({ ok: true })

@@ -105,7 +105,7 @@ other is still running, and never predict what it will say.**
 >   store action
 > - new format → a `ComparisonAdapter` in
 >   `src/App/RendererProcess/Comparison/adapterFor.ts`; new modal →
->   `DialogShell` + `width`; new tool →
+>   `DialogShell` + a `size`; new tool →
 >   `src/Modules/TextTools/Domain/ToolRegistry/tools.ts` + `Tool*.vue`
 > - new shortcut → **both** the native menu (`src/App/MainProcess/AppMenu/`) and
 >   the in-app menu (`src/App/RendererProcess/AppMenu/`)

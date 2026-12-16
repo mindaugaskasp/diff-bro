@@ -89,7 +89,7 @@ function submit(): void {
   <!-- Normal case: at least one trusted recipient exists. -->
   <DialogShell
     v-if="isPicking"
-    width="452px"
+    size="medium"
     :title="$t(store.snippet ? 'lan.share.titleSnippet' : 'share.diffDialog.shareDiff')"
     :should-close-on-escape="false"
     @close="close"
@@ -134,7 +134,7 @@ function submit(): void {
   <!-- First-time setup: no trusted keys yet. -->
   <DialogShell
     v-else
-    width="400px"
+    size="medium"
     :title="$t('share.diffDialog.shareDiffOneTimeSetup')"
     @close="close"
   >

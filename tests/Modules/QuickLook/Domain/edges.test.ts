@@ -10,14 +10,20 @@ describe('a snippet row that says nothing of its language', () => {
     expect(rowMark({ kind: 'snippet' }, marking)).toEqual({
       icon: 'icon:',
       hue: 'snippet',
-      isBare: false
+      isBare: false,
+      badge: null
     })
   })
 })
 
 describe('a row that carries no icon', () => {
   it('leads with none', () => {
-    expect(rowMark({ kind: 'command' }, marking)).toEqual({ icon: '', hue: null, isBare: false })
+    expect(rowMark({ kind: 'command' }, marking)).toEqual({
+      icon: '',
+      hue: null,
+      isBare: false,
+      badge: null
+    })
     expect(rowMark({ kind: 'label' }, marking).icon).toBe('')
   })
 })

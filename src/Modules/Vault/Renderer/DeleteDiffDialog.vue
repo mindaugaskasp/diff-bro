@@ -11,7 +11,7 @@ const pending = computed(() => props.store.pendingDelete)
 <template>
   <DialogShell
     v-if="pending"
-    width="320px"
+    size="small"
     :title="$t('vaultCategoryDeleteDialog.deleteSavedDiff')"
     :is-closable="false"
     @close="store.cancelDelete()"

@@ -1,3 +1,4 @@
+import type { CardSizing } from './useCardSize'
 import type { ComposeLanguages, ComposeLibrary } from './ComposePorts'
 import type { HandoffPorts } from './HandoffPorts'
 import type { LauncherSources } from './LauncherSources'
@@ -13,6 +14,7 @@ export interface LauncherPorts {
   readonly sources: LauncherSources
   readonly languages: ComposeLanguages
   readonly handoff: HandoffPorts
+  readonly sizing: CardSizing
   // A row the main window shows, by its kind and id alone.
   readonly openInMain: (row: { readonly kind: string; readonly id: string }) => void
 }
