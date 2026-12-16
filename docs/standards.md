@@ -978,10 +978,12 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   launches with `launchApp(dir, { colorScheme: 'no-override' })` and sets
   `nativeTheme.themeSource` (`tests/e2e/Modules/Settings/systemTheme.spec.ts`).
 - **E2E runs in parallel, and `--user-data-dir` is only half of what isolates a
-  run.** Files are distributed across `E2E_WORKERS` workers (`DEFAULT_WORKERS`
+  run.** Tests are distributed across `E2E_WORKERS` workers (`DEFAULT_WORKERS`
   in `tests/e2e/Support/workerEnv.ts` is the only place the number is written — the display
-  pool reads the same constant). Parallel by FILE, so the order inside a spec is
-  kept: the relaunch specs depend on it. Three globals a launched app reaches sit
+  pool reads the same constant), and across CI shards, test by test
+  (`fullyParallel`). A spec whose tests depend on each other, such as a relaunch
+  spec, keeps them in file order in one worker with
+  `test.describe.configure({ mode: 'default' })`. Three globals a launched app reaches sit
   OUTSIDE userData, and `tests/e2e/Support/workerEnv.ts` scopes each to what it belongs to:
   - `TMPDIR` and `HOME` are per **profile**, created inside the userData dir.
     The Clipboard module's launch sweep deletes every `diffbro-clipboard-*` dir in the temp dir on
