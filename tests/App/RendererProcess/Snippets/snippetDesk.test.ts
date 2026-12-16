@@ -73,3 +73,13 @@ describe('snippetDesk', () => {
     expect([rows.lastCreatedRowId, rows.sidebarTags]).toEqual(['snippet-1', ['home']])
   })
 })
+
+describe('snippetDesk, over a library that could not be read', () => {
+  it('says it cannot be read while what is stored does not parse, and shows the notice in the sidebar', () => {
+    expect(snippetDesk.isLibraryUnreadable?.()).toBe(false)
+    localStorage.setItem('diffbro.snippets', '{ not json')
+    expect(snippetDesk.isLibraryUnreadable?.()).toBe(true)
+    snippetDesk.notify?.('cannot read it')
+    expect(useUiStore().sidebarNotice).toBe('cannot read it')
+  })
+})

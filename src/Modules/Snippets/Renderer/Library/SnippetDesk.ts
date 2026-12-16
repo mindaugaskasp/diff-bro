@@ -37,4 +37,7 @@ export interface SnippetDesk {
   // a tag with no chip left.
   readonly forgetSidebarTag: (tag: string) => void
   readonly savedDiffs: TaggedDiffs
+  // What is stored is there but no library: a write would replace it.
+  readonly isLibraryUnreadable?: () => boolean
+  readonly notify?: (text: string) => void
 }

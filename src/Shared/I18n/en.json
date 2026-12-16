@@ -1607,7 +1607,8 @@
     "exampleMermaidDiagramV2": "Example — Mermaid diagram, v2",
     "exampleClaudeReviewPrompt": "Example — Claude review prompt",
     "signedButNotByAny": "Signed, but not by any of your trusted keys — treat these snippets as untrusted.",
-    "signedByTrustedKey": "Signed by trusted key “{label}”."
+    "signedByTrustedKey": "Signed by trusted key “{label}”.",
+    "libraryUnreadable": "Can’t read the snippet library, so this change isn’t saved."
   },
   "vaultNotices": {
     "untitledDiff": "Untitled diff"

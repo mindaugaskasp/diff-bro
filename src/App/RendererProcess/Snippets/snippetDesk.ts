@@ -1,8 +1,10 @@
+import { isUnreadableLibrary } from '../../../Modules/QuickLook/renderer'
 import type { SnippetDesk } from '../../../Modules/Snippets/renderer'
 import { snippetBinding } from '../../../Modules/Vault/renderer'
 import { useUiStore } from '../Window/useUiStore'
 import { detectSnippetLanguage } from './detectSnippetLanguage'
 import { refusalText } from '../Sharing/refusalText'
+import { storedText } from '../Persistence/storedText'
 import { vaultStore } from '../Vault/vaultStoreRef'
 
 // The legacy UI store, by what the library reaches. Its own type is inferred
@@ -10,6 +12,7 @@ import { vaultStore } from '../Vault/vaultStoreRef'
 interface Rows {
   sidebarTags: string[]
   markNewRow(id: string, panel: string): void
+  showSidebarNotice(text: string): void
 }
 
 const rows = (): Rows => useUiStore()
@@ -44,5 +47,9 @@ export const snippetDesk: SnippetDesk = {
   forgetSidebarTag: (tag): void => {
     rows().sidebarTags = rows().sidebarTags.filter((kept) => kept !== tag)
   },
-  savedDiffs
+  savedDiffs,
+  isLibraryUnreadable: () => isUnreadableLibrary(storedText('snippets')),
+  notify: (text): void => {
+    rows().showSidebarNotice(text)
+  }
 }
