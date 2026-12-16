@@ -173,7 +173,11 @@ jobs:
       - name: Run end-to-end tests
         # job-total, not a literal: the shard count can only be wrong in one
         # place, and adding a shard to the matrix is the whole edit.
-        run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: |
+          echo "DIAG cpu: $(nproc) x $(lscpu | sed -n 's/^Model name: *//p')"
+          vmstat 5 > vmstat.log &
+          npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+          echo "DIAG vmstat (us sy id wa):"; awk 'NR>2 {print $13, $14, $15, $16}' vmstat.log | awk '{us+=$1; sy+=$2; id+=$3; wa+=$4; n++} END {printf "DIAG avg us %.0f sy %.0f id %.0f wa %.0f over %d samples\n", us/n, sy/n, id/n, wa/n, n}'
       - name: Packaged app starts clean
         if: matrix.shard == 1
         env:
