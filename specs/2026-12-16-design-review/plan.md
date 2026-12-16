@@ -84,3 +84,12 @@ sweep probe (`make theme-sweep`):
 
 None of README.md, docs/security.md or docs/standards.md describes these surfaces
 at this level. The LAN spec's decision row is amended in place.
+
+## Verification (2026-12-16)
+
+- `make e2e` equivalent in the container: 942 passed, 10 skipped (the macOS-gated and perf specs).
+- Theme sweep: 6680 measurements across 20 themes, none under floor. New probes: the open segment
+  on its track (dialog and sidebar), the start tiles, the setting note, the recipient status, the
+  Home and Quick Look tag words, and the Format control. The dialog segment's step on light is
+  1.15, exactly the floor; every other theme is 1.19 or more.
+- `npm run check`: green, coverage 100% statements, branches, functions and lines.
