@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const world = vi.hoisted(() => ({
@@ -31,7 +32,7 @@ beforeEach(() => {
 describe('a dev run’s profile', () => {
   it('is its own folder beside the installed app’s', async () => {
     await runWith('http://localhost:5173')
-    expect(world.paths.get('userData')).toBe('/home/me/.config/diffbro-dev')
+    expect(world.paths.get('userData')).toBe(join('/home/me/.config', 'diffbro-dev'))
   })
 
   it('is left alone for a build, and for a run that names its own folder', async () => {
