@@ -27,7 +27,7 @@ const outlet = computed(() =>
     isReading: store.readingSide !== null
   })
 )
-const viewerKind = computed(() => (outlet.value === 'viewers' ? store.comparableKind() : 'text'))
+const viewerKind = computed(() => store.comparableKind())
 const waitingSide = computed(() => (outlet.value === 'waiting' ? loadedSide.value : null))
 </script>
 

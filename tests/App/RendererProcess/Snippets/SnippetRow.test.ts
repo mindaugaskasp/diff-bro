@@ -93,6 +93,13 @@ describe('SnippetRow acting', () => {
     expect(useUiStore().rowColorMenu).toEqual({ id: 's1', x: 12, y: 34 })
   })
 
+  it('leaves Alt+Up alone outside a list that reorders', () => {
+    const mounted = rowFor(listedSnippet('s1'))
+    const pressed = new KeyboardEvent('keydown', { key: 'ArrowUp', altKey: true, cancelable: true })
+    mounted.find('li.row').dispatchEvent(pressed)
+    expect(pressed.defaultPrevented).toBe(false)
+  })
+
   it('opens the colour menu under the row from the keyboard, which gives no pointer', () => {
     const mounted = rowFor(listedSnippet('s1'))
     const row = mounted.find('li.row')
