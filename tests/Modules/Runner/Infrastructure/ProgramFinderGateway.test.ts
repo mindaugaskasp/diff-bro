@@ -58,4 +58,24 @@ describe('ProgramFinderGateway', () => {
     expect(asked).toEqual(['php /usr/bin/php'])
     expect(finder.isProgram('/usr/bin/php')).toBe(true)
   })
+
+  it('lists programs in PATH order, so a newer copy elsewhere never outranks the one on PATH', async () => {
+    const versions = new Map([
+      ['/opt/old/bin/python3', '3.9.0'],
+      ['/usr/bin/python3', '3.12.0']
+    ])
+    const finder = new ProgramFinderGateway({
+      machine: (): Place => ({
+        platform: 'linux',
+        env: { PATH: '/opt/old/bin' },
+        home: '/home/me'
+      }),
+      files: { ...files, isProgram: (path: string): boolean => versions.has(path) },
+      versionOf: (exe): Promise<string | null> => Promise.resolve(versions.get(exe) ?? null)
+    })
+    expect((await finder.find('python')).map((program) => program.path)).toEqual([
+      '/opt/old/bin/python3',
+      '/usr/bin/python3'
+    ])
+  })
 })

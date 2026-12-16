@@ -426,8 +426,9 @@ app reaches that command.
 ## Running a snippet
 
 Off by default. Settings ▸ Integrations ▸ Languages enables PHP, Python or curl: main
-asks first, then looks for the program itself and takes the newest version it
-finds, or opens its own file dialog when it finds none. Every program must
+asks first, then looks for the program itself and takes the first it finds in
+`PATH` order (the one a shell would run), or opens its own file dialog when it
+finds none. Every program must
 answer `--version` as that language.
 
 Detection runs only after that confirm, or from Find again while the language is
@@ -436,7 +437,9 @@ candidate. Main reads the `PATH` dirs and fixed per-OS dirs with `fs` (Homebrew
 included, since an app started from the macOS Dock gets a minimal `PATH`); it
 never starts a shell to search. It skips, without running them, the Windows
 Store's `WindowsApps\python.exe` alias and macOS's `/usr/bin/python3` when the
-Command Line Tools are missing: each opens an installer.
+Command Line Tools are missing: each opens an installer. On Windows it does not
+look in folders at the root of `C:` (`C:\php`, `C:\xampp`, `C:\laragon`), which
+any user of the machine may create; Browse… still reaches them.
 
 Turning a language off keeps its program, and turning it on again reuses it. If
 it has gone, main looks again and says which one it found.
