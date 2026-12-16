@@ -24,10 +24,13 @@ import { useVaultStore } from './useVaultStore'
 type SavedDiff = ReturnType<ReturnType<typeof useVaultStore>['ownActive']>[number]
 
 // Which reorderable list the row is in, and where in the whole group.
-const props = withDefaults(defineProps<{ entry: SavedDiff; group?: string; index?: number }>(), {
-  group: '',
-  index: -1
-})
+const props = withDefaults(
+  defineProps<{ entry: SavedDiff; group?: string; index?: number | undefined }>(),
+  {
+    group: '',
+    index: -1
+  }
+)
 
 const vault = useVaultStore()
 const reorder = injectRowReorder()

@@ -16,7 +16,7 @@ afterEach(() => {
 
 const subscription = (): { dispose: () => void } => ({ dispose: vi.fn() })
 
-function fakeEditor(): { updateOptions: ReturnType<typeof vi.fn> } {
+function fakeEditor(): { updateOptions: ReturnType<typeof vi.fn> } & Record<string, unknown> {
   return {
     updateOptions: vi.fn(),
     ['getModel']: (): null => null,

@@ -112,6 +112,28 @@ describe('SnippetsPanel reordering', () => {
     expect(useUiStore().lastMovedRowId).toBe('a')
   })
 
+  it('moves a row on the first drag in a library from before rows had an order', async () => {
+    const unordered = ['a', 'b', 'c'].map((id, shown) =>
+      listedSnippet(id, { name: id.toUpperCase(), createdAt: 100 - shown })
+    )
+    const mounted = panel(unordered)
+    drag(rowOf(mounted, 'a'), 'dragstart')
+    drag(rowOf(mounted, 'b'), 'dragover')
+    drag(rowOf(mounted, 'b'), 'drop')
+    await mounted.settle()
+    expect(names(mounted)).toEqual(['B', 'A', 'C'])
+  })
+
+  it('orders the library once per render, not once per row', () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const store = useSnippetStore()
+    store.entries = Array.from({ length: 50 }, (_unused, row) => listedSnippet(`r${String(row)}`))
+    const ordered = vi.spyOn(store, 'others')
+    mountComponent(SnippetsPanel, {}, { api: libraryApi(), pinia })
+    expect(ordered.mock.calls.length).toBeLessThanOrEqual(2)
+  })
+
   it('marks nothing moved when the dragged row left the library mid-drag', async () => {
     const mounted = panel([...LIBRARY.slice(0, 3), listedSnippet('d', { order: 3 })])
     drag(rowOf(mounted, 'd'), 'dragstart')

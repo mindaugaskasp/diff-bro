@@ -27,7 +27,7 @@ const props = withDefaults(
     isFavorite?: boolean
     // Which reorderable group this row is in, and where in the full group.
     group?: string
-    index?: number
+    index?: number | undefined
   }>(),
   { isFavorite: false, group: '', index: -1 }
 )

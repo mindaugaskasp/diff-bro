@@ -37,8 +37,7 @@ const storeGroup = (entry: SavedEntry): (typeof DIFF_GROUPS.own)[number] =>
   DIFF_GROUPS.own[entry.favorite ? 0 : 1]
 const groupOf = (...[entry, section]: [SavedEntry, string]): string =>
   `${storeGroup(entry)}|${section}`
-const indexOf = (entry: SavedEntry): number =>
-  vault[storeGroup(entry)]().findIndex((row) => row.id === entry.id)
+const places = computed(() => new Map(rows.value.map((row) => [row.entry.id, row.index])))
 const reorder = provideRowReorder((group, from, onto) => {
   const moved = vault.reorder(group.replace(/\|.*/su, ''), from, onto)
   if (moved !== null) shell.markMovedRow(moved)
@@ -118,7 +117,11 @@ const newComparison = (): void => void tabs.newTab({ paste: true })
         @manage="$emit('manageTag', $event)"
       >
         <template #row="{ item: entry, section }">
-          <SavedDiffRow :entry="entry" :group="groupOf(entry, section)" :index="indexOf(entry)" />
+          <SavedDiffRow
+            :entry="entry"
+            :group="groupOf(entry, section)"
+            :index="places.get(entry.id)"
+          />
         </template>
       </TagTree>
     </div>
