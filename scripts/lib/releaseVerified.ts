@@ -8,8 +8,17 @@ export interface ReleaseVerdict {
   readonly why: string
 }
 
-const OURS = /^(quick|check|packaged|e2e)\b/
-const REQUIRED = ['check (ubuntu', 'check (windows', 'packaged', 'e2e (']
+const OURS = /^(check|packaged|e2e)\b/
+// Every part of ci.yml's check matrix by name: one missing part is untested code.
+const REQUIRED = [
+  'check (ubuntu, guards)',
+  'check (ubuntu, tests)',
+  'check (windows, guards)',
+  'check (windows, tests 1/2)',
+  'check (windows, tests 2/2)',
+  'packaged',
+  'e2e ('
+]
 
 // Judges CI on the tagged commit itself, so nothing is assumed about how it was merged.
 export function releaseVerdict(checkRuns: readonly CheckRun[]): ReleaseVerdict {

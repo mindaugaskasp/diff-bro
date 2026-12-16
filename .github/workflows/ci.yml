@@ -10,38 +10,33 @@ on:
     branches: [main]
 
 jobs:
-  # The first signal, in about 90 s: lint, the guards and the unit tests, without
-  # coverage or a build. `check` below still runs the whole gate.
-  quick:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22.24.0
-          cache: npm
-      - run: npm install -g npm@11 --no-fund --no-audit
-      - run: npm ci --no-fund
-      - run: npm run check:static
-      - run: npm test
-
-  # Both platforms the app ships on. Windows is here because the release build
-  # used to be the ONLY job that ran `npm run check` there, and v0.4.10 walked
-  # into three Windows-only failures one tag at a time — a deprecation the
-  # allowlist did not cover, a CRLF checkout that made a generated file read as
-  # stale, and `npx` (a .cmd there) that execFileSync cannot spawn. None could
-  # fail a PR. All three would have.
+  # `npm run check`, split so its parts run side by side, on the platforms the
+  # app ships on. macOS is NOT here: the release build covers it, and it would
+  # re-prove what ubuntu does.
   #
-  # macOS is deliberately NOT here: it shares Windows' nothing and the release
-  # build covers it, so it would double the bill to re-prove what ubuntu does.
+  # ESLint and typecheck read the same LF text under the same config on every
+  # OS, so ubuntu alone runs them (its case-sensitive filesystem is the stricter
+  # one for import paths). Windows runs what can break there and only there:
+  # the script guards (v0.4.10 met an `npx` .cmd that execFileSync cannot spawn,
+  # a CRLF checkout read as stale, an install deprecation), the unit tests, and
+  # the ESLint config loading at all. The build is proven by e2e-build on
+  # ubuntu and by `packaged`, which builds and launches the real exe.
   check:
+    name: check (${{ matrix.part }})
     runs-on: ${{ matrix.os }}
     strategy:
-      # Both report. The whole point is seeing WHICH platform broke, and a
-      # cancelled sibling hides that.
+      # Every part reports: a cancelled sibling hides which one broke.
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          - { part: 'ubuntu, guards', os: ubuntu-latest, run: npm run check:static }
+          # Coverage is a measurement, not a test: its floors are held here only.
+          - { part: 'ubuntu, tests', os: ubuntu-latest, run: npm run test:coverage }
+          - part: 'windows, guards'
+            os: windows-latest
+            run: npm run check:guards && npx eslint --print-config eslint.config.ts > /dev/null
+          - { part: 'windows, tests 1/2', os: windows-latest, run: npx vitest run --shard=1/2 }
+          - { part: 'windows, tests 2/2', os: windows-latest, run: npx vitest run --shard=2/2 }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -49,34 +44,19 @@ jobs:
           node-version: 22.24.0
           cache: npm
       - run: npm install -g npm@11 --no-fund --no-audit
-      # Captured so the guard below sees it. The guard used to run ONLY in the
-      # release workflow, so a new upstream deprecation passed every PR and then
-      # failed the tagged build — which is how v0.4.10 broke on a glob@10 notice
-      # that had been in the tree since the i18n plugin landed.
-      #
-      # `shell: bash` because the pipe and 2>&1 are written for it; the Windows
-      # runner would otherwise take this as PowerShell, where they do not mean
-      # the same thing.
+      # Captured so the guard below sees it: a new upstream deprecation used to
+      # pass every PR and then fail the tagged build (v0.4.10, glob@10).
+      # `shell: bash`, or Windows reads the pipe and 2>&1 as PowerShell.
       - name: Install dependencies
         shell: bash
         run: npm ci --no-fund 2>&1 | tee npm-ci.log
       - name: Guard against unexpected install warnings
+        if: endsWith(matrix.part, 'guards')
         shell: bash
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/checkInstallWarnings.ts npm-ci.log
-      - name: The whole gate
-        if: runner.os != 'Windows'
-        run: npm run check
-      # Every test and guard, without coverage instrumentation: coverage is a
-      # measurement, not a test, and its floors are enforced on ubuntu above.
-      - name: Guards and lint
-        if: runner.os == 'Windows'
-        run: npm run check:static
-      - name: Unit tests, without coverage
-        if: runner.os == 'Windows'
-        run: npm test
-      - name: Build
-        if: runner.os == 'Windows'
-        run: npm run build
+      - name: ${{ matrix.part }}
+        shell: bash
+        run: ${{ matrix.run }}
 
   # Packages the real exe and launches it, in parallel with check rather than after it.
   packaged:
@@ -129,21 +109,19 @@ jobs:
   # E2E is the behavioural source of truth. It gates pull requests, and it runs
   # again on the merge commit: that is the commit a release tags, and the release
   # reuses this result instead of re-running it (scripts/releaseVerified.ts).
-  # Not `needs: e2e-build`: a shard sets itself up while the bundle builds, then
-  # waits for it (scripts/e2e-await-bundle.sh), so the two overlap.
+  # `needs`, not a shard waiting on a runner for the bundle: on the free plan's
+  # ~20 concurrent jobs, waiting shards held every runner while e2e-build queued.
   e2e:
+    needs: e2e-build
     runs-on: ubuntu-22.04
-    permissions:
-      actions: read
-      contents: read
     strategy:
       # Every shard reports: a cancelled sibling hides which slice actually broke.
       fail-fast: false
       matrix:
         # Split test by test (fullyParallel). A shard's CPU is saturated at 4
-        # workers, so shards, not workers, are the axis; with setup hidden
-        # behind the build, 12 cost about what 8 did and finish sooner.
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        # workers, so shards are the axis; 8 keeps a run well under the free
+        # plan's ~20 concurrent jobs, which longer jobs would otherwise queue on.
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       # Never let Playwright pull Chromium/Firefox/WebKit — the suite uses none.
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
@@ -171,10 +149,6 @@ jobs:
       # which starts a single display and owns DISPLAY itself.
       - name: Start a virtual display per worker
         run: bash scripts/e2e-displays.sh
-      - name: Wait for the bundle
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash scripts/e2e-await-bundle.sh
       - uses: actions/download-artifact@v8
         with:
           name: e2e-build

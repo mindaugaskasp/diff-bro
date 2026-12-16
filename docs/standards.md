@@ -43,6 +43,7 @@ regression test from decoration.
   - `lint:fast` — oxlint on TypeScript;
   - `lint` — ESLint over the repo, with the `diffbro` plugin in `eslint-rules/`;
   - `typecheck` — `vue-tsc -b` over every tsconfig project;
+  - `check:guards`, the script guards, which Windows CI runs on its own:
   - `check:styles` / `check:themes` — the style-token and theme-depth guards;
   - `check:architecture` — dependency-cruiser: the import rules below, and no
     cycle or orphan;
@@ -1026,7 +1027,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   `npx playwright show-trace e2e-failures/<stamp>/<test>/trace.zip`. Never
   delete `test-results/` while chasing an intermittent.
 - **`npm run check` runs on Windows in CI, not only at release.** `ci.yml`'s
-  check job is a matrix over `ubuntu-latest` and `windows-latest`, because the
+  check job runs on `ubuntu-latest` and `windows-latest`, because the
   release build used to be the only place it ran on Windows and v0.4.10 met
   three Windows-only failures one tag at a time: a deprecation the install
   allowlist did not cover, a CRLF checkout that made a generated file compare as
@@ -1035,10 +1036,15 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   works everywhere over one guarded by `process.platform`: spawn `process.execPath`
   against a package's own `bin`, compare generated text line-ending agnostically.
   E2E stays Linux-only (it needs Xvfb), so a Windows INTERACTION bug still has to
-  be found by hand. Windows runs every guard and test (`check:static`, `npm test`,
-  the build) without coverage instrumentation: coverage is a measurement, not a
-  test, and its floors are enforced on ubuntu. A separate `packaged` job builds
-  the real exe and runs both smokes in parallel.
+  be found by hand. The check job runs in parallel parts. ubuntu runs
+  `check:static` and `test:coverage`; coverage is a measurement, not a test, so
+  its floors are enforced there only. Windows runs `check:guards` (the script
+  guards), the unit tests in two halves, and checks that the ESLint config loads.
+  It does not re-run ESLint or typecheck: they read the same LF text under the
+  same config on every OS, ubuntu proves them, and on Windows ESLint took 23–36
+  minutes to say so again (#306). The build is proven by `e2e-build` and by the
+  `packaged` job, which builds the real exe and runs both smokes. The release
+  gate (`scripts/lib/releaseVerified.ts`) requires every part by name.
 
 - **macOS-only E2E runs on the Mac, not in Docker.** Some window-lifecycle bugs
   cannot exist on Linux — closing the last window quits the app there

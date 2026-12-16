@@ -9,9 +9,11 @@ interface CheckRun {
 const green = (...names: string[]): CheckRun[] =>
   names.map((name) => ({ name, conclusion: 'success' }))
 const FULL = green(
-  'quick',
-  'check (ubuntu-latest)',
-  'check (windows-latest)',
+  'check (ubuntu, guards)',
+  'check (ubuntu, tests)',
+  'check (windows, guards)',
+  'check (windows, tests 1/2)',
+  'check (windows, tests 2/2)',
   'packaged',
   'e2e-build',
   'e2e (1)',
@@ -33,7 +35,13 @@ describe('releaseVerdict', () => {
   it('retests a commit CI never fully ran on, such as a direct push', () => {
     expect(releaseVerdict([]).isVerified).toBe(false)
     expect(releaseVerdict(FULL.filter((run) => !run.name.startsWith('e2e'))).isVerified).toBe(false)
-    expect(releaseVerdict(without('check (windows-latest)')).isVerified).toBe(false)
+    expect(releaseVerdict(without('check (windows, guards)')).isVerified).toBe(false)
+  })
+
+  it('retests when any one part of check is missing, not only a whole platform', () => {
+    for (const part of FULL.filter((run) => run.name.startsWith('check'))) {
+      expect(releaseVerdict(without(part.name)).isVerified).toBe(false)
+    }
   })
 
   it('retests when the packaged-app job is missing, so a broken package is never reused', () => {
