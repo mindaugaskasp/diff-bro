@@ -8,8 +8,15 @@ import { ANA, BEN, NOW } from '../../fakes'
 let root = ''
 const inbox = new OfferInboxGateway(() => join(root, 'lan-inbox'))
 const arrival = (text: string, fromFp = ANA): Parameters<OfferInboxGateway['keep']>[0] => ({
-  sealed: { text },
+  sealed: { ciphertext: base64(text) },
   fromFp,
+  now: NOW,
+  expiresAt: NOW + 1000
+})
+const base64 = (text: string): string => Buffer.from(text).toString('base64')
+const arrivalOf = (sealed: unknown): Parameters<OfferInboxGateway['keep']>[0] => ({
+  sealed,
+  fromFp: ANA,
   now: NOW,
   expiresAt: NOW + 1000
 })
@@ -33,7 +40,7 @@ describe('OfferInboxGateway', () => {
       id,
       fromFp: ANA,
       receivedAt: NOW,
-      sealed: { text: 'one' }
+      sealed: { ciphertext: base64('one') }
     })
     expect(inbox.offerAt('../lan')).toBeNull()
     expect(inbox.offers()).toHaveLength(1)
@@ -47,6 +54,24 @@ describe('OfferInboxGateway', () => {
     expect(inbox.offers()).toEqual([])
     expect(inbox.keep({ ...arrival('one'), now: NOW + 999 })).toEqual({ refusal: 'duplicate' })
     expect(inbox.keep({ ...arrival('one'), now: NOW + 1000 })).toHaveProperty('id')
+  })
+
+  it('knows a share again by its authenticated bytes, whatever its outer fields say', () => {
+    const sealed = {
+      format: 'diffbro-share/4',
+      to: [ANA, BEN],
+      epk: 'pem',
+      keys: [{ to: ANA }, { to: BEN }],
+      iv: base64('nonce'),
+      tag: base64('tag'),
+      ciphertext: base64('ciphertext')
+    }
+    expect(inbox.keep(arrivalOf(sealed))).toHaveProperty('id')
+    expect(inbox.keep(arrivalOf({ ...sealed, padding: 1 }))).toEqual({ refusal: 'duplicate' })
+    expect(inbox.keep(arrivalOf({ ...sealed, to: [BEN, ANA] }))).toEqual({ refusal: 'duplicate' })
+    expect(inbox.keep(arrivalOf({ ...sealed, keys: [{ to: BEN }, { to: ANA }] }))).toEqual({
+      refusal: 'duplicate'
+    })
   })
 
   it('forgets everything one sender sent, and nothing anyone else did', () => {

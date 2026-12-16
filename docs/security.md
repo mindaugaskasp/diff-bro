@@ -517,7 +517,10 @@ kind travel inside the sealed envelope.
   answering on another person's address gets the ciphertext, which they cannot
   open, and the sender is told the send failed.
 - **Replay an item.** An item already waiting, opened or declined is refused
-  until it would have expired. An entry dated in the future is refused, so the
+  until it would have expired. It is recognised by the bytes GCM authenticates
+  (nonce, tag and ciphertext), so reordering its recipient list or adding a
+  field does not make it new; a share with a field the format does not have is
+  refused outright. An entry dated in the future is refused, so the
   one-week ceiling holds from now.
 - **Silence someone.** A sender's allowance is charged only after their
   signature checks out. Frames that fail are charged to the address they came
