@@ -105,3 +105,17 @@ day's porting.
 - #18 the cancelled-dialog sweep.
 - #19 the sites listed above.
 - The new workflows have not run: they need a push.
+
+## Verification
+
+- `npm run check`: green. Coverage 100 % — statements 25577/25577, branches
+  15952/15952, functions 9406/9406, lines 21804/21804; 11544 tests passed.
+- The whole e2e suite on the macOS host, hidden windows, one worker: 801
+  passed, 146 skipped (visible-window and Linux-only specs), 5 failed. None of
+  the five files or the helpers they use changed on this branch: `fileMenu` and
+  `segmentedNav` drive the in-app `.menubar`, which macOS does not render;
+  `core` expects `Ctrl` where a Mac shows `Cmd`; `toolsFill` JSON and XML
+  measure the launcher's boxes on the host. Specs that need X11 or visible
+  windows (Merge, Cli, openWith, Quick Look summoning) were not run here.
+- Mutation on the host: sealing 97.80 %, vault crypto 90.13 %; Spreadsheet
+  pilot as above.
