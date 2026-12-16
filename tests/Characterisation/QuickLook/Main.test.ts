@@ -124,8 +124,10 @@ describe('how the launcher leaves its own Space', () => {
   it('joins every Space above a full-screen app on macOS, and is left alone elsewhere', () => {
     expect(launcherSpaceBehavior('darwin')).toEqual({
       level: 'screen-saver',
+      windowType: 'panel',
       visibleOnAllWorkspaces: true,
-      visibleOnFullScreen: true
+      visibleOnFullScreen: true,
+      skipTransformProcessType: true
     })
     expect(
       ['win32', 'linux', undefined].map((platform) => launcherSpaceBehavior(platform))

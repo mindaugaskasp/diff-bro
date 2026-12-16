@@ -10,7 +10,7 @@ import { DEV_URL } from '../Window/devUrl'
 import { hardenedPreferences } from '../Security/hardenedPreferences'
 import { LAUNCHER_ROUTE } from './launcherRoute'
 
-function newLauncher(): BrowserWindow {
+function newLauncher(space: ReturnType<typeof launcherSpaceBehavior>): BrowserWindow {
   const card = launcherSize()
   const gutter = launcherGutter(LAUNCHER_ROUTE) * 2
   return new BrowserWindow({
@@ -31,6 +31,7 @@ function newLauncher(): BrowserWindow {
     fullscreenable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
+    ...(space ? { type: space.windowType } : {}),
     webPreferences: hardenedPreferences()
   })
 }
@@ -39,12 +40,13 @@ function newLauncher(): BrowserWindow {
 // session's kill switch covers it, and its own are declared here, never
 // left to a default.
 export function buildLauncher(onBlur: (launcher: BrowserWindow) => void): BrowserWindow {
-  const launcher = newLauncher()
   const space = launcherSpaceBehavior(process.platform)
+  const launcher = newLauncher(space)
   if (space) {
     launcher.setAlwaysOnTop(true, space.level)
     launcher.setVisibleOnAllWorkspaces(space.visibleOnAllWorkspaces, {
-      visibleOnFullScreen: space.visibleOnFullScreen
+      visibleOnFullScreen: space.visibleOnFullScreen,
+      skipTransformProcessType: space.skipTransformProcessType
     })
   }
   denyNavigation(launcher.webContents)
