@@ -5,6 +5,8 @@ import type { Rotation } from '../../Domain/Rotation/Rotation'
 export interface IdentityCrypto {
   newKeys(): Identity
   fingerprintOf(sign: string, box: string): string
+  // Throws for a key that will not parse.
+  publicHalvesOf(priv: { sign: string; box: string }): { sign: string; box: string }
   signRotation(halves: {
     oldPriv: { sign: string }
     oldFp: string

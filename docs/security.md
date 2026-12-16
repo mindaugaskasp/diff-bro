@@ -240,6 +240,16 @@ file**. The renderer keeps every saved diff and snippet intact and shows a
 "try again once it's unlocked" notice, rather than purging entries or minting a
 new identity (which would silently break every peer's trust).
 
+**The key files are checked against each other.** `identity.pub` is taken from
+`identity.key` on every load: its public keys and fingerprint are derived from
+the private ones and the file is rewritten if it says otherwise, so an edited
+`identity.pub` cannot hand out someone else's key. A trusted key's stored
+fingerprint is recomputed from its two keys before it vouches for a signature
+(`bad-trusted-key` otherwise). `trusted-keys.json` that is there but does not
+read as a list is never written over (`trust-store-unreadable`), so a damaged
+file keeps its bytes for recovery. The key files and the trust store are
+written owner-only (`0o600`) and atomically, like the stores.
+
 ## Sharing diffs (sealed `.diffbro` files)
 
 > Diagrams of the whole journey — the key exchange, what sealing builds, and the

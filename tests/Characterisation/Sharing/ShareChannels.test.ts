@@ -414,13 +414,16 @@ describe('restoring a configuration archive', () => {
     expect(sharing.script.identityChanges).toBe(changes + 1)
   })
 
-  // Only the public half is checked against itself: the private half is taken
-  // as it comes.
-  it('takes an identity whose private half is not the public half’s', async () => {
+  // The public keys are taken from the private ones when the identity is next read.
+  it('takes an identity whose private half is not the public half’s, by its private keys', async () => {
     const mixed = { priv: ana.priv, pub: ben.pub }
     const sharing = await restoring({ ok: true, value: { identity: mixed } })
     await sharing.restoreConfig('correct horse')
-    expect(await sharing.identity()).toEqual(mixed)
+    const { sign, box, fingerprint } = ana.pub
+    expect(await sharing.identity()).toEqual({
+      priv: ana.priv,
+      pub: { ...ben.pub, sign, box, fingerprint }
+    })
   })
 
   it('retires nothing when the archive holds the identity already in use', async () => {

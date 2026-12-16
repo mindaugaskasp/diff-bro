@@ -1,7 +1,6 @@
-import { readFile, rm, writeFile } from 'node:fs/promises'
+import { readFile, rm } from 'node:fs/promises'
 import type { IdentityFiles, Kept } from '../../Application/Ports/IdentityFiles'
-
-const OWNER_ONLY = 0o600
+import { replaceFile } from '../Files/replaceFile'
 
 const isMissing = (fault: unknown): boolean =>
   typeof fault === 'object' && fault !== null && Reflect.get(fault, 'code') === 'ENOENT'
@@ -27,8 +26,8 @@ export class IdentityFilesGateway implements IdentityFiles {
   }
 
   public async keep(privateBytes: Uint8Array, publicText: string): Promise<void> {
-    await writeFile(this.fileAt('identity.key'), privateBytes, { mode: OWNER_ONLY })
-    await writeFile(this.fileAt('identity.pub'), publicText)
+    await replaceFile(this.fileAt('identity.key'), privateBytes)
+    await replaceFile(this.fileAt('identity.pub'), publicText)
   }
 
   public async retiredBytes(): Promise<Uint8Array | null> {
@@ -40,7 +39,7 @@ export class IdentityFilesGateway implements IdentityFiles {
   }
 
   public async keepRetired(bytes: Uint8Array): Promise<void> {
-    await writeFile(this.fileAt('retired-keys.key'), bytes, { mode: OWNER_ONLY })
+    await replaceFile(this.fileAt('retired-keys.key'), bytes)
   }
 
   public async removeRetired(): Promise<void> {

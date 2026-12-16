@@ -326,7 +326,7 @@ describe('who signed it', () => {
   it('refuses a signer whose key in the trust store is another’s', () => {
     const swapped = { ...aliceKey, sign: mallory.pub.sign }
     expect(openedBy(forBob, bob, [swapped], NOW)).toEqual({
-      refusal: 'bad-signature',
+      refusal: 'bad-trusted-key',
       from: 'Alice'
     })
   })
