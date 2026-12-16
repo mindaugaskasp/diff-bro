@@ -24,6 +24,7 @@ describe('a private address', () => {
     ['fec0::1'],
     ['ff02::fb'],
     ['::ffff:8.8.8.8'],
+    ['2001:db8::ffff:10.0.0.1'],
     ['::ffff:999.1.1.1']
   ])('is not %s', (address) => {
     expect(isPrivateAddress(address)).toBe(false)
@@ -104,7 +105,7 @@ describe('where a peer is reached', () => {
     expect(reachableAt('192.168.1.9', '192.168.1.1')).toBe('192.168.1.9')
   })
 
-  it.each([['8.8.8.8'], [''], [undefined], [null], ['nope']])(
+  it.each([['8.8.8.8'], [''], [undefined], [null], ['nope'], ['127.0.0.1'], ['::1']])(
     'is where its packet came from when it named %j',
     (named) => {
       expect(reachableAt(named, '192.168.1.1')).toBe('192.168.1.1')
