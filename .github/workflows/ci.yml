@@ -142,7 +142,7 @@ jobs:
       matrix:
         # Playwright splits by test (fullyParallel), so shards come out even;
         # a spec whose tests depend on order keeps them in one worker.
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       # Never let Playwright pull Chromium/Firefox/WebKit — the suite uses none.
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
