@@ -140,8 +140,9 @@ jobs:
       # Every shard reports: a cancelled sibling hides which slice actually broke.
       fail-fast: false
       matrix:
-        # Playwright splits by test (fullyParallel), so shards come out even;
-        # a spec whose tests depend on order keeps them in one worker.
+        # Split test by test (fullyParallel). A shard's CPU is saturated at 4
+        # workers, so shards, not workers, are the axis; with setup hidden
+        # behind the build, 12 cost about what 8 did and finish sooner.
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       # Never let Playwright pull Chromium/Firefox/WebKit — the suite uses none.
@@ -181,11 +182,7 @@ jobs:
       - name: Run end-to-end tests
         # job-total, not a literal: the shard count can only be wrong in one
         # place, and adding a shard to the matrix is the whole edit.
-        run: |
-          echo "DIAG cpu: $(nproc) x $(lscpu | sed -n 's/^Model name: *//p')"
-          vmstat 5 > vmstat.log &
-          npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
-          echo "DIAG vmstat (us sy id wa):"; awk 'NR>2 {print $13, $14, $15, $16}' vmstat.log | awk '{us+=$1; sy+=$2; id+=$3; wa+=$4; n++} END {printf "DIAG avg us %.0f sy %.0f id %.0f wa %.0f over %d samples\n", us/n, sy/n, id/n, wa/n, n}'
+        run: npx playwright test --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - name: Packaged app starts clean
         if: matrix.shard == 1
         env:
