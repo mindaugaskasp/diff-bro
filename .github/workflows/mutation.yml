@@ -32,9 +32,9 @@ jobs:
       matrix:
         target:
           - { name: sealing, glob: 'src/Modules/Sharing/Infrastructure/Sealing/**/*.ts' }
-          - { name: sharing, glob: 'src/Modules/Sharing/{Domain,Application}/**/*.ts' }
+          - { name: sharing, glob: 'src/Modules/Sharing/Domain/**/*.ts,src/Modules/Sharing/Application/**/*.ts' }
           - { name: vault crypto, glob: 'src/Modules/Vault/Infrastructure/**/*.ts' }
-          - { name: vault, glob: 'src/Modules/Vault/{Domain,Application}/**/*.ts' }
+          - { name: vault, glob: 'src/Modules/Vault/Domain/**/*.ts,src/Modules/Vault/Application/**/*.ts' }
           - { name: lan fence, glob: 'src/Modules/LAN/Infrastructure/**/*.ts' }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
