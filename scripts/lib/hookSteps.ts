@@ -27,6 +27,12 @@ const IGNORED = /^(build|dist|node_modules|\.claude|test-results|playwright-repo
 const MINIMUM_MAJOR = 22
 const MINIMUM_MINOR = 18
 
+// Git hands a hook GIT_DIR and friends (in a worktree, always); a step that runs
+// git, such as the Merge tests, would otherwise commit into this repository.
+export function stepEnv(inherited: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(inherited).filter(([name]) => !name.startsWith('GIT_')))
+}
+
 export function isSupportedNode(version: string): boolean {
   const [major = 0, minor = 0] = version.split('.').map(Number)
   return major > MINIMUM_MAJOR || (major === MINIMUM_MAJOR && minor >= MINIMUM_MINOR)
