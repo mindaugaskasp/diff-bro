@@ -92,6 +92,11 @@ vi.mock('../../../src/App/MainProcess/Vault/vault', () => ({
   VAULT: { settings: (): Fields => ({ fileSizeLimitsMb: world.sizeLimitsMb }) }
 }))
 
+// The person's paste is main's to see; these suites read the clipboard as if it was just pressed.
+vi.mock('../../../src/App/MainProcess/Comparison/pasteGestures', () => ({
+  PASTE_GESTURES: { watch: (): void => undefined, hasFreshPaste: (): boolean => true }
+}))
+
 // The catalogue is not this suite's: a key is answered with itself and its arguments.
 vi.mock('../../../src/App/MainProcess/Locale/t', () => ({
   t: (key: string, args?: unknown): string =>

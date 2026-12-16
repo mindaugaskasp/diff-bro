@@ -20,6 +20,9 @@ export interface FileDesk {
   readonly announceReading: (caller: unknown) => void
   // The files a file manager put on the clipboard.
   readonly clipboardPaths: () => string[]
+  // Whether the asking window's page just had the person's own paste key
+  // press, seen by main as input, never as a request. Spent once asked.
+  readonly isPasteGesture: (caller: unknown) => boolean
   // The size limit the person set for a file type, as it was kept.
   readonly sizeLimitMb: (fileType: string) => unknown
   readonly exportTarget: (format: unknown, name: unknown) => ExportTarget | null

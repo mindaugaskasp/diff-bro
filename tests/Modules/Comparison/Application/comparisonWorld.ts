@@ -16,6 +16,8 @@ export interface World {
   savePath: string | null
   isLargeLoadConfirmed: boolean
   clipboardPaths: string[]
+  // Whether the asking window's last key press was the person's own paste.
+  isPasteGesture: boolean
   sizeLimitsMb: Record<string, unknown>
   target: ExportTarget | null
   readonly asked: unknown[][]
@@ -40,6 +42,7 @@ export const newWorld = (): World => ({
   savePath: null,
   isLargeLoadConfirmed: true,
   clipboardPaths: [],
+  isPasteGesture: true,
   sizeLimitsMb: {},
   target: TARGET,
   asked: [],
@@ -90,6 +93,10 @@ export const deskOver = (world: World): FileDesk => ({
     world.announced.push(caller)
   },
   clipboardPaths: () => world.clipboardPaths,
+  isPasteGesture: (caller): boolean => {
+    world.asked.push(['paste gesture', caller])
+    return world.isPasteGesture
+  },
   sizeLimitMb: (fileType) => world.sizeLimitsMb[fileType],
   exportTarget: (format, name): ExportTarget | null => {
     world.asked.push(['target', format, name])

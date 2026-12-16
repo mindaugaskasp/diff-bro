@@ -181,6 +181,13 @@ merely invents is refused, and reads under `userData` are denied outright — so
 compromised renderer can't turn `file:read` into an arbitrary-file-read primitive
 (SSH keys, tokens, or the key files themselves on installs with no OS keychain).
 
+Files a file manager copied are read (`clipboard:readFiles`) only on the person's
+own paste: main watches the window's `before-input-event`, which carries real
+key presses from the OS and nothing a page can make up, and answers the request
+only within two seconds of a Ctrl or Cmd+V there, once per press
+(`pasteGestures.ts`). Otherwise the window could read whatever file sits on the
+OS clipboard whenever it liked.
+
 ### Show in folder
 
 A saved diff or snippet row can reveal its store in the OS file manager. The

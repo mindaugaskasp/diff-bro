@@ -53,11 +53,13 @@ export class FileReadService {
     }
   }
 
-  // Files copied in a file manager. Their paths pass the same gate as a
-  // dialog pick before anything is read.
+  // Files copied in a file manager, only on the person's own paste: what the
+  // OS clipboard holds is never the window's to read unasked. Their paths
+  // pass the same gate as a dialog pick before anything is read.
   public async clipboardFiles(caller: unknown): Promise<Served[]> {
     const { gate, paths, files, desk } = this.ports
     const served: Served[] = []
+    if (!desk.isPasteGesture(caller)) return served
     for (const copied of desk.clipboardPaths().slice(0, MOST_CLIPBOARD_FILES)) {
       const path = paths.canonical(copied)
       if (paths.isInProfile(path) || !(await files.isFile(path))) continue

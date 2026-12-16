@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import appIcon from '../../../../resources/icon.png?asset'
 import { contextMenuRows } from './contextMenuRows'
 import { denyNavigation } from '../Security/denyNavigation'
+import { PASTE_GESTURES } from '../Comparison/pasteGestures'
 import { devUrl } from './devUrl'
 import { hardenedPreferences } from '../Security/hardenedPreferences'
 import { type SavedWindowState, savedWindowState } from './savedWindowState'
@@ -71,6 +72,7 @@ export function createWindow({
   const window = new BrowserWindow(optionsOf(saved, isShown))
   pinZoom(window)
   denyNavigation(window.webContents)
+  PASTE_GESTURES.watch(window.webContents)
   wirePage(window)
   // Alt still reveals it; the menu stays installed so its accelerators work.
   if (process.platform !== 'darwin') window.setMenuBarVisibility(false)
