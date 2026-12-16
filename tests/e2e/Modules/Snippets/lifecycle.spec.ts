@@ -6,6 +6,7 @@ import {
   openNewSnippet,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // Full snippet CRUD through the real vault: the unit tests cover the store, this the UI round-trip.
 test('a snippet can be created, edited, and deleted', async ({ page }) => {
@@ -14,8 +15,7 @@ test('a snippet can be created, edited, and deleted', async ({ page }) => {
   await expect(editor).toBeVisible()
 
   await editor.getByPlaceholder('Snippet name…').fill('My note')
-  await editor.locator('.editor').click()
-  await page.keyboard.type('remember to hydrate')
+  await typeInEditor(editor, 'remember to hydrate')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
 
   await expect(editor).toBeHidden()

@@ -12,5 +12,8 @@ export const exportTextChannel = defineChannel({
     name: z.unknown().optional(),
     format: z.unknown().optional()
   }),
-  response: resultSchema(z.object({ path: z.string() }), z.enum(['bad-args', 'cancelled']))
+  response: resultSchema(
+    z.object({ path: z.string() }),
+    z.enum(['bad-args', 'cancelled', 'not-written'])
+  )
 })

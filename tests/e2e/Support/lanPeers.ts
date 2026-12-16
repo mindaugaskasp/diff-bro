@@ -10,6 +10,7 @@ import {
   openNewSnippet,
   openSettingsPage
 } from './fixtures.ts'
+import { typeInEditor } from './monaco.ts'
 
 export interface Peer {
   readonly dir: string
@@ -23,7 +24,7 @@ const RUN = Math.random().toString(36).slice(2, 7)
 
 export async function startPeer(given: string): Promise<Peer> {
   const name = `${given} ${RUN}${Math.random().toString(36).slice(2, 4)}`
-  const dir = freshProfileDir()
+  const dir = freshProfileDir({ hasLan: true })
   const app = await launchApp(dir)
   const page = await firstReadyPage(app)
   await page.evaluate((named) => window.api.updateSharing({ name: named }), name)
@@ -82,8 +83,7 @@ export async function saveSnippet(...[page, name, body]: [Page, string, string])
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
   await doc.getByPlaceholder('Snippet name…').fill(name)
-  await doc.locator('.editor').click()
-  await page.keyboard.type(body)
+  await typeInEditor(doc, body)
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(doc).toBeHidden()
 }

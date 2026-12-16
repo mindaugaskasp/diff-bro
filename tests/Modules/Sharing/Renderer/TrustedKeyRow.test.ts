@@ -81,6 +81,18 @@ describe('TrustedKeyRow', () => {
     expect(row.find('button.label').textContent.trim()).toBe('Ana')
   })
 
+  // autofocus is honoured once per page: a field opened a second time never blurred.
+  it.each([['button.label'], ['button.mail']])(
+    'focuses the field from %s each time it opens, so a click away closes it',
+    async (opener) => {
+      const row = mountComponent(TrustedKeyRow, { entry: BEN })
+      press(await editing(row, opener), 'Escape')
+      await nextTick()
+      const again = await editing(row, opener)
+      expect(document.activeElement).toBe(again)
+    }
+  )
+
   it('keeps an address on Enter, starting from an empty field', async () => {
     const row = mountComponent(TrustedKeyRow, { entry: ANA })
     const field = await editing(row, 'button.mail')

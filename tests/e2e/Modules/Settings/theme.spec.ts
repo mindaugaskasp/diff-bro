@@ -71,19 +71,23 @@ test('the diff editor is painted by the theme, not by Monaco stock', async ({ pa
   await page.getByRole('button', { name: 'Use the Matrix theme' }).click()
   await saveSettings(page)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'matrix')
-  await page.waitForTimeout(400)
-  const matrix = await surfaces()
-  expect(matrix.editor, 'the editor ground must be the theme’s own').toBe(matrix.ground)
-  expect(matrix.editor, 'not Monaco stock dark').not.toBe('rgb(30, 30, 30)')
+  let matrix = await surfaces()
+  await expect(async () => {
+    matrix = await surfaces()
+    expect(matrix.editor, 'the editor ground must be the theme’s own').toBe(matrix.ground)
+    expect(matrix.editor, 'not Monaco stock dark').not.toBe('rgb(30, 30, 30)')
+  }).toPass()
 
   await openSettings(page)
   await page.getByRole('button', { name: 'Use the Nyan theme' }).click()
   await saveSettings(page)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'nyan')
-  await page.waitForTimeout(400)
-  const nyan = await surfaces()
-  expect(nyan.editor).toBe(nyan.ground)
-  expect(nyan.editor, 'two themes must not paint the same editor').not.toBe(matrix.editor)
+  let nyan = await surfaces()
+  await expect(async () => {
+    nyan = await surfaces()
+    expect(nyan.editor).toBe(nyan.ground)
+    expect(nyan.editor, 'two themes must not paint the same editor').not.toBe(matrix.editor)
+  }).toPass()
 
   // Monaco's stock inserted band is a green at 20% alpha; a themed one is opaque.
   for (const [name, surface] of [

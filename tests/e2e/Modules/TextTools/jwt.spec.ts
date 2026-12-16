@@ -1,4 +1,5 @@
 import { expect, openMenu, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 // The JWT tool is a rich panel (ToolJwt): decodes header + payload, humanizes the
 // time claims, flags alg/expiry — never verifies the signature.
@@ -19,8 +20,7 @@ test('decodes header/payload, humanizes claims, and copies the payload', async (
   await expect(dlg.locator('.tj-claim', { hasText: 'iat' })).toContainText('ago')
 
   await dlg.locator('.tj-block').nth(1).locator('.tj-copy').click()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toContain('"name": "John Doe"')
+  await expect.poll(() => clipboardText(app)).toContain('"name": "John Doe"')
 })
 
 test('reports a malformed token', async ({ page }) => {

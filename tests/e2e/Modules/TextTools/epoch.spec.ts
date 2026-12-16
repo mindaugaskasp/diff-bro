@@ -1,4 +1,5 @@
 import { expect, openMenu, test } from '../../Support/fixtures.ts'
+import { clipboardText } from '../../Support/clipboard.ts'
 
 // The Epoch tool is a rich panel (ToolEpoch), not a Monaco buffer.
 
@@ -12,8 +13,7 @@ test('epoch → date rows render and a row copies to the clipboard', async ({ ap
   await expect(isoRow.locator('.te-res-v')).toHaveText('1970-01-01T00:00:00.000Z')
 
   await isoRow.getByRole('button').click()
-  const clip = await app.evaluate(({ clipboard }) => clipboard.readText())
-  expect(clip).toBe('1970-01-01T00:00:00.000Z')
+  await expect.poll(() => clipboardText(app)).toBe('1970-01-01T00:00:00.000Z')
 })
 
 test('a picked date converts to its Unix timestamp', async ({ page }) => {

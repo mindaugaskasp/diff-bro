@@ -8,6 +8,7 @@ import {
   snippetDoc,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 // jsdom has no editing host, so only a launch proves a person typing into the
 // rendered view and the snippet actually changing.
@@ -34,8 +35,7 @@ async function startSnippet(page: Page, { name, language, body }: Draft): Promis
     .getByRole('combobox', { name: 'Syntax' })
     .selectOption(language)
   await plainButton(page).click()
-  await editor.locator('.editor').click()
-  await page.keyboard.type(body)
+  await typeInEditor(editor, body)
   return editor
 }
 

@@ -12,6 +12,7 @@ import {
   saveSettings,
   test
 } from '../../Support/fixtures.ts'
+import { afterTwoFrames } from '../../Support/frames.ts'
 import { expectRinged } from '../../Support/onboardingTour.ts'
 import { boxOf } from '../../Support/boxOf.ts'
 
@@ -98,7 +99,7 @@ test('a tip shows top right on the first focus of a day, and not again that day'
   await card(page()).getByRole('button', { name: 'Close' }).click()
   await expect(card(page())).toHaveCount(0)
   await comeToFront(page())
-  await page().waitForTimeout(300)
+  await afterTwoFrames(page())
   await expect(card(page())).toHaveCount(0)
 })
 
@@ -132,7 +133,7 @@ test('Don’t show tips again stops them', async () => {
   await card(page()).getByRole('button', { name: 'Don’t show tips again' }).click()
   await expect(card(page())).toHaveCount(0)
   await frontOn(page(), '2030-01-02')
-  await page().waitForTimeout(300)
+  await afterTwoFrames(page())
   await expect(card(page())).toHaveCount(0)
   await openSettingsPage(page(), 'Tours')
   await expect(tipsSwitch(page()).locator('input')).not.toBeChecked()
@@ -155,7 +156,7 @@ test('Show me opens the sidebar and rings its search; any click ends it', async 
 test('a tip waits for a dialog to close', async () => {
   await openSettingsPage(page(), 'Tours')
   await frontOn(page(), '2030-01-01')
-  await page().waitForTimeout(300)
+  await afterTwoFrames(page())
   await expect(card(page())).toHaveCount(0)
   await closeSettings(page())
   await expect(settings(page())).toHaveCount(0)
@@ -179,7 +180,7 @@ test('a fresh install’s first day shows no tip before the core tour ends', asy
   launched = await launchProfile(dir)
   await expect(page().locator('.sample-offer')).toBeVisible()
   await comeToFront(page())
-  await page().waitForTimeout(300)
+  await afterTwoFrames(page())
   await expect(card(page())).toHaveCount(0)
   await page().locator('.sample-offer').getByRole('button', { name: 'Skip' }).click()
   await expect(card(page())).toBeVisible()

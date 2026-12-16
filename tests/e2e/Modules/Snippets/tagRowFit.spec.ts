@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { docActions, expect, openNewSnippet, snippetDoc, test } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 const LONG_TAGS = [
   'infrastructure-platform-engineering',
@@ -18,8 +19,7 @@ async function openWithTags(page: Page, tags: readonly string[]): Promise<Locato
     await doc.locator('.taginput').fill(tag)
     await doc.locator('.taginput').press('Enter')
   }
-  await doc.locator('.editor').click()
-  await page.keyboard.type('body')
+  await typeInEditor(doc, 'body')
   return doc
 }
 

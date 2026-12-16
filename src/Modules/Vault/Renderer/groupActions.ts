@@ -1,3 +1,4 @@
+import { t } from '../../../Shared/Ui/Locale/t'
 import { orderedRows } from '../../../Shared/Ui/Row/orderedRows'
 import { isLive } from '../Domain/isLive'
 import type { SavedDiff } from '../Domain/SavedDiff'
@@ -53,7 +54,19 @@ function readers(): Readers & ThisType<Self> {
   }
 }
 
-function clock({ persistence }: VaultStorePorts): Clock & ThisType<Self> {
+// A vault that did not parse is never written over: it may still be recovered.
+function persistUnlessUnreadable(
+  { persistence, desk }: Pick<VaultStorePorts, 'persistence' | 'desk'>,
+  entries: readonly SavedDiff[]
+): void {
+  if (desk.isVaultUnreadable()) {
+    desk.notify(t('vaultNotices.vaultUnreadable'))
+    return
+  }
+  persistence.persist('vault', { entries })
+}
+
+function clock({ persistence, desk }: VaultStorePorts): Clock & ThisType<Self> {
   return {
     // Asked before a trusted key is removed: what did I send this person.
     sharedWith(fingerprint): { id: string; name: string; at: number }[] {
@@ -65,7 +78,7 @@ function clock({ persistence }: VaultStorePorts): Clock & ThisType<Self> {
       return sent.toSorted((first, second) => second.at - first.at)
     },
     persist(): void {
-      persistence.persist('vault', { entries: this.entries })
+      persistUnlessUnreadable({ persistence, desk }, this.entries)
     },
     // Another window may have saved, or let expire, since this one last read.
     reload(): void {

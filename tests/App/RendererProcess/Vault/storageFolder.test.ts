@@ -23,15 +23,20 @@ afterEach(() => {
 })
 
 describe('the data folder, bound to main', () => {
-  it('asks main where the data lives', async () => {
+  it('asks main where the data lives, keeping only the folder and whether it is the default', async () => {
     Reflect.set(window, 'api', {
-      dataDirGet: async () => Promise.resolve({ dir: '/data', isDefault: false })
+      dataDirGet: async () => Promise.resolve({ dir: '/data', isDefault: false, extra: 'x' })
     })
-    await expect(storageFolder.place()).resolves.toEqual({ dir: '/data', isDefault: false })
+    await expect(storageFolder.place()).resolves.toStrictEqual({ dir: '/data', isDefault: false })
   })
 
-  it('is null where main named no folder', async () => {
-    Reflect.set(window, 'api', { dataDirGet: async () => Promise.resolve(null) })
+  it.each([
+    ['no answer', null],
+    ['no folder', { isDefault: true }],
+    ['a folder that is not text', { dir: 7, isDefault: true }],
+    ['no word on the default', { dir: '/data' }]
+  ])('is null where main gave %s', async (_what, answer) => {
+    Reflect.set(window, 'api', { dataDirGet: async () => Promise.resolve(answer) })
     await expect(storageFolder.place()).resolves.toBeNull()
   })
 

@@ -14,7 +14,7 @@ export const RESTRICTED_SYNTAX = [
 
 // Hard rule 8: src/Shared/Kernel/z.ts switches Zod to jitless before any schema
 // can be built. A schema built from a direct import could be built before that.
-const ZOD_ONLY_THROUGH_KERNEL = {
+export const ZOD_ONLY_THROUGH_KERNEL = {
   selector: 'ImportDeclaration[source.value="zod"]',
   message: 'Import z from src/Shared/Kernel/z, which configures Zod to run without new Function.'
 }

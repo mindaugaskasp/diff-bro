@@ -1,5 +1,4 @@
 import type { Locator, Page } from '@playwright/test'
-import { spawn } from 'node:child_process'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,7 +11,7 @@ import {
   skipUnlessWindowsMayShow,
   test
 } from '../../Support/fixtures.ts'
-import { ELECTRON_BINARY, MAIN_ENTRY, launchEnv } from '../../Support/secondLaunch.ts'
+import { runSecondInstance } from '../../Support/runSecondInstance.ts'
 
 skipUnlessWindowsMayShow('a second instance raises the main window')
 
@@ -33,18 +32,8 @@ interface LaunchedWithFiles {
   readonly done: () => Promise<void>
 }
 
-function openWith(profileDir: string, files: readonly string[]): Promise<void> {
-  return new Promise((resolve) => {
-    const child = spawn(ELECTRON_BINARY, [MAIN_ENTRY, `--user-data-dir=${profileDir}`, ...files], {
-      env: launchEnv(profileDir),
-      stdio: 'ignore'
-    })
-    child.on('exit', () => {
-      resolve()
-    })
-    setTimeout(resolve, 8000)
-  })
-}
+const openWith = (profileDir: string, files: readonly string[]): Promise<void> =>
+  runSecondInstance(profileDir, process.cwd(), files)
 
 const paneNames = (page: Page): Promise<string[]> => page.locator('.pane-label').allTextContents()
 

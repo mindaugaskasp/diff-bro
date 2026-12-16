@@ -14,6 +14,7 @@ import {
   test
 } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
+import { focusEditor } from '../../Support/monaco.ts'
 
 test.skip(PYTHON === null, 'needs python3 on the machine')
 
@@ -23,7 +24,7 @@ async function newScript(app: ElectronApplication, page: Page, code: string): Pr
   await showPanel(page, 'snippets')
   await newSnippetButton(page).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.locator('.monaco-editor').first().click()
+  await focusEditor(doc)
   await app.evaluate(({ clipboard }, text) => {
     clipboard.writeText(text)
   }, SHEBANG + code)
@@ -69,7 +70,7 @@ test('it runs the text on screen, saved or not', async ({ app, page }) => {
   await newScript(app, page, 'print("first")')
   await runButton(page).click()
   await expect(pane(page)).toContainText('first')
-  await page.getByRole('region', { name: 'New snippet' }).locator('.monaco-editor').first().click()
+  await focusEditor(page.getByRole('region', { name: 'New snippet' }))
   await page.keyboard.press('Control+End')
   await page.keyboard.insertText('\nprint("second")')
   await pane(page).getByRole('button', { name: 'Run again' }).click()

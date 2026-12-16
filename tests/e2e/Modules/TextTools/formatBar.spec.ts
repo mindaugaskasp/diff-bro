@@ -7,6 +7,7 @@ import {
   snippetDoc,
   test
 } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 async function openSavedSnippet(page: Page, language: string): Promise<void> {
   await openNewSnippet(page)
@@ -14,8 +15,7 @@ async function openSavedSnippet(page: Page, language: string): Promise<void> {
   await doc.getByPlaceholder('Snippet name…').fill(`A ${language} note`)
   await page.locator('.snippet-doc:visible select.lang-select').selectOption(language)
   await doc.getByRole('button', { name: 'Plain', exact: true }).click()
-  await doc.locator('.editor').click()
-  await page.keyboard.type('Some text to format')
+  await typeInEditor(doc, 'Some text to format')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
 }

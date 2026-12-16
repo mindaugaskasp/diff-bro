@@ -1,4 +1,6 @@
+import { isUnreadableLibrary } from '../../../Modules/QuickLook/renderer'
 import type { VaultDesk } from '../../../Modules/Vault/renderer'
+import { storedText } from '../Persistence/storedText'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useTabsStore } from '../Tabs/useTabsStore'
 import { useUiStore } from '../Window/useUiStore'
@@ -11,6 +13,7 @@ interface Snippets {
 
 interface NewRows {
   markNewRow(id: string, panel: string): void
+  showSidebarNotice(text: string): void
 }
 
 const snippets = (): Snippets => useSnippetStore()
@@ -25,5 +28,9 @@ export const vaultDesk: VaultDesk = {
   },
   markNewRow: (id): void => {
     newRows().markNewRow(id, 'diffs')
+  },
+  isVaultUnreadable: () => isUnreadableLibrary(storedText('vault')),
+  notify: (text): void => {
+    newRows().showSidebarNotice(text)
   }
 }
