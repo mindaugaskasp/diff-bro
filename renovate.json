@@ -33,7 +33,14 @@
       "matchDepTypes": ["devDependencies"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "dev tooling",
-      "matchPackageNames": ["!electron", "!esbuild", "!fsevents", "!electron-winstaller", "!vue-demi", "!monaco-editor"]
+      "matchPackageNames": [
+        "!electron",
+        "!esbuild",
+        "!fsevents",
+        "!electron-winstaller",
+        "!vue-demi",
+        "!monaco-editor"
+      ]
     },
     {
       "description": "Ships in the app.",
@@ -45,7 +52,14 @@
       "matchDepTypes": ["dependencies"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "runtime dependencies",
-      "matchPackageNames": ["!electron", "!esbuild", "!fsevents", "!electron-winstaller", "!vue-demi", "!monaco-editor"]
+      "matchPackageNames": [
+        "!electron",
+        "!esbuild",
+        "!fsevents",
+        "!electron-winstaller",
+        "!vue-demi",
+        "!monaco-editor"
+      ]
     },
     {
       "description": "Minor and patch merge themselves once every check is green: Renovate merges, not GitHub auto-merge, because main has no required checks. minimumReleaseAge and strict internal checks hold each one back three days.",
@@ -70,6 +84,16 @@
     {
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions"
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "CI's node-version moves with .nvmrc, engines and the Dockerfile base image (docs/standards.md).",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/.+\\.ya?ml$/"],
+      "matchStrings": ["node-version: (?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "node",
+      "datasourceTemplate": "node-version"
     }
   ]
 }

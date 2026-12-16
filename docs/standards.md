@@ -1062,8 +1062,8 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   derived keys) that must keep opening, byte for byte as they are. A test
   copies one before anything that could write to it, and a golden file is
   never regenerated to make a test pass.
-- **Node 22.23.5+** (`.nvmrc` `22.23.5`, `engines` `>=22.23.5`,
-  `node:22.23.5-bookworm-slim`, CI's `node-version: 22.23.5` — keep all four
+- **Node 22.24.0+** (`.nvmrc` `22.24.0`, `engines` `>=22.24.0`,
+  `node:22.24.0-bookworm-slim`, CI's `node-version: 22.24.0` — keep all four
   in step). On an older major `npm install`
   warns `EBADENGINE` for the app and for `@electron/rebuild` / `node-abi`,
   which genuinely require it. Fix the local Node (`nvm use`); never widen
