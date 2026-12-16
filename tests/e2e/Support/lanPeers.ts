@@ -24,7 +24,7 @@ const RUN = Math.random().toString(36).slice(2, 7)
 
 export async function startPeer(given: string): Promise<Peer> {
   const name = `${given} ${RUN}${Math.random().toString(36).slice(2, 4)}`
-  const dir = freshProfileDir()
+  const dir = freshProfileDir({ hasLan: true })
   const app = await launchApp(dir)
   const page = await firstReadyPage(app)
   await page.evaluate((named) => window.api.updateSharing({ name: named }), name)
