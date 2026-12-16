@@ -201,7 +201,11 @@ extension.
 ## Saved diffs (vault)
 
 Saved comparisons are AES-256-GCM encrypted at rest with an install-specific key
-held by the OS keychain (`safeStorage`). The entry's plaintext metadata is bound
+held by the OS keychain (`safeStorage`). On Linux, Chromium's `basic_text`
+fallback (used when no secret service is running) encrypts under a key compiled
+into Chromium, so it counts as no keychain (`isKeychainProtecting`): new keys are
+kept marked plain rather than appearing protected. Keys it wrapped before still
+open. The entry's plaintext metadata is bound
 as GCM AAD, so tampering (e.g. extending an expiry) makes the entry
 undecryptable. Every entry auto-expires — default 1 h, up to a week (or is
 kept until you delete it).

@@ -95,6 +95,7 @@ vi.mock('electron', () => ({
   },
   safeStorage: {
     isEncryptionAvailable: (): boolean => world.script.hasKeychain,
+    ['getSelectedStorageBackend']: (): string => 'gnome_libsecret',
     encryptString: (text: string): Buffer =>
       Buffer.from(WRAPPED_PREFIX + Buffer.from(text).toString('hex')),
     decryptString: (wrapped: Buffer): string => {
