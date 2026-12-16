@@ -1611,7 +1611,8 @@
     "libraryUnreadable": "Can’t read the snippet library, so this change isn’t saved."
   },
   "vaultNotices": {
-    "untitledDiff": "Untitled diff"
+    "untitledDiff": "Untitled diff",
+    "vaultUnreadable": "Can’t read the saved diffs, so this change isn’t saved."
   },
   "emailNotices": {
     "couldNotOpenYourMail": "Could not open your mail app.",

@@ -62,7 +62,9 @@ export function openVaultWorld(): VaultWorld {
         return tags.filter((tag) => typeof tag === 'string')
       },
       forgetEntry: (): void => undefined,
-      markNewRow: (): void => undefined
+      markNewRow: (): void => undefined,
+      isVaultUnreadable: (): boolean => false,
+      notify: (): void => undefined
     },
     sharing: sharingOf(recorded)
   })(pinia)

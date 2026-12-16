@@ -13,6 +13,9 @@ export interface VaultDesk {
   registerTags(tags: readonly unknown[], colors?: object): string[]
   forgetEntry(id: string): void
   markNewRow(id: string): void
+  // What is stored is there but no vault: a write would replace it.
+  isVaultUnreadable(): boolean
+  notify(text: string): void
 }
 
 // What the current diff is shared as, before it is saved.
