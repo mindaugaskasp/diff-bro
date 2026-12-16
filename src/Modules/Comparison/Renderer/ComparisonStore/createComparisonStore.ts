@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { cachedPorts } from './cachedPorts'
 import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { ComparisonState } from './ComparisonState'
 import type { ComparisonStoreDefinition } from './ComparisonStore'
@@ -65,7 +66,8 @@ const emptyState = (): ComparisonState => ({
 // What is being compared: the two sides, the viewer that reads them, the
 // prompts before work is thrown away, and what leaves through the
 // clipboard and the export.
-export function createComparisonStore(ports: ComparisonStorePorts): ComparisonStoreDefinition {
+export function createComparisonStore(given: ComparisonStorePorts): ComparisonStoreDefinition {
+  const ports = cachedPorts(given)
   return defineStore('diff', {
     state: emptyState,
     actions: {
