@@ -1,3 +1,4 @@
+import { MAX_MESSAGE_BYTES } from '../Domain/Protocol/maxMessageBytes'
 import { PROTOCOL_VERSIONS } from '../Domain/Protocol/protocolVersions'
 import { RPC_CODES } from '../Domain/Protocol/rpcCodes'
 import { RpcError } from '../Domain/Protocol/RpcError'
@@ -20,7 +21,6 @@ export interface Server {
   readonly version: string
 }
 
-const MAX_MESSAGE_BYTES = 2 * 1024 * 1024
 // Methods that answer while the connection is off, so a client can say why.
 const ALWAYS_OPEN = new Set(['initialize', 'ping'])
 

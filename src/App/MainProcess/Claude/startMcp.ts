@@ -2,8 +2,7 @@ import { app } from 'electron'
 import { execFile } from 'node:child_process'
 import { createReadStream } from 'node:fs'
 import { join } from 'node:path'
-import { createInterface } from 'node:readline'
-import { forwardLaunches } from '../../../Modules/Claude/index'
+import { MAX_MESSAGE_BYTES, cappedLines, forwardLaunches } from '../../../Modules/Claude/index'
 import { batchOpenFiles } from '../../../Modules/Comparison/index'
 import { EXPLICIT_LANGUAGES, MAX_TAG_DEPTH, isTagTooDeep } from '../../../Modules/Snippets/index'
 import { claudeServerOf } from './claudeServerOf'
@@ -26,7 +25,7 @@ const sessionFor = (keyOf: () => Key | null): ReturnType<typeof claudeServerOf> 
   })
 
 // On Windows Electron's process.stdin reports EOF at once; descriptor 0 itself is readable.
-const inputOf = (): NodeJS.ReadableStream =>
+const inputOf = (): AsyncIterable<Buffer | string> =>
   process.platform === 'win32' ? createReadStream('', { fd: 0, autoClose: false }) : process.stdin
 
 async function serve(): Promise<void> {
@@ -35,8 +34,7 @@ async function serve(): Promise<void> {
   // Retried per request: a client may start this before the app has made a key.
   const held: { key: Key | null } = { key: null }
   const session = sessionFor(() => held.key)
-  const lines = createInterface({ input, crlfDelay: Infinity })
-  for await (const line of lines) {
+  for await (const line of cappedLines(input, MAX_MESSAGE_BYTES)) {
     held.key ??= await VAULT.existingKey().catch(() => null)
     const response = await session.answerLine(line)
     if (response) process.stdout.write(`${JSON.stringify(response)}\n`)
