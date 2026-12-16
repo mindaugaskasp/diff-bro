@@ -51,17 +51,19 @@ test('every button in the top row keeps clear of its edges', async ({ page }) =>
   }
 })
 
-test('every action but Save is its icon, named for assistive tech', async ({ page }) => {
+test('every action but Save and Share is its icon, named for assistive tech', async ({ page }) => {
   await newComparison(page)
   const actions = page.locator('.toolbar .btn:visible')
   await expect(actions.first()).toBeVisible()
   for (const button of await actions.all()) {
     const isPrimary = await button.evaluate((element) => element.classList.contains('btn-primary'))
     const text = (await button.innerText()).trim()
+    const name = await button.getAttribute('aria-label')
     if (isPrimary) expect(text).toBe('Save')
+    else if (name === 'Share') expect(text).toBe('Share')
     else {
-      expect(text, 'a non-primary action draws no word').toBe('')
-      expect(await button.getAttribute('aria-label')).toBeTruthy()
+      expect(text, 'an action other than Save and Share draws no word').toBe('')
+      expect(name).toBeTruthy()
     }
   }
 })

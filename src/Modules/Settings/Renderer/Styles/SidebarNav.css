@@ -21,6 +21,11 @@
   justify-content: center;
   height: 100%;
 }
+/* The open place says its name, so it takes the room of two. */
+.sidebar-nav :deep(.seg-opt.on) {
+  flex: 2.4;
+  gap: var(--space-2);
+}
 .sidebar-nav :deep(.seg-opt .app-icon) {
   width: var(--font-xl);
   height: var(--font-xl);

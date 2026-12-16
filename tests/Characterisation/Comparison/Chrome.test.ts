@@ -38,32 +38,6 @@ describe('the toolbar of a comparison', () => {
   it('is one row an action, in the order they stand on the bar', () => {
     expect(toolbarActions(STATE)).toEqual([
       {
-        id: 'toggle-paste',
-        labelKey: 'appToolbar.pasteMode',
-        tipKey: 'appToolbar.tips.comparePasted',
-        icon: 'clipboard',
-        isDisabled: false,
-        isActive: false,
-        isPinned: false
-      },
-      {
-        id: 'save',
-        labelKey: 'common.save',
-        tipKey: 'appToolbar.tips.save',
-        icon: 'save',
-        isDisabled: false,
-        isLabelled: true,
-        isPinned: true
-      },
-      {
-        id: 'share-current',
-        labelKey: 'appToolbar.share',
-        tipKey: 'appToolbar.tips.share',
-        icon: 'share',
-        isDisabled: false,
-        isPinned: false
-      },
-      {
         id: 'copy-diff',
         labelKey: 'appToolbar.copyDiff',
         tipKey: 'appToolbar.tips.copy',
@@ -78,22 +52,30 @@ describe('the toolbar of a comparison', () => {
         icon: 'image',
         isDisabled: false,
         isPinned: false
+      },
+      {
+        id: 'share-current',
+        labelKey: 'appToolbar.share',
+        tipKey: 'appToolbar.tips.share',
+        icon: 'share',
+        isDisabled: false,
+        isLabelled: true,
+        isPinned: false
+      },
+      {
+        id: 'save',
+        labelKey: 'common.save',
+        tipKey: 'appToolbar.tips.save',
+        icon: 'save',
+        isDisabled: false,
+        isLabelled: true,
+        isPinned: true
       }
     ])
   })
 
   it('sheds the picture first and sharing last, and never the save', () => {
-    expect(FOLD_ORDER).toEqual(['export-image', 'copy-diff', 'toggle-paste', 'share-current'])
-  })
-
-  it('offers the way back to files while pasting, lit, and no input mode on a saved diff', () => {
-    expect(actionWith('toggle-paste', { isPaste: true })).toMatchObject({
-      labelKey: 'appToolbar.fileMode',
-      tipKey: 'appToolbar.tips.backToFiles',
-      icon: 'file',
-      isActive: true
-    })
-    expect(actionWith('toggle-paste', { isSavedDiff: true })).toBeUndefined()
+    expect(FOLD_ORDER).toEqual(['export-image', 'copy-diff', 'share-current'])
   })
 
   it('saves only where there is unsaved work, saying why not, and not at all on a proposal', () => {
@@ -109,7 +91,7 @@ describe('the toolbar of a comparison', () => {
       tipKey: 'diffNotices.tooLargeToSaveA'
     })
     expect(actionWith('save', { isProposal: true })).toBeUndefined()
-    expect(toolbarActions({ ...STATE, isProposal: true })).toHaveLength(4)
+    expect(toolbarActions({ ...STATE, isProposal: true })).toHaveLength(3)
   })
 
   it('shares only what can be saved', () => {

@@ -29,6 +29,14 @@ describe('SidebarNav', () => {
     expect(nav.findAll('.seg-badge').map((badge) => badge.textContent)).toEqual(['2'])
   })
 
+  it('says the name of the open place beside its icon, and of no other', () => {
+    const { store } = settingsStoreOver()
+    const nav = mountComponent(SidebarNav, { store, waiting: {} })
+    const named = nav.findAll('.seg-opt .seg-name')
+    expect(named).toHaveLength(1)
+    expect(named[0]?.closest('.seg-opt')?.getAttribute('aria-pressed')).toBe('true')
+  })
+
   it('opens the place clicked', async () => {
     const { store } = settingsStoreOver()
     const nav = mountComponent(SidebarNav, { store, waiting: {} })

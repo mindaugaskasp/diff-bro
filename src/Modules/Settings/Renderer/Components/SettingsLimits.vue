@@ -32,7 +32,7 @@ const pictureHeight = limitOf('maxExportHeightPx')
 </script>
 
 <template>
-  <section>
+  <section class="limits">
     <h4>{{ $t('settingsLimits.limits') }}</h4>
     <label v-for="row in fileLimits" :key="row.type" class="row">
       <span>{{ $t('settingsLimits.maxFileMb', { kind: $t(row.limit.labelKey) }) }}</span>

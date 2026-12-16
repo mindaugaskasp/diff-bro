@@ -11,7 +11,6 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { loggedErrors } from '../../../scripts/lib/packagedSmoke.ts'
-import { settingsGroups } from '../../../src/Modules/Settings/Domain/Navigation/settingsGroups.ts'
 import { MAIN_ENTRY } from './secondLaunch.ts'
 import { workerEnv } from './workerEnv.ts'
 
@@ -203,37 +202,10 @@ export async function openSettings(page: Page): Promise<void> {
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
 }
 
-const ENGLISH: unknown = JSON.parse(
-  readFileSync(new URL('../../../src/Shared/I18n/en.json', import.meta.url), 'utf8')
-)
-
-function enLabel(key: string): string {
-  const label: unknown = key
-    .split('.')
-    .reduce<unknown>(
-      (node, part) =>
-        typeof node === 'object' && node !== null ? Reflect.get(node, part) : undefined,
-      ENGLISH
-    )
-  if (typeof label !== 'string') throw new Error(`no English label for ${key}`)
-  return label
-}
-
-const SETTINGS_GROUP_OF = new Map(
-  settingsGroups(true).flatMap((group) =>
-    group.pages.map((settingsPage) => [enLabel(settingsPage.labelKey), enLabel(group.labelKey)])
-  )
-)
-
 export async function openSettingsPage(page: Page, name: string): Promise<Locator> {
-  const group = SETTINGS_GROUP_OF.get(name)
-  if (group === undefined) throw new Error(`no Settings page named ${name}`)
   const dialog = page.getByRole('dialog', { name: 'Settings' })
   if (!(await dialog.isVisible())) await openSettings(page)
-  const nav = dialog.locator('.settings-nav')
-  const entry = nav.getByRole('button', { name, exact: true })
-  if (!(await entry.isVisible()))
-    await nav.getByRole('button', { name: group, exact: true }).click()
+  const entry = dialog.locator('.settings-nav').getByRole('button', { name, exact: true })
   await entry.click()
   await expect(entry).toHaveAttribute('aria-current', 'page')
   return dialog

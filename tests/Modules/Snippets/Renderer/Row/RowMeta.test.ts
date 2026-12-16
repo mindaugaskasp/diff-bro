@@ -17,6 +17,13 @@ describe('RowMeta', () => {
     expect(meta.findAll('.varchip, .tag-word, .tw-more')).toEqual([])
   })
 
+  it('says one more fact after the kind, in the same words', () => {
+    const { store, pinia } = openTagWorld()
+    const props = { store, kindKey: 'snippetRow.diagram', note: '19h left' }
+    const meta = mountComponent(RowMeta, props, { pinia })
+    expect(meta.find('.row-kind').textContent).toBe('Diagram · 19h left')
+  })
+
   it('puts whatever the row adds right after the kind word', () => {
     const { store, pinia } = openTagWorld()
     const meta = mountComponent(

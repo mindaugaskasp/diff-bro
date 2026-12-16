@@ -100,10 +100,8 @@ describe('SettingsDialog', () => {
     expect(useSettingsStore().quickLookCompact).toBe(false)
   })
 
-  it('moves between pages and groups from its own navigation', async () => {
+  it('moves to a page of another group from its own navigation', async () => {
     const mounted = await mountOn('appearance')
-    buttonNamed('Integrations').click()
-    await mounted.settle()
     buttonNamed('Email').click()
     await mounted.settle()
     expect(mounted.findAll('.settings-pane > .email-settings')).toHaveLength(1)
@@ -164,6 +162,6 @@ describe('SettingsDialog', () => {
     platform.isWindows = true
     const mounted = await mountOn('desktop')
     expect(firstHeading(mounted)).toBe('Desktop')
-    expect(mounted.find('.settings-nav .nav-child.active').textContent.trim()).toBe('Desktop')
+    expect(mounted.find('.settings-nav .nav-item.active').textContent.trim()).toBe('Desktop')
   })
 })

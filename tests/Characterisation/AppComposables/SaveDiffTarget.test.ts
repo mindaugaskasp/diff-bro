@@ -164,8 +164,15 @@ describe('the name a new diff is offered under', () => {
     expect(useSaveDiffTarget().initial().name).toBe('Release check')
   })
 
-  it('marks a side that is not there yet with a question mark', () => {
-    expect(useSaveDiffTarget().initial().name).toBe('? ↔ ?')
+  it('is what the tab calls an empty comparison, with no side there yet', () => {
+    expect(useSaveDiffTarget().initial().name).toBe('Untitled')
+  })
+
+  it('is the first line pasted, once pasted text has been compared', () => {
+    const diff = useDiffStore()
+    diff.receive('left', { name: 'Left (pasted)', content: 'replicas: 3\nimage: api' })
+    diff.receive('right', { name: 'Right (pasted)', content: 'replicas: 5' })
+    expect(useSaveDiffTarget().initial().name).toBe('replicas: 3')
   })
 
   it('is pasted text and the time, for pasted text', () => {

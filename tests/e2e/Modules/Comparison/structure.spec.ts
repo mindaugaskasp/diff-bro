@@ -81,9 +81,7 @@ test('a structural change is reported on its own key, with both values', async (
   }
 })
 
-// It greys out rather than leaving, so the toggle row never re-flows; the reason's
-// wording belongs to the toolbar view-menu spec.
-test('the structure toggle keeps its slot when the two sides are not both structured', async ({
+test('the structure toggle is not offered when the two sides are not both structured', async ({
   page
 }) => {
   await enterPasteMode(page)
@@ -92,9 +90,8 @@ test('the structure toggle keeps its slot when the two sides are not both struct
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
 
   const panel = await openViewMenu(page)
-  const toggle = panel.getByRole('checkbox', { name: 'Structure' })
-  await expect(toggle).toBeVisible()
-  await expect(toggle).toBeDisabled()
+  await expect(panel.getByRole('checkbox', { name: 'Split view' })).toBeVisible()
+  await expect(panel.getByRole('checkbox', { name: 'Structure' })).toHaveCount(0)
 })
 
 // The toolbar's +/− are Monaco's line counts; they once lingered over the

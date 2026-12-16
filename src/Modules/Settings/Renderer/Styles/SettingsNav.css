@@ -1,24 +1,35 @@
 .settings-nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-3);
   flex-shrink: 0;
   width: max-content;
   min-width: 152px;
   max-width: 280px;
   border-right: 1px solid var(--border);
   padding-right: var(--space-3);
+  overflow-y: auto;
 }
 .nav-group {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
+/* Quiet, like a tag header in the sidebar: the pages lead. */
+.nav-heading {
+  display: flex;
+  align-items: center;
+  min-height: var(--chip-h);
+  padding: 0 var(--space-3);
+  color: var(--text-meta);
+  font-size: var(--font-xs);
+  font-weight: 500;
+}
 .nav-item {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: var(--control-h);
+  height: var(--control-h-sm);
   padding: 0 var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius);
@@ -26,14 +37,11 @@
   color: var(--text-meta);
   cursor: pointer;
   font-size: var(--font-md);
-  font-weight: 500;
+  font-weight: 400;
   text-align: left;
 }
 .nav-item:hover {
   background: var(--btn-face-hover);
-  color: var(--text);
-}
-.nav-group-row {
   color: var(--text);
 }
 .nav-label {
@@ -43,16 +51,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.nav-chevron {
-  flex: none;
-  color: var(--text-meta);
-}
-.nav-child {
-  height: var(--control-h-sm);
-  padding-left: calc(var(--space-3) + 22px);
-  font-weight: 400;
-}
-.nav-child.active {
+.nav-item.active {
   background: var(--btn-face);
   color: var(--text);
   font-weight: 600;

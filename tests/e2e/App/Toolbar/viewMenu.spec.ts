@@ -61,15 +61,12 @@ test('a press outside closes the panel', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'View' })).toBeHidden()
 })
 
-test('an unavailable option is disabled and says why', async ({ page }) => {
+test('an option that does not apply is not listed', async ({ page }) => {
   await pasteCompare(page, 'a\nb', 'a\nc')
-  await openViewMenu(page)
+  const panel = await openViewMenu(page)
 
-  const structure = page.getByRole('checkbox', { name: 'Structure' })
-  await expect(structure).toBeDisabled()
-  await expect(page.locator('.popover-row', { hasText: 'Structure' })).toContainText(
-    'no structured view'
-  )
+  await expect(panel.locator('.popover-row')).toHaveText(['Split view', 'Ignore whitespace'])
+  await expect(panel.getByRole('checkbox', { name: 'Structure' })).toHaveCount(0)
 })
 
 // Split view and diagram focus default to on, so counting enabled options would mean nothing.
@@ -161,7 +158,7 @@ test('the View trigger stays pressable while its panel is open', async ({ page }
 })
 
 // #144: only a row that cannot hold the glyphs folds — never Save, never its word.
-test('every action but Save is a glyph, and squeezed the bar folds glyphs, not Save', async ({
+test('only Share and Save draw their word, and squeezed the bar folds the rest, never Save', async ({
   app,
   page
 }) => {
@@ -178,7 +175,7 @@ test('every action but Save is a glyph, and squeezed the bar folds glyphs, not S
 
   const all = await actions.count()
   expect(all).toBeGreaterThan(3)
-  expect(await wordedActions()).toEqual(['save'])
+  expect(await wordedActions()).toEqual(['share-current', 'save'])
   await expect(more).toBeHidden()
 
   const win = await shrinkToMinimum(app, page)
@@ -188,7 +185,7 @@ test('every action but Save is a glyph, and squeezed the bar folds glyphs, not S
   await expect(more).toBeVisible()
   expect(await actions.count()).toBeLessThan(all)
   await expect(save).toBeVisible()
-  expect(await wordedActions()).toEqual(['save'])
+  expect((await wordedActions()).at(-1)).toBe('save')
 })
 
 // Nothing folds short of the minimum window, the longest locale and a large zoom.

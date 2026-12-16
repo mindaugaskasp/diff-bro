@@ -77,17 +77,6 @@
 .cp-row.sel {
   background: var(--bg-hover);
 }
-.cp-group {
-  flex: none;
-  width: 68px;
-  font-size: var(--font-2xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .cp-name {
   flex: 1;
   min-width: 0;

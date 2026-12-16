@@ -9,17 +9,20 @@ withDefaults(
     // What the item is, on a surface that lists several kinds.
     leadKey?: string
     kindKey: string
+    // One more fact about the row, said after its kind.
+    note?: string
     vars?: readonly string[]
     tags?: readonly string[]
   }>(),
-  { leadKey: '', vars: () => [], tags: () => [] }
+  { leadKey: '', note: '', vars: () => [], tags: () => [] }
 )
 </script>
 
 <template>
   <span class="row-2-meta row-meta">
     <span class="row-kind"
-      ><template v-if="leadKey">{{ $t(leadKey) }} · </template>{{ $t(kindKey) }}</span
+      ><template v-if="leadKey">{{ $t(leadKey) }} · </template>{{ $t(kindKey)
+      }}<template v-if="note"> · {{ note }}</template></span
     >
     <slot />
     <span

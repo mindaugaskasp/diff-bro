@@ -118,20 +118,12 @@ export interface SettingsGroup {
   readonly pages: readonly { readonly id: string; readonly labelKey: string }[]
 }
 
-export interface NavState {
-  readonly page: string
-  readonly open: string | null
-}
-
 export const settingsGroups = (isWindows: boolean): SettingsGroup[] =>
   run(nav.settingsGroups, isWindows)
 export const groupOfPage = (groups: readonly SettingsGroup[], pageId: unknown): string | null =>
   run(nav.groupOfPage, groups, pageId)
-export const navForPage = (groups: readonly SettingsGroup[], pageId: unknown): NavState =>
-  run(nav.navForPage, groups, pageId)
-export const navAfterGroupClick = (
-  ...given: [groups: readonly SettingsGroup[], state: NavState, groupId: string]
-): NavState => run(nav.navAfterGroupClick, ...given)
+export const pageToShow = (groups: readonly SettingsGroup[], pageId: unknown): string =>
+  run(nav.pageToShow, groups, pageId)
 
 // ── a keyboard shortcut ──────────────────────────────────────────────────────
 

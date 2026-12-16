@@ -37,12 +37,19 @@ async function type(field: Mounted<Props>, typed: string, key = 'Enter'): Promis
 }
 
 describe('TagChipsField', () => {
-  it('is labelled with the cap, and counts what is used of it', () => {
+  it('is labelled Tags and nothing more, counting only once the cap is in sight', () => {
     const field = mountField({ initial: ['work'] })
-    expect(field.find('.field-label').textContent).toContain('Tags')
-    expect(field.find('.hint').textContent).toBe('— up to 20, or leave empty for Default')
-    expect(field.find('.cap').textContent.trim()).toBe('1 of 20')
-    expect(field.find('.cap').classList).not.toContain('full')
+    expect(field.find('.field-label').textContent.trim()).toBe('Tags')
+    expect(field.findAll('.cap')).toEqual([])
+    const near = mountField({ initial: TWENTY.slice(0, 15) })
+    expect(near.find('.cap').textContent.trim()).toBe('15 of 20')
+    expect(near.find('.cap').classList).not.toContain('full')
+  })
+
+  it('draws a suggestion as the dot and word a row uses', () => {
+    const word = mountField({ initial: ['home'] }).find('.sugg > .tag-word')
+    expect(word.querySelector('.tw-dot')).not.toBeNull()
+    expect(word.querySelector('.tw-label')?.textContent).toBe('work')
   })
 
   it('draws each tag as a chip in its colour, and removes one from its button', async () => {

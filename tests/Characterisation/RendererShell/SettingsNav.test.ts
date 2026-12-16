@@ -13,40 +13,36 @@ afterEach(() => {
 })
 
 describe('the Settings navigation', () => {
-  it('opens on the first page of the first group by default', () => {
-    expect(useSettingsNav().nav.value).toEqual({ page: 'appearance', open: 'general' })
+  it('opens on the first page by default', () => {
+    expect(useSettingsNav().page.value).toBe('appearance')
   })
 
-  it('opens on the page it was asked for, its group unfolded', () => {
+  it('opens on the page it was asked for', () => {
     useUiStore().openSettings('cli')
-    expect(useSettingsNav().nav.value).toEqual({ page: 'cli', open: 'integrations' })
+    expect(useSettingsNav().page.value).toBe('cli')
   })
 
   it('follows a page asked for while the dialog stays open', async () => {
-    const { nav } = useSettingsNav()
+    const { page } = useSettingsNav()
     useUiStore().openSettings('logs')
     await nextTick()
-    expect(nav.value).toEqual({ page: 'logs', open: 'data' })
+    expect(page.value).toBe('logs')
   })
 
   it('stays where it is when the asked page is cleared', async () => {
     useUiStore().openSettings('logs')
-    const { nav } = useSettingsNav()
+    const { page } = useSettingsNav()
     useUiStore().settingsTab = null
     await nextTick()
-    expect(nav.value).toEqual({ page: 'logs', open: 'data' })
+    expect(page.value).toBe('logs')
   })
 
-  it('shows a page picked from the list', () => {
-    const { nav, showPage } = useSettingsNav()
+  it('shows a page picked from the list, and the first for one that is not here', () => {
+    const { page, showPage } = useSettingsNav()
     showPage('email')
-    expect(nav.value).toEqual({ page: 'email', open: 'integrations' })
-  })
-
-  it('unfolds a group clicked, on its first page', () => {
-    const { nav, toggleGroup } = useSettingsNav()
-    toggleGroup('data')
-    expect(nav.value).toEqual({ page: 'storage', open: 'data' })
+    expect(page.value).toBe('email')
+    showPage('nope')
+    expect(page.value).toBe('appearance')
   })
 
   it('offers the Windows desktop page only on Windows', async () => {

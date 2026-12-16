@@ -23,31 +23,26 @@ const shape = (dialog: Locator): Promise<Shape> =>
     return { x, y, width, height }
   })
 
-test('turning Secure off disables the expiry and keeps the dialog still', async ({ page }) => {
+test('one control decides how long a diff is kept, and picking in it keeps the dialog still', async ({
+  page
+}) => {
   const dialog = await openSaveDialog(page)
-  const secure = dialog.getByRole('checkbox', { name: /Secure/ })
-  const expiry = dialog.getByLabel('Expires after')
-  await expect(expiry).toBeEnabled()
-  await expiry.selectOption({ label: '1 week' })
+  const keep = dialog.getByLabel('Keep')
+  await expect(dialog.getByRole('checkbox')).toHaveCount(0)
+  await expect(keep).toHaveValue('1')
   const resting = await shape(dialog)
 
-  await secure.uncheck()
-  await expect(expiry).toBeDisabled()
-  await expect(dialog.getByText('Kept until you delete it.')).toBeVisible()
-  await expect(dialog.getByText(/a week is the longest/)).toBeHidden()
+  await keep.selectOption({ label: 'Until I delete it' })
   expect(await shape(dialog)).toEqual(resting)
 
-  await secure.check()
-  await expect(expiry).toBeEnabled()
-  await expect(expiry).toHaveValue('168')
-  await expect(dialog.getByText(/a week is the longest/)).toBeVisible()
-  await expect(dialog.getByText('Kept until you delete it.')).toBeHidden()
+  await keep.selectOption({ label: '1 week' })
+  await expect(keep).toHaveValue('168')
   expect(await shape(dialog)).toEqual(resting)
 })
 
-test('a diff saved with Secure off reopens with the expiry disabled', async ({ app, page }) => {
+test('a diff kept until it is deleted reopens that way', async ({ app, page }) => {
   const dialog = await openSaveDialog(page)
-  await dialog.getByRole('checkbox', { name: /Secure/ }).uncheck()
+  await dialog.getByLabel('Keep').selectOption({ label: 'Until I delete it' })
   await dialog.getByLabel('Name', { exact: true }).fill('Kept')
   await dialog.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.locator('li.diff', { hasText: 'Kept' })).toBeVisible()
@@ -55,5 +50,5 @@ test('a diff saved with Secure off reopens with the expiry disabled', async ({ a
   await clickAppMenuItem(app, 'Swap Sides')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   const again = page.getByRole('dialog', { name: 'Update diff' })
-  await expect(again.getByLabel('Expires after')).toBeDisabled()
+  await expect(again.getByLabel('Keep')).toHaveValue('0')
 })

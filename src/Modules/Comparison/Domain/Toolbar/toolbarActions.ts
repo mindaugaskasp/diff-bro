@@ -49,18 +49,6 @@ function captureTipKey(state: ToolbarState): string {
   return state.isSpreadsheet ? 'appToolbar.tips.captureGrid' : 'appToolbar.tips.capture'
 }
 
-// Paste mode is a mode, so the control that entered it stays lit, and its
-// icon names where it leads, as its label does.
-const pasteRow = (state: ToolbarState): ToolbarAction => ({
-  id: 'toggle-paste',
-  labelKey: state.isPaste ? 'appToolbar.fileMode' : 'appToolbar.pasteMode',
-  tipKey: state.isPaste ? 'appToolbar.tips.backToFiles' : 'appToolbar.tips.comparePasted',
-  icon: state.isPaste ? 'file' : 'clipboard',
-  isDisabled: false,
-  isActive: state.isPaste,
-  isPinned: false
-})
-
 const savingRow = (state: ToolbarState): ToolbarAction => ({
   id: 'save',
   labelKey: 'common.save',
@@ -77,6 +65,7 @@ const shareRow = (state: ToolbarState): ToolbarAction => ({
   tipKey: state.isStreamed ? STREAMED_LIMITS.share : 'appToolbar.tips.share',
   icon: 'share',
   isDisabled: !state.canSave,
+  isLabelled: true,
   isPinned: false
 })
 
@@ -99,15 +88,14 @@ const captureRow = (state: ToolbarState): ToolbarAction => ({
 })
 
 // The toolbar's document actions as rows, in the order they stand on the
-// bar. One source feeds the bar and the overflow menu, so a folded action
-// never says something its inline twin does not. The input mode is for
-// setting a comparison up: a saved diff has none to switch.
+// bar: what leaves the app, then the primary last. One source feeds the bar
+// and the overflow menu, so a folded action never says something its inline
+// twin does not.
 export function toolbarActions(state: ToolbarState): ToolbarAction[] {
   return [
-    ...(state.isSavedDiff ? [] : [pasteRow(state)]),
-    ...(state.isProposal === true ? [] : [savingRow(state)]),
-    shareRow(state),
     copyRow(state),
-    captureRow(state)
+    captureRow(state),
+    shareRow(state),
+    ...(state.isProposal === true ? [] : [savingRow(state)])
   ]
 }

@@ -52,12 +52,25 @@ function toolRow(...[tool, sectionKey, source]: [Tool, string, PaletteSource]): 
   }
 }
 
-// What the palette lists for a query. Unfiltered, the tools scope shows
+// Each menu is named once, over its first command.
+const underMenus = (rows: readonly PaletteRow[]): PaletteRow[] =>
+  rows.map((row, place) => ({
+    ...row,
+    section: rows[place - 1]?.group === row.group ? '' : row.group
+  }))
+
+function commandRows(query: string, source: PaletteSource): PaletteRow[] {
+  const rows = source.commands.map(commandRow)
+  return query.trim() === '' ? underMenus(rows) : rankedMatches(query, rows)
+}
+
+// What the palette lists for a query. Unfiltered, commands stand under their
+// menus; a typed query ranks them flat, each saying its menu beside it. Unfiltered, the tools scope shows
 // Recent above All tools; once typed into it ranks the plain registry, so a
 // recent tool cannot match twice. Rows are named before they are ranked, so a
 // query matches what the reader sees rather than a catalogue key.
 export function paletteRows(query: string, source: PaletteSource): PaletteRow[] {
-  if (!source.isTools) return rankedMatches(query, source.commands.map(commandRow))
+  if (!source.isTools) return commandRows(query, source)
   if (query.trim() !== '') {
     return rankedMatches(
       query,

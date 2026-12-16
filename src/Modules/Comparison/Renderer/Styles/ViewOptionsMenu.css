@@ -1,19 +1,11 @@
-/* The View button and its panel (ViewOptionsMenu.vue). The panel shell — surface,
-   keyline, rows — is the shared .popover layer in ui.css; only what is genuinely
-   local lives here. */
+/* The View button and its panel (ViewOptionsMenu.vue). The panel shell is the shared .popover layer in ui.css. */
 
-/* Wide enough that the longest reason wraps to two lines rather than five. */
 .popover {
-  min-width: 260px;
+  min-width: 200px;
 }
-/* The checkbox and its name stay on one line when a reason wraps underneath. */
 .popover-line {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--control-h);
-}
-.popover-row.stacked .popover-line {
-  min-height: auto;
-  padding-top: var(--space-1);
 }

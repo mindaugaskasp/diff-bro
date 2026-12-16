@@ -48,6 +48,20 @@ h4 {
   margin: 0 0 8px;
   font-size: var(--font-md);
 }
+/* A description and the control it describes are two things. */
+.dialog-note {
+  margin-bottom: var(--space-2);
+}
+/* In the pane's flow, not the dialog's pinned action row. */
+.folder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* A label and its number read as one pair, not two ends of the sheet. */
+.limits {
+  max-width: 420px;
+}
 /* A second group in the same pane needs air above it, or its heading reads as
    part of the hint line that precedes it. */
 h4:not(:first-child) {

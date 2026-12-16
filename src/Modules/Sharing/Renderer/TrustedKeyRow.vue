@@ -85,22 +85,24 @@ function cancel(): void {
     </div>
 
     <span v-if="isJustAdded" class="added-badge">{{ $t('share.trustedKeyRow.added') }}</span>
-    <button
-      class="icon"
-      :data-tip="$t('share.trustedKeyRow.renameThisKey')"
-      :aria-label="$t('share.trustedKeyRow.rename')"
-      @click="start('label')"
-    >
-      <AppIcon name="edit" />
-    </button>
-    <button
-      class="icon delete"
-      :data-tip="$t('share.trustedKeyRow.stopTrustingThisKey')"
-      :aria-label="$t('common.remove')"
-      @click="emit('remove')"
-    >
-      <AppIcon name="x" />
-    </button>
+    <span class="key-acts">
+      <button
+        class="icon"
+        :data-tip="$t('share.trustedKeyRow.renameThisKey')"
+        :aria-label="$t('share.trustedKeyRow.rename')"
+        @click="start('label')"
+      >
+        <AppIcon name="edit" />
+      </button>
+      <button
+        class="icon delete"
+        :data-tip="$t('share.trustedKeyRow.stopTrustingThisKey')"
+        :aria-label="$t('common.remove')"
+        @click="emit('remove')"
+      >
+        <AppIcon name="x" />
+      </button>
+    </span>
   </li>
 </template>
 

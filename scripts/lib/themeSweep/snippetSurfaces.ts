@@ -95,7 +95,7 @@ const snippetStatusBar: Surface = {
 const editorText: Surface = {
   name: 'editor-text',
   open: async (page) => {
-    const dlg = await openSettingsPage(page, 'General', 'Appearance')
+    const dlg = await openSettingsPage(page, 'Appearance')
     await dlg.locator('.font-preview').scrollIntoViewIfNeeded()
   },
   close: closeSettingsDialog,

@@ -91,7 +91,8 @@ describe('KeysPanel, with trusted keys', () => {
   it('counts and lists them, filtered by the sidebar search', async () => {
     const [panel] = await openPanel(WITH_KEYS)
     expect(panel.findAll('.first-swap')).toEqual([])
-    expect(panel.find('.trusted h3').textContent).toBe(t('keysPanel.trusted', { n: 2 }))
+    expect(panel.find('.trusted h3').textContent.trim()).toBe('Trusted 2')
+    expect(panel.find('.trusted h3 .count').textContent).toBe('2')
     await panel.setProps({ search: 'ben' })
     expect(panel.findAll('li.key .fp').map((print) => print.textContent)).toEqual(['fp-b en'])
   })
@@ -101,7 +102,7 @@ describe('KeysPanel, with trusted keys', () => {
     button(panel.find('.trusted-head'), t('keysPanel.add')).click()
     await panel.settle()
     world.main.clipboard = ANA_OFFER
-    button(panel.find('.trusted-head'), t('keysPanel.addFromClipboard')).click()
+    panel.find(`.trusted-head [aria-label="${t('keysPanel.addFromClipboardLabel')}"]`).click()
     await panel.settle()
     expect(world.main.asked).toEqual([['peek'], ['pick'], ['peek']])
     expect(world.store.pendingKey?.source).toBe('clipboard')

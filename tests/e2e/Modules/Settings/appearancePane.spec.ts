@@ -87,7 +87,6 @@ test('the Terminal menu opens Settings on the pane that documents the CLI', asyn
   await openMenu(page, 'Help', 'Terminal Commands & Setup')
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
   await expect(page.locator('.settings-nav .nav-item.active')).toHaveText('Terminal')
-  await expect(page.locator('.settings-nav [aria-expanded="true"]')).toHaveText('Integrations')
 
   const usages = await page.locator('.cli-list dt code').allTextContents()
   expect(usages).toContain('diffbro compare <file> [<file>]')

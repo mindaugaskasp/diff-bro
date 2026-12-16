@@ -18,18 +18,27 @@ const rowsOf = (menu: ReturnType<typeof mountComponent>): HTMLElement[] =>
   menu.findAll('.popover-row')
 
 describe('ViewOptionsMenu', () => {
-  it('opens on its button, each toggle saying why it is unavailable', async () => {
+  it('opens on its button and lists only the toggles a text comparison has', async () => {
     const menu = mountComponent(ViewOptionsMenu, { store: storeOf('a.txt', 'b.txt') })
     const button = menu.find('button.btn')
     expect(button.classList.contains('btn-square')).toBe(true)
     button.click()
     await menu.settle()
     expect(button.getAttribute('aria-expanded')).toBe('true')
-    const rows = rowsOf(menu)
-    expect(rows.map((row) => row.classList.contains('off'))).toEqual([false, true, false, true])
-    expect(textOf(rows[3]?.querySelector('.popover-why') ?? menu.root)).toBe(
-      'Focus applies to a diagram comparison'
-    )
+    expect(rowsOf(menu).map(textOf)).toEqual(['Split view', 'Ignore whitespace'])
+    expect(menu.root.querySelector('input:disabled')).toBeNull()
+  })
+
+  it('leads with the structure toggle when the two sides have a structure', async () => {
+    const menu = mountComponent(ViewOptionsMenu, { store: storeOf('a.json', 'b.json') })
+    menu.find('button.btn').click()
+    await menu.settle()
+    expect(rowsOf(menu).map(textOf)).toEqual(['Structure', 'Split view', 'Ignore whitespace'])
+  })
+
+  it('cannot open while nothing applies', () => {
+    const menu = mountComponent(ViewOptionsMenu, { store: openComparison().typed })
+    expect(menu.find('button.btn').hasAttribute('disabled')).toBe(true)
   })
 
   it('turns an option on and counts the ones changed from their default', async () => {
@@ -37,12 +46,15 @@ describe('ViewOptionsMenu', () => {
     const menu = mountComponent(ViewOptionsMenu, { store })
     menu.find('button.btn').click()
     await menu.settle()
-    const whitespace = rowsOf(menu)[2]?.querySelector('input')
-    whitespace?.click()
+    const whitespace = (): HTMLInputElement | null | undefined =>
+      rowsOf(menu)
+        .find((row) => textOf(row) === 'Ignore whitespace')
+        ?.querySelector('input')
+    whitespace()?.click()
     await menu.settle()
     expect(store.ignoreTrimWhitespace).toBe(true)
     expect(menu.find('.btn-count').textContent).toBe('1')
-    rowsOf(menu)[2]?.querySelector('input')?.click()
+    whitespace()?.click()
     await menu.settle()
     expect(store.ignoreTrimWhitespace).toBe(false)
   })

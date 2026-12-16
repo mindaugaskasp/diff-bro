@@ -9,7 +9,6 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
-import { boxOf } from '../../Support/boxOf.ts'
 
 // The single-key round-trip is in roundtrip.spec; this stresses the manager with an org's worth of keys.
 const KEY_COUNT = 15
@@ -83,8 +82,8 @@ for (const [field, opener] of [
       await row.locator(opener).click()
       await expect(editor).toBeFocused()
 
-      const panel = await boxOf(keysPanel)
-      await page.mouse.click(panel.x + panel.width / 2, panel.y + panel.height - 4)
+      // A spot that is on screen: fifteen rows put the panel's own foot below the window.
+      await keysPanel.locator('.key-title').click()
       await expect(editor).toHaveCount(0)
     } finally {
       await app.close()

@@ -13,7 +13,7 @@ import { dragFirstRowToStart } from './dragRow.ts'
 const settingsEmail: Surface = {
   name: 'settings-email',
   open: async (page) => {
-    const dlg = await openSettingsPage(page, 'Integrations', 'Email')
+    const dlg = await openSettingsPage(page, 'Email')
     await dlg.locator('.email-settings').waitFor()
   },
   close: closeSettingsDialog,
@@ -27,24 +27,23 @@ const settingsEmail: Surface = {
 const settingsNav: Surface = {
   name: 'settings-nav',
   open: async (page) => {
-    await openSettingsPage(page, 'Integrations', 'Claude')
-    await page.locator('.settings-nav .nav-child.active').waitFor()
+    await openSettingsPage(page, 'Claude')
+    await page.locator('.settings-nav .nav-item.active').waitFor()
   },
   close: closeSettingsDialog,
   probes: {
-    'group label': ['.settings-nav .nav-group-row', TEXT],
-    chevron: ['.settings-nav .nav-group-row .nav-chevron', DIM],
-    'page label': ['.settings-nav .nav-child:not(.active)', TEXT],
-    'active page label': ['.settings-nav .nav-child.active', TEXT],
-    'page face, hovered': ['.settings-nav .nav-child:not(.active)', HOVER_STEP, 'step', 'hover'],
-    'page label, hovered': ['.settings-nav .nav-child:not(.active)', TEXT, 'text', 'hover']
+    'group heading': ['.settings-nav .nav-heading', TEXT],
+    'page label': ['.settings-nav .nav-item:not(.active)', TEXT],
+    'active page label': ['.settings-nav .nav-item.active', TEXT],
+    'page face, hovered': ['.settings-nav .nav-item:not(.active)', HOVER_STEP, 'step', 'hover'],
+    'page label, hovered': ['.settings-nav .nav-item:not(.active)', TEXT, 'text', 'hover']
   }
 }
 
 const settingsAppearance: Surface = {
   name: 'settings-appearance',
   open: async (page) => {
-    await openSettingsPage(page, 'General', 'Appearance')
+    await openSettingsPage(page, 'Appearance')
     await page.locator('.theme-tile.active').waitFor()
   },
   close: closeSettingsDialog,

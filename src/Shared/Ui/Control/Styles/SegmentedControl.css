@@ -53,6 +53,11 @@
     var(--shadow-1),
     0 0 0 1px var(--tile-edge);
 }
+.seg-name {
+  font-size: var(--font-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
 /* A count of what is waiting there (#121: Claude's proposals). White on the
    received hue was approved on all 20 themes (4.90 the lowest). */
 .seg-badge {

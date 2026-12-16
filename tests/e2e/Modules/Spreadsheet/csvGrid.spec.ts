@@ -36,15 +36,14 @@ async function loadPair(
   return dir
 }
 
-async function leftEdge(locator: Locator): Promise<number> {
+async function topEdge(locator: Locator): Promise<number> {
   const box = await locator.boundingBox()
   if (box === null) throw new Error('the checkbox is not on screen')
-  return Math.round(box.x)
+  return Math.round(box.y)
 }
 
-// They keep their slots and grey out rather than vanish, so the control just
-// pressed stays under the cursor.
-test('the Monaco-only toggles grey out once the grid is showing', async ({ app, page }) => {
+// Grid leads the list, so the control just pressed stays under the cursor as the rest come and go.
+test('the Monaco-only toggles are listed only while the grid is off', async ({ app, page }) => {
   const dir = mkdtempSync(join(tmpdir(), 'diffbro-csv-toggles-'))
   const left = join(dir, 'a.csv')
   const right = join(dir, 'b.csv')
@@ -61,18 +60,18 @@ test('the Monaco-only toggles grey out once the grid is showing', async ({ app, 
     const splitBox = panel.getByRole('checkbox', { name: 'Split view' })
     const whitespaceBox = panel.getByRole('checkbox', { name: 'Ignore whitespace' })
     const gridBox = panel.getByRole('checkbox', { name: 'Grid' })
-    await expect(splitBox).toBeDisabled()
-    await expect(whitespaceBox).toBeDisabled()
-    const splitX = await leftEdge(splitBox)
+    await expect(splitBox).toHaveCount(0)
+    await expect(whitespaceBox).toHaveCount(0)
+    const gridY = await topEdge(gridBox)
 
     await gridBox.uncheck()
     await expect(splitBox).toBeEnabled()
     await expect(whitespaceBox).toBeEnabled()
-    expect(await leftEdge(splitBox)).toBe(splitX)
+    expect(await topEdge(gridBox)).toBe(gridY)
 
     await gridBox.check()
-    await expect(splitBox).toBeDisabled()
-    expect(await leftEdge(splitBox)).toBe(splitX)
+    await expect(splitBox).toHaveCount(0)
+    expect(await topEdge(gridBox)).toBe(gridY)
   } finally {
     rmSync(dir, { force: true, recursive: true })
   }

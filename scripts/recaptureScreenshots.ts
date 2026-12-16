@@ -33,8 +33,13 @@ async function shootJsonDiff(session: ShotSession): Promise<void> {
   await setTheme(page, 'Dark')
   await page.getByRole('button', { name: 'Save', exact: true }).click()
   await page.getByRole('dialog', { name: 'Save diff' }).waitFor({ state: 'visible' })
+  // The sheet eases in; a shot taken at once catches it half drawn.
+  await page.waitForTimeout(400)
   await shoot(session, 'save-encrypted')
-  await page.keyboard.press('Escape')
+  // It holds unsaved input, so Escape does not close it.
+  const save = page.getByRole('dialog', { name: 'Save diff' })
+  await save.getByRole('button', { name: 'Cancel' }).click()
+  await save.waitFor({ state: 'hidden' })
 }
 
 async function shootSpreadsheetDiff(session: ShotSession): Promise<void> {

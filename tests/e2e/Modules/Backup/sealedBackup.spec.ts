@@ -140,7 +140,7 @@ async function keepTaggedDiff(...[page, name, tag]: [Page, string, string]): Pro
   await dialog.getByLabel('Name', { exact: true }).fill(name)
   await dialog.getByPlaceholder('add a tag…').fill(tag)
   await dialog.getByPlaceholder('add a tag…').press('Enter')
-  await dialog.getByRole('checkbox', { name: /Secure/ }).uncheck()
+  await dialog.getByLabel('Keep').selectOption({ label: 'Until I delete it' })
   await dialog.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.locator('li.diff', { hasText: name })).toBeVisible()
 }

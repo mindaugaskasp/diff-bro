@@ -4,13 +4,13 @@ import { closeRunPane, openRunGutter, openRunPane } from './runSteps.ts'
 import { enablePythonInSettings, openLanguagesPane } from './settingsPanes.ts'
 import type { Surface } from './Surface.ts'
 
-const saveDiffInsecure: Surface = {
-  name: 'save-diff-insecure',
+const saveDiffKept: Surface = {
+  name: 'save-diff-kept',
   open: async (page) => {
     await compareTexts(page, 'a\n', 'b\n')
     await page.getByRole('button', { name: 'Save', exact: true }).click()
     const dlg = page.getByRole('dialog', { name: 'Save diff' })
-    await dlg.getByRole('checkbox', { name: /Secure/ }).uncheck()
+    await dlg.getByLabel('Keep').selectOption({ label: 'Until I delete it' })
   },
   close: async (page) => {
     const dlg = page.getByRole('dialog', { name: 'Save diff' })
@@ -19,8 +19,7 @@ const saveDiffInsecure: Surface = {
     await clearComparison(page)
   },
   probes: {
-    'expiry, disabled': ['.dialog select:disabled', DIM],
-    note: ['.secure-note span:not(.off)', TEXT]
+    'keep, until deleted': ['.dialog select', TEXT]
   }
 }
 
@@ -119,7 +118,7 @@ const runGutter: Surface = {
 }
 
 export const RUN_SURFACES: readonly Surface[] = [
-  saveDiffInsecure,
+  saveDiffKept,
   sidebarNotice,
   menuStrip,
   settingsLanguages,

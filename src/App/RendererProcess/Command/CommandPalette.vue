@@ -25,6 +25,7 @@ const rowList = useTemplateRef<HTMLElement>('rowList')
 const panel = useTemplateRef<HTMLElement>('panel')
 
 const isTools = computed(() => shell.paletteScope === 'tools')
+const isFiltered = computed(() => query.value.trim() !== '')
 const rows = computed(() =>
   paletteRows(query.value, {
     isTools: isTools.value,
@@ -108,10 +109,10 @@ onMounted(() => {
           @click="choose(place)"
         >
           <AppIcon v-if="isTools" :name="row.icon" class="cp-tool-ico" />
-          <span v-else class="cp-group">{{ row.group }}</span>
           <span class="cp-name">{{ row.name }}</span>
+          <span v-if="isTools" class="cp-kind">{{ row.kind }}</span>
+          <span v-else-if="isFiltered" class="cp-kind">{{ row.group }}</span>
           <span v-if="row.keys" class="cp-keys">{{ row.keys }}</span>
-          <span v-else-if="isTools" class="cp-kind">{{ row.kind }}</span>
         </li>
       </ul>
     </div>

@@ -102,8 +102,22 @@ describe('SavedDiffRow, a diff of your own', () => {
     countdownClock.value = expiresAt - (2 * HOUR + 90_000)
     await mounted.settle()
     expect(tipOf(mounted, '.row-well')).toBe('Format: json')
-    expect(mounted.find('.state-chip').textContent).toBe('2h 1m left')
-    expect(mounted.find('.state-chip').className).toBe('state-chip left')
+    expect(mounted.find('.row-kind').textContent).toBe('JSON · 2h left')
+    expect(mounted.findAll('.state-chip')).toEqual([])
+    expect(mounted.find('.name').parentElement?.children).toHaveLength(1)
+  })
+
+  it('turns loud in the last stretch, and says when it has expired', async () => {
+    const expiresAt = Date.now() + HOUR
+    const mounted = mountRow({ expiresAt })
+    countdownClock.value = expiresAt - 5 * 60_000
+    await mounted.settle()
+    expect(mounted.find('.row-meta .state-chip').className).toBe('state-chip soon')
+    expect(mounted.find('.state-chip').textContent).toBe('5m left')
+    expect(mounted.find('.row-kind').textContent).toBe('Plain text')
+    countdownClock.value = expiresAt
+    await mounted.settle()
+    expect(mounted.find('.state-chip').className).toBe('state-chip expired')
   })
 
   it('stars and unstars itself', async () => {

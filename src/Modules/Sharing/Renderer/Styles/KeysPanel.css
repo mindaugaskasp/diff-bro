@@ -58,6 +58,12 @@
   min-width: 0;
   white-space: nowrap;
 }
+.count {
+  margin-left: var(--space-1);
+  font-weight: 400;
+  color: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
 h3 {
   margin: 0;
   font-size: var(--font-md);

@@ -32,8 +32,8 @@ function nameField(mounted: Shown): HTMLInputElement {
   return mounted.find('.dialog-form input[type="text"]', HTMLInputElement)
 }
 
-function secureBox(mounted: Shown): HTMLInputElement {
-  return mounted.find('.toggle input[type="checkbox"]', HTMLInputElement)
+function keepSelect(mounted: Shown): HTMLSelectElement {
+  return mounted.find('select', HTMLSelectElement)
 }
 
 async function submit(mounted: Shown): Promise<void> {
@@ -45,12 +45,20 @@ describe('SaveDiffDialog', () => {
   it('offers the comparison a name, focused and selected, set to expire', async () => {
     const mounted = await mountDialog()
     const field = nameField(mounted)
-    expect(field.value).toBe('? ↔ ?')
+    expect(field.value).toBe('Untitled')
     expect(document.activeElement).toBe(field)
     expect([field.selectionStart, field.selectionEnd]).toEqual([0, field.value.length])
-    expect(secureBox(mounted).checked).toBe(true)
-    expect(mounted.find('select', HTMLSelectElement).disabled).toBe(false)
-    expect(mounted.find('.secure-note span:last-child').classList.contains('off')).toBe(true)
+    expect(keepSelect(mounted).value).toBe('1')
+    expect([...keepSelect(mounted).options].map((option) => option.text.trim())).toEqual([
+      'Until I delete it',
+      '1 hour',
+      '8 hours',
+      '24 hours',
+      '2 days',
+      '3 days',
+      '1 week'
+    ])
+    expect(mounted.findAll('input[type="checkbox"]')).toEqual([])
   })
 
   it('saves under the trimmed name, to expire after the hours picked', async () => {
@@ -68,12 +76,21 @@ describe('SaveDiffDialog', () => {
     expect(useDiffStore().showSaveDialog).toBe(false)
   })
 
-  it('keeps the diff until it is deleted once secure is switched off', async () => {
-    const mounted = await mountDialog()
-    secureBox(mounted).click()
+  it('opens on kept for a sample comparison, which is not set to expire', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const tabs = useTabsStore()
+    tabs.init()
+    Object.assign(tabs.activeTab ?? {}, { sample: true })
+    const mounted = mountComponent(SaveDiffDialog, {}, { api: sealing, pinia })
     await mounted.settle()
-    expect(mounted.find('select', HTMLSelectElement).disabled).toBe(true)
-    expect(mounted.find('.secure-note span:first-child').classList.contains('off')).toBe(true)
+    expect(keepSelect(mounted).value).toBe('0')
+  })
+
+  it('keeps the diff until it is deleted when that is picked', async () => {
+    const mounted = await mountDialog()
+    keepSelect(mounted).value = '0'
+    keepSelect(mounted).dispatchEvent(new Event('change'))
     await submit(mounted)
     expect(useVaultStore().entries[0]?.expiresAt).toBeNull()
   })

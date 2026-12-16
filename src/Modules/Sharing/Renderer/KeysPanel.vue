@@ -52,18 +52,20 @@ onMounted(async () => {
 
     <section v-if="store.trusted.length" class="trusted">
       <div class="trusted-head">
-        <h3>{{ $t('keysPanel.trusted', { n: store.trusted.length }) }}</h3>
+        <h3>
+          {{ $t('keysPanel.trusted') }} <span class="count">{{ store.trusted.length }}</span>
+        </h3>
         <button type="button" class="btn btn-sm" @click="store.addKey()">
           <AppIcon name="plus" />{{ $t('keysPanel.add') }}
         </button>
         <button
           type="button"
-          class="btn btn-sm"
+          class="btn btn-sm btn-square"
           :aria-label="$t('keysPanel.addFromClipboardLabel')"
           :data-tip="$t('keysPanel.addFromClipboardTip')"
           @click="store.pasteKey()"
         >
-          <AppIcon name="clipboard" />{{ $t('keysPanel.addFromClipboard') }}
+          <AppIcon name="clipboard" />
         </button>
       </div>
       <TrustedKeyList :store="store" :query="search" />
