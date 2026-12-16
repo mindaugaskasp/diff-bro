@@ -51,11 +51,12 @@ describe('the quick look window', () => {
     })
   })
 
-  it('floats over every Space and full-screen app on macOS', async () => {
-    const steps = (await summonedOn({ platform: 'darwin' })).steps.slice(0, 2)
-    expect(steps).toEqual([
+  it('floats over every Space and full-screen app on macOS, keeping the Dock icon', async () => {
+    const launcher = await summonedOn({ platform: 'darwin' })
+    expect(chromeOf(launcher)['type']).toBe('panel')
+    expect(launcher.steps.slice(0, 2)).toEqual([
       'setAlwaysOnTop true "screen-saver"',
-      'setVisibleOnAllWorkspaces true {"visibleOnFullScreen":true}'
+      'setVisibleOnAllWorkspaces true {"visibleOnFullScreen":true,"skipTransformProcessType":true}'
     ])
   })
 

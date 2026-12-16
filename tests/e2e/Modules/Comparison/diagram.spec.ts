@@ -16,7 +16,7 @@ import {
   test
 } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
-import { ELECTRON_BINARY, MAIN_ENTRY } from '../../Support/secondLaunch.ts'
+import { ELECTRON_BINARY, MAIN_ENTRY, launchEnv } from '../../Support/secondLaunch.ts'
 
 skipUnlessWindowsMayShow('a second instance raises the main window')
 
@@ -52,8 +52,7 @@ function openPair(profileDir: string): Promise<string> {
   const after = join(work, 'pipeline-v2.mmd')
   writeFileSync(before, BEFORE)
   writeFileSync(after, AFTER)
-  const env = { ...process.env }
-  Reflect.deleteProperty(env, 'ELECTRON_RUN_AS_NODE')
+  const env = launchEnv(profileDir)
   return new Promise((resolve) => {
     const launched = spawn(
       ELECTRON_BINARY,

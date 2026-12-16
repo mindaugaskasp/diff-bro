@@ -13,8 +13,9 @@ const REPORTERS: ReporterDescription[] = isCi
 export default defineConfig({
   testDir: './tests/e2e',
   testMatch: /.*\.spec\.ts$/,
-  // By FILE, not by test: order within a spec is what the relaunch specs assume.
-  fullyParallel: false,
+  // By test: each launches its own app on a fresh profile. A spec whose tests
+  // depend on order says so with `test.describe.configure({ mode: 'default' })`.
+  fullyParallel: true,
   workers: Number(process.env['E2E_WORKERS']) || DEFAULT_WORKERS,
   forbidOnly: isCi,
   timeout: 30_000,
