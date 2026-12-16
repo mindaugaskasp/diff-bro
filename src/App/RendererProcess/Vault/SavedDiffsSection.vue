@@ -15,6 +15,7 @@ import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useTabsStore } from '../Tabs/useTabsStore'
 import { useUiStore } from '../Window/useUiStore'
+import SidebarNoMatches from '../../../Shared/Ui/Sidebar/SidebarNoMatches.vue'
 import { useVaultStore } from './useVaultStore'
 
 type SavedEntry = ReturnType<ReturnType<typeof useVaultStore>['ownActive']>[number]
@@ -104,9 +105,10 @@ const newComparison = (): void => void tabs.newTab({ paste: true })
         </div>
       </template>
       <!-- Filtered to nothing has to say so; a blank box reads as broken. -->
-      <p v-else-if="!items.length" class="empty small">
+      <p v-else-if="!items.length && tags.length" class="empty small">
         {{ $t('savedDiffsSection.noSavedDiffsMatchTry') }}
       </p>
+      <SidebarNoMatches v-else-if="!items.length" @clear="shell.sidebarQuery = ''" />
       <TagTree
         v-else
         :items="items"

@@ -95,8 +95,16 @@ describe('SavedDiffsSection', () => {
     expect(mounted.find('.count-chip').textContent).toBe('4')
   })
 
-  it('says so when the search hides every one', () => {
+  it('says so when the search hides every one, with the way back', () => {
+    useUiStore().sidebarQuery = 'nothing like it'
     const mounted = mountSection(OWN, { search: 'nothing like it' })
+    expect(mounted.find('.no-matches').textContent).toContain('No matches')
+    mounted.find('.no-matches button').click()
+    expect(useUiStore().sidebarQuery).toBe('')
+  })
+
+  it('asks to remove a tag filter that hides every one', () => {
+    const mounted = mountSection(OWN, { tags: ['work'] })
     expect(mounted.find('p.empty.small').textContent.trim()).toBe(
       'No saved diffs match — try removing a filter.'
     )

@@ -324,8 +324,7 @@
       "all": "All tools",
       "recent": "Recent",
       "other": "Other tools",
-      "searchEveryTool": "Search every tool",
-      "noToolsMatchTryRemoving": "No tools match — try removing a filter."
+      "searchEveryTool": "Search every tool"
     },
     "fallbackTitle": "Tools",
     "alias": {
@@ -969,7 +968,8 @@
     "scope": "Search inside a tag",
     "scopeTip": "Search inside a tag (#)",
     "clearSearch": "Clear search",
-    "clearTheSearchBox": "Clear the search box"
+    "clearTheSearchBox": "Clear the search box",
+    "noMatches": "No matches"
   },
   "snippetDeleteDialog": {
     "theyKeepTheRestOf": "They keep the rest of their tags.",

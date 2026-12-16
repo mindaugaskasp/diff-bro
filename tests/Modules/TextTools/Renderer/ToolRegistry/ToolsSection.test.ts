@@ -6,12 +6,11 @@ import { type ToolsWorld, openToolsWorld } from './toolsWorld'
 const names = (section: Panel): string[] =>
   [...section.root.querySelectorAll('.tt-name')].map((name) => textOf(name))
 
-function mountSection(world: ToolsWorld, search?: string, tags?: string[]): Panel {
+function mountSection(world: ToolsWorld, search?: string): Panel {
   return mountPart(ToolsSection, {
     store: world.store,
     runCommand: world.runCommand,
-    ...(search === undefined ? {} : { search }),
-    ...(tags === undefined ? {} : { tags })
+    ...(search === undefined ? {} : { search })
   })
 }
 
@@ -26,9 +25,11 @@ describe('ToolsSection', () => {
     expect(names(mountSection(world, 'verify'))).toEqual(['Checksum'])
   })
 
-  it('lists nothing while a tag filter is on, and says to remove it', () => {
-    const section = mountSection(openToolsWorld(), '', ['work'])
+  it('says nothing matched, and asks to clear the search', () => {
+    const section = mountSection(openToolsWorld(), 'zzzz')
     expect(names(section)).toEqual([])
-    expect(textOf(section.find('.tt-empty'))).toBe('No tools match — try removing a filter.')
+    expect(textOf(section.find('.no-matches'))).toContain('No matches')
+    section.find('.no-matches button').click()
+    expect(section.emissions('clearSearch')).toEqual([[]])
   })
 })

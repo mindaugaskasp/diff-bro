@@ -69,6 +69,11 @@ describe('SnippetsPanel listing', () => {
     await mounted.setProps({ search: 'zzz' })
     await mounted.settle()
     expect(names(mounted)).toEqual([])
+    expect(mounted.find('.no-matches').textContent).toContain('No matches')
+    mounted.find('.no-matches button').click()
+    expect(useUiStore().sidebarQuery).toBe('')
+    await mounted.setProps({ search: 'zzz', tags: ['work'] })
+    await mounted.settle()
     expect(mounted.find('.empty.small').textContent.trim()).toBe(
       'No snippets match — try removing a filter.'
     )

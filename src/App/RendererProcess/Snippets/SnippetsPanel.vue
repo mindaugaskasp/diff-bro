@@ -15,6 +15,7 @@ import TagTree from '../Sidebar/TagTree.vue'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSnippetStore } from './useSnippetStore'
 import { useUiStore } from '../Window/useUiStore'
+import SidebarNoMatches from '../../../Shared/Ui/Sidebar/SidebarNoMatches.vue'
 
 type SnippetEntry = ReturnType<typeof useSnippetStore>['entries'][number]
 
@@ -104,9 +105,12 @@ function newSnippet(): void {
         </button>
       </div>
 
-      <p v-if="store.entries.length && !items.length" class="empty small">
-        {{ $t('snippetsPanel.noSnippetsMatchTryRemoving') }}
-      </p>
+      <template v-if="store.entries.length && !items.length">
+        <p v-if="tags.length" class="empty small">
+          {{ $t('snippetsPanel.noSnippetsMatchTryRemoving') }}
+        </p>
+        <SidebarNoMatches v-else @clear="shell.sidebarQuery = ''" />
+      </template>
       <TagTree
         v-if="items.length"
         :items="items"

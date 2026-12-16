@@ -3,8 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { SidebarEdge } from '../../../Modules/Settings/renderer'
 import { SidebarSearch, TagManagePopover } from '../../../Modules/Snippets/renderer'
 import { ToolsSection } from '../../../Modules/TextTools/renderer'
-import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import SidebarNotice from '../../../Shared/Ui/Sidebar/SidebarNotice.vue'
+import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import DiffsPanel from '../Vault/DiffsPanel.vue'
 import HomePanel from '../Home/HomePanel.vue'
 import SidebarNav from '../Settings/SettingsSidebarNav.vue'
@@ -115,6 +115,7 @@ const isSnapping = useSnapOnRepeat(() => settings.sidebarCollapsed)
           :search="search"
           :store="toolsStore"
           :run-command="run"
+          @clear-search="shell.sidebarQuery = ''"
         />
         <KeysPanel v-else :search="search" />
       </div>

@@ -96,10 +96,12 @@ test('a filter that matches nothing says so in each panel', async () => {
 
     const saved = page.locator('.sidebar-section[data-section="saved"]')
     await expect(saved.locator('li.diff')).toHaveCount(0)
-    await expect(saved.getByText(/try removing a filter/)).toBeVisible()
+    await expect(saved.locator('.no-matches')).toContainText('No matches')
     // The query is the sidebar's, so the next panel answers it too.
     await showPanel(page, 'snippets')
-    await expect(page.getByText('No snippets match — try removing a filter.')).toBeVisible()
+    await expect(page.locator('.snippets-section .no-matches')).toBeVisible()
+    await page.locator('.no-matches').getByRole('button', { name: 'Clear search' }).click()
+    await expect(page.getByPlaceholder('Search snippets, or # for a tag')).toHaveValue('')
   } finally {
     await app.close()
     rmSync(dir, { recursive: true, force: true })

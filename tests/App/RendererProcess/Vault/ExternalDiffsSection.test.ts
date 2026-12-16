@@ -71,8 +71,16 @@ describe('ExternalDiffsSection', () => {
     expect(namesIn(mountSection(RECEIVED))).toEqual(['first', 'second', 'third'])
   })
 
-  it('says so when the search hides every one', () => {
+  it('says so when the search hides every one, with the way back', () => {
+    useUiStore().sidebarQuery = 'nothing like it'
     const mounted = mountSection(RECEIVED, { search: 'nothing like it' })
+    expect(mounted.find('.rows .no-matches').textContent).toContain('No matches')
+    mounted.find('.rows .no-matches button').click()
+    expect(useUiStore().sidebarQuery).toBe('')
+  })
+
+  it('asks to remove a tag filter that hides every one', () => {
+    const mounted = mountSection(RECEIVED, { tags: ['work'] })
     expect(mounted.find('.rows .empty').textContent.trim()).toBe(
       'No shared diffs match — try removing a filter.'
     )
