@@ -1892,9 +1892,9 @@
       "earlier": "Earlier"
     },
     "kind": {
-      "diff": "diff",
-      "received": "received",
-      "snippet": "snippet"
+      "diff": "Diff",
+      "received": "Received",
+      "snippet": "Snippet"
     },
     "delete": "Delete",
     "deleteItem": "Delete {name}"

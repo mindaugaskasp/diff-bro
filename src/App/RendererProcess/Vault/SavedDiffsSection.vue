@@ -118,7 +118,12 @@ const newComparison = (): void => void tabs.newTab({ paste: true })
         @manage="$emit('manageTag', $event)"
       >
         <template #row="{ item: entry, section }">
-          <SavedDiffRow :entry="entry" :group="groupOf(entry, section)" :index="indexOf(entry)" />
+          <SavedDiffRow
+            :entry="entry"
+            :group="groupOf(entry, section)"
+            :index="indexOf(entry)"
+            :section="section"
+          />
         </template>
       </TagTree>
     </div>

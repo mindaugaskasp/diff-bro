@@ -2,7 +2,12 @@
 // openSealed rejects an unverified import, so every stored external diff earns its trust mark.
 import { computed } from 'vue'
 import { rowFormatKey, rowTags } from '../../../Modules/Comparison/renderer'
-import { DIFF_DRAG_TYPE, RowMeta, setRowDragPayload } from '../../../Modules/Snippets/renderer'
+import {
+  DIFF_DRAG_TYPE,
+  RowMeta,
+  setRowDragPayload,
+  tagsOffSection
+} from '../../../Modules/Snippets/renderer'
 import ActionMenu from '../../../Shared/Ui/Menu/ActionMenu.vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { injectRowReorder } from '../../../Shared/Ui/Row/injectRowReorder'
@@ -22,11 +27,12 @@ import { useVaultStore } from './useVaultStore'
 
 type SavedDiff = ReturnType<ReturnType<typeof useVaultStore>['ownActive']>[number]
 
-// Which reorderable list the row is in, and where in the whole group.
-const props = withDefaults(defineProps<{ entry: SavedDiff; group?: string; index?: number }>(), {
-  group: '',
-  index: -1
-})
+// Which reorderable list the row is in, where in the whole group, and the tag
+// section it is listed under.
+const props = withDefaults(
+  defineProps<{ entry: SavedDiff; group?: string; index?: number; section?: string }>(),
+  { group: '', index: -1, section: '' }
+)
 
 const vault = useVaultStore()
 const reorder = injectRowReorder()
@@ -40,7 +46,7 @@ const snippetStore = useSnippetStore()
 const isNew = computed(() => shell.lastCreatedRowId === props.entry.id)
 const formatKey = computed(() => rowFormatKey(props.entry))
 const kind = computed(() => rowKind(formatKey.value))
-const { shown: shownTags } = useRowTags(() => rowTags(props.entry))
+const { shown: shownTags } = useRowTags(() => tagsOffSection(rowTags(props.entry), props.section))
 const lifetime = computed(() => diffLifetime(props.entry.expiresAt, vault.now))
 
 const title = computed(() => {

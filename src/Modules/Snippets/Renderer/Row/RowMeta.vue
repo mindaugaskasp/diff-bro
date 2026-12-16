@@ -6,17 +6,21 @@ import type { SnippetStore } from '../Library/SnippetStore'
 withDefaults(
   defineProps<{
     store: SnippetStore
+    // What the item is, on a surface that lists several kinds.
+    leadKey?: string
     kindKey: string
     vars?: readonly string[]
     tags?: readonly string[]
   }>(),
-  { vars: () => [], tags: () => [] }
+  { leadKey: '', vars: () => [], tags: () => [] }
 )
 </script>
 
 <template>
   <span class="row-2-meta row-meta">
-    <span class="row-kind">{{ $t(kindKey) }}</span>
+    <span class="row-kind"
+      ><template v-if="leadKey">{{ $t(leadKey) }} · </template>{{ $t(kindKey) }}</span
+    >
     <slot />
     <span
       v-if="vars.length"

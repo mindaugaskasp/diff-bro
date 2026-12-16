@@ -31,6 +31,7 @@ const sidebarHome: Surface = {
     'day label': ['.home-day', TEXT],
     'recent name': ['.home-row .row-2-name', TEXT],
     'recent meta': ['.home-row .row-2-meta', TEXT],
+    'recent tag word': ['.home-row .tag-word .tw-label', TEXT],
     'glyph on its well': ['.home-row .glyph-well', TEXT],
     'pinned tool name': ['.home-pin .tile .row-2-name', TEXT],
     'delete, shown': ['.home-item:hover .home-delete', DIM]

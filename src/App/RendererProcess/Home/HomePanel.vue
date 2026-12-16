@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RowMeta } from '../../../Modules/Snippets/renderer'
 import { namedTools } from '../../../Modules/TextTools/renderer'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { ageOf } from '../../../Shared/Ui/Row/ageOf'
 import { t } from '../../../Shared/Ui/Locale/t'
 import HomeDeleteButton from './HomeDeleteButton.vue'
 import { homePins } from './homePins'
-import { type RecentTile, homeRecent } from './homeRecent'
+import { homeRecent } from './homeRecent'
 import { useHomeActions } from './useHomeActions'
+import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useToolsStore } from '../TextTools/useToolsStore'
 import { useVaultStore } from '../Vault/useVaultStore'
@@ -42,7 +44,7 @@ const recent = computed(() =>
     query: query.value
   })
 )
-const metaOf = (tile: RecentTile): string => [t(KIND_KEY[tile.kind]), ...tile.tags].join(' · ')
+const settings = useSettingsStore()
 const isEmpty = computed(() => pinned.value.length === 0 && recent.value.length === 0)
 </script>
 
@@ -70,7 +72,12 @@ const isEmpty = computed(() => pinned.value.length === 0 && recent.value.length 
             <span class="glyph-well" :data-hue="tile.hue"><AppIcon :name="tile.icon" /></span>
             <span class="row-2-text">
               <span class="row-2-name">{{ tile.name }}</span>
-              <span class="row-2-meta">{{ metaOf(tile) }}</span>
+              <RowMeta
+                :store="snippets"
+                :lead-key="KIND_KEY[tile.kind]"
+                :kind-key="tile.formatKey"
+                :tags="settings.showRowTags ? tile.tags : []"
+              />
             </span>
             <span class="home-age">{{ ageOf(tile.at) }}</span>
           </button>

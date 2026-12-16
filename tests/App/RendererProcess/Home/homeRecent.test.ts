@@ -35,6 +35,7 @@ describe("Home's recent rows", () => {
       name: 'diff d1',
       hue: 'diff',
       icon: 'braces',
+      formatKey: 'language.json',
       tags: ['work'],
       at: NOW - HOUR
     })

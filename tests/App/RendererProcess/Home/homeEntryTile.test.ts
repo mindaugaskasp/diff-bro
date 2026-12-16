@@ -11,6 +11,7 @@ describe('a snippet on Home', () => {
       name: 'q',
       hue: 'snippet',
       icon: 'database',
+      formatKey: 'language.sql',
       tags: ['db']
     })
   })
@@ -30,6 +31,7 @@ describe('a diff on Home', () => {
       name: 'a',
       hue: 'received',
       icon: 'table',
+      formatKey: 'rowKind.csv',
       tags: []
     })
   })
@@ -41,7 +43,22 @@ describe('a diff on Home', () => {
       name: 'b',
       hue: 'diff',
       icon: 'file-text',
+      formatKey: 'language.plaintext',
       tags: []
     })
+  })
+})
+
+describe('the tags a Home row shows', () => {
+  it('leaves out a snippet’s own format tag, as the panel does', () => {
+    expect(
+      homeEntryTile('snippet', { name: 'q', language: 'sql', tags: ['sql', 'db'] }).tags
+    ).toEqual(['db'])
+  })
+
+  it('leaves out the tag that only says a diff was imported', () => {
+    expect(homeEntryTile('received', { name: 'r', tags: ['imported', 'infra'] }).tags).toEqual([
+      'infra'
+    ])
   })
 })

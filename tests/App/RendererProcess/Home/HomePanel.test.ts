@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useDiffStore } from '../../../../src/App/RendererProcess/Comparison/useDiffStore'
 import HomePanel from '../../../../src/App/RendererProcess/Home/HomePanel.vue'
+import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useToolsStore } from '../../../../src/App/RendererProcess/TextTools/useToolsStore'
 import { useVaultStore } from '../../../../src/App/RendererProcess/Vault/useVaultStore'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
@@ -77,13 +78,30 @@ describe('HomePanel, the library', () => {
     expect(useUiStore().textTool).toBe('json')
   })
 
-  it('lists what is recent by day, each with its kind, tags and age', () => {
-    const mounted = mountHome([savedDiffOf('Release', { tags: ['work'] })])
+  it('lists what is recent by day, each with its kind, format, tags and age', () => {
+    const mounted = mountHome([savedDiffOf('Release', { tags: ['work'], format: 'json' })])
     expect(headsIn(mounted)).toEqual(['Recent'])
     expect(mounted.find('.home-day').textContent).toBe('Today')
-    expect(mounted.find('.home-row .row-2-meta').textContent).toBe('diff · work')
+    const meta = mounted.find('.home-row .row-2-meta')
+    expect(meta.querySelector('.row-kind')?.textContent).toBe('Diff · JSON')
+    expect([...meta.querySelectorAll('.tag-word .tw-label')].map((tag) => tag.textContent)).toEqual(
+      ['work']
+    )
     expect(mounted.find('.home-row .home-age').textContent).toBe('now')
     expect(mounted.findAll('.home-item .home-delete')).toHaveLength(1)
+  })
+
+  it('draws a row’s tags the way the panels do, and none when they are switched off', async () => {
+    const mounted = mountHome([
+      savedDiffOf('Imported', { tags: ['imported', 'a', 'b', 'c', 'd'], from: 'Ana' })
+    ])
+    const meta = mounted.find('.home-row .row-2-meta')
+    expect(meta.querySelector('.row-kind')?.textContent).toBe('Received · Plain text')
+    expect(meta.querySelectorAll('.tag-word')).toHaveLength(3)
+    expect(meta.querySelector('.tw-more')?.textContent).toBe('+1')
+    useSettingsStore().showRowTags = false
+    await mounted.settle()
+    expect(mounted.findAll('.home-row .tag-word')).toEqual([])
   })
 
   it('opens a recent diff, saying so when it cannot', async () => {

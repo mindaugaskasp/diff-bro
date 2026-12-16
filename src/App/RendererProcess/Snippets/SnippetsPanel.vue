@@ -124,6 +124,7 @@ function newSnippet(): void {
             :is-favorite="entry.favorite === true"
             :group="groupOf(entry, section)"
             :index="indexOf(entry)"
+            :section="section"
           />
         </template>
       </TagTree>
