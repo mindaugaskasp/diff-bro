@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { caseClashes } from '../../scripts/lib/caseClashes.mjs'
+import { caseClashes } from '../../scripts/lib/caseClashes.ts'
 
 describe('caseClashes', () => {
   it('groups the paths that differ only in letter case', () => {

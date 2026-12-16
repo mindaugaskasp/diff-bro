@@ -8,8 +8,7 @@ down because they were learned the expensive way.
 
 DiffBro is an offline-only desktop diff viewer: Electron + electron-vite +
 Vue 3 + Pinia + Monaco, written in strict TypeScript. `src/` and `tests/` hold
-no JavaScript; `scripts/` and `e2e/` stay JavaScript until their own conversion
-(#291, D1).
+no JavaScript, and neither do `scripts/` or the e2e specs in `tests/e2e/` (#298).
 
 ## Fixing a bug — read this before touching anything
 
@@ -25,7 +24,7 @@ no JavaScript; `scripts/` and `e2e/` stay JavaScript until their own conversion
    Rewrite it until it fails for the right reason, then start again at 2.
 
 This covers UI defects too, not just pure logic: a visual or interaction bug
-gets an **e2e** test (`e2e/`), driven the way a user hits it. When the defect is
+gets an **e2e** test (`tests/e2e/`), driven the way a user hits it. When the defect is
 a rendered property (colour, position, clipping, focus), assert the measurable
 thing — a bounding box, a computed style, a contrast ratio — not a screenshot.
 
@@ -48,7 +47,8 @@ regression test from decoration.
   - `check:architecture` — dependency-cruiser: the import rules below, and no
     cycle or orphan;
   - `check:unused` — knip: no unused file, export or dependency;
-  - `check:mirror` — every class under `src/` has a test at the mirrored path;
+  - `check:mirror` — every class under `src/` has a test at the mirrored path,
+    and every folder under `tests/e2e/` but `Support/` names a folder in `src/`;
   - `check:case` — no two tracked paths that differ only in letter case;
   - `check:folders` — no folder under `src/` holds more than 40 files
     directly, and an `App/*` root holds only its signed-off files;
@@ -74,7 +74,7 @@ regression test from decoration.
    telemetry, no auto-update, no CDN assets — ever. The same kill switch turns
    off every session's spellchecker, with no languages and a download URL off
    the network, because Chromium fetches its dictionaries from the browser
-   process where `webRequest` never sees them (`e2e/offline-launch.spec.mjs`).
+   process where `webRequest` never sees them (`tests/e2e/App/Security/offlineLaunch.spec.ts`).
 
    **Emailing a diff does not break this, because the app does not send.** It
    seals the file, hands a `mailto:` to the OS, and stops; the user's own mail
@@ -164,7 +164,7 @@ regression test from decoration.
    knowingly: the audit total reads 21, not 19, because Stryker's two packages
    inherit the `minimatch` advisory ESLint already carries; it keeps an HTTP
    client for its dashboard reporter and `stryker init`, neither of which is
-   used (`stryker.config.mjs` names its reporters); and every run opens a TCP
+   used (`stryker.config.ts` names its reporters); and every run opens a TCP
    log server with no bind address for as long as it lasts. Dev-only, run by
    hand per module, never in `npm run check`.
 
@@ -484,13 +484,13 @@ early; raising a cap is not the fix.
 An entry permits what exists and nothing more; a stale entry fails; a number is
 never raised.
 
-- `scripts/lib/knownCycles.mjs` holds the known import cycles, found by
+- `scripts/lib/knownCycles.ts` holds the known import cycles, found by
   dependency-cruiser. A new cycle fails; a known cycle that **disappears** also
   fails, so removing one is proven rather than claimed. It is empty: keep it so.
-- `scripts/lib/knipBaseline.mjs` holds knip findings that predate it. It is
-  empty too; `node scripts/check-unused.mjs --prune` only ever shortens it.
+- `scripts/lib/knipBaseline.ts` holds knip findings that predate it. It is
+  empty too; `node scripts/checkUnused.ts --prune` only ever shortens it.
 - `eslint-rules/castAllowlist.ts` may grow only with a written reason.
-- `scripts/lib/installWarnings.mjs` — see **Workflow**.
+- `scripts/lib/installWarnings.ts` — see **Workflow**.
 - Mutation testing is run by hand, per module (`npm run mutate`): a suite that
   guards a main-process core kills 80% of mutants, one that guards sealing or
   vault crypto 90%.
@@ -500,7 +500,7 @@ never raised.
 `src/` holds three folders, and the import rules between them are what stops
 the grab bag re-forming (`diffStore` once reached 1509 lines, 54 state keys and
 93 actions because there was nowhere else to put anything). dependency-cruiser
-(`.dependency-cruiser.mjs`) fails the build on any import below that the table
+(`.dependency-cruiser.ts`) fails the build on any import below that the table
 does not allow.
 
 - **`src/Modules/<Name>/`** — one feature across every process: `Vault`,
@@ -621,14 +621,14 @@ export const mailHandoffChannel = defineChannel({
 
 Adding a module, a concern folder or a `Styles/` folder needs no build wiring:
 the style and theme guards discover every `Styles/` folder under `src/` at any
-depth (`scripts/lib/featureDirs.mjs`), and coverage measures every `.ts` and
+depth (`scripts/lib/featureDirs.ts`), and coverage measures every `.ts` and
 `.vue` file under `src/`. That discovery is deliberate — a hardcoded list is how
 a directory move passes CI while silently removing enforcement.
 
 ## Coding standards
 
 - Prettier (`.prettierrc.json`: no semicolons, single quotes, width 100)
-  and ESLint (`eslint.config.mjs`) are the style authority — run
+  and ESLint (`eslint.config.ts`) are the style authority — run
   `npm run format` rather than hand-formatting, and never commit code that
   fails `npm run check`.
 - Vue SFCs use `<script setup lang="ts">` with type-based `defineProps` and
@@ -649,7 +649,7 @@ a directory move passes CI while silently removing enforcement.
 - The design system lives in `src/Shared/Ui/GlobalStyles/`: `tokens.css` (colors + the
   radius/type/spacing/control-height scale) and `ui.css` (shared `.btn*`
   classes and the `.dialog*` layer). Buttons opt into `.btn` + a variant.
-  `npm run check:styles` (scripts/check-style-tokens.mjs) fails the build on a
+  `npm run check:styles` (scripts/checkStyleTokens.ts) fails the build on a
   hardcoded color, font-size or radius in any `Styles/` folder — add a token
   rather than a literal, or `/* token-exempt: reason */` when a literal is
   genuinely right. New UI must be checked in EVERY theme — see the
@@ -662,7 +662,7 @@ a directory move passes CI while silently removing enforcement.
   transform; a background repainted every frame is what a wash used to cost.
   The one exception is the compact Quick Look card, whose height eases inside a
   still window because a native resize stutters (D1, D16 of the v0.24 spec).
-  `make theme-sweep` (scripts/theme-sweep.mjs) is how a NEW surface is checked:
+  `make theme-sweep` (scripts/themeSweep.ts) is how a NEW surface is checked:
   it drives the app through all 20, reads the COMPUTED colours off the live DOM
   and holds each pair to a floor declared per probe. `check:themes` holds the
   tokens; this holds what they compose into — a label on a `color-mix` chip, a
@@ -763,7 +763,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   `--bg-canvas`/`--bg-raised` under `:root[data-theme='light']`. Elevation is the
   `--shadow-*` scale in tokens.css (tinted per theme by `--shadow-rgb`) — reach
   for a level, don't hand-roll an `rgba()` drop. `npm run check:themes`
-  (scripts/check-theme-depth.mjs) fails the build if any theme's text, surfaces,
+  (scripts/checkThemeDepth.ts) fails the build if any theme's text, surfaces,
   border or resting control face lose contrast — the floors are a ratchet, never
   lowered to green a run.
 - **Alignment.** Any full-width horizontal strip (toolbar, section header,
@@ -809,7 +809,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   `type="submit"`, whatever the order. The row wraps rather than overflow the
   panel. The shell opens with focus inside: a field with `v-focus` (never
   `autofocus`, which fires once per page), else the primary, else the panel.
-  `e2e/dialog-layout.spec.mjs` holds every dialog to all of this in English and
+  `tests/e2e/Shared/Ui/Dialog/layout.spec.ts` holds every dialog to all of this in English and
   `en-XA`.
 - **A dialog is a sheet whose body scrolls, never the dialog** (#144, Q8). The
   panel is `--bg-raised` with no edge (`--dialog-edge` is the keyline on
@@ -825,7 +825,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   boxes share the free height equally and grow with the window, down to
   `--tool-box-min`, below which the host scrolls. Option rows keep their size,
   and a filling box has no resize handle. A box under a title row adds
-  `.tool-box--titled`. `e2e/tool-dialog-fill.spec.mjs` holds every tool to it.
+  `.tool-box--titled`. `tests/e2e/Modules/TextTools/dialogFill.spec.ts` holds every tool to it.
 - **Never re-sell the offline guarantee in the UI.** It is stated in the README
   and `docs/security.md`; repeating "stored encrypted on this machine only",
   "stays on this machine", "goes nowhere", "encrypted on save" or a padlock chip
@@ -856,7 +856,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
     `tests/menuMap.fixture.ts` holds both menus, native and in-app, to one map.
 
   `npm run check:i18n` fails on a `menu.*` label that is not Title Case and on
-  wording the guide retired (`scripts/lib/labelRules.mjs`).
+  wording the guide retired (`scripts/lib/labelRules.ts`).
 
 - **User-facing text lives in the catalogue, never in source.**
   `src/Shared/I18n/en.json` is the single source, read by vue-i18n in the
@@ -882,8 +882,8 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   `npm run check:rawtext` fails it on a hardcoded string in a template — the
   count is held at **0**. `en-XA` is the generated pseudolocale — accented, bracketed
   and ~40% longer — and it is what makes an un-extracted string and a clipping
-  container visible in `e2e/locale.spec.mjs`. Regenerate with
-  `node scripts/pseudolocale.mjs` after editing `en.json`.
+  container visible in `tests/e2e/App/Locale/pseudolocale.spec.ts`. Regenerate with
+  `node scripts/pseudolocale.ts` after editing `en.json`.
 
 - **Prose comments are forbidden.** Code must explain itself through names and
   structure. A comment is allowed _only_ when the code's intent is genuinely
@@ -913,7 +913,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
 ## Testing rules
 
 - **Coverage is 100%** — statements, branches, functions and lines — over every
-  `.ts` and `.vue` file under `src/` (`vitest.config.mjs`), and `npm run check`
+  `.ts` and `.vue` file under `src/` (`vitest.config.ts`), and `npm run check`
   enforces it on ubuntu. A new file with an untested line fails the build.
   There is no exclusion list and no `v8 ignore`, and the floor is never lowered
   to make a red run green. Units and component tests reach all of it; e2e
@@ -958,8 +958,12 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
 - UI-level changes are verified in the Docker test env (screenshots via
   `xdotool`/`scrot` inside the container; keyboard via `xdotool`, not the
   noVNC page — see `docker/README.md`).
-- **End-to-end** tests live in `e2e/` (Playwright driving the app's OWN
-  Electron via `_electron` — no bundled browser, no network). `make e2e`
+- **End-to-end** tests live in `tests/e2e/`, mirroring `src/`: a spec sits in
+  the folder of what it asserts (`Modules/QuickLook/compact.spec.ts`,
+  `App/Boot/smoke.spec.ts`, `Shared/Ui/Dialog/layout.spec.ts`), and
+  `check:mirror` fails a folder `src/` does not have; helpers live in
+  `Support/`. Playwright drives the app's OWN Electron via `_electron` — no
+  bundled browser, no network. `make e2e`
   builds then runs them INSIDE the up container (they need a virtual display, so
   they can't use the one-off `make check`/`test` container). Each test launches
   its own Electron against a throwaway `--user-data-dir`, so runs never touch the
@@ -972,13 +976,13 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
 - **Playwright pins `prefers-color-scheme` to light**, so the default System
   theme shows Light in every spec, even on a dark Mac. A spec about the OS theme
   launches with `launchApp(dir, { colorScheme: 'no-override' })` and sets
-  `nativeTheme.themeSource` (`e2e/system-theme.spec.mjs`).
+  `nativeTheme.themeSource` (`tests/e2e/Modules/Settings/systemTheme.spec.ts`).
 - **E2E runs in parallel, and `--user-data-dir` is only half of what isolates a
   run.** Files are distributed across `E2E_WORKERS` workers (`DEFAULT_WORKERS`
-  in `e2e/workerEnv.mjs` is the only place the number is written — the display
+  in `tests/e2e/Support/workerEnv.ts` is the only place the number is written — the display
   pool reads the same constant). Parallel by FILE, so the order inside a spec is
   kept: the relaunch specs depend on it. Three globals a launched app reaches sit
-  OUTSIDE userData, and `e2e/workerEnv.mjs` scopes each to what it belongs to:
+  OUTSIDE userData, and `tests/e2e/Support/workerEnv.ts` scopes each to what it belongs to:
   - `TMPDIR` and `HOME` are per **profile**, created inside the userData dir.
     The Clipboard module's launch sweep deletes every `diffbro-clipboard-*` dir in the temp dir on
     launch — by design — so a shared one has tests deleting each other's staged
@@ -1005,7 +1009,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   at once after the type grew half a pixel). `docker/fonts/dejavu` is mounted
   into the container's font path, and Debian's fontconfig then prefers it, so
   both measure the same text. Never remove the mount to make a spec pass.
-- **Timing budgets run alone.** The `perf-*` specs hold measured budgets (a
+- **Timing budgets run alone.** The `*.perf.spec.ts` specs hold measured budgets (a
   collapse's style work, the first line of a large file, a tab switch, a
   keystroke, a zoom frame); beside other tests or on a shared CI runner they
   measure the contention, not the app. They skip unless `E2E_PERF` is set:
@@ -1040,11 +1044,11 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   unreachable. Those specs guard themselves with
   `test.skip(process.platform !== 'darwin', …)` so `make e2e` stays green, and
   are run natively instead:
-  `env -u ELECTRON_RUN_AS_NODE npx playwright test e2e/<spec>` after
+  `env -u ELECTRON_RUN_AS_NODE npx playwright test tests/e2e/<path>.spec.ts` after
   `npm run build`. **The `env -u` is not optional** — the agent shell exports
   `ELECTRON_RUN_AS_NODE=1`, which silently runs Electron as plain Node;
   the tell is `electron --version` printing a Node version and Playwright
-  failing with `Process failed to launch!`. `e2e/quick-look-window-recovery.spec.mjs`
+  failing with `Process failed to launch!`. `tests/e2e/Modules/QuickLook/windowRecovery.spec.ts`
   is the worked example: it closes the main window, summons the launcher through
   the View ▸ Quick Look-up menu item (with no window there is no renderer to call
   `window.api`), then emits `activate` the way a Dock click does. It needs real
@@ -1068,15 +1072,15 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   warns `EBADENGINE` for the app and for `@electron/rebuild` / `node-abi`,
   which genuinely require it. Fix the local Node (`nvm use`); never widen
   `engines` to silence it. The git hooks hold the older 22.18, the hard floor:
-  `eslint.config.mjs` imports the in-repo plugin as TypeScript, which Node
-  strips natively from that release on.
+  they run `scripts/hooks/preCommit.ts` and `prePush.ts` directly, and Node
+  strips TypeScript natively from that release on.
 - Four deprecation warnings on install are transitive DEV-only dependencies whose
   own packages are already at their latest, and nothing we import reaches them. `inflight`, `rimraf@2` and
   `glob@7` come from `electron-builder`; `glob@10` from
   `@intlify/eslint-plugin-vue-i18n`. They are upstream's to fix: do NOT add
   `overrides` to force newer versions into someone else's tool, which risks the
   installer builds (or the lint rules) for no security gain. Each is signed off
-  by name in `scripts/lib/installWarnings.mjs`. That list is a RATCHET in both
+  by name in `scripts/lib/installWarnings.ts`. That list is a RATCHET in both
   directions, like the size and cycle baselines: a new deprecation fails, and so
   does an acknowledgement whose package has left the tree — three (`npmlog`,
   `gauge`, `are-we-there-yet`) had already outlived theirs before the check

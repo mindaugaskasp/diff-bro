@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { boundaryFindings, cycleKey, cycleKeysOf } from '../../scripts/lib/importCycles.mjs'
+import { boundaryFindings, cycleKey, cycleKeysOf } from '../../scripts/lib/importCycles.ts'
 
 const CYCLE = { name: 'no-circular', severity: 'error' }
 const BOUNDARY = { name: 'module-isolation', severity: 'error' }

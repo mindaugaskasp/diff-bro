@@ -5,7 +5,7 @@ import {
   openNewSnippet,
   docActions,
   clickAppMenuItem
-} from '../../e2e/fixtures.mjs'
+} from '../../tests/e2e/Support/fixtures.ts'
 
 // #144 slice 4, open question: how the sidebar is shown and hidden once the rail
 // is gone. Drawn over the live app (slices 1–3 real), approved sidebar patches

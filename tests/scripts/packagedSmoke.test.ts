@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
+  SmokeReportSchema,
   loggedErrors,
   missingChannels,
   packagedExecutable,
   preloadChannels,
   smokeVerdict
-} from '../../scripts/lib/packagedSmoke.mjs'
+} from '../../scripts/lib/packagedSmoke.ts'
 
 const SINCE = Date.parse('2026-11-17T16:57:00.000Z')
 const LOG = [
@@ -61,5 +62,12 @@ describe('packaged smoke', () => {
     )
     expect(packagedExecutable(['linux-arm64-unpacked'])).toBe('linux-arm64-unpacked/diffbro')
     expect(packagedExecutable(['x.AppImage'])).toBeNull()
+  })
+
+  it('reads a report with no handler list as one main could not list', () => {
+    const report = SmokeReportSchema.parse({ logDir: '/tmp/logs' })
+    expect(smokeVerdict({ report, expected: ['a:b'], logText: '', since: 0 })).toEqual([
+      'main could not list its IPC handlers'
+    ])
   })
 })

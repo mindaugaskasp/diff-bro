@@ -1,5 +1,5 @@
 // Import attributes, and every relative specifier in this folder carries its
-// extension: main reaches it, and scripts/seed-worker.cjs loads
+// extension: main reaches it, and scripts/seedWorker.ts loads
 // that under Node's own loader with no bundler in front of it.
 import type { LocaleMessage } from '@intlify/core'
 import enXA from './en-XA.json' with { type: 'json' }

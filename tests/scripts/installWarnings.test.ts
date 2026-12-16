@@ -5,7 +5,7 @@ import {
   staleAcknowledgements,
   unexpectedWarnings,
   warningLines
-} from '../../scripts/lib/installWarnings.mjs'
+} from '../../scripts/lib/installWarnings.ts'
 
 // The exact lines `npm ci` emitted on both runners for v0.4.10, copied from the failed release.
 const V0410_LOG = `

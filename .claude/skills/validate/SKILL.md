@@ -43,7 +43,7 @@ a finding instead.
 
 Apply directly, then `npx prettier --write` on **touched files only**, never
 repo-wide `npm run format`. Pre-existing headers in `scripts/`,
-`eslint.config.mjs` and `eslint.typescript.mjs` are out of scope unless this
+`eslint.config.ts` and `eslint-rules/config/` are out of scope unless this
 change touched them.
 
 ## Pass 2 — conventions (report)

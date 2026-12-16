@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Seconds, on staged files only: oxlint, ESLint and Prettier. ESLint is what
-# refuses a JavaScript file under src/ or tests/. The logic is scripts/hooks/pre-commit.mjs.
+# refuses a JavaScript file under src/ or tests/. The logic is scripts/hooks/preCommit.ts.
 HOOK_NAME=pre-commit
 cd "$(git rev-parse --show-toplevel)" || exit 1
 . .githooks/find-node.sh
-exec node scripts/hooks/pre-commit.mjs
+exec node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/hooks/preCommit.ts

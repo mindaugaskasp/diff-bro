@@ -1,4 +1,4 @@
-import { test, expect, openNewSnippet, docActions, clickAppMenuItem } from '../../e2e/fixtures.mjs'
+import { test, expect, openNewSnippet, docActions, clickAppMenuItem } from '../../tests/e2e/Support/fixtures.ts'
 import { mkdirSync } from 'node:fs'
 
 // #144 slice 7: where Markdown and Jira's Rendered/Plain switch goes once the Content band is gone.

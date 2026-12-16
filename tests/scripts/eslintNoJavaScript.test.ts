@@ -6,12 +6,14 @@ async function ruleIdsFor(file: string, source: string): Promise<(string | null)
   return (report?.messages ?? []).map((message) => message.ruleId)
 }
 
-describe('a JavaScript file under src/ or tests/', () => {
+describe('a JavaScript file under src/, tests/ or scripts/', () => {
   it.each([
     'src/App/RendererProcess/probe.js',
     'src/Modules/Vault/Domain/probe.mjs',
     'tests/probe.cjs',
-    'tests/Shared/probe.jsx'
+    'tests/Shared/probe.jsx',
+    'scripts/probe.mjs',
+    'scripts/lib/probe.cjs'
   ])('%s fails lint', async (file) => {
     expect(await ruleIdsFor(file, 'export const probe = 1\n')).toContain('no-restricted-syntax')
   })
@@ -23,7 +25,7 @@ describe('a JavaScript file under src/ or tests/', () => {
     )
   })
 
-  it('leaves a script outside them alone', async () => {
-    expect(await ruleIdsFor('scripts/probe.mjs', 'export const probe = 1\n')).toEqual([])
+  it('leaves a file outside them alone', async () => {
+    expect(await ruleIdsFor('design/probe.mjs', 'export const probe = 1\n')).toEqual([])
   })
 })

@@ -4,7 +4,7 @@ import {
   dottedLiteralsIn,
   dynamicKeyLines,
   keysUsedIn
-} from '../../scripts/lib/i18nKeys.mjs'
+} from '../../scripts/lib/i18nKeys.ts'
 
 describe('keysUsedIn', () => {
   it('finds t() in script and $t() in a template', () => {

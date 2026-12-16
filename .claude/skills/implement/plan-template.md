@@ -88,9 +88,9 @@ Written before the code.
 - **unit** — `tests/<mirrored path>.test.ts`: what it asserts; a component
   is mounted with `tests/Shared/Ui/mountComponent.ts`, and every new line is
   covered (the floor is 100%)
-- **e2e** — `e2e/<name>.spec.mjs`: the user path
+- **e2e** — `tests/e2e/<Area>/<Folder>/<flow>.spec.ts`: the user path
 - **red → green** — each bug's test watched failing first; record the failure
-- **seed fixtures** — which `scripts/seed-local.mjs` `FILES` / `TEXT_FILES`
+- **seed fixtures** — which `scripts/seedLocal.ts` `FILES` / `TEXT_FILES`
   entries change. Required for a new format or changed data shape:
   `make local-seed` is the only way it is opened by hand on the host Mac. Add a
   before/after pair, keep the `seed` tag, confirm `local-seed-clean` still

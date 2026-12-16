@@ -142,6 +142,6 @@ flowchart LR
     Note["Destroying retired keys is a<br/>separate, deliberate step —<br/>and it does orphan them."] -.-> Try
 ```
 
-Guarded by `e2e/key-rotation.spec.mjs`, which seals across two profiles, rotates,
+Guarded by `tests/e2e/Modules/Sharing/keyRotation.spec.ts`, which seals across two profiles, rotates,
 and then opens — the only shape that catches a decrypt set losing its retired
 keys.

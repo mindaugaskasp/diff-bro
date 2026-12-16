@@ -120,12 +120,12 @@ other is still running, and never predict what it will say.**
 >   the offline guarantee in code or UI copy
 >
 > **Ratchets** — a lowered floor or a widened allowance is a finding in itself:
-> `scripts/lib/knownCycles.mjs` and `scripts/lib/knipBaseline.mjs` (both
+> `scripts/lib/knownCycles.ts` and `scripts/lib/knipBaseline.ts` (both
 > empty), `eslint-rules/castAllowlist.ts`, `eslint-rules/vocabulary.ts`,
-> `scripts/lib/installWarnings.mjs`, `scripts/lib/folderLimits.mjs`, the 100%
-> coverage floor in `vitest.config.mjs` (any exclusion or `v8 ignore`),
+> `scripts/lib/installWarnings.ts`, `scripts/lib/folderLimits.ts`, the 100%
+> coverage floor in `vitest.config.ts` (any exclusion or `v8 ignore`),
 > `check:rawtext` held at 0, and any `eslint-disable` or edit to
-> `eslint.config.mjs` / `eslint.typescript.mjs` / `.dependency-cruiser.mjs`
+> `eslint.config.ts` / `eslint-rules/config/*` / `eslint.i18n.ts` / `.dependency-cruiser.ts`
 > that loosens a rule. A `.js` file under `src/` or `tests/` is a finding.
 >
 > **Tests** — a bug fix with no failing-first test is a finding. Behaviour change
@@ -161,7 +161,7 @@ other is still running, and never predict what it will say.**
 >
 > ```sh
 > npm run build
-> env -u ELECTRON_RUN_AS_NODE npx playwright test e2e/<spec>
+> env -u ELECTRON_RUN_AS_NODE npx playwright test tests/e2e/<path>.spec.ts
 > ```
 >
 > `env -u ELECTRON_RUN_AS_NODE` is **not optional** — this shell exports it and
@@ -187,11 +187,11 @@ other is still running, and never predict what it will say.**
 > specs are unverified on Linux — list them as unverified rather than as passing.
 >
 > **Pick the specs by what the diff touches**, then add the flows downstream of
-> it. 184 specs live in `e2e/`; the functional areas are: diff core and viewers ·
+> it. 206 specs live in `tests/e2e/`, by module; the areas are: diff core and viewers ·
 > tabs and session restore · snippets · saved-diff vault · sealed sharing and
 > trusted keys · config backup/restore · Quick Look · CLI · text tools ·
 > clipboard · image export · themes and appearance · i18n and locale. Run the
-> touched areas fully, plus `smoke.spec.mjs` always.
+> touched areas fully, plus `tests/e2e/App/Boot/smoke.spec.ts` always.
 >
 > **If the diff touches `.vue`, a `Styles/` folder or `GlobalStyles/`:**
 >

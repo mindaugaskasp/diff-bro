@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isStaleGenerated, pseudoText, pseudoTree } from '../../scripts/lib/pseudo.mjs'
+import { isStaleGenerated, pseudoText, pseudoTree } from '../../scripts/lib/pseudo.ts'
 
 describe('pseudoText', () => {
   it('brackets the message so an untranslated literal stands out', () => {

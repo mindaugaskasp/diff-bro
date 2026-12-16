@@ -170,7 +170,7 @@ where the concept lives in this repo.
   drifts (`src/Shared/Ui/GlobalStyles/ui.css`).
 - **Token** — a design-system variable (color, radius, type size, spacing) in
   `src/Shared/Ui/GlobalStyles/tokens.css` / `themes.css`; hardcoded literals are rejected by
-  `scripts/check-style-tokens.mjs`.
+  `scripts/checkStyleTokens.ts`.
 - **Vault** — the encrypted local store of saved diffs.
 - **Sealing** — producing a shareable, signed-and-encrypted `.diffbro` file.
 - **Comparable kind** — `text` vs `spreadsheet`; the content router picks the
@@ -257,7 +257,7 @@ no entry, or if an entry has no call site.
 
 ## pseudolocale
 
-`en-XA` — a GENERATED locale (`node scripts/pseudolocale.mjs`), not a
+`en-XA` — a GENERATED locale (`node scripts/pseudolocale.ts`), not a
 translation. It accents every letter, brackets the message and pads it ~40%, so
 one run makes three failures visible that no unit test catches: a string that
 was never extracted (it stays plain ASCII), a container that cannot take a

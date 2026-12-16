@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { countDrift, listDrift } from '../../scripts/lib/shrinkOnly.mjs'
+import { countDrift, keyDrift } from '../../scripts/lib/shrinkOnly.ts'
 
-describe('listDrift', () => {
+describe('keyDrift', () => {
   it('is quiet when the tree is exactly what is listed', () => {
-    expect(listDrift(['src/one.js', 'src/two.js'], ['src/one.js', 'src/two.js'])).toEqual({
+    expect(keyDrift(['src/one.js', 'src/two.js'], ['src/one.js', 'src/two.js'])).toEqual({
       added: [],
       gone: []
     })
   })
 
   it('reports a file that is not listed', () => {
-    expect(listDrift(['src/one.js'], ['src/one.js', 'src/new.js']).added).toEqual(['src/new.js'])
+    expect(keyDrift(['src/one.js'], ['src/one.js', 'src/new.js']).added).toEqual(['src/new.js'])
   })
 
   it('reports a listed file that has left the tree', () => {
-    expect(listDrift(['src/one.js', 'src/old.js'], ['src/one.js']).gone).toEqual(['src/old.js'])
+    expect(keyDrift(['src/one.js', 'src/old.js'], ['src/one.js']).gone).toEqual(['src/old.js'])
   })
 })
 

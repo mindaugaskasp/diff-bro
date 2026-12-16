@@ -8,5 +8,23 @@
     "allowImportingTsExtensions": true
   },
   "files": [],
-  "include": ["eslint-rules/**/*.ts"]
+  "include": [
+    "eslint-rules/**/*.ts",
+    "scripts/**/*.ts",
+    "vitest.config.ts",
+    "electron.vite.config.ts",
+    "stryker.config.ts",
+    ".dependency-cruiser.ts",
+    "eslint.config.ts",
+    "eslint.i18n.ts"
+  ],
+  "references": [
+    {
+      "path": "./tsconfig.domain.json"
+    },
+    {
+      "path": "./tsconfig.main.json"
+    }
+  ],
+  "exclude": ["scripts/themeSweep.ts", "scripts/lib/themeSweep/**"]
 }

@@ -8,7 +8,7 @@ import { hardenedPreferences } from '../Security/hardenedPreferences'
 import { type SavedWindowState, savedWindowState } from './savedWindowState'
 import { trackWindowState } from './trackWindowState'
 
-// The toolbar sets the floor; e2e/toolbar-width.spec.mjs reads it back.
+// The toolbar sets the floor; tests/e2e/App/Toolbar/width.spec.ts reads it back.
 const MIN_WIDTH = 1120
 const MIN_HEIGHT = 640
 

@@ -148,7 +148,7 @@ flowchart LR
   falling back to text (`shouldRestoreSemantic`)
 - Status is encoded twice — colour AND stroke pattern — and the three tokens are
   held to a contrast floor and a pairwise ΔE floor on all 20 themes by
-  `check-theme-depth.mjs`
+  `checkThemeDepth.ts`
 - Labels come from the compared files, so the union emitter strips the
   characters that would open a directive or a statement (rule 6)
 

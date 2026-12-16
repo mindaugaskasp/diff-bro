@@ -1,4 +1,4 @@
-import { test, expect, openNewSnippet, docActions, clickAppMenuItem } from '../../e2e/fixtures.mjs'
+import { test, expect, openNewSnippet, docActions, clickAppMenuItem } from '../../tests/e2e/Support/fixtures.ts'
 
 // #142: Quick Look-up redesigned, drawn over the live launcher at one fixed size.
 const OUT = 'design/render/out/quicklook'

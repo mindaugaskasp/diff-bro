@@ -9,7 +9,7 @@ import {
   openMenu,
   openSettings,
   saveSettings
-} from '../../e2e/fixtures.mjs'
+} from '../../tests/e2e/Support/fixtures.ts'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

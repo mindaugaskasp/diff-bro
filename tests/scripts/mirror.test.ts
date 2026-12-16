@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mirroredTest, untestedClasses } from '../../scripts/lib/mirror.mjs'
+import { mirroredTest, untestedClasses } from '../../scripts/lib/mirror.ts'
 
 const TREE: Record<string, string> = {
   'src/Shared/Kernel/DomainError.ts': 'export abstract class DomainError extends Error {}',

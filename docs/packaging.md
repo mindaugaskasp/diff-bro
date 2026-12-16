@@ -79,7 +79,7 @@ Two consequences worth knowing when packaging:
 - `--hidden` reaches the launch parser, which strips it as a switch
   (`launchWords` in `src/Modules/Cli/Domain/`). A flag it did not strip would be read as a
   malformed command and exit 1 — i.e. the app would die on every sign-in. That
-  path is covered by `e2e/hidden-launch.spec.mjs`.
+  path is covered by `tests/e2e/App/Boot/hiddenLaunch.spec.ts`.
 
 ## Releasing
 
@@ -104,7 +104,7 @@ Because the filename changes every release, GitHub's
 `…/releases/latest/download/<name>` shortcut no longer works — it requires a
 fixed name. The README links to the releases page instead. Three places must
 change together when the name does: `electron-builder.yml`, the `asset()` /
-`ASSET_TEMPLATE` pair in `scripts/gen-homebrew-cask.mjs`, and the
+`ASSET_TEMPLATE` pair in `scripts/genHomebrewCask.ts`, and the
 `gh release download --pattern` in the `homebrew` job of `release.yml`.
 
 Builds are **unsigned** (no code-signing cert / Apple Developer account yet):
@@ -136,7 +136,7 @@ points at the tagged release DMG and pins its `sha256`.
 **Automated on release.** The `homebrew` job in `release.yml` runs after the
 GitHub Release is published: it downloads the released `diff-bro-v<version>.dmg`,
 regenerates the cask (version + sha256) via
-[`scripts/gen-homebrew-cask.mjs`](../scripts/gen-homebrew-cask.mjs), and pushes
+[`scripts/genHomebrewCask.ts`](../scripts/genHomebrewCask.ts), and pushes
 it to the tap — so `brew upgrade --cask diff-bro` always gets the latest. It
 skips cleanly unless two things are configured:
 
@@ -179,7 +179,7 @@ signed + notarized (Phase 3).
 ## CI dependency-warning guard
 
 `release.yml` captures the `npm ci` log and runs
-[`scripts/check-install-warnings.mjs`](../scripts/check-install-warnings.mjs),
+[`scripts/checkInstallWarnings.ts`](../scripts/checkInstallWarnings.ts),
 which fails the build on any new deprecation / engine warning that isn't in its
 reviewed allowlist (the current allowlisted ones are build-time-only transitive
 deps of electron-builder's native-rebuild toolchain, which this app never runs).

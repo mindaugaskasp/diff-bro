@@ -1,4 +1,4 @@
-import { test, openSettings, clickAppMenuItem } from '../../e2e/fixtures.mjs'
+import { test, openSettings, clickAppMenuItem } from '../../tests/e2e/Support/fixtures.ts'
 import { mkdirSync } from 'node:fs'
 
 // #144 slice 11: where System sits in the theme picker.
