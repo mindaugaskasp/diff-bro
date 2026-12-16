@@ -126,7 +126,8 @@ export const test = playwrightTest.extend<Fixtures>({
     const since = Date.now()
     const app = await launchApp(profileDir)
     const logDir = await app.evaluate(({ app: electronApp }) => electronApp.getPath('logs'))
-    await app.context().tracing.start({ screenshots: true, snapshots: true, sources: true })
+    // No DOM snapshots: they cost a third of every run, and a failure keeps its actions and screencast.
+    await app.context().tracing.start({ screenshots: true, snapshots: false, sources: true })
     await use(app)
     const run = test.info()
     const hasFailed = run.status !== run.expectedStatus
