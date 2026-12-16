@@ -1,4 +1,5 @@
 import { type Server, type Socket, createServer } from 'node:net'
+import { networkInterfaces } from 'node:os'
 import type { ConnectionHandlers } from '../../Application/Ports/Connection'
 import type { Listener } from '../../Application/Ports/Sockets'
 import { Admission } from '../../Domain/Throttle/Admission'
@@ -15,7 +16,7 @@ function listenOne(
 ): Promise<Server> {
   return new Promise((resolve, reject) => {
     const server = createServer({ pauseOnConnect: true }, (socket) => {
-      admitPrivate(socket, onSocket)
+      admitPrivate(socket, onSocket, networkInterfaces)
     })
     server.maxConnections = SOCKET_LIMITS.maxConnections
     server.once('error', reject)

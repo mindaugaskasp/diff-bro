@@ -39,7 +39,13 @@ link-local), never `0.0.0.0`: `listenOnPrivate` itself drops any other address
 it is handed. A connection from any other address is dropped before it is read.
 The loopback is never a peer: an announcement from it is dropped, an address in
 it is never dialled (`isPeerAddress`), because any program on this machine could
-answer there. The mDNS socket has to listen on UDP 5353 on every
+answer there. A connection is admitted only from the subnet of the interface it
+came in on (`isOnLink`), so a private address routed in from another network is
+dropped unread. Tunnel and virtual interfaces (VPNs such as `utun`/`wg`/`tun`,
+container and VM bridges such as `docker0`/`vmnet`/`vboxnet`, macOS Internet
+Sharing's `bridge`) are never bound or announced on; Node reports no interface
+flags, so they are known by name. An IPv6 /64 counts as one address for the
+four-connection cap. The mDNS socket has to listen on UDP 5353 on every
 interface, because macOS and Windows deliver multicast only to a wildcard bind.
 It processes a packet only when it comes from a private address. The
 announcement carries the name you chose (by default the computer's name), your

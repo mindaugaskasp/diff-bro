@@ -3,15 +3,21 @@ import { admitPrivate } from '../../../../../src/Modules/LAN/Infrastructure/Conn
 
 interface StandIn {
   readonly remoteAddress?: string | undefined
+  readonly localAddress?: string | undefined
   readonly steps: string[]
   readonly destroy: () => void
   readonly resume: () => void
 }
 
-const socketFrom = (remoteAddress: string | undefined): StandIn => {
+const LINKS = {
+  en0: [{ address: '192.168.1.5', netmask: '255.255.255.0', family: 'IPv4', internal: false }]
+}
+
+const socketFrom = (remoteAddress: string | undefined, localAddress = '192.168.1.5'): StandIn => {
   const steps: string[] = []
   return {
     remoteAddress,
+    localAddress,
     steps,
     destroy: (): void => {
       steps.push('destroyed')
@@ -22,11 +28,15 @@ const socketFrom = (remoteAddress: string | undefined): StandIn => {
   }
 }
 
-const admittedFrom = (remoteAddress: string | undefined): string[] => {
-  const socket = socketFrom(remoteAddress)
-  admitPrivate(socket, (held, remote) => {
-    held.steps.push(`handed ${remote}`)
-  })
+const admittedFrom = (remoteAddress: string | undefined, localAddress?: string): string[] => {
+  const socket = socketFrom(remoteAddress, localAddress)
+  admitPrivate(
+    socket,
+    (held, remote) => {
+      held.steps.push(`handed ${remote}`)
+    },
+    () => LINKS
+  )
   return socket.steps
 }
 
@@ -41,5 +51,14 @@ describe('a connection reaching the listener', () => {
 
   it('with no address at all is dropped too', () => {
     expect(admittedFrom(undefined)).toEqual(['destroyed'])
+  })
+
+  it('from a private address off the bound interface’s own subnet is dropped unread', () => {
+    expect(admittedFrom('10.0.0.9')).toEqual(['destroyed'])
+    expect(admittedFrom('192.168.2.20')).toEqual(['destroyed'])
+  })
+
+  it('to an address no interface holds is dropped too', () => {
+    expect(admittedFrom('192.168.1.20', '192.168.9.9')).toEqual(['destroyed'])
   })
 })
