@@ -5,6 +5,11 @@ import type { Comparable } from '../../../../src/Modules/Comparison/renderer'
 import { monaco, resetMonaco } from '../../../Characterisation/Editor/fakeMonaco'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 
+// The view is under test, not the window's Monaco setup.
+vi.mock('../../../../src/App/RendererProcess/Editor/monacoReady', () => ({
+  monacoReady: async (): Promise<void> => Promise.resolve()
+}))
+
 vi.mock('monaco-editor', async (importOriginal) => {
   const fake = await import('../../../Characterisation/Editor/fakeMonaco')
   return fake.monacoModule(await importOriginal())
@@ -89,13 +94,17 @@ describe('WaitingForSecond', () => {
 
   it('shows a loaded text file in its language', async () => {
     const mounted = await waitFor('right', { kind: 'text', text: 'a: 1', language: 'yaml' })
+    await vi.waitFor(() => {
+      expect(shownLanguage()).toBe('yaml')
+    })
     expect(mounted.findAll('[data-testid="single-file-view"]')).toHaveLength(1)
-    expect(shownLanguage()).toBe('yaml')
   })
 
   it('shows a loaded text file of no known language as plain text', async () => {
     await waitFor('right', { kind: 'text', text: 'a: 1' })
-    expect(monaco.editors.at(-1)?.model.text).toBe('a: 1')
+    await vi.waitFor(() => {
+      expect(monaco.editors.at(-1)?.model.text).toBe('a: 1')
+    })
     expect(shownLanguage()).toBe('')
   })
 })

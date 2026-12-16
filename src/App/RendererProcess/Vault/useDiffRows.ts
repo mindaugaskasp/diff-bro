@@ -34,7 +34,7 @@ export function useDiffRows(
     hasMatchingTag(entry.tags, filter().tags)
   const rowsOf = (group: Group): DiffRow[] => {
     const members = vault[group]()
-    return members.filter(isMatch).map((entry) => ({ entry, group, index: members.indexOf(entry) }))
+    return members.flatMap((entry, index) => (isMatch(entry) ? [{ entry, group, index }] : []))
   }
   const rows = computed(() => [...rowsOf(starred), ...rowsOf(rest)])
   return {

@@ -26,6 +26,9 @@ export default defineConfig({
     plugins: [vue()],
     build: {
       outDir: 'build/renderer',
+      minify: 'esbuild',
+      // Kept beside the build to read a stack against; electron-builder.yml leaves them out.
+      sourcemap: 'hidden',
       // Two renderer entries: the main app and the floating quick look-up
       // launcher (its own hardened BrowserWindow — see src/App/MainProcess/QuickLook/buildLauncher.ts).
       rollupOptions: {

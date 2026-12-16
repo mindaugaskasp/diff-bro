@@ -33,6 +33,8 @@ export interface RowReorderPart {
   handlersFor: (group: string, index: number) => RowHandlers
   classFor: (group: string, index: number) => string
   markerFor: (group: string, index: number) => DropHalf | ''
+  // Alt+Up and Alt+Down on a focused row.
+  onRowKey: (pressed: KeyboardEvent, row: ReorderRow) => void
 }
 
 export interface RowReorder extends RowReorderPart {

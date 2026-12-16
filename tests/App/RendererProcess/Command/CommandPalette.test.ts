@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CommandPalette from '../../../../src/App/RendererProcess/Command/CommandPalette.vue'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
@@ -20,6 +20,7 @@ beforeEach(() => {
 
 afterEach(() => {
   Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  vi.restoreAllMocks()
 })
 
 async function mountPalette(scope: 'all' | 'tools'): Promise<Mounted> {
@@ -29,6 +30,18 @@ async function mountPalette(scope: 'all' | 'tools'): Promise<Mounted> {
   await mounted.settle()
   return mounted
 }
+
+describe('the palette and focus', () => {
+  it('gives focus back to what held it when it closes', async () => {
+    const opener = document.body.appendChild(document.createElement('button'))
+    opener.focus()
+    const mounted = await mountPalette('all')
+    expect(document.activeElement?.className).toBe('cp-input')
+    mounted.unmount()
+    expect(document.activeElement).toBe(opener)
+    opener.remove()
+  })
+})
 
 async function search(mounted: Mounted, query: string): Promise<void> {
   const input = mounted.find('input.cp-input', HTMLInputElement)
@@ -145,6 +158,7 @@ describe('CommandPalette', () => {
   })
 
   it('keeps Tab and a press on the list from moving focus out of the search', async () => {
+    vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body)
     const mounted = await mountPalette('all')
     const tab = press(mounted, 'Tab')
     expect(tab.defaultPrevented).toBe(true)

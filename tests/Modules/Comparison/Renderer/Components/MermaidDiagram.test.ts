@@ -49,6 +49,25 @@ describe('MermaidDiagram', () => {
     expect(diagram.root.querySelector('.loading')).toBeNull()
   })
 
+  it('drops a drawing still on its way when the source is cleared', async () => {
+    const pending: ((svg: string) => void)[] = []
+    const { desk } = drawingDesk(
+      async () =>
+        new Promise<string>((resolve) => {
+          pending.push(resolve)
+        })
+    )
+    const diagram = mountComponent(MermaidDiagram, { desk, code: 'graph TD', debounce: 0 })
+    await vi.advanceTimersByTimeAsync(0)
+    await diagram.setProps({ code: '' })
+    await vi.advanceTimersByTimeAsync(0)
+    for (const resolve of pending) resolve(SVG)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(diagram.find('.host').children).toHaveLength(0)
+    expect(diagram.emissions('rendered')).toEqual([])
+    expect(diagram.root.querySelector('.loading')).toBeNull()
+  })
+
   it('says rendering while a drawing is on its way', async () => {
     const { desk } = drawingDesk(async () => new Promise<string>(() => undefined))
     const diagram = mountComponent(MermaidDiagram, { desk, code: 'graph TD', debounce: 0 })

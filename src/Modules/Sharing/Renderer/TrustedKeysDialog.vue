@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { SharingStore } from './SharingStore'
 import TrustedKeyList from './TrustedKeyList.vue'
@@ -13,16 +13,10 @@ const close = (): void => {
 
 // Escape belongs to a row that is being edited before it belongs here.
 function onEscape(event: KeyboardEvent): void {
-  if (event.key !== 'Escape' || editingCount.value > 0) return
+  if (editingCount.value > 0) return
   event.stopPropagation()
   close()
 }
-onMounted(() => {
-  window.addEventListener('keydown', onEscape, true)
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onEscape, true)
-})
 </script>
 
 <template>
@@ -31,6 +25,7 @@ onBeforeUnmount(() => {
     :title="$t('share.trustedKeysDialog.trustedKeys')"
     :should-close-on-escape="false"
     @close="close"
+    @escape="onEscape"
   >
     <p class="dialog-note">{{ $t('share.trustedKeysDialog.publicKeysOfPeopleYou') }}</p>
     <p v-if="!store.trusted.length" class="empty">

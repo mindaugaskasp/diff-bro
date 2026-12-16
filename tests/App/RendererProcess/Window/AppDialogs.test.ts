@@ -303,7 +303,9 @@ describe('AppDialogs', () => {
     const mounted = await mountDialogs()
     seed()
     await mounted.settle()
-    expect(dialogNames(mounted)).toEqual([shown])
+    await vi.waitFor(() => {
+      expect(dialogNames(mounted)).toEqual([shown])
+    })
   })
 })
 

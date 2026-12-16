@@ -32,6 +32,10 @@
 /* Image export in progress: the toast floats over the photographed column, so it
    leaves the frame. display:none, not a v-if, which would fade into the shot.
    The pane labels stay in the first slice of a tall export and leave the rest. */
+/* Announces the notice it swaps in; adds no box of its own. */
+.notice-live {
+  display: contents;
+}
 .content.capturing .notice,
 .content.capturing .disk-notice,
 .content.capturing-tail :deep(.pane-labels) {

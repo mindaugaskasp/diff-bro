@@ -5,6 +5,7 @@ import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useBackdropClose } from '../../../Shared/Ui/Dialog/useBackdropClose'
+import { useModalLayer } from '../../../Shared/Ui/Dialog/useModalLayer'
 import { useRowKeys } from '../../../Shared/Ui/Keyboard/useRowKeys'
 import { buildMenus } from '../AppMenu/buildMenus'
 import { flattenCommands } from './flattenCommands'
@@ -21,6 +22,7 @@ const query = ref('')
 const selected = ref(0)
 const input = useTemplateRef<HTMLInputElement>('input')
 const rowList = useTemplateRef<HTMLElement>('rowList')
+const panel = useTemplateRef<HTMLElement>('panel')
 
 const isTools = computed(() => shell.paletteScope === 'tools')
 const rows = computed(() =>
@@ -56,6 +58,13 @@ const { onKeydown } = useRowKeys({
   onDismiss: close
 })
 const { onPointerDown, onClick } = useBackdropClose(close)
+useModalLayer({
+  panel,
+  onEscape: (pressed) => {
+    pressed.stopPropagation()
+    close()
+  }
+})
 
 onMounted(() => {
   input.value?.focus()
@@ -63,8 +72,9 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="cp-backdrop" @pointerdown="onPointerDown" @click="onClick" @keydown.tab.prevent>
+  <div class="cp-backdrop" @pointerdown="onPointerDown" @click="onClick">
     <div
+      ref="panel"
       class="cp"
       role="dialog"
       aria-modal="true"

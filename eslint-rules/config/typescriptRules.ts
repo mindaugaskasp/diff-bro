@@ -19,6 +19,19 @@ export const ZOD_ONLY_THROUGH_KERNEL = {
   message: 'Import z from src/Shared/Kernel/z, which configures Zod to run without new Function.'
 }
 
+// Hard rule 8: markup is parsed into the page in one place, MermaidDiagram.vue,
+// and only after the diagram desk has sanitised it.
+const HTML_PARSE = {
+  selector: 'CallExpression[callee.property.name="parseFromString"][arguments.1.value="text/html"]',
+  message: 'Parse markup only in MermaidDiagram.vue, after DOMPurify (hard rule 8).'
+}
+
+export const SOURCE_SYNTAX: TSESLint.FlatConfig.Rules = {
+  'no-restricted-syntax': ['error', ...RESTRICTED_SYNTAX, ZOD_ONLY_THROUGH_KERNEL, HTML_PARSE]
+}
+
+export const MARKUP_ADOPTER = 'src/Modules/Comparison/Renderer/Components/MermaidDiagram.vue'
+
 const TYPE_DISCIPLINE: TSESLint.FlatConfig.Rules = {
   '@typescript-eslint/no-explicit-any': 'error',
   '@typescript-eslint/no-unsafe-argument': 'error',

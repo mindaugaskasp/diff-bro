@@ -45,8 +45,11 @@ const items = computed(() => [...byTag(visibleFavorites.value), ...byTag(visible
 const storeGroup = (entry: SnippetEntry): string => (entry.favorite ? 'favorites' : 'listed')
 const groupOf = (...[entry, section]: [SnippetEntry, string]): string =>
   `${storeGroup(entry)}|${section}`
-const indexOf = (entry: SnippetEntry): number =>
-  (entry.favorite ? store.favorites() : store.others()).indexOf(entry)
+const placesIn = (members: readonly SnippetEntry[]): [string | undefined, number][] =>
+  members.map((entry, index) => [entry.id, index])
+const places = computed(
+  () => new Map([...placesIn(store.favorites()), ...placesIn(store.others())])
+)
 
 const reorder = provideRowReorder((group, from, onto) => {
   const moved = store.reorder(group.replace(/\|.*/su, ''), from, onto)
@@ -127,7 +130,7 @@ function newSnippet(): void {
             :entry="entry"
             :is-favorite="entry.favorite === true"
             :group="groupOf(entry, section)"
-            :index="indexOf(entry)"
+            :index="places.get(entry.id)"
             :section="section"
           />
         </template>

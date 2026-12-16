@@ -13,6 +13,7 @@ import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { injectRowReorder } from '../../../Shared/Ui/Row/injectRowReorder'
 import { rowKind } from '../../../Shared/Ui/Row/rowKind'
 import { t } from '../../../Shared/Ui/Locale/t'
+import { countdownClock } from './countdownClock'
 import { diffLifetime } from './diffLifetime'
 import { hasOpenedSavedDiff } from './hasOpenedSavedDiff'
 import { revealStore } from './revealStore'
@@ -30,7 +31,7 @@ type SavedDiff = ReturnType<ReturnType<typeof useVaultStore>['ownActive']>[numbe
 // Which reorderable list the row is in, where in the whole group, and the tag
 // section it is listed under.
 const props = withDefaults(
-  defineProps<{ entry: SavedDiff; group?: string; index?: number; section?: string }>(),
+  defineProps<{ entry: SavedDiff; group?: string; index?: number | undefined; section?: string }>(),
   { group: '', index: -1, section: '' }
 )
 
@@ -47,7 +48,7 @@ const isNew = computed(() => shell.lastCreatedRowId === props.entry.id)
 const formatKey = computed(() => rowFormatKey(props.entry))
 const kind = computed(() => rowKind(formatKey.value))
 const { shown: shownTags } = useRowTags(() => tagsOffSection(rowTags(props.entry), props.section))
-const lifetime = computed(() => diffLifetime(props.entry.expiresAt, vault.now))
+const lifetime = computed(() => diffLifetime(props.entry.expiresAt, countdownClock.value))
 
 const title = computed(() => {
   const sender = props.entry.from
@@ -93,6 +94,7 @@ function onMore(action: string): void {
     ]"
     :data-new-row="isNew ? entry.id : null"
     draggable="true"
+    @keydown="reorder.onRowKey($event, { group, index })"
     @dragstart="onDragStart"
     v-on="reorder.handlersFor(group, index)"
   >

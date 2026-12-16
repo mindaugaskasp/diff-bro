@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { type Comparable, PaneLabels } from '../../../Modules/Comparison/renderer'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { useCommands } from '../Command/useCommands'
-import SingleFileView from './SingleFileView.vue'
+import { editorViews as EditorViews } from '../Editor/editorViews'
 import { useDiffStore } from './useDiffStore'
 
 const store = useDiffStore()
@@ -37,7 +37,7 @@ const viewable = computed(() => {
     <PaneLabels class="waiting-labels" :store="store" />
     <template v-for="pane in paneOrder" :key="pane">
       <section v-if="pane === 'loaded'" class="wait-pane loaded">
-        <SingleFileView v-if="viewable" :comparable="viewable" />
+        <EditorViews.SingleFileView v-if="viewable" :comparable="viewable" />
         <div v-else class="wait-slot filled">
           <span class="wait-tag">{{ $t('app.waiting.loaded') }}</span>
           <span class="wait-name">{{ name }}</span>

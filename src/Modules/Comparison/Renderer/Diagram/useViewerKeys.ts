@@ -1,18 +1,11 @@
-import { type Ref, onBeforeUnmount, onMounted } from 'vue'
-import { trapTab } from '../../../../Shared/Ui/Dialog/trapTab'
+import { type Ref, onMounted } from 'vue'
+import { useModalLayer } from '../../../../Shared/Ui/Dialog/useModalLayer'
 
-// The diagram viewer is modal without DialogShell: it takes focus as it opens,
-// keeps Tab inside, and closes on Escape.
+// The diagram viewer is modal without DialogShell: it takes focus as it opens
+// and is a layer of the window's modal stack for Escape, Tab and focus.
 export function useViewerKeys(panel: Readonly<Ref<HTMLElement | null>>, close: () => void): void {
-  const onKey = (pressed: KeyboardEvent): void => {
-    if (pressed.key === 'Escape') close()
-    else if (pressed.key === 'Tab' && panel.value) trapTab(pressed, panel.value)
-  }
+  useModalLayer({ panel, onEscape: close })
   onMounted(() => {
     panel.value?.focus()
-    window.addEventListener('keydown', onKey)
-  })
-  onBeforeUnmount(() => {
-    window.removeEventListener('keydown', onKey)
   })
 }

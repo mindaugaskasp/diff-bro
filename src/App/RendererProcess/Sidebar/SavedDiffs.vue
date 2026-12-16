@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { SidebarEdge } from '../../../Modules/Settings/renderer'
 import { SidebarSearch, TagManagePopover } from '../../../Modules/Snippets/renderer'
 import { ToolsSection } from '../../../Modules/TextTools/renderer'
@@ -19,6 +19,7 @@ import { useSnapOnRepeat } from './useSnapOnRepeat'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useToolsStore } from '../TextTools/useToolsStore'
 import { useUiStore } from '../Window/useUiStore'
+import { useVaultClock } from '../Vault/useVaultClock'
 import { useVaultStore } from '../Vault/useVaultStore'
 
 const vault = useVaultStore()
@@ -27,17 +28,7 @@ const shell = useUiStore()
 const tags = useSidebarTags()
 const size = useSidebarResize()
 
-let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => {
-  vault.tick()
-  // 1 s tick keeps the countdowns live and purges entries the moment they expire.
-  timer = setInterval(() => {
-    vault.tick()
-  }, 1000)
-})
-onBeforeUnmount(() => {
-  clearInterval(timer)
-})
+useVaultClock(vault)
 
 const panel = computed(() => settings.sidebarPanel)
 const isFilterable = computed(() => panel.value === 'diffs' || panel.value === 'snippets')

@@ -3,8 +3,7 @@ import type { SharingDesk } from '../../../Modules/Sharing/renderer'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 
-// The legacy stores, by what sharing reaches. Their own types are inferred
-// from JavaScript, so each is named here as it is called.
+// The settings store, by what sharing reaches.
 interface Sidebar {
   setSidebarPanel(panel: string): void
   setSidebarCollapsed(isCollapsed: boolean): void

@@ -1,5 +1,6 @@
 import { type Ref, computed, ref } from 'vue'
 import { reorderDrops } from './reorderDrops'
+import { rowKeyMover } from './rowKeyMover'
 import type { DropHalf, ReorderRow, RowReorder } from './RowReorder'
 
 // The drop line, and the row being carried: the rest of the list dims
@@ -10,11 +11,9 @@ const rowClasses = (half: DropHalf | '', isDragging: boolean): string =>
 // Dragging a sidebar row onto another rearranges it. The state between
 // events, the group the drag began in and the half of the row under the
 // pointer, is what four lists share.
-export function useRowReorder({
-  commit
-}: {
-  readonly commit: (...moved: [string, number, number]) => void
-}): RowReorder {
+type Commit = (...moved: [string, number, number]) => void
+
+export function useRowReorder({ commit }: { readonly commit: Commit }): RowReorder {
   const source: Ref<ReorderRow | null> = ref(null)
   const target: Ref<(ReorderRow & { half: DropHalf }) | null> = ref(null)
   const drops = reorderDrops({ source, target, commit })
@@ -37,6 +36,7 @@ export function useRowReorder({
       },
       dragend: drops.onDragEnd
     }),
-    classFor: (group, index) => rowClasses(markerFor(group, index), isSource(group, index))
+    classFor: (group, index) => rowClasses(markerFor(group, index), isSource(group, index)),
+    onRowKey: rowKeyMover(commit)
   }
 }

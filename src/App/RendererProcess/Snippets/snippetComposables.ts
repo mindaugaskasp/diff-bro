@@ -1,5 +1,4 @@
-// The library's composables, bound to the app's own stores for the parts of
-// the renderer that are still legacy.
+// The library's composables, bound to the app's own stores.
 import {
   type SnippetFilters,
   type SnippetRowActions,

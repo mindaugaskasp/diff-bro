@@ -8,7 +8,8 @@ const INERT: RowReorderPart = {
   onDragStart: () => undefined,
   handlersFor: () => ({}),
   classFor: () => '',
-  markerFor: () => ''
+  markerFor: () => '',
+  onRowKey: () => undefined
 }
 
 export function injectRowReorder(): RowReorderPart {

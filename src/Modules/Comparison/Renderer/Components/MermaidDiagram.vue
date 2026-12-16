@@ -6,8 +6,7 @@ import { diagramPaperFor } from '../../Domain/Diagram/diagramPaperFor'
 import { effectiveDiagramMode } from '../../Domain/Diagram/effectiveDiagramMode'
 import type { DiagramDesk } from '../Diagram/DiagramDesk'
 
-// A Mermaid source, drawn. The drawing is adopted as a node, never
-// assigned as markup: Mermaid sanitised it at its strict security level.
+// A Mermaid source, drawn, and adopted as a node the desk sanitised.
 const props = withDefaults(
   defineProps<{
     desk: DiagramDesk
@@ -27,9 +26,8 @@ const isLoading = ref(false)
 const mode = computed(() =>
   effectiveDiagramMode(props.desk.isDarkApp(), props.theme === '' ? 'auto' : props.theme)
 )
-// The mode the drawing on screen was made for, which lags the mode asked
-// for by one drawing. The paper follows this one, or the old drawing would
-// sit on the new sheet until the next one lands.
+// The mode the drawing on screen was made for, a drawing behind the one asked
+// for: the paper follows it, or the old drawing would sit on the new sheet.
 const painted = ref(mode.value)
 const paper = computed(() => diagramPaperFor(props.desk.isDarkApp(), painted.value))
 // The paper belongs to whatever clips the diagram, so the host is told.
@@ -45,6 +43,8 @@ watch(
 let drawings = 0
 
 function showNothing(): void {
+  drawings += 1
+  isLoading.value = false
   host.value?.replaceChildren()
   error.value = ''
   painted.value = mode.value
