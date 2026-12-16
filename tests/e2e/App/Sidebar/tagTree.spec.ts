@@ -118,12 +118,13 @@ test('by default an item with several tags is listed once, under them nested', a
 })
 
 test('a closed section stays closed after a reload', async ({ page }) => {
-  await section(page, 'data').click()
-  await expect(section(page, 'data')).toHaveAttribute('aria-expanded', 'false')
+  const vacuumed = section(page, 'data/prod/ops/k8s/prod')
+  await vacuumed.click()
+  await expect(vacuumed).toHaveAttribute('aria-expanded', 'false')
   await page.reload()
   await showPanel(page, 'snippets')
-  await expect(section(page, 'data')).toHaveAttribute('aria-expanded', 'false')
-  await expect(section(page, 'ops')).toHaveAttribute('aria-expanded', 'true')
+  await expect(vacuumed).toHaveAttribute('aria-expanded', 'false')
+  await expect(section(page, 'ops/k8s')).toHaveAttribute('aria-expanded', 'true')
 })
 
 test('a tag with no rows of its own and one tag inside folds into one header', async ({ page }) => {
