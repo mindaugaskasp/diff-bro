@@ -9,6 +9,10 @@ type Client = SharingStorePorts['client']
 type Offered = Awaited<ReturnType<Client['pickKeyFile']>>
 type Trusted = Awaited<ReturnType<Client['trustKey']>>
 
+const TRUST_REFUSAL_KEYS = new Map([
+  ['trust-store-unreadable', 'shareNotices.trustStoreUnreadable']
+])
+
 // Every way in ends in the same naming dialog: a key is never trusted
 // without it.
 function isOfferPending(store: Self, offered: Offered, source?: 'clipboard'): boolean {
@@ -72,7 +76,10 @@ function confirming({ client, desk }: SharingStorePorts): Confirming & ThisType<
       this.pendingKey = null
       if (!answer.ok) {
         if (keyNameNotice(answer.error)) this.noticeKeyName(answer.error)
-        else desk.showNotice(t('shareNotices.couldNotAddThatKey'))
+        else
+          desk.showNotice(
+            t(TRUST_REFUSAL_KEYS.get(answer.error) ?? 'shareNotices.couldNotAddThatKey')
+          )
         return
       }
       const { label: name, fingerprint } = answer.value
