@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { repositoryEnv } from '../../Modules/Merge/repositoryEnv.ts'
 
 const AUTHOR = {
   GIT_AUTHOR_NAME: 'T',
@@ -35,7 +36,7 @@ export function newRepository(): Repository {
   const git = (...args: string[]): string =>
     execFileSync('git', args, {
       cwd: dir,
-      env: { ...process.env, ...AUTHOR },
+      env: repositoryEnv(AUTHOR),
       // What git complains of is the fixture's, never the terminal's.
       stdio: ['ignore', 'pipe', 'ignore']
     }).toString()
