@@ -92,6 +92,12 @@ describe('ShareButtons, on the network', () => {
     ])
   })
 
+  it('makes the file from that primary', () => {
+    const mounted = mountButtons({ picks: [BEN], isNetwork: true, isEveryoneReachable: false })
+    press(mounted, 'Create file…')
+    expect(mounted.emissions('file')).toEqual([[]])
+  })
+
   it('holds Send now for a snippet while someone picked is offline, still its one way', () => {
     const offline = { picks: [ANA], isNetwork: true, isSnippet: true, isEveryoneReachable: false }
     expect(shownOf(mountButtons(offline))).toEqual([
