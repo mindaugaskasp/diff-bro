@@ -28,6 +28,7 @@ import { useSnippetCompare } from './useSnippetCompare'
 import { useSnippetFileDrop } from './useSnippetFileDrop'
 import { useSnippetInlineEdit } from './useSnippetInlineEdit'
 import { useSnippetTabDraft } from './Draft/useSnippetTabDraft'
+import { useEmptyContentHint } from './useEmptyContentHint'
 import { useTabContent } from '../Tabs/useTabContent'
 import TabRunPane from '../Runner/TabRunPane.vue'
 import { useTabRun } from '../Runner/useTabRun'
@@ -48,6 +49,7 @@ const { editing, draft } = useSnippetTabDraft(props.tab, () => {
 })
 const { name, content, masked, language, isMermaid, isJira, isMarkdown, editMode } = draft
 const { saveAsFile } = useTabContent(props.tab, draft, editing)
+const isContentAsked = useEmptyContentHint({ content, editMode, isInFront: () => isInFront.value })
 
 const container = ref<HTMLElement | null>(null)
 const head = ref<Head | null>(null)
@@ -183,7 +185,7 @@ const { canCompare, compareWith } = useSnippetCompare(editing, draft.secret)
           @leave="snippetRun.gutter.leave()"
         />
         <TabRunPane :tab-key="tab.id" :snippet-run="snippetRun" />
-        <p v-if="editMode && !content.trim()" class="required-hint">
+        <p v-if="isContentAsked" class="required-hint">
           {{ $t('snippetEditorDialog.aSnippetNeedsContentTo') }}
         </p>
         <MermaidPreview
