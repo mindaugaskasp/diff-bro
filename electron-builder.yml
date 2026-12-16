@@ -8,6 +8,8 @@ directories:
   buildResources: resources
 files:
   - build/**
+  # The renderer's hidden source maps stay behind: they serve a stack read on the build machine.
+  - '!build/**/*.map'
   # Main loads these at runtime through electron-vite's ?asset imports.
   - resources/icon.png
   - resources/tray.png
