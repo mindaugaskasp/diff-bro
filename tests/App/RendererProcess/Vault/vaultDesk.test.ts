@@ -10,6 +10,7 @@ const DAMAGED = '{ "entries": [ { "id": "d1", "name": "Release'
 const SEAL_REPLY = async (): Promise<object> =>
   Promise.resolve({ ok: true, value: { iv: 'iv', data: 'sealed' } })
 const PAYLOAD = { left: 'a', right: 'b' }
+const WEEK_MS = 168 * 3_600_000
 
 let stored: string | null = null
 
@@ -51,5 +52,19 @@ describe('a vault file that does not parse', () => {
     expect(vaultDesk.isVaultUnreadable()).toBe(false)
     await useVaultStore().save('First', null, PAYLOAD, [])
     expect(vaultWrites(api)).toHaveLength(1)
+  })
+})
+
+describe('the saved-diff store as the app wires it', () => {
+  it('holds an update that asks for more than a week to the one-week ceiling', async () => {
+    fileStore()
+    const vault = useVaultStore()
+    const id = await vault.save('Kept', 1, PAYLOAD, [])
+    if (id === null) throw new Error('not saved')
+    const asked = Date.now()
+    await vault.update(id, { name: 'Kept', ttlHours: 1000, payload: PAYLOAD })
+    const kept = vault.entries.find((diff) => diff.id === id)
+    expect(kept?.expiresAt).toBeGreaterThan(asked + WEEK_MS - 1000)
+    expect(kept?.expiresAt).toBeLessThanOrEqual(Date.now() + WEEK_MS)
   })
 })
