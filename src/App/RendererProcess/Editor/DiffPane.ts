@@ -2,8 +2,8 @@ import * as monaco from 'monaco-editor'
 import { type Ref, ref } from 'vue'
 import { diffEditorOptions, diffLineStats } from '../../../Modules/Comparison/renderer'
 import { applyMonacoTheme } from './applyMonacoTheme'
+import { followEditorText } from './followEditorText'
 import { MONACO_THEME } from './monacoTheme'
-import { useEditorText } from './useEditorText'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 
 // Side by side only where the panel is wide enough for two readable panes.
@@ -29,6 +29,7 @@ export class DiffPane {
   public readonly stats: Ref<Stats> = ref(null)
   private editor: monaco.editor.IStandaloneDiffEditor | null = null
   private models: monaco.editor.IDiffEditorModel | null = null
+  private stopText: (() => void) | null = null
 
   public constructor(private readonly wiring: DiffPaneWiring) {}
 
@@ -41,7 +42,7 @@ export class DiffPane {
       diffEditorOptions({ theme: MONACO_THEME, ...PANE_VIEW })
     )
     this.editor = editor
-    useEditorText().attach(editor, editor.getModifiedEditor())
+    this.stopText = followEditorText(editor, editor.getModifiedEditor())
     editor.onDidUpdateDiff(() => {
       this.stats.value = diffLineStats(editor.getLineChanges())
     })
@@ -61,6 +62,7 @@ export class DiffPane {
   }
 
   public destroy(): void {
+    this.stopText?.()
     this.editor?.dispose()
     this.editor = null
     this.dropModels()

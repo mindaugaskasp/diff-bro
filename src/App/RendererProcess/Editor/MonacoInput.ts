@@ -3,8 +3,8 @@ import { type Ref, ref } from 'vue'
 import { applyMonacoTheme } from './applyMonacoTheme'
 import { detectIndent } from './detectIndent'
 import { MONACO_THEME } from './monacoTheme'
+import { followEditorText } from './followEditorText'
 import { setEditorLanguage } from './setEditorLanguage'
-import { useEditorText } from './useEditorText'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 
 type Editor = monaco.editor.IStandaloneCodeEditor
@@ -48,6 +48,7 @@ export class MonacoInput {
   public readonly ready = ref(false)
   public readonly cursor = ref<Cursor | null>(null)
   private editor: Editor | null = null
+  private stopText: (() => void) | null = null
 
   public constructor(private readonly wiring: InputWiring) {}
 
@@ -80,6 +81,7 @@ export class MonacoInput {
   }
 
   public destroy(): void {
+    this.stopText?.()
     this.editor?.dispose()
     this.editor = null
     this.ready.value = false
@@ -95,7 +97,7 @@ export class MonacoInput {
 
   private attach(editor: Editor): void {
     const { content, language } = this.wiring
-    useEditorText({ restingPx: FONT_PX }).attach(editor, editor)
+    this.stopText = followEditorText(editor, editor, FONT_PX)
     setEditorLanguage(editor, language.value)
     editor.onDidChangeCursorPosition(({ position }) => {
       this.cursor.value = { line: position.lineNumber, column: position.column }
