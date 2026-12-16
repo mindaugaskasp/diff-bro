@@ -222,6 +222,8 @@ interface NetworkView {
   // The catalogue key of the note under the picker, or null.
   readonly noteKey: string | null
   readonly selected: string[]
+  // Everyone picked can be sent to now.
+  readonly isEveryoneReachable: boolean
 }
 
 export interface Network {
@@ -242,21 +244,18 @@ export function openNetwork(
 ): Network {
   putLan(network)
   const selected = ref([...dialog.selected])
-  const picker = {
-    selected,
-    toggle: (fingerprint: string): void => {
-      selected.value = selected.value.includes(fingerprint)
-        ? selected.value.filter((kept) => kept !== fingerprint)
-        : [...selected.value, fingerprint]
-    }
-  }
-  const shown = useShareNetwork(picker, () => dialog.isSnippet === true, lan as unknown as Nearby)
+  const shown = useShareNetwork(
+    { selected },
+    () => dialog.isSnippet === true,
+    lan as unknown as Nearby
+  )
   return {
     view: () => ({
       isOffered: shown.isOffered.value,
       reachable: shown.reachable.value === null ? null : [...shown.reachable.value],
       noteKey: shown.noteKey.value,
-      selected: [...selected.value]
+      selected: [...selected.value],
+      isEveryoneReachable: shown.isEveryoneReachable.value
     }),
     change: async (next): Promise<void> => {
       putLan(next)

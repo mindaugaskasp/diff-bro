@@ -182,7 +182,7 @@ test('every dialog takes focus each time it opens', async () => {
   })
 })
 
-test('a recipient’s name keeps its width beside “Not on this network”', async () => {
+test('a recipient’s name keeps its width beside its Offline status', async () => {
   await withLibrary(async (page, ids) => {
     for (const locale of ['en', 'en-XA']) {
       await inStores(page, `st('settings').setLocale(a)`, locale)

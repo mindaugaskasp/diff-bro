@@ -17,6 +17,7 @@ interface Setting {
   readonly isNetwork?: boolean
   readonly isSnippet?: boolean
   readonly isSending?: boolean
+  readonly isEveryoneReachable?: boolean
 }
 
 function mountButtons({ picks, ...flags }: Setting): Buttons {
@@ -41,7 +42,7 @@ describe('ShareButtons, off the network', () => {
   it('ends on email when everyone picked has an address, after Cancel', () => {
     expect(shownOf(mountButtons({ picks: [ANA, CARA] }))).toEqual([
       { name: 'Cancel', isPrimary: false, isDisabled: false },
-      { name: 'Create file', isPrimary: false, isDisabled: false },
+      { name: 'Create file…', isPrimary: false, isDisabled: false },
       { name: 'Email this diff', isPrimary: true, isDisabled: false }
     ])
   })
@@ -50,20 +51,20 @@ describe('ShareButtons, off the network', () => {
     expect(shownOf(mountButtons({ picks: [ANA, BEN] }))).toEqual([
       { name: 'Cancel', isPrimary: false, isDisabled: false },
       { name: 'Add an address…', isPrimary: false, isDisabled: false },
-      { name: 'Create file', isPrimary: true, isDisabled: false }
+      { name: 'Create file…', isPrimary: true, isDisabled: false }
     ])
   })
 
   it('holds the file back until someone is picked', () => {
     expect(shownOf(mountButtons({ picks: [] }))).toEqual([
       { name: 'Cancel', isPrimary: false, isDisabled: false },
-      { name: 'Create file', isPrimary: true, isDisabled: true }
+      { name: 'Create file…', isPrimary: true, isDisabled: true }
     ])
   })
 
   it('asks for each act by its button', () => {
     const mounted = mountButtons({ picks: [ANA, BEN] })
-    for (const name of ['Create file', 'Add an address…', 'Cancel']) press(mounted, name)
+    for (const name of ['Create file…', 'Add an address…', 'Cancel']) press(mounted, name)
     const emailing = mountButtons({ picks: [ANA] })
     press(emailing, 'Email this diff')
     expect([mounted.emissions('file'), mounted.emissions('address')]).toEqual([[[]], [[]]])
@@ -76,8 +77,26 @@ describe('ShareButtons, on the network', () => {
     expect(shownOf(mountButtons({ picks: [ANA, BEN], isNetwork: true }))).toEqual([
       { name: 'Cancel', isPrimary: false, isDisabled: false },
       { name: 'Email', isPrimary: false, isDisabled: true },
-      { name: 'Create file', isPrimary: false, isDisabled: false },
+      { name: 'Create file…', isPrimary: false, isDisabled: false },
       { name: 'Send now', isPrimary: true, isDisabled: false }
+    ])
+  })
+
+  it('makes a file the way out, after a held Send now, while someone picked is offline', () => {
+    const offline = { picks: [ANA, BEN], isNetwork: true, isEveryoneReachable: false }
+    expect(shownOf(mountButtons(offline))).toEqual([
+      { name: 'Cancel', isPrimary: false, isDisabled: false },
+      { name: 'Email', isPrimary: false, isDisabled: true },
+      { name: 'Send now', isPrimary: false, isDisabled: true },
+      { name: 'Create file…', isPrimary: true, isDisabled: false }
+    ])
+  })
+
+  it('holds Send now for a snippet while someone picked is offline, still its one way', () => {
+    const offline = { picks: [ANA], isNetwork: true, isSnippet: true, isEveryoneReachable: false }
+    expect(shownOf(mountButtons(offline))).toEqual([
+      { name: 'Cancel', isPrimary: false, isDisabled: false },
+      { name: 'Send now', isPrimary: true, isDisabled: true }
     ])
   })
 
@@ -92,14 +111,14 @@ describe('ShareButtons, on the network', () => {
     expect(shownOf(mountButtons({ picks: [ANA], isNetwork: true, isSending: true }))).toEqual([
       { name: 'Cancel', isPrimary: false, isDisabled: false },
       { name: 'Email', isPrimary: false, isDisabled: true },
-      { name: 'Create file', isPrimary: false, isDisabled: true },
+      { name: 'Create file…', isPrimary: false, isDisabled: true },
       { name: 'Sending…', isPrimary: true, isDisabled: true }
     ])
   })
 
   it('sends, emails or makes a file from its buttons', () => {
     const mounted = mountButtons({ picks: [ANA], isNetwork: true })
-    for (const name of ['Send now', 'Email', 'Create file']) press(mounted, name)
+    for (const name of ['Send now', 'Email', 'Create file…']) press(mounted, name)
     expect(['send', 'email', 'file'].map((name) => mounted.emissions(name).length)).toEqual([
       1, 1, 1
     ])

@@ -107,28 +107,17 @@ const reservedRows = computed(() => Math.min(props.picker.total.value, MAX_VISIB
       </p>
       <ul v-else class="recipients">
         <li v-for="(row, index) in picker.visible.value" :key="row.fingerprint">
-          <label
-            class="recipient"
-            :class="{
-              active: picker.activeIndex.value === index,
-              off: isUnreachable(row.fingerprint)
-            }"
-          >
+          <label class="recipient" :class="{ active: picker.activeIndex.value === index }">
             <input
               type="checkbox"
               :checked="picker.selected.value.includes(row.fingerprint)"
-              :disabled="isUnreachable(row.fingerprint)"
               @change="picker.toggle(row.fingerprint)"
             />
             <span class="rc-name">{{ row.label }}</span>
             <span v-if="row.email" class="rc-mail">{{ row.email }}</span>
             <span v-else class="rc-mail none">{{ $t('share.recipientPicker.noAddress') }}</span>
             <span v-if="reachable" class="rc-net" :class="{ on: !isUnreachable(row.fingerprint) }">
-              {{
-                $t(
-                  isUnreachable(row.fingerprint) ? 'lan.share.notOnNetwork' : 'lan.share.onNetwork'
-                )
-              }}
+              {{ $t(isUnreachable(row.fingerprint) ? 'lan.share.offline' : 'lan.share.online') }}
             </span>
           </label>
         </li>

@@ -12,7 +12,7 @@ test('a snippet sent on the network opens in a tab under the received band', asy
     await ana.page.getByRole('menuitem', { name: 'Share…' }).click()
     const dialog = ana.page.getByRole('dialog', { name: 'Share snippet' })
     const benRow = dialog.locator('.recipient', { hasText: ben.name })
-    await expect(benRow.getByText('On your network')).toBeVisible()
+    await expect(benRow.getByText('Online', { exact: true })).toBeVisible()
     await benRow.getByRole('checkbox').check()
     await dialog.getByRole('button', { name: 'Send now' }).click()
     await expect(ana.page.getByText(`Sent to ${ben.name}`)).toBeVisible()
@@ -25,11 +25,10 @@ test('a snippet sent on the network opens in a tab under the received band', asy
     await expect(band).toBeVisible()
     await expect(band.getByRole('button', { name: 'Save snippet' })).toBeVisible()
     await band.getByRole('button', { name: 'Save snippet' }).click()
-    const lanTag = ben.page.locator('.snippets-section').getByText('lan', { exact: true })
-    await expect(lanTag).toBeVisible()
-    await expect(
-      ben.page.locator('.snippets-section').getByText(ana.name.toLowerCase(), { exact: true })
-    ).toBeVisible()
+    const header = ben.page.locator('.snippets-section .ts-label', {
+      hasText: ana.name.toLowerCase()
+    })
+    await expect(header).toContainText('lan')
   } finally {
     await stop(ana, ben)
   }
@@ -88,18 +87,18 @@ test('silencing keeps the next item from popping up', async () => {
   }
 })
 
-test('a picked person who leaves the network is unticked and disabled', async () => {
+test('a picked person who leaves the network stays picked, and a file becomes the way out', async () => {
   const { ana, ben } = await pairBoth()
   try {
     const dialog = await shareDiff(ana.page)
     const benRow = dialog.locator('.recipient', { hasText: ben.name })
     await benRow.getByRole('checkbox').check()
     await ben.page.evaluate(() => window.api.updateSharing({ isEnabled: false }))
-    await expect(benRow.getByText('Not on this network')).toBeVisible({ timeout: 20_000 })
-    await expect(benRow.getByRole('checkbox')).toBeDisabled()
-    await expect(benRow.getByRole('checkbox')).not.toBeChecked()
-    await expect(dialog.getByText('No one picked is on your network now.')).toBeVisible()
+    await expect(benRow.getByText('Offline', { exact: true })).toBeVisible({ timeout: 20_000 })
+    await expect(benRow.getByRole('checkbox')).toBeEnabled()
+    await expect(benRow.getByRole('checkbox')).toBeChecked()
     await expect(dialog.getByRole('button', { name: 'Send now' })).toBeDisabled()
+    await expect(dialog.locator('.dialog-actions .btn-primary')).toHaveText('Create file…')
   } finally {
     await stop(ana, ben)
   }

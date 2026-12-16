@@ -22,7 +22,7 @@ const props = defineProps<{
 const recipients = ref<Recipient[]>([])
 const ownFingerprint = ref('')
 const picker = useRecipientPicker(recipients)
-const { isOffered, reachable, noteKey } = useShareNetwork(
+const { isOffered, reachable, isEveryoneReachable, noteKey } = useShareNetwork(
   picker,
   () => props.store.snippet !== null,
   props.nearby
@@ -114,15 +114,12 @@ function submit(): void {
         />
       </RecipientPicker>
       <p v-if="noteKey" class="dialog-note">{{ $t(noteKey) }}</p>
-      <p v-else class="dialog-note">
-        {{ $t('share.diffDialog.sealedFor', picker.picked.value.length) }}
-        {{ $t('share.diffDialog.sameExpiry') }}
-      </p>
       <ShareButtons
         :picker="picker"
         :is-network="isOffered"
         :is-snippet="store.snippet !== null"
         :is-sending="store.isSending"
+        :is-everyone-reachable="isEveryoneReachable"
         @send="store.sendTo(picker.selected.value)"
         @email="emailIt"
         @file="makeFile"

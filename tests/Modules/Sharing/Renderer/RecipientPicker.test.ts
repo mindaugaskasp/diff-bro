@@ -65,16 +65,12 @@ describe('RecipientPicker, its rows', () => {
     expect(picker.selected.value).toEqual(['fp-ana'])
   })
 
-  it('greys and locks who is off the network, and says who is on it', () => {
+  it('says who is online and who is not, and lets everyone be picked', () => {
     const mounted = mountPicker({ picker: pickerOver(KEYS), reachable: new Set(['fp-ben']) })
-    expect(textsOf(mounted, '.rc-net')).toEqual([
-      'Not on this network',
-      'On your network',
-      'Not on this network'
-    ])
+    expect(textsOf(mounted, '.rc-net')).toEqual(['Offline', 'Online', 'Offline'])
     expect(mounted.findAll('.rc-net.on').length).toBe(1)
-    expect(mounted.findAll('.recipient.off').length).toBe(2)
-    expect(boxes(mounted).map((box) => box.disabled)).toEqual([true, false, true])
+    expect(mounted.findAll('.recipient.off')).toEqual([])
+    expect(boxes(mounted).map((box) => box.disabled)).toEqual([false, false, false])
   })
 
   it('marks the active row as the arrows move it', async () => {

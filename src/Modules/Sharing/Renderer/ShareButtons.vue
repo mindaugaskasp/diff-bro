@@ -1,17 +1,23 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { PickerModel } from './PickerModel'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     picker: PickerModel
     isNetwork?: boolean
     isSnippet?: boolean
     isSending?: boolean
+    // Everyone picked is online: Send now can reach them all.
+    isEveryoneReachable?: boolean
   }>(),
-  { isNetwork: false, isSnippet: false, isSending: false }
+  { isNetwork: false, isSnippet: false, isSending: false, isEveryoneReachable: true }
 )
 defineEmits<{ send: []; email: []; file: []; address: []; close: [] }>()
+
+// While someone picked is offline, a diff goes as a file; a snippet has no other way.
+const isFileFirst = computed(() => !props.isSnippet && !props.isEveryoneReachable)
 </script>
 
 <template>
@@ -30,6 +36,7 @@ defineEmits<{ send: []; email: []; file: []; address: []; close: [] }>()
           {{ $t('lan.share.email') }}
         </button>
         <button
+          v-if="!isFileFirst"
           type="button"
           class="btn btn-sm"
           :disabled="!picker.canSubmit.value || isSending"
@@ -40,12 +47,22 @@ defineEmits<{ send: []; email: []; file: []; address: []; close: [] }>()
       </template>
       <button
         type="button"
-        class="btn btn-primary"
-        :disabled="!picker.canSubmit.value || isSending"
+        class="btn"
+        :class="isFileFirst ? 'btn-sm' : 'btn-primary'"
+        :disabled="!picker.canSubmit.value || isSending || !isEveryoneReachable"
         @click="$emit('send')"
       >
         <AppIcon name="send" />
         {{ isSending ? $t('lan.share.sending') : $t('lan.share.sendNow') }}
+      </button>
+      <button
+        v-if="isFileFirst"
+        type="button"
+        class="btn btn-primary"
+        :disabled="!picker.canSubmit.value || isSending"
+        @click="$emit('file')"
+      >
+        {{ $t('share.diffDialog.createFile') }}
       </button>
     </template>
     <template v-else>
