@@ -1,5 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useImageExportStore } from '../../../../src/App/RendererProcess/ImageExport/useImageExportStore'
 import { useDiffStore } from '../../../../src/App/RendererProcess/Comparison/useDiffStore'
 import { useShareStore } from '../../../../src/App/RendererProcess/Sharing/useShareStore'
 import { useTabsStore } from '../../../../src/App/RendererProcess/Tabs/useTabsStore'
@@ -37,6 +38,7 @@ function bridgeOf(opened: Opened): Bridge {
     revealed,
     api: {
       openText: (): Promise<Opened> => Promise.resolve(opened),
+      thawView: () => Promise.resolve({ ok: true, value: null }),
       storeReveal: (name): Promise<Record<string, never>> => {
         revealed.push(name)
         return Promise.resolve({})
@@ -134,8 +136,12 @@ describe('SavedDiffRow, a diff of your own', () => {
   it('exports the diff as an image, saying so when it cannot be opened', async () => {
     const mounted = mountRow()
     mounted.find('[aria-label="Export as image"]').click()
-    await mounted.settle()
-    expect(useDiffStore().notice).toBe(EXPIRED_NOTICE)
+    await vi.waitFor(() => {
+      expect([useDiffStore().notice, useImageExportStore().isTaking]).toEqual([
+        EXPIRED_NOTICE,
+        false
+      ])
+    })
   })
 })
 
@@ -162,8 +168,12 @@ describe('SavedDiffRow, a diff someone sent', () => {
   it('exports as an image straight from the row', async () => {
     const mounted = mountRow({ from: 'Ana' })
     mounted.find('[aria-label="Export as image"]').click()
-    await mounted.settle()
-    expect(useDiffStore().notice).toBe(EXPIRED_NOTICE)
+    await vi.waitFor(() => {
+      expect([useDiffStore().notice, useImageExportStore().isTaking]).toEqual([
+        EXPIRED_NOTICE,
+        false
+      ])
+    })
   })
 
   it('offers no image of a spreadsheet', () => {

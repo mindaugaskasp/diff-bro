@@ -25,6 +25,7 @@ export function previewActions(ports: ImageExportPorts): Previewing & ThisType<I
     },
     close(): void {
       this.picture = null
+      this.isPending = false
       void ports.camera.forgetImage({})
     }
   }

@@ -44,6 +44,8 @@ interface Camera {
   forgets: number
   // Run as each shot or strip is taken, to see the app at that moment.
   onShot: (() => void) | null
+  // Run as the still frame is laid and as it is taken away.
+  onStill: ((held: 'freeze' | 'thaw') => void) | null
 }
 
 interface Picture extends Shown {
@@ -83,6 +85,8 @@ export interface Studio {
   // ── what the store says ──
   picture: () => Picture | null
   snippetStage: () => SnippetStage | null
+  // The preview is open and waits for its picture.
+  isPending: () => boolean
   isCapturing: () => boolean
   isCapturingTail: () => boolean
   canExport: () => boolean
@@ -130,7 +134,8 @@ const newCamera = (): Camera => ({
   stitches: 0,
   copies: 0,
   forgets: 0,
-  onShot: null
+  onShot: null,
+  onStill: null
 })
 
 const shownAnswer = (answer: Shown | Refused): Awaited<ReturnType<ImageClient['stitchImage']>> =>
@@ -175,10 +180,12 @@ function clientOf(camera: Camera): ImageClient {
     },
     freezeView: async (): ReturnType<ImageClient['freezeView']> => {
       camera.still.push({ held: 'freeze', scrolledTo: currentScroller()?.scrollTop() ?? 0 })
+      camera.onStill?.('freeze')
       return Promise.resolve(ok(null))
     },
     thawView: async (): ReturnType<ImageClient['thawView']> => {
       camera.still.push({ held: 'thaw', scrolledTo: currentScroller()?.scrollTop() ?? 0 })
+      camera.onStill?.('thaw')
       return Promise.resolve(ok(null))
     }
   }
@@ -268,6 +275,7 @@ export function openStudio(): Studio {
     comparison,
     picture: () => store.picture as Picture | null,
     snippetStage: () => store.snippetStage,
+    isPending: () => store.isPending,
     isCapturing: () => store.isCapturing,
     isCapturingTail: () => store.isCapturingTail,
     canExport: () => store.canExport(),

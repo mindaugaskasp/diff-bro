@@ -1,7 +1,8 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import type { ImageExportPorts, PhotographedSnippet } from './ImageExportPorts'
+import type { ImageExportPorts } from './ImageExportPorts'
 import type { ImageExportActions, ImageExportSelf } from './ImageExportStore'
 import { isTrueWithin } from './isTrueWithin'
+import { type Sitting, takePicture } from './takePicture'
 
 // A diagram is drawn behind a large import and a cold parser tries
 // again for most of a second. Generous, because the wait ends the moment
@@ -9,19 +10,6 @@ import { isTrueWithin } from './isTrueWithin'
 const STAGE_READY_FRAMES = 600
 
 type Staging = Pick<ImageExportActions, 'exportSnippet' | 'markStagePainted' | 'markStageFailed'>
-
-// The text of a snippet that may be drawn, or the key of why not.
-async function drawableCode(
-  ports: ImageExportPorts,
-  id: string,
-  entry: PhotographedSnippet
-): Promise<{ code: string } | { refusalKey: string }> {
-  // Before anything reads it: a picture of a mask is no use, and one of
-  // the text is the very thing the mask is there to prevent.
-  if (entry.isSecret) return { refusalKey: 'imageExportNotices.hiddenSnippetsCanTBe' }
-  const code = await ports.snippets.load(id)
-  return code === null ? { refusalKey: 'imageExportNotices.thatSnippetCouldNotBe' } : { code }
-}
 
 function stageMarks(): Pick<Staging, 'markStagePainted' | 'markStageFailed'> &
   ThisType<ImageExportSelf> {
@@ -50,40 +38,45 @@ interface Staged {
   readonly language: string
 }
 
-// The picture of what is on the stage, kept or its failure said.
-async function shootStage(
+// The stage covers the column for one shot and comes down whatever happens.
+function stagedSitting(
   ...[self, ports, staged]: [ImageExportSelf, ImageExportPorts, Staged]
-): Promise<void> {
-  if (!(await isStagePainted(self, ports))) {
-    ports.notify(t('imageExportNotices.thatDiagramCouldNotBe'))
-    return
+): Sitting {
+  const { id, name, language } = staged
+  return {
+    label: { id, name, subject: language === 'mermaid' ? 'diagram' : 'snippet' },
+    band: null,
+    failure: t('imageExportNotices.couldNotTakeAPicture2'),
+    pose: async (): Promise<string | null> => {
+      const code = await ports.snippets.load(id)
+      if (code === null) return t('imageExportNotices.thatSnippetCouldNotBe')
+      const snippetStage = { name, language, code, isReady: false, hasFailed: false }
+      Object.assign(self, { snippetStage })
+      const isPainted = await isStagePainted(self, ports)
+      return isPainted ? null : t('imageExportNotices.thatDiagramCouldNotBe')
+    },
+    strike: (): void => {
+      Object.assign(self, { snippetStage: null })
+    }
   }
-  const taken = await self.shoot()
-  const { id, name } = staged
-  const subject = staged.language === 'mermaid' ? 'diagram' : 'snippet'
-  if (taken) Object.assign(self, { picture: { id, name, subject, ...taken } })
-  else ports.notify(t('imageExportNotices.couldNotTakeAPicture2'))
 }
 
 export function snippetActions(ports: ImageExportPorts): Staging & ThisType<ImageExportSelf> {
   return {
     ...stageMarks(),
     // A picture of the app's own drawing of a snippet: a diagram where it
-    // is one, coloured code otherwise. The stage covers the column for one
-    // shot and comes down whatever happens.
+    // is one, coloured code otherwise.
     async exportSnippet(id): Promise<void> {
       const entry = ports.snippets.entryOf(id)
       if (!entry) return
-      const drawable = await drawableCode(ports, id, entry)
-      if ('refusalKey' in drawable) {
-        ports.notify(t(drawable.refusalKey))
+      // Before anything reads it: a picture of a mask is no use, and one of
+      // the text is the very thing the mask is there to prevent.
+      if (entry.isSecret) {
+        ports.notify(t('imageExportNotices.hiddenSnippetsCanTBe'))
         return
       }
       const { name, language } = entry
-      this.snippetStage = { name, language, code: drawable.code, isReady: false, hasFailed: false }
-      await shootStage(this, ports, { id, name, language }).finally(() => {
-        this.snippetStage = null
-      })
+      await takePicture(this, ports, stagedSitting(this, ports, { id, name, language }))
     }
   }
 }

@@ -120,6 +120,21 @@ describe('ImageCaptureService.appendSlice and stitch', () => {
     expect(pictures.stitch(CALLER)).toEqual(err('no-window'))
   })
 
+  it('shows a picture wider than its dialog as a smaller one, at any scale', async () => {
+    const wide = { x: 0, y: 0, width: 780, height: 50 }
+    for (const scale of [1, 2]) {
+      const { pictures } = serviceOver({ page: pageOf(scale) })
+      const shown = `small ${(780 * scale).toString()}x${(50 * scale).toString()}@${scale.toString()}`
+      expect(await pictures.capture(wide, CALLER)).toEqual(
+        ok({ previewUrl: shown, width: 780 * scale, height: 50 * scale })
+      )
+      const fitting = `whole ${(720 * scale).toString()}x${(50 * scale).toString()}@${scale.toString()}`
+      expect(await pictures.capture({ ...wide, width: 720 }, CALLER)).toEqual(
+        ok({ previewUrl: fitting, width: 720 * scale, height: 50 * scale })
+      )
+    }
+  })
+
   it('shows a picture too tall to show whole as a smaller one', async () => {
     const { pictures } = serviceOver({ page: pageOf(2) })
     const strip = { x: 0, y: 0, width: 100, height: 600 }

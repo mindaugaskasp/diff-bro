@@ -1,11 +1,13 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { useDiffStore } from '../../../../src/App/RendererProcess/Comparison/useDiffStore'
+import { useImageExportStore } from '../../../../src/App/RendererProcess/ImageExport/useImageExportStore'
 import { useShareStore } from '../../../../src/App/RendererProcess/Sharing/useShareStore'
 import SavedDiffRowMenu from '../../../../src/App/RendererProcess/Vault/SavedDiffRowMenu.vue'
 import { useSavedDiffRowMenu } from '../../../../src/App/RendererProcess/Vault/useSavedDiffRowMenu'
 import { useVaultStore } from '../../../../src/App/RendererProcess/Vault/useVaultStore'
 import type { SavedDiff } from '../../../../src/Modules/Vault/Domain/SavedDiff'
+import { ok } from '../../../../src/Shared/Kernel/ok'
 import { type Mounted, type PropsOf, mountComponent } from '../../../Shared/Ui/mountComponent'
 import { savedDiffOf } from './savedDiffOf'
 
@@ -15,6 +17,7 @@ const revealed: string[] = []
 const api = {
   openText: (): Promise<{ ok: false; error: 'vault-key-unavailable' }> =>
     Promise.resolve({ ok: false, error: 'vault-key-unavailable' }),
+  thawView: (): ReturnType<Window['api']['thawView']> => Promise.resolve(ok(null)),
   storeReveal: (name: string): Promise<Record<string, never>> => {
     revealed.push(name)
     return Promise.resolve({})
@@ -75,7 +78,12 @@ describe('SavedDiffRowMenu, a diff of your own', () => {
   it('exports the diff as an image, saying so when it cannot be opened', async () => {
     const menu = menuFor()
     await pick(menu, 'image')
-    expect(useDiffStore().notice).toBe('This saved diff has expired or could not be decrypted.')
+    await vi.waitFor(() => {
+      expect([useDiffStore().notice, useImageExportStore().isTaking]).toEqual([
+        'This saved diff has expired or could not be decrypted.',
+        false
+      ])
+    })
   })
 
   it('offers Unfavorite on a favourite, and no image of a spreadsheet', () => {

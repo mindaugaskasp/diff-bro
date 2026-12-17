@@ -1343,6 +1343,7 @@
       "exportAsImage": "Export as image",
       "maxDiffImageHeight": "Diff image height",
       "savePNG": "Save PNG…",
+      "takingThePicture": "Taking the picture…",
       "hiddenColumns": "About {n} more screen of columns sits off the right edge and isn’t in the picture. Widen the window to take it in. | About {n} more screens of columns sit off the right edge and aren’t in the picture. Widen the window to take them in.",
       "shotOfDiff": "A {w} × {h} screenshot of the diff view as it is right now.",
       "shotOfSnippet": "A {w} × {h} screenshot of this snippet.",

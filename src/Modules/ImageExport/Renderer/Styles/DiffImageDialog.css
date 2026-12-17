@@ -1,19 +1,43 @@
+/* The still frame is taken two frames after the dialog opens: a fade would be caught half-way. */
+.shot-dialog :deep(.dialog) {
+  animation: none;
+}
+/* Opacity, not display: the dialog keeps its focus and its box while it is out of the picture. */
+.shot-dialog.out-of-shot {
+  opacity: 0;
+}
+/* One height from the moment the dialog opens: the well gives room to a warning, the sheet never grows. */
+.shot-frame {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 56vh;
+}
 /* A recessed well and a keyline on the image, so a screenshot in any theme keeps an edge. */
 .shot {
-  max-height: 52vh;
+  flex: 1;
+  min-height: 0;
+  display: flex;
   overflow: auto;
   padding: var(--space-3);
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
+/* Auto margins centre a short picture and fall to zero under a tall one, which scrolls from its top. */
 .shot img {
+  flex: none;
   display: block;
+  margin: auto;
   max-width: 100%;
   height: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-1);
+}
+.shot-frame .dialog-note {
+  flex: none;
 }
 
 /* Truncation notice. The warning pair is designed together and redefined by

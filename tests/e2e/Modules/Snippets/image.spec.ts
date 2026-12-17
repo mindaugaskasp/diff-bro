@@ -28,7 +28,10 @@ async function shoot(page: Page, name: string): Promise<Locator> {
   await page.locator('.snippets-section .row', { hasText: name }).first().click()
   await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
   await docActions(page).getByRole('button', { name: 'Capture', exact: true }).click()
-  return page.getByRole('dialog', { name: 'Export as image' })
+  const dialog = page.getByRole('dialog', { name: 'Export as image' })
+  // The dialog opens before its picture: nothing below reads it while it waits.
+  await expect(dialog.locator('.shot img')).toBeVisible()
+  return dialog
 }
 
 const reportedSize = async (dialog: Locator): Promise<[number, number]> => {
@@ -120,11 +123,13 @@ test('a Mermaid snippet is photographed as its rendered diagram', async ({ page 
   const bytes = pngBytesOf(await preview.getAttribute('src'))
   expect(bytes.subarray(0, 8).equals(PNG_MAGIC)).toBe(true)
   const [width, height] = await reportedSize(dialog)
-  const natural = await preview.evaluate((img) => {
+  // The preview is a copy no wider than its dialog, in the proportions of the size reported.
+  const shown = await preview.evaluate((img) => {
     if (!(img instanceof HTMLImageElement)) throw new Error('the preview is not an image')
-    return [img.naturalWidth, img.naturalHeight]
+    return { natural: [img.naturalWidth, img.naturalHeight], dpr: window.devicePixelRatio }
   })
-  expect(natural).toEqual([width, height])
+  const shownWidth = Math.min(width, 720 * shown.dpr)
+  expect(shown.natural).toEqual([shownWidth, Math.round((height * shownWidth) / width)])
 })
 
 // Shooting before Mermaid returns gives a blank frame; colour tells an empty page from a drawn one.

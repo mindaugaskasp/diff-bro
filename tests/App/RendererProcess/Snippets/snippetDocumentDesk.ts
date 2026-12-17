@@ -42,6 +42,7 @@ function mainFor(copied: string[], api: Api): Api {
       copied.push(text)
       return Promise.resolve({ ok: true })
     },
+    thawView: () => Promise.resolve({ ok: true, value: null }),
     runnerStatus: () =>
       Promise.resolve({
         ok: true,

@@ -36,7 +36,10 @@ async function openImageExport(page: Page, name: string): Promise<Locator> {
   const row = page.locator('li.diff', { hasText: name })
   await row.hover()
   await row.getByRole('button', { name: 'Export as image' }).click()
-  return page.getByRole('dialog', { name: 'Export as image' })
+  const dialog = page.getByRole('dialog', { name: 'Export as image' })
+  // The dialog opens before its picture: nothing below reads it while it waits.
+  await expect(dialog.locator('.shot img')).toBeVisible()
+  return dialog
 }
 
 function dimensionsIn(note: string): [number, number] {
@@ -92,16 +95,17 @@ test('a saved diff exports a real screenshot of the diff view', async ({ page })
   if (box === null) throw new Error('the preview is not on screen')
   expect(box.width).toBeGreaterThan(100)
 
-  // The size reported must be the file's own: this caught main double-counting HiDPI.
+  // The preview is a copy no wider than its dialog, in the proportions of the size reported.
   const [width, height] = dimensionsIn(await dialog.locator('.dialog-note').innerText())
   const natural = await preview.evaluate((img) =>
     img instanceof HTMLImageElement ? [img.naturalWidth, img.naturalHeight] : []
   )
-  expect(natural).toEqual([width, height])
+  const dpr = await devicePixelRatio(page)
+  const shownWidth = Math.min(width, 720 * dpr)
+  expect(natural).toEqual([shownWidth, Math.round((height * shownWidth) / width)])
 
   // "High definition": the region in CSS pixels times the display's pixel ratio.
   const cssWidth = (await contentRect(page)).width
-  const dpr = await devicePixelRatio(page)
   expect(Math.abs(width - Math.round(cssWidth) * dpr)).toBeLessThanOrEqual(2)
 })
 
@@ -436,7 +440,9 @@ test('a hovering tooltip is not photographed with the diff', async ({ app, page 
   })
 
   await clickAppMenuItem(app, 'Diff as Image…')
-  await expect(page.getByRole('dialog', { name: 'Export as image' })).toBeVisible()
+  await expect(
+    page.getByRole('dialog', { name: 'Export as image' }).locator('.shot img')
+  ).toBeVisible()
 
   const hasLeaked = await page.evaluate(() => {
     const timer: unknown = Reflect.get(window, '__tipTimer')
