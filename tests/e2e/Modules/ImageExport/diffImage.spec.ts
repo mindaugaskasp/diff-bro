@@ -36,7 +36,10 @@ async function openImageExport(page: Page, name: string): Promise<Locator> {
   const row = page.locator('li.diff', { hasText: name })
   await row.hover()
   await row.getByRole('button', { name: 'Export as image' }).click()
-  return page.getByRole('dialog', { name: 'Export as image' })
+  const dialog = page.getByRole('dialog', { name: 'Export as image' })
+  // The dialog opens before its picture: nothing below reads it while it waits.
+  await expect(dialog.locator('.shot img')).toBeVisible()
+  return dialog
 }
 
 function dimensionsIn(note: string): [number, number] {

@@ -73,16 +73,19 @@ test('a still frame covers the window while a tall export walks the diff, and le
   await page.getByRole('button', { name: 'Capture', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Export as image' })
   await expect(dialog.locator('.shot img')).toBeVisible()
-  const covers = await app.evaluate(({ BrowserWindow }) => {
+  // The frame lifts a few frames after the picture shows, never before it.
+  await expect
+    .poll(() =>
+      app.evaluate(
+        ({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.contentView.children.length
+      )
+    )
+    .toBe(0)
+  const during = await app.evaluate(() => {
     const stopWatch: unknown = Reflect.get(globalThis, '__stopWatch')
     if (typeof stopWatch === 'function') Reflect.apply(stopWatch, undefined, [])
     const covered: unknown = Reflect.get(globalThis, '__covered')
-    const [shown] = BrowserWindow.getAllWindows()
-    return {
-      during: typeof covered === 'number' ? covered : null,
-      after: shown?.contentView.children.length
-    }
+    return typeof covered === 'number' ? covered : null
   })
-  expect(covers.during).toBe(1)
-  expect(covers.after).toBe(0)
+  expect(during).toBe(1)
 })

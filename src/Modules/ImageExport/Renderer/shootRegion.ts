@@ -67,17 +67,14 @@ async function shootStrips(
   return ok(null)
 }
 
-// A pane at a time, then the join. A still frame hides the walk, and leaves
-// only once the reader's place is back and drawn.
+// A pane at a time, then the join. The asker's still frame hides the walk,
+// and lifts only once the reader's place is back and drawn.
 async function shootTall(shot: TallShot, markTail: (isTail: boolean) => void): Promise<Shot> {
   const { ports, plan, scroller } = shot
   const start = scroller.scrollTop()
-  await ports.camera.freezeView({})
-  const added = await shootStrips(shot, markTail).finally(async () => {
+  const added = await shootStrips(shot, markTail).finally(() => {
     markTail(false)
     scroller.scrollTo(start)
-    await afterFrames(SCROLL_FRAMES, ports.frames())
-    await ports.camera.thawView({})
   })
   if (!added.ok) return added
   const joined = await ports.camera.stitchImage({})

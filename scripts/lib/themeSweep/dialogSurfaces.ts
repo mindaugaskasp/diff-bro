@@ -156,6 +156,25 @@ const openWithPrompt: Surface = {
   }
 }
 
+const imageDialog = (page: Page): Locator => page.getByRole('dialog', { name: 'Export as image' })
+
+// The waiting state alone: a real picture would put a still frame over the window.
+const imageExportPending: Surface = {
+  name: 'image-export-pending',
+  open: async (page) => {
+    await patchStore(page, 'imageExport', { isPending: true })
+    await imageDialog(page).waitFor()
+  },
+  close: async (page) => {
+    await patchStore(page, 'imageExport', { isPending: false })
+    await imageDialog(page).waitFor({ state: 'detached' })
+  },
+  probes: {
+    'pending line': ['.shot-frame .dialog-note', TEXT],
+    'well keyline': ['.shot', SEPARATOR, 'border']
+  }
+}
+
 export const DIALOG_SURFACES: readonly Surface[] = [
   toolDialog,
   regexFlags,
@@ -163,5 +182,6 @@ export const DIALOG_SURFACES: readonly Surface[] = [
   dialogButtonRow,
   passphraseMismatch,
   shortcutsFilter,
-  openWithPrompt
+  openWithPrompt,
+  imageExportPending
 ]

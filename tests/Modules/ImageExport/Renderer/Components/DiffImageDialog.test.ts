@@ -39,6 +39,79 @@ const button = (dialog: Dialog, label: string): HTMLButtonElement => {
   return found
 }
 
+type Pending = Dialog & {
+  readonly develop: (picture: Picture) => Promise<void>
+}
+
+// The preview as it opens: no picture yet.
+function openPending(): [Pending, Studio] {
+  const studio = openStudio()
+  studio.store.isPending = true
+  const { setProps, ...dialog } = mountComponent(DiffImageDialog, {
+    store: studio.store,
+    picture: null
+  })
+  const develop = async (picture: Picture): Promise<void> => setProps({ picture })
+  return [{ ...dialog, develop }, studio]
+}
+
+const shape = (dialog: Dialog): string[] =>
+  dialog.findAll('.shot-frame > *').map((row) => row.className)
+
+describe('DiffImageDialog, while its picture is taken', () => {
+  it('says so in the size line, over an empty well, with only Close to press', () => {
+    const [dialog] = openPending()
+    expect(dialog.find('h3').textContent).toBe('Export as image')
+    expect(notes(dialog)).toEqual(['Taking the picture…'])
+    expect(dialog.find('.shot').getAttribute('aria-busy')).toBe('true')
+    expect(dialog.findAll('.shot img')).toEqual([])
+    expect(
+      ['Close', 'Save PNG…', 'Copy image'].map((label) => button(dialog, label).disabled)
+    ).toEqual([false, true, true])
+  })
+
+  it('fills in where it stands: the same rows, the picture, and both actions', async () => {
+    const [dialog] = openPending()
+    const before = shape(dialog)
+    await dialog.develop(PICTURE)
+    expect(shape(dialog)).toEqual(before)
+    expect(dialog.find('.shot').getAttribute('aria-busy')).toBe('false')
+    expect(dialog.find('.shot img', HTMLImageElement).getAttribute('src')).toBe('blob:preview')
+    expect(notes(dialog)).toEqual(['A 800 × 600 screenshot of the diff view as it is right now.'])
+    expect(['Save PNG…', 'Copy image'].map((label) => button(dialog, label).disabled)).toEqual([
+      false,
+      false
+    ])
+  })
+
+  it('hands focus to Copy image once it can act, unless the person moved it', async () => {
+    const [dialog] = openPending()
+    expect(document.activeElement).toBe(dialog.find('.dialog'))
+    await dialog.develop(PICTURE)
+    expect(document.activeElement).toBe(button(dialog, 'Copy image'))
+    dialog.unmount()
+    const [moved] = openPending()
+    button(moved, 'Close').focus()
+    await moved.develop(PICTURE)
+    expect(document.activeElement).toBe(button(moved, 'Close'))
+  })
+
+  it('stays out of the shot for as long as the shutter is open', async () => {
+    const [dialog, studio] = openPending()
+    const backdrop = dialog.find('.dialog-backdrop')
+    expect(backdrop.className).toBe('dialog-backdrop shot-dialog')
+    studio.store.isCapturing = true
+    await nextTick()
+    expect(backdrop.className).toBe('dialog-backdrop shot-dialog out-of-shot')
+  })
+
+  it('closes on its Close, and no longer waits', () => {
+    const [dialog, studio] = openPending()
+    button(dialog, 'Close').click()
+    expect([studio.store.isPending, studio.forgets()]).toEqual([false, 1])
+  })
+})
+
 describe('DiffImageDialog', () => {
   it('keeps its actions in the ordinary row: Close, Save PNG…, then the primary Copy image', () => {
     const [dialog] = openDialog()

@@ -86,7 +86,7 @@ describe('a picture of a saved comparison', () => {
     expect([seen, studio.isCapturing()]).toEqual([[true], false])
   })
 
-  it('waits for the comparison to be drawn afresh, and then four frames more', async () => {
+  it('waits for the comparison to be drawn afresh, the still frame, and four frames more', async () => {
     const { studio, id } = studioWithSaved()
     const before = studio.comparison.diffRevision
     studio.onFrame = (frame): void => {
@@ -96,7 +96,7 @@ describe('a picture of a saved comparison', () => {
     studio.camera.onShot = (): void =>
       void seen.push(studio.comparison.diffRevision, studio.frames())
     await studio.exportSaved(id)
-    expect(seen).toEqual([before + 1, 24])
+    expect(seen).toEqual([before + 1, 26])
   })
 
   it('is taken of the saved one, and what was on screen is put back as it was', async () => {
@@ -317,8 +317,10 @@ describe('a picture of what is on screen', () => {
     const studio = openStudio()
     studio.stageColumn()
     showFiles(studio)
+    const seen: number[] = []
+    studio.camera.onShot = (): void => void seen.push(studio.frames())
     await studio.exportCurrent()
-    expect(studio.frames()).toBe(4)
+    expect(seen).toEqual([6])
   })
 
   it('is named after pasted sides by what they are called', async () => {
@@ -450,7 +452,7 @@ describe('a picture of a snippet', () => {
         isReady: true,
         hasFailed: false
       },
-      34
+      36
     ])
     expect(studio.picture()).toMatchObject({
       id,

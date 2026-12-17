@@ -144,7 +144,8 @@ test('a structural comparison can still be exported as an image', async ({ app, 
     await expect(page.locator('.structure-diff')).toBeVisible()
 
     await page.getByRole('button', { name: /Capture/ }).click()
-    await expect(page.getByRole('dialog', { name: 'Export as image' })).toBeVisible()
+    const preview = page.getByRole('dialog', { name: 'Export as image' }).locator('.shot img')
+    await expect(preview).toBeVisible()
     await expect(page.locator('.notice')).toHaveCount(0)
   } finally {
     rmSync(dir, { recursive: true, force: true })

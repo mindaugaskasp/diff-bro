@@ -1,7 +1,9 @@
 import { t } from '../../../Shared/Ui/Locale/t'
 import { cameraScroller } from './cameraScroller'
+import { hasChangedWithin } from './hasChangedWithin'
 import type { ImageExportPorts } from './ImageExportPorts'
 import type { ImageExportActions, ImageExportSelf } from './ImageExportStore'
+import { type Sitting, takePicture } from './takePicture'
 
 type Exporting = Pick<ImageExportActions, 'canExport' | 'exportSaved' | 'exportCurrent'>
 
@@ -21,13 +23,38 @@ function currentActions(
         ports.notify(t('imageExportNotices.nothingToExportYet'))
         return
       }
-      const taken = await this.shoot({ band: cameraScroller.current()?.selection() ?? null })
-      if (!taken) {
-        ports.notify(t('imageExportNotices.couldNotTakeAPicture'))
-        return
-      }
       const [left, right] = ports.comparison().sideNames()
-      this.picture = { id: null, name: `${left} ↔ ${right}`, subject: 'diff', ...taken }
+      await takePicture(this, ports, {
+        label: { id: null, name: `${left} ↔ ${right}`, subject: 'diff' },
+        band: cameraScroller.current()?.selection() ?? null,
+        failure: t('imageExportNotices.couldNotTakeAPicture'),
+        pose: async () => Promise.resolve(null),
+        strike: (): void => undefined
+      })
+    }
+  }
+}
+
+interface Saved {
+  readonly id: string
+  readonly name: string
+  readonly payload: unknown
+}
+
+// No frame count is safe for a comparison just put on screen: it says when it is drawn afresh.
+function savedSitting(ports: ImageExportPorts, { id, name, payload }: Saved): Sitting {
+  const undone: (() => void)[] = []
+  return {
+    label: { id, name, subject: 'diff' },
+    band: null,
+    failure: t('imageExportNotices.couldNotTakeAPicture'),
+    pose: async (): Promise<null> => {
+      undone.push(ports.comparison().showSaved(payload))
+      await hasChangedWithin(ports.comparison().revision, { frameSource: ports.frames() })
+      return null
+    },
+    strike: (): void => {
+      for (const putBack of undone) putBack()
     }
   }
 }
@@ -46,10 +73,7 @@ export function exportActions(ports: ImageExportPorts): Exporting & ThisType<Ima
         ports.notify(t('imageExportNotices.thisSavedDiffHasExpired'))
         return
       }
-      const putBack = ports.comparison().showSaved(payload)
-      const taken = await this.shoot({ shouldAwaitRedraw: true }).finally(putBack)
-      if (taken) this.picture = { id, name, subject: 'diff', ...taken }
-      else ports.notify(t('imageExportNotices.couldNotTakeAPicture'))
+      await takePicture(this, ports, savedSitting(ports, { id, name, payload }))
     }
   }
 }

@@ -1,19 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref, watch } from 'vue'
+import { presentOf } from '../../../../Shared/Kernel/presentOf'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
-import { t } from '../../../../Shared/Ui/Locale/t'
 import { useCopyFeedback } from '../../../../Shared/Ui/Control/useCopyFeedback'
 import type { ImageExportStore, Picture } from '../ImageExportStore'
 
-// The preview of a picture, and the two things done with one: it is
-// copied, or saved as a PNG. Main took it and still holds it; this shows
-// the preview it was handed.
-const props = defineProps<{ store: ImageExportStore; picture: Picture }>()
+// Opens before its picture exists and fills in where it stands. Main took
+// the picture and still holds it; this shows the preview it was handed.
+const props = defineProps<{ store: ImageExportStore; picture: Picture | null }>()
 const { copied, flash } = useCopyFeedback()
 const isBusy = ref(false)
+const primary = ref<HTMLButtonElement | null>(null)
 
-// One preview for a comparison, a snippet and a diagram; the words move.
 const ALT_KEYS = {
   diff: 'diffImageDialog.diffViewOf',
   snippet: 'imageExport.diffImageDialog.altSnippet',
@@ -30,9 +29,15 @@ const TRUNCATED_KEYS = {
   diagram: 'imageExport.diffImageDialog.truncatedDiagram'
 } as const
 
-const alt = computed(() => t(ALT_KEYS[props.picture.subject], { name: props.picture.name }))
-const shotKey = computed(() => SHOT_KEYS[props.picture.subject])
-const truncatedKey = computed(() => TRUNCATED_KEYS[props.picture.subject])
+// The primary was off when the shell placed focus, so focus waits on the panel.
+watch(
+  () => props.picture,
+  () => {
+    const button = presentOf(primary.value, 'the primary action')
+    if (document.activeElement === button.closest('.dialog')) button.focus()
+  },
+  { flush: 'post' }
+)
 
 async function copy(): Promise<void> {
   isBusy.value = true
@@ -51,34 +56,51 @@ async function save(): Promise<void> {
 <template>
   <DialogShell
     size="large"
+    class="shot-dialog"
+    :class="{ 'out-of-shot': store.isCapturing }"
     :title="$t('imageExport.diffImageDialog.exportAsImage')"
     @close="store.close()"
   >
-    <div class="shot">
-      <img :src="picture.previewUrl" :alt="alt" />
+    <div class="shot-frame">
+      <div class="shot" :aria-busy="picture === null">
+        <img
+          v-if="picture"
+          :src="picture.previewUrl"
+          :alt="$t(ALT_KEYS[picture.subject], { name: picture.name })"
+        />
+      </div>
+      <p v-if="picture" class="dialog-note" role="status">
+        {{ $t(SHOT_KEYS[picture.subject], { w: picture.width, h: picture.height }) }}
+      </p>
+      <p v-else class="dialog-note" role="status">
+        {{ $t('imageExport.diffImageDialog.takingThePicture') }}
+      </p>
+      <p v-if="picture && picture.hiddenColumns > 0" class="dialog-note warn">
+        {{ $t('imageExport.diffImageDialog.hiddenColumns', picture.hiddenColumns) }}
+      </p>
+      <p v-if="picture?.isTruncated === true" class="dialog-note warn">
+        <i18n-t :keypath="TRUNCATED_KEYS[picture.subject]" tag="span">
+          <template #setting>
+            <strong>{{ $t('imageExport.diffImageDialog.maxDiffImageHeight') }}</strong>
+          </template>
+        </i18n-t>
+      </p>
     </div>
-    <p class="dialog-note">
-      {{ $t(shotKey, { w: picture.width, h: picture.height }) }}
-    </p>
-    <p v-if="picture.hiddenColumns > 0" class="dialog-note warn">
-      {{ $t('imageExport.diffImageDialog.hiddenColumns', picture.hiddenColumns) }}
-    </p>
-    <p v-if="picture.isTruncated === true" class="dialog-note warn">
-      <i18n-t :keypath="truncatedKey" tag="span">
-        <template #setting>
-          <strong>{{ $t('imageExport.diffImageDialog.maxDiffImageHeight') }}</strong>
-        </template>
-      </i18n-t>
-    </p>
 
     <template #actions>
       <button type="button" class="btn btn-ghost" @click="store.close()">
         {{ $t('common.close') }}
       </button>
-      <button type="button" class="btn" :disabled="isBusy" @click="save">
+      <button type="button" class="btn" :disabled="isBusy || !picture" @click="save">
         {{ $t('imageExport.diffImageDialog.savePNG') }}
       </button>
-      <button type="button" class="btn btn-primary" :disabled="isBusy" @click="copy">
+      <button
+        ref="primary"
+        type="button"
+        class="btn btn-primary"
+        :disabled="isBusy || !picture"
+        @click="copy"
+      >
         <AppIcon :name="copied ? 'check' : 'copy'" />
         {{ copied ? $t('common.copied') : $t('diffImageDialog.copyImage') }}
       </button>

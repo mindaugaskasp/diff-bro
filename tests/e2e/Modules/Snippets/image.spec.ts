@@ -28,7 +28,10 @@ async function shoot(page: Page, name: string): Promise<Locator> {
   await page.locator('.snippets-section .row', { hasText: name }).first().click()
   await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
   await docActions(page).getByRole('button', { name: 'Capture', exact: true }).click()
-  return page.getByRole('dialog', { name: 'Export as image' })
+  const dialog = page.getByRole('dialog', { name: 'Export as image' })
+  // The dialog opens before its picture: nothing below reads it while it waits.
+  await expect(dialog.locator('.shot img')).toBeVisible()
+  return dialog
 }
 
 const reportedSize = async (dialog: Locator): Promise<[number, number]> => {

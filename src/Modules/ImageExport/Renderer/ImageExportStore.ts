@@ -30,6 +30,10 @@ export interface SnippetStage {
 
 export interface ImageExportState {
   picture: Picture | null
+  // The preview is open and waits for its picture.
+  isPending: boolean
+  // A picture is being taken, until its still frame lifts.
+  isTaking: boolean
   snippetStage: SnippetStage | null
   // The shutter is open: the app stays out of its own picture.
   isCapturing: boolean
@@ -39,17 +43,8 @@ export interface ImageExportState {
   isCopied: boolean
 }
 
-export interface ShotRequest {
-  // The part of the view to take; the whole of it without.
-  readonly band?: { readonly top: number; readonly bottom: number } | null
-  // What is on screen was just replaced and has yet to be drawn.
-  readonly shouldAwaitRedraw?: boolean
-}
-
 export interface ImageExportActions {
   canExport: () => boolean
-  // The shutter: null where no picture could be taken.
-  shoot: (asked?: ShotRequest) => Promise<Taken | null>
   exportSaved: (id: string) => Promise<void>
   exportCurrent: () => Promise<void>
   exportSnippet: (id: string) => Promise<void>

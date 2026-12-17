@@ -3,7 +3,6 @@ import { exportActions } from './exportActions'
 import type { ImageExportPorts } from './ImageExportPorts'
 import type { ImageExportState, ImageExportStoreDefinition } from './ImageExportStore'
 import { previewActions } from './previewActions'
-import { shotActions } from './shotActions'
 import { snippetActions } from './snippetActions'
 
 // Pictures of the app's own drawing, of a saved comparison, of what is on
@@ -14,13 +13,14 @@ export function createImageExportStore(ports: ImageExportPorts): ImageExportStor
   return defineStore('imageExport', {
     state: (): ImageExportState => ({
       picture: null,
+      isPending: false,
+      isTaking: false,
       snippetStage: null,
       isCapturing: false,
       isCapturingTail: false,
       isCopied: false
     }),
     actions: {
-      ...shotActions(ports),
       ...exportActions(ports),
       ...snippetActions(ports),
       ...previewActions(ports)
