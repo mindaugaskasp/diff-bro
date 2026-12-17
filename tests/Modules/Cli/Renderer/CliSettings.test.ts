@@ -94,8 +94,11 @@ async function settingsOver(shim: Shim): Promise<Settings> {
 const hints = (mounted: Settings): string[] =>
   mounted.findAll('p.setting-note').map((hint) => hint.textContent.trim())
 
+const mainButton = (mounted: Settings): HTMLButtonElement =>
+  mounted.find('.path-line > button', HTMLButtonElement)
+
 const buttonsOf = (mounted: Settings): string[] =>
-  mounted.findAll('.dialog-actions button').map((button) => button.textContent.trim())
+  mounted.findAll('.path-line > button').map((button) => button.textContent.trim())
 
 describe('CliSettings', () => {
   it('shows where the command would go, and offers to install it', async () => {
@@ -104,6 +107,12 @@ describe('CliSettings', () => {
     expect(mounted.find('.path code').getAttribute('title')).toBe(TARGET)
     expect(mounted.findAll('.badge')).toEqual([])
     expect(buttonsOf(mounted)).toEqual(['Install'])
+    expect(mounted.find('.dialog-note').textContent).toBe(
+      'Adds a diffbro command to your terminal.'
+    )
+    expect(mounted.find('.dialog-note code').textContent).toBe('diffbro')
+    expect(mounted.find('.path-line > .path code').textContent).toBe(TARGET)
+    expect(mounted.findAll('.btn-primary, .dialog-actions')).toEqual([])
     expect(hints(mounted)).toEqual([
       'Run diffbro help <command> in a terminal for the long form of any of these.'
     ])
@@ -119,7 +128,7 @@ describe('CliSettings', () => {
   it('marks an installed command, and warns when the shell will not find it', async () => {
     const mounted = await settingsOver(newShim({ isInstalled: true, isOnPath: false }))
     expect(mounted.find('.badge').textContent).toBe('installed')
-    expect(buttonsOf(mounted)).toEqual(['Remove', 'Reinstall'])
+    expect(buttonsOf(mounted)).toEqual(['Reinstall', 'Remove'])
     expect(hints(mounted)[0]).toBe(
       'That folder isn’t on your PATH, so your shell won’t find diffbro by name.'
     )
@@ -136,20 +145,20 @@ describe('CliSettings', () => {
     const gate = newGate()
     const shim = newShim({ gate: gate.promise })
     const mounted = await settingsOver(shim)
-    mounted.find('.btn-primary').click()
+    mainButton(mounted).click()
     await mounted.settle()
-    expect(mounted.find('.btn-primary', HTMLButtonElement).disabled).toBe(true)
+    expect(mainButton(mounted).disabled).toBe(true)
     gate.open()
     await mounted.settle()
     expect(shim.asked).toEqual(['status', 'install', 'status'])
-    expect(mounted.find('.btn-primary', HTMLButtonElement).disabled).toBe(false)
-    expect(buttonsOf(mounted)).toEqual(['Remove', 'Reinstall'])
+    expect(mainButton(mounted).disabled).toBe(false)
+    expect(buttonsOf(mounted)).toEqual(['Reinstall', 'Remove'])
   })
 
   it('removes an installed command', async () => {
     const shim = newShim({ isInstalled: true })
     const mounted = await settingsOver(shim)
-    mounted.find('.dialog-actions button').click()
+    mounted.find('.path-line > button:last-child').click()
     await mounted.settle()
     expect(shim.asked).toEqual(['status', 'remove', 'status'])
     expect(buttonsOf(mounted)).toEqual(['Install'])
@@ -160,7 +169,7 @@ describe('CliSettings', () => {
     ['write-failed', 'Could not write the command.']
   ] as const)('names a %s refusal', async (refusal, shown) => {
     const mounted = await settingsOver(newShim({ refusal }))
-    mounted.find('.btn-primary').click()
+    mainButton(mounted).click()
     await mounted.settle()
     expect(hints(mounted)).toContain(shown)
   })

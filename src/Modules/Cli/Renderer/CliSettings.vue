@@ -44,14 +44,19 @@ const uninstall = (): Promise<void> => run(() => props.client.removeShim({}))
     <h4>{{ $t('cliSettings.terminalCommand') }}</h4>
     <i18n-t keypath="cliSettings.intro" tag="p" class="dialog-note">
       <template #cmd><code>diffbro</code></template>
-      <template #compare><code>diffbro compare a.json b.json</code></template>
-      <template #create><code>diffbro create snippet</code></template>
-      <template #save><code>diffbro clipboard save</code></template>
     </i18n-t>
 
-    <div v-if="status" class="path">
-      <code :title="status.target">{{ status.target }}</code>
-      <span v-if="status.isInstalled" class="badge">{{ $t('cliSettings.installed') }}</span>
+    <div v-if="status" class="path-line">
+      <div class="path">
+        <code :title="status.target">{{ status.target }}</code>
+        <span v-if="status.isInstalled" class="badge">{{ $t('cliSettings.installed') }}</span>
+      </div>
+      <button class="btn" :disabled="isBusy" @click="install">
+        {{ status.isInstalled ? $t('cliSettings.reinstall') : $t('cliSettings.install') }}
+      </button>
+      <button v-if="status.isInstalled" class="btn" :disabled="isBusy" @click="uninstall">
+        {{ $t('common.remove') }}
+      </button>
     </div>
 
     <i18n-t
@@ -77,15 +82,6 @@ const uninstall = (): Promise<void> => run(() => props.client.removeShim({}))
     <i18n-t keypath="cliSettings.helpHint" tag="p" class="setting-note">
       <template #cmd><code>diffbro help &lt;command&gt;</code></template>
     </i18n-t>
-
-    <div class="dialog-actions">
-      <button v-if="status?.isInstalled" class="btn" :disabled="isBusy" @click="uninstall">
-        {{ $t('common.remove') }}
-      </button>
-      <button class="btn btn-primary" :disabled="isBusy" @click="install">
-        {{ status?.isInstalled ? $t('cliSettings.reinstall') : $t('cliSettings.install') }}
-      </button>
-    </div>
   </section>
 </template>
 

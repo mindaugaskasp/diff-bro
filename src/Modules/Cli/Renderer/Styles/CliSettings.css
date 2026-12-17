@@ -17,6 +17,17 @@ h4:not(:first-child) {
   padding: 7px 9px;
   margin-bottom: 8px;
 }
+.path-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.path-line .path {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
 .path code {
   flex: 1;
   min-width: 0;

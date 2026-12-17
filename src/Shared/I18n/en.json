@@ -526,7 +526,7 @@
   },
   "cliSettings": {
     "terminalCommand": "Terminal command",
-    "intro": "Adds a {cmd} command so a comparison can start from a terminal: {compare}, {create}, or {save} to keep what you just copied.",
+    "intro": "Adds a {cmd} command to your terminal.",
     "notOnPath": "That folder isn’t on your PATH, so your shell won’t find {cmd} by name.",
     "installed": "installed",
     "install": "Install",
