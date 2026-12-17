@@ -22,6 +22,17 @@ test("paste mode's actions are Cancel then Compare, right-aligned under the Chan
   expect(Math.abs(cancel.y - compare.y)).toBeLessThanOrEqual(0.5)
 })
 
+test("paste mode's boxes reach down to their actions, which sit at the pane's foot", async ({
+  page
+}) => {
+  await enterPasteMode(page)
+  const pane = await boxOf(page.locator('.paste'))
+  const row = await boxOf(page.locator('.paste .actions'))
+  const foot = pane.y + pane.height - (row.y + row.height)
+  expect(foot).toBeGreaterThanOrEqual(8)
+  expect(foot).toBeLessThanOrEqual(16)
+})
+
 test('Compare still compares and Cancel still leaves paste mode', async ({ page }) => {
   await enterPasteMode(page)
   await page.locator('.paste .actions').getByRole('button', { name: 'Cancel' }).click()

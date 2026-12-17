@@ -3,6 +3,7 @@ import { useDiffStore } from '../../../../src/App/RendererProcess/Comparison/use
 import HomeRow from '../../../../src/App/RendererProcess/Home/HomeRow.vue'
 import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useSnippetStore } from '../../../../src/App/RendererProcess/Snippets/useSnippetStore'
+import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 import { useVaultStore } from '../../../../src/App/RendererProcess/Vault/useVaultStore'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 
@@ -45,6 +46,20 @@ describe('HomeRow', () => {
     useSettingsStore().showRowTags = false
     await row.settle()
     expect(row.findAll('.tag-word')).toEqual([])
+  })
+
+  it('opens the row menu of its kind where it was pressed', () => {
+    const received = mountComponent(HomeRow, { tile: TILE }, { api: locked })
+    received
+      .find('.home-item')
+      .dispatchEvent(new MouseEvent('contextmenu', { clientX: 40, clientY: 90, cancelable: true }))
+    expect(useUiStore().rowMenu).toEqual({ kind: 'diff', id: 'd1', x: 40, y: 90 })
+    received.unmount()
+    const snippet = mountComponent(HomeRow, { tile: { ...TILE, kind: 'snippet', id: 's1' } })
+    snippet
+      .find('.home-item')
+      .dispatchEvent(new MouseEvent('contextmenu', { clientX: 12, clientY: 30, cancelable: true }))
+    expect(useUiStore().rowMenu).toEqual({ kind: 'snippet', id: 's1', x: 12, y: 30 })
   })
 
   it('opens what it names', async () => {

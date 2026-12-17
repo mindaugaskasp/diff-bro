@@ -1,3 +1,4 @@
+import { boxOf } from '../../Support/boxOf.ts'
 import type { Locator, Page } from '@playwright/test'
 import {
   docActions,
@@ -89,6 +90,55 @@ test('a pinned snippet is one row under Pinned, its name whole, and not under Re
     .evaluate((label) => label.scrollWidth > label.clientWidth)
   expect(isCut).toBe(false)
   await expect(homeRow(page, name).locator('.home-line .home-age')).toBeVisible()
+})
+
+test('pinned tools sit above the pinned rows', async ({ page }) => {
+  const name = 'Deploy checklist'
+  await pinSnippet(page, name)
+  await showPanel(page, 'tools')
+  const cell = page.locator('.tt-cell', { hasText: 'Base64' }).first()
+  await cell.hover()
+  await cell.locator('.tt-pin').click()
+  await showPanel(page, 'home')
+
+  const tile = await boxOf(page.locator('.home .home-pin .tile', { hasText: 'Base64' }))
+  const row = await boxOf(homeRow(page, name))
+  expect(tile.y + tile.height).toBeLessThanOrEqual(row.y)
+})
+
+test('a Home row opens the same menu as its panel row', async ({ page }) => {
+  const name = 'Rollback steps'
+  await pinSnippet(page, name)
+  await saveDiff(page, { name: 'Menu pair', sides: ['one', 'two'], tags: [] })
+  await showPanel(page, 'home')
+
+  await homeRow(page, name).click({ button: 'right' })
+  const menu = page.getByRole('menu')
+  await expect(menu.getByRole('menuitem', { name: 'Export as File…' })).toBeVisible()
+  await expect(menu.getByRole('menuitem', { name: 'Delete…' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+
+  await homeRow(page, 'Menu pair').click({ button: 'right' })
+  await expect(menu.getByRole('menuitem', { name: 'Export as Image…' })).toBeVisible()
+  await page.keyboard.press('Escape')
+})
+
+test('# on Home lists the tags of diffs and snippets, and scopes Home to the one picked', async ({
+  page
+}) => {
+  await saveDiff(page, { name: 'Tagged pair', sides: ['one', 'two'], tags: ['hometag'] })
+  await saveDiff(page, { name: 'Other pair', sides: ['three', 'four'], tags: [] })
+  await showPanel(page, 'home')
+  await expect(homeRow(page, 'Other pair')).toBeVisible()
+
+  await search(page).fill('#home')
+  const offered = page.locator('.scope-list li', { hasText: 'hometag' })
+  await expect(offered).toBeVisible()
+  await offered.click()
+  await expect(page.locator('.scope-chip')).toContainText('hometag')
+  await expect(homeRow(page, 'Tagged pair')).toBeVisible()
+  await expect(homeRow(page, 'Other pair')).toHaveCount(0)
 })
 
 interface MetaFit {

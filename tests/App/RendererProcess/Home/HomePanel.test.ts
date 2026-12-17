@@ -63,7 +63,7 @@ describe('HomePanel, an empty library', () => {
 })
 
 describe('HomePanel, the library', () => {
-  it('pins starred diffs as rows, once, and pinned tools as tiles under them', async () => {
+  it('pins starred diffs as rows, once, under the tiles of the pinned tools', async () => {
     const mounted = mountHome([
       savedDiffOf('Starred', { favorite: true, tags: ['work'], format: 'json' }),
       savedDiffOf('From Ana', { favorite: true, from: 'Ana' }),
@@ -75,6 +75,7 @@ describe('HomePanel, the library', () => {
     const [pins, recent] = mounted.findAll('.home-block')
     expect(namesOf(pins, '.home-row')).toEqual(['Starred', 'From Ana'])
     expect(namesOf(pins, '.home-grid .tile')).toEqual(['JSON'])
+    expect(mounted.find('.home-head + *').className).toBe('home-grid')
     expect(namesOf(recent, '.home-row')).toEqual(['Loose'])
     expect(pins?.querySelector('.home-row .row-kind')?.textContent).toBe('Diff · JSON')
     expect(pins?.querySelector('.home-row .home-age')?.textContent).toBe('now')

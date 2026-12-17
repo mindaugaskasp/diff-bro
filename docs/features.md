@@ -33,7 +33,7 @@ Everything Diff Bro does, in detail. The [README](../README.md) has the short ve
 <details>
 <summary>The smaller things</summary>
 
-- **Home** lists what you pinned, as rows, then what you touched last. Its search matches a name, a kind (Diff, Snippet, JSON…) or a tag.
+- **Home** lists what you pinned, as rows, then what you touched last. Its search reads the whole library and matches a name, a kind (Diff, Snippet, JSON…) or a tag; `#` scopes it to one tag, as in Diffs and Snippets. Pinned tools lead it, and right-clicking a row opens the menu it has in its own panel.
 - **Settings** shows a change at once and keeps it only on **Save**; Escape or Close drops it. Folders, languages, the terminal command and network sharing act when pressed.
 - **Drag & drop** files onto the window; with a comparison open, one file replaces the side it lands on. It warns before discarding unsaved work.
 - **Ctrl/Cmd+V** pastes straight into a comparison — including pasted text against a real file.

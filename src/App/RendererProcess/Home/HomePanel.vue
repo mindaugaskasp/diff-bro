@@ -13,7 +13,10 @@ import { useToolsStore } from '../TextTools/useToolsStore'
 import { useVaultStore } from '../Vault/useVaultStore'
 import { useUiStore } from '../Window/useUiStore'
 
-const props = withDefaults(defineProps<{ search?: string }>(), { search: '' })
+const props = withDefaults(defineProps<{ search?: string; tags?: readonly string[] }>(), {
+  search: '',
+  tags: () => []
+})
 
 const vault = useVaultStore()
 const snippets = useSnippetStore()
@@ -29,6 +32,7 @@ const pinned = computed(() =>
     snippets: snippets.entries,
     tools: namedTools(toolsStore.rows, t),
     query: query.value,
+    tags: props.tags,
     translate
   })
 )
@@ -39,6 +43,7 @@ const recent = computed(() =>
     snippets: snippets.entries,
     now: vault.now,
     query: query.value,
+    tags: props.tags,
     pinned: new Set(pinned.value.rows.map((tile) => `${tile.kind}-${tile.id}`)),
     translate
   })
@@ -50,7 +55,6 @@ const isEmpty = computed(() => !hasPins.value && recent.value.length === 0)
   <div class="home">
     <section v-if="hasPins" class="home-block">
       <h3 class="home-head">{{ $t('homePanel.pinned') }}</h3>
-      <HomeRow v-for="tile in pinned.rows" :key="`${tile.kind}-${tile.id}`" :tile="tile" />
       <div v-if="pinned.tools.length" class="home-grid">
         <div v-for="tile in pinned.tools" :key="tile.id" class="home-item home-pin">
           <button type="button" class="tile" :data-tip="tile.name" @click="openItem(tile)">
@@ -59,6 +63,7 @@ const isEmpty = computed(() => !hasPins.value && recent.value.length === 0)
           </button>
         </div>
       </div>
+      <HomeRow v-for="tile in pinned.rows" :key="`${tile.kind}-${tile.id}`" :tile="tile" />
     </section>
 
     <section v-if="recent.length" class="home-block">

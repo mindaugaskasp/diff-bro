@@ -98,7 +98,3 @@
   overflow: auto;
   white-space: pre;
 }
-/* Clear of the floating ShortcutBar on the same bottom edge. */
-.actions {
-  margin-bottom: 44px;
-}

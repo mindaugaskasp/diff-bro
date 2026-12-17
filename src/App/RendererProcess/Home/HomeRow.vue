@@ -1,22 +1,34 @@
 <script setup lang="ts">
+import { useTemplateRef } from 'vue'
 import { RowMeta } from '../../../Modules/Snippets/renderer'
+import { presentOf } from '../../../Shared/Kernel/presentOf'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { rowMenuAnchor } from '../../../Shared/Ui/Menu/rowMenuAnchor'
 import { ageOf } from '../../../Shared/Ui/Row/ageOf'
 import HomeDeleteButton from './HomeDeleteButton.vue'
 import type { HomeEntryTile } from './HomeTile'
 import { useHomeActions } from './useHomeActions'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
+import { useUiStore } from '../Window/useUiStore'
 
-defineProps<{ tile: HomeEntryTile }>()
+const props = defineProps<{ tile: HomeEntryTile }>()
 
 const snippets = useSnippetStore()
 const settings = useSettingsStore()
 const { openItem } = useHomeActions()
+const shell = useUiStore()
+const row = useTemplateRef<HTMLElement>('row')
+
+function openMenu(pressed: MouseEvent): void {
+  const anchor = rowMenuAnchor(pressed, presentOf(row.value, 'the home row'))
+  const kind = props.tile.kind === 'snippet' ? 'snippet' : 'diff'
+  shell.rowMenu = { kind, id: props.tile.id, ...anchor }
+}
 </script>
 
 <template>
-  <div class="home-item">
+  <div ref="row" class="home-item" @contextmenu.prevent="openMenu($event)">
     <button type="button" class="row-2 home-row" @click="openItem(tile)">
       <span class="glyph-well" :data-hue="tile.hue"><AppIcon :name="tile.icon" /></span>
       <span class="row-2-text">
