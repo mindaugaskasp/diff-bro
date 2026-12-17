@@ -32,6 +32,18 @@ describe('the window’s modal stack', () => {
     expect([below.emissions('close'), above.emissions('close')]).toEqual([[], []])
   })
 
+  it('leaves Escape to a popover open inside the top-most dialog', () => {
+    const shell = mountComponent(DialogShell, { size: 'medium', title: 'Holding a menu' })
+    const menu = document.createElement('div')
+    menu.className = 'popover'
+    shell.find('.dialog').append(menu)
+    escape()
+    expect(shell.emissions('close')).toEqual([])
+    menu.remove()
+    escape()
+    expect(shell.emissions('close')).toEqual([[]])
+  })
+
   it('counts every layer, and stops listening when the last one goes', () => {
     const first = mountComponent(DialogShell, { size: 'small', title: 'One' })
     const second = mountComponent(DialogShell, { size: 'small', title: 'Two' })

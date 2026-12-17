@@ -116,7 +116,7 @@ const snippetHistory: Surface = {
     await page.getByRole('menuitem', { name: 'History' }).click()
     await page.locator('.hist-band .hb-text').waitFor()
     if ((await page.locator('.hist-version').count()) < 2) {
-      await page.locator('.snippet-doc:visible').locator('.editor').click()
+      await page.locator('.snippet-doc:visible').locator('.editor').first().click()
       await page.keyboard.press('ControlOrMeta+End')
       await page.keyboard.type(' ')
       await actions.getByRole('button', { name: 'Save', exact: true }).click()

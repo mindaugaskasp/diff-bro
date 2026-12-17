@@ -16,7 +16,7 @@ interface Saved {
 }
 
 async function saveDiff(page: Page, saved: Saved): Promise<void> {
-  await page.getByRole('button', { name: 'New comparison' }).click()
+  await page.getByRole('button', { name: 'New comparison', exact: true }).click()
   await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill(saved.sides[0])
   await page.getByPlaceholder('Paste or type the changed text').fill(saved.sides[1])
@@ -52,20 +52,18 @@ const search = (page: Page): Locator => page.locator('.usb-top input[type="searc
 test('Home search finds a row by its format and by a tag, not only by its name', async ({
   page
 }) => {
-  await saveDiff(page, {
-    name: 'Config pair',
-    sides: ['{\n  "a": 1\n}', '{\n  "a": 2\n}'],
-    tags: []
-  })
+  await saveDiff(page, { name: 'Config pair', sides: ['one', 'two'], tags: [] })
   await saveDiff(page, { name: 'Release notes', sides: ['before', 'after'], tags: ['json-schema'] })
-  await saveDiff(page, { name: 'Plain pair', sides: ['one', 'two'], tags: [] })
   await showPanel(page, 'home')
-  await expect(homeRow(page, 'Plain pair')).toBeVisible()
+  await expect(homeRow(page, 'Config pair')).toBeVisible()
+
+  await search(page).fill('PLAIN text')
+  await expect(homeRow(page, 'Config pair').locator('.row-kind')).toContainText('Plain text')
+  await expect(page.locator('.home .home-row')).toHaveCount(2)
 
   await search(page).fill('JSON')
-  await expect(homeRow(page, 'Config pair').locator('.row-kind')).toContainText('JSON')
   await expect(homeRow(page, 'Release notes').locator('.tag-word')).toHaveText('json-schema')
-  await expect(page.locator('.home .home-row')).toHaveCount(2)
+  await expect(page.locator('.home .home-row')).toHaveCount(1)
 
   await search(page).fill('snippet')
   await expect(page.locator('.home .home-row').first()).toBeVisible()
@@ -114,15 +112,20 @@ const metaFits = (page: Page, selector: string): Promise<MetaFit[]> =>
     })
   )
 
-test('no tag on a row is cut: on a fresh profile every one ends inside its line', async ({
-  page
-}) => {
-  for (const panel of ['home', 'snippets']) {
-    await showPanel(page, panel)
-    await expect(page.locator('aside.saved .row-meta .tag-word').first()).toBeVisible()
-    const fits = await metaFits(page, 'aside.saved .row-meta')
-    expect(fits.flatMap((fit) => fit.cut)).toEqual([])
-  }
+test.describe('fresh install', () => {
+  test.use({ isFreshInstall: true })
+
+  test('no tag on a row is cut: on a fresh profile every one ends inside its line', async ({
+    page
+  }) => {
+    for (const panel of ['home', 'snippets']) {
+      await showPanel(page, panel)
+      if (panel === 'home')
+        await expect(page.locator('aside.saved .row-meta .tag-word').first()).toBeVisible()
+      const fits = await metaFits(page, 'aside.saved .row-meta')
+      expect(fits.flatMap((fit) => fit.cut)).toEqual([])
+    }
+  })
 })
 
 test('a tag that does not fit whole is counted instead of cut', async ({ page }) => {

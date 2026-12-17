@@ -21,6 +21,7 @@ export async function closeSnippetTab(page: Page): Promise<void> {
 // Close drops unsaved changes, so they are saved first.
 export async function closeSettingsDialog(page: Page): Promise<void> {
   const dlg = page.getByRole('dialog', { name: 'Settings', exact: true })
+  if (!(await dlg.isVisible())) return
   const actions = dlg.locator(':scope > .dialog-actions')
   const save = actions.getByRole('button', { name: 'Save', exact: true })
   if (await save.isEnabled()) await save.click()
