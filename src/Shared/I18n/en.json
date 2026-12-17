@@ -1213,6 +1213,8 @@
     "jSON": "JSON",
     "jSONPathFilter": "JSONPath filter",
     "result": "Result",
+    "text": "Text",
+    "tree": "Tree",
     "sortKeys": "Sort keys",
     "pretty": "Pretty",
     "minify": "Minify"

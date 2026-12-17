@@ -14,6 +14,7 @@ import JsonTree from './JsonTree.vue'
 import { offerToolOutput } from '../ToolPanel/offerToolOutput'
 import { useCopy } from '../ToolPanel/useCopy'
 import { useToolDraft } from '../ToolPanel/useToolDraft'
+import { useJsonView } from './useJsonView'
 import { useSettledText } from './useSettledText'
 
 const props = withDefaults(defineProps<{ isCompact?: boolean; copyText: CopyText }>(), {
@@ -70,6 +71,8 @@ const parsed = computed(() => parsedOf(settledInput.value.trim()))
 const filtered = computed<Filtered>(() =>
   parsed.value.hasTree ? filteredOf(parsed.value.tree, filter.value.trim()) : { hasTree: false }
 )
+const fault = computed(() => parsed.value.error ?? filtered.value.filterError)
+const { view, views, isTreeShown } = useJsonView(() => filtered.value.hasTree)
 const shaped = computed(() =>
   filtered.value.hasTree ? stringifyJson(filtered.value.tree, mode.value) : ''
 )
@@ -101,53 +104,47 @@ offerToolOutput(
       :label="$t('toolJson.jSON')"
     />
 
-    <p v-if="parsed.error" class="tjs-err">{{ parsed.error }}</p>
+    <div class="tjs-ctrls">
+      <SegmentedControl v-model:picked="mode" :options="modes" />
+      <input
+        v-model="filter"
+        class="tjs-filter"
+        :placeholder="$t('toolJson.pathJSONPath')"
+        spellcheck="false"
+        :aria-label="$t('toolJson.jSONPathFilter')"
+      />
+    </div>
 
-    <template v-else-if="parsed.hasTree">
-      <div class="tjs-ctrls">
-        <SegmentedControl v-model:picked="mode" :options="modes" />
-        <input
-          v-model="filter"
-          class="tjs-filter"
-          :placeholder="$t('toolJson.pathJSONPath')"
-          spellcheck="false"
-          :aria-label="$t('toolJson.jSONPathFilter')"
-        />
+    <div class="tjs-block tool-box tool-box--titled">
+      <div class="tjs-bh">
+        <span class="tjs-title">{{ $t('toolJson.result') }}</span>
+        <SegmentedControl v-model:picked="view" :options="views" is-compact />
+        <span class="tjs-count">{{
+          filtered.count === undefined ? '' : $t('count.matches', filtered.count)
+        }}</span>
+        <button
+          class="tjs-copy"
+          :disabled="shaped === ''"
+          :aria-label="$t('common.copy')"
+          :data-tip="$t('common.copy')"
+          @click="copy(shaped)"
+        >
+          <AppIcon :name="copied ? 'check' : 'copy'" />
+        </button>
       </div>
-
-      <p v-if="filtered.filterError" class="tjs-err">{{ filtered.filterError }}</p>
-      <template v-else>
-        <div class="tjs-block tool-box tool-box--titled">
-          <div class="tjs-bh">
-            <span>
-              {{ $t('toolJson.result') }}
-              <span v-if="filtered.count !== undefined" class="tjs-count">
-                · {{ $t('count.matches', filtered.count) }}
-              </span>
-            </span>
-            <button
-              class="tjs-copy"
-              :aria-label="$t('common.copy')"
-              :data-tip="$t('common.copy')"
-              @click="copy(shaped)"
-            >
-              <AppIcon :name="copied ? 'check' : 'copy'" />
-            </button>
-          </div>
-          <pre v-if="isShapedPlain" class="tjs-text">{{ shaped }}</pre>
-          <!-- prettier-ignore — whitespace between these tags renders. -->
-          <pre v-else class="tjs-text"><div
-            v-for="(spans, i) in shapedLines"
-            :key="i"
-          ><span
-            v-for="(span, j) in spans"
-            :key="j"
-            :class="span.role && `syn-${span.role}`"
-          >{{ span.text }}</span></div></pre>
-        </div>
-        <div class="tjs-tree tool-box"><JsonTree :tree="shownTree" /></div>
-      </template>
-    </template>
+      <p v-if="fault" class="tjs-err">{{ fault }}</p>
+      <div v-else-if="isTreeShown" class="tjs-tree"><JsonTree :tree="shownTree" /></div>
+      <pre v-else-if="isShapedPlain" class="tjs-text">{{ shaped }}</pre>
+      <!-- prettier-ignore — whitespace between these tags renders. -->
+      <pre v-else class="tjs-text"><div
+        v-for="(spans, i) in shapedLines"
+        :key="i"
+      ><span
+        v-for="(span, j) in spans"
+        :key="j"
+        :class="span.role && `syn-${span.role}`"
+      >{{ span.text }}</span></div></pre>
+    </div>
   </div>
 </template>
 

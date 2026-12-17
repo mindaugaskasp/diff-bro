@@ -1,5 +1,7 @@
 .tjs-err {
   margin: 0;
+  padding: var(--space-3);
+  background: var(--bg-raised);
   font-family: var(--font-mono);
   font-size: var(--font-sm);
   color: var(--danger-border);
@@ -36,9 +38,11 @@
 .tjs-bh {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--border);
+}
+.tjs-title {
   font-size: var(--font-2xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -46,9 +50,13 @@
   color: var(--text-dim);
 }
 .tjs-count {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-xs);
   color: var(--accent-ink);
-  text-transform: none;
-  letter-spacing: 0;
 }
 .tjs-copy {
   border: 0;
@@ -60,7 +68,11 @@
   display: grid;
   place-items: center;
 }
-.tjs-copy:hover {
+.tjs-copy:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.tjs-copy:hover:not(:disabled) {
   color: var(--accent-ink);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
@@ -79,9 +91,6 @@
   white-space: pre;
 }
 .tjs-tree {
-  overflow: auto;
   padding: var(--space-2) 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
   background: var(--bg-raised);
 }
