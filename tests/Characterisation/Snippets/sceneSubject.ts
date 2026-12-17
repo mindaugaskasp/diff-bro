@@ -185,6 +185,7 @@ interface SidebarTags {
   activeTags(): string[]
   all(): { name: string; color: string; count: number }[]
   namesIn(panel: string): string[]
+  countsIn(panel: string): Map<string, number>
   pick(name: string): void
   clear(): void
 }
@@ -411,6 +412,7 @@ function sidebarTagsOver(): SidebarTags {
     activeTags: () => [...kept.active.value],
     all: () => [...kept.all.value],
     namesIn: kept.namesIn,
+    countsIn: kept.countsIn,
     pick: kept.pick,
     clear: kept.clear
   }
