@@ -95,16 +95,17 @@ test('a saved diff exports a real screenshot of the diff view', async ({ page })
   if (box === null) throw new Error('the preview is not on screen')
   expect(box.width).toBeGreaterThan(100)
 
-  // The size reported must be the file's own: this caught main double-counting HiDPI.
+  // The preview is a copy no wider than its dialog, in the proportions of the size reported.
   const [width, height] = dimensionsIn(await dialog.locator('.dialog-note').innerText())
   const natural = await preview.evaluate((img) =>
     img instanceof HTMLImageElement ? [img.naturalWidth, img.naturalHeight] : []
   )
-  expect(natural).toEqual([width, height])
+  const dpr = await devicePixelRatio(page)
+  const shownWidth = Math.min(width, 720 * dpr)
+  expect(natural).toEqual([shownWidth, Math.round((height * shownWidth) / width)])
 
   // "High definition": the region in CSS pixels times the display's pixel ratio.
   const cssWidth = (await contentRect(page)).width
-  const dpr = await devicePixelRatio(page)
   expect(Math.abs(width - Math.round(cssWidth) * dpr)).toBeLessThanOrEqual(2)
 })
 

@@ -57,7 +57,7 @@ describe('the preview of a picture being taken', () => {
   it('opens the moment the picture is asked for, before main is asked anything', async () => {
     const studio = studioOnScreen()
     const taking = studio.exportCurrent()
-    expect([studio.isPending(), studio.picture(), studio.frames()]).toEqual([true, null, 0])
+    expect([studio.isPending(), studio.picture()]).toEqual([true, null])
     expect([studio.camera.still, studio.camera.captured]).toEqual([[], []])
     await taking
     expect([studio.isPending(), studio.picture()?.name]).toEqual([false, 'a.txt ↔ b.txt'])
@@ -68,10 +68,42 @@ describe('the preview of a picture being taken', () => {
     const moments = momentsOf(studio)
     await studio.exportCurrent()
     expect(moments).toEqual([
-      { step: 'freeze', frame: 2, isPending: true, isCapturing: false, hasPicture: false },
-      { step: 'shot', frame: 6, isPending: true, isCapturing: true, hasPicture: false },
-      { step: 'thaw', frame: 10, isPending: false, isCapturing: false, hasPicture: true }
+      { step: 'freeze', frame: 4, isPending: true, isCapturing: false, hasPicture: false },
+      { step: 'shot', frame: 8, isPending: true, isCapturing: true, hasPicture: false },
+      { step: 'thaw', frame: 12, isPending: false, isCapturing: false, hasPicture: true }
     ])
+  })
+
+  it('is painted before a saved comparison is opened under it', async () => {
+    const studio = studioOnScreen()
+    const id = studio.keepDiff('Nightly config', SAVED)
+    const seen: unknown[] = []
+    studio.onFrame = (frame): void => {
+      if (frame <= 3) seen.push([frame, studio.isPending(), studio.comparison.left?.name])
+    }
+    const taking = studio.exportSaved(id)
+    expect(studio.isPending()).toBe(true)
+    await taking
+    expect(seen).toEqual([
+      [1, true, 'a.txt'],
+      [2, true, 'a.txt'],
+      [3, true, 'saved-l.txt']
+    ])
+  })
+
+  it('is painted before a snippet is read or put on its stage', async () => {
+    const studio = openStudio()
+    studio.stageColumn()
+    const seen: unknown[] = []
+    studio.onFrame = (frame): void => {
+      if (frame <= 3) seen.push([frame, studio.isPending(), studio.snippetReads()])
+      if (frame === 3) seen.push(studio.snippetStage()?.name)
+      if (frame === 5) studio.markStagePainted()
+    }
+    const taking = studio.exportSnippet(studio.addSnippet(DEPLOY))
+    expect([studio.isPending(), studio.snippetStage()]).toEqual([true, null])
+    await taking
+    expect(seen).toEqual([[1, true, 0], [2, true, 0], [3, true, 1], 'Deploy steps'])
   })
 
   it('waits over a saved comparison drawn afresh, and lifts over what was on screen', async () => {
@@ -167,7 +199,7 @@ describe('a picture that could not be taken', () => {
     const studio = openStudio()
     studio.stageColumn()
     studio.onFrame = (frame): void => {
-      if (frame === 2) studio.markStageFailed()
+      if (frame === 4) studio.markStageFailed()
     }
     const broken = { name: 'Broken', content: 'flowchart ???', language: 'mermaid' }
     await studio.exportSnippet(studio.addSnippet(broken))
@@ -176,21 +208,48 @@ describe('a picture that could not be taken', () => {
     expect(studio.notice()).toContain('could not be rendered')
   })
 
-  it('opens no preview for what is refused outright', async () => {
+  it('opens no preview for what is refused without a look at it', async () => {
     const studio = openStudio()
     studio.stageColumn()
     const secret = studio.addSnippet({ ...DEPLOY, isSecret: true })
-    const expired = studio.keepDiff('Nightly config', SAVED)
-    studio.expireDiff(expired)
     const opened: boolean[] = []
-    for (const refused of [studio.exportSnippet(secret), studio.exportSaved(expired)]) {
+    for (const refused of [
+      studio.exportSnippet(secret),
+      studio.exportSnippet('no-such-snippet'),
+      studio.exportSaved('no-such-diff'),
+      studio.exportCurrent()
+    ]) {
       opened.push(studio.isPending())
       await refused
-      opened.push(studio.isPending())
     }
-    await studio.exportCurrent()
     expect([opened, studio.isPending()]).toEqual([[false, false, false, false], false])
     expect([studio.frames(), studio.camera.still]).toEqual([0, []])
+  })
+
+  it('closes the preview with its notice where what was asked for will not open', async () => {
+    const studio = openStudio()
+    studio.stageColumn()
+    const expired = studio.keepDiff('Nightly config', SAVED)
+    studio.expireDiff(expired)
+    const unread = studio.addSnippet({ ...DEPLOY, content: null })
+    const notices: unknown[] = []
+    for (const refused of [studio.exportSaved(expired), studio.exportSnippet(unread)]) {
+      await refused
+      notices.push(studio.notice())
+    }
+    expect(notices).toEqual([
+      expect.stringContaining('expired or could not be decrypted'),
+      expect.stringContaining('could not be opened')
+    ])
+    expect([studio.isPending(), studio.picture(), studio.snippetStage()]).toEqual([
+      false,
+      null,
+      null
+    ])
+    expect([studio.camera.captured, studio.camera.still.map((step) => step.held)]).toEqual([
+      [],
+      ['thaw', 'thaw']
+    ])
   })
 })
 
@@ -208,15 +267,29 @@ describe('a preview closed while its picture is taken', () => {
 
   it('takes no picture at all where it closes before the still frame', async () => {
     const studio = studioOnScreen()
+    const id = studio.keepDiff('Nightly config', SAVED)
     studio.onFrame = (frame): void => {
       if (frame === 1) studio.close()
     }
-    await studio.exportCurrent()
+    await studio.exportSaved(id)
+    expect(studio.comparison.left?.name).toBe('a.txt')
     expect([studio.camera.captured, studio.camera.still.map((step) => step.held)]).toEqual([
       [],
       ['thaw']
     ])
     expect([studio.picture(), studio.notice()]).toEqual([null, null])
+  })
+
+  it('lays no still frame where it closes while a saved comparison is opened', async () => {
+    const studio = studioOnScreen()
+    const id = studio.keepDiff('Nightly config', SAVED)
+    studio.onFrame = (frame): void => {
+      if (frame === 5) studio.close()
+      if (frame === 8) studio.comparison.markDrawn()
+    }
+    await studio.exportSaved(id)
+    expect(studio.camera.still.map((step) => step.held)).toEqual(['thaw'])
+    expect([studio.comparison.left?.name, studio.notice()]).toEqual(['a.txt', null])
   })
 
   it('says nothing of a shot that failed after it closed', async () => {

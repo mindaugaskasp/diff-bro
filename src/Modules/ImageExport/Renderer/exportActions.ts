@@ -38,17 +38,20 @@ function currentActions(
 interface Saved {
   readonly id: string
   readonly name: string
-  readonly payload: unknown
 }
 
 // No frame count is safe for a comparison just put on screen: it says when it is drawn afresh.
-function savedSitting(ports: ImageExportPorts, { id, name, payload }: Saved): Sitting {
+function savedSitting(ports: ImageExportPorts, { id, name }: Saved): Sitting {
   const undone: (() => void)[] = []
   return {
     label: { id, name, subject: 'diff' },
     band: null,
     failure: t('imageExportNotices.couldNotTakeAPicture'),
-    pose: async (): Promise<null> => {
+    pose: async (): Promise<string | null> => {
+      const payload = await ports.savedDiffs.load(id)
+      if (payload === null || payload === undefined) {
+        return t('imageExportNotices.thisSavedDiffHasExpired')
+      }
       undone.push(ports.comparison().showSaved(payload))
       await hasChangedWithin(ports.comparison().revision, { frameSource: ports.frames() })
       return null
@@ -67,13 +70,7 @@ export function exportActions(ports: ImageExportPorts): Exporting & ThisType<Ima
     // would stand in for the person's live work and call it saved.
     async exportSaved(id): Promise<void> {
       const name = ports.savedDiffs.nameOf(id)
-      if (name === null) return
-      const payload = await ports.savedDiffs.load(id)
-      if (payload === null || payload === undefined) {
-        ports.notify(t('imageExportNotices.thisSavedDiffHasExpired'))
-        return
-      }
-      await takePicture(this, ports, savedSitting(ports, { id, name, payload }))
+      if (name !== null) await takePicture(this, ports, savedSitting(ports, { id, name }))
     }
   }
 }

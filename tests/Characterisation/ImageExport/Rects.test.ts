@@ -159,6 +159,19 @@ describe('the size a preview is shown at', () => {
     expect(previewSize({ width: 1000, height: 3000 }, 1000)).toEqual({ width: 333, height: 1000 })
   })
 
+  it('is the most a preview may be wide, where that is the tighter of the two', () => {
+    expect(previewSize({ width: 1800, height: 1280 }, 4096, 1440)).toEqual({
+      width: 1440,
+      height: 1024
+    })
+    expect(previewSize({ width: 1800, height: 9600 }, 4096, 1440)).toEqual({
+      width: 768,
+      height: 4096
+    })
+    expect(previewSize({ width: 1440, height: 900 }, 4096, 1440)).toBeNull()
+    expect(previewSize({ width: 4000, height: 1 }, 4096, 1000)).toEqual({ width: 1000, height: 1 })
+  })
+
   it('is never narrower than one pixel', () => {
     expect(previewSize({ width: 2, height: 100_000 }, 4096)).toEqual({ width: 1, height: 4096 })
   })

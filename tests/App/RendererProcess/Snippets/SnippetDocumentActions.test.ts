@@ -124,9 +124,14 @@ describe('SnippetDocument: a diagram', () => {
       entries: [savedSnippet({ name: 'Flow', data: DIAGRAM, language: 'mermaid' })]
     })
     actionNamed(mounted, 'Capture').click()
-    await mounted.settle()
     const pictures = useImageExportStore()
-    expect(pictures.snippetStage?.code).toBe(DIAGRAM)
+    expect(pictures.isPending).toBe(true)
+    await vi.waitFor(() => {
+      expect(pictures.snippetStage?.code).toBe(DIAGRAM)
+    })
     pictures.markStageFailed()
+    await vi.waitFor(() => {
+      expect(pictures.isTaking).toBe(false)
+    })
   })
 })

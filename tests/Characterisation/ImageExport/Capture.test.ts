@@ -7,12 +7,23 @@ const STRIP = { x: 260, y: 90, width: 900, height: 600 }
 describe('a picture of what fits its pane', () => {
   it('is one shot of the area asked for, at the display’s own scale', async () => {
     const camera = await openCamera()
+    expect(await camera.capture({ ...PANE, width: 700 })).toEqual({
+      previewUrl: 'data:image/png;whole,1400x1280@2',
+      width: 1400,
+      height: 1280
+    })
+    expect(camera.studio.shots).toEqual([{ ...PANE, width: 700 }])
+  })
+
+  it('is shown no wider than its dialog, and kept whole', async () => {
+    const camera = await openCamera()
     expect(await camera.capture(PANE)).toEqual({
-      previewUrl: 'data:image/png;whole,1800x1280@2',
+      previewUrl: 'data:image/png;preview,1440x1024@0',
       width: 1800,
       height: 1280
     })
-    expect(camera.studio.shots).toEqual([PANE])
+    await camera.copy()
+    expect(camera.studio.copied[0]).toMatchObject({ width: 1800, height: 1280 })
   })
 
   it('is taken of the area cut to the page, never past it', async () => {
@@ -69,7 +80,7 @@ describe('a tall picture, taken a strip at a time', () => {
     expect(await camera.appendSlice(STRIP)).toBeNull()
     expect(await camera.appendSlice({ ...STRIP, height: 100 })).toBeNull()
     expect(await camera.stitch()).toEqual({
-      previewUrl: 'data:image/png;whole,1800x2600@2',
+      previewUrl: 'data:image/png;preview,1440x2080@0',
       width: 1800,
       height: 2600
     })
@@ -119,7 +130,7 @@ describe('a tall picture, taken a strip at a time', () => {
     const camera = await openCamera()
     for (let strip = 0; strip < 4; strip += 1) await camera.appendSlice(STRIP, strip === 0)
     expect(await camera.stitch()).toEqual({
-      previewUrl: 'data:image/png;preview,1536x4096@0',
+      previewUrl: 'data:image/png;preview,1440x3840@0',
       width: 1800,
       height: 4800
     })

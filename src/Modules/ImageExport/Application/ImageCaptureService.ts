@@ -2,6 +2,8 @@ import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import type { Bitmap } from '../Domain/Bitmap'
+import { MAX_PREVIEW_HEIGHT } from '../Domain/maxPreviewHeight'
+import { MAX_PREVIEW_WIDTH } from '../Domain/maxPreviewWidth'
 import { previewSize } from '../Domain/previewSize'
 import type { Size } from '../Domain/Rect'
 import { safeImageName } from '../Domain/safeImageName'
@@ -90,6 +92,8 @@ export class ImageCaptureService {
     const picture = this.ports.pictureOf(joined, scaleFactor)
     this.last = { picture, scaleFactor }
     const { width, height } = joined
-    return ok({ previewUrl: picture.previewUrl(previewSize(joined), scaleFactor), width, height })
+    const most = { width: MAX_PREVIEW_WIDTH * scaleFactor, height: MAX_PREVIEW_HEIGHT }
+    const previewUrl = picture.previewUrl(previewSize(joined, most), scaleFactor)
+    return ok({ previewUrl, width, height })
   }
 }

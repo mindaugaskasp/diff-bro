@@ -5,7 +5,8 @@ import type { ImageExportState, Picture, Taken } from './ImageExportStore'
 import { isTrueWithin } from './isTrueWithin'
 import { takeShot } from './takeShot'
 
-// Frames for the waiting preview to be painted before the still frame is taken of it.
+// Frames for what was just put on screen to be painted: the waiting preview
+// before the work that blocks the page, its subject before the still frame.
 const PAINT_FRAMES = 2
 // Frames for the preview and the page put back under it to be drawn before the still lifts.
 const SETTLE_FRAMES = 4
@@ -24,14 +25,27 @@ export interface Sitting {
 
 type Outcome = Taken | string
 
+// Read afresh each time: the person may close the preview during any wait.
+const isAwaited = (self: ImageExportState): boolean => self.isPending
+
+// The preview is painted before its subject is: opening one blocks the
+// page, and a preview set in the same turn would only show with the picture.
+async function poseUnderPreview(
+  ...[self, ports, sitting]: [ImageExportState, ImageExportPorts, Sitting]
+): Promise<string | null> {
+  await afterFrames(PAINT_FRAMES, ports.frames())
+  if (!isAwaited(self)) return sitting.failure
+  const refusal = await sitting.pose()
+  await afterFrames(PAINT_FRAMES, ports.frames())
+  return isAwaited(self) ? refusal : sitting.failure
+}
+
 // The still frame shows the waiting preview while the page under it is photographed without it.
 async function exposure(
   ...[self, ports, sitting]: [ImageExportState, ImageExportPorts, Sitting]
 ): Promise<Outcome> {
-  const refusal = await sitting.pose()
+  const refusal = await poseUnderPreview(self, ports, sitting)
   if (refusal !== null) return refusal
-  await afterFrames(PAINT_FRAMES, ports.frames())
-  if (!self.isPending) return sitting.failure
   await ports.camera.freezeView({})
   return (await takeShot(self, ports, sitting.band)) ?? sitting.failure
 }
@@ -40,9 +54,9 @@ async function exposure(
 function settle(
   ...[self, ports, outcome]: [ImageExportState, ImageExportPorts, Picture | string]
 ): void {
-  const isAwaited = self.isPending
+  const isWanted = isAwaited(self)
   Object.assign(self, { isPending: false })
-  if (!isAwaited) void ports.camera.forgetImage({})
+  if (!isWanted) void ports.camera.forgetImage({})
   else if (typeof outcome === 'string') ports.notify(outcome)
   else Object.assign(self, { picture: outcome })
 }

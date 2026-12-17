@@ -320,7 +320,7 @@ describe('a picture of what is on screen', () => {
     const seen: number[] = []
     studio.camera.onShot = (): void => void seen.push(studio.frames())
     await studio.exportCurrent()
-    expect(seen).toEqual([6])
+    expect(seen).toEqual([8])
   })
 
   it('is named after pasted sides by what they are called', async () => {
@@ -466,7 +466,7 @@ describe('a picture of a snippet', () => {
   it('is called a diagram where a diagram is what was drawn', async () => {
     const studio = openStudio()
     studio.stageColumn()
-    paintOn(studio, 2)
+    paintOn(studio, 4)
     const flow = { name: 'Flow', content: 'flowchart TD\n A-->B', language: 'mermaid' }
     await studio.exportSnippet(studio.addSnippet(flow))
     expect(studio.picture()).toMatchObject({ name: 'Flow', subject: 'diagram' })
@@ -475,7 +475,7 @@ describe('a picture of a snippet', () => {
   it('is not taken of a diagram that would not draw', async () => {
     const studio = openStudio()
     studio.stageColumn()
-    paintOn(studio, 2, true)
+    paintOn(studio, 4, true)
     const broken = { name: 'Broken', content: 'flowchart ???', language: 'mermaid' }
     await studio.exportSnippet(studio.addSnippet(broken))
     expect([studio.camera.captured, studio.picture(), studio.snippetStage()]).toEqual([
@@ -514,7 +514,7 @@ describe('a picture of a snippet', () => {
   it('takes the stage down, and lets the app back into view, where the shot fails', async () => {
     const studio = openStudio()
     studio.stageColumn()
-    paintOn(studio, 2)
+    paintOn(studio, 4)
     studio.camera.capture = new Error('the channel broke')
     await studio.exportSnippet(studio.addSnippet(DEPLOY))
     expect([studio.snippetStage(), studio.isCapturing(), studio.picture()]).toEqual([

@@ -15,7 +15,7 @@ interface PhotographedComparison {
   readonly showSaved: (payload: unknown) => () => void
 }
 
-export interface PhotographedSnippet {
+interface PhotographedSnippet {
   readonly name: string
   readonly language: string
   // Its text must never be drawn.

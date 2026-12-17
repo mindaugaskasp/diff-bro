@@ -1,5 +1,5 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import type { ImageExportPorts, PhotographedSnippet } from './ImageExportPorts'
+import type { ImageExportPorts } from './ImageExportPorts'
 import type { ImageExportActions, ImageExportSelf } from './ImageExportStore'
 import { isTrueWithin } from './isTrueWithin'
 import { type Sitting, takePicture } from './takePicture'
@@ -10,19 +10,6 @@ import { type Sitting, takePicture } from './takePicture'
 const STAGE_READY_FRAMES = 600
 
 type Staging = Pick<ImageExportActions, 'exportSnippet' | 'markStagePainted' | 'markStageFailed'>
-
-// The text of a snippet that may be drawn, or the key of why not.
-async function drawableCode(
-  ports: ImageExportPorts,
-  id: string,
-  entry: PhotographedSnippet
-): Promise<{ code: string } | { refusalKey: string }> {
-  // Before anything reads it: a picture of a mask is no use, and one of
-  // the text is the very thing the mask is there to prevent.
-  if (entry.isSecret) return { refusalKey: 'imageExportNotices.hiddenSnippetsCanTBe' }
-  const code = await ports.snippets.load(id)
-  return code === null ? { refusalKey: 'imageExportNotices.thatSnippetCouldNotBe' } : { code }
-}
 
 function stageMarks(): Pick<Staging, 'markStagePainted' | 'markStageFailed'> &
   ThisType<ImageExportSelf> {
@@ -49,19 +36,20 @@ interface Staged {
   readonly id: string
   readonly name: string
   readonly language: string
-  readonly code: string
 }
 
 // The stage covers the column for one shot and comes down whatever happens.
 function stagedSitting(
   ...[self, ports, staged]: [ImageExportSelf, ImageExportPorts, Staged]
 ): Sitting {
-  const { id, name, language, code } = staged
+  const { id, name, language } = staged
   return {
     label: { id, name, subject: language === 'mermaid' ? 'diagram' : 'snippet' },
     band: null,
     failure: t('imageExportNotices.couldNotTakeAPicture2'),
     pose: async (): Promise<string | null> => {
+      const code = await ports.snippets.load(id)
+      if (code === null) return t('imageExportNotices.thatSnippetCouldNotBe')
       const snippetStage = { name, language, code, isReady: false, hasFailed: false }
       Object.assign(self, { snippetStage })
       const isPainted = await isStagePainted(self, ports)
@@ -81,17 +69,14 @@ export function snippetActions(ports: ImageExportPorts): Staging & ThisType<Imag
     async exportSnippet(id): Promise<void> {
       const entry = ports.snippets.entryOf(id)
       if (!entry) return
-      const drawable = await drawableCode(ports, id, entry)
-      if ('refusalKey' in drawable) {
-        ports.notify(t(drawable.refusalKey))
+      // Before anything reads it: a picture of a mask is no use, and one of
+      // the text is the very thing the mask is there to prevent.
+      if (entry.isSecret) {
+        ports.notify(t('imageExportNotices.hiddenSnippetsCanTBe'))
         return
       }
       const { name, language } = entry
-      await takePicture(
-        this,
-        ports,
-        stagedSitting(this, ports, { id, name, language, ...drawable })
-      )
+      await takePicture(this, ports, stagedSitting(this, ports, { id, name, language }))
     }
   }
 }

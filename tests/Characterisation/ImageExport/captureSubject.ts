@@ -55,8 +55,8 @@ export const pngSize = (bytes: Uint8Array | null): Size | null => pngDimensions(
 
 // The size a preview is shown at, or null where the picture is small
 // enough as it is.
-export const previewSize = (size: Size, max?: number): Size | null =>
-  max === undefined ? modulePreviewSize(size) : modulePreviewSize(size, max)
+export const previewSize = (size: Size, max = MODULE_MAX_PREVIEW, widest = Infinity): Size | null =>
+  modulePreviewSize(size, { width: widest, height: max })
 
 // A file name that cannot leave the folder the person picked.
 export const imageName = (name: unknown): string => safeImageName(name)

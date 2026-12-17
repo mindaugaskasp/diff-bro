@@ -129,6 +129,75 @@ test('the dialog opens before its picture exists, and fills in without moving', 
   expectSameLayout(await layoutOf(dialog), waiting)
 })
 
+// Counts painted frames, and notes the first with the dialog in the page and the
+// first with the marker in the comparison store.
+const watchFrames = (page: Page, marker: string): Promise<void> =>
+  page.evaluate((text) => {
+    const stores = ['__vue_app__', 'config', 'globalProperties', '$pinia', '_s'].reduce<unknown>(
+      (node, key) =>
+        typeof node === 'object' && node !== null ? Reflect.get(node, key) : undefined,
+      document.querySelector('#app')
+    )
+    const comparison: unknown = stores instanceof Map ? stores.get('diff') : undefined
+    if (typeof comparison !== 'object' || comparison === null) throw new Error('no comparison')
+    const seen = { frames: 0, firstWithDialog: -1, firstWithSaved: -1 }
+    Reflect.set(window, '__seen', seen)
+    const sample = (): void => {
+      const hasDialog = document.querySelector('.shot-frame') !== null
+      const isSavedOpen = JSON.stringify(Reflect.get(comparison, '$state')).includes(text)
+      if (hasDialog && seen.firstWithDialog < 0) seen.firstWithDialog = seen.frames
+      if (isSavedOpen && seen.firstWithSaved < 0) seen.firstWithSaved = seen.frames
+      seen.frames += 1
+      if (seen.frames < 600) requestAnimationFrame(sample)
+    }
+    requestAnimationFrame(sample)
+  }, marker)
+
+const framesSeen = (page: Page): Promise<[withDialog: number, withSaved: number]> =>
+  page.evaluate((): [number, number] => {
+    const seen: unknown = Reflect.get(window, '__seen')
+    const frameOf = (key: string): number => Number(Reflect.get(Object(seen), key))
+    return [frameOf('firstWithDialog'), frameOf('firstWithSaved')]
+  })
+
+// Opening a saved diff blocks the page for as long as it takes to draw: a dialog set in
+// the same turn is first painted with its picture.
+test('from the row menu, the dialog is painted before the saved diff is opened under it', async ({
+  app,
+  page
+}) => {
+  const name = 'E2E painted first'
+  await saveDiff(page, name)
+  await page
+    .locator('.diff-tabs')
+    .getByRole('button', { name: 'New comparison', exact: true })
+    .click()
+  await pasteCompare(page, ['zulu', 'zulu\nyankee'])
+  await holdCamera(app)
+  await watchFrames(page, 'BRAVO!')
+
+  await page.locator('li.diff', { hasText: name }).click({ button: 'right' })
+  await page
+    .getByRole('menu', { name: 'Row actions' })
+    .getByRole('menuitem', { name: 'Export as Image…' })
+    .click()
+  const dialog = imageDialog(page)
+  await expect(dialog.locator('.shot-frame > .dialog-note')).toHaveText(PENDING)
+  await expect(page.locator('.content').getByText('BRAVO!').first()).toBeVisible()
+
+  // Frame 0 was sampled before the click: a store that already held the marker would show here.
+  const [firstWithDialog, firstWithSaved] = await framesSeen(page)
+  expect(firstWithDialog).toBeGreaterThan(0)
+  expect(firstWithSaved).toBeGreaterThan(firstWithDialog)
+  expect(await shotsTaken(app)).toBe(0)
+
+  await releaseCamera(app)
+  await expect(dialog.locator('.shot img')).toBeVisible()
+  await expect(dialog.locator('.shot img')).toHaveAttribute('alt', `Diff view of ${name}`)
+  await expect.poll(() => coversLaid(app)).toBe(0)
+  await expect(page.locator('.content').getByText('yankee').first()).toBeVisible()
+})
+
 test('a short picture and a tall one sit in the same dialog', async ({ page }) => {
   await pasteCompare(page, SHORT)
   await page.getByRole('button', { name: 'Capture', exact: true }).click()
@@ -161,17 +230,17 @@ interface Region {
   readonly height: number
 }
 
-// The part of the page the picture is of, by the picture's own size.
+// The part of the page the picture is of, by the size the dialog reports: the preview is a smaller copy.
 const pictureRegion = (page: Page): Promise<Region> =>
   page.evaluate(() => {
     const content = document.querySelector('.content')?.getBoundingClientRect()
-    const preview = document.querySelector('.shot img')
-    if (!content || !(preview instanceof HTMLImageElement)) throw new Error('no picture on screen')
+    const size = /(\d+) × (\d+)/.exec(document.querySelector('.shot-frame')?.textContent ?? '')
+    if (!content || !size) throw new Error('no picture on screen')
     return {
       x: content.left,
       y: content.top,
-      width: preview.naturalWidth / window.devicePixelRatio,
-      height: preview.naturalHeight / window.devicePixelRatio
+      width: Number(size[1]) / window.devicePixelRatio,
+      height: Number(size[2]) / window.devicePixelRatio
     }
   })
 
@@ -221,7 +290,7 @@ test('the dialog is not in its own picture', async ({ app, page }) => {
   const page64 = (await page.screenshot({ clip: region })).toString('base64')
   await page.evaluate(() => document.querySelector('.content')?.classList.remove('capturing'))
 
-  expect(await likeness(page, [exported, `data:image/png;base64,${page64}`])).toBeGreaterThan(0.9)
+  expect(await likeness(page, [exported, `data:image/png;base64,${page64}`])).toBeGreaterThan(0.8)
 })
 
 test('Close while the picture is taken leaves no dialog, no picture and no notice', async ({

@@ -123,11 +123,13 @@ test('a Mermaid snippet is photographed as its rendered diagram', async ({ page 
   const bytes = pngBytesOf(await preview.getAttribute('src'))
   expect(bytes.subarray(0, 8).equals(PNG_MAGIC)).toBe(true)
   const [width, height] = await reportedSize(dialog)
-  const natural = await preview.evaluate((img) => {
+  // The preview is a copy no wider than its dialog, in the proportions of the size reported.
+  const shown = await preview.evaluate((img) => {
     if (!(img instanceof HTMLImageElement)) throw new Error('the preview is not an image')
-    return [img.naturalWidth, img.naturalHeight]
+    return { natural: [img.naturalWidth, img.naturalHeight], dpr: window.devicePixelRatio }
   })
-  expect(natural).toEqual([width, height])
+  const shownWidth = Math.min(width, 720 * shown.dpr)
+  expect(shown.natural).toEqual([shownWidth, Math.round((height * shownWidth) / width)])
 })
 
 // Shooting before Mermaid returns gives a blank frame; colour tells an empty page from a drawn one.
