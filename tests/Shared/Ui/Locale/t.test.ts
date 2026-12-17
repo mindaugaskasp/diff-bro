@@ -17,8 +17,7 @@ describe('the renderer’s translator', () => {
   })
 
   it('interpolates named values', () => {
-    expect(t('toolRegex.flagTip', { flag: 'g' })).toContain('g')
-    expect(t('toolRegex.flagTip', { flag: 'g' })).not.toContain('{flag}')
+    expect(t('settingsTours.newIn', { version: '0.18.0' })).toBe('New in 0.18.0')
   })
 
   it('picks the plural form by a count given beside the named values', () => {

@@ -29,6 +29,24 @@ const toolDialog: Surface = {
   }
 }
 
+const regexFlags: Surface = {
+  name: 'regex-flags',
+  open: async (page) => {
+    await patchStore(page, 'ui', { textTool: 'regex' })
+    await page.locator('.dialog .tre-flag.on').waitFor()
+  },
+  close: async (page) => {
+    await patchStore(page, 'ui', { textTool: null })
+    await page.locator('.dialog .tre').waitFor({ state: 'detached' })
+  },
+  probes: {
+    'flag on': ['.dialog .tre-flag.on', TEXT],
+    'flag letter, on': ['.dialog .tre-flag.on .tre-flag-key', TEXT],
+    'flag off': ['.dialog .tre-flag:not(.on)', TEXT],
+    'flag letter, off': ['.dialog .tre-flag:not(.on) .tre-flag-key', TEXT]
+  }
+}
+
 const cryptDialog = (page: Page): Locator =>
   page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
 
@@ -140,6 +158,7 @@ const openWithPrompt: Surface = {
 
 export const DIALOG_SURFACES: readonly Surface[] = [
   toolDialog,
+  regexFlags,
   cryptSwitch,
   dialogButtonRow,
   passphraseMismatch,

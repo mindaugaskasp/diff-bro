@@ -17,6 +17,20 @@ const tourRow = (page: Page, id: string): Locator => page.locator(`[data-tour-ro
 const offerSwitch = (page: Page): Locator =>
   settings(page).locator('.setting-toggle', { hasText: 'Offer new tours after an update' })
 
+test('Tours heads its sections the way every other pane does', async ({ page }) => {
+  const dialog = await openSettingsPage(page, 'Tours')
+  const headings = dialog.locator('.tours-settings').getByRole('heading')
+  await expect(headings).toHaveText(['Tours', 'After an update', 'Daily tips'])
+  const drawn = await headings.evaluateAll((all) =>
+    all.map((heading) => {
+      const style = getComputedStyle(heading)
+      return [heading.tagName, style.fontSize, style.fontWeight, style.textTransform].join(' ')
+    })
+  )
+  expect(new Set(drawn).size).toBe(1)
+  expect(drawn[0]).toMatch(/^H4 13px 600 none$/)
+})
+
 test('General ▸ Tours lists the three tours, each ready to start', async ({ page }) => {
   const dialog = await openSettingsPage(page, 'Tours')
   await expect(

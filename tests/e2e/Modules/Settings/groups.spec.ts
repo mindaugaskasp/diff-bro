@@ -55,7 +55,8 @@ const CONTENT: readonly (readonly [string, (dialog: Locator) => Locator])[] = [
   ],
   [
     'Claude',
-    (dialog): Locator => dialog.getByRole('checkbox', { name: 'Enable Claude MCP connection' })
+    (dialog): Locator =>
+      dialog.getByRole('checkbox', { name: 'Let Claude apps on this computer use Diff Bro' })
   ],
   ['Terminal', (dialog): Locator => dialog.locator('.cli-list')],
   ['Email', (dialog): Locator => dialog.locator('.email-settings')],

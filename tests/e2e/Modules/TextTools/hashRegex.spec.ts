@@ -75,6 +75,29 @@ test('flags are chips, so an invalid flag cannot be typed', async ({ page }) => 
   await dialog.getByLabel('Subject text').fill('abc')
   await expect(dialog.locator('.tre-bh')).toContainText('0 matches')
 
-  await dialog.getByRole('button', { name: 'i', exact: true }).click()
+  await dialog.locator('.tre-flag[data-flag="i"]').click()
   await expect(dialog.locator('.tre-bh')).toContainText('1 match')
+})
+
+test('each flag chip names its letter, at chip height, inside the panel', async ({ page }) => {
+  await openTool(page, 'Regex Tester')
+  const dialog = page.getByRole('dialog', { name: 'Regex' })
+  const chips = dialog.locator('.tre-flag')
+  await expect(chips).toHaveText([
+    /^g\s*global$/,
+    /^i\s*ignore case$/,
+    /^m\s*multiline$/,
+    /^s\s*dot matches newline$/,
+    /^u\s*unicode$/,
+    /^y\s*sticky$/
+  ])
+  await expect(chips.first()).toHaveAttribute('data-tip', 'Global — find every match')
+  const heights = await chips.evaluateAll((all) =>
+    all.map((chip) => chip.getBoundingClientRect().height)
+  )
+  expect(heights).toEqual([20, 20, 20, 20, 20, 20])
+  const overflow = await dialog
+    .locator('.tre')
+    .evaluate((panel) => panel.scrollWidth - panel.clientWidth)
+  expect(overflow).toBe(0)
 })

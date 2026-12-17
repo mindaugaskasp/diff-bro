@@ -47,7 +47,9 @@ test('Languages and Claude are their own pages under Integrations', async ({ pag
   await expect(dialog.getByRole('heading', { name: 'Languages', exact: true })).toHaveCount(0)
   await expect(dialog.getByText('Claude connection', { exact: true })).toHaveCount(0)
   await expect(dialog.getByText(/Let a Claude app/)).toHaveCount(0)
-  await expect(dialog.getByRole('checkbox', { name: 'Enable Claude MCP connection' })).toBeVisible()
+  await expect(
+    dialog.getByRole('checkbox', { name: 'Let Claude apps on this computer use Diff Bro' })
+  ).toBeVisible()
 })
 
 test('every language starts off, as its switch and name', async ({ page }) => {

@@ -46,6 +46,12 @@ describe('ClaudeSettings', () => {
     await mounted.settle()
     expect(master(mounted).disabled).toBe(false)
     expect(master(mounted).checked).toBe(false)
+    expect(mounted.find('.setting-toggle').textContent.trim()).toBe(
+      'Let Claude apps on this computer use Diff Bro'
+    )
+    expect(mounted.find('.setting-toggle + .setting-note').textContent.trim()).toBe(
+      'Claude can read the snippets and saved diffs you allow below. Your Claude app sends what it reads to Anthropic.'
+    )
     expect(mounted.findAll('.claude-warning')).toEqual([])
     expect(mounted.findAll('.claude-error')).toEqual([])
   })

@@ -93,7 +93,7 @@ test('a release tour is offered once, bottom right; Later keeps it New', async (
     await card(page).getByRole('button', { name: 'Later' }).click()
     await expect(card(page)).toHaveCount(0)
     await openSettingsPage(page, 'Tours')
-    await expect(settings(page).locator('.ts-sub').first()).toHaveText('New in 0.10.0')
+    await expect(settings(page).locator('.tours-settings h4').nth(1)).toHaveText('New in 0.10.0')
     const row = settings(page).locator('[data-tour-row="fixture-snippet"]')
     await expect(row.locator('.new-badge')).toHaveText('New')
     await expect(row.getByRole('button', { name: 'Start' })).toBeVisible()
@@ -177,7 +177,8 @@ test('several skipped releases give one card that opens Settings ▸ Tours', asy
     await expect(
       settings(page).locator('.settings-nav').getByRole('button', { name: 'Tours', exact: true })
     ).toHaveAttribute('aria-current', 'page')
-    await expect(settings(page).locator('.ts-sub')).toHaveText([
+    await expect(settings(page).locator('.tours-settings h4')).toHaveText([
+      'Tours',
       'New in 0.11.0',
       'New in 0.10.0',
       'After an update',
