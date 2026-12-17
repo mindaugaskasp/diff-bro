@@ -17,7 +17,7 @@ const MENUS = [
     label: 'Tools',
     items: [
       { label: 'JSON', items: [{ label: 'Format / Validate', keys: 'Ctrl+Shift+J', run: noop }] },
-      { label: 'JWT Decode', run: noop }
+      { label: 'JWT', aliases: ['JWT Decode'], run: noop }
     ]
   }
 ]
@@ -52,7 +52,7 @@ describe('flattenCommands', () => {
       'Open Left',
       'Quit',
       'JSON · Format / Validate',
-      'JWT Decode'
+      'JWT'
     ])
   })
 
@@ -72,6 +72,7 @@ describe('flattenCommands', () => {
       name: 'JSON · Format / Validate',
       group: 'Tools',
       keys: 'Ctrl+Shift+J',
+      aliases: [],
       run: noop
     })
   })
@@ -102,6 +103,7 @@ describe('flattenCommands', () => {
     expect(rankedMatches('json', commands).map((command) => command.name)).toEqual([
       'JSON · Format / Validate'
     ])
+    expect(rankedMatches('decode', commands).map((command) => command.name)).toEqual(['JWT'])
     expect(rankedMatches('', commands)).toHaveLength(4)
   })
 })

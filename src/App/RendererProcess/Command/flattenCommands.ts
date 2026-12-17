@@ -5,6 +5,7 @@ export interface PaletteCommand {
   readonly name: string
   readonly group: string
   readonly keys: string
+  readonly aliases: readonly string[]
   readonly run: () => void
 }
 
@@ -22,12 +23,17 @@ const nameIn = (prefix: string, entry: AppMenuEntry): string => {
   return prefix === '' ? label : `${prefix} · ${label}`
 }
 
+const searchedBy = (entry: AppMenuEntry): Pick<PaletteCommand, 'keys' | 'aliases'> => ({
+  keys: entry.keys ?? '',
+  aliases: entry.aliases ?? []
+})
+
 function walk(entries: readonly AppMenuEntry[] | undefined, walking: Walk): void {
   for (const entry of (entries ?? []).filter((candidate) => !isSkipped(candidate))) {
     const name = nameIn(walking.prefix, entry)
     if (Array.isArray(entry.items)) walk(entry.items, { ...walking, prefix: name })
     else if (typeof entry.run === 'function')
-      walking.found.push({ name, group: walking.group, keys: entry.keys ?? '', run: entry.run })
+      walking.found.push({ name, group: walking.group, ...searchedBy(entry), run: entry.run })
   }
 }
 

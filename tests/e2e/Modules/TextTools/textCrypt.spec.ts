@@ -75,7 +75,7 @@ test('text sealed under a passphrase opens again, and a release blob still does'
 })
 
 test('the dialog seals and opens, and says a refusal in words', async ({ page }) => {
-  await openMenu(page, 'Tools', 'Secure', 'Encrypt / Decrypt')
+  await openMenu(page, 'Tools', 'Secure & Apply', 'Encrypt')
   const dialog = page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
   await expect(dialog).toBeVisible()
   const input = dialog.getByLabel('Input')

@@ -50,7 +50,7 @@ describe('SavedDiffRowMenu, a diff of your own', () => {
       'Delete…'
     ])
     expect(menu.findAll('[role="separator"]')).toHaveLength(1)
-    expect(menu.find('[data-action="delete"]').classList.contains('rcm-danger')).toBe(true)
+    expect(menu.find('[data-action="delete"]').classList.contains('danger')).toBe(true)
   })
 
   it('stars, shares, retags and asks to delete the diff', async () => {

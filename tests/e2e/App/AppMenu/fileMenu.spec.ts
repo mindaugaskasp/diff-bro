@@ -38,6 +38,24 @@ test('File offers no Next or Previous Comparison, and Ctrl+Tab still moves betwe
   await expect.poll(activeIndex).toBe(second)
 })
 
+test('File marks with an ellipsis each item that asks for more before it acts', async ({
+  page
+}) => {
+  const labels = await fileMenuLabels(page)
+  for (const asking of ['Open Left…', 'Open Right…', 'Open File as Snippet…', 'Save…', 'Share…']) {
+    expect(
+      labels.some((label) => label.startsWith(asking)),
+      asking
+    ).toBe(true)
+  }
+  for (const acting of ['New Comparison', 'New Snippet', 'Close Comparison']) {
+    expect(
+      labels.some((label) => label.startsWith(`${acting}…`)),
+      acting
+    ).toBe(false)
+  }
+})
+
 test('File ▸ Exit quits the app outright', async () => {
   const dir = freshProfileDir()
   const app = await launchApp(dir)

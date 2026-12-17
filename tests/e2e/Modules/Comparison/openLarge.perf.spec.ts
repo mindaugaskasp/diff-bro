@@ -47,7 +47,7 @@ test('the second side of a large comparison shows its text promptly', async ({ a
   await stubOpenDialog(app, pair.right)
 
   const painted = paintedAfter(page, FIRST_TEXT)
-  await clickAppMenuItem(app, 'Open Right')
+  await clickAppMenuItem(app, 'Open Right…')
   const millis = await painted
 
   test.info().annotations.push({ type: 'first-text-ms', description: millis.toFixed(1) })

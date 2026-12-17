@@ -59,8 +59,8 @@ describe('RowMenu drawing', () => {
     expect(line(menu, 'copy').getAttribute('role')).toBe('menuitem')
     expect(line(menu, 'copy').querySelectorAll('svg')).toHaveLength(1)
     expect(line(menu, 'share').hasAttribute('disabled')).toBe(true)
-    expect(line(menu, 'delete').classList.contains('rcm-danger')).toBe(true)
-    expect(line(menu, 'copy').classList.contains('rcm-danger')).toBe(false)
+    expect(line(menu, 'delete').classList.contains('danger')).toBe(true)
+    expect(line(menu, 'copy').classList.contains('danger')).toBe(false)
   })
 
   it('draws a checked line as a ticked checkbox with its tip', () => {

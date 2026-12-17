@@ -3,6 +3,8 @@
 export interface AppMenuEntry {
   readonly label?: string
   readonly keys?: string
+  // Longer names the palette finds the entry by and never shows.
+  readonly aliases?: readonly string[]
   readonly run?: () => void
   readonly items?: readonly AppMenuEntry[]
   readonly ['sep']?: boolean

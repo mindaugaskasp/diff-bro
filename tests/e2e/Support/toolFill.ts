@@ -3,7 +3,6 @@ import { expect } from './fixtures.ts'
 
 export interface FillingTool {
   readonly tile: string
-  readonly alias: string
   readonly fields: readonly (readonly [string, string])[]
   readonly boxes: readonly string[]
 }
@@ -25,29 +24,25 @@ const JWT =
 export const FILLING_TOOLS: readonly FillingTool[] = [
   {
     tile: 'Base64',
-    alias: 'Base64',
     fields: [['Base64 input', 'hello']],
     boxes: ['.tb-in', '.tb-block']
   },
   {
     tile: 'JSON',
-    alias: 'JSON',
     fields: [['JSON', '{"a":1,"b":[1,2]}']],
     boxes: ['.hl-text', '.tjs-block']
   },
   {
     tile: 'XML',
-    alias: 'XML',
     fields: [['XML', '<a><b x="1">t</b></a>']],
     boxes: ['.txm-in', '.txm-block', '.txm-tree']
   },
-  { tile: 'JWT', alias: 'JWT Decode', fields: [['JWT', JWT]], boxes: ['.tj-in', '.tj-block'] },
-  { tile: 'URL', alias: 'URL', fields: [['URL or text', 'a b&c']], boxes: ['.tur-in', '.tur-out'] },
-  { tile: 'Lines', alias: 'Lines', fields: [['Lines', 'b\na']], boxes: ['.tln-in', '.tln-block'] },
-  { tile: 'Checksum', alias: 'Checksum', fields: [['Text to hash', 'abc']], boxes: ['.th-in'] },
+  { tile: 'JWT', fields: [['JWT', JWT]], boxes: ['.tj-in', '.tj-block'] },
+  { tile: 'URL', fields: [['URL or text', 'a b&c']], boxes: ['.tur-in', '.tur-out'] },
+  { tile: 'Lines', fields: [['Lines', 'b\na']], boxes: ['.tln-in', '.tln-block'] },
+  { tile: 'Checksum', fields: [['Text to hash', 'abc']], boxes: ['.th-in'] },
   {
     tile: 'Regex',
-    alias: 'Regex',
     fields: [
       ['Regular expression', 'a'],
       ['Subject text', 'banana'],
@@ -55,10 +50,9 @@ export const FILLING_TOOLS: readonly FillingTool[] = [
     ],
     boxes: ['.tre-in', '.tre-out', '.tre-preview']
   },
-  { tile: 'UUID', alias: 'UUID', fields: [], boxes: ['.tu-out'] },
+  { tile: 'UUID', fields: [], boxes: ['.tu-out'] },
   {
     tile: 'Epoch',
-    alias: 'Epoch / Date',
     fields: [['Unix timestamp', '1753905600']],
     boxes: ['.te-lanes']
   }

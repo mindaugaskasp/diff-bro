@@ -4,7 +4,7 @@ import { docActions, expect, openMenu, test } from '../../Support/fixtures.ts'
 // are unit-tested, so a launch proves the menu → dialog → util → output wiring.
 
 test('Encrypt then Decrypt round-trips text under a passphrase', async ({ page }) => {
-  await openMenu(page, 'Tools', 'Secure', 'Encrypt / Decrypt')
+  await openMenu(page, 'Tools', 'Secure & Apply', 'Encrypt')
   const dialog = page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
   await expect(dialog).toBeVisible()
 
@@ -23,7 +23,7 @@ test('Encrypt then Decrypt round-trips text under a passphrase', async ({ page }
 })
 
 test('decrypting with the wrong passphrase fails loudly', async ({ page }) => {
-  await openMenu(page, 'Tools', 'Secure', 'Encrypt / Decrypt')
+  await openMenu(page, 'Tools', 'Secure & Apply', 'Encrypt')
   const dialog = page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
 
   await dialog.getByPlaceholder('Paste or type text to encrypt').fill('secret')

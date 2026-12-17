@@ -17,7 +17,7 @@ import {
   rowColorId
 } from '../../../Modules/Snippets/renderer'
 import { rowKind } from '../../../Shared/Ui/Row/rowKind'
-import { TOOL_GROUPS, toolById, toolHue } from '../../../Modules/TextTools/renderer'
+import { TOOL_GROUPS, toolAliases, toolById, toolHue } from '../../../Modules/TextTools/renderer'
 import { storedSetting } from '../Persistence/storedSetting'
 import { storedText } from '../Persistence/storedText'
 import { t } from '../../../Shared/Ui/Locale/t'
@@ -38,14 +38,20 @@ function storedRecentTools(): readonly string[] {
 
 const GROUP_OF = new Map(TOOL_GROUPS.flatMap((group) => group.ids.map((id) => [id, group])))
 
-export function offeredTool(
-  id: string
-): { icon: string; kindKey: string; hue: string; groupKey: string } | undefined {
+type OfferedTool = NonNullable<ReturnType<Parameters<typeof convertRows>[0]['toolOf']>>
+
+export function offeredTool(id: string): OfferedTool | undefined {
   const tool = toolById(id)
   const group = GROUP_OF.get(id)
-  return tool && group
-    ? { icon: tool.icon, kindKey: tool.kindKey, hue: toolHue(id), groupKey: group.labelKey }
-    : undefined
+  if (!tool || !group) return undefined
+  return {
+    nameKey: tool.nameKey,
+    aliases: toolAliases(tool, t),
+    icon: tool.icon,
+    kindKey: tool.kindKey,
+    hue: toolHue(id),
+    groupKey: group.labelKey
+  }
 }
 
 // What the launcher's rows are made of.

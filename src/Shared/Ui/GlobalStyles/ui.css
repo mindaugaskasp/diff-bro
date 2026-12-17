@@ -1303,8 +1303,7 @@ button.tag-chip:hover .usb-tct {
   cursor: default;
 }
 .ctx-item.danger:not(:disabled) {
-  color: var(--accent-ink);
-  font-weight: 600;
+  color: var(--danger-ink);
 }
 .ctx-item:focus-visible {
   outline: none;

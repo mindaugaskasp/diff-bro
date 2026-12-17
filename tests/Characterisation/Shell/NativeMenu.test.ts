@@ -19,12 +19,12 @@ afterEach(closeShell)
 
 const FILE = [
   'File',
-  'File ▸ Open Left [CmdOrCtrl+1]',
-  'File ▸ Open Right [CmdOrCtrl+2]',
+  'File ▸ Open Left… [CmdOrCtrl+1]',
+  'File ▸ Open Right… [CmdOrCtrl+2]',
   'File ▸ Open File as Snippet… [CmdOrCtrl+O]',
   'File ▸ ---',
-  'File ▸ Save [CmdOrCtrl+S]',
-  'File ▸ Share [CmdOrCtrl+E]',
+  'File ▸ Save… [CmdOrCtrl+S]',
+  'File ▸ Share… [CmdOrCtrl+E]',
   'File ▸ Import',
   'File ▸ Import ▸ Shared Diff… [CmdOrCtrl+I]',
   'File ▸ Import ▸ Snippets…',
@@ -96,20 +96,20 @@ const SECURITY_AND_TOOLS = [
   'Tools',
   'Tools ▸ Encode',
   'Tools ▸ Encode ▸ Base64 [CmdOrCtrl+Shift+B]',
-  'Tools ▸ Encode ▸ URL Encode / Decode',
+  'Tools ▸ Encode ▸ URL',
   'Tools ▸ Format',
   'Tools ▸ Format ▸ JSON [CmdOrCtrl+Shift+J]',
   'Tools ▸ Format ▸ XML [CmdOrCtrl+Shift+M]',
   'Tools ▸ Format ▸ Lines [CmdOrCtrl+Shift+R]',
   'Tools ▸ Generate',
   'Tools ▸ Generate ▸ UUID [CmdOrCtrl+Shift+U]',
-  'Tools ▸ Generate ▸ Epoch / Date',
-  'Tools ▸ Generate ▸ Checksum / Hash',
+  'Tools ▸ Generate ▸ Epoch',
+  'Tools ▸ Generate ▸ Checksum',
   'Tools ▸ Inspect',
-  'Tools ▸ Inspect ▸ JWT Decode',
-  'Tools ▸ Inspect ▸ Regex Tester',
-  'Tools ▸ Secure',
-  'Tools ▸ Secure ▸ Encrypt / Decrypt [CmdOrCtrl+Shift+X]'
+  'Tools ▸ Inspect ▸ JWT',
+  'Tools ▸ Inspect ▸ Regex',
+  'Tools ▸ Secure & Apply',
+  'Tools ▸ Secure & Apply ▸ Encrypt [CmdOrCtrl+Shift+X]'
 ]
 
 const HELP = [
@@ -189,11 +189,11 @@ describe('the native menu’s rows', () => {
 })
 
 const ACTIONS = [
-  ['File ▸ Open Left', 'open-left'],
-  ['File ▸ Open Right', 'open-right'],
+  ['File ▸ Open Left…', 'open-left'],
+  ['File ▸ Open Right…', 'open-right'],
   ['File ▸ Open File as Snippet…', 'open-file-as-snippet'],
-  ['File ▸ Save', 'save'],
-  ['File ▸ Share', 'share-current'],
+  ['File ▸ Save…', 'save'],
+  ['File ▸ Share…', 'share-current'],
   ['File ▸ Import ▸ Shared Diff…', 'import-shared'],
   ['File ▸ Import ▸ Snippets…', 'import-snippets'],
   ['File ▸ Export ▸ Diff as HTML…', 'export-html'],
@@ -246,7 +246,7 @@ describe('a menu row', () => {
     const shell = await menuShell()
     openWindow({})
     openWindow({}).focus()
-    await clickMenu(installedMenu(shell), 'File ▸ Save')
+    await clickMenu(installedMenu(shell), 'File ▸ Save…')
     expect(menuActions()).toEqual(['1 save'])
   })
 
@@ -255,21 +255,21 @@ describe('a menu row', () => {
     openWindow({})
     await clickMenu(installedMenu(shell), 'View ▸ Quick Look-up')
     expect(launcherOf(shell)?.isFocused()).toBe(true)
-    await clickMenu(installedMenu(shell), 'File ▸ Save')
+    await clickMenu(installedMenu(shell), 'File ▸ Save…')
     expect(menuActions()).toEqual(['0 save'])
   })
 
   it('is dropped when the quick look window is the only one', async () => {
     const shell = await menuShell()
     await clickMenu(installedMenu(shell), 'View ▸ Quick Look-up')
-    await clickMenu(installedMenu(shell), 'File ▸ Save')
+    await clickMenu(installedMenu(shell), 'File ▸ Save…')
     expect(openedWindows()).toHaveLength(1)
     expect(menuActions()).toEqual([])
   })
 
   it('is dropped when there is no window at all', async () => {
     const shell = await menuShell()
-    await clickMenu(installedMenu(shell), 'File ▸ Save')
+    await clickMenu(installedMenu(shell), 'File ▸ Save…')
     expect(menuActions()).toEqual([])
   })
 })

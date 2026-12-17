@@ -5,12 +5,13 @@ import { TOOLS } from '../../../../src/Modules/TextTools/renderer'
 
 const ENGLISH: Readonly<Record<string, string>> = {
   'tools.json.name': 'JSON',
-  'tools.jwt.name': 'JWT decoder'
+  'tools.jwt.name': 'JWT',
+  'tools.alias.jwt': 'JWT Decode'
 }
 const translate = (key: string): string => ENGLISH[key] ?? `<${key}>`
 
 function command(name: string, keys = ''): PaletteCommand {
-  return { name, group: 'File', keys, run: vi.fn() }
+  return { name, group: 'File', keys, aliases: [], run: vi.fn() }
 }
 
 type Source = Parameters<typeof paletteRows>[1]
@@ -66,7 +67,7 @@ describe('the command palette rows', () => {
 
   it('puts the recent tools above the rest', () => {
     const rows = paletteRows('', source({ isTools: true, recentTools: ['jwt'] }))
-    expect(rows[0]).toMatchObject({ name: 'JWT decoder', section: '<tools.section.recent>' })
+    expect(rows[0]).toMatchObject({ name: 'JWT', section: '<tools.section.recent>' })
     expect(rows[1]?.section).toBe('<tools.section.other>')
   })
 
@@ -81,6 +82,17 @@ describe('the command palette rows', () => {
       keys: '',
       section: ''
     })
+  })
+
+  it('finds a tool by its longer name and shows the short one', () => {
+    const rows = paletteRows('decode', source({ isTools: true }))
+    expect(rows.map((row) => [row.name, row.aliases])).toEqual([['JWT', ['JWT Decode']]])
+  })
+
+  it('finds a command by an alias its menu entry carries', () => {
+    const jwt = { ...command('Inspect · JWT'), aliases: ['JWT Decode'] }
+    const rows = paletteRows('jwt decode', source({ commands: [command('Save…'), jwt] }))
+    expect(rows.map((row) => row.name)).toEqual(['Inspect · JWT'])
   })
 
   it('treats a query of spaces as none', () => {
