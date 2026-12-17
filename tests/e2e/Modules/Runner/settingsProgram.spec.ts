@@ -77,13 +77,14 @@ test.describe('a language turned off', () => {
     rmSync(program.dir, { recursive: true, force: true })
   })
 
-  test('shows the program it remembers, greyed, with Browse… still there', async () => {
+  test('is its switch and name, whatever program it remembers', async () => {
     const dialog = await openLanguages(session.page)
     const php = row(dialog, 'PHP')
     await expect(php.getByRole('checkbox')).not.toBeChecked()
-    await expectProgram(php, program.file, '8.3.6')
     await expect(php).toHaveClass(/is-off/)
-    await expect(php.getByRole('button', { name: 'Browse…' })).toBeEnabled()
+    await expect(programField(php)).toHaveCount(0)
+    await expect(php.getByRole('button', { name: 'Browse…' })).toHaveCount(0)
+    await expect(php.getByRole('spinbutton')).toHaveCount(0)
   })
 
   test('turns back on with that program, without asking for it again', async () => {
@@ -100,50 +101,59 @@ test.describe('a language turned off', () => {
 
 test.describe('a typed path', () => {
   let program: FakeProgram
-  test.beforeEach(() => {
+  let current: FakeProgram
+  let session: Session
+  test.beforeEach(async () => {
     program = fakeProgram('PHP 8.3.6 (cli)')
+    current = fakeProgram('PHP 8.2.0 (cli)')
+    session = await launchRemembering({
+      php: { enabled: true, path: current.file, version: '8.2.0' }
+    })
   })
-  test.afterEach(() => {
-    rmSync(program.dir, { recursive: true, force: true })
+  test.afterEach(async () => {
+    await session.app.close()
+    for (const dir of [session.dir, program.dir, current.dir])
+      rmSync(dir, { recursive: true, force: true })
   })
 
-  test('is confirmed in main, showing the path, then adopted', async ({ app, page }) => {
-    await recordMessageBoxes(app, 1)
-    const php = await typePath(page, program.file)
+  test('is confirmed in main, showing the path, then adopted', async () => {
+    await recordMessageBoxes(session.app, 1)
+    const php = await typePath(session.page, program.file)
     await expectProgram(php, program.file, '8.3.6')
-    expect(await firstConfirmDetail(app)).toContain(program.file)
-    await expect(php.getByRole('checkbox')).not.toBeChecked()
+    expect(await firstConfirmDetail(session.app)).toContain(program.file)
+    await expect(php.getByRole('checkbox')).toBeChecked()
   })
 
-  test('runs nothing when the confirm is cancelled', async ({ app, page }) => {
+  test('runs nothing when the confirm is cancelled', async () => {
+    const { app, page } = session
     await recordMessageBoxes(app, 0)
     const php = await typePath(page, program.file)
     await expect.poll(() => messageBoxes(app)).toHaveLength(1)
     await expect(php.locator('.lang-version')).toHaveCount(0)
     await page.reload()
-    await expect(programField(row(await openLanguages(page), 'PHP'))).toHaveValue('')
+    await expectProgram(row(await openLanguages(page), 'PHP'), current.file, '8.2.0')
     expect(program.hasRun()).toBe(false)
   })
 
-  test('must be a full path, and is refused before any confirm', async ({ app, page }) => {
-    await recordMessageBoxes(app, 1)
-    const php = await typePath(page, 'php')
+  test('must be a full path, and is refused before any confirm', async () => {
+    await recordMessageBoxes(session.app, 1)
+    const php = await typePath(session.page, 'php')
     await expect(php.getByText('Type the full path to the program.')).toBeVisible()
-    expect(await messageBoxes(app)).toHaveLength(0)
+    expect(await messageBoxes(session.app)).toHaveLength(0)
   })
 
-  test('must be a program', async ({ app, page }) => {
-    await recordMessageBoxes(app, 1)
-    const php = await typePath(page, join(program.dir, 'missing'))
+  test('must be a program', async () => {
+    await recordMessageBoxes(session.app, 1)
+    const php = await typePath(session.page, join(program.dir, 'missing'))
     await expect(php.getByText("There's no program Diff Bro can run at that path.")).toBeVisible()
-    expect(await messageBoxes(app)).toHaveLength(0)
+    expect(await messageBoxes(session.app)).toHaveLength(0)
   })
 
-  test('must answer as the language', async ({ app, page }) => {
+  test('must answer as the language', async () => {
     const python = fakeProgram('Python 3.12.1')
     try {
-      await recordMessageBoxes(app, 1)
-      const php = await typePath(page, python.file)
+      await recordMessageBoxes(session.app, 1)
+      const php = await typePath(session.page, python.file)
       await expect(php.getByText("That program isn't PHP.")).toBeVisible()
       await expect(php.locator('.lang-version')).toHaveCount(0)
     } finally {

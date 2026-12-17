@@ -2033,7 +2033,6 @@
       "intro": "Run snippets with a program on this computer. They run with your access to files and the network.",
       "found": "Found on this computer",
       "typedPath": "Path to the program",
-      "foundWhenOn": "Found when you turn it on",
       "browse": "Browse…",
       "stopAfter": "Stop after {minutes} min",
       "noLimitTip": "0 for no limit",

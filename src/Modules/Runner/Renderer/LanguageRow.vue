@@ -43,53 +43,54 @@ async function toggle(isTurningOn: boolean): Promise<void> {
     <SettingToggle :key="toggleRemountKey" :is-checked="isOn" @change="toggle">
       {{ $t(labelKey) }}
     </SettingToggle>
-    <div class="lang-field anchor" @keydown="onMenuKeydown">
-      <input
-        v-model="draft"
-        class="lang-path"
-        type="text"
-        spellcheck="false"
-        :aria-label="$t('runner.settings.typedPath')"
-        :placeholder="$t('runner.settings.foundWhenOn')"
-        @keydown.enter.prevent="submit"
-      />
-      <span v-if="version" class="lang-version">{{ version }}</span>
-      <button
-        v-if="hasMenu"
-        type="button"
-        class="btn btn-icon lang-chevron"
-        aria-haspopup="menu"
-        :aria-expanded="isMenuOpen"
-        :aria-label="$t('runner.settings.found')"
-        :data-tip="$t('runner.settings.found')"
-        @click="toggleMenu"
-      >
-        <AppIcon name="chevron-down" />
-      </button>
-      <ProgramMenu
-        v-if="isMenuOpen"
-        :programs="programs"
-        :can-find-again="canFindAgain"
-        @choose="choose"
-        @find-again="findAgain"
-      />
-    </div>
-    <button type="button" class="btn lang-browse" @click="browse">
-      {{ $t('runner.settings.browse') }}
-    </button>
-    <i18n-t keypath="runner.settings.stopAfter" tag="label" class="lang-limit">
-      <template #minutes>
+    <template v-if="isOn">
+      <div class="lang-field anchor" @keydown="onMenuKeydown">
         <input
-          class="lang-minutes"
-          type="number"
-          min="0"
-          step="1"
-          :value="stopAfter.minutes.value"
-          :data-tip="$t('runner.settings.noLimitTip')"
-          @change="stopAfter.commit"
+          v-model="draft"
+          class="lang-path"
+          type="text"
+          spellcheck="false"
+          :aria-label="$t('runner.settings.typedPath')"
+          @keydown.enter.prevent="submit"
         />
-      </template>
-    </i18n-t>
+        <span v-if="version" class="lang-version">{{ version }}</span>
+        <button
+          v-if="hasMenu"
+          type="button"
+          class="btn btn-icon lang-chevron"
+          aria-haspopup="menu"
+          :aria-expanded="isMenuOpen"
+          :aria-label="$t('runner.settings.found')"
+          :data-tip="$t('runner.settings.found')"
+          @click="toggleMenu"
+        >
+          <AppIcon name="chevron-down" />
+        </button>
+        <ProgramMenu
+          v-if="isMenuOpen"
+          :programs="programs"
+          :can-find-again="canFindAgain"
+          @choose="choose"
+          @find-again="findAgain"
+        />
+      </div>
+      <button type="button" class="btn lang-browse" @click="browse">
+        {{ $t('runner.settings.browse') }}
+      </button>
+      <i18n-t keypath="runner.settings.stopAfter" tag="label" class="lang-limit">
+        <template #minutes>
+          <input
+            class="lang-minutes"
+            type="number"
+            min="0"
+            step="1"
+            :value="stopAfter.minutes.value"
+            :data-tip="$t('runner.settings.noLimitTip')"
+            @change="stopAfter.commit"
+          />
+        </template>
+      </i18n-t>
+    </template>
     <p v-if="errorKey" class="lang-message" role="alert">
       {{ $t(errorKey, { language: $t(labelKey) }) }}
     </p>

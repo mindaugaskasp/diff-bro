@@ -114,27 +114,20 @@ describe('LanguageRow', () => {
     expect(asked).toEqual([['chooseProgram', 'python', 0]])
   })
 
-  it('offers Find again only while the language is on', async () => {
-    await mountRow('python', { python: { ...PYTHON, isEnabled: false } })
-    await openMenu()
-    expect(menuRows().map((row) => row.textContent.trim())).not.toContain('Find again')
-  })
-
-  it('greys the row while off, says when a program will be found, and keeps a remembered one', async () => {
-    await mountRow('php')
-    expect(root.querySelector('.lang-row')?.classList).toContain('is-off')
-    expect(field().value).toBe('')
-    expect(field().placeholder).toBe('Found when you turn it on')
-    expect(field().disabled).toBe(false)
-    expect(chevron()).toBeNull()
+  it('is its switch and name while off, even with a program remembered', async () => {
     await mountRow('php', { php: { ...OFF, path: '/bin/php', version: '8.3.6' } })
-    expect(field().value).toBe('/bin/php')
+    expect(root.querySelector('.lang-row')?.classList).toContain('is-off')
+    expect(root.querySelector('label')?.textContent.trim()).toBe('PHP')
+    expect(
+      root.querySelectorAll('.lang-field, .lang-browse, .lang-limit, input:not([type="checkbox"])')
+    ).toHaveLength(0)
+    expect(button('Browse…')).toBeUndefined()
   })
 
   it('opens the file picker main shows from Browse', async () => {
-    await mountRow('php')
+    await mountRow('python')
     button('Browse…')?.click()
-    expect(asked).toEqual([['browseProgram', 'php']])
+    expect(asked).toEqual([['browseProgram', 'python']])
   })
 
   it('shows the minutes main holds, sends whole minutes, and puts back anything else', async () => {
@@ -194,6 +187,18 @@ describe('LanguageRow, as main answers', () => {
     )
   })
 
+  it('says why main would not turn a language on, in the row that stays off', async () => {
+    const refused: ChoiceReply = { ok: false, error: 'not-that-language' }
+    const harness = runnerHarness({ enableLanguage: answering(refused) })
+    harness.store.status = STATUS
+    const row = mountOver(harness, 'php')
+    boxOf(row).click()
+    await row.settle()
+    expect(row.find('.lang-row.is-off .lang-message[role="alert"]').textContent.trim()).toBe(
+      "That program isn't PHP."
+    )
+  })
+
   it('says when the program picked before was gone and another was found', async () => {
     const changed: ChoiceReply = {
       ok: true,
@@ -226,22 +231,17 @@ describe('LanguageRow, as main answers', () => {
     expect(row.root.querySelector('[role="menu"]')).toBeNull()
   })
 
-  it('shows an empty row before main has said what is enabled', async () => {
+  it('is its switch and name before main has said what is enabled', () => {
     const row = mountOver(runnerHarness(), 'python')
-    const minutesField = row.find('input.lang-minutes', HTMLInputElement)
-    expect(row.find('input.lang-path', HTMLInputElement).value).toBe('')
-    expect(minutesField.value).toBe('')
-    minutesField.value = '1.5'
-    minutesField.dispatchEvent(new Event('change'))
-    await row.settle()
-    expect(minutesField.value).toBe('')
+    expect(boxOf(row).checked).toBe(false)
+    expect(row.findAll('.lang-field, .lang-browse, .lang-limit')).toEqual([])
   })
 
   it('empties the field when main no longer holds a program', async () => {
     const harness = runnerHarness()
     harness.store.status = STATUS
     const row = mountOver(harness, 'python')
-    harness.store.status = { ...STATUS, python: NONE }
+    harness.store.status = { ...STATUS, python: { ...NONE, isEnabled: true } }
     await row.settle()
     expect(row.find('input.lang-path', HTMLInputElement).value).toBe('')
   })

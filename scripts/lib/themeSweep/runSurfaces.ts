@@ -63,11 +63,7 @@ const settingsLanguages: Surface = {
   },
   close: closeSettingsDialog,
   probes: {
-    'language name': ['.lang-row .setting-toggle', TEXT],
-    'program path field, off': ['.lang-row.is-off .lang-path', TEXT],
-    'Browse…, off': ['.lang-row.is-off .lang-browse', TEXT],
-    'stop after label': ['.lang-row .lang-limit', TEXT],
-    'stop after minutes': ['.lang-row .lang-minutes', TEXT]
+    'language name': ['.lang-row.is-off .setting-toggle', TEXT]
   }
 }
 
@@ -87,6 +83,9 @@ const settingsProgramMenu: Surface = {
     'program path field, on': ['.lang-row:not(.is-off) .lang-path', TEXT],
     'version in the field': ['.lang-row:not(.is-off) .lang-version', TEXT],
     chevron: ['.lang-row:not(.is-off) .lang-chevron', DIM],
+    'Browse…': ['.lang-row:not(.is-off) .lang-browse', TEXT],
+    'stop after label': ['.lang-row:not(.is-off) .lang-limit', TEXT],
+    'stop after minutes': ['.lang-row:not(.is-off) .lang-minutes', TEXT],
     'found version': ['.program-menu .popover-row .version', TEXT],
     'found path': ['.program-menu .popover-row .path', TEXT],
     'Find again': ['.program-menu .popover-row[role="menuitem"]', TEXT],
