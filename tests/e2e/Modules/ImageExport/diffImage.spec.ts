@@ -285,19 +285,6 @@ async function pasteCompare(...[page, left, right]: [Page, string, string]): Pro
   await expect(page.locator('.diff-container')).toBeVisible()
 }
 
-test("the export dialog's actions share a width", async ({ page }) => {
-  await saveDiff(page, 'E2E button widths')
-  const dialog = await openImageExport(page, 'E2E button widths')
-  await expect(dialog.locator('.shot img')).toBeVisible()
-  const widths = await dialog
-    .locator('.dialog-actions .btn')
-    .evaluateAll((buttons) =>
-      buttons.map((button) => Math.round(button.getBoundingClientRect().width))
-    )
-  expect(widths.length).toBe(3)
-  expect(new Set(widths).size).toBe(1)
-})
-
 const shotHeight = async (page: Page): Promise<number> => {
   const dialog = page.getByRole('dialog', { name: 'Export as image' })
   await expect(dialog.locator('.shot img')).toBeVisible()

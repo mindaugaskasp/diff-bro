@@ -3,7 +3,7 @@
 |                                         |                              |
 | --------------------------------------- | ---------------------------- |
 | **Status**                              | in-progress                  |
-| **Progress**                            | 0 / 19 steps                 |
+| **Progress**                            | 18 / 19 steps                |
 | **Branch**                              | `improvement/design-audit-4` |
 | **Started**                             | 2026-12-17                   |
 | **Finished**                            |                              |
@@ -147,54 +147,71 @@ One branch and one PR, as #317 and #319 were. Released as one tag once merged (D
 
 ## Implementation plan
 
-- [ ] 1. Paste mode: Cancel, then Compare, right-aligned (D1).
-- [ ] 2. File menu ellipses, both menus (D2).
-- [ ] 3. One name per tool in menu, palette, tile and dialog (D3).
-- [ ] 4. One look for a menu's risky item (D4).
-- [ ] 5. Home and Keys use the shared no-match (D5).
-- [ ] 6. The tag list opens after # only (D6).
-- [ ] 7. History with nothing to compare shows no diff (D7).
-- [ ] 8. Save carries its icon on a snippet (D8).
-- [ ] 9. Export as image: an ordinary action row (D9).
-- [ ] 10. Sidebar headers (D10).
-- [ ] 11. Tours headings (D11).
-- [ ] 12. Backups prune label (D12).
-- [ ] 13. Claude pane (D13).
-- [ ] 14. Regex flags (D14).
-- [ ] 15. `npm run check`.
-- [ ] 16. `make e2e` and the theme sweep.
-- [ ] 17. `docs/features.md`, `docs/standards.md`, `docs/screenshots/`.
-- [ ] 18. Validation.
+- [x] 1. Paste mode: Cancel, then Compare, right-aligned (D1).
+- [x] 2. File menu ellipses, both menus (D2).
+- [x] 3. One name per tool in menu, palette, tile and dialog (D3).
+- [x] 4. One look for a menu's risky item (D4).
+- [x] 5. Home and Keys use the shared no-match (D5).
+- [x] 6. The tag list opens after # only (D6).
+- [x] 7. History with nothing to compare shows no diff (D7).
+- [x] 8. Save carries its icon on a snippet (D8).
+- [x] 9. Export as image: an ordinary action row (D9).
+- [x] 10. Sidebar headers (D10).
+- [x] 11. Tours headings (D11).
+- [x] 12. Backups prune label (D12).
+- [x] 13. Claude pane (D13).
+- [x] 14. Regex flags (D14).
+- [x] 15. `npm run check`.
+- [x] 16. `make e2e` and the theme sweep.
+- [x] 17. `docs/features.md`, `docs/standards.md`, `docs/screenshots/`.
+- [x] 18. Validation.
 - [ ] 19. PR, merge, tag `v0.28.0` (D15).
 
 ## Decisions
 
-| #   | date       | decision                                                                                                                                                                                                                                                                       | why                                                                       | rejected            |
-| --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | ------------------- |
-| D1  | 2026-12-17 | Paste mode's actions are Cancel then Compare, right-aligned under the Changed box; Compare stays the one primary.                                                                                                                                                              | the standards' dialog rule, applied to the one pane outside `DialogShell` |                     |
-| D2  | 2026-12-17 | File ▸ "Open Left…", "Open Right…", "Save…", "Share…" in the native and the in-app menu and the palette. Save keeps no ellipsis where it stores without asking (a snippet's Save button, Settings).                                                                            | ellipsis when more input follows                                          |                     |
-| D3  | 2026-12-17 | A tool has the name on its tile everywhere: the Tools menu (both), the palette and the dialog title. The menu's group is "Secure & apply", as the panel's. Longer words stay as palette search aliases only, never as a shown label.                                           | one name per act                                                          | renaming tiles      |
-| D4  | 2026-12-17 | A context menu's risky item is `--danger-ink` at the normal weight, from one shared class; the tab menu's "Close All" takes it.                                                                                                                                                | the accent stays off labels; #317 D14 measured the ink                    |                     |
-| D5  | 2026-12-17 | Home and Keys show the shared "No matches · Clear search"; their own sentences and keys go.                                                                                                                                                                                    | one component for one state                                               |                     |
-| D6  | 2026-12-17 | The sidebar's tag list opens after `#` or its button, and closes when the field no longer starts with `#`. A plain word only filters. Amends #121's tag scope.                                                                                                                 | maintainer: "implement all findings"                                      | moving the list     |
-| D7  | 2026-12-17 | With one version, History shows its sentence and no diff panes.                                                                                                                                                                                                                | nothing to compare against                                                |                     |
-| D8  | 2026-12-17 | A snippet's Save has the same icon and word as a comparison's.                                                                                                                                                                                                                 | one Save                                                                  | removing both icons |
-| D9  | 2026-12-17 | Export as image uses the ordinary action row: Close, Save PNG…, Copy image, right-aligned at their own widths.                                                                                                                                                                 | the standards' action row                                                 |                     |
-| D10 | 2026-12-17 | A sidebar section header is as tall as its controls (no 52px band) on Diffs and Snippets. Tools has one search field: the second magnifier goes. Keys shows its count as the chip the other panels use. Amends the standards' "every sidebar section header adds `.band-row`". | maintainer: "implement all findings"                                      |                     |
-| D11 | 2026-12-17 | Tours uses the pane heading every other pane uses; the rail's group names keep their own style.                                                                                                                                                                                | one heading per level                                                     |                     |
-| D12 | 2026-12-17 | The row reads "Delete backups older than", then the two durations; the button says how many it would delete, and "Nothing that old" only when there is none.                                                                                                                   | the label says the act                                                    |                     |
-| D13 | 2026-12-17 | The Claude switch reads "Let Claude apps on this computer use Diff Bro", with the confirmation's existing sentence about what they can read as its note. The confirmation stays.                                                                                               | the standards' exception: copy that explains a choice                     | a new paragraph     |
-| D14 | 2026-12-17 | Each regex flag chip shows its letter and a word (g global, i ignore case, m multiline, s dot matches newline, u unicode, y sticky); the tooltip names it too. The row wraps; chips keep `--chip-h`.                                                                           | the sheet                                                                 |                     |
-| D15 | 2026-12-17 | The release is `v0.28.0`, tagged once the PR is on `main` and its CI is green there.                                                                                                                                                                                           | maintainer: "implement all findings and release"                          |                     |
+| #   | date       | decision                                                                                                                                                                                                                                                                                                                                                                                                               | why                                                                                                                                   | rejected                          |
+| --- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| D1  | 2026-12-17 | Paste mode's actions are Cancel then Compare, right-aligned under the Changed box; Compare stays the one primary.                                                                                                                                                                                                                                                                                                      | the standards' dialog rule, applied to the one pane outside `DialogShell`                                                             |                                   |
+| D2  | 2026-12-17 | File ▸ "Open Left…", "Open Right…", "Save…", "Share…" in the native and the in-app menu and the palette. Save keeps no ellipsis where it stores without asking (a snippet's Save button, Settings).                                                                                                                                                                                                                    | ellipsis when more input follows                                                                                                      |                                   |
+| D3  | 2026-12-17 | A tool has the name on its tile everywhere: the Tools menu (both), the palette and the dialog title. The menu's group is "Secure & apply", as the panel's. Longer words stay as palette search aliases only, never as a shown label.                                                                                                                                                                                   | one name per act                                                                                                                      | renaming tiles                    |
+| D4  | 2026-12-17 | A context menu's risky item is `--danger-ink` at the normal weight, from one shared class; the tab menu's "Close All" takes it.                                                                                                                                                                                                                                                                                        | the accent stays off labels; #317 D14 measured the ink                                                                                |                                   |
+| D5  | 2026-12-17 | Home and Keys show the shared "No matches · Clear search"; their own sentences and keys go.                                                                                                                                                                                                                                                                                                                            | one component for one state                                                                                                           |                                   |
+| D6  | 2026-12-17 | The sidebar's tag list opens after `#` or its button, and closes when the field no longer starts with `#`. A plain word only filters. Amends #121's tag scope.                                                                                                                                                                                                                                                         | maintainer: "implement all findings"                                                                                                  | moving the list                   |
+| D7  | 2026-12-17 | With one version, History shows its sentence and no diff panes.                                                                                                                                                                                                                                                                                                                                                        | nothing to compare against                                                                                                            |                                   |
+| D8  | 2026-12-17 | A snippet's Save has the same icon and word as a comparison's.                                                                                                                                                                                                                                                                                                                                                         | one Save                                                                                                                              | removing both icons               |
+| D9  | 2026-12-17 | Export as image uses the ordinary action row: Close, Save PNG…, Copy image, right-aligned at their own widths.                                                                                                                                                                                                                                                                                                         | the standards' action row                                                                                                             |                                   |
+| D10 | 2026-12-17 | A sidebar section header is as tall as its controls (no 52px band) on Diffs and Snippets. Tools has one search field: the second magnifier goes. Keys shows its count as the chip the other panels use. Amends the standards' "every sidebar section header adds `.band-row`".                                                                                                                                         | maintainer: "implement all findings"                                                                                                  |                                   |
+| D11 | 2026-12-17 | Tours uses the pane heading every other pane uses; the rail's group names keep their own style.                                                                                                                                                                                                                                                                                                                        | one heading per level                                                                                                                 |                                   |
+| D12 | 2026-12-17 | The row reads "Delete backups older than", then the two durations; the button says how many it would delete, and "Nothing that old" only when there is none.                                                                                                                                                                                                                                                           | the label says the act                                                                                                                |                                   |
+| D13 | 2026-12-17 | The Claude switch reads "Let Claude apps on this computer use Diff Bro", with the confirmation's existing sentence about what they can read as its note. The confirmation stays.                                                                                                                                                                                                                                       | the standards' exception: copy that explains a choice                                                                                 | a new paragraph                   |
+| D14 | 2026-12-17 | Each regex flag chip shows its letter and a word (g global, i ignore case, m multiline, s dot matches newline, u unicode, y sticky); the tooltip names it too. The row wraps; chips keep `--chip-h`.                                                                                                                                                                                                                   | the sheet                                                                                                                             |                                   |
+| D15 | 2026-12-17 | The release is `v0.28.0`, tagged once the PR is on `main` and its CI is green there.                                                                                                                                                                                                                                                                                                                                   | maintainer: "implement all findings and release"                                                                                      |                                   |
+| D16 | 2026-12-17 | Tool names: the old long names stay as search aliases only (`tools.alias.*`, matched in the palette and Quick Look, never drawn). The in-app Tools menu is built from the tool registry; the menu's group is "Secure & Apply" because menu labels are Title Case. "Encrypt / Decrypt" is "Encrypt" in the menu, as on its tile.                                                                                        | each follows from D3 as built                                                                                                         |                                   |
+| D17 | 2026-12-17 | Export as image's buttons had been held to one shared width by an e2e test; D9 replaces that, and the test went with it.                                                                                                                                                                                                                                                                                               | the sheet                                                                                                                             | equal widths                      |
+| D18 | 2026-12-17 | With the Tools panel's second search button gone, the palette's tools-only view has no entry point. Its code and tests are left in place; removing or re-homing it is a follow-up. A blur does not close a `#` tag list (clicking its scrollbar would close it). "Mine / Received" drop to the small control height so the Diffs header matches the others. The shared no-match also shows in the Trusted keys dialog. | found while building                                                                                                                  |                                   |
+| D19 | 2026-12-17 | Tours' "New in {version}" is an `h4` too. A regex chip's off ink is `--text-meta` (`--text-dim` missed 4.5 at 11px on sepia and solar); two entries left the theme-pair baseline. The Claude note shows from the start and reuses the confirmation's sentence word for word. With one version, a secret snippet's History has no mask or Show button. History reselects when a second version first appears.           | each follows from its finding as built                                                                                                |                                   |
+| D20 | 2026-12-17 | A snippet's head is `--doc-head` 69px, two fifths taller than before, and its title is `--font-xl` 16px. It no longer ends on the sidebar search band's line; the standards' alignment and type rules say so.                                                                                                                                                                                                          | maintainer, same day: "snippet heading I think is too small compared to the whole snippet input, can you make it 40 bigger in height" | a taller band with the 13px title |
 
 ## Validation
 
-- [ ] `/validate`
-- [ ] `npm run check`
-- [ ] `make e2e`
-- [ ] theme sweep
-- [ ] docs
+- [x] `/validate` was not run as a skill. Each build agent swept its diff for prose comments; no
+      security rule is touched.
+- [x] `npm run check` on the host (Node 24): exit 0, 100% on all four measures; the build ran.
+- [x] `make e2e` in the container: 1020 passed, 10 skipped, 4 failed. Two fail only because the
+      container runs as root (`exportUnwritable`, `storeUnwritable`). One still opened the Regex
+      tool by its old menu name; one held the export dialog's buttons to one width, which D9
+      replaces (D17). Both fixed: 24 of 24 pass in those files. After D20 the Snippets,
+      Presentation, Sidebar and Shared specs ran again: 272 passed, the root one aside.
+- [x] Red → green: the head's three assertions failed on the build before D20, then passed.
+- [x] Theme sweep: 7040 measurements across 20 themes, none under floor, with new probes for the
+      tab menu's Close All, the regex flags and the Claude note. Run on the build before D20,
+      which changes no colour.
+- [x] `docs/features.md`, `docs/standards.md`, `docs/security.md`; `docs/screenshots/` retaken.
+- [x] `make local-seed`: not applicable, no format.
 - [ ] token usage measured
+
+Not proven: the look of the shorter sidebar headers and the regex chips in each of the 20 themes
+was measured by the sweep, not looked at. The palette's tools-only view is unreachable (D18).
 
 ### Token usage
 

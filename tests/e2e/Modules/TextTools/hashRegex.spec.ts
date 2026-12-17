@@ -80,7 +80,7 @@ test('flags are chips, so an invalid flag cannot be typed', async ({ page }) => 
 })
 
 test('each flag chip names its letter, at chip height, inside the panel', async ({ page }) => {
-  await openTool(page, 'Regex Tester')
+  await openTool(page, 'Regex')
   const dialog = page.getByRole('dialog', { name: 'Regex' })
   const chips = dialog.locator('.tre-flag')
   await expect(chips).toHaveText([
