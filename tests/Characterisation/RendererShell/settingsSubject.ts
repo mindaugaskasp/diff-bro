@@ -13,14 +13,10 @@ import { useStorageFolderMove as ownMove } from '../../../src/App/RendererProces
 export const DRAFTED_KEYS: readonly string[] = OWN_KEYS
 export const DRAFTED_SETTINGS: readonly string[] = OWN_SETTINGS
 
-type Choice = 'save' | 'discard' | 'keep'
-
 export interface SettingsDraft {
   readonly isDirty: ComputedRef<boolean>
-  readonly asking: Ref<boolean>
   readonly save: () => void
-  readonly requestClose: (after?: (() => void) | null) => void
-  readonly answer: (choice: Choice) => void
+  readonly leave: (after?: (() => void) | null) => void
 }
 
 export const useSettingsDraft = (close: () => void): SettingsDraft => ownDraft({ close })

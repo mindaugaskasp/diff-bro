@@ -16,10 +16,25 @@ describe('EmailSettings', () => {
     expect(mounted.find('input[type="text"]', HTMLInputElement).value).toBe('Diff {name}')
     expect(mounted.find('textarea', HTMLTextAreaElement).value).toBe('Hi')
     expect(mounted.find('input[type="checkbox"]', HTMLInputElement).checked).toBe(false)
-    expect(mounted.findAll('.hint code').map((code) => code.textContent)).toEqual([
+  })
+
+  it('is titled as the rail names it', () => {
+    const world = openEmailWorld(KEPT)
+    const mounted = mountComponent(EmailSettings, { store: world.store }, { pinia: world.pinia })
+    expect(mounted.find('h4').textContent).toBe('Email')
+  })
+
+  it('says under the subject what is filled in, in a quiet note and no callout', () => {
+    const world = openEmailWorld(KEPT)
+    const mounted = mountComponent(EmailSettings, { store: world.store }, { pinia: world.pinia })
+    const note = mounted.find('.field + p.setting-note')
+    expect(note.previousElementSibling?.querySelector('input[type="text"]')).not.toBeNull()
+    expect(note.textContent).toBe('{name} and {expires} are filled in from the diff.')
+    expect([...note.querySelectorAll('code')].map((code) => code.textContent)).toEqual([
       '{name}',
       '{expires}'
     ])
+    expect(mounted.findAll('.hint')).toEqual([])
   })
 
   it('keeps the subject and the note as they are typed', () => {

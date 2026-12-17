@@ -38,24 +38,16 @@
 
 .specimen {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 46px;
-  padding: 7px 8px;
-  gap: 4px;
-}
-.sp-row {
-  display: flex;
   align-items: center;
-  gap: 5px;
+  gap: var(--space-1);
+  height: 22px;
+  padding: 0 var(--space-2);
 }
 .sp-bar {
+  flex: 0 1 22px;
+  min-width: 0;
   height: 4px;
   border-radius: var(--radius-sm);
-  flex: none;
-}
-.sp-bar.accent {
-  width: 22px;
 }
 /* The specimen is a PICTURE of another theme, so borrowing the current one's
    --text would draw all fourteen in the same ink. Black or white at low alpha
@@ -63,23 +55,15 @@
 .sp-bar.ink {
   /* token-exempt: depicts another theme's ink, not this one's */
   background: rgb(0 0 0 / 30%);
-  width: 30px;
 }
 .sp-bar.ink.onDark {
   /* token-exempt: the dark-ground half of the pair above */
   background: rgb(255 255 255 / 34%);
 }
-.sp-bar.ink.faint {
-  width: 48px;
-  opacity: 0.55;
-}
-.sp-bar.ink.dim {
-  width: 26px;
-  opacity: 0.7;
-}
 .sp-dots {
   display: flex;
-  gap: 4px;
+  flex: none;
+  gap: var(--space-1);
   margin-left: auto;
 }
 .sp-dot {
@@ -92,10 +76,16 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
-  padding: 5px 8px 6px;
+  gap: var(--space-1);
+  padding: 3px var(--space-2);
   font-size: var(--font-sm);
   border-top: 1px solid var(--border);
+}
+.tile-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .theme-tile.active .tile-name {
   font-weight: 600;

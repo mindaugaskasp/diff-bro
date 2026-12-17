@@ -154,13 +154,6 @@ test('at the smallest window the dialog fits and keeps its actions in view', asy
   expect(scrollers).toEqual([false, true])
 })
 
-test('Escape does not close Settings', async ({ page }) => {
-  await openSettings(page)
-  const dialog = page.getByRole('dialog', { name: 'Settings' })
-  await page.keyboard.press('Escape')
-  await expect(dialog).toBeVisible()
-})
-
 const styleOf = (part: Locator): Promise<{ size: string; ink: string }> =>
   part.evaluate((element) => ({
     size: getComputedStyle(element).fontSize,

@@ -26,8 +26,15 @@ describe('ThemeTile', () => {
     const tile = mountComponent(ThemeTile, { theme: themeNamed('dark'), isActive: false })
     expect(tile.find('button').getAttribute('aria-pressed')).toBe('false')
     expect(tile.root.querySelectorAll('.tile-check')).toHaveLength(0)
-    expect(tile.findAll('.sp-bar.ink.onDark')).toHaveLength(3)
+    expect(tile.findAll('.sp-bar.ink.onDark')).toHaveLength(1)
     expect(tile.find('.specimen').style.background).toBe('rgb(22, 27, 34)')
+  })
+
+  it('draws its specimen as one strip: the accent and one rule of ink, then the two dots', () => {
+    const tile = mountComponent(ThemeTile, { theme: themeNamed('nord'), isActive: false })
+    const parts = [...tile.find('.specimen').children].map((part) => part.className)
+    expect(parts).toEqual(['sp-bar accent', 'sp-bar ink onDark', 'sp-dots'])
+    expect(tile.findAll('.sp-dots .sp-dot')).toHaveLength(2)
   })
 
   it('asks to be picked on every click', async () => {

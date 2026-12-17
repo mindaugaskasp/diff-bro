@@ -79,9 +79,9 @@ test('the Behaviour page holds the sound and window switches', async ({ page }) 
 
 test("Fun's switch lives in Appearance and the Fun page is gone", async ({ page }) => {
   const dialog = await openSettingsPage(page, 'Appearance')
-  const toggle = dialog.locator('.setting-toggle', { hasText: 'Rotate the app theme daily' })
+  const toggle = dialog.locator('.setting-toggle', { hasText: 'Use a random theme each day' })
   await expect(toggle).toBeVisible()
-  await expect(dialog.getByText(/When off, Diff Bro uses the theme you picked/)).toBeVisible()
+  await expect(dialog.getByText('Changes at midnight.', { exact: true })).toBeVisible()
   await toggle.locator('input').check()
   await expect(toggle.locator('input')).toBeChecked()
 

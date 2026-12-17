@@ -12,12 +12,12 @@ import ThemeTile from './ThemeTile.vue'
 // like, which the shell hands in.
 const props = defineProps<{ store: SettingsStore }>()
 
-// By ground, which is the question people come with.
+// By ground, which is the question people come with; System leads the light ones.
 const groups = computed(() => [
   {
     key: 'light',
-    label: t('settingsAppearance.groundLight'),
-    themes: THEMES.filter((theme) => !theme.dark)
+    label: t('settingsAppearance.groundSystemAndLight'),
+    themes: [SYSTEM_TILE, ...THEMES.filter((theme) => !theme.dark)]
   },
   {
     key: 'dark',
@@ -42,13 +42,6 @@ const pickedLocale = computed({
 <template>
   <section class="settings-appearance">
     <h4>{{ $t('settingsDialog.theme') }}</h4>
-    <div class="theme-grid">
-      <ThemeTile
-        :theme="SYSTEM_TILE"
-        :is-active="store.pickedTheme === SYSTEM_TILE.id"
-        @pick="store.setTheme(SYSTEM_TILE.id)"
-      />
-    </div>
     <template v-for="group in groups" :key="group.key">
       <p class="group-label">{{ group.label }}</p>
       <div class="theme-grid">
@@ -62,9 +55,9 @@ const pickedLocale = computed({
       </div>
     </template>
     <SettingToggle :is-checked="store.rotateThemeDaily" @change="toggleDailyTheme">
-      {{ $t('settingsDialog.rotateTheAppThemeDaily') }}
+      {{ $t('settingsDialog.randomThemeEachDay') }}
     </SettingToggle>
-    <p class="setting-note">{{ $t('settingsDialog.offByDefaultWhenOff') }}</p>
+    <p class="setting-note">{{ $t('settingsDialog.changesAtMidnight') }}</p>
 
     <h4>{{ $t('settings.language.label') }}</h4>
     <label class="row">

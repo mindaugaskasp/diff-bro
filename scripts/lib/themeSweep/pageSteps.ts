@@ -18,13 +18,13 @@ export async function closeSnippetTab(page: Page): Promise<void> {
   await page.getByRole('region', { name: 'New snippet' }).waitFor({ state: 'detached' })
 }
 
-// Settings ignores Escape, and asks about unsaved changes on Close: save them when there are any.
+// Close drops unsaved changes, so they are saved first.
 export async function closeSettingsDialog(page: Page): Promise<void> {
   const dlg = page.getByRole('dialog', { name: 'Settings', exact: true })
   const actions = dlg.locator(':scope > .dialog-actions')
   const save = actions.getByRole('button', { name: 'Save', exact: true })
-  const button = (await save.isEnabled()) ? save : actions.getByRole('button', { name: 'Close' })
-  await button.click()
+  if (await save.isEnabled()) await save.click()
+  await actions.getByRole('button', { name: 'Close' }).click()
   await dlg.waitFor({ state: 'detached' })
 }
 
@@ -32,8 +32,6 @@ export async function setTheme(page: Page, label: string): Promise<void> {
   await pickMenuItem(page, 'File', 'Settings…')
   const dlg = page.getByRole('dialog', { name: 'Settings', exact: true })
   await dlg.getByRole('button', { name: `Use the ${label} theme` }).click()
-  const save = dlg.locator(':scope > .dialog-actions .btn-primary')
-  if (await save.isEnabled()) await save.click()
   await closeSettingsDialog(page)
 }
 
