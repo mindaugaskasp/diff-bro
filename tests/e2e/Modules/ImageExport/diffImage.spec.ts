@@ -440,7 +440,9 @@ test('a hovering tooltip is not photographed with the diff', async ({ app, page 
   })
 
   await clickAppMenuItem(app, 'Diff as Image…')
-  await expect(page.getByRole('dialog', { name: 'Export as image' })).toBeVisible()
+  await expect(
+    page.getByRole('dialog', { name: 'Export as image' }).locator('.shot img')
+  ).toBeVisible()
 
   const hasLeaked = await page.evaluate(() => {
     const timer: unknown = Reflect.get(window, '__tipTimer')

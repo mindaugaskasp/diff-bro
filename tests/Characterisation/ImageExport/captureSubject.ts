@@ -198,6 +198,7 @@ const keptOf = ({ width, height, scaleFactor, strips }: Kept): Kept => ({
 
 const pageWindow = {
   ['getContentSize']: (): [number, number] => world.studio.contentSize,
+  isDestroyed: (): boolean => false,
   ['getBounds']: (): Rect => ({ x: 0, y: 0, width: 1200, height: 800 }),
   on: (): void => undefined,
   off: (): void => undefined,

@@ -28,12 +28,15 @@ interface FakeWindow extends EventEmitter {
     removeChildView: (view: object) => void
   }
   ['getContentSize']: () => number[]
+  isDestroyed: () => boolean
+  destroy: () => void
   release: () => void
 }
 
 function windowOf(): FakeWindow {
   const children: FakeImageView[] = []
   const waiting: (() => void)[] = []
+  const life = { isOver: false }
   const webContents = Object.assign(new EventEmitter(), {
     capturePage: async (): Promise<Electron.NativeImage> =>
       new Promise((resolve) => {
@@ -56,7 +59,14 @@ function windowOf(): FakeWindow {
         )
       }
     },
-    ['getContentSize']: (): number[] => [900, 600],
+    ['getContentSize']: (): number[] => {
+      if (life.isOver) throw new Error('Object has been destroyed')
+      return [900, 600]
+    },
+    isDestroyed: (): boolean => life.isOver,
+    destroy: (): void => {
+      life.isOver = true
+    },
     release: (): void => {
       for (const done of waiting.splice(0)) done()
     }
@@ -89,6 +99,15 @@ describe('the still frame over a window', () => {
       bounds: { x: 0, y: 0, width: 900, height: 600 }
     })
     thawFrame(shown)
+    expect(shown.children).toEqual([])
+  })
+
+  it('is never laid over a window closed while its picture was taken', async () => {
+    const shown = windowOf()
+    const freezing = freezeFrame(shown)
+    shown.destroy()
+    shown.release()
+    await expect(freezing).resolves.toBeUndefined()
     expect(shown.children).toEqual([])
   })
 

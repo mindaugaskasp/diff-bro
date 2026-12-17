@@ -5,6 +5,7 @@ type Lift = () => void
 // A window as the cover needs it, by the members used.
 export interface CoveredWindow {
   ['getContentSize'](): number[]
+  isDestroyed(): boolean
   on(event: 'resize', listener: Lift): unknown
   off(event: 'resize', listener: Lift): unknown
   readonly webContents: {
@@ -47,7 +48,7 @@ export async function freezeFrame(shown: CoveredWindow): Promise<void> {
   const hold = holdOver(shown)
   HOLDS.set(shown, hold)
   const still = await shown.webContents.capturePage()
-  if (HOLDS.get(shown) !== hold) return
+  if (HOLDS.get(shown) !== hold || shown.isDestroyed()) return
   const cover = new ImageView()
   cover.setImage(still)
   const [width, height] = shown.getContentSize()

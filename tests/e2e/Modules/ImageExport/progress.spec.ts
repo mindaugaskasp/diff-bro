@@ -42,7 +42,9 @@ async function holdCamera(app: ElectronApplication): Promise<void> {
       Reflect.set(globalThis, '__releaseCamera', resolve)
     })
     Reflect.set(globalThis, '__shots', 0)
+    Reflect.set(globalThis, '__asked', 0)
     const shoot: typeof capture = async (...asked) => {
+      Reflect.set(globalThis, '__asked', Number(Reflect.get(globalThis, '__asked')) + 1)
       await gate
       const shots = Number(Reflect.get(globalThis, '__shots'))
       Reflect.set(globalThis, '__shots', asked[0] ? shots + 1 : shots)
@@ -60,6 +62,9 @@ const releaseCamera = (app: ElectronApplication): Promise<void> =>
 
 const shotsTaken = (app: ElectronApplication): Promise<number> =>
   app.evaluate(() => Number(Reflect.get(globalThis, '__shots')))
+
+const picturesAsked = (app: ElectronApplication): Promise<number> =>
+  app.evaluate(() => Number(Reflect.get(globalThis, '__asked')))
 
 const coversLaid = (app: ElectronApplication): Promise<number | undefined> =>
   app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.contentView.children.length)
@@ -303,6 +308,7 @@ test('Close while the picture is taken leaves no dialog, no picture and no notic
 
   const dialog = await exportSaved(page, name)
   await expect(dialog.locator('.shot-frame > .dialog-note')).toHaveText(PENDING)
+  await expect.poll(() => picturesAsked(app)).toBe(1)
   await action(dialog, 'Close').click()
   await expect(dialog).toHaveCount(0)
 
