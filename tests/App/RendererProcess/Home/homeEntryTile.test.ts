@@ -2,17 +2,26 @@ import { describe, expect, it } from 'vitest'
 import { homeEntryTile } from '../../../../src/App/RendererProcess/Home/homeEntryTile'
 
 describe('a snippet on Home', () => {
-  it('takes its icon from the language picked', () => {
+  it('takes its icon from the language picked, and its time from its last edit', () => {
     expect(
-      homeEntryTile('snippet', { id: 's1', name: 'q', language: 'sql', tags: ['db'] })
+      homeEntryTile('snippet', {
+        id: 's1',
+        name: 'q',
+        language: 'sql',
+        tags: ['db'],
+        createdAt: 5,
+        updatedAt: 9
+      })
     ).toEqual({
       kind: 'snippet',
       id: 's1',
       name: 'q',
       hue: 'snippet',
       icon: 'database',
+      kindKey: 'homePanel.kind.snippet',
       formatKey: 'language.sql',
-      tags: ['db']
+      tags: ['db'],
+      at: 9
     })
   })
 
@@ -24,27 +33,33 @@ describe('a snippet on Home', () => {
 })
 
 describe('a diff on Home', () => {
-  it('takes its icon from its format', () => {
-    expect(homeEntryTile('received', { id: 'd1', name: 'a', format: 'csv' })).toEqual({
-      kind: 'received',
-      id: 'd1',
-      name: 'a',
-      hue: 'received',
-      icon: 'table',
-      formatKey: 'rowKind.csv',
-      tags: []
-    })
+  it('takes its icon from its format, and its time from when it was saved', () => {
+    expect(homeEntryTile('received', { id: 'd1', name: 'a', format: 'csv', createdAt: 5 })).toEqual(
+      {
+        kind: 'received',
+        id: 'd1',
+        name: 'a',
+        hue: 'received',
+        icon: 'table',
+        kindKey: 'homePanel.kind.received',
+        formatKey: 'rowKind.csv',
+        tags: [],
+        at: 5
+      }
+    )
   })
 
-  it('is plain text with no format, no id and no tags', () => {
+  it('is plain text with no format, no id, no tags and no time', () => {
     expect(homeEntryTile('diff', { name: 'b', format: null })).toEqual({
       kind: 'diff',
       id: '',
       name: 'b',
       hue: 'diff',
       icon: 'file-text',
+      kindKey: 'homePanel.kind.diff',
       formatKey: 'language.plaintext',
-      tags: []
+      tags: [],
+      at: 0
     })
   })
 })

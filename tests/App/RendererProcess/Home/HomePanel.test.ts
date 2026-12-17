@@ -37,6 +37,9 @@ const headsIn = (mounted: Shown): string[] =>
 const namesIn = (mounted: Shown, selector: string): string[] =>
   mounted.findAll(`${selector} .row-2-name`).map((name) => name.textContent)
 
+const namesOf = (block: HTMLElement | undefined, selector: string): string[] =>
+  [...(block?.querySelectorAll(`${selector} .row-2-name`) ?? [])].map((name) => name.textContent)
+
 describe('HomePanel, an empty library', () => {
   it('says it is empty, and offers no tools', () => {
     const mounted = mountHome([])
@@ -57,16 +60,30 @@ describe('HomePanel, an empty library', () => {
 })
 
 describe('HomePanel, the library', () => {
-  it('pins starred diffs and pinned tools, deletable only when they are yours to delete', async () => {
+  it('pins starred diffs as rows, once, and pinned tools as tiles under them', async () => {
     const mounted = mountHome([
-      savedDiffOf('Starred', { favorite: true }),
-      savedDiffOf('From Ana', { favorite: true, from: 'Ana' })
+      savedDiffOf('Starred', { favorite: true, tags: ['work'], format: 'json' }),
+      savedDiffOf('From Ana', { favorite: true, from: 'Ana' }),
+      savedDiffOf('Loose')
     ])
     useToolsStore().togglePin('json')
     await mounted.settle()
-    expect(namesIn(mounted, '.home-pin')).toEqual(['Starred', 'From Ana', 'JSON'])
-    expect(mounted.findAll('.home-pin .home-delete')).toHaveLength(2)
-    expect(mounted.find('.home-pin .tile').dataset['tip']).toBe('Starred')
+    expect(headsIn(mounted)).toEqual(['Pinned', 'Recent'])
+    const [pins, recent] = mounted.findAll('.home-block')
+    expect(namesOf(pins, '.home-row')).toEqual(['Starred', 'From Ana'])
+    expect(namesOf(pins, '.home-grid .tile')).toEqual(['JSON'])
+    expect(namesOf(recent, '.home-row')).toEqual(['Loose'])
+    expect(pins?.querySelector('.home-row .row-kind')?.textContent).toBe('Diff · JSON')
+    expect(pins?.querySelector('.home-row .home-age')?.textContent).toBe('now')
+    expect(mounted.findAll('.home-pin .home-delete')).toEqual([])
+    expect(mounted.find('.home-pin .tile').dataset['tip']).toBe('JSON')
+  })
+
+  it('draws no Recent, and no day, when everything recent is pinned', () => {
+    const mounted = mountHome([savedDiffOf('Starred', { favorite: true })])
+    expect(headsIn(mounted)).toEqual(['Pinned'])
+    expect(mounted.findAll('.home-day')).toEqual([])
+    expect(mounted.findAll('.home-grid')).toEqual([])
   })
 
   it('opens a pinned tool', async () => {
@@ -74,6 +91,7 @@ describe('HomePanel, the library', () => {
     useToolsStore().togglePin('json')
     await mounted.settle()
     expect(mounted.findAll('.empty-note')).toEqual([])
+    expect(mounted.findAll('.home-row')).toEqual([])
     mounted.find('.home-pin .tile').click()
     expect(useUiStore().textTool).toBe('json')
   })
@@ -87,7 +105,7 @@ describe('HomePanel, the library', () => {
     expect([...meta.querySelectorAll('.tag-word .tw-label')].map((tag) => tag.textContent)).toEqual(
       ['work']
     )
-    expect(mounted.find('.home-row .home-age').textContent).toBe('now')
+    expect(mounted.find('.home-row .home-line .home-age').textContent).toBe('now')
     expect(mounted.findAll('.home-item .home-delete')).toHaveLength(1)
   })
 
@@ -113,7 +131,8 @@ describe('HomePanel, the library', () => {
 
   it('opens a pinned diff the same way', async () => {
     const mounted = mountHome([savedDiffOf('Starred', { favorite: true })])
-    mounted.find('.home-pin .tile').click()
+    expect(headsIn(mounted)).toEqual(['Pinned'])
+    mounted.find('.home-row').click()
     await mounted.settle()
     expect(useDiffStore().notice).toBe(EXPIRED_NOTICE)
   })
@@ -122,5 +141,23 @@ describe('HomePanel, the library', () => {
     const mounted = mountHome([savedDiffOf('Release')], ' RELEASE ')
     expect(headsIn(mounted)).toEqual(['Recent'])
     expect(mounted.findAll('.empty-note')).toEqual([])
+  })
+
+  it('finds a row by the kind, the format and the tags it shows, and a tool by its name', async () => {
+    const entries = [
+      savedDiffOf('Config', { format: 'json' }),
+      savedDiffOf('Notes', { tags: ['json-schema'] }),
+      savedDiffOf('From Ana', { from: 'Ana', favorite: true }),
+      savedDiffOf('Plain')
+    ]
+    const mounted = mountHome(entries, 'json')
+    useToolsStore().togglePin('json')
+    useToolsStore().togglePin('regex')
+    await mounted.settle()
+    expect(namesIn(mounted, '.home-row')).toEqual(['Config', 'Notes'])
+    expect(namesIn(mounted, '.home-pin')).toEqual(['JSON'])
+    await mounted.setProps({ search: 'received' })
+    expect(namesIn(mounted, '.home-row')).toEqual(['From Ana'])
+    expect(mounted.findAll('.home-pin')).toEqual([])
   })
 })

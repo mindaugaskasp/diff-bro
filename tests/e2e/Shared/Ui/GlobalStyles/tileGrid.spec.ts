@@ -80,26 +80,19 @@ test('Tools is a three-column grid of plain tiles, the icon over its name', asyn
   }
 })
 
-test('a long pinned name stays on one line inside its tile, full in the tooltip', async ({
+test('a pinned snippet is a row; pinned tools are tiles of one height in one grid row', async ({
   page
 }) => {
-  await pinSnippet(page, 'Restart api')
   await pinSnippet(page, LONG)
+  await pinTool(page, 'Regex')
+  await pinTool(page, 'JSON')
   await showPanel(page, 'home')
+  await expect(page.locator('.home .home-row', { hasText: LONG })).toHaveCount(1)
   const pinned = page.locator('.home-pin .tile')
   await expect(pinned).toHaveCount(2)
-  const [short, long] = await Promise.all([
-    tileShape(pinned.filter({ hasText: 'Restart api' })),
-    tileShape(pinned.filter({ hasText: 'Staging' }))
-  ])
-  expect(long.height).toBe(short.height)
-  expect(long.isNameInside).toBe(true)
-  expect(long.isCut).toBe(true)
-  await expect(pinned.filter({ hasText: 'Staging' })).toHaveAttribute('data-tip', LONG)
-
-  await pinTool(page, 'Regex')
-  await showPanel(page, 'home')
-  await expect(pinned).toHaveCount(3)
   const shapes = await Promise.all((await pinned.all()).map((tile) => tileShape(tile)))
   expect(rowCountOf(shapes)).toBe(1)
+  expect(new Set(shapes.map((shape) => shape.height)).size).toBe(1)
+  for (const shape of shapes) expect(shape.isNameInside).toBe(true)
+  await expect(pinned.filter({ hasText: 'Regex' })).toHaveAttribute('data-tip', 'Regex')
 })
