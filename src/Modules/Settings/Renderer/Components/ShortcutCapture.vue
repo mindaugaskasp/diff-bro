@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { acceleratorLabel } from '../../../../Shared/Kernel/acceleratorLabel'
 import type { SettingsStore } from '../SettingsStore'
 import type { ShortcutDesk } from '../ShortcutDesk'
@@ -10,6 +10,10 @@ const { isCapturing, verdict, start, stop, apply, onKeydown } = useShortcutCaptu
   props.store,
   props.desk
 )
+const emit = defineEmits<{ capturing: [isOn: boolean] }>()
+watch(isCapturing, (isOn) => {
+  emit('capturing', isOn)
+})
 const label = computed(() => acceleratorLabel(props.store.quickLookShortcut, props.desk.isMac))
 const isDefault = computed(() => props.store.quickLookShortcut === props.desk.defaultShortcut)
 </script>

@@ -15,22 +15,32 @@ const tileNamed = (label: string): HTMLButtonElement => {
 }
 
 describe('SettingsAppearance', () => {
-  it('offers System, then the light grounds, then the dark ones, lighting the one picked', () => {
+  it('leads the light grounds with System, then the dark ones, lighting the one picked', () => {
     const { store } = settingsStoreOver()
     const appearance = mountComponent(SettingsAppearance, { store })
     const grids = appearance.findAll('.theme-grid')
     expect(grids.map((grid) => grid.querySelectorAll('.theme-tile').length)).toEqual([
-      1,
-      THEMES.filter((theme) => !theme.dark).length,
+      1 + THEMES.filter((theme) => !theme.dark).length,
       THEMES.filter((theme) => theme.dark).length
     ])
+    expect(grids[0]?.querySelector('.theme-tile')?.getAttribute('aria-label')).toBe(
+      'Use the System theme'
+    )
     expect(appearance.findAll('.group-label').map((label) => label.textContent)).toEqual([
-      'Light',
+      'System and light',
       'Dark'
     ])
     expect(
       appearance.findAll('.theme-tile.active').map((tile) => tile.getAttribute('aria-label'))
     ).toEqual(['Use the System theme'])
+  })
+
+  it('names the daily theme in a line, and when it changes in another', () => {
+    const { store } = settingsStoreOver()
+    const appearance = mountComponent(SettingsAppearance, { store })
+    const toggle = appearance.find('.setting-toggle')
+    expect(toggle.textContent.trim()).toBe('Use a random theme each day')
+    expect(toggle.nextElementSibling?.textContent).toBe('Changes at midnight.')
   })
 
   it('puts on the theme picked, and System again', async () => {

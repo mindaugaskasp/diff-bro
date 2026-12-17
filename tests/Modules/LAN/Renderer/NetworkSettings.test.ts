@@ -79,12 +79,25 @@ describe('NetworkSettings', () => {
     expect(mounted.main.asked).toEqual([])
   })
 
-  it('greys out all but the switch itself, and lists no one, while sharing is off', async () => {
+  it('shows the switch and its sentence alone while sharing is off', async () => {
     const mounted = await shown({ isEnabled: false, peers: PEERS })
-    expect(toggles(mounted).map((toggle) => toggle.disabled)).toEqual([false, true, true])
-    expect(nameInput(mounted).disabled).toBe(true)
-    expect(mounted.find('.name-row').classList.contains('off')).toBe(true)
+    expect(toggles(mounted).map((toggle) => [toggle.checked, toggle.disabled])).toEqual([
+      [false, false]
+    ])
+    expect(mounted.findAll('.setting-note').map((note) => note.textContent)).toEqual([
+      mounted.find('.setting-toggle + .setting-note').textContent
+    ])
+    expect(mounted.findAll('[data-testid="lan-name"]')).toEqual([])
+    expect(mounted.findAll('h4')).toHaveLength(1)
     expect(mounted.findAll('[data-testid="lan-people"]')).toEqual([])
+  })
+
+  it('brings the other switches and the name back once sharing is turned on', async () => {
+    const mounted = await shown({ isEnabled: false })
+    mounted.main.told.changed({ ...mounted.main.state, isEnabled: true })
+    await mounted.settle()
+    expect(toggles(mounted).map((toggle) => toggle.disabled)).toEqual([false, false, false])
+    expect(nameInput(mounted).disabled).toBe(false)
   })
 
   it.each([

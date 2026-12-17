@@ -5,6 +5,7 @@ import {
   freshProfileDir,
   launchApp,
   openSettings,
+  openSettingsPage,
   test
 } from '../../Support/fixtures.ts'
 
@@ -12,45 +13,85 @@ const settingsDialog = (page: Page): Locator =>
   page.getByRole('dialog', { name: 'Settings', exact: true })
 const shownTheme = (page: Page): Promise<string | undefined> =>
   page.evaluate(() => document.documentElement.dataset['theme'])
+const rowTags = (page: Page): Locator =>
+  settingsDialog(page).getByRole('checkbox', { name: 'Show tags on sidebar rows' })
+const actionNamed = (page: Page, name: string): Locator =>
+  settingsDialog(page)
+    .locator(':scope > .dialog-actions')
+    .getByRole('button', { name, exact: true })
 
-test('a change previews live but is dropped unless saved', async ({ page }) => {
+const WAYS_OUT: readonly (readonly [string, (page: Page) => Promise<void>])[] = [
+  ['Escape', (page): Promise<void> => page.keyboard.press('Escape')],
+  ['Close', (page): Promise<void> => actionNamed(page, 'Close').click()],
+  [
+    'the X',
+    (page): Promise<void> =>
+      settingsDialog(page).locator(':scope > .dialog-header .dialog-close').click()
+  ]
+]
+
+for (const [way, leave] of WAYS_OUT) {
+  test(`${way} closes over an unsaved change without asking, and drops it`, async ({ page }) => {
+    await openSettingsPage(page, 'Behaviour')
+    await expect(rowTags(page)).toBeChecked()
+    await rowTags(page).uncheck()
+    await leave(page)
+    await expect(settingsDialog(page)).toBeHidden()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+
+    await openSettingsPage(page, 'Behaviour')
+    await expect(rowTags(page)).toBeChecked()
+    await expect(actionNamed(page, 'Save')).toBeDisabled()
+  })
+}
+
+test('a theme previews live, and Escape puts the saved one back', async ({ page }) => {
   await openSettings(page)
-  const dialog = settingsDialog(page)
-  await dialog.locator('.theme-tile', { hasText: 'Nord' }).click()
+  await settingsDialog(page).locator('.theme-tile', { hasText: 'Nord' }).click()
   // The switch cross-fades, so the theme lands a frame after the click.
   await expect.poll(() => shownTheme(page)).toBe('nord')
-
-  await dialog
-    .locator('.dialog-actions')
-    .getByRole('button', { name: 'Close', exact: true })
-    .click()
-  const ask = page.getByRole('dialog', { name: 'Save your settings?' })
-  await expect(ask).toBeVisible()
-  await ask.getByRole('button', { name: 'Discard' }).click()
-  await expect(dialog).toBeHidden()
+  await page.keyboard.press('Escape')
+  await expect(settingsDialog(page)).toBeHidden()
   await expect.poll(() => shownTheme(page)).toBe('light')
 })
 
-test('closing with nothing changed does not ask', async ({ page }) => {
-  await openSettings(page)
-  await settingsDialog(page)
-    .locator('.dialog-actions')
-    .getByRole('button', { name: 'Close', exact: true })
-    .click()
+test('Save keeps the change once the dialog is closed and opened again', async ({ page }) => {
+  await openSettingsPage(page, 'Behaviour')
+  await rowTags(page).uncheck()
+  await actionNamed(page, 'Save').click()
+  await expect(actionNamed(page, 'Save')).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(settingsDialog(page)).toBeHidden()
+
+  await openSettingsPage(page, 'Behaviour')
+  await expect(rowTags(page)).not.toBeChecked()
+})
+
+test('Escape gives up a shortcut being captured before it closes Settings', async ({ page }) => {
+  await openSettingsPage(page, 'Quick look-up')
+  const field = settingsDialog(page).locator('.capture-field')
+  await field.click()
+  await expect(field).toHaveClass(/capturing/)
+  await page.keyboard.press('Escape')
+  await expect(field).not.toHaveClass(/capturing/)
+  await expect(settingsDialog(page)).toBeVisible()
+  await page.keyboard.press('Escape')
   await expect(settingsDialog(page)).toBeHidden()
 })
 
-test('Keep editing leaves the draft open', async ({ page }) => {
-  await openSettings(page)
-  const dialog = settingsDialog(page)
-  await dialog.locator('.theme-tile', { hasText: 'Nord' }).click()
-  await dialog
-    .locator('.dialog-actions')
-    .getByRole('button', { name: 'Close', exact: true })
-    .click()
-  await page.getByRole('button', { name: 'Keep editing' }).click()
-  await expect(dialog).toBeVisible()
-  await expect.poll(() => shownTheme(page)).toBe('nord')
+test('starting a tour from Settings drops an unsaved change', async ({ page }) => {
+  await openSettingsPage(page, 'Behaviour')
+  await rowTags(page).uncheck()
+  await openSettingsPage(page, 'Tours')
+  await settingsDialog(page).locator('[data-tour-row="core"] button').first().click()
+  await expect(settingsDialog(page)).toBeHidden()
+  await expect(page.locator('.coach-mark')).toBeVisible()
+  await expect(page.locator('.dialog-backdrop')).toHaveCount(0)
+
+  await page.locator('.coach-mark .cm-skip').click()
+  await expect(page.locator('.coach-mark')).toHaveCount(0)
+  await openSettingsPage(page, 'Behaviour')
+  await expect(rowTags(page)).toBeChecked()
 })
 
 test('Save keeps the change across a relaunch; an unsaved one is gone', async () => {

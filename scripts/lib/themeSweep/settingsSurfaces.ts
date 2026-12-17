@@ -20,7 +20,7 @@ const settingsEmail: Surface = {
   probes: {
     'field label': ['.email-settings .field-label', DIM],
     'subject input': ['.email-settings input', TEXT],
-    'advisory strip': ['.email-settings .hint', TEXT]
+    'template note': ['.email-settings .setting-note', TEXT]
   }
 }
 

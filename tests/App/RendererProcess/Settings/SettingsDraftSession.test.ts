@@ -25,22 +25,18 @@ describe('SettingsDraftSession', () => {
     session.begin()
     useSettingsStore().setShowRowTags(false)
     session.commit()
-    session.requestClose()
+    session.leave()
     session.discard()
     expect(useSettingsStore().showRowTags).toBe(false)
     expect(close).toHaveBeenCalledOnce()
   })
 
-  it('keeps editing on Keep, and forgets what was waiting', () => {
-    const after = vi.fn()
-    const session = new SettingsDraftSession(draftStores(), vi.fn())
+  it('drops an unsaved edit as it leaves, then closes, then runs what was waiting', () => {
+    const order: string[] = []
+    const session = new SettingsDraftSession(draftStores(), () => order.push('close'))
     session.begin()
     useSettingsStore().setShowRowTags(false)
-    session.requestClose(after)
-    session.answer('keep')
-    expect(session.asking.value).toBe(false)
-    session.answer('discard')
-    expect(after).not.toHaveBeenCalled()
-    expect(useSettingsStore().showRowTags).toBe(true)
+    session.leave(() => order.push(`after:${String(useSettingsStore().showRowTags)}`))
+    expect(order).toEqual(['close', 'after:true'])
   })
 })

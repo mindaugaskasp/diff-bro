@@ -33,7 +33,6 @@ export { default as KeyboardShortcutsDialog } from './Renderer/Components/Keyboa
 export { default as SettingsAppearance } from './Renderer/Components/SettingsAppearance.vue'
 export { default as SettingsBehaviour } from './Renderer/Components/SettingsBehaviour.vue'
 export { default as SettingsLimits } from './Renderer/Components/SettingsLimits.vue'
-export { default as SettingsUnsavedDialog } from './Renderer/Components/SettingsUnsavedDialog.vue'
 export { default as ShortcutCapture } from './Renderer/Components/ShortcutCapture.vue'
 export { default as SidebarEdge } from './Renderer/Components/SidebarEdge.vue'
 export { default as SidebarNav } from './Renderer/Components/SidebarNav.vue'
