@@ -162,22 +162,19 @@ describe("the search box's tag scopes", () => {
     expect(search.options()).toEqual(['ops/k8s', 'ops/k8s/prod'])
   })
 
-  it('lists them for a plain query too while the box is open and has no scope yet', () => {
+  it('lists none for a plain query, even one that names a tag', () => {
     const search = openScopeSearch(TAGS)
     search.query('nginx')
     expect(search.options()).toEqual([])
-    search.openList()
+    expect(search.isKeyTaken('ArrowDown')).toBe(false)
+    search.query('#nginx')
     expect(search.options()).toEqual(['ops/nginx'])
-    search.scope('data')
-    expect(search.options()).toEqual([])
-    search.scope('')
-    search.closeList()
+    search.query('')
     expect(search.options()).toEqual([])
   })
 
   it('turns a picked scope into the chip: the query empties and the list closes', () => {
     const search = openScopeSearch(TAGS)
-    search.openList()
     search.query('#ops')
     search.pick('ops/nginx')
     expect(search.scope()).toBe('ops/nginx')
@@ -216,16 +213,14 @@ describe("the search box's tag scopes", () => {
     expect(search.cursor()).toBe(0)
   })
 
-  it('empties a # query on Escape, and only closes the list for a plain one', () => {
+  it('empties a # query on Escape, and leaves a plain one to the box', () => {
     const search = openScopeSearch(TAGS)
     search.query('#ops')
     expect(search.isKeyTaken('Escape')).toBe(true)
     expect(search.query()).toBe('')
-    search.openList()
     search.query('ng')
-    expect(search.isKeyTaken('Escape')).toBe(true)
+    expect(search.isKeyTaken('Escape')).toBe(false)
     expect(search.query()).toBe('ng')
-    expect(search.options()).toEqual([])
   })
 
   it('leaves every other key, and the arrows while nothing is listed, to the box', () => {

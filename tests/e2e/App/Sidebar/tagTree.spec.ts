@@ -124,24 +124,32 @@ test('the # list draws each tag as its dot and word, with how many rows carry it
   expect(inList[0]).not.toBe(inList[1])
 })
 
-test('clicking the empty search lists the tags; typing narrows them and the rows', async ({
+// D6 of the fourth 2026-12-17 audit: a word that named a tag dropped the list over the header.
+test('a plain word only filters; the tag list waits for #, and closes with it', async ({
   page
 }) => {
   const box = page.locator('.usb-top input[type="search"]')
-  await box.click()
   const scopes = page.locator('.scope-list')
-  await expect(scopes).toBeVisible()
-  await expect(scopes.locator('.tw-label', { hasText: /^data$/ })).toBeVisible()
-
-  await page.keyboard.type('restart')
+  await box.click()
+  await expect(scopes).toHaveCount(0)
+  await page.keyboard.type('data')
+  await expect(scopes).toHaveCount(0)
+  await box.fill('restart')
   await expect(page.locator('.snippets-section .row')).toHaveCount(1)
   await expect(scopes).toHaveCount(0)
-  await box.fill('dat')
-  await expect(scopes.locator('.tw-label')).toHaveText(['data', 'data/prod'])
 
+  await box.fill('#dat')
+  await expect(scopes.locator('.tw-label')).toHaveText(['data', 'data/prod'])
+  await box.fill('')
+  await expect(scopes).toHaveCount(0)
+  await box.click()
+  await expect(scopes).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Search inside a tag' }).click()
+  await expect(scopes).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(scopes).toHaveCount(0)
-  await expect(box).toHaveValue('dat')
+  await expect(box).toHaveValue('')
 })
 
 test('by default an item with several tags is listed once, under them nested', async ({ page }) => {

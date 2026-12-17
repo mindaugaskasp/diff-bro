@@ -10,6 +10,7 @@ import TrustedKeyList from './TrustedKeyList.vue'
 const props = withDefaults(defineProps<{ store: SharingStore; search?: string }>(), {
   search: ''
 })
+defineEmits<{ clearSearch: [] }>()
 const fingerprint = ref('')
 const label = ref('')
 
@@ -53,7 +54,7 @@ onMounted(async () => {
     <section v-if="store.trusted.length" class="trusted">
       <div class="trusted-head">
         <h3>
-          {{ $t('keysPanel.trusted') }} <span class="count">{{ store.trusted.length }}</span>
+          {{ $t('keysPanel.trusted') }} <span class="count-chip">{{ store.trusted.length }}</span>
         </h3>
         <button type="button" class="btn btn-sm" @click="store.addKey()">
           <AppIcon name="plus" />{{ $t('keysPanel.add') }}
@@ -68,7 +69,7 @@ onMounted(async () => {
           <AppIcon name="clipboard" />
         </button>
       </div>
-      <TrustedKeyList :store="store" :query="search" />
+      <TrustedKeyList :store="store" :query="search" @clear-search="$emit('clearSearch')" />
     </section>
 
     <section v-else class="first-swap">

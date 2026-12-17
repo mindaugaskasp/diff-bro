@@ -327,8 +327,7 @@
     "section": {
       "all": "All tools",
       "recent": "Recent",
-      "other": "Other tools",
-      "searchEveryTool": "Search every tool"
+      "other": "Other tools"
     },
     "fallbackTitle": "Tools",
     "alias": {
@@ -1520,8 +1519,7 @@
       "clearSearch": "Clear search",
       "publicKeysOfPeopleYou": "Public keys of people you can share sealed diffs with. Give a key an email address to email its diffs from here.",
       "addKey": "Add key…",
-      "noKeysYet": "No trusted keys yet. Add someone’s {ext} (or drop it onto the window).",
-      "noKeyMatches": "No key matches “{q}”."
+      "noKeysYet": "No trusted keys yet. Add someone’s {ext} (or drop it onto the window)."
     }
   },
   "copyAsFile": {
@@ -1893,7 +1891,6 @@
     "pinned": "Pinned",
     "recent": "Recent",
     "empty": "Empty",
-    "noSearchResults": "Nothing matches that search.",
     "day": {
       "today": "Today",
       "yesterday": "Yesterday",

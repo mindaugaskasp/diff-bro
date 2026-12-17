@@ -4,7 +4,6 @@ import { SidebarEdge } from '../../../Modules/Settings/renderer'
 import { SidebarSearch, TagManagePopover } from '../../../Modules/Snippets/renderer'
 import { ToolsSection } from '../../../Modules/TextTools/renderer'
 import SidebarNotice from '../../../Shared/Ui/Sidebar/SidebarNotice.vue'
-import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import DiffsPanel from '../Vault/DiffsPanel.vue'
 import HomePanel from '../Home/HomePanel.vue'
 import SidebarNav from '../Settings/SettingsSidebarNav.vue'
@@ -72,15 +71,6 @@ const isSnapping = useSnapOnRepeat(() => settings.sidebarCollapsed)
             :counts="tags.countsIn(panel)"
             :color-of="snippetStore.colorOf"
           />
-          <button
-            v-if="panel === 'tools'"
-            class="btn btn-icon usb-star"
-            :data-tip="$t('tools.section.searchEveryTool')"
-            :aria-label="$t('tools.section.searchEveryTool')"
-            @click="shell.openToolsPalette()"
-          >
-            <AppIcon name="search" />
-          </button>
         </div>
       </div>
       <TagManagePopover

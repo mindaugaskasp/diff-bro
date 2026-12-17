@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import SidebarNoMatches from '../../../Shared/Ui/Sidebar/SidebarNoMatches.vue'
 import { foundRecipients } from './foundRecipients'
 import type { SharingStore } from './SharingStore'
 import TrustedKeyRow from './TrustedKeyRow.vue'
 
 const props = withDefaults(defineProps<{ store: SharingStore; query?: string }>(), { query: '' })
-const emit = defineEmits<{ editing: [isEditing: boolean] }>()
+const emit = defineEmits<{ editing: [isEditing: boolean]; clearSearch: [] }>()
 const ownQuery = ref('')
 const search = computed(() => props.query || ownQuery.value)
 const shown = computed(() => foundRecipients(props.store.trusted, { query: search.value }))
+
+function clearSearch(): void {
+  ownQuery.value = ''
+  emit('clearSearch')
+}
 
 onMounted(() => props.store.refreshTrusted())
 // The list is read again once a key was named or let go.
@@ -43,9 +49,7 @@ watch(
         </button>
       </span>
     </div>
-    <p v-if="!shown.length && search" class="empty">
-      {{ $t('share.trustedKeysDialog.noKeyMatches', { q: search }) }}
-    </p>
+    <SidebarNoMatches v-if="!shown.length && search" @clear="clearSearch" />
     <ul v-else class="keys">
       <TrustedKeyRow
         v-for="trusted in shown"

@@ -1,13 +1,18 @@
 import { expect, openSettingsPage, showPanel, test } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
 
-test('Home search with no match says so, rather than "nothing here yet"', async ({ page }) => {
+test('Home search with no match says so, and Clear search brings the list back', async ({
+  page
+}) => {
   await showPanel(page, 'home')
-  await page.locator('.usb-top input[type="search"]').fill('zzzz-no-such-thing')
-  const empty = page.locator('.home-empty')
-  await expect(empty).toBeVisible()
-  await expect(empty).not.toContainText('Nothing here yet')
-  await expect(empty).toContainText('Nothing matches')
+  const box = page.locator('.usb-top input[type="search"]')
+  await box.fill('zzzz-no-such-thing')
+  const empty = page.locator('.home .no-matches')
+  await expect(empty).toContainText('No matches')
+  await expect(page.locator('.home .home-item')).toHaveCount(0)
+  await empty.getByRole('button', { name: 'Clear search' }).click()
+  await expect(box).toHaveValue('')
+  await expect(page.locator('.home .home-item').first()).toBeVisible()
 })
 
 test('the delete confirm keeps a space between its sentences', async ({ page }) => {

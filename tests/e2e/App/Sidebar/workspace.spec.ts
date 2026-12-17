@@ -121,7 +121,7 @@ emptyLibrary('an empty Home says Empty, centred, and offers no tools', async ({ 
   expect(offCentre).toBeLessThanOrEqual(2)
 
   await page.locator('.usb-top input[type="search"]').fill('zzzz')
-  await expect(page.locator('.home .home-empty')).toHaveText('Nothing matches that search.')
+  await expect(page.locator('.home .no-matches')).toContainText('No matches')
   await expect(note).toHaveCount(0)
 })
 

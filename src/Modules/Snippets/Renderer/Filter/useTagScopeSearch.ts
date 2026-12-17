@@ -14,12 +14,10 @@ export interface TagScopeSearch {
   readonly cursor: Ref<number>
   readonly pick: (path: string) => void
   readonly startHash: () => void
-  readonly openList: () => void
-  readonly closeList: () => void
   readonly onKeydown: (pressed: Pressed) => void
 }
 
-type Listing = Pick<TagScopeSearch, 'options' | 'cursor' | 'pick' | 'openList' | 'closeList'> & {
+type Listing = Pick<TagScopeSearch, 'options' | 'cursor' | 'pick'> & {
   readonly isHashMode: ComputedRef<boolean>
 }
 
@@ -29,33 +27,23 @@ const put = (held: Ref<string>, text: string): void => {
 
 function useListing({ query, scope, tags }: Searching): Listing {
   const isHashMode = computed(() => query.value.startsWith('#'))
-  const isListOpen = ref(false)
   const cursor = ref(0)
-  const typed = computed(() => {
-    if (isHashMode.value) return query.value.slice(1)
-    return isListOpen.value && scope.value === '' ? query.value : null
-  })
-  const options = computed(() => (typed.value === null ? [] : scopeOptions(tags(), typed.value)))
+  const options = computed(() =>
+    isHashMode.value ? scopeOptions(tags(), query.value.slice(1)) : []
+  )
   watch(options, () => {
     cursor.value = 0
   })
-  const closeList = (): void => {
-    isListOpen.value = false
-  }
-  const openList = (): void => {
-    isListOpen.value = true
-  }
   const pick = (path: string): void => {
     put(scope, path)
     put(query, '')
-    closeList()
   }
-  return { isHashMode, options, cursor, pick, openList, closeList }
+  return { isHashMode, options, cursor, pick }
 }
 
 // What each key does to the scopes while they are shown.
 function shownSteps(listing: Listing, query: Ref<string>): Map<string, () => void> {
-  const { cursor, options, pick, closeList, isHashMode } = listing
+  const { cursor, options, pick } = listing
   const point = (index: number): void => {
     cursor.value = Math.max(0, Math.min(index, options.value.length - 1))
   }
@@ -63,8 +51,7 @@ function shownSteps(listing: Listing, query: Ref<string>): Map<string, () => voi
     for (const path of options.value.slice(cursor.value, cursor.value + 1)) pick(path)
   }
   const leave = (): void => {
-    if (isHashMode.value) put(query, '')
-    else closeList()
+    put(query, '')
   }
   return new Map<string, () => void>([
     [
@@ -100,9 +87,8 @@ function keydownOver(
 const isScopeDropKey = (key: string, { query, scope }: Searching): boolean =>
   key === 'Backspace' && query.value === '' && scope.value !== ''
 
-// The sidebar search's tag scopes: listed while the query starts with #, or
-// while the focused box has no scope yet. Picking one turns it into a chip
-// that keeps everything nested under it.
+// The sidebar search's tag scopes: listed only while the query starts with #.
+// Picking one turns it into a chip that keeps everything nested under it.
 export function useTagScopeSearch(searching: Searching): TagScopeSearch {
   const { query, scope } = searching
   const listing = useListing(searching)
@@ -111,18 +97,15 @@ export function useTagScopeSearch(searching: Searching): TagScopeSearch {
     put(scope, '')
   }
   const stepFor = (key: string): (() => void) | undefined => {
-    const isShown = listing.isHashMode.value || listing.options.value.length > 0
-    const step = isShown ? steps.get(key) : undefined
+    const step = listing.isHashMode.value ? steps.get(key) : undefined
     if (step) return step
     return isScopeDropKey(key, searching) ? dropScope : undefined
   }
-  const { options, cursor, pick, openList, closeList } = listing
+  const { options, cursor, pick } = listing
   return {
     options,
     cursor,
     pick,
-    openList,
-    closeList,
     startHash: (): void => {
       put(query, '#')
     },

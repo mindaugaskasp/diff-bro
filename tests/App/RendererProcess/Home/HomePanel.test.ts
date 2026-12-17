@@ -48,14 +48,17 @@ describe('HomePanel, an empty library', () => {
     const note = mounted.find('.empty-note')
     expect(note.textContent.trim()).toBe('Empty')
     expect(note.querySelector('svg.app-icon')).not.toBeNull()
-    expect(mounted.findAll('.home-empty')).toEqual([])
+    expect(mounted.findAll('.no-matches')).toEqual([])
   })
 
-  it('says when a search matches nothing', () => {
+  it('says a search matched nothing as every panel does, and clears it', () => {
     const mounted = mountHome([savedDiffOf('Release')], 'nothing like it')
+    useUiStore().sidebarQuery = 'nothing like it'
     expect(headsIn(mounted)).toEqual([])
-    expect(mounted.find('.home-empty').textContent).toBe('Nothing matches that search.')
+    expect(mounted.find('.no-matches').textContent).toContain('No matches')
     expect(mounted.findAll('.empty-note')).toEqual([])
+    mounted.find('.no-matches button').click()
+    expect(useUiStore().sidebarQuery).toBe('')
   })
 })
 

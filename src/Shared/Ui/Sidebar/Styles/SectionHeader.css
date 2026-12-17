@@ -1,6 +1,6 @@
 .head {
   gap: 8px;
-  min-height: var(--band-row);
+  min-height: var(--control-h-sm);
   padding: 0 var(--space-3);
   font-size: var(--font-md);
   font-weight: 600;
