@@ -59,7 +59,7 @@ defineExpose({
 </script>
 
 <template>
-  <header class="doc-head band head-band">
+  <header class="doc-head band">
     <label
       ref="nameLabel"
       class="doc-name"

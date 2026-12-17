@@ -64,10 +64,16 @@ const diffRowMore: Surface = {
 const tabMenu: Surface = {
   name: 'tab-menu',
   open: async (page) => {
+    await page.locator('.diff-tabs .add').click()
+    await compareTexts(page, 'before', 'after')
     await page.locator('.diff-tabs .tab').first().click({ button: 'right' })
     await page.locator('.ctx').waitFor()
   },
-  close: (page) => page.keyboard.press('Escape'),
+  close: async (page) => {
+    await page.keyboard.press('Escape')
+    await page.locator('.ctx').waitFor({ state: 'detached' })
+    await clearComparison(page)
+  },
   probes: {
     'menu item': ['.ctx .ctx-item:not(:disabled):not(.danger)', TEXT],
     'Close All on the menu': ['.ctx .ctx-item.danger', TEXT]
