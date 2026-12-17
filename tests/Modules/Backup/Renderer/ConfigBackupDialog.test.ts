@@ -62,11 +62,26 @@ function openDesk(mode: 'backup' | 'restore', pendingPath: string | null = null)
   return { store, asked, notices, mounted, finishBackup }
 }
 
-const typePassphrase = (desk: Desk, typed: string): void => {
-  const field = desk.mounted.find('input[type="password"]', HTMLInputElement)
-  field.value = typed
-  field.dispatchEvent(new Event('input'))
+const fields = (desk: Desk): HTMLInputElement[] =>
+  desk.mounted
+    .findAll('.passphrase-field input')
+    .filter((field) => field instanceof HTMLInputElement)
+
+const typeEach = (desk: Desk, first: string, second = first): void => {
+  for (const [place, field] of fields(desk).entries()) {
+    field.value = place === 0 ? first : second
+    field.dispatchEvent(new Event('input'))
+  }
 }
+
+const typePassphrase = (desk: Desk, typed: string): void => {
+  typeEach(desk, typed)
+}
+
+const primary = (desk: Desk): HTMLButtonElement =>
+  desk.mounted.find('button[type="submit"]', HTMLButtonElement)
+const issue = (desk: Desk): string | undefined =>
+  desk.mounted.root.querySelector('.issue')?.textContent
 
 const submitForm = (desk: Desk): void => {
   desk.mounted.find('form').dispatchEvent(new Event('submit', { cancelable: true }))
@@ -123,24 +138,76 @@ describe('ConfigBackupDialog', () => {
     expect(desk.store.mode).toBeNull()
   })
 
-  it('stays open, passphrase kept, when the passphrase is refused', async () => {
+  it('stays open, passphrase kept, when the passphrase is too short', async () => {
     const desk = openDesk('backup')
     typePassphrase(desk, 'short')
     submitForm(desk)
     await desk.mounted.settle()
-    expect(desk.notices).toEqual(['Passphrase must be at least 8 characters.'])
+    expect(desk.asked).toEqual([])
+    expect(issue(desk)).toBe('Passphrase must be at least 8 characters.')
     expect(desk.store.mode).toBe('backup')
-    expect(desk.mounted.find('input[type="password"]', HTMLInputElement).value).toBe('short')
-    expect(desk.mounted.find('button[type="submit"]', HTMLButtonElement).disabled).toBe(false)
+    expect(fields(desk).map((field) => field.value)).toEqual(['short', 'short'])
+    expect(primary(desk).disabled).toBe(true)
+  })
+
+  it('stays open when the store keeps it open', async () => {
+    const desk = openDesk('restore')
+    desk.store.submit = (): Promise<'kept-open'> => Promise.resolve('kept-open')
+    typePassphrase(desk, 'anything')
+    submitForm(desk)
+    await desk.mounted.settle()
+    expect(desk.store.mode).toBe('restore')
+    expect(fields(desk).map((field) => field.value)).toEqual(['anything'])
+  })
+
+  it('asks for a new passphrase twice, and once for the passphrase of a backup', () => {
+    const backup = openDesk('backup')
+    expect(
+      backup.mounted.findAll('.passphrase-field label').map((label) => label.textContent)
+    ).toEqual(['Passphrase', 'Repeat passphrase'])
+    expect(backup.mounted.find('.dialog-note').textContent).toContain(
+      "Keep the passphrase safe — it's the only way to restore."
+    )
+    expect(document.activeElement).toBe(fields(backup)[0])
+    backup.mounted.unmount()
+    expect(fields(openDesk('restore'))).toHaveLength(1)
+  })
+
+  it('keeps Back up off until the repeat matches, saying so once it was typed in', async () => {
+    const desk = openDesk('backup')
+    typeEach(desk, 'long enough', '')
+    await desk.mounted.settle()
+    expect(primary(desk).disabled).toBe(true)
+    expect(issue(desk)).toBeUndefined()
+    typeEach(desk, 'long enough', 'long enouhg')
+    await desk.mounted.settle()
+    expect(primary(desk).disabled).toBe(true)
+    expect(issue(desk)).toBe("Passphrases don't match")
+    submitForm(desk)
+    await desk.mounted.settle()
+    expect(desk.asked).toEqual([])
+    typeEach(desk, 'long enough')
+    await desk.mounted.settle()
+    expect(primary(desk).disabled).toBe(false)
+    expect(issue(desk)).toBeUndefined()
+  })
+
+  it('shows both fields from the one eye', async () => {
+    const desk = openDesk('backup')
+    expect(desk.mounted.findAll('button.eye')).toHaveLength(1)
+    desk.mounted.find('button.eye').click()
+    await desk.mounted.settle()
+    expect(fields(desk).map((field) => field.type)).toEqual(['text', 'text'])
   })
 
   it('closes and forgets the passphrase on Cancel', async () => {
     const desk = openDesk('restore', '/x.zip')
     typePassphrase(desk, 'secret')
+    await desk.mounted.settle()
     desk.mounted.find('button.btn-ghost').click()
     await desk.mounted.settle()
     expect(desk.store.mode).toBeNull()
     expect(desk.store.pendingPath).toBeNull()
-    expect(desk.mounted.find('input[type="password"]', HTMLInputElement).value).toBe('')
+    expect(fields(desk).map((field) => field.value)).toEqual([''])
   })
 })

@@ -1030,7 +1030,7 @@
     "import": "Import",
     "export": "Export",
     "enterExisting": "Enter the passphrase this file was exported with.",
-    "chooseNew": "Choose a passphrase. You'll need it again to reimport this file.",
+    "chooseNew": "You'll need this passphrase to import the file.",
     "importTitle": "Import snippets",
     "exportAllTitle": "Export all snippets",
     "exportTagTitle": "Export \"{tag}\" tag",
@@ -1306,7 +1306,13 @@
     "restored": "Configuration restored — identity keys and trusted hosts are updated."
   },
   "passphrase": {
-    "tooShort": "Passphrase must be at least {count} characters."
+    "tooShort": "Passphrase must be at least {count} characters.",
+    "repeat": "Repeat passphrase",
+    "mismatch": "Passphrases don't match"
+  },
+  "passphraseField": {
+    "show": "Show passphrase",
+    "hide": "Hide passphrase"
   },
   "configBackup": {
     "dialog": {

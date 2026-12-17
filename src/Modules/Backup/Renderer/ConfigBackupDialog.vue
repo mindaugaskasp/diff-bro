@@ -1,23 +1,25 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import PassphraseField from '../../../Shared/Ui/Control/PassphraseField.vue'
+import { usePassphraseChoice } from '../../../Shared/Ui/Control/usePassphraseChoice'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { ConfigBackupStore } from './ConfigBackupStore'
-import { vFocus } from '../../../Shared/Ui/Focus/vFocus'
 
 const props = defineProps<{ store: ConfigBackupStore }>()
 
-const passphrase = ref('')
 const isBusy = ref(false)
 const isBackup = computed(() => props.store.mode === 'backup')
+const choice = usePassphraseChoice(() => isBackup.value)
+const { passphrase, repeated, isRevealed, canSubmit, issueText } = choice
 const destination = computed(() => props.store.pendingPath)
 
 function close(): void {
   props.store.close()
-  passphrase.value = ''
+  choice.clear()
 }
 
 async function submit(): Promise<void> {
-  if (passphrase.value === '' || isBusy.value) return
+  if (!canSubmit.value || isBusy.value) return
   isBusy.value = true
   try {
     if ((await props.store.submit(passphrase.value)) === 'done') close()
@@ -50,15 +52,25 @@ async function submit(): Promise<void> {
       <p v-if="destination" class="dialog-note dest">
         {{ $t('configBackup.dialog.writingTo') }} {{ destination }}
       </p>
-      <label>
-        {{ $t('configBackup.dialog.passphrase') }}
-        <input v-model="passphrase" v-focus type="password" autocomplete="off" spellcheck="false" />
-      </label>
+      <PassphraseField
+        v-model="passphrase"
+        v-model:is-revealed="isRevealed"
+        :label="$t('configBackup.dialog.passphrase')"
+        should-focus
+      />
+      <PassphraseField
+        v-if="isBackup"
+        v-model="repeated"
+        :is-revealed="isRevealed"
+        :label="$t('passphrase.repeat')"
+        :issue="issueText"
+        is-eyeless
+      />
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" @click="close">
           {{ $t('common.cancel') }}
         </button>
-        <button type="submit" class="btn btn-primary" :disabled="!passphrase || isBusy">
+        <button type="submit" class="btn btn-primary" :disabled="!canSubmit || isBusy">
           {{ isBackup ? $t('configBackupDialog.backUp') : $t('configBackupDialog.restore') }}
         </button>
       </div>
