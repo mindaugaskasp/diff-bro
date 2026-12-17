@@ -8,7 +8,8 @@
   align-items: start;
   pointer-events: none;
 }
-.pane-label {
+.pane-label,
+.pane-sep {
   margin-top: var(--space-1);
 }
 .pane-labels.split {
@@ -18,7 +19,6 @@
 .pane-labels.joined {
   display: flex;
   justify-content: flex-end;
-  align-items: center;
   gap: var(--space-1);
   padding-right: var(--space-4);
 }
@@ -50,6 +50,7 @@
   color: var(--text);
 }
 .pane-sep {
+  padding: 1px 0;
   color: var(--text-meta);
   font-size: var(--font-xs);
 }
