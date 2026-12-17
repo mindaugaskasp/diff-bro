@@ -27,7 +27,7 @@ test('Settings ▸ Storage lays out its backup row and hint like the rest', asyn
   const select = await boxOf(row.locator('select'))
   expect(select.x).toBeGreaterThan(label.x + label.width - 1)
 
-  const hint = settings.getByText('Taken after a save')
+  const hint = settings.locator('.setting-note').first()
   const size = await hint.evaluate((element) => getComputedStyle(element).fontSize)
   expect(Number.parseFloat(size)).toBeLessThanOrEqual(12)
 })

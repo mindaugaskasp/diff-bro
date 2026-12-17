@@ -47,9 +47,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.l1 .state-chip {
-  margin: 0;
-}
 .from {
   flex: 0 1 auto;
   min-width: 0;
@@ -100,7 +97,6 @@
 .diff:hover .diffacts {
   display: inline-flex;
 }
-.diff:hover .state-chip,
 .diff:hover .new-badge {
   display: none;
 }

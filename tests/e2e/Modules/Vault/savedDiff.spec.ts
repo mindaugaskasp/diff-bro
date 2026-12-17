@@ -118,8 +118,9 @@ test('a diff can be kept for as long as a week', async () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click()
 
     const save = page.getByRole('dialog', { name: 'Save diff' })
-    const expiry = save.getByLabel('Expires after')
+    const expiry = save.getByLabel('Keep')
     await expect(expiry.locator('option')).toHaveText([
+      'Until I delete it',
       '1 hour',
       '8 hours',
       '24 hours',
@@ -129,7 +130,6 @@ test('a diff can be kept for as long as a week', async () => {
     ])
     await save.getByLabel('Name', { exact: true }).fill('Long lived')
     await expiry.selectOption({ label: '1 week' })
-    await expect(save.getByText(/a week is the longest/)).toBeVisible()
     await save.getByRole('button', { name: 'Save', exact: true }).click()
 
     await expect(page.locator('li.diff', { hasText: 'Long lived' })).toBeVisible()

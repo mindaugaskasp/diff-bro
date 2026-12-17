@@ -80,6 +80,24 @@ describe('AppToolbar', () => {
     expect(actionIds()).toContain('save')
   })
 
+  it('stands paste mode with the view controls, lit while it is on, and none on a saved diff', async () => {
+    const mounted = mountToolbar()
+    const diff = useDiffStore()
+    diff.receive('left', { name: 'a.txt', content: 'one' })
+    await mounted.settle()
+    const paste = mounted.find('.group:not(.actions) [data-action="toggle-paste"]')
+    expect(paste.getAttribute('aria-label')).toBe('Paste mode')
+    expect(paste.className).not.toContain('active')
+    paste.click()
+    await mounted.settle()
+    expect(diff.mode).toBe('paste')
+    expect(mounted.find('[data-action="toggle-paste"]').className).toContain('active')
+    vi.spyOn(diff, 'isSavedDiff').mockReturnValue(true)
+    diff.togglePasteMode()
+    await mounted.settle()
+    expect(mounted.findAll('[data-action="toggle-paste"]')).toEqual([])
+  })
+
   it('offers presentation once both sides are loaded, and presents', async () => {
     const mounted = mountToolbar()
     placeBothSides()

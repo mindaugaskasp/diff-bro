@@ -3,11 +3,9 @@ import { execFileSync } from 'node:child_process'
 import { openSettingsPage } from './pageSteps.ts'
 
 export const openLanguagesPane = (page: Page): Promise<Locator> =>
-  openSettingsPage(page, 'Integrations', 'Languages')
-export const openClaudePane = (page: Page): Promise<Locator> =>
-  openSettingsPage(page, 'Integrations', 'Claude')
-export const openNetworkPane = (page: Page): Promise<Locator> =>
-  openSettingsPage(page, 'Integrations', 'Network')
+  openSettingsPage(page, 'Languages')
+export const openClaudePane = (page: Page): Promise<Locator> => openSettingsPage(page, 'Claude')
+export const openNetworkPane = (page: Page): Promise<Locator> => openSettingsPage(page, 'Network')
 
 export interface PythonPane {
   readonly settings: Locator

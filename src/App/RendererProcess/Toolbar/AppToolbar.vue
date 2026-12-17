@@ -4,7 +4,12 @@
 // ViewOptionsMenu and the document actions in ToolbarOverflow, which keeps the
 // bar inside the window's minimum width.
 import { computed } from 'vue'
-import { ViewOptionsMenu, ZOOM_DEFAULT, zoomLabel } from '../../../Modules/Comparison/renderer'
+import {
+  ViewOptionsMenu,
+  ZOOM_DEFAULT,
+  pasteAction,
+  zoomLabel
+} from '../../../Modules/Comparison/renderer'
 import { isSnippetTab } from '../../../Modules/Tabs/renderer'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { isMac } from '../../../Shared/Ui/Keyboard/isMac'
@@ -58,6 +63,8 @@ const actionState = computed(() => ({
   isSpreadsheet: store.isSpreadsheet(),
   isProposal: Boolean(claude.reviewing[tabs.activeId ?? ''])
 }))
+// A mode, so it stands with the controls that change what is on screen.
+const paste = computed(() => (isComparing.value ? pasteAction(actionState.value) : null))
 </script>
 
 <template>
@@ -100,6 +107,17 @@ const actionState = computed(() => ({
           <AppIcon name="maximize" />
         </button>
         <ViewOptionsMenu v-if="isComparing" :store="store" />
+        <button
+          v-if="paste"
+          class="btn btn-sm btn-square"
+          :class="{ active: paste.isActive }"
+          :data-action="paste.id"
+          :data-tip="$t(paste.tipKey, { mod: MOD })"
+          :aria-label="$t(paste.labelKey)"
+          @click="run(paste.id)"
+        >
+          <AppIcon :name="paste.icon" />
+        </button>
       </div>
       <span class="divider" />
       <div id="toolbar-doc-actions" class="group doc-actions" />

@@ -8,9 +8,6 @@
   font-size: var(--font-md);
   color: var(--text-dim);
 }
-.field-label .hint {
-  color: var(--text-hint);
-}
 .tagfield {
   display: flex;
   flex-wrap: wrap;
@@ -69,6 +66,21 @@
 .sugg {
   cursor: pointer;
   padding: 3px 8px;
+}
+/* A suggestion in a form is the row's dot and word, not a second chip style. */
+.sugg-word {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--chip-h);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+}
+.sugg-word:hover,
+.sugg-word:focus-visible {
+  background: var(--row-hover);
 }
 
 /* View mode: the tag field is a static chip row — no click affordance, and a

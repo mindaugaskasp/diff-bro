@@ -41,7 +41,7 @@ describe('BackupSettings', () => {
     every.dispatchEvent(new Event('change'))
     await shown.settle()
     expect(store.autoBackupHours).toBe(24)
-    expect(hints(shown)[0]).toContain('Taken after a save')
+    expect(hints(shown)[0]).toBe('No backups yet.')
   })
 
   it('hides the step once backups are turned off, and says none was taken', async () => {

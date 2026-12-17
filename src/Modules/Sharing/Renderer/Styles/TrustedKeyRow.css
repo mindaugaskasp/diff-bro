@@ -1,9 +1,28 @@
 .key {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
   border-bottom: 1px solid var(--border);
+}
+.key:hover,
+.key:focus-within {
+  background: var(--row-hover);
+}
+/* Overlaid, not reflowed: the fingerprint keeps the row's whole width. */
+.key-acts {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  background: var(--row-hover);
+  opacity: 0;
+}
+.key:hover .key-acts,
+.key:focus-within .key-acts {
+  opacity: 1;
 }
 .key:last-child {
   border-bottom: none;

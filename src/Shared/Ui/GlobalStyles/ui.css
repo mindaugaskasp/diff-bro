@@ -362,13 +362,6 @@
 .popover-row.off input {
   cursor: not-allowed;
 }
-/* A row that carries a reason grows to two lines, so it stacks instead. */
-.popover-row.stacked {
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 0;
-  padding-block: var(--space-1);
-}
 .popover-why {
   font-size: var(--font-sm);
   color: var(--text-hint);

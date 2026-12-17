@@ -25,16 +25,10 @@ export interface SettingsDraft {
 
 export const useSettingsDraft = (close: () => void): SettingsDraft => ownDraft({ close })
 
-interface NavState {
-  readonly page: string
-  readonly open: string | null
-}
-
 export interface SettingsNav {
   readonly groups: readonly { readonly id: string; readonly pages: readonly { id: string }[] }[]
-  readonly nav: Ref<NavState>
+  readonly page: Ref<string>
   readonly showPage: (id: string) => void
-  readonly toggleGroup: (id: string) => void
 }
 
 export const useSettingsNav = (): SettingsNav => ownNav()

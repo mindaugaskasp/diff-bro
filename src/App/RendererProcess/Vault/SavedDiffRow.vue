@@ -49,6 +49,13 @@ const formatKey = computed(() => rowFormatKey(props.entry))
 const kind = computed(() => rowKind(formatKey.value))
 const { shown: shownTags } = useRowTags(() => tagsOffSection(rowTags(props.entry), props.section))
 const lifetime = computed(() => diffLifetime(props.entry.expiresAt, countdownClock.value))
+const lifeText = computed(() =>
+  lifetime.value.textKey ? t(lifetime.value.textKey, { ...lifetime.value.remaining }) : ''
+)
+// Only the last stretch and the end are loud; until then it is one more fact about the row.
+const isUrgent = computed(
+  () => lifetime.value.state === 'soon' || lifetime.value.state === 'expired'
+)
 
 const title = computed(() => {
   const sender = props.entry.from
@@ -132,14 +139,15 @@ function onMore(action: string): void {
       <span class="lines">
         <span class="l1">
           <span class="name">{{ entry.name }}</span>
-          <span v-if="lifetime.textKey" class="state-chip" :class="lifetime.state">{{
-            $t(lifetime.textKey, { ...lifetime.remaining })
-          }}</span>
-          <!-- Beside the lifetime, not instead of it: how long a diff has left
-               is information a ten-second-old snippet's age is not. -->
           <span v-if="isNew" class="new-badge">{{ $t('newRow.badge') }}</span>
         </span>
-        <RowMeta :store="snippetStore" :kind-key="kind.labelKey" :tags="shownTags">
+        <RowMeta
+          :store="snippetStore"
+          :kind-key="kind.labelKey"
+          :note="isUrgent ? '' : lifeText"
+          :tags="shownTags"
+        >
+          <span v-if="isUrgent" class="state-chip" :class="lifetime.state">{{ lifeText }}</span>
           <template v-if="entry.from">
             <span class="from">{{ $t('savedDiffRow.from', { who: entry.from }) }}</span>
             <span class="trust-mark" :data-tip="$t('savedDiffRow.verifiedTheSignatureMatchedA')">

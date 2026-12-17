@@ -30,7 +30,19 @@ describe('the command palette rows', () => {
   it('lists every command in menu order before anything is typed', () => {
     const rows = paletteRows('', source())
     expect(rows.map((row) => row.name)).toEqual(['Save', 'Open Left', 'Export · Diff as HTML…'])
-    expect(rows[0]).toMatchObject({ key: 'FileSave', group: 'File', keys: '⌘S', section: '' })
+    expect(rows[0]).toMatchObject({ key: 'FileSave', group: 'File', keys: '⌘S', section: 'File' })
+    expect(rows.slice(1).map((row) => row.section)).toEqual(['', ''])
+  })
+
+  it('names each menu once, over its first command', () => {
+    const edit = { ...command('Swap Sides'), group: 'Edit' }
+    const rows = paletteRows('', source({ commands: [command('Save'), command('Share'), edit] }))
+    expect(rows.map((row) => row.section)).toEqual(['File', '', 'Edit'])
+  })
+
+  it('ranks a typed query flat, with no menu over any row', () => {
+    const rows = paletteRows('s', source({ commands: [command('Save'), command('Share')] }))
+    expect(rows.map((row) => row.section)).toEqual(['', ''])
   })
 
   it('ranks the commands a query finds, a name that starts with it first', () => {

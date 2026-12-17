@@ -57,6 +57,27 @@ describe('SegmentedControl', () => {
     expect(mounted.find(SECOND).dataset['tip']).toBe('List')
   })
 
+  it('says the name of the picked icon option when asked to, and of no other', async () => {
+    const mounted = mountComponent(SegmentedControl, {
+      options: ICONS,
+      picked: 'grid',
+      hasPickedName: true
+    })
+    expect(mounted.findAll('.seg-name').map((name) => name.textContent)).toEqual(['Grid'])
+    expect(mounted.find(FIRST).querySelector('.seg-name')).not.toBeNull()
+    await mounted.setProps({ picked: 'list' })
+    expect(mounted.findAll('.seg-name').map((name) => name.textContent)).toEqual(['List'])
+  })
+
+  it('adds no name to an option that is already written out', () => {
+    const words = mountComponent(SegmentedControl, {
+      options: WORDS,
+      picked: 'split',
+      hasPickedName: true
+    })
+    expect(words.findAll('.seg-name')).toEqual([])
+  })
+
   it('picks the option clicked', () => {
     const mounted = mountComponent(SegmentedControl, { options: WORDS, picked: 'split' })
     mounted.find(SECOND).click()

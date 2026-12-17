@@ -56,7 +56,7 @@ test('a diff row carries the same mark in its own hue, and no Untagged filler', 
   await seedDiff(page, 'Bare diff')
   const row = page.locator('li.diff', { hasText: 'Bare diff' }).first()
   await expect(row.locator('.glyph-well[data-hue="diff"] .app-icon')).toBeVisible()
-  await expect(row.locator('.row-kind')).toHaveText('Plain text')
+  await expect(row.locator('.row-kind')).toHaveText(/^Plain text( · \d+[hms] left)?$/)
   await expect(row).not.toContainText('Untagged')
 })
 

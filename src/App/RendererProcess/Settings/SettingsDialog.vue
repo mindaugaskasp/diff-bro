@@ -43,7 +43,7 @@ const settings = useSettingsStore()
 const fonts = useEditorFontStore()
 const tour = useOnboardingStore()
 const tabs = useTabsStore()
-const { groups, nav, showPage, toggleGroup } = useSettingsNav()
+const { groups, page, showPage } = useSettingsNav()
 const draft = useSettingsDraft({
   close: () => {
     shell.showSettingsDialog = false
@@ -61,17 +61,10 @@ const { isDirty, asking } = draft
     @close="draft.requestClose()"
   >
     <div class="settings-body">
-      <SettingsNav
-        :groups="groups"
-        :page="nav.page"
-        :open="nav.open"
-        data-tour="settings-nav"
-        @page="showPage"
-        @group="toggleGroup"
-      />
+      <SettingsNav :groups="groups" :page="page" data-tour="settings-nav" @page="showPage" />
 
       <div class="settings-pane">
-        <SettingsAppearance v-if="nav.page === 'appearance'" :store="settings">
+        <SettingsAppearance v-if="page === 'appearance'" :store="settings">
           <EditorTextSetting
             :fonts="fonts"
             :zoom="shell.diffZoom"
@@ -81,14 +74,14 @@ const { isDirty, asking } = draft
           />
         </SettingsAppearance>
 
-        <SettingsBehaviour v-else-if="nav.page === 'behaviour'" :store="settings" />
+        <SettingsBehaviour v-else-if="page === 'behaviour'" :store="settings" />
 
         <ToursSettings
-          v-else-if="nav.page === 'tours'"
+          v-else-if="page === 'tours'"
           @take="(id) => draft.requestClose(() => tour.take(id))"
         />
 
-        <section v-else-if="nav.page === 'shortcuts'">
+        <section v-else-if="page === 'shortcuts'">
           <h4>{{ $t('settingsDialog.quickLookUp') }}</h4>
           <p class="dialog-note">
             {{ $t('settingsDialog.aFloatingSearchThatFinds') }}
@@ -102,30 +95,30 @@ const { isDirty, asking } = draft
           </SettingToggle>
         </section>
 
-        <DesktopSettings v-else-if="nav.page === 'desktop'" :store="settings" :login="loginItem" />
+        <DesktopSettings v-else-if="page === 'desktop'" :store="settings" :login="loginItem" />
 
-        <LanguagesSettings v-else-if="nav.page === 'languages'" :store="useRunnerStore()" />
+        <LanguagesSettings v-else-if="page === 'languages'" :store="useRunnerStore()" />
 
-        <ClaudeSettings v-else-if="nav.page === 'claude'" />
+        <ClaudeSettings v-else-if="page === 'claude'" />
 
-        <NetworkSettings v-else-if="nav.page === 'network'" />
+        <NetworkSettings v-else-if="page === 'network'" />
 
-        <template v-else-if="nav.page === 'cli'">
+        <template v-else-if="page === 'cli'">
           <CliSettings :client="shimClient" />
           <GitToolSettings :tool="gitTool" />
         </template>
 
-        <EmailSettings v-else-if="nav.page === 'email'" :store="useEmailStore()" />
+        <EmailSettings v-else-if="page === 'email'" :store="useEmailStore()" />
 
         <StorageSettings
-          v-else-if="nav.page === 'storage'"
+          v-else-if="page === 'storage'"
           :store="settings"
           :folder="storageFolder"
           :shelf="backupShelf"
           @keep-session="tabs.setRestoreSession"
         />
 
-        <LogSettings v-else-if="nav.page === 'logs'" :folder="logFolder" />
+        <LogSettings v-else-if="page === 'logs'" :folder="logFolder" />
 
         <SettingsLimits v-else :store="settings" />
       </div>

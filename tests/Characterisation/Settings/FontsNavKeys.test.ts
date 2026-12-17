@@ -12,8 +12,7 @@ import {
   isEditorFont,
   isFontInstalled,
   isValidAccelerator,
-  navAfterGroupClick,
-  navForPage,
+  pageToShow,
   settingsGroups
 } from './rulesSubject'
 
@@ -120,46 +119,15 @@ describe('the pages of the settings', () => {
 
 describe('the page the settings show', () => {
   const groups = settingsGroups(false)
-  const onAppearance = { page: 'appearance', open: 'general' }
 
-  it('is the one asked for, with its group open, or Appearance where it is not here', () => {
-    expect(navForPage(groups, 'cli')).toEqual({ page: 'cli', open: 'integrations' })
-    expect(navForPage(groups, 'storage')).toEqual({ page: 'storage', open: 'data' })
-    expect(['fun', 'desktop', null].map((id) => navForPage(groups, id))).toEqual([
-      onAppearance,
-      onAppearance,
-      onAppearance
+  it('is the one asked for, or Appearance where it is not here', () => {
+    expect(pageToShow(groups, 'cli')).toBe('cli')
+    expect(pageToShow(groups, 'storage')).toBe('storage')
+    expect(['fun', 'desktop', null].map((id) => pageToShow(groups, id))).toEqual([
+      'appearance',
+      'appearance',
+      'appearance'
     ])
-  })
-
-  it('is the first of a group that was folded and is pressed', () => {
-    expect(navAfterGroupClick(groups, onAppearance, 'integrations')).toEqual({
-      page: 'languages',
-      open: 'integrations'
-    })
-    expect(navAfterGroupClick(groups, onAppearance, 'data')).toEqual({
-      page: 'storage',
-      open: 'data'
-    })
-  })
-
-  it('stays where the open group is folded, and where its own folded group is opened again', () => {
-    expect(navAfterGroupClick(groups, onAppearance, 'general')).toEqual({
-      page: 'appearance',
-      open: null
-    })
-    expect(navAfterGroupClick(groups, { page: 'shortcuts', open: null }, 'general')).toEqual({
-      page: 'shortcuts',
-      open: 'general'
-    })
-    expect(navAfterGroupClick(groups, { page: 'shortcuts', open: 'data' }, 'general')).toEqual({
-      page: 'shortcuts',
-      open: 'general'
-    })
-  })
-
-  it('is left as it was by a group that is not here', () => {
-    expect(navAfterGroupClick(groups, onAppearance, 'nope')).toBe(onAppearance)
   })
 })
 

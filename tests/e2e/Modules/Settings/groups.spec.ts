@@ -2,9 +2,10 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, openMenu, openSettings, openSettingsPage, test } from '../../Support/fixtures.ts'
 
 const dialogOf = (page: Page): Locator => page.getByRole('dialog', { name: 'Settings' })
-const groupRow = (page: Page, name: string): Locator =>
+const pageEntry = (page: Page, name: string): Locator =>
   dialogOf(page).locator('.settings-nav').getByRole('button', { name, exact: true })
-const pageEntry = groupRow
+const heading = (page: Page, name: string): Locator =>
+  dialogOf(page).locator('.settings-nav .nav-heading', { hasText: name })
 
 async function boundsOf(box: Locator): Promise<{ x: number; height: number }> {
   const bounds = await box.boundingBox()
@@ -12,43 +13,35 @@ async function boundsOf(box: Locator): Promise<{ x: number; height: number }> {
   return bounds
 }
 
-test('groups fold and unfold, and the open group follows the page', async ({ page }) => {
+// The groups once folded, showing four of twelve pages at a time.
+test('every page is listed under its group, one click from any other', async ({ page }) => {
   await openSettings(page)
-  await expect(groupRow(page, 'General')).toHaveAttribute('aria-expanded', 'true')
-  await expect(groupRow(page, 'Integrations')).toHaveAttribute('aria-expanded', 'false')
-  await expect(groupRow(page, 'Data')).toHaveAttribute('aria-expanded', 'false')
   await expect(pageEntry(page, 'Appearance')).toHaveAttribute('aria-current', 'page')
-  await expect(pageEntry(page, 'Storage')).toHaveCount(0)
+  for (const name of ['General', 'Integrations', 'Data']) {
+    await expect(heading(page, name)).toBeVisible()
+  }
+  await expect(dialogOf(page).locator('.settings-nav [aria-expanded]')).toHaveCount(0)
+  for (const name of ['Behaviour', 'Shortcuts', 'Languages', 'Network', 'Storage', 'Logs']) {
+    await expect(pageEntry(page, name)).toBeVisible()
+  }
 
-  await groupRow(page, 'Data').click()
+  await pageEntry(page, 'Storage').click()
   await expect(pageEntry(page, 'Storage')).toHaveAttribute('aria-current', 'page')
   await expect(dialogOf(page).getByRole('heading', { name: 'Data folder' })).toBeVisible()
-  await expect(groupRow(page, 'Data')).toHaveAttribute('aria-expanded', 'true')
-  await expect(groupRow(page, 'General')).toHaveAttribute('aria-expanded', 'false')
-  await expect(pageEntry(page, 'Appearance')).toHaveCount(0)
-
-  await groupRow(page, 'Data').click()
-  await expect(groupRow(page, 'Data')).toHaveAttribute('aria-expanded', 'false')
-  await expect(pageEntry(page, 'Storage')).toHaveCount(0)
-  await expect(dialogOf(page).getByRole('heading', { name: 'Data folder' })).toBeVisible()
-
-  await groupRow(page, 'Data').click()
-  await pageEntry(page, 'Logs').click()
-  await groupRow(page, 'Data').click()
-  await groupRow(page, 'Data').click()
-  await expect(pageEntry(page, 'Logs')).toHaveAttribute('aria-current', 'page')
-  await expect(groupRow(page, 'Integrations').locator('.nav-chevron')).toBeVisible()
+  await pageEntry(page, 'Appearance').click()
+  await expect(pageEntry(page, 'Appearance')).toHaveAttribute('aria-current', 'page')
 })
 
-test('a child page sits indented under its group, at the small control height', async ({
+test('a page lines up with its group heading, at the small control height, and the rail never scrolls', async ({
   page
 }) => {
   await openSettings(page)
-  const group = await boundsOf(groupRow(page, 'General').locator('.nav-label'))
-  const child = await boundsOf(pageEntry(page, 'Behaviour').locator('.nav-label'))
-  const childBox = await boundsOf(pageEntry(page, 'Behaviour'))
-  expect(Math.round(child.x - group.x)).toBe(22)
-  expect(Math.round(childBox.height)).toBe(26)
+  const group = await boundsOf(heading(page, 'General'))
+  const child = await boundsOf(pageEntry(page, 'Behaviour'))
+  expect(Math.round(child.x - group.x)).toBe(0)
+  expect(Math.round(child.height)).toBe(26)
+  const rail = dialogOf(page).locator('.settings-nav')
+  expect(await rail.evaluate((nav) => nav.scrollHeight - nav.clientHeight)).toBe(0)
 })
 
 const CONTENT: readonly (readonly [string, (dialog: Locator) => Locator])[] = [
@@ -92,12 +85,7 @@ test("Fun's switch lives in Appearance and the Fun page is gone", async ({ page 
   await toggle.locator('input').check()
   await expect(toggle.locator('input')).toBeChecked()
 
-  for (const group of ['General', 'Integrations', 'Data']) {
-    if ((await groupRow(page, group).getAttribute('aria-expanded')) !== 'true') {
-      await groupRow(page, group).click()
-    }
-    await expect(dialog.getByRole('button', { name: 'Fun', exact: true })).toHaveCount(0)
-  }
+  await expect(dialog.getByRole('button', { name: 'Fun', exact: true })).toHaveCount(0)
 })
 
 test('Desktop is a General page on Windows only', async ({ page }) => {
@@ -106,11 +94,9 @@ test('Desktop is a General page on Windows only', async ({ page }) => {
   await expect(pageEntry(page, 'Desktop')).toHaveCount(process.platform === 'win32' ? 1 : 0)
 })
 
-test('the Terminal command lands on Terminal with Integrations open', async ({ page }) => {
+test('the Terminal command lands on Terminal', async ({ page }) => {
   await openMenu(page, 'Help', 'Terminal Commands & Setup')
   await expect(dialogOf(page)).toBeVisible()
   await expect(pageEntry(page, 'Terminal')).toHaveAttribute('aria-current', 'page')
-  await expect(groupRow(page, 'Integrations')).toHaveAttribute('aria-expanded', 'true')
-  await expect(groupRow(page, 'General')).toHaveAttribute('aria-expanded', 'false')
   await expect(dialogOf(page).locator('.cli-list')).toBeVisible()
 })

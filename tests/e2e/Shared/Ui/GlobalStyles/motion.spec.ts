@@ -129,12 +129,24 @@ test('a tooltip fades in', async ({ page }) => {
 // The width animation is for one toggle; toggled straight back, it lagged.
 test('a sidebar toggled straight back snaps rather than animating twice', async ({ page }) => {
   await page.locator('.usb-grip').hover()
-  await page.getByRole('button', { name: 'Hide the sidebar' }).click()
-  await expect(page.locator('.sidebar-strip')).toHaveCount(1)
-  await page.evaluate(() => {
-    const show = document.querySelector<HTMLElement>('.sidebar-strip button')
-    if (show === null) throw new Error('the strip has no button')
-    show.click()
+  // Both presses in the page: a round trip per press outran the repeat window on a slow runner.
+  await page.evaluate(async () => {
+    const hide = document.querySelector<HTMLElement>('button[aria-label="Hide the sidebar"]')
+    if (hide === null) throw new Error('no Hide button')
+    hide.click()
+    for (let frame = 0; frame < 10; frame += 1) {
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          resolve()
+        })
+      })
+      const show = document.querySelector<HTMLElement>('.sidebar-strip button')
+      if (show !== null) {
+        show.click()
+        return
+      }
+    }
+    throw new Error('the strip has no button')
   })
   await expect(aside(page)).not.toHaveClass(/collapsed/)
   const after = await aside(page).evaluate((element) => ({

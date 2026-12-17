@@ -1,5 +1,6 @@
 import { type ComputedRef, computed } from 'vue'
 import { EXAMPLE_TAG } from '../../../Modules/Snippets/renderer'
+import { tabTitle } from '../../../Modules/Tabs/renderer'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { DEFAULT_TTL_HOURS } from '../Sharing/sharingViews'
 import { useDiffStore } from '../Comparison/useDiffStore'
@@ -23,12 +24,13 @@ interface Opening {
   readonly tags: string[]
 }
 
+// Unnamed, a comparison is saved under what its tab already calls it.
 const derivedName = (comparison: ReturnType<typeof useDiffStore>): string =>
   comparison.mode === 'paste'
     ? t('saveDiffDialog.pastedName', {
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       })
-    : `${comparison.left?.name ?? '?'} ↔ ${comparison.right?.name ?? '?'}`
+    : tabTitle(useTabsStore().liveDocument.snapshot)
 
 type Tab = ReturnType<typeof useTabsStore>['activeTab']
 

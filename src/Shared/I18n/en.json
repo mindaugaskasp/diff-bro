@@ -484,12 +484,6 @@
       "resetZoom": "The comparison is zoomed — click to return it to 100% ({mod}+0)",
       "presentation": "Show just the comparison, full screen (F5). Esc leaves it"
     },
-    "why": {
-      "split": "Side by side applies to text and diagram comparisons",
-      "structure": "These two files have no structured view — only a text diff",
-      "whitespace": "Whitespace only means something in a text comparison",
-      "focus": "Focus applies to a diagram comparison"
-    },
     "pasteMode": "Paste mode",
     "fileMode": "File mode",
     "resetZoom": "Reset the diff zoom",
@@ -498,10 +492,9 @@
   "backupSettings": {
     "olderThan": "Older than",
     "backups": "Backups",
-    "keepsARollingCopyOf": "Keeps a rolling copy of your snippets and the diffs you chose to keep, so a corrupted store isn’t the end of them. Diffs set to expire are left out — they were meant to go.",
+    "keepsARollingCopyOf": "A rolling copy of your snippets and kept diffs.",
     "backUpAutomatically": "Back up automatically",
     "atMostOnceEvery": "At most once every",
-    "takenAfterASaveNever": "Taken after a save, never on a timer — an app left open all day writes nothing.",
     "noBackupsYet": "No backups yet.",
     "restoringReplacesYourSnippetsAnd": "Restoring replaces your snippets and kept diffs with that copy. Anything saved since is lost.",
     "replaceThem": "Replace them",
@@ -801,11 +794,8 @@
   },
   "saveDiffDialog": {
     "name": "Name",
-    "secure": "Secure",
-    "expiresAfter": "Expires after",
-    "secureHint": "{label} — auto-expiring (deletes itself)",
-    "deletesItselfAutomaticallyA": "Deletes itself automatically — a week is the longest it can live.",
-    "keptUntilYouDelete": "Kept until you delete it.",
+    "keep": "Keep",
+    "untilDeleted": "Until I delete it",
     "updateDiff": "Update diff",
     "saveDiff": "Save diff",
     "keyLocked": "Couldn’t save: the saved-diff key couldn’t be unlocked (the OS keychain may be locked). Try again once it’s available.",
@@ -854,8 +844,8 @@
     "openTip": "Open \"{name}\"{from}{loc}",
     "lifetime": {
       "expired": "expired",
-      "hours": "{hours}h {minutes}m left",
-      "minutes": "{minutes}m {seconds}s left",
+      "hours": "{hours}h left",
+      "minutes": "{minutes}m left",
       "seconds": "{seconds}s left"
     }
   },
@@ -934,7 +924,7 @@
     "limits": "Limits",
     "maxSnippetSizeKB": "Max snippet size (KB)",
     "maxDiffImageHeightPx": "Max diff image height (px)",
-    "higherLimitsLetYouDiff": "Higher limits let you diff or store bigger content, at the cost of speed — raise them only if you need to. The image height is how much of a long diff one exported picture covers, measured on screen, so it captures the same amount whatever your display's scaling; a longer diff is cut short and says so.",
+    "higherLimitsLetYouDiff": "Higher limits cost speed. A diff taller than the image height is cut short.",
     "maxFileMb": "Max {kind} file (MB)"
   },
   "shortcutCapture": {
@@ -1111,18 +1101,16 @@
     "reveal": "Reveal",
     "useDefault": "Use default",
     "changeFolder": "Change folder…",
-    "changingTheFolderRestartsDiff": "Changing the folder restarts Diff Bro.",
     "restartTitle": "App will restart to change file location",
     "restartDetail": "Your data is copied to {dir}, then Diff Bro restarts there.",
     "proceed": "Proceed",
     "onLaunch": "On launch",
     "reopenTheComparisonsThatWere": "Reopen the comparisons that were open when I quit",
-    "onByDefaultTurningIt": "On by default. Turning it off also forgets the ones already stored.",
-    "intro": "Where saved diffs, snippets and keys are kept. Point it somewhere that {survives}. The folder is self-contained — after reinstalling, point Diff Bro back at it to restore everything.",
-    "survivesAReinstall": "survives a reinstall",
+    "onByDefaultTurningIt": "Turning it off forgets the ones already stored.",
+    "intro": "Saved diffs, snippets and keys are kept here. Changing it restarts Diff Bro.",
     "whenTheStripIsFull": "When the tab strip is full",
     "closeTheOldestComparison": "Close the oldest comparison to make room",
-    "offByDefaultAnUnsaved": "Off by default. An unsaved comparison always asks before it goes."
+    "offByDefaultAnUnsaved": "An unsaved comparison always asks first."
   },
   "streamedDiffViewer": {
     "indexing": "Indexing…",
@@ -1157,7 +1145,6 @@
     "tooDeep": "Tags nest up to 3 levels. \"{path}\" is the deepest this can go.",
     "tags": "Tags",
     "default": "Default",
-    "upTo": "— up to {max}, or leave empty for Default",
     "usedOf": "{used} of {max}",
     "removeOneFirst": " — remove one to add another",
     "removeTip": "Remove {tag}",
@@ -2081,7 +2068,7 @@
     "email": "Email",
     "export": "Export…",
     "add": "Add",
-    "trusted": "Trusted · {n}",
+    "trusted": "Trusted",
     "shareWithSomeone": "Share diffs with someone",
     "stepSend": "Send them your key. They add it on their side.",
     "stepAdd": "Add the key they send back, and check its fingerprint with them.",

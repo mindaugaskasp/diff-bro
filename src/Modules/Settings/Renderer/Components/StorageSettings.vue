@@ -18,27 +18,22 @@ const reset = (): Promise<void> => whileBusy(props.folder.reset)
 <template>
   <section>
     <h4>{{ $t('storageSettings.dataFolder') }}</h4>
-    <i18n-t keypath="storageSettings.intro" tag="p" class="dialog-note">
-      <template #survives
-        ><strong>{{ $t('storageSettings.survivesAReinstall') }}</strong></template
-      >
-    </i18n-t>
+    <p class="dialog-note">{{ $t('storageSettings.intro') }}</p>
     <div class="path">
       <code :title="dir">{{ dir }}</code>
       <span v-if="isDefault" class="badge">{{ $t('logSettings.default') }}</span>
     </div>
-    <div class="dialog-actions">
+    <div class="folder-actions">
+      <button class="btn" :disabled="isBusy" @click="choose">
+        {{ $t('storageSettings.changeFolder') }}
+      </button>
       <button class="btn" :disabled="isBusy" @click="folder.reveal()">
         {{ $t('storageSettings.reveal') }}
       </button>
       <button class="btn" :disabled="isBusy || isDefault" @click="reset">
         {{ $t('storageSettings.useDefault') }}
       </button>
-      <button class="btn btn-primary" :disabled="isBusy" @click="choose">
-        {{ $t('storageSettings.changeFolder') }}
-      </button>
     </div>
-    <p class="setting-note">{{ $t('storageSettings.changingTheFolderRestartsDiff') }}</p>
 
     <BackupSettings :store="store" :shelf="shelf" />
 

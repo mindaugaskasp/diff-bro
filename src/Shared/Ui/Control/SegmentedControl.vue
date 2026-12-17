@@ -14,8 +14,10 @@ withDefaults(
     }[]
     // A dense toolbar row: pinned to --control-h-sm, not grown from its padding.
     isCompact?: boolean
+    // The picked icon option also says its name.
+    hasPickedName?: boolean
   }>(),
-  { label: '', isCompact: false }
+  { label: '', isCompact: false, hasPickedName: false }
 )
 const picked = defineModel<TId>('picked', { required: true })
 </script>
@@ -38,6 +40,9 @@ const picked = defineModel<TId>('picked', { required: true })
       >
         <AppIcon v-if="option.icon" :name="option.icon" />
         <template v-else>{{ option.label }}</template>
+        <span v-if="hasPickedName && option.icon && picked === option.id" class="seg-name">{{
+          option.label
+        }}</span>
         <span v-if="option.badge" class="seg-badge"
           ><AppIcon name="sparkle" />{{ option.badge }}</span
         >

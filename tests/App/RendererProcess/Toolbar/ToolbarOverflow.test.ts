@@ -78,48 +78,44 @@ describe('ToolbarOverflow', () => {
   it('draws every action inline outside a toolbar row, the save labelled and primary', async () => {
     const mounted = mountComponent(ToolbarOverflow, { state: RESTING })
     await mounted.settle()
-    expect(actionsShown()).toEqual([
-      'toggle-paste',
-      'save',
-      'share-current',
-      'copy-diff',
-      'export-image'
-    ])
+    expect(actionsShown()).toEqual(['copy-diff', 'export-image', 'share-current', 'save'])
     const save = mounted.find('[data-action="save"]')
     expect(save.className).toContain('btn-primary')
     expect(save.textContent.trim()).toBe('Save')
     expect(save.dataset['tour']).toBe('save')
-    expect(mounted.find('[data-action="share-current"]').dataset['tour']).toBe('share')
+    const share = mounted.find('[data-action="share-current"]')
+    expect(share.dataset['tour']).toBe('share')
+    expect(share.textContent.trim()).toBe('Share')
     expect(mounted.find('[data-action="copy-diff"]').hasAttribute('data-tour')).toBe(false)
     expect(mounted.findAll('.anchor')).toEqual([])
   })
 
-  it('marks paste mode active and runs an inline action', async () => {
-    const mounted = mountComponent(ToolbarOverflow, { state: { ...RESTING, isPaste: true } })
+  it('runs an inline action', async () => {
+    const mounted = mountComponent(ToolbarOverflow, { state: RESTING })
     await mounted.settle()
-    const paste = mounted.find('[data-action="toggle-paste"]')
-    expect(paste.className).toContain('active')
-    paste.click()
-    expect(useDiffStore().mode).toBe('paste')
+    const copied = vi.spyOn(useDiffStore(), 'copyDiff').mockResolvedValue()
+    mounted.find('[data-action="copy-diff"]').click()
+    expect(copied).toHaveBeenCalledOnce()
   })
 
   it('folds what does not fit into the More menu, in fold order', async () => {
     const mounted = await mountInRow(100, RESTING)
-    expect(actionsShown()).toEqual(['save', 'share-current'])
+    expect(actionsShown()).toEqual(['share-current', 'save'])
     moreButton(mounted).click()
     await mounted.settle()
     expect(moreButton(mounted).getAttribute('aria-expanded')).toBe('true')
-    expect(foldedLabels()).toEqual(['Paste mode', 'Copy diff', 'Capture'])
+    expect(foldedLabels()).toEqual(['Copy diff', 'Capture'])
   })
 
   it('runs a folded action and closes the menu', async () => {
     const mounted = await mountInRow(100, RESTING)
     moreButton(mounted).click()
     await mounted.settle()
-    const paste = [...document.body.querySelectorAll<HTMLElement>('.popover-row')][0]
-    paste?.click()
+    const copied = vi.spyOn(useDiffStore(), 'copyDiff').mockResolvedValue()
+    const copy = [...document.body.querySelectorAll<HTMLElement>('.popover-row')][0]
+    copy?.click()
     await mounted.settle()
-    expect(useDiffStore().mode).toBe('paste')
+    expect(copied).toHaveBeenCalledOnce()
     expect(foldedLabels()).toEqual([])
   })
 
@@ -146,19 +142,20 @@ describe('ToolbarOverflow', () => {
     Object.defineProperty(mounted.find('.options'), 'clientWidth', { get: () => 1000 })
     useSettingsStore().locale = 'en-XA'
     await mounted.settle()
-    expect(actionsShown()).toHaveLength(5)
+    expect(actionsShown()).toHaveLength(4)
     expect(mounted.findAll('.popover-backdrop')).toEqual([])
   })
 
   it('keeps the menu open when the row widens but something is still folded', async () => {
     vi.stubGlobal('ResizeObserver', RecordingResizeObserver)
-    const mounted = await mountInRow(100, RESTING)
+    const mounted = await mountInRow(60, RESTING)
+    expect(actionsShown()).toEqual(['save'])
     moreButton(mounted).click()
     await mounted.settle()
-    Object.defineProperty(mounted.find('.options'), 'clientWidth', { get: () => 120 })
+    Object.defineProperty(mounted.find('.options'), 'clientWidth', { get: () => 100 })
     for (const observer of observers) observer.resize()
     await mounted.settle()
-    expect(actionsShown()).toEqual(['toggle-paste', 'save', 'share-current'])
+    expect(actionsShown()).toEqual(['share-current', 'save'])
     expect(foldedLabels()).toEqual(['Copy diff', 'Capture'])
   })
 })

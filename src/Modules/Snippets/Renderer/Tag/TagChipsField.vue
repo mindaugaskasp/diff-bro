@@ -14,6 +14,8 @@ const props = withDefaults(
 )
 
 const field = reactive(useTagInput(props.store, props.initial))
+// The count is said once the cap is in sight.
+const CAP_SHOWN_FROM = MAX_TAGS - 5
 
 function keepInput(element: unknown): void {
   field.inputEl = element instanceof HTMLElement ? element : null
@@ -24,10 +26,7 @@ defineExpose(field)
 
 <template>
   <div class="tag-section">
-    <div class="field-label">
-      {{ $t('tagChipsField.tags') }}
-      <span class="hint">{{ $t('tagChipsField.upTo', { max: MAX_TAGS }) }}</span>
-    </div>
+    <div class="field-label">{{ $t('tagChipsField.tags') }}</div>
     <div
       class="tagfield"
       :class="{ ro: isReadOnly }"
@@ -66,7 +65,11 @@ defineExpose(field)
         @blur="field.onBlur"
       />
     </div>
-    <div v-if="!isReadOnly" class="cap" :class="{ full: !field.canAddMore }">
+    <div
+      v-if="!isReadOnly && field.tags.length >= CAP_SHOWN_FROM"
+      class="cap"
+      :class="{ full: !field.canAddMore }"
+    >
       {{ $t('tagChipsField.usedOf', { used: field.tags.length, max: MAX_TAGS })
       }}{{ field.canAddMore ? '' : $t('tagChipsField.removeOneFirst') }}
     </div>
@@ -78,12 +81,15 @@ defineExpose(field)
         v-for="suggested in field.suggestions"
         :key="suggested"
         type="button"
-        class="tag-chip sugg"
+        class="sugg sugg-word"
         :style="{ '--tc': field.colorFor(suggested) }"
         @mousedown.prevent
         @click="field.add(suggested)"
       >
-        <TagGlyph :color="store.colorOf(suggested)" />{{ suggested }}
+        <span class="tag-word">
+          <span class="tw-dot"></span>
+          <span class="tw-label">{{ suggested }}</span>
+        </span>
       </button>
     </div>
   </div>

@@ -45,10 +45,6 @@ const everyHours = computed({
         </option>
       </select>
     </label>
-    <p v-if="store.autoBackup" class="setting-note">
-      {{ $t('backupSettings.takenAfterASaveNever') }}
-    </p>
-
     <p v-if="latest" class="setting-note">
       {{
         $t(

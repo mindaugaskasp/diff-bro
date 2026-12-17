@@ -24,7 +24,8 @@ test('back on a comparison, the controls come back', async ({ page }) => {
   await expect(
     page.locator('.toolbar').getByRole('button', { name: 'File mode', exact: true })
   ).toBeEnabled()
+  // Nothing to change the drawing of until two texts are compared: the control keeps its place.
   await expect(
     page.locator('.toolbar').getByRole('button', { name: 'View', exact: true })
-  ).toBeEnabled()
+  ).toBeDisabled()
 })

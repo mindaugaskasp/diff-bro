@@ -51,7 +51,7 @@ const onKeydown = useSidebarNavKeys(
 
 <template>
   <nav ref="nav" class="sidebar-nav band" :aria-label="$t('sidebarNav.label')" @keydown="onKeydown">
-    <SegmentedControl v-model:picked="panel" :options="options" is-compact />
+    <SegmentedControl v-model:picked="panel" :options="options" is-compact has-picked-name />
   </nav>
 </template>
 

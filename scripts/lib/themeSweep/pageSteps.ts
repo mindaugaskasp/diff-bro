@@ -89,14 +89,11 @@ export async function clearComparison(page: Page): Promise<void> {
   await page.locator('.monaco-diff-editor, .waiting').waitFor({ state: 'detached' })
 }
 
-export async function openSettingsPage(page: Page, group: string, name: string): Promise<Locator> {
+export async function openSettingsPage(page: Page, name: string): Promise<Locator> {
   await pickMenuItem(page, 'File', 'Settings…')
   const dlg = page.getByRole('dialog', { name: 'Settings' })
   await dlg.waitFor()
-  const navEntry = dlg.locator('.settings-nav').getByRole('button', { name, exact: true })
-  if (!(await navEntry.isVisible()))
-    await dlg.getByRole('button', { name: group, exact: true }).click()
-  await navEntry.click()
+  await dlg.locator('.settings-nav').getByRole('button', { name, exact: true }).click()
   return dlg
 }
 
