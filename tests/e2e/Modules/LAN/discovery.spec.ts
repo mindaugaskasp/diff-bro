@@ -47,9 +47,16 @@ test('the Network page shows the name and the switches', async () => {
     expect(field.x).toBeGreaterThan(label.x + label.width)
     expect(field.width).toBeGreaterThan(300)
     await expect(settings.getByRole('checkbox', { name: 'Share on this network' })).toBeChecked()
+    await expect(settings.locator('.network-settings').getByRole('checkbox')).toHaveCount(3)
     await settings.getByRole('checkbox', { name: 'Share on this network' }).uncheck()
-    await expect(settings.getByRole('checkbox', { name: 'Show me to others' })).toBeDisabled()
+    await expect(settings.locator('.network-settings').getByRole('checkbox')).toHaveCount(1)
+    await expect(settings.locator('.network-settings .setting-note')).toHaveCount(1)
+    await expect(settings.getByTestId('lan-name')).toHaveCount(0)
     await expect(settings.getByText('People on this network')).toHaveCount(0)
+
+    await settings.getByRole('checkbox', { name: 'Share on this network' }).check()
+    await expect(settings.getByRole('checkbox', { name: 'Show me to others' })).toBeEnabled()
+    await expect(settings.getByTestId('lan-name')).toHaveValue(solo.name)
   } finally {
     await stop(solo)
   }

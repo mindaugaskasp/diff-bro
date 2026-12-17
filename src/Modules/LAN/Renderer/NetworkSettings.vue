@@ -32,36 +32,27 @@ function commitName(): void {
       {{ $t('lan.settings.share') }}
     </SettingToggle>
     <p class="setting-note">{{ $t('lan.settings.shareNote') }}</p>
-    <SettingToggle
-      :is-checked="store.isVisible"
-      :is-disabled="!store.isEnabled"
-      @change="store.update({ isVisible: $event })"
-    >
-      {{ $t('lan.settings.visible') }}
-    </SettingToggle>
-    <p class="setting-note">{{ $t('lan.settings.visibleNote') }}</p>
-    <SettingToggle
-      :is-checked="store.hasPopups"
-      :is-disabled="!store.isEnabled"
-      @change="store.update({ hasPopups: $event })"
-    >
-      {{ $t('lan.settings.popups') }}
-    </SettingToggle>
-    <p class="setting-note">{{ $t('lan.settings.popupsNote') }}</p>
-    <label class="name-row" :class="{ off: !store.isEnabled }">
-      <span class="name-label">{{ $t('lan.settings.name') }}</span>
-      <input
-        v-model="name"
-        type="text"
-        maxlength="64"
-        spellcheck="false"
-        :disabled="!store.isEnabled"
-        data-testid="lan-name"
-        @blur="commitName"
-        @keydown.enter="commitName"
-      />
-    </label>
     <template v-if="store.isEnabled">
+      <SettingToggle :is-checked="store.isVisible" @change="store.update({ isVisible: $event })">
+        {{ $t('lan.settings.visible') }}
+      </SettingToggle>
+      <p class="setting-note">{{ $t('lan.settings.visibleNote') }}</p>
+      <SettingToggle :is-checked="store.hasPopups" @change="store.update({ hasPopups: $event })">
+        {{ $t('lan.settings.popups') }}
+      </SettingToggle>
+      <p class="setting-note">{{ $t('lan.settings.popupsNote') }}</p>
+      <label class="name-row">
+        <span class="name-label">{{ $t('lan.settings.name') }}</span>
+        <input
+          v-model="name"
+          type="text"
+          maxlength="64"
+          spellcheck="false"
+          data-testid="lan-name"
+          @blur="commitName"
+          @keydown.enter="commitName"
+        />
+      </label>
       <h4>{{ $t('lan.settings.people') }}</h4>
       <p v-if="!store.isOnline" class="dialog-note">{{ $t('lan.settings.noNetwork') }}</p>
       <p v-else-if="!store.peers.length" class="dialog-note">{{ $t('lan.settings.noOne') }}</p>

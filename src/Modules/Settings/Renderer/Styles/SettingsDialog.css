@@ -128,15 +128,12 @@ h4:not(:first-child) {
   font-size: var(--font-sm);
   color: var(--text-meta);
 }
-/* Theme picker. A real grid, not wrapped chips: fourteen labels sized to their
-   own text ran 85px to 111px wide and wrapped 4·4·3·3 with a torn right edge
-   and no column to scan. `auto-fill` keeps the columns even at any dialog
-   width. The cell itself is ThemeTile.css. */
+/* Theme picker. A real grid, not wrapped chips: labels sized to their own text
+   wrapped ragged with no column to scan. Nine columns in the huge dialog, fewer
+   as it narrows. The cell itself is ThemeTile.css. */
 .theme-grid {
   display: grid;
-  /* Seven per group, so four columns leaves 4+3 rather than the 6+1 an
-     auto-fill of six produced. */
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
   gap: var(--space-2);
   margin-bottom: var(--space-2);
 }

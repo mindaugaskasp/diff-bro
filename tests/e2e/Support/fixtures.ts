@@ -211,7 +211,7 @@ export async function openSettingsPage(page: Page, name: string): Promise<Locato
   return dialog
 }
 
-// Settings edits are a draft: Save writes them, so Close then leaves without asking.
+// Settings edits are a draft: Save writes them, and Close alone would drop them.
 export async function saveSettings(page: Page): Promise<void> {
   const panel = page.locator('[data-tour="settings"]')
   const save = panel.locator(':scope > .dialog-actions .btn-primary')

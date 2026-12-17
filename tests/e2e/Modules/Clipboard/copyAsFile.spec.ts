@@ -134,7 +134,7 @@ async function addSnippet(
 
 async function copyAsFileItem(page: Page): Promise<Locator> {
   await docActions(page).getByRole('button', { name: 'More snippet actions' }).click()
-  return page.getByRole('menuitem', { name: 'Copy as file' })
+  return page.getByRole('menuitem', { name: 'Copy as File' })
 }
 
 test('copying a snippet as a file puts a real file on the clipboard', async ({ app, page }) => {

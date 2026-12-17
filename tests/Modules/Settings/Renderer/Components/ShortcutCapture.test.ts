@@ -82,6 +82,7 @@ describe('ShortcutCapture', () => {
     await capture.settle()
     expect(capture.findAll('.prompt')).toHaveLength(0)
     expect(main.registered).toEqual([])
+    expect(capture.emissions('capturing')).toEqual([[true], [false]])
   })
 
   it('stops capturing when the field loses focus', async () => {

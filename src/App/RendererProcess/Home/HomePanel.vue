@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RowMeta } from '../../../Modules/Snippets/renderer'
 import { namedTools } from '../../../Modules/TextTools/renderer'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import { ageOf } from '../../../Shared/Ui/Row/ageOf'
 import { t } from '../../../Shared/Ui/Locale/t'
-import HomeDeleteButton from './HomeDeleteButton.vue'
 import { homePins } from './homePins'
 import { homeRecent } from './homeRecent'
+import HomeRow from './HomeRow.vue'
 import { useHomeActions } from './useHomeActions'
-import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useToolsStore } from '../TextTools/useToolsStore'
 import { useVaultStore } from '../Vault/useVaultStore'
@@ -21,44 +18,42 @@ const snippets = useSnippetStore()
 const toolsStore = useToolsStore()
 const { openItem } = useHomeActions()
 
-const KIND_KEY = {
-  diff: 'homePanel.kind.diff',
-  received: 'homePanel.kind.received',
-  snippet: 'homePanel.kind.snippet'
-} as const
-
+const translate = (key: string): string => t(key)
 const query = computed(() => props.search.trim().toLowerCase())
 const pinned = computed(() =>
   homePins({
     diffs: vault.activeDiffs(),
     snippets: snippets.entries,
     tools: namedTools(toolsStore.rows, t),
-    query: query.value
+    query: query.value,
+    translate
   })
 )
+const hasPins = computed(() => pinned.value.rows.length + pinned.value.tools.length > 0)
 const recent = computed(() =>
   homeRecent({
     diffs: vault.activeDiffs(),
     snippets: snippets.entries,
     now: vault.now,
-    query: query.value
+    query: query.value,
+    pinned: new Set(pinned.value.rows.map((tile) => `${tile.kind}-${tile.id}`)),
+    translate
   })
 )
-const settings = useSettingsStore()
-const isEmpty = computed(() => pinned.value.length === 0 && recent.value.length === 0)
+const isEmpty = computed(() => !hasPins.value && recent.value.length === 0)
 </script>
 
 <template>
   <div class="home">
-    <section v-if="pinned.length" class="home-block">
+    <section v-if="hasPins" class="home-block">
       <h3 class="home-head">{{ $t('homePanel.pinned') }}</h3>
-      <div class="home-grid">
-        <div v-for="tile in pinned" :key="`${tile.kind}-${tile.id}`" class="home-item home-pin">
+      <HomeRow v-for="tile in pinned.rows" :key="`${tile.kind}-${tile.id}`" :tile="tile" />
+      <div v-if="pinned.tools.length" class="home-grid">
+        <div v-for="tile in pinned.tools" :key="tile.id" class="home-item home-pin">
           <button type="button" class="tile" :data-tip="tile.name" @click="openItem(tile)">
             <span class="glyph-well" :data-hue="tile.hue"><AppIcon :name="tile.icon" /></span>
             <span class="row-2-name">{{ tile.name }}</span>
           </button>
-          <HomeDeleteButton v-if="tile.kind !== 'tool'" :tile="tile" />
         </div>
       </div>
     </section>
@@ -67,22 +62,7 @@ const isEmpty = computed(() => pinned.value.length === 0 && recent.value.length 
       <h3 class="home-head">{{ $t('homePanel.recent') }}</h3>
       <template v-for="day in recent" :key="day.key">
         <h4 class="home-day">{{ $t(day.labelKey) }}</h4>
-        <div v-for="tile in day.tiles" :key="`${tile.kind}-${tile.id}`" class="home-item">
-          <button type="button" class="row-2 home-row" @click="openItem(tile)">
-            <span class="glyph-well" :data-hue="tile.hue"><AppIcon :name="tile.icon" /></span>
-            <span class="row-2-text">
-              <span class="row-2-name">{{ tile.name }}</span>
-              <RowMeta
-                :store="snippets"
-                :lead-key="KIND_KEY[tile.kind]"
-                :kind-key="tile.formatKey"
-                :tags="settings.showRowTags ? tile.tags : []"
-              />
-            </span>
-            <span class="home-age">{{ ageOf(tile.at) }}</span>
-          </button>
-          <HomeDeleteButton :tile="tile" />
-        </div>
+        <HomeRow v-for="tile in day.tiles" :key="`${tile.kind}-${tile.id}`" :tile="tile" />
       </template>
     </section>
 

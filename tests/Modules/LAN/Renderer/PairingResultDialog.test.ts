@@ -46,6 +46,12 @@ describe('PairingResultDialog', () => {
     expect(mounted.store.pairing).toBeNull()
   })
 
+  it('says whose pairing request was cancelled', () => {
+    const mounted = shown(requestAt('holder', 'cancelled'))
+    expect(mounted.find('.dialog h3').textContent).toBe('Request cancelled')
+    expect(mounted.find('.dialog-note').textContent).toBe('LAN pairing request cancelled from Ana.')
+  })
+
   it('closes from its own close button', () => {
     const mounted = shown(requestAt('holder', 'cancelled'))
     mounted.find('.dialog-close').click()

@@ -135,27 +135,52 @@ describe('SettingsDialog', () => {
     expect(useUiStore().showSettingsDialog).toBe(false)
   })
 
-  it('asks before closing over an unsaved change, and keeps editing when told to', async () => {
+  it.each([
+    [
+      'Close',
+      (): void => {
+        buttonNamed('Close').click()
+      }
+    ],
+    [
+      'the X',
+      (mounted: Mounted): void => {
+        mounted.find('.dialog-close').click()
+      }
+    ],
+    ['Escape', (): boolean => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))]
+  ])('drops an unsaved change on %s without asking, and closes', async (_way, leave) => {
     const mounted = await mountOn('storage')
     await keepSessionOff(mounted)
-    mounted.find('.dialog-close').click()
-    await mounted.settle()
-    expect(mounted.find('[aria-label="Save your settings?"]')).toBeInstanceOf(HTMLElement)
-    buttonNamed('Keep editing').click()
-    await mounted.settle()
-    expect(mounted.findAll('[aria-label="Save your settings?"]')).toEqual([])
-    expect(useUiStore().showSettingsDialog).toBe(true)
-  })
-
-  it('discards an unsaved change when told to', async () => {
-    const mounted = await mountOn('storage')
-    await keepSessionOff(mounted)
-    buttonNamed('Close').click()
-    await mounted.settle()
-    buttonNamed('Discard').click()
+    leave(mounted)
     await mounted.settle()
     expect(useUiStore().showSettingsDialog).toBe(false)
     expect(useSettingsStore().restoreSession).toBe(true)
+    expect(document.body.querySelectorAll('[role="dialog"]')).toHaveLength(1)
+  })
+
+  it('drops an unsaved change as a tour starts from it', async () => {
+    const mounted = await mountOn('storage')
+    await keepSessionOff(mounted)
+    buttonNamed('Tours').click()
+    await mounted.settle()
+    mounted.find('[data-tour-row="core"] button').click()
+    await mounted.settle()
+    expect(useSettingsStore().restoreSession).toBe(true)
+    expect(useOnboardingStore().running?.id).toBe('core')
+  })
+
+  it('leaves Escape to a shortcut being captured, and closes on the next one', async () => {
+    const mounted = await mountOn('shortcuts')
+    const field = mounted.find('.capture-field')
+    field.click()
+    await mounted.settle()
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    await mounted.settle()
+    expect(useUiStore().showSettingsDialog).toBe(true)
+    expect(field.classList.contains('capturing')).toBe(false)
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    expect(useUiStore().showSettingsDialog).toBe(false)
   })
 
   it('offers the desktop pane on Windows', async () => {

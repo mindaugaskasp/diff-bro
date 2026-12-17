@@ -17,8 +17,11 @@ const layers: ModalLayer[] = []
 // Escape and keeps Tab, whatever order the layers mounted in.
 function onKeydown(pressed: KeyboardEvent): void {
   const top = presentOf(layers.at(-1), 'a modal layer')
-  if (pressed.key === 'Escape') top.onEscape(pressed)
-  else if (pressed.key === 'Tab') trapTab(pressed, presentOf(top.panel.value, 'the modal panel'))
+  const panel = presentOf(top.panel.value, 'the modal panel')
+  if (pressed.key === 'Tab') trapTab(pressed, panel)
+  // An open popover inside the dialog closes on this Escape; the dialog waits for the next.
+  else if (pressed.key === 'Escape' && panel.querySelector('.popover') === null)
+    top.onEscape(pressed)
 }
 
 // A modal on the window's stack: it owns Escape and Tab while it is on top,

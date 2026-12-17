@@ -1,0 +1,55 @@
+.home-item {
+  position: relative;
+  min-width: 0;
+}
+.home-row {
+  width: calc(100% - 2 * var(--space-2));
+  margin: 0 var(--space-2);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.home-row:hover {
+  background: var(--row-hover);
+}
+.home-row:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.home-line {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.home-line .row-2-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--font-md);
+}
+.home-age {
+  flex: none;
+  font-size: var(--font-xs);
+  color: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+/* Overlaid on the name line where the age was, never reflowing the row. */
+.home-item :deep(.home-delete) {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  transform: translateY(calc(-50% - var(--space-2)));
+  visibility: hidden;
+}
+.home-item:hover :deep(.home-delete),
+.home-item:focus-within :deep(.home-delete) {
+  visibility: visible;
+}
+.home-item:hover .home-age,
+.home-item:focus-within .home-age {
+  visibility: hidden;
+}

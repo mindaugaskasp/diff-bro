@@ -16,7 +16,7 @@ const ended = computed(() => pairingEndText(props.pairing))
     :title="$t(ended.title, { name: pairing.name })"
     @close="store.dismissPairing()"
   >
-    <p v-if="ended.note" class="dialog-note">{{ $t(ended.note) }}</p>
+    <p v-if="ended.note" class="dialog-note">{{ $t(ended.note, { name: pairing.name }) }}</p>
     <template #actions>
       <span class="spacer" />
       <template v-if="ended.action">

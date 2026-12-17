@@ -58,7 +58,7 @@ test('Save as file writes what the tab shows to the path the user picks', async 
       })
     }, out)
     await more(page).click()
-    await page.getByRole('menuitem', { name: /Export as file/ }).click()
+    await page.getByRole('menuitem', { name: /Export as File/ }).click()
 
     await expect.poll(() => fileText(out)).toBe('unsaved but on screen')
     const options = await app.evaluate((): unknown => Reflect.get(globalThis, '__saveOpts'))
@@ -84,7 +84,7 @@ test('the File menu saves the snippet in front as a file too', async ({ app, pag
 test('a secret snippet cannot be saved or copied as a file', async ({ page }) => {
   await newSnippet(page, { name: 'Token', body: 'sk-live-xxxx', isSecret: true })
   await more(page).click()
-  await expect(page.getByRole('menuitem', { name: /Export as file/ })).toBeDisabled()
+  await expect(page.getByRole('menuitem', { name: /Export as File/ })).toBeDisabled()
 })
 
 function textFile(name: string, body: string): { dir: string; path: string } {

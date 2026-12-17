@@ -20,9 +20,6 @@ h4:not(:first-child) {
   gap: var(--space-3);
   margin-top: var(--space-1);
 }
-.name-row.off {
-  opacity: 0.5;
-}
 .name-label {
   flex: none;
   color: var(--text);

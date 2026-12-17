@@ -58,6 +58,16 @@
   font-size: var(--font-md);
   cursor: pointer;
 }
+/* A name that does not fit beside its icon wraps onto the row above it, and the icon's row is clipped. */
+.diff-tabs .tab:not(.active) .tab-open {
+  flex-wrap: wrap-reverse;
+  align-content: flex-end;
+  overflow: hidden;
+}
+.diff-tabs .tab:not(.active) .name {
+  height: 100%;
+  align-content: center;
+}
 /* A hairline between neighbours only — never a box per tab, which would fight
    the bar's own bottom rule. */
 .diff-tabs .tab + .tab {

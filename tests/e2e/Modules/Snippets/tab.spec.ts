@@ -1,5 +1,12 @@
 import type { Locator, Page } from '@playwright/test'
-import { docActions, editInPlace, expect, paneLabel, test } from '../../Support/fixtures.ts'
+import {
+  docActions,
+  editInPlace,
+  expect,
+  paneLabel,
+  snippetMoreMenu,
+  test
+} from '../../Support/fixtures.ts'
 import { focusEditor, typeInEditor } from '../../Support/monaco.ts'
 
 const tabStrip = (page: Page): Locator => page.getByRole('tablist', { name: 'Open comparisons' })
@@ -53,9 +60,8 @@ test('history docks beside the snippet once it has an earlier version', async ({
   await page.keyboard.press('End')
   await page.keyboard.type(' and v2')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
-  await docActions(page)
-    .getByRole('button', { name: /History/ })
-    .click()
+  await snippetMoreMenu(page).click()
+  await page.getByRole('menuitem', { name: 'History' }).click()
   await expect(page.getByRole('complementary', { name: /Versioned/ })).toBeVisible()
   await expect(view).toBeVisible()
 })

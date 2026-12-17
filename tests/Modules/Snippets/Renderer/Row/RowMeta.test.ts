@@ -1,13 +1,18 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 import RowMeta from '../../../../../src/Modules/Snippets/Renderer/Row/RowMeta.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
 import { openTagWorld } from '../Tag/tagWorld'
+import { layoutOf } from './layoutOf'
 
 const KNOWN = { work: { color: '#e9687e', rank: 1 } }
 
 const texts = (elements: readonly HTMLElement[]): string[] =>
   elements.map((element) => element.textContent.trim())
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe('RowMeta', () => {
   it('leads with the kind word and nothing else when the row has no blanks or tags', () => {
@@ -58,5 +63,34 @@ describe('RowMeta', () => {
     const meta = mountComponent(RowMeta, { store, kindKey: 'snippetRow.diagram', tags }, { pinia })
     expect(meta.findAll('.tag-word')).toHaveLength(3)
     expect(meta.findAll('.tw-more')).toEqual([])
+  })
+
+  it('drops a tag that would be cut, and counts it', async () => {
+    layoutOf({
+      available: 100,
+      boxes: { '.tag-word': { left: 40, width: 30 }, '.tw-size': { left: 0, width: 14 } }
+    })
+    const { store, pinia } = openTagWorld()
+    const tags = ['work', 'home', 'draft', 'old', 'misc']
+    const meta = mountComponent(RowMeta, { store, kindKey: 'snippetRow.diagram', tags }, { pinia })
+    await meta.settle()
+    expect(texts(meta.findAll('.tag-word'))).toEqual(['work'])
+    expect(meta.find('.tw-more').textContent).toBe('+4')
+    expect(meta.find('.tw-size').dataset['more']).toBe('+5')
+    expect(meta.root.textContent).not.toContain('+5')
+  })
+
+  it('fits its tags again when the words before them change', async () => {
+    const { store, pinia } = openTagWorld()
+    const props = { store, kindKey: 'snippetRow.diagram', tags: ['work', 'home'] }
+    const meta = mountComponent(RowMeta, props, { pinia })
+    layoutOf({
+      available: 100,
+      boxes: { '.tag-word': { left: 50, width: 30 }, '.tw-size': { left: 0, width: 14 } }
+    })
+    await meta.setProps({ note: '19h left' })
+    await meta.settle()
+    expect(texts(meta.findAll('.tag-word'))).toEqual(['work'])
+    expect(meta.find('.tw-more').textContent).toBe('+1')
   })
 })

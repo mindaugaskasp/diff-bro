@@ -52,7 +52,7 @@ test('every tool opens at one size, and its actions stay in view', async ({ page
 test('a tool whose result outgrows the window scrolls its body, not the dialog', async ({
   page
 }) => {
-  await page.setViewportSize({ width: 1100, height: 420 })
+  await page.setViewportSize({ width: 1100, height: 320 })
   await showPanel(page, 'tools')
   await page.locator('.tt-tile', { hasText: 'JSON' }).click()
   const dialog = page.getByRole('dialog', { name: 'JSON' })

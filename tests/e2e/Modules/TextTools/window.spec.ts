@@ -91,7 +91,9 @@ test('a drag that starts inside a tool and ends outside does not close it', asyn
 
 test('the JSON tool colours its input and its output', async ({ page }) => {
   const dialog = await openTool(page, 'JSON', 'JSON')
-  await dialog.getByRole('textbox', { name: 'JSON' }).fill('{"name":"billing","port":8080}')
+  await dialog
+    .getByRole('textbox', { name: 'JSON', exact: true })
+    .fill('{"name":"billing","port":8080}')
 
   await expect(dialog.locator('.tjs-in-field .syn-property').first()).toHaveText('"name"')
   await expect(dialog.locator('.tjs-text .syn-string').first()).toHaveText('"billing"')

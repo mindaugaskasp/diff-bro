@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { CliSettings } from '../../../Modules/Cli/renderer'
 import { zoomLabel } from '../../../Modules/Comparison/renderer'
 import { EmailSettings } from '../../../Modules/Mail/renderer'
@@ -12,7 +13,6 @@ import {
   SettingsBehaviour,
   SettingsLimits,
   SettingsNav,
-  SettingsUnsavedDialog,
   ShortcutCapture,
   StorageSettings
 } from '../../../Modules/Settings/renderer'
@@ -49,16 +49,17 @@ const draft = useSettingsDraft({
     shell.showSettingsDialog = false
   }
 })
-const { isDirty, asking } = draft
+const { isDirty } = draft
+const isCapturing = ref(false)
 </script>
 
 <template>
   <DialogShell
     size="huge"
     tour="settings"
-    :should-close-on-escape="false"
+    :should-close-on-escape="!isCapturing"
     :title="$t('settingsDialog.settings')"
-    @close="draft.requestClose()"
+    @close="draft.leave()"
   >
     <div class="settings-body">
       <SettingsNav :groups="groups" :page="page" data-tour="settings-nav" @page="showPage" />
@@ -78,7 +79,7 @@ const { isDirty, asking } = draft
 
         <ToursSettings
           v-else-if="page === 'tours'"
-          @take="(id) => draft.requestClose(() => tour.take(id))"
+          @take="(id) => draft.leave(() => tour.take(id))"
         />
 
         <section v-else-if="page === 'shortcuts'">
@@ -86,7 +87,11 @@ const { isDirty, asking } = draft
           <p class="dialog-note">
             {{ $t('settingsDialog.aFloatingSearchThatFinds') }}
           </p>
-          <ShortcutCapture :store="settings" :desk="shortcutDesk" />
+          <ShortcutCapture
+            :store="settings"
+            :desk="shortcutDesk"
+            @capturing="isCapturing = $event"
+          />
           <SettingToggle
             :is-checked="settings.quickLookCompact"
             @change="settings.setQuickLookCompact"
@@ -125,14 +130,13 @@ const { isDirty, asking } = draft
     </div>
 
     <template #actions>
-      <button class="btn btn-ghost" @click="draft.requestClose()">
+      <button class="btn btn-ghost" @click="draft.leave()">
         {{ $t('common.close') }}
       </button>
       <button class="btn btn-primary" :disabled="!isDirty" @click="draft.save()">
         {{ $t('settingsDialog.save') }}
       </button>
     </template>
-    <SettingsUnsavedDialog v-if="asking" @answer="draft.answer" />
   </DialogShell>
 </template>
 
