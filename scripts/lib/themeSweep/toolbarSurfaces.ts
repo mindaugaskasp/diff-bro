@@ -108,9 +108,8 @@ const newRow: Surface = {
   // Deleted, not retired: a leftover row shifts every later surface.
   close: async (page) => {
     await page.locator('.diff-tabs .tab.active .tab-close').click()
-    const row = page.locator('.row.is-new')
-    await row.hover()
-    await row.getByRole('button', { name: 'Delete' }).click()
+    await page.locator('.row.is-new').click({ button: 'right' })
+    await page.locator('.rcm').getByRole('menuitem', { name: 'Delete…' }).click()
     const dialog = page.getByRole('dialog', { name: 'Delete snippet?' })
     await dialog.getByRole('button', { name: 'Delete', exact: true }).click()
     await page.locator('.row.is-new').waitFor({ state: 'detached' })

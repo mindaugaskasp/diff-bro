@@ -43,24 +43,21 @@ const diffRowMore: Surface = {
     await save.getByLabel('Name', { exact: true }).fill(SAVED_NAME)
     await save.getByRole('button', { name: 'Save', exact: true }).click()
     await showPanel(page, 'diffs')
-    const row = page.locator('li.diff', { hasText: SAVED_NAME })
-    await row.hover()
-    await row.getByRole('button', { name: 'More actions' }).click()
-    await page.locator('.ctx').waitFor()
+    await page.locator('li.diff', { hasText: SAVED_NAME }).click({ button: 'right' })
+    await page.locator('.rcm').waitFor()
   },
   close: async (page) => {
-    await page.keyboard.press('Escape')
     const row = page.locator('li.diff', { hasText: SAVED_NAME })
-    await row.hover()
-    await row.getByRole('button', { name: 'Delete now' }).click()
+    await page.locator('.rcm').getByRole('menuitem', { name: 'Delete…' }).click()
     const ask = page.getByRole('dialog').filter({ hasText: SAVED_NAME })
     await ask.getByRole('button', { name: /^Delete/ }).click()
     await row.waitFor({ state: 'detached' })
     await clearComparison(page)
   },
   probes: {
-    'menu item': ['.ctx .ctx-item', TEXT],
-    'menu keyline': ['.ctx', SEPARATOR, 'border']
+    'menu item': ['.rcm .ctx-item:not(.rcm-danger)', TEXT],
+    'Delete… on the menu': ['.rcm .rcm-danger', TEXT],
+    'menu keyline': ['.rcm', SEPARATOR, 'border']
   }
 }
 

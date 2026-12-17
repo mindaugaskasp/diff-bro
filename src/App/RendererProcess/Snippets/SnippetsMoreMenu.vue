@@ -4,6 +4,7 @@ import ActionMenu from '../../../Shared/Ui/Menu/ActionMenu.vue'
 import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useCommands } from '../Command/useCommands'
+import { revealStore } from '../Vault/revealStore'
 import { useSnippetStore } from './useSnippetStore'
 
 // The Snippets header's rarer actions, behind ⋯ so the header shows only + (#144).
@@ -18,13 +19,15 @@ const choices = computed(() => [
     keys: `${MOD}+O`
   },
   { action: 'export', label: t('snippetsPanel.exportAllSnippetsToA'), icon: 'arrow-up' },
-  { action: 'import', label: t('snippetsPanel.importSnippetsFromAFile'), icon: 'arrow-down' }
+  { action: 'import', label: t('snippetsPanel.importSnippetsFromAFile'), icon: 'arrow-down' },
+  { action: 'reveal', label: t('showInFolder.label'), icon: 'folder' }
 ])
 
 function pick(action: string): void {
   if (action === 'open') run('open-file-as-snippet')
   else if (action === 'export') store.askExport({ all: true })
-  else store.isImportPending = true
+  else if (action === 'import') store.isImportPending = true
+  else revealStore('snippets')
 }
 </script>
 

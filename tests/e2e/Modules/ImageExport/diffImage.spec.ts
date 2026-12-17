@@ -34,8 +34,7 @@ async function saveDiff(
 async function openImageExport(page: Page, name: string): Promise<Locator> {
   const row = page.locator('li.diff', { hasText: name })
   await row.hover()
-  await row.getByRole('button', { name: 'More actions' }).click()
-  await page.getByRole('menuitem', { name: 'Export as image' }).click()
+  await row.getByRole('button', { name: 'Export as image' }).click()
   return page.getByRole('dialog', { name: 'Export as image' })
 }
 

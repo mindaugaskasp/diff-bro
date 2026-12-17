@@ -10,11 +10,7 @@ import {
 import { DiffImageDialog } from '../../../Modules/ImageExport/renderer'
 import { EmailHandoffDialog } from '../../../Modules/Mail/renderer'
 import { KeyboardShortcutsDialog } from '../../../Modules/Settings/renderer'
-import {
-  SnippetColorMenu,
-  SnippetDeleteDialog,
-  SnippetFillDialog
-} from '../../../Modules/Snippets/renderer'
+import { SnippetDeleteDialog, SnippetFillDialog } from '../../../Modules/Snippets/renderer'
 import { TabCloseDialog, TabEvictDialog } from '../../../Modules/Tabs/renderer'
 import { isMac } from '../../../Shared/Ui/Keyboard/isMac'
 import { MOD } from '../../../Shared/Ui/Keyboard/mod'
@@ -24,6 +20,7 @@ import EncryptDecryptDialog from '../TextTools/EncryptDecryptDialog.vue'
 import ErrorReportDialog from '../ErrorLog/ErrorReportDialog.vue'
 import PresentationExit from '../Presentation/PresentationExit.vue'
 import SaveDiffDialog from '../Vault/SaveDiffDialog.vue'
+import SavedDiffRowMenu from '../Vault/SavedDiffRowMenu.vue'
 import {
   AddTrustedKeyDialog,
   RemoveTrustedKeyDialog,
@@ -32,6 +29,7 @@ import {
 } from '../Sharing/sharingViews'
 import { fillDesk } from '../Snippets/snippetDesks'
 import SnippetPassphraseDialog from '../Snippets/SnippetPassphraseDialog.vue'
+import SnippetRowMenu from '../Snippets/SnippetRowMenu.vue'
 import RetagDiffDialog from '../Snippets/SnippetsRetagDiffDialog.vue'
 import TextToolDialog from '../TextTools/TextToolDialog.vue'
 import { lazyDialogs as LazyDialogs } from './lazyDialogs'
@@ -98,11 +96,15 @@ const openWith = useOpenWithStore()
   <AddTrustedKeyDialog v-if="share.pendingKey" />
   <TextToolDialog v-if="shell.textTool" :key="shell.textTool" :tool="shell.textTool" />
   <EncryptDecryptDialog v-if="shell.showCryptDialog" />
-  <SnippetColorMenu
-    v-if="shell.rowColorMenu"
-    :store="snippets"
-    :anchor="shell.rowColorMenu"
-    @close="shell.rowColorMenu = null"
+  <SnippetRowMenu
+    v-if="shell.rowMenu?.kind === 'snippet'"
+    :anchor="shell.rowMenu"
+    @close="shell.rowMenu = null"
+  />
+  <SavedDiffRowMenu
+    v-if="shell.rowMenu?.kind === 'diff'"
+    :anchor="shell.rowMenu"
+    @close="shell.rowMenu = null"
   />
   <SnippetPassphraseDialog v-if="snippets.pendingExport || snippets.isImportPending" />
   <SnippetDeleteDialog v-if="snippets.pendingDelete" :store="snippets" />

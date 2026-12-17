@@ -13,10 +13,8 @@ import {
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { injectRowReorder } from '../../../Shared/Ui/Row/injectRowReorder'
 import { rowKind } from '../../../Shared/Ui/Row/rowKind'
-import ShowInFolderButton from '../../../Shared/Ui/Control/ShowInFolderButton.vue'
 import { presentOf } from '../../../Shared/Kernel/presentOf'
-import { revealStore } from '../Vault/revealStore'
-import { colorMenuAnchor } from './colorMenuAnchor'
+import { rowMenuAnchor } from '../../../Shared/Ui/Menu/rowMenuAnchor'
 import { useSnippetRowActions } from './snippetComposables'
 import { useRowTags } from '../Sidebar/useRowTags'
 import { useSnippetStore } from './useSnippetStore'
@@ -57,9 +55,9 @@ const isUrl = computed(() => lang.value === 'url')
 const { shown: shownTags } = useRowTags(() => tagsOffSection(ownTags(props.entry), props.section))
 const colorHex = computed(() => rowColorHex(props.entry.color))
 const row = useTemplateRef<HTMLElement>('row')
-const openColorMenu = (pressed: MouseEvent): void => {
-  const anchor = colorMenuAnchor(pressed, presentOf(row.value, 'the snippet row'))
-  shell.rowColorMenu = { id: props.entry.id ?? '', ...anchor }
+const openMenu = (pressed: MouseEvent): void => {
+  const anchor = rowMenuAnchor(pressed, presentOf(row.value, 'the snippet row'))
+  shell.rowMenu = { kind: 'snippet', id: props.entry.id ?? '', ...anchor }
 }
 
 // Both payloads on one drag: the pane reads the compare type, a sibling row
@@ -81,7 +79,7 @@ function onDragStart(dragged: DragEvent): void {
     :style="colorHex ? { '--snip-color': colorHex } : null"
     :draggable="!isSecret(entry)"
     @dragstart="onDragStart($event)"
-    @contextmenu.prevent="openColorMenu($event)"
+    @contextmenu.prevent="openMenu($event)"
     @keydown="reorder.onRowKey($event, { group, index })"
     v-on="reorder.handlersFor(group, index)"
   >
@@ -162,15 +160,6 @@ function onDragStart(dragged: DragEvent): void {
         @click="copySnippet()"
       >
         <AppIcon name="copy" />
-      </button>
-      <ShowInFolderButton @reveal="revealStore('snippets')" />
-      <button
-        class="row-btn delete"
-        :data-tip="$t('snippetRow.delete')"
-        :aria-label="$t('snippetRow.delete')"
-        @click="store.requestDelete('snippet', entry.id ?? '', entry.name)"
-      >
-        <AppIcon name="trash" />
       </button>
     </span>
   </li>

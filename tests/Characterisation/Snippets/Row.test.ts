@@ -50,39 +50,49 @@ describe("a row's drag", () => {
   })
 })
 
-describe("a row's colour menu", () => {
-  it('offers six colours, then None, then Secret', () => {
-    const menu = openColorMenu(null)
-    expect(menu.colors).toEqual(['rose', 'amber', 'green', 'teal', 'blue', 'violet'])
-    expect([menu.clearIndex, menu.secretIndex]).toEqual([6, 7])
+describe("a row's menu", () => {
+  it('offers the row’s actions, six colours, None, Secret, then Delete', () => {
+    expect(openColorMenu(null).targets).toEqual([
+      'copy',
+      'favorite',
+      'export',
+      'color:rose',
+      'color:amber',
+      'color:green',
+      'color:teal',
+      'color:blue',
+      'color:violet',
+      'color:none',
+      'secret',
+      'delete'
+    ])
   })
 
-  it('opens with the cursor on what the row already is', () => {
-    expect(openColorMenu('green').cursor()).toBe(2)
-    expect(openColorMenu(null).cursor()).toBe(6)
-    expect(openColorMenu('puce').cursor()).toBe(6)
+  it('opens with the cursor on its first line, whatever the row wears', () => {
+    expect(openColorMenu('green').cursor()).toBe(0)
+    expect(openColorMenu(null).cursor()).toBe(0)
   })
 
   it('steps with the arrows and wraps at both ends, and jumps with Home and End', () => {
     const menu = openColorMenu('rose')
     menu.isKeyTaken('ArrowLeft')
-    expect(menu.cursor()).toBe(7)
+    expect(menu.cursor()).toBe(11)
     menu.isKeyTaken('ArrowRight')
     menu.isKeyTaken('ArrowDown')
     expect(menu.cursor()).toBe(1)
     menu.isKeyTaken('ArrowUp')
     expect(menu.cursor()).toBe(0)
     menu.isKeyTaken('End')
-    expect(menu.cursor()).toBe(7)
+    expect(menu.cursor()).toBe(11)
     menu.isKeyTaken('Home')
     expect(menu.cursor()).toBe(0)
   })
 
   it('applies the colour under the cursor on Enter or Space, and clears on None', () => {
     const menu = openColorMenu('rose')
-    menu.point(4)
+    menu.point(menu.targets.indexOf('color:blue'))
     menu.isKeyTaken('Enter')
-    menu.point(menu.clearIndex)
+    menu.point(menu.targets.indexOf('color:none'))
     menu.isKeyTaken(' ')
     expect(menu.picked).toEqual(['blue', null])
     expect(menu.asked).toEqual([])
@@ -90,18 +100,22 @@ describe("a row's colour menu", () => {
 
   it('clears the colour when the one the row already has is picked again', () => {
     const menu = openColorMenu('teal')
+    menu.point(menu.targets.indexOf('color:teal'))
     menu.isKeyTaken('Enter')
-    menu.choose('teal')
-    menu.choose('rose')
-    expect(menu.picked).toEqual([null, null, 'rose'])
+    menu.point(menu.targets.indexOf('color:rose'))
+    menu.isKeyTaken('Enter')
+    expect(menu.picked).toEqual([null, 'rose'])
   })
 
-  it('toggles Secret from its own target, and closes on Escape', () => {
+  it('takes Copy, Secret and Delete from their own lines, and closes on Escape', () => {
     const menu = openColorMenu(null)
-    menu.point(menu.secretIndex)
+    menu.isKeyTaken('Enter')
+    menu.point(menu.targets.indexOf('secret'))
+    menu.isKeyTaken('Enter')
+    menu.isKeyTaken('End')
     menu.isKeyTaken('Enter')
     menu.isKeyTaken('Escape')
-    expect(menu.asked).toEqual(['secret', 'close'])
+    expect(menu.asked).toEqual(['copy', 'secret', 'delete', 'close'])
     expect(menu.picked).toEqual([])
   })
 

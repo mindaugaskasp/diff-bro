@@ -817,20 +817,16 @@
     "openedFrom": "Opened from {folder} · not in your library yet"
   },
   "showInFolder": {
-    "label": "Show in folder",
-    "tip": "Show the encrypted file that holds your snippets"
+    "label": "Show in folder"
   },
   "savedDiffRow": {
-    "moreActions": "More actions",
     "exportAsImage": "Export as image",
     "editTags": "Edit tags",
     "shareAsSealedFile": "Share as sealed file",
-    "deleteNow": "Delete now",
     "verifiedTheSignatureMatchedA": "Verified — the signature matched a key you trust",
     "exportThisDiffAsA": "Export this diff as a picture (PNG)",
     "editThisDiffSTags": "Edit this diff's tags",
     "sealThisDiffForThe": "Seal this diff for the trusted people you pick",
-    "deleteThisSavedDiffNow": "Delete this saved diff now",
     "removeFromFavorites": "Remove from favorites",
     "pinToTheTop": "Pin to the top of the list",
     "unfavorite": "Unfavorite",
@@ -1045,7 +1041,6 @@
     "openLinkInBrowser": "Open link in browser",
     "openClaudeLink": "Open Claude link",
     "copyToClipboard": "Copy to clipboard",
-    "delete": "Delete",
     "diagram": "Diagram",
     "open": "Open",
     "unfavorite": "Unfavorite",
@@ -1872,6 +1867,18 @@
     "none": "No colour",
     "secret": "Secret",
     "secretTip": "Keep the contents masked everywhere; copying still works"
+  },
+  "rowMenu": {
+    "label": "Row actions",
+    "favorite": "Favorite",
+    "unfavorite": "Unfavorite",
+    "viewDiagram": "View Diagram",
+    "share": "Share…",
+    "exportAsFile": "Export as File…",
+    "editTags": "Edit Tags…",
+    "exportAsImage": "Export as Image…",
+    "showInFolder": "Show in Folder",
+    "delete": "Delete…"
   },
   "homePanel": {
     "pinned": "Pinned",

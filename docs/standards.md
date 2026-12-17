@@ -251,8 +251,8 @@ regression test from decoration.
    fenced the same way. `shell.showItemInFolder` has three call sites —
    `mailLent.ts`, which reveals the sealed file it just wrote; `src/App/MainProcess/ErrorLog/revealLog.ts`
    (`log:reveal`, which also uses `shell.openPath`); and `src/App/MainProcess/Vault/vault.ts`, which
-   lends it to the Vault module (`store:reveal`, Show in folder on a saved
-   diff or snippet row). `shell.openPath` has one more at `vault.ts`
+   lends it to the Vault module (`store:reveal`, Show in folder in the Snippets
+   panel's menu and a saved diff's row menu). `shell.openPath` has one more at `vault.ts`
    (`datadir:reveal`). In all of them the path is COMPUTED IN MAIN and the
    renderer names no file: `store:reveal` takes a store NAME, and
    `revealableStoreFile` (`src/Modules/Vault/Domain`)

@@ -19,8 +19,13 @@ export interface UiState {
   // What the palette lists: every menu command, or just the tools.
   paletteScope: 'all' | 'tools'
   mermaidView: MermaidView | null
-  // The snippet row's colour popover; both snippet shelves raise the one.
-  rowColorMenu: { readonly id: string; readonly x: number; readonly y: number } | null
+  // The context menu of a library row, opened where it was pressed.
+  rowMenu: {
+    readonly kind: 'snippet' | 'diff'
+    readonly id: string
+    readonly x: number
+    readonly y: number
+  } | null
   // The sidebar's filters, here because the tour drives both.
   sidebarQuery: string
   sidebarTags: string[]
