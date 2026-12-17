@@ -837,7 +837,7 @@
   "savedDiffs": {
     "dragToWidenTheSidebar": "Drag to widen the sidebar",
     "searchIn": {
-      "home": "Search everything",
+      "home": "Search everything, or # for a tag",
       "diffs": "Search diffs, or # for a tag",
       "snippets": "Search snippets, or # for a tag",
       "tools": "Find a tool",

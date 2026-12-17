@@ -125,6 +125,7 @@ describe('the one tag filter across the sidebar', () => {
     const tags = scene.sidebarTags()
     expect(tags.namesIn('snippets').toSorted()).toEqual(['db', 'ops'])
     expect(tags.namesIn('diffs')).toEqual(['release', 'ops'])
+    expect(tags.namesIn('home').toSorted()).toEqual(['db', 'ops', 'release'])
   })
 
   it('counts the rows of one list under each scope the search box offers', async () => {

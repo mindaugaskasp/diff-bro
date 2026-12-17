@@ -28,6 +28,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-1);
   padding: 0 var(--space-3);
+  margin-bottom: var(--space-1);
 }
 .home-pin {
   min-width: 0;

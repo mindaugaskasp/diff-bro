@@ -1,3 +1,4 @@
+import { hasMatchingTag } from '../../../Modules/Snippets/renderer'
 import { sidebarRecent } from '../../../Shared/Ui/Sidebar/sidebarRecent'
 import { type HomeEntry, homeEntryTile } from './homeEntryTile'
 import { homeEntryWords } from './homeEntryWords'
@@ -15,6 +16,8 @@ interface RecentSources {
   readonly snippets: readonly HomeEntry[]
   readonly now: number
   readonly query: string
+  // The sidebar's # scope; none lists every tag.
+  readonly tags: readonly string[]
   // The `kind-id` of each row Home already lists under Pinned.
   readonly pinned: ReadonlySet<string>
   readonly translate: (key: string) => string
@@ -32,16 +35,23 @@ const keptOf = (entry: HomeEntry): Kept => ({
   createdAt: entry.createdAt ?? 0
 })
 
-// The latest diffs and snippets that are not pinned, by local day, under Home's search.
+const EVERY_ROW = { limit: Number.POSITIVE_INFINITY }
+
+// The latest diffs and snippets that are not pinned, by local day. A search or
+// a # scope reads the whole library, not the latest few.
 export function homeRecent(sources: RecentSources): RecentDay[] {
+  const isScoped = (entry: Kept): boolean => hasMatchingTag(entry.tags, sources.tags)
+  const isSearching = sources.query !== '' || sources.tags.length > 0
   const days = sidebarRecent<Kept>({
-    diffs: sources.diffs.filter(
-      (entry) => !sources.pinned.has(`${entry.from ? 'received' : 'diff'}-${entry.id}`)
-    ),
+    diffs: sources.diffs
+      .filter(isScoped)
+      .filter((entry) => !sources.pinned.has(`${entry.from ? 'received' : 'diff'}-${entry.id}`)),
     snippets: sources.snippets
       .map(keptOf)
+      .filter(isScoped)
       .filter((entry) => !sources.pinned.has(`snippet-${entry.id}`)),
-    now: sources.now
+    now: sources.now,
+    ...(isSearching ? EVERY_ROW : {})
   })
   return days
     .map((day) => ({

@@ -22,7 +22,7 @@ export interface SidebarTags {
   readonly active: ComputedRef<readonly string[]>
   // Every tag of the diffs and the snippets, the most used first.
   readonly all: ComputedRef<SidebarTag[]>
-  // The tags one panel's rows carry, for the search box's # scope.
+  // The tags one panel's rows carry, for the search box's # scope; Home's rows are both kinds.
   readonly namesIn: (panel: string) => string[]
   // How many of one panel's rows sit under each # scope.
   readonly countsIn: (panel: string) => Map<string, number>
@@ -34,8 +34,12 @@ export interface SidebarTags {
 // sets: the union of the diffs' tags and the snippets'.
 export function useSidebarTags(store: SnippetStore, desk: SidebarDesk): SidebarTags {
   const snippetTags = (): readonly string[][] => store.entries.map((entry) => entry.tags)
+  const tagSets: Readonly<Record<string, () => readonly (readonly string[])[]>> = {
+    snippets: snippetTags,
+    home: () => [...desk.diffTags(), ...snippetTags()]
+  }
   const tagSetsIn = (panel: string): readonly (readonly string[])[] =>
-    panel === 'snippets' ? snippetTags() : desk.diffTags()
+    (tagSets[panel] ?? desk.diffTags)()
   const all = computed(() => {
     const counts = new Map<string, number>()
     for (const tag of [...desk.diffTags(), ...snippetTags()].flat()) {

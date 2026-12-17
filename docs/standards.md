@@ -732,7 +732,7 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   side bar read as a selection.
 - **A tile is an icon over its name, and nothing else at rest.** `.tile`
   (ui.css) is for a grid of destinations: the Tools panel and the tools pinned
-  to Home, three to a row. A pinned diff or snippet is a row there, the one it
+  to Home, three to a row, above its pinned rows. A pinned diff or snippet is a row there, the one it
   is everywhere else, and is left out of Recent (#319, D8): a third of the
   sidebar cut every saved name. It has no face, edge or shadow at rest (#144,
   Q7); the hue-tinted `.glyph-well` is its affordance. Colour lives in the well,

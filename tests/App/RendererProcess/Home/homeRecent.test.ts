@@ -32,6 +32,7 @@ const recentOf = (sources: Partial<Sources>): Days =>
     snippets: [],
     now: NOW,
     query: '',
+    tags: [],
     pinned: new Set(),
     translate,
     ...sources
@@ -61,6 +62,26 @@ describe("Home's recent rows", () => {
       tags: ['work'],
       at: NOW - HOUR
     })
+  })
+
+  it('list every row under a tag scope, however old, and only those', () => {
+    const many = Array.from({ length: 10 }, (_slot, place) =>
+      diff(`d${String(place)}`, NOW - place * HOUR)
+    )
+    const old = { ...diff('old', NOW - 400 * HOUR), tags: ['infra/prod'] }
+    const days = recentOf({ diffs: [...many, old], tags: ['infra'] })
+    expect(keysOf(days)).toEqual([['earlier', ['diff:old']]])
+    expect(keysOf(recentOf({ diffs: [...many, old] })).flatMap(([, rows]) => rows)).toHaveLength(8)
+  })
+
+  it('search the whole library, not only the latest eight', () => {
+    const many = Array.from({ length: 10 }, (_slot, place) =>
+      diff(`d${String(place)}`, NOW - place * HOUR)
+    )
+    const old = { ...diff('old', NOW - 400 * HOUR), name: 'needle in the stack' }
+    expect(keysOf(recentOf({ diffs: [...many, old], query: 'needle' }))).toEqual([
+      ['earlier', ['diff:old']]
+    ])
   })
 
   it("drop a day whose rows all miss Home's search", () => {

@@ -121,6 +121,20 @@ describe('SavedDiffs searching', () => {
     expect(snippetNames(mounted)).toEqual(['Alpha', 'Bravo'])
   })
 
+  it('scopes Home to a tag of either kind, picked after #', async () => {
+    const mounted = sidebar('home')
+    const homeNames = (): string[] =>
+      mounted.findAll('.home .row-2-name').map((name) => name.textContent)
+    expect(homeNames().toSorted()).toEqual(['Alpha', 'Bravo', 'Release'])
+    mounted.find('.hash-btn').click()
+    await mounted.settle()
+    const offered = mounted.findAll('.scope-list li .tw-label').map((tag) => tag.textContent)
+    expect(offered.toSorted()).toEqual(['ops', 'work'])
+    useUiStore().sidebarTags = ['ops']
+    await mounted.settle()
+    expect(homeNames()).toEqual(['Release'])
+  })
+
   it('scopes to a tag picked after #, and clears the scope', async () => {
     const mounted = sidebar('snippets')
     mounted.find('.hash-btn').click()

@@ -37,7 +37,15 @@ const keysOf = (tiles: readonly { kind: string; id: string }[]): string[] =>
   tiles.map((tile) => `${tile.kind}:${tile.id}`)
 
 function pinsOf(sources: Partial<Sources>): { rows: string[]; tools: string[] } {
-  const pins = homePins({ diffs: [], snippets: [], tools: [], query: '', translate, ...sources })
+  const pins = homePins({
+    diffs: [],
+    snippets: [],
+    tools: [],
+    query: '',
+    tags: [],
+    translate,
+    ...sources
+  })
   return { rows: keysOf(pins.rows), tools: keysOf(pins.tools) }
 }
 
@@ -58,9 +66,20 @@ describe("Home's pins", () => {
       snippets: [],
       tools: [],
       query: '',
+      tags: [],
       translate
     })
     expect(pins.rows[0]?.at).toBe(7)
+  })
+
+  it('keep the rows under a tag scope, and no tool, which has no tag', () => {
+    expect(
+      pinsOf({
+        diffs: [{ ...diff('d1', null), tags: ['infra/prod'] }, diff('d2', null)],
+        tools: [tool('t1')],
+        tags: ['infra']
+      })
+    ).toEqual({ rows: ['diff:d1'], tools: [] })
   })
 
   it('stop at six, rows first', () => {

@@ -30,7 +30,7 @@ const size = useSidebarResize()
 useVaultClock(vault)
 
 const panel = computed(() => settings.sidebarPanel)
-const isFilterable = computed(() => panel.value === 'diffs' || panel.value === 'snippets')
+const isFilterable = computed(() => ['home', 'diffs', 'snippets'].includes(panel.value))
 // A leading # is choosing a tag scope, not searching for "#…".
 const search = computed(() => (shell.sidebarQuery.startsWith('#') ? '' : shell.sidebarQuery))
 const toolsStore = useToolsStore()
@@ -80,7 +80,7 @@ const isSnapping = useSnapOnRepeat(() => settings.sidebarCollapsed)
         @close="managing = ''"
       />
       <div class="usb-scroll">
-        <HomePanel v-if="panel === 'home'" :search="search" />
+        <HomePanel v-if="panel === 'home'" :search="search" :tags="tags.active.value" />
         <DiffsPanel
           v-else-if="panel === 'diffs'"
           :search="search"
