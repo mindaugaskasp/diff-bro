@@ -66,6 +66,13 @@ const CASK_BODY = `
 end
 `
 
+export function manifestVersion(manifest: unknown): string {
+  const hasVersion = typeof manifest === 'object' && manifest !== null && 'version' in manifest
+  if (!hasVersion || typeof manifest.version !== 'string')
+    throw new Error('package.json names no version')
+  return manifest.version
+}
+
 export function caskText({ version, sha256 }: CaskRelease): string {
   return `${CASK_HEAD}  version "${version}"\n  sha256 "${sha256}"\n${CASK_BODY}`
 }

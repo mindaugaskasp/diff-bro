@@ -12,17 +12,14 @@ import { createHash } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { z } from '../src/Shared/Kernel/z.ts'
-import { REPO, asset, caskText } from './lib/homebrewCask.ts'
+import { REPO, asset, caskText, manifestVersion } from './lib/homebrewCask.ts'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
-const ManifestSchema = z.object({ version: z.string() })
 
 async function versionOf(args: readonly string[], localDmg: string | undefined): Promise<string> {
   const named = args.find((arg) => !arg.startsWith('--') && arg !== localDmg)
   if (named !== undefined) return named
-  const manifest: unknown = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
-  return ManifestSchema.parse(manifest).version
+  return manifestVersion(JSON.parse(await readFile(join(root, 'package.json'), 'utf8')))
 }
 
 async function fetchReleaseBytes(url: string, version: string): Promise<Buffer> {
