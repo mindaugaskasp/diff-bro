@@ -112,14 +112,16 @@ const snippetHistory: Surface = {
   open: async (page) => {
     await openReviewSnippet(page)
     const actions = page.locator('#toolbar-doc-actions')
-    const history = actions.getByRole('button', { name: 'History', exact: true })
-    if (!(await history.isEnabled())) {
+    await actions.getByRole('button', { name: 'More snippet actions' }).click()
+    await page.getByRole('menuitem', { name: 'History' }).click()
+    await page.locator('.hist-band .hb-text').waitFor()
+    if ((await page.locator('.hist-version').count()) < 2) {
       await page.locator('.snippet-doc:visible').locator('.editor').click()
       await page.keyboard.press('ControlOrMeta+End')
       await page.keyboard.type(' ')
       await actions.getByRole('button', { name: 'Save', exact: true }).click()
+      await page.locator('.hist-version').nth(1).waitFor()
     }
-    await history.click()
     await page.locator('.hist-version').last().click()
     await page.locator('.hist-band .btn').first().waitFor()
   },

@@ -100,8 +100,7 @@ describe('SnippetDocument: history', () => {
       editing: { id: 'sn-1' },
       entries: [savedSnippet({ history: [{ savedAt: 1, iv: 'iv', data: 'older' }] })]
     })
-    actionNamed(mounted, 'History').click()
-    await mounted.settle()
+    await pickMenuRow(mounted, 'History')
     expect(mounted.findAll('aside.hist-panel')).toHaveLength(1)
     mounted.find('.hist-head button').click()
     await mounted.settle()

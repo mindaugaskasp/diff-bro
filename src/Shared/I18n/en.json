@@ -982,9 +982,9 @@
   },
   "snippetEditorActions": {
     "aPictureOfThisSnippet": "A picture of this snippet, as the app draws it",
-    "copyAsFile": "Copy as file",
+    "copyAsFile": "Copy as File",
     "copiedAsFile": "Copied as a file.",
-    "saveAsFile": "Export as file…",
+    "saveAsFile": "Export as File…",
     "moreActions": "More snippet actions",
     "capture": "Capture",
     "showTheContents": "Show the contents",
@@ -993,7 +993,6 @@
     "hide": "Hide",
     "copyTheContents": "Copy the contents to the clipboard",
     "history": "History",
-    "historyTip": "Every past edit, each diffed against the one before it",
     "repair": "Repair"
   },
   "snippetHistoryDialog": {

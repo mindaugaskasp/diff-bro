@@ -28,7 +28,7 @@ test('exporting into a folder that cannot be written says so, and writes nothing
     await typeInEditor(doc, 'kept on screen')
     await stubSaveDialog(app, out)
     await docActions(page).getByRole('button', { name: 'More snippet actions' }).click()
-    await page.getByRole('menuitem', { name: /Export as file/ }).click()
+    await page.getByRole('menuitem', { name: /Export as File/ }).click()
     await expect(
       page.getByText('Couldn’t write the file there. Choose a folder you can save to.')
     ).toBeVisible()
