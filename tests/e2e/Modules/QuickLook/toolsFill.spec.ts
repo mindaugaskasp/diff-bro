@@ -13,21 +13,21 @@ async function summon(app: ElectronApplication, page: Page): Promise<Page> {
   return launcher
 }
 
-async function enterTool(launcher: Page, alias: string): Promise<void> {
-  await launcher.locator('.ql-input').fill(alias)
+async function enterTool(launcher: Page, name: string): Promise<void> {
+  await launcher.locator('.ql-input').fill(name)
   await expect(
-    launcher.locator('.ql-res:not(.ql-res-create)', { hasText: alias }).first()
+    launcher.locator('.ql-res:not(.ql-res-create)', { hasText: name }).first()
   ).toBeVisible()
   await launcher.locator('.ql-input').press('ArrowRight')
-  await expect(launcher.locator('.qc-name')).toHaveText(alias)
+  await expect(launcher.locator('.qc-name')).toHaveText(name)
 }
 
 const IN_LAUNCHER = { bodySelector: '.qc-panel', rootSelector: ':scope > *' }
 
 for (const tool of FILLING_TOOLS) {
-  test(`${tool.alias} fills the launcher`, async ({ app, page }) => {
+  test(`${tool.tile} fills the launcher`, async ({ app, page }) => {
     const launcher = await summon(app, page)
-    await enterTool(launcher, tool.alias)
+    await enterTool(launcher, tool.tile)
     await fillFields(launcher.locator('.qc-panel'), tool.fields)
     for (const box of tool.boxes) await expect(launcher.locator(box).first()).toBeVisible()
     const fill = await launcher.evaluate(measureFill, { ...IN_LAUNCHER, boxes: tool.boxes })

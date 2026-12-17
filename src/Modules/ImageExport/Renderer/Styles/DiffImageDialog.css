@@ -27,11 +27,3 @@
   color: var(--warning-text);
   border-radius: var(--radius-sm);
 }
-
-/* The three actions read as one set: equal columns, sized by the widest label. */
-.export-actions {
-  display: grid;
-  grid-auto-columns: 1fr;
-  grid-auto-flow: column;
-  gap: var(--space-2);
-}

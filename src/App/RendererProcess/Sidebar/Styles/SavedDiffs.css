@@ -45,22 +45,12 @@
   padding: 0 var(--space-3) var(--space-2);
   background: var(--bg-panel);
 }
-/* Section toggles — independent pills (MULTI-select), so several can be on at
-   once. "On" fills accent-tinted; "off" is a quiet outline. All + ★ are helpers,
-   set slightly apart with a divider. */
-/* The search field and its one modifier share one row. */
 .usb-find {
   flex: none;
-  gap: var(--space-2);
 }
 .usb-find > :first-child {
   flex: 1 1 auto;
   min-width: 0;
-}
-/* The one control beside the search box (Tools: the tools palette), flat like
-   every header affordance: a boxed twin of the field read as a second search. */
-.usb-star {
-  flex: 0 0 auto;
 }
 .usb-scroll {
   flex: 1;

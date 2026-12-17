@@ -98,11 +98,7 @@
   overflow: auto;
   white-space: pre;
 }
+/* Clear of the floating ShortcutBar on the same bottom edge. */
 .actions {
-  display: flex;
-  gap: 10px;
-  /* Centered under the two equal-width panes, and clear of the floating
-     ShortcutBar that centers on the same bottom edge. */
-  justify-content: center;
   margin-bottom: 44px;
 }

@@ -13,13 +13,14 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 860 })
 })
 
-test('the snippet head ends on the sidebar search band', async ({ page }) => {
+test('the snippet head is taller than the sidebar search band, by two fifths', async ({ page }) => {
   await showPanel(page, 'snippets')
   await page.locator('.snippets-section .row').first().click()
   const doc = page.getByRole('region', { name: 'Snippet', exact: true })
-  const head = await bottomOf(doc.locator('.doc-head'))
+  const head = await boxOf(doc.locator('.doc-head'))
+  expect(head.height).toBe(69)
   await showPanel(page, 'home')
-  expect(head).toBe(await bottomOf(topBand(page)))
+  expect(Math.round(head.y + head.height)).toBe((await bottomOf(topBand(page))) + 20)
 })
 
 const addTags = async (doc: Locator, tags: readonly string[]): Promise<void> => {
@@ -41,7 +42,7 @@ test('three tags show, and the rest wait behind a +N that lists them all', async
   await expect(more).toHaveCount(0)
 
   await addTags(doc, ['delta', 'echo', 'foxtrot', 'golf', 'hotel-long-tag-name'])
-  expect((await boxOf(head)).height).toBe(49)
+  expect((await boxOf(head)).height).toBe(69)
   await expect(head.locator('.tag-row > .etag:visible')).toHaveCount(3)
   await expect(more).toHaveText('+5')
   await more.click()
@@ -76,7 +77,7 @@ test('the bar is a quiet title over its tags, part of the document', async ({ pa
     }
   })
   expect(shape).toMatchObject({
-    size: '13px',
+    size: '16px',
     weight: '600',
     isTagsBelow: true,
     rule: '0px',

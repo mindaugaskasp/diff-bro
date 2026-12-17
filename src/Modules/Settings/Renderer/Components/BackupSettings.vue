@@ -66,9 +66,10 @@ const everyHours = computed({
         :label="$t('backupSettings.olderThan')"
         :options="ages"
       />
-      <button class="btn btn-sm" :disabled="isBusy || !stale.length" @click="prune(Number(age))">
+      <button v-if="stale.length" class="btn btn-sm" :disabled="isBusy" @click="prune(Number(age))">
         {{ pruneLabel }}
       </button>
+      <span v-else class="prune-none">{{ $t('backupSettings.nothingThatOld') }}</span>
     </div>
 
     <div v-if="backups.length" class="restore">

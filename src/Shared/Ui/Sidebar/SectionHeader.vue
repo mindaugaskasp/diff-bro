@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// The title band at the top of a sidebar panel.
+// The title row at the top of a sidebar panel, as tall as its controls.
 withDefaults(defineProps<{ title: string; count?: number | null }>(), { count: null })
 const slots = defineSlots<{ title?: () => unknown; actions?: () => unknown }>()
 </script>
 
 <template>
-  <div class="head section-head band band-row">
+  <div class="head section-head band">
     <slot name="title">
       <span class="section-title">{{ title }}</span>
       <span v-if="count !== null" class="count-chip">{{ count }}</span>

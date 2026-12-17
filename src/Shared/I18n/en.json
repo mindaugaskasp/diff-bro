@@ -57,11 +57,11 @@
   "menu": {
     "file": {
       "title": "File",
-      "openLeft": "Open Left",
-      "openRight": "Open Right",
+      "openLeft": "Open Left…",
+      "openRight": "Open Right…",
       "openAsSnippet": "Open File as Snippet…",
-      "save": "Save",
-      "share": "Share",
+      "save": "Save…",
+      "share": "Share…",
       "import": "Import",
       "importShared": "Shared Diff…",
       "importSnippets": "Snippets…",
@@ -126,18 +126,7 @@
       "format": "Format",
       "generate": "Generate",
       "inspect": "Inspect",
-      "secure": "Secure",
-      "base64": "Base64",
-      "url": "URL Encode / Decode",
-      "json": "JSON",
-      "xml": "XML",
-      "lines": "Lines",
-      "uuid": "UUID",
-      "epoch": "Epoch / Date",
-      "checksum": "Checksum / Hash",
-      "jwt": "JWT Decode",
-      "regex": "Regex Tester",
-      "encryptDecrypt": "Encrypt / Decrypt"
+      "secure": "Secure & Apply"
     },
     "help": {
       "title": "Help",
@@ -327,21 +316,16 @@
     "section": {
       "all": "All tools",
       "recent": "Recent",
-      "other": "Other tools",
-      "searchEveryTool": "Search every tool"
+      "other": "Other tools"
     },
     "fallbackTitle": "Tools",
     "alias": {
-      "base64": "Base64",
       "jwt": "JWT Decode",
-      "url": "URL",
+      "url": "URL Encode / Decode",
       "epoch": "Epoch / Date",
-      "json": "JSON",
-      "xml": "XML",
-      "uuid": "UUID",
-      "lines": "Lines",
-      "hash": "Checksum",
-      "regex": "Regex"
+      "hash": "Checksum / Hash",
+      "regex": "Regex Tester",
+      "crypt": "Encrypt / Decrypt"
     }
   },
   "palette": {
@@ -494,7 +478,7 @@
     "presentation": "Present"
   },
   "backupSettings": {
-    "olderThan": "Older than",
+    "olderThan": "Delete backups older than",
     "backups": "Backups",
     "keepsARollingCopyOf": "A rolling copy of your snippets and kept diffs.",
     "backUpAutomatically": "Back up automatically",
@@ -1252,7 +1236,22 @@
     "replacement": "Replacement",
     "firstMatchesOnly": "first matches only",
     "tooSlow": "this pattern is too slow on this input — stopped early",
-    "flagTip": "Flag {flag}",
+    "flag": {
+      "global": "global",
+      "ignoreCase": "ignore case",
+      "multiline": "multiline",
+      "dotAll": "dot matches newline",
+      "unicode": "unicode",
+      "sticky": "sticky"
+    },
+    "flagTip": {
+      "global": "Global — find every match",
+      "ignoreCase": "Ignore case — A matches a",
+      "multiline": "Multiline — ^ and $ match at every line",
+      "dotAll": "Dot matches newline — . also matches a line break",
+      "unicode": "Unicode — match whole code points",
+      "sticky": "Sticky — match only where the last match ended"
+    },
     "replacePlaceholder": "Replace with… ($1, $<name>)"
   },
   "toolUrl": {
@@ -1520,8 +1519,7 @@
       "clearSearch": "Clear search",
       "publicKeysOfPeopleYou": "Public keys of people you can share sealed diffs with. Give a key an email address to email its diffs from here.",
       "addKey": "Add key…",
-      "noKeysYet": "No trusted keys yet. Add someone’s {ext} (or drop it onto the window).",
-      "noKeyMatches": "No key matches “{q}”."
+      "noKeysYet": "No trusted keys yet. Add someone’s {ext} (or drop it onto the window)."
     }
   },
   "copyAsFile": {
@@ -1893,7 +1891,6 @@
     "pinned": "Pinned",
     "recent": "Recent",
     "empty": "Empty",
-    "noSearchResults": "Nothing matches that search.",
     "day": {
       "today": "Today",
       "yesterday": "Yesterday",
@@ -1924,7 +1921,7 @@
   "claude": {
     "settings": {
       "title": "Claude",
-      "enable": "Enable Claude MCP connection",
+      "enable": "Let Claude apps on this computer use Diff Bro",
       "warningTitle": "Before you turn this on",
       "warningRead": "Claude can read the snippets and saved diffs you allow below. Your Claude app sends what it reads to Anthropic.",
       "warningNever": "Secret snippets and diffs you received are never shared.",

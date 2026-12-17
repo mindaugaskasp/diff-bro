@@ -61,13 +61,16 @@ describe('BackupSettings', () => {
     const shown = mountComponent(BackupSettings, { store, shelf: main.shelf })
     await shown.settle()
     expect(hints(shown)).toEqual(['Last backup 1d ago · 3 kept · 3.0 KB on disk.'])
+    expect(shown.find('.prune .seg-label').textContent).toBe('Delete backups older than')
     expect(buttonNamed(shown, 'Delete 2 backups (2.0 KB)').hasAttribute('disabled')).toBe(false)
+    expect(shown.findAll('.prune-none')).toEqual([])
     buttonNamed(shown, '2 weeks').click()
     await shown.settle()
     buttonNamed(shown, 'Delete 1 backup (1.0 KB)').click()
     await shown.settle()
     expect(main.asked).toEqual(['prune 14'])
-    expect(buttonNamed(shown, 'Nothing that old').hasAttribute('disabled')).toBe(true)
+    expect(shown.find('.prune-none').textContent.trim()).toBe('Nothing that old')
+    expect(shown.findAll('.prune .btn')).toEqual([])
   })
 
   it('says a backup taken this minute was taken just now', async () => {

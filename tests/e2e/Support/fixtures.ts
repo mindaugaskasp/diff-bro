@@ -325,7 +325,7 @@ export async function pickSide(
   ...[app, side, filePath]: [ElectronApplication, 'left' | 'right', string | readonly string[]]
 ): Promise<void> {
   await stubOpenDialog(app, filePath)
-  await clickAppMenuItem(app, side === 'left' ? 'Open Left' : 'Open Right')
+  await clickAppMenuItem(app, side === 'left' ? 'Open Left…' : 'Open Right…')
 }
 
 export async function openSide(

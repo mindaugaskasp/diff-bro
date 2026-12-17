@@ -8,9 +8,6 @@
 .band-row {
   min-height: var(--band-row);
 }
-.head-band {
-  height: var(--head-band);
-}
 /* A drag region swallows the pointer, so every control inside opts back out. */
 .drag-band {
   -webkit-app-region: drag;
@@ -1303,8 +1300,7 @@ button.tag-chip:hover .usb-tct {
   cursor: default;
 }
 .ctx-item.danger:not(:disabled) {
-  color: var(--accent-ink);
-  font-weight: 600;
+  color: var(--danger-ink);
 }
 .ctx-item:focus-visible {
   outline: none;

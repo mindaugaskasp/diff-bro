@@ -31,13 +31,11 @@ export function useBackupPrune(backups: Ref<readonly BackupCopy[]>): BackupPrune
     usedBytes: computed(() => backupBytes(backups.value)),
     stale,
     pruneLabel: computed(() =>
-      stale.value.length === 0
-        ? t('backupSettings.nothingThatOld')
-        : t(
-            'backupSettings.deleteStale',
-            { size: byteSize(backupBytes(stale.value)) },
-            stale.value.length
-          )
+      t(
+        'backupSettings.deleteStale',
+        { size: byteSize(backupBytes(stale.value)) },
+        stale.value.length
+      )
     )
   }
 }

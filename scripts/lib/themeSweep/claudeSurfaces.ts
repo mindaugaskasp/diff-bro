@@ -9,7 +9,7 @@ const claudeSettings: Surface = {
   name: 'claude-settings',
   open: async (page) => {
     const dlg = await openClaudePane(page)
-    const master = dlg.getByLabel('Enable Claude MCP connection')
+    const master = dlg.getByLabel('Let Claude apps on this computer use Diff Bro')
     if (await master.isChecked()) await master.uncheck()
     await master.check()
     await dlg.getByRole('alertdialog').waitFor()
@@ -21,6 +21,7 @@ const claudeSettings: Surface = {
   probes: {
     intro: ['.claude-settings .dialog-note', TEXT],
     'checkbox label': ['.claude-settings .setting-toggle span', TEXT],
+    'switch note': ['.claude-settings .setting-note', TEXT],
     'warning title': ['.claude-warning-title', TEXT],
     'warning text': ['.claude-warning li', TEXT]
   }
@@ -30,7 +31,7 @@ const claudeConnect: Surface = {
   name: 'claude-connect',
   open: async (page) => {
     const dlg = await openClaudePane(page)
-    const master = dlg.getByLabel('Enable Claude MCP connection')
+    const master = dlg.getByLabel('Let Claude apps on this computer use Diff Bro')
     if (!(await master.isChecked())) {
       await master.check()
       await dlg
@@ -41,7 +42,7 @@ const claudeConnect: Surface = {
     await dlg.locator('.app-row').first().waitFor()
   },
   close: async (page) => {
-    await page.getByLabel('Enable Claude MCP connection').uncheck()
+    await page.getByLabel('Let Claude apps on this computer use Diff Bro').uncheck()
     await closeSettingsDialog(page)
   },
   probes: {

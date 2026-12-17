@@ -6,6 +6,8 @@ export interface Tool {
   // The catalogue key of its one-word action.
   readonly kindKey: string
   readonly descKey: string
+  // An older, longer name: a search finds the tool by it, and nothing shows it.
+  readonly aliasKey?: string
   // The menu action that opens it.
   readonly action: string
 }

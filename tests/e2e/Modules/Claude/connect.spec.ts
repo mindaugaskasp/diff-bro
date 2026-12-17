@@ -25,7 +25,7 @@ fi
 
 async function openClaudeSettings(page: Page): Promise<Locator> {
   const dialog = await openSettingsPage(page, 'Claude')
-  await dialog.getByLabel('Enable Claude MCP connection').check()
+  await dialog.getByLabel('Let Claude apps on this computer use Diff Bro').check()
   await dialog.getByRole('alertdialog').getByRole('button', { name: 'Enable', exact: true }).click()
   return dialog
 }

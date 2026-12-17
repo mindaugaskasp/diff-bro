@@ -57,7 +57,7 @@ const toursPage: Surface = {
     'glyph on its well': ['.tour-row .glyph-well', TEXT],
     done: ['.tour-row .tr-state', TEXT],
     'new badge': ['.tour-row .new-badge', TEXT],
-    'sub-heading': ['.tours-settings .ts-sub', TEXT],
+    'sub-heading': ['.tours-settings h4:not(:first-child)', TEXT],
     'start button': ['.tour-row .btn', TEXT],
     'start face, hovered': ['.tour-row .btn', HOVER_STEP, 'step', 'hover'],
     'start label, hovered': ['.tour-row .btn', TEXT, 'text', 'hover'],

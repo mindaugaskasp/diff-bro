@@ -165,6 +165,7 @@ defineExpose({
     :aria-label="$t('common.save')"
     @click="emit('save')"
   >
+    <AppIcon name="save" />
     {{ $t('common.save') }}
   </button>
 </template>

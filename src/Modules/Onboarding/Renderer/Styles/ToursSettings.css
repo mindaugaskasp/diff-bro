@@ -8,13 +8,8 @@
   font-size: var(--font-sm);
   color: var(--text-meta);
 }
-.ts-sub {
+.tours-settings h4:not(:first-child) {
   margin: var(--space-4) 0 var(--space-1);
-  font-size: var(--font-xs);
-  font-weight: 500;
-  color: var(--text-meta);
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
 }
 .ts-bring-back {
   display: flex;

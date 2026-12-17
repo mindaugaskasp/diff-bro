@@ -189,7 +189,7 @@ describe('tool rows', () => {
   it('does not change the registry', () => {
     toolRows(['json'])
     toolPaletteItems(['uuid'])
-    expect(TOOLS.every((tool) => Object.keys(tool).length === 6)).toBe(true)
+    expect(TOOLS.some((tool) => 'isPinned' in tool || 'sectionKey' in tool)).toBe(false)
   })
 })
 

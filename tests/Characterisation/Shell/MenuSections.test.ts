@@ -120,23 +120,29 @@ describe('the Security menu', () => {
 
 describe('the Tools menu', () => {
   it('follows the Tools panel’s job groups', () => {
-    expect(shapesOf(toolsMenu(send))).toEqual(['Encode', 'Format', 'Generate', 'Inspect', 'Secure'])
+    expect(shapesOf(toolsMenu(send))).toEqual([
+      'Encode',
+      'Format',
+      'Generate',
+      'Inspect',
+      'Secure & Apply'
+    ])
   })
 
   it('sends each tool', () => {
     expect(commandsOf(toolsMenu(send))).toEqual([
       { path: 'Tools ▸ Encode ▸ Base64', accelerator: 'CmdOrCtrl+Shift+B', sends: 'tools-base64' },
-      { path: 'Tools ▸ Encode ▸ URL Encode / Decode', accelerator: null, sends: 'tools-url' },
+      { path: 'Tools ▸ Encode ▸ URL', accelerator: null, sends: 'tools-url' },
       { path: 'Tools ▸ Format ▸ JSON', accelerator: 'CmdOrCtrl+Shift+J', sends: 'tools-json' },
       { path: 'Tools ▸ Format ▸ XML', accelerator: 'CmdOrCtrl+Shift+M', sends: 'tools-xml' },
       { path: 'Tools ▸ Format ▸ Lines', accelerator: 'CmdOrCtrl+Shift+R', sends: 'tools-lines' },
       { path: 'Tools ▸ Generate ▸ UUID', accelerator: 'CmdOrCtrl+Shift+U', sends: 'tools-uuid' },
-      { path: 'Tools ▸ Generate ▸ Epoch / Date', accelerator: null, sends: 'tools-epoch' },
-      { path: 'Tools ▸ Generate ▸ Checksum / Hash', accelerator: null, sends: 'tools-hash' },
-      { path: 'Tools ▸ Inspect ▸ JWT Decode', accelerator: null, sends: 'tools-jwt' },
-      { path: 'Tools ▸ Inspect ▸ Regex Tester', accelerator: null, sends: 'tools-regex' },
+      { path: 'Tools ▸ Generate ▸ Epoch', accelerator: null, sends: 'tools-epoch' },
+      { path: 'Tools ▸ Generate ▸ Checksum', accelerator: null, sends: 'tools-hash' },
+      { path: 'Tools ▸ Inspect ▸ JWT', accelerator: null, sends: 'tools-jwt' },
+      { path: 'Tools ▸ Inspect ▸ Regex', accelerator: null, sends: 'tools-regex' },
       {
-        path: 'Tools ▸ Secure ▸ Encrypt / Decrypt',
+        path: 'Tools ▸ Secure & Apply ▸ Encrypt',
         accelerator: 'CmdOrCtrl+Shift+X',
         sends: 'tools-crypt'
       }

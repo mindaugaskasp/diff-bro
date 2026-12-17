@@ -696,7 +696,7 @@ a directory move passes CI while silently removing enforcement.
   face and a visible keyline.
 - **Type is one stack and three weights.** `-apple-system, 'Segoe UI',
 system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
-  `--font-xs` 11px. Weights are 600 for titles, headings and the primary
+  `--font-xs` 11px; a snippet's title alone is `--font-xl` 16px. Weights are 600 for titles, headings and the primary
   button, 500 for button, tool and tab labels, and 400 for rows and body text.
   Never a fourth weight: 640, 650 and 700 had crept in until every label was
   bold and nothing stood out.
@@ -783,11 +783,15 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   padding — it drifts the instant a font size or line-height changes (that is
   what twice broke the sidebar/file-input alignment). Bands that sit at the
   same vertical position across the sidebar/main divider share a height so
-  their content lines up by construction. Every sidebar section header adds
-  `.band-row` (`--band-row`); the snippet document head adds `.head-band`
-  (`--head-band`, the sidebar's search band less the tab strip), so that line
-  runs straight across the divider. That head is part of the document: `--bg`
-  with no rule, a `--font-md` title over its tags, both flush left. A tag there
+  their content lines up by construction. The snippet document head is its own
+  height (`--doc-head`, two fifths taller than the sidebar's search band,
+  `--head-band`), so a snippet's name leads its text; the two no longer end on
+  one line (maintainer, 2026-12-17). A sidebar section header, below
+  the search band, lines up with nothing across the divider: it is as tall as
+  its controls (`--control-h-sm`), ruled off from its list, with its count in a
+  `.count-chip`; `.band-row` (`--band-row`) is for a band in the work area.
+  The sidebar's search row holds the field alone. That head is part of the document: `--bg`
+  with no rule, a `--font-xl` title over its tags, both flush left. A tag there
   is the sidebar's dot and word (`.tag-word`), three then a plain +N, the same
   rule as a row (`TAGS_BEFORE_MORE`). A comparison has no band of its own: each
   pane names its side in a label at its top right (`PaneLabels`), a zero-height
@@ -822,6 +826,9 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   `autofocus`, which fires once per page), else the primary, else the panel.
   `tests/e2e/Shared/Ui/Dialog/layout.spec.ts` holds every dialog to all of this in English and
   `en-XA`.
+  Paste mode's row, the one action row outside `DialogShell`, follows the same
+  rule: Cancel, then Compare, right-aligned under the Changed box
+  (`tests/e2e/App/Comparison/pasteActions.spec.ts`).
 - **A dialog is a sheet whose body scrolls, never the dialog** (#144, Q8). The
   panel is `--bg-raised` with no edge (`--dialog-edge` is the keyline on
   contrast, beacon and volcano). The header and the `#actions` row stay put and

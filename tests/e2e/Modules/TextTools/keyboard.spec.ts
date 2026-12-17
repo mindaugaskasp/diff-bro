@@ -1,4 +1,4 @@
-import type { ElectronApplication, Page } from '@playwright/test'
+import type { ElectronApplication, Locator, Page } from '@playwright/test'
 import { expect, showPanel, skipUnlessWindowsMayShow, test } from '../../Support/fixtures.ts'
 
 test.beforeEach(async ({ page }) => {
@@ -28,14 +28,18 @@ async function summon(app: ElectronApplication, page: Page): Promise<Page> {
   return launcher
 }
 
-test('every tool opens from the palette by typing, and Escape closes it', async ({ page }) => {
-  for (const [query, name] of TOOLS) {
-    await page.getByRole('button', { name: 'Search every tool' }).click()
-    await expect(page.locator('.cp')).toBeVisible()
-    await expect(page.locator('.cp-input')).toBeFocused()
+const tile = (page: Page, name: string): Locator =>
+  page
+    .locator('.tt-tile')
+    .filter({ has: page.locator('.tt-name', { hasText: new RegExp(`^${name}$`) }) })
 
-    await page.keyboard.type(query)
-    await page.keyboard.press('Enter')
+test('every tool is found by typing in the panel’s one field, and Escape closes it', async ({
+  page
+}) => {
+  const field = page.getByPlaceholder('Find a tool')
+  for (const [query, name] of TOOLS) {
+    await field.fill(query)
+    await tile(page, name).click()
     await expect(page.getByRole('dialog', { name })).toBeVisible()
 
     await page.keyboard.press('Escape')
@@ -44,9 +48,7 @@ test('every tool opens from the palette by typing, and Escape closes it', async 
 })
 
 test('a tool panel opens with the caret in its first field', async ({ page }) => {
-  await page.getByRole('button', { name: 'Search every tool' }).click()
-  await page.keyboard.type('json')
-  await page.keyboard.press('Enter')
+  await tile(page, 'JSON').click()
   const dlg = page.getByRole('dialog', { name: 'JSON' })
   await expect(dlg).toBeVisible()
 
@@ -56,9 +58,7 @@ test('a tool panel opens with the caret in its first field', async ({ page }) =>
 })
 
 test('Tab cycles inside the dialog and never escapes it', async ({ page }) => {
-  await page.getByRole('button', { name: 'Search every tool' }).click()
-  await page.keyboard.type('uuid')
-  await page.keyboard.press('Enter')
+  await tile(page, 'UUID').click()
   await expect(page.getByRole('dialog', { name: 'UUID' })).toBeVisible()
 
   for (let i = 0; i < 16; i++) {

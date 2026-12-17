@@ -85,17 +85,28 @@ describe('SidebarSearch', () => {
     expect(box(shown).getAttribute('aria-expanded')).toBe('true')
   })
 
-  it('lists the scopes while the empty box is focused, and drops them on blur', async () => {
+  it('lists no scope for a focused box or a plain word that names a tag', async () => {
     const shown = showSearch({ tags: TAGS })
     box(shown).dispatchEvent(new FocusEvent('focus'))
-    await nextTick()
-    expect(scopeRows(shown)).toEqual(['home', 'work', 'work/api'])
-    box(shown).dispatchEvent(new FocusEvent('blur'))
-    await nextTick()
-    expect(scopeRows(shown)).toEqual([])
     box(shown).click()
     await nextTick()
+    expect(shown.findAll('.scope-list')).toEqual([])
+    await type(shown, 'home')
+    expect(shown.findAll('.scope-list')).toEqual([])
+    expect(box(shown).getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('closes the scopes once the text no longer starts with #', async () => {
+    const shown = showSearch({ tags: TAGS })
+    await type(shown, '#home')
+    expect(scopeRows(shown)).toEqual(['home'])
+    await type(shown, 'home')
+    expect(shown.findAll('.scope-list')).toEqual([])
+    await type(shown, '#')
     expect(scopeRows(shown)).toHaveLength(3)
+    shown.find('button[aria-label="Clear search"]').click()
+    await nextTick()
+    expect(shown.findAll('.scope-list')).toEqual([])
   })
 
   it('moves through the scopes with the arrows and picks one with Enter', async () => {

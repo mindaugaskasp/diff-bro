@@ -26,11 +26,12 @@
   --control-h: 30px;
   --tab-min: 104px;
   --tab-max: 220px;
-  /* Sidebar section headers and the snippet Content bar share it across the divider. */
+  /* A band in the work area: the received band, a history or merge head. */
   --band-row: 52px;
-  /* Below the top bar (31): a document head and the sidebar's search band end on
-     the same line. */
+  /* The sidebar's search band, below the top bar (31). */
   --head-band: 49px;
+  /* A snippet's name and tags: two fifths taller than the search band beside it. */
+  --doc-head: 69px;
   /* The least a tool's input or output box shrinks to before its panel scrolls. */
   --tool-box-min: 64px;
   /* DialogShell's sizes; the tools open at --dialog-large (TOOL_DIALOG_SIZE). */

@@ -9,6 +9,7 @@ import {
   stubSaveDialog,
   test
 } from '../../Support/fixtures.ts'
+import { boxOf } from '../../Support/boxOf.ts'
 
 // capturePage runs in MAIN and a copy puts a bitmap on the OS clipboard; jsdom has
 // neither a compositor nor a clipboard.
@@ -102,6 +103,28 @@ test('a saved diff exports a real screenshot of the diff view', async ({ page })
   const cssWidth = (await contentRect(page)).width
   const dpr = await devicePixelRatio(page)
   expect(Math.abs(width - Math.round(cssWidth) * dpr)).toBeLessThanOrEqual(2)
+})
+
+test('the three actions keep their own widths, right-aligned, the primary last', async ({
+  page
+}) => {
+  const name = 'E2E action row'
+  await saveDiff(page, name)
+  const dialog = await openImageExport(page, name)
+  await expect(dialog.locator('.shot img')).toBeVisible()
+
+  const row = dialog.locator('.dialog-actions')
+  const buttons = row.locator('button')
+  await expect(buttons).toHaveText(['Close', 'Save PNG…', 'Copy image'])
+  await expect(buttons.last()).toHaveClass(/btn-primary/)
+
+  const rowBox = await boxOf(row)
+  const boxes = await Promise.all([0, 1, 2].map((place) => boxOf(buttons.nth(place))))
+  for (const box of boxes) expect(box.width).toBeLessThan(rowBox.width / 3)
+  const last = boxes[2]
+  if (last === undefined) throw new Error('no third action')
+  expect(Math.abs(last.x + last.width - (rowBox.x + rowBox.width))).toBeLessThanOrEqual(0.5)
+  expect(boxes[0]?.x).toBeGreaterThan(rowBox.x + rowBox.width / 2)
 })
 
 test('the screenshot is of the saved diff, and excludes the app chrome', async ({ page }) => {
@@ -261,19 +284,6 @@ async function pasteCompare(...[page, left, right]: [Page, string, string]): Pro
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
   await expect(page.locator('.diff-container')).toBeVisible()
 }
-
-test("the export dialog's actions share a width", async ({ page }) => {
-  await saveDiff(page, 'E2E button widths')
-  const dialog = await openImageExport(page, 'E2E button widths')
-  await expect(dialog.locator('.shot img')).toBeVisible()
-  const widths = await dialog
-    .locator('.dialog-actions .btn')
-    .evaluateAll((buttons) =>
-      buttons.map((button) => Math.round(button.getBoundingClientRect().width))
-    )
-  expect(widths.length).toBe(3)
-  expect(new Set(widths).size).toBe(1)
-})
 
 const shotHeight = async (page: Page): Promise<number> => {
   const dialog = page.getByRole('dialog', { name: 'Export as image' })

@@ -2,31 +2,33 @@ import type { MenuItemConstructorOptions } from 'electron'
 import { t } from '../Locale/t'
 import { MENU_ROWS } from './menuRows'
 
-// The Tools panel's groups, so the menu and the panel agree.
+// The Tools panel's groups and each tile's own name, so the menu and the panel agree.
 export function toolsMenu(send: (action: string) => void): MenuItemConstructorOptions {
-  const { row, group } = MENU_ROWS
+  const { labelledRow, group } = MENU_ROWS
   return {
     label: t('menu.tools.title'),
     submenu: [
       group('tools.encode', [
-        row(send, 'tools.base64', 'CmdOrCtrl+Shift+B', 'tools-base64'),
-        row(send, 'tools.url', null, 'tools-url')
+        labelledRow(send, t('tools.base64.name'), 'CmdOrCtrl+Shift+B', 'tools-base64'),
+        labelledRow(send, t('tools.url.name'), null, 'tools-url')
       ]),
       group('tools.format', [
-        row(send, 'tools.json', 'CmdOrCtrl+Shift+J', 'tools-json'),
-        row(send, 'tools.xml', 'CmdOrCtrl+Shift+M', 'tools-xml'),
-        row(send, 'tools.lines', 'CmdOrCtrl+Shift+R', 'tools-lines')
+        labelledRow(send, t('tools.json.name'), 'CmdOrCtrl+Shift+J', 'tools-json'),
+        labelledRow(send, t('tools.xml.name'), 'CmdOrCtrl+Shift+M', 'tools-xml'),
+        labelledRow(send, t('tools.lines.name'), 'CmdOrCtrl+Shift+R', 'tools-lines')
       ]),
       group('tools.generate', [
-        row(send, 'tools.uuid', 'CmdOrCtrl+Shift+U', 'tools-uuid'),
-        row(send, 'tools.epoch', null, 'tools-epoch'),
-        row(send, 'tools.checksum', null, 'tools-hash')
+        labelledRow(send, t('tools.uuid.name'), 'CmdOrCtrl+Shift+U', 'tools-uuid'),
+        labelledRow(send, t('tools.epoch.name'), null, 'tools-epoch'),
+        labelledRow(send, t('tools.hash.name'), null, 'tools-hash')
       ]),
       group('tools.inspect', [
-        row(send, 'tools.jwt', null, 'tools-jwt'),
-        row(send, 'tools.regex', null, 'tools-regex')
+        labelledRow(send, t('tools.jwt.name'), null, 'tools-jwt'),
+        labelledRow(send, t('tools.regex.name'), null, 'tools-regex')
       ]),
-      group('tools.secure', [row(send, 'tools.encryptDecrypt', 'CmdOrCtrl+Shift+X', 'tools-crypt')])
+      group('tools.secure', [
+        labelledRow(send, t('tools.crypt.name'), 'CmdOrCtrl+Shift+X', 'tools-crypt')
+      ])
     ]
   }
 }

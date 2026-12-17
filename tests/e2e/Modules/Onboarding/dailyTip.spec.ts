@@ -116,7 +116,7 @@ test('Knew this already removes the tip; Bring back restores it', async () => {
   await expect(card(page())).toHaveCount(0)
 
   await openSettingsPage(page(), 'Tours')
-  await expect(settings(page()).locator('.ts-sub').last()).toHaveText('Daily tips')
+  await expect(settings(page()).locator('.tours-settings h4').last()).toHaveText('Daily tips')
   await expect(tipsSwitch(page()).locator('input')).toBeChecked()
   await expect(bringBack(page())).toBeEnabled()
   await bringBack(page()).click()

@@ -152,6 +152,18 @@ describe('PasteInput', () => {
     expect(refused).toEqual([true, true])
   })
 
+  it('puts Cancel first and Compare last, the one primary, in a dialog action row', async () => {
+    const mounted = await mountPaste()
+    const row = mounted.find('.actions')
+    expect(row.classList.contains('dialog-actions')).toBe(true)
+    expect([...row.children].map((button) => button.textContent.trim())).toEqual([
+      'Cancel',
+      'Compare'
+    ])
+    expect(mounted.findAll('.paste .btn-primary')).toEqual([row.lastElementChild])
+    expect(row.firstElementChild?.classList.contains('btn-ghost')).toBe(true)
+  })
+
   it('leaves paste mode on cancel', async () => {
     const mounted = await mountPaste()
     mounted.find('.actions .btn-ghost').click()

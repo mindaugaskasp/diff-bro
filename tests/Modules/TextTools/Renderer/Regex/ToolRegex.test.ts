@@ -32,7 +32,13 @@ async function search(panel: Panel, pattern: string, subject: string): Promise<v
   await typeInto(panel, SUBJECT, subject)
 }
 
-const flag = (panel: Panel, name: string): HTMLButtonElement => buttonNamed(panel, name)
+const flag = (panel: Panel, letter: string): HTMLButtonElement =>
+  panel.find(`.tre-flag[data-flag="${letter}"]`, HTMLButtonElement)
+
+async function pressFlag(panel: Panel, letter: string): Promise<void> {
+  flag(panel, letter).click()
+  await panel.settle()
+}
 
 describe('ToolRegex', () => {
   it('shows the subject plain until there is a pattern', async () => {
@@ -61,13 +67,41 @@ describe('ToolRegex', () => {
     const panel = mountPart(ToolRegex, { copyText })
     await search(panel, 'A', 'a')
     expect(flag(panel, 'g').getAttribute('aria-pressed')).toBe('true')
-    expect(flag(panel, 'i').dataset['tip']).toBe('Flag i')
-    await press(panel, 'i')
+    await pressFlag(panel, 'i')
     expect(flag(panel, 'i').classList.contains('on')).toBe(true)
     expect(segments(panel)).toEqual(['hit:a'])
-    await press(panel, 'i')
+    await pressFlag(panel, 'i')
     expect(flag(panel, 'i').getAttribute('aria-pressed')).toBe('false')
     expect(segments(panel)).toEqual([':a'])
+  })
+
+  it('names each flag beside its letter, and in its tip', () => {
+    const panel = mountPart(ToolRegex, { copyText })
+    const chips = panel.findAll('.tre-flag')
+    expect(chips.map((chip) => textOf(chip))).toEqual([
+      'g global',
+      'i ignore case',
+      'm multiline',
+      's dot matches newline',
+      'u unicode',
+      'y sticky'
+    ])
+    expect(chips.map((chip) => textOf(chip.querySelector('.tre-flag-key.mono')))).toEqual([
+      'g',
+      'i',
+      'm',
+      's',
+      'u',
+      'y'
+    ])
+    expect(chips.map((chip) => chip.dataset['tip'])).toEqual([
+      'Global — find every match',
+      'Ignore case — A matches a',
+      'Multiline — ^ and $ match at every line',
+      'Dot matches newline — . also matches a line break',
+      'Unicode — match whole code points',
+      'Sticky — match only where the last match ended'
+    ])
   })
 
   it('says why a pattern does not compile', async () => {

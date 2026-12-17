@@ -103,7 +103,7 @@ test('a tag still being typed when saving goes in with the save', async ({ app, 
   await startAddingTags(doc)
   await doc.locator('.taginput').pressSequentially('beta')
   await expect(docSaveButton(page)).toBeEnabled()
-  await clickAppMenuItem(app, 'Save')
+  await clickAppMenuItem(app, 'Save…')
   await expect(docSaveButton(page)).toBeDisabled()
   await closeSnippet(page)
 
@@ -116,7 +116,7 @@ test('a tag too deep to save holds the save back and says why', async ({ app, pa
   const doc = await reopen(page, 'Too deep')
   await startAddingTags(doc)
   await doc.locator('.taginput').pressSequentially('a/b/c/d')
-  await clickAppMenuItem(app, 'Save')
+  await clickAppMenuItem(app, 'Save…')
   await expect(doc.locator('.too-deep')).toBeVisible()
   await expect(docSaveButton(page)).toBeEnabled()
 })

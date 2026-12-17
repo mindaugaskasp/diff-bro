@@ -78,22 +78,21 @@ describe('SavedDiffs panels', () => {
     ['home', '.home'],
     ['diffs', '.diffs-panel'],
     ['snippets', '.snippets-section'],
+    ['tools', '.usb-scroll > .sidebar-section'],
     ['keys', '.keys-panel']
-  ])('shows the %s panel', async (panel, selector) => {
+  ])('shows the %s panel, with the search field alone in its row', async (panel, selector) => {
     const mounted = sidebar(panel)
     await mounted.settle()
     expect(mounted.find('.usb-panel').dataset['panel']).toBe(panel)
     expect(mounted.findAll(selector)).toHaveLength(1)
-    expect(mounted.findAll('.usb-star')).toEqual([])
+    expect(mounted.findAll('.usb-find > *')).toHaveLength(1)
+    expect(mounted.findAll('.usb-find button.btn')).toEqual([])
   })
 
-  it('offers a search of every tool beside the tools, with no tag scope', async () => {
+  it('offers no tag scope beside the tools', async () => {
     const mounted = sidebar('tools')
     await mounted.settle()
     expect(mounted.findAll('.hash-btn')).toEqual([])
-    mounted.find('.usb-star').click()
-    expect(useUiStore().showCommandPalette).toBe(true)
-    expect(useUiStore().paletteScope).toBe('tools')
   })
 })
 

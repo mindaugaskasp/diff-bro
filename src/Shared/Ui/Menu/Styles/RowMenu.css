@@ -94,6 +94,3 @@
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
 }
-.rcm .rcm-danger:not(:disabled) {
-  color: var(--danger-ink);
-}

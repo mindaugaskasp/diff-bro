@@ -45,6 +45,7 @@ async function select(index: number): Promise<void> {
   await selectPair(index, previous)
 }
 void select(-1)
+watch(hasEarlier, () => void select(-1))
 watch(entry, (shown) => {
   if (!shown) emit('close')
 })
@@ -124,7 +125,7 @@ const { width, start, reset } = useHistoryResize(
         <span class="del">{{ $t('snippetHistoryDialog.removed', { n: stats.deletions }) }}</span>
       </span>
       <button
-        v-if="isSecret(entry)"
+        v-if="isSecret(entry) && hasEarlier"
         class="btn btn-sm"
         :data-tip="
           isMasked
@@ -147,8 +148,10 @@ const { width, start, reset } = useHistoryResize(
         {{ copied ? $t('common.copied') : $t('snippetHistoryDialog.copyVersion') }}
       </button>
     </div>
-    <div v-if="!isMasked" ref="container" class="hist-diff"></div>
-    <div v-else class="hist-diff hist-masked"><SnippetSecretMask is-compact /></div>
+    <template v-if="hasEarlier">
+      <div v-if="!isMasked" ref="container" class="hist-diff"></div>
+      <div v-else class="hist-diff hist-masked"><SnippetSecretMask is-compact /></div>
+    </template>
   </aside>
 </template>
 

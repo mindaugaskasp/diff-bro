@@ -436,18 +436,31 @@ describe('what Enter does on a row, in the words of the catalogue', () => {
 })
 
 describe('the tools the launcher offers', () => {
-  it('are ten, each a row with its panel, under an alias a search can find', () => {
-    expect(CONVERT_TOOLS.map((offered) => [offered.id, offered.nameKey, offered.panel])).toEqual(
+  it('are ten, each a row with its panel, named as its tile and found by its longer name too', () => {
+    expect(CONVERT_TOOLS.map((offered) => [offered.id, offered.panel])).toEqual(
       ['base64', 'jwt', 'url', 'epoch', 'json', 'xml', 'uuid', 'lines', 'hash', 'regex'].map(
-        (id) => [id, `tools.alias.${id}`, id]
+        (id) => [id, id]
       )
     )
+    expect(convertItems().map((row) => row['name'])).toEqual([
+      'Base64',
+      'JWT',
+      'URL',
+      'Epoch',
+      'JSON',
+      'XML',
+      'UUID',
+      'Lines',
+      'Checksum',
+      'Regex'
+    ])
     const offered = convertItems()
     expect(offered.map((row) => [row['kind'], row['id'], row['panel']])).toEqual(
       CONVERT_TOOLS.map((listed) => ['command', listed.id, listed.panel])
     )
     expect(ids(rank('base64', offered))).toEqual(['base64'])
     expect(ids(rank('date', offered))).toContain('epoch')
+    expect(ids(rank('jwt decode', offered))).toEqual(['jwt'])
   })
 
   it('take their icon, the word for what they do and their group from the tools themselves', () => {

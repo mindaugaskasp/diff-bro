@@ -114,7 +114,7 @@ const openClaudeSettings = (page: Page): Promise<Locator> => openSettingsPage(pa
 
 async function enableWith(page: Page, scopes: readonly string[]): Promise<Locator> {
   const dialog = await openClaudeSettings(page)
-  await dialog.getByLabel('Enable Claude MCP connection').check()
+  await dialog.getByLabel('Let Claude apps on this computer use Diff Bro').check()
   const warning = dialog.getByRole('alertdialog')
   await expect(warning).toContainText('never shared')
   await warning.getByRole('button', { name: 'Enable', exact: true }).click()
@@ -138,9 +138,17 @@ test('the connection is off until the user confirms the warning', async ({ page,
     expect(await errorCode(client)).toBe(-32001)
 
     const dialog = await openClaudeSettings(page)
-    await dialog.getByLabel('Enable Claude MCP connection').check()
+    await expect(
+      dialog.getByLabel('Let Claude apps on this computer use Diff Bro')
+    ).not.toBeChecked()
+    await expect(dialog.locator('.claude-settings .setting-toggle + .setting-note')).toHaveText(
+      'Claude can read the snippets and saved diffs you allow below. Your Claude app sends what it reads to Anthropic.'
+    )
+    await dialog.getByLabel('Let Claude apps on this computer use Diff Bro').check()
     await dialog.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click()
-    await expect(dialog.getByLabel('Enable Claude MCP connection')).not.toBeChecked()
+    await expect(
+      dialog.getByLabel('Let Claude apps on this computer use Diff Bro')
+    ).not.toBeChecked()
     expect(await errorCode(client)).toBe(-32001)
   } finally {
     client.close()
@@ -260,7 +268,7 @@ test('unticking the switch revokes access at the next call', async ({ page, prof
   const client = mcpClient(profileDir)
   try {
     await grantReaches(client, ['list_snippets', 'get_snippet'])
-    await dialog.getByLabel('Enable Claude MCP connection').uncheck()
+    await dialog.getByLabel('Let Claude apps on this computer use Diff Bro').uncheck()
     await expect(dialog.getByLabel('Read snippets')).toHaveCount(0)
     expect(await errorCode(client)).toBe(-32001)
   } finally {

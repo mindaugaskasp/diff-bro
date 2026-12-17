@@ -124,9 +124,29 @@ describe('SnippetHistoryPanel: the versions', () => {
     expect(mounted.find('.hb-stats').textContent.replaceAll(/\s+/gu, '')).toBe('+2−1')
   })
 
-  it('counts nothing for a snippet with no earlier version', async () => {
+  it('draws no diff while there is nothing earlier to compare with', async () => {
     const mounted = await mountPanel(entryWith({ history: [] }))
+    expect(mounted.findAll('.hist-diff')).toEqual([])
+    expect(monaco.diffEditors).toEqual([])
+  })
+
+  it('draws the diff once an earlier version is kept', async () => {
+    const mounted = await mountPanel(entryWith({ history: [] }))
+    useSnippetStore().entries = [
+      entryWith({ data: 'next', history: [{ savedAt: NOW - HOUR, iv: 'iv', data: 'current' }] })
+    ]
+    await mounted.settle()
+    expect(mounted.findAll('.hist-diff')).toHaveLength(1)
+    expect(shownPair()).toEqual(['current', 'next'])
+    expect(bandText(mounted)).toBe('This is the current version')
+  })
+
+  it('counts nothing once no earlier version is left', async () => {
+    const mounted = await mountPanel(entryWith())
     monaco.diffEditors.at(-1)?.finishDiff([])
+    await mounted.settle()
+    expect(mounted.findAll('.hb-stats')).toHaveLength(1)
+    useSnippetStore().entries = [entryWith({ history: [] })]
     await mounted.settle()
     expect(mounted.findAll('.hb-stats')).toEqual([])
   })
@@ -183,6 +203,12 @@ describe('SnippetHistoryPanel: a secret', () => {
     await mounted.settle()
     expect(mounted.findAll('.hist-masked')).toEqual([])
     expect(buttonLabelled(mounted, 'Hide').dataset['tip']).toBe('Hide the contents again')
+  })
+
+  it('has no mask and nothing to reveal while there is nothing earlier', async () => {
+    const mounted = await mountPanel(entryWith({ secret: true, history: [] }))
+    expect(mounted.findAll('.hist-diff')).toEqual([])
+    expect(mounted.findAll('.hist-band button')).toEqual([])
   })
 
   it('keeps the counts hidden while masked', async () => {

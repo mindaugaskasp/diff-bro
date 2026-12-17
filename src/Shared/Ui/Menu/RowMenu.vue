@@ -83,7 +83,7 @@ const vPlaced: Directive<HTMLElement> = { mounted: placeAtAnchor }
           type="button"
           class="ctx-item"
           :role="entry.isChecked === undefined ? 'menuitem' : 'menuitemcheckbox'"
-          :class="{ hot: menu.cursor.value === start, 'rcm-danger': entry.isDanger }"
+          :class="{ hot: menu.cursor.value === start, danger: entry.isDanger }"
           :aria-checked="entry.isChecked"
           :disabled="entry.isDisabled"
           :data-tip="entry.tip"

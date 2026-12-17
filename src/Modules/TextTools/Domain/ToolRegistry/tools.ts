@@ -40,6 +40,7 @@ export const TOOLS: readonly Tool[] = [
     icon: 'shield-check',
     kindKey: 'tools.jwt.kind',
     descKey: 'tools.jwt.desc',
+    aliasKey: 'tools.alias.jwt',
     action: 'tools-jwt'
   },
   {
@@ -48,6 +49,7 @@ export const TOOLS: readonly Tool[] = [
     icon: 'clock',
     kindKey: 'tools.epoch.kind',
     descKey: 'tools.epoch.desc',
+    aliasKey: 'tools.alias.epoch',
     action: 'tools-epoch'
   },
   {
@@ -56,6 +58,7 @@ export const TOOLS: readonly Tool[] = [
     icon: 'link',
     kindKey: 'tools.url.kind',
     descKey: 'tools.url.desc',
+    aliasKey: 'tools.alias.url',
     action: 'tools-url'
   },
   {
@@ -72,6 +75,7 @@ export const TOOLS: readonly Tool[] = [
     icon: 'fingerprint',
     kindKey: 'tools.hash.kind',
     descKey: 'tools.hash.desc',
+    aliasKey: 'tools.alias.hash',
     action: 'tools-hash'
   },
   {
@@ -80,6 +84,7 @@ export const TOOLS: readonly Tool[] = [
     icon: 'regex',
     kindKey: 'tools.regex.kind',
     descKey: 'tools.regex.desc',
+    aliasKey: 'tools.alias.regex',
     action: 'tools-regex'
   },
   {
@@ -88,6 +93,7 @@ export const TOOLS: readonly Tool[] = [
     icon: 'lock',
     kindKey: 'tools.crypt.kind',
     descKey: 'tools.crypt.desc',
+    aliasKey: 'tools.alias.crypt',
     action: 'tools-crypt'
   },
   {
