@@ -366,7 +366,7 @@ export async function pickTag(page: Page, name: string): Promise<void> {
     return
   }
   await page.locator('.usb-top input[type="search"]').fill(`#${name}`)
-  await page.locator('.usb-top .scope-list li', { hasText: new RegExp(`^${name}$`) }).click()
+  await page.locator('.usb-top .scope-list .tw-label', { hasText: new RegExp(`^${name}$`) }).click()
   await expect(chip.locator('.scope-text')).toHaveText(name)
 }
 

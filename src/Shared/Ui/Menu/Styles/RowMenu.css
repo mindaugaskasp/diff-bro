@@ -1,6 +1,3 @@
-/* The snippet row's colour popover (SnippetColorMenu.vue). Shaped like the tab
-   strip's context menu — same backdrop, same raised card at the pointer — but
-   its body is one row of targets rather than a list of labels. */
 .rcm-backdrop {
   position: fixed;
   inset: 0;
@@ -96,4 +93,7 @@
 .rcm .ctx-item {
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
+}
+.rcm .rcm-danger:not(:disabled) {
+  color: var(--danger-ink);
 }

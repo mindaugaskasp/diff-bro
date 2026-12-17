@@ -127,6 +127,18 @@ describe('the one tag filter across the sidebar', () => {
     expect(tags.namesIn('diffs')).toEqual(['release', 'ops'])
   })
 
+  it('counts the rows of one list under each scope the search box offers', async () => {
+    await seedLibrary()
+    scene.desk.diffTags = [['release'], ['release/v2', 'ops']]
+    const tags = scene.sidebarTags()
+    expect(Object.fromEntries(tags.countsIn('diffs'))).toEqual({
+      release: 2,
+      'release/v2': 1,
+      ops: 1
+    })
+    expect([...tags.countsIn('snippets').keys()].toSorted()).toEqual(['db', 'ops'])
+  })
+
   it('picks a tag into the filter, picks it out again, and clears it', () => {
     scene.desk.sidebarTags = ['ops']
     const tags = scene.sidebarTags()

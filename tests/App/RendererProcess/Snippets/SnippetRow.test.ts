@@ -16,8 +16,7 @@ const api = {
   openText: vi.fn(async () => Promise.resolve(ok<string | null>('body text'))),
   copyText: vi.fn(async () => Promise.resolve(ok(null))),
   openLink: vi.fn(async () => Promise.resolve({})),
-  openClaudeLink: vi.fn(async () => Promise.resolve({})),
-  storeReveal: vi.fn(async () => Promise.resolve({}))
+  openClaudeLink: vi.fn(async () => Promise.resolve({}))
 }
 
 function rowFor(entry: SnippetEntry, props: Readonly<Record<string, unknown>> = {}): Mounted {
@@ -82,24 +81,25 @@ describe('SnippetRow drawing', () => {
 })
 
 describe('SnippetRow acting', () => {
-  it('opens the snippet, stars it, and asks to delete it', async () => {
+  it('opens the snippet and stars it, and keeps Delete and the folder off the row', async () => {
     const mounted = rowFor(listedSnippet('s1', { name: 'Greeting' }))
     const store = useSnippetStore()
     mounted.find('button.entry').click()
     expect(store.editingSnippet).toEqual({ id: 's1' })
     button(mounted, 'Favorite (pin to top)').click()
     expect(store.entries[0]?.favorite).toBe(true)
-    button(mounted, 'Delete').click()
-    expect(store.pendingDelete).toEqual({ type: 'snippet', id: 's1', name: 'Greeting' })
+    expect(mounted.findAll('.rowacts button').map((act) => act.getAttribute('aria-label'))).toEqual(
+      ['Copy to clipboard']
+    )
     await mounted.settle()
   })
 
-  it('opens the colour menu where the row was pressed', () => {
+  it('opens its menu where the row was pressed', () => {
     const mounted = rowFor(listedSnippet('s1'))
     mounted
       .find('li.row')
       .dispatchEvent(new MouseEvent('contextmenu', { clientX: 12, clientY: 34, cancelable: true }))
-    expect(useUiStore().rowColorMenu).toEqual({ id: 's1', x: 12, y: 34 })
+    expect(useUiStore().rowMenu).toEqual({ kind: 'snippet', id: 's1', x: 12, y: 34 })
   })
 
   it('leaves Alt+Up alone outside a list that reorders', () => {
@@ -109,13 +109,13 @@ describe('SnippetRow acting', () => {
     expect(pressed.defaultPrevented).toBe(false)
   })
 
-  it('opens the colour menu under the row from the keyboard, which gives no pointer', () => {
+  it('opens its menu under the row from the keyboard, which gives no pointer', () => {
     const mounted = rowFor(listedSnippet('s1'))
     const row = mounted.find('li.row')
     row.getBoundingClientRect = (): DOMRect =>
       DOMRect.fromRect({ x: 40, y: 100, width: 200, height: 20 })
     row.dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }))
-    expect(useUiStore().rowColorMenu).toEqual({ id: 's1', x: 40, y: 120 })
+    expect(useUiStore().rowMenu).toEqual({ kind: 'snippet', id: 's1', x: 40, y: 120 })
   })
 
   it('copies the snippet and says so', async () => {
@@ -124,12 +124,6 @@ describe('SnippetRow acting', () => {
     await mounted.settle()
     expect(api.copyText).toHaveBeenCalledWith('body text')
     expect(useUiStore().sidebarNotice).toBe('Copied Snippet - Greeting')
-  })
-
-  it('reveals the snippet file', () => {
-    const mounted = rowFor(listedSnippet('s1'))
-    button(mounted, 'Show in folder').click()
-    expect(api.storeReveal).toHaveBeenCalledWith('snippets')
   })
 })
 
@@ -161,7 +155,7 @@ describe('SnippetRow kinds', () => {
 })
 
 describe('SnippetRow without an id', () => {
-  it('opens as a new draft and asks to delete under no id', () => {
+  it('opens as a new draft and raises its menu under no id', () => {
     const bare: SnippetEntry = { name: 'Loose', secret: false, tags: [], history: [] }
     const mounted = rowFor(bare)
     const store = useSnippetStore()
@@ -170,10 +164,8 @@ describe('SnippetRow without an id', () => {
     expect(store.editingSnippet).toEqual({ id: null })
     button(mounted, 'Favorite (pin to top)').click()
     expect(store.entries[0]?.favorite).toBeUndefined()
-    button(mounted, 'Delete').click()
-    expect(store.pendingDelete).toEqual({ type: 'snippet', id: '', name: 'Loose' })
     mounted.find('li.row').dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }))
-    expect(useUiStore().rowColorMenu).toEqual({ id: '', x: 0, y: 0 })
+    expect(useUiStore().rowMenu).toEqual({ kind: 'snippet', id: '', x: 0, y: 0 })
   })
 })
 

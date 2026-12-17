@@ -70,20 +70,8 @@ function mountRow(
 const tipOf = (mounted: Shown, selector: string): string | undefined =>
   mounted.find(selector).dataset['tip']
 
-async function openMenu(mounted: Shown): Promise<string[]> {
-  mounted.find('button[aria-haspopup="menu"]').click()
-  await mounted.settle()
-  return mounted.findAll('.ctx button').map((choice) => choice.textContent.trim())
-}
-
-async function pickFromMenu(mounted: Shown, label: string): Promise<void> {
-  await openMenu(mounted)
-  mounted
-    .findAll('.ctx button')
-    .find((choice) => choice.textContent.trim() === label)
-    ?.click()
-  await mounted.settle()
-}
+const actionsOf = (mounted: Shown): (string | null)[] =>
+  mounted.findAll('.diffacts button').map((act) => act.getAttribute('aria-label'))
 
 describe('SavedDiffRow, a diff of your own', () => {
   it('reads as a plain kept diff, with your actions on it', () => {
@@ -130,37 +118,34 @@ describe('SavedDiffRow, a diff of your own', () => {
     expect(mounted.find('.star').getAttribute('aria-label')).toBe('Favorite (pin to top)')
   })
 
-  it('asks to retag, share and delete itself', () => {
+  it('asks to retag and share itself, and keeps Delete and the folder off the row', () => {
     const mounted = mountRow()
     mounted.find('[aria-label="Edit tags"]').click()
     mounted.find('[aria-label="Share as sealed file"]').click()
-    mounted.find('[aria-label="Delete now"]').click()
     expect(useVaultStore().pendingRetag).toEqual({ id: 'd1', name: 'Release', tags: [] })
     expect(useShareStore().entryId).toBe('d1')
-    expect(useVaultStore().pendingDelete).toEqual({ id: 'd1', name: 'Release' })
-  })
-})
-
-describe('SavedDiffRow, its more menu', () => {
-  it('offers an image export and the folder', async () => {
-    expect(await openMenu(mountRow())).toEqual(['Export as image', 'Show in folder'])
+    expect(actionsOf(mounted)).toEqual(['Export as image', 'Edit tags', 'Share as sealed file'])
   })
 
-  it('offers no image of a spreadsheet', async () => {
-    expect(await openMenu(mountRow({ format: 'excel' }))).toEqual(['Show in folder'])
-  })
-
-  it('reveals the vault file in its folder', async () => {
-    const bridge = bridgeOf({ ok: true, value: null })
-    const mounted = mountRow({}, { api: bridge.api })
-    await pickFromMenu(mounted, 'Show in folder')
-    expect(bridge.revealed).toEqual(['vault'])
+  it('offers no image of a spreadsheet', () => {
+    expect(actionsOf(mountRow({ format: 'excel' }))).toEqual(['Edit tags', 'Share as sealed file'])
   })
 
   it('exports the diff as an image, saying so when it cannot be opened', async () => {
     const mounted = mountRow()
-    await pickFromMenu(mounted, 'Export as image')
+    mounted.find('[aria-label="Export as image"]').click()
+    await mounted.settle()
     expect(useDiffStore().notice).toBe(EXPIRED_NOTICE)
+  })
+})
+
+describe('SavedDiffRow, its menu', () => {
+  it('opens where the row was pressed', () => {
+    const mounted = mountRow()
+    mounted
+      .find('li.diff')
+      .dispatchEvent(new MouseEvent('contextmenu', { clientX: 12, clientY: 34, cancelable: true }))
+    expect(useUiStore().rowMenu).toEqual({ kind: 'diff', id: 'd1', x: 12, y: 34 })
   })
 })
 

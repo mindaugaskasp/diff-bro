@@ -100,6 +100,8 @@
   --btn-primary-edge-press: color-mix(in srgb, var(--accent) 40%, var(--bg));
   /* Accent as ink, mixed toward the text to clear 4.5:1; never a keyline or fill. */
   --accent-ink: color-mix(in srgb, var(--accent) 80%, var(--text));
+  /* --danger-text is the ink ON a danger fill; this is danger ink on a surface. */
+  --danger-ink: color-mix(in srgb, var(--danger-bg) 50%, var(--text));
   --text-on-danger: var(--danger-text);
   --hairline: color-mix(in srgb, var(--text) 14%, transparent);
   --hairline-soft: color-mix(in srgb, var(--text) 9%, transparent);

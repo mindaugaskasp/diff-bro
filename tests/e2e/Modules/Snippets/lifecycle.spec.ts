@@ -44,8 +44,8 @@ test('a snippet can be created, edited, and deleted', async ({ page }) => {
   await expect(rows.filter({ hasText: /^My note$/ })).toHaveCount(0)
 
   const renamed = page.locator('.snippets-section .row', { hasText: 'My renamed note' }).first()
-  await renamed.hover()
-  await renamed.getByRole('button', { name: 'Delete' }).click()
+  await renamed.click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Delete…' }).click()
   const confirm = page.getByRole('dialog', { name: 'Delete snippet?' })
   await expect(confirm).toBeVisible()
   await confirm.getByRole('button', { name: 'Delete', exact: true }).click()

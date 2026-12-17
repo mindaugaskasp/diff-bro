@@ -126,6 +126,8 @@ describe('SavedDiffs searching', () => {
     const mounted = sidebar('snippets')
     mounted.find('.hash-btn').click()
     await mounted.settle()
+    expect(mounted.find('.scope-list li .tw-label').textContent).toBe('work')
+    expect(mounted.find('.scope-list li .scope-count').textContent).toBe('1')
     mounted.find('.scope-list li').dispatchEvent(new MouseEvent('mousedown', { cancelable: true }))
     await mounted.settle()
     expect(useUiStore().sidebarTags).toEqual(['work'])

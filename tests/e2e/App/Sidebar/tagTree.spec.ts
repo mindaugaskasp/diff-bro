@@ -31,6 +31,9 @@ const section = (page: Page, path: string): Locator =>
 const rowsUnder = (page: Page, path: string): Locator =>
   page.locator(`.snippets-section .ts-head[data-path="${path}"] + .ts-rows > .row`)
 
+const dotOf = (dot: Locator): Promise<string> =>
+  dot.first().evaluate((element) => getComputedStyle(element).backgroundColor)
+
 async function setNesting(page: Page, isOn: boolean): Promise<void> {
   const dialog = await openSettingsPage(page, 'Behaviour')
   await dialog
@@ -76,7 +79,7 @@ test('# scopes the list to one branch, and the chip takes it off', async ({ page
   await page.keyboard.type('data')
   // Choosing a scope is not a text search: the list stays while # is open.
   await expect(page.locator('.snippets-section .row')).not.toHaveCount(0)
-  await page.locator('.scope-list li', { hasText: /^data\/prod$/ }).click()
+  await page.locator('.scope-list .tw-label', { hasText: /^data\/prod$/ }).click()
 
   const chip = page.locator('.usb-top .scope-chip')
   await expect(chip).toContainText('data/prod')
@@ -87,6 +90,40 @@ test('# scopes the list to one branch, and the chip takes it off', async ({ page
   await expect(section(page, 'ops/k8s')).toBeVisible()
 })
 
+// D5 of the second 2026-12-17 audit: the list was bare words, with no colour and no count.
+test('the # list draws each tag as its dot and word, with how many rows carry it', async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await setNesting(page, false)
+  await page.locator('.usb-top input[type="search"]').fill('#')
+  const option = (path: string): Locator =>
+    page
+      .locator('.scope-list li')
+      .filter({ has: page.locator('.tw-label', { hasText: new RegExp(`^${path}$`) }) })
+  const tagInRow = (path: string): Locator =>
+    page
+      .locator('.snippets-section .row .tag-word')
+      .filter({ has: page.locator('.tw-label', { hasText: new RegExp(`^${path}$`) }) })
+
+  const carried = { data: '1', 'data/prod': '1', ops: '3', 'ops/k8s': '3', 'ops/k8s/prod': '2' }
+  for (const [path, count] of Object.entries(carried)) {
+    await expect(option(path).locator('.scope-count')).toHaveText(count)
+    await expect(option(path).locator('.tw-dot')).toHaveCount(1)
+  }
+  for (const [path, count] of Object.entries(carried).filter(([scope]) => scope.includes('/')))
+    await expect(section(page, path).locator('.ts-count')).toHaveText(count)
+
+  const inList = await Promise.all(
+    ['data/prod', 'ops/k8s/prod'].map((path) => dotOf(option(path).locator('.tw-dot')))
+  )
+  const inRows = await Promise.all(
+    ['data/prod', 'ops/k8s/prod'].map((path) => dotOf(tagInRow(path).locator('.tw-dot')))
+  )
+  expect(inList).toEqual(inRows)
+  expect(inList[0]).not.toBe(inList[1])
+})
+
 test('clicking the empty search lists the tags; typing narrows them and the rows', async ({
   page
 }) => {
@@ -94,13 +131,13 @@ test('clicking the empty search lists the tags; typing narrows them and the rows
   await box.click()
   const scopes = page.locator('.scope-list')
   await expect(scopes).toBeVisible()
-  await expect(scopes.locator('li', { hasText: /^data$/ })).toBeVisible()
+  await expect(scopes.locator('.tw-label', { hasText: /^data$/ })).toBeVisible()
 
   await page.keyboard.type('restart')
   await expect(page.locator('.snippets-section .row')).toHaveCount(1)
   await expect(scopes).toHaveCount(0)
   await box.fill('dat')
-  await expect(scopes.locator('li')).toHaveText(['data', 'data/prod'])
+  await expect(scopes.locator('.tw-label')).toHaveText(['data', 'data/prod'])
 
   await page.keyboard.press('Escape')
   await expect(scopes).toHaveCount(0)

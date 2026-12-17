@@ -335,12 +335,13 @@ describe('AppDialogs, answered', () => {
     expect(useUiStore().mermaidView).toBeNull()
   })
 
-  it('opens a snippet row’s colours, and lets them go', async () => {
+  it.each(['snippet', 'diff'] as const)('opens a %s row’s menu, and lets it go', async (kind) => {
     const mounted = await mountDialogs()
-    useUiStore().rowColorMenu = { id: 'sn-1', x: 10, y: 10 }
+    useUiStore().rowMenu = { kind, id: 'row-1', x: 10, y: 10 }
     await mounted.settle()
+    expect(mounted.findAll('.rcm-backdrop')).toHaveLength(1)
     mounted.find('.rcm-backdrop').dispatchEvent(new Event('pointerdown'))
-    expect(useUiStore().rowColorMenu).toBeNull()
+    expect(useUiStore().rowMenu).toBeNull()
   })
 
   it('pastes the clipboard into the comparison once asked', async () => {

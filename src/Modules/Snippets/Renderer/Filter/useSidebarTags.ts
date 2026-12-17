@@ -1,4 +1,5 @@
 import { type ComputedRef, computed } from 'vue'
+import { scopeCounts } from '../../Domain/Tag/scopeCounts'
 import { toggledTags } from '../../Domain/Tag/toggledTags'
 import type { SnippetStore } from '../Library/SnippetStore'
 
@@ -23,6 +24,8 @@ export interface SidebarTags {
   readonly all: ComputedRef<SidebarTag[]>
   // The tags one panel's rows carry, for the search box's # scope.
   readonly namesIn: (panel: string) => string[]
+  // How many of one panel's rows sit under each # scope.
+  readonly countsIn: (panel: string) => Map<string, number>
   readonly pick: (name: string) => void
   readonly clear: () => void
 }
@@ -31,6 +34,8 @@ export interface SidebarTags {
 // sets: the union of the diffs' tags and the snippets'.
 export function useSidebarTags(store: SnippetStore, desk: SidebarDesk): SidebarTags {
   const snippetTags = (): readonly string[][] => store.entries.map((entry) => entry.tags)
+  const tagSetsIn = (panel: string): readonly (readonly string[])[] =>
+    panel === 'snippets' ? snippetTags() : desk.diffTags()
   const all = computed(() => {
     const counts = new Map<string, number>()
     for (const tag of [...desk.diffTags(), ...snippetTags()].flat()) {
@@ -43,9 +48,8 @@ export function useSidebarTags(store: SnippetStore, desk: SidebarDesk): SidebarT
   return {
     active: computed(() => desk.sidebarTags()),
     all,
-    namesIn: (panel) => [
-      ...new Set((panel === 'snippets' ? snippetTags() : desk.diffTags()).flat())
-    ],
+    namesIn: (panel) => [...new Set(tagSetsIn(panel).flat())],
+    countsIn: (panel) => scopeCounts(tagSetsIn(panel)),
     pick: (name): void => {
       desk.setSidebarTags(toggledTags(desk.sidebarTags(), name))
     },

@@ -10,7 +10,7 @@ export const uiAtRest = (): UiState => ({
   ['showCommandPalette']: false,
   paletteScope: 'all',
   mermaidView: null,
-  rowColorMenu: null,
+  rowMenu: null,
   sidebarQuery: '',
   sidebarTags: [],
   diffZoom: ZOOM_DEFAULT,
