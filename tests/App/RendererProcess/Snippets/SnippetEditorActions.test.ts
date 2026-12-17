@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { type Ref, type VNode, defineComponent, h, ref } from 'vue'
 import { useClaudeStore } from '../../../../src/App/RendererProcess/Claude/useClaudeStore'
 import SnippetEditorActions from '../../../../src/App/RendererProcess/Snippets/SnippetEditorActions.vue'
-import { useSnippetStore } from '../../../../src/App/RendererProcess/Snippets/useSnippetStore'
 import { useTabsStore } from '../../../../src/App/RendererProcess/Tabs/useTabsStore'
 import { type PropsOf, mountComponent } from '../../../Shared/Ui/mountComponent'
 
@@ -33,7 +32,7 @@ async function pickFromMenu(mounted: Mounted, label: string): Promise<void> {
 }
 
 describe('SnippetEditorActions: the buttons a snippet has', () => {
-  it('offers compare, copy, history and save to a plain snippet', () => {
+  it('offers compare, copy, the menu and save to a plain snippet', () => {
     const mounted = mountActions({ canCompare: true })
     const names = mounted.findAll('button[aria-label]').map((button) => button.ariaLabel)
     expect(names).toEqual([
@@ -41,7 +40,6 @@ describe('SnippetEditorActions: the buttons a snippet has', () => {
       'Compare with…',
       'Copy',
       'More snippet actions',
-      'History',
       'Save'
     ])
   })
@@ -63,7 +61,6 @@ describe('SnippetEditorActions: the buttons a snippet has', () => {
     expect(buttonNamed(mounted, 'Compare with…').disabled).toBe(true)
     expect(buttonNamed(mounted, 'Copy').disabled).toBe(true)
     expect(buttonNamed(mounted, 'Save').disabled).toBe(true)
-    expect(buttonNamed(mounted, 'History').disabled).toBe(true)
   })
 
   it('offers a picture of a diagram, held while it is edited', async () => {
@@ -104,38 +101,20 @@ describe('SnippetEditorActions: the buttons a snippet has', () => {
   })
 })
 
-describe('SnippetEditorActions: history', () => {
-  it('opens the history of a snippet that has one', async () => {
-    const mounted = mountActions({ snippetId: 'sn-1' })
-    useSnippetStore().entries = [
-      {
-        id: 'sn-1',
-        name: 'Kept',
-        secret: false,
-        tags: [],
-        history: [{ savedAt: 1, iv: 'a', data: 'b' }]
-      }
-    ]
-    await mounted.settle()
-    const history = buttonNamed(mounted, 'History')
-    expect(history.disabled).toBe(false)
-    history.click()
-    expect(mounted.emissions('history')).toEqual([[]])
-  })
-
-  it('holds the history of a snippet saved only once', async () => {
-    const mounted = mountActions({ snippetId: 'sn-1' })
-    useSnippetStore().entries = [{ id: 'sn-1', name: 'Kept', secret: false, tags: [], history: [] }]
-    await mounted.settle()
-    expect(buttonNamed(mounted, 'History').disabled).toBe(true)
-  })
-})
-
 describe('SnippetEditorActions: the More menu', () => {
-  it('asks for the history from the menu', async () => {
+  it('asks for the history from the menu, and has no button for it', async () => {
     const mounted = mountActions({ snippetId: 'sn-1' })
+    expect(mounted.findAll('button[aria-label="History"]')).toEqual([])
     await pickFromMenu(mounted, 'History')
     expect(mounted.emissions('history')).toEqual([[]])
+  })
+
+  it('names its file rows in Title Case', async () => {
+    const mounted = mountActions({ snippetId: 'sn-1' })
+    buttonNamed(mounted, 'More snippet actions').click()
+    await mounted.settle()
+    const labels = mounted.findAll('.ctx-item .ctx-label').map((row) => row.textContent.trim())
+    expect(labels).toEqual(['History', 'Copy as File', 'Export as File…'])
   })
 
   it('asks for a repair of a diagram from the menu', async () => {
@@ -146,7 +125,7 @@ describe('SnippetEditorActions: the More menu', () => {
 
   it('asks to save as a file from the menu', async () => {
     const mounted = mountActions()
-    await pickFromMenu(mounted, 'Export as file…')
+    await pickFromMenu(mounted, 'Export as File…')
     expect(mounted.emissions('saveAsFile')).toEqual([[]])
   })
 })

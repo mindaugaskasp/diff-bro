@@ -1,7 +1,8 @@
 import type { ElectronApplication, Locator, Page } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { expect, openSide, test } from '../../Support/fixtures.ts'
+import { docActions, expect, openNewSnippet, openSide, test } from '../../Support/fixtures.ts'
+import { typeInEditor } from '../../Support/monaco.ts'
 
 const tabs = (page: Page): Locator => page.locator('.diff-tabs .tab')
 const chevrons = (page: Page): Locator => page.locator('.diff-tabs .scroll')
@@ -10,7 +11,15 @@ const addTab = (page: Page): Locator =>
 
 const FOUR = ['json', 'yaml', 'csv', 'txt']
 const FIVE = [...FOUR, 'md']
-const TAB_MIN = 72
+const SIX_NAMES = [
+  'Service architecture',
+  'Feature flags',
+  'Release notes 3.5',
+  'Backfill script',
+  'Rollout checklist',
+  'Incident review'
+]
+const TAB_MIN = 104
 const TAB_MAX = 220
 
 async function resizeTo(app: ElectronApplication, page: Page, width: number): Promise<void> {
@@ -93,4 +102,66 @@ test('tabs shrink before the strip scrolls, and the open one keeps its width', a
   const resting = await widthsOf(tabs(page).first())
   expect(resting.tab).toBeGreaterThanOrEqual(TAB_MIN)
   expect(resting.nameShown).toBeLessThan(resting.nameWhole)
+})
+
+async function saveSnippet(page: Page, name: string): Promise<void> {
+  await openNewSnippet(page)
+  const doc = page.getByRole('region', { name: 'New snippet' })
+  await doc.getByPlaceholder('Snippet name…').fill(name)
+  await typeInEditor(doc, 'echo one')
+  await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
+  await expect(doc).toBeHidden()
+}
+
+interface TabShape {
+  readonly isActive: boolean
+  readonly width: number
+  readonly nameShown: number
+  readonly nameWhole: number
+  readonly nameOverflow: string
+  readonly isIconShown: boolean
+}
+
+const shapesOf = (page: Page): Promise<TabShape[]> =>
+  tabs(page).evaluateAll((shown) =>
+    shown.map((tab) => {
+      const face = tab.querySelector('.tab-open')
+      const name = tab.querySelector('.name')
+      const icon = tab.querySelector('.kind')
+      if (face === null || name === null || icon === null) throw new Error('not a snippet tab')
+      const faceBox = face.getBoundingClientRect()
+      const iconBox = icon.getBoundingClientRect()
+      return {
+        isActive: tab.classList.contains('active'),
+        width: tab.getBoundingClientRect().width,
+        nameShown: name.clientWidth,
+        nameWhole: name.scrollWidth,
+        nameOverflow: getComputedStyle(name).textOverflow,
+        isIconShown: iconBox.top < faceBox.bottom && iconBox.bottom > faceBox.top
+      }
+    })
+  )
+
+test('six snippet tabs at 1280px hold the floor, and a squeezed one gives up its icon', async ({
+  app,
+  page
+}) => {
+  await resizeTo(app, page, 1280)
+  for (const name of SIX_NAMES) await saveSnippet(page, name)
+  await expect(tabs(page)).toHaveCount(SIX_NAMES.length)
+
+  const shapes = await shapesOf(page)
+  const resting = shapes.filter((shape) => !shape.isActive)
+  const squeezed = resting.filter((shape) => shape.nameShown < shape.nameWhole)
+  expect(resting).toHaveLength(SIX_NAMES.length - 1)
+  expect(squeezed.length).toBeGreaterThan(0)
+  for (const shape of resting) {
+    expect(shape.width).toBeGreaterThanOrEqual(TAB_MIN)
+    expect(shape.nameOverflow).toBe('ellipsis')
+  }
+  expect(squeezed.filter((shape) => shape.isIconShown)).toEqual([])
+
+  const open = shapes.filter((shape) => shape.isActive)
+  expect(open.map((shape) => shape.isIconShown)).toEqual([true])
+  expect(open.filter((shape) => shape.nameShown < shape.nameWhole)).toEqual([])
 })

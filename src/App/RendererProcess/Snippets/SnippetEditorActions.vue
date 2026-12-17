@@ -8,7 +8,6 @@ import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
 import { useClaudeStore } from '../Claude/useClaudeStore'
 import { useSnippetDocMenu } from './useSnippetDocMenu'
 import { useSnippetFormat } from './useSnippetFormat'
-import { useSnippetStore } from './useSnippetStore'
 import { useTabsStore } from '../Tabs/useTabsStore'
 
 // The same buttons viewing and editing, so none moves under the pointer.
@@ -72,10 +71,6 @@ const { items: menuRows, onAction: onMenuAction } = useSnippetDocMenu(menuOf, (e
   else if (event === 'history') emit('history')
   else emit('saveAsFile')
 })
-const store = useSnippetStore()
-const hasHistory = computed(
-  () => (store.entries.find((entry) => entry.id === props.snippetId)?.history.length ?? 0) > 0
-)
 // A picture of a diagram IS the diagram; a picture of text is a worse copy.
 const isMermaid = computed(() => props.language === 'mermaid')
 const copyTip = computed(() =>
@@ -162,15 +157,6 @@ defineExpose({
     trigger-class="btn btn-icon"
     @pick="onMenuAction"
   />
-  <button
-    class="btn btn-sm btn-square"
-    :disabled="!hasHistory"
-    :aria-label="$t('snippetEditorActions.history')"
-    :data-tip="$t('snippetEditorActions.historyTip')"
-    @click="emit('history')"
-  >
-    <AppIcon name="clock" />
-  </button>
   <button
     v-if="!isProposed"
     class="btn btn-sm btn-primary"

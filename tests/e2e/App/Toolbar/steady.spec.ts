@@ -20,21 +20,19 @@ const xOf = async (page: Page, name: string): Promise<number> =>
 const openTab = (page: Page, name: string): Promise<void> =>
   page.locator('.diff-tabs .tab-open', { hasText: name }).first().click()
 
-test('the snippet toolbar keeps its buttons in place, with or without history', async ({
-  page
-}) => {
+test('the snippet toolbar keeps its buttons in place, and History out of it', async ({ page }) => {
   await saveSnippet(page, 'Plain one', 'echo one')
   await saveSnippet(page, 'Edited one', 'echo two')
   await editInPlace(page)
   await page.keyboard.type(' again')
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
-  await expect(docActions(page).getByRole('button', { name: 'History', exact: true })).toBeEnabled()
+  await expect(docActions(page).getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
   const withHistory = await xOf(page, 'Copy')
 
   await openTab(page, 'Plain one')
-  await expect(
-    docActions(page).getByRole('button', { name: 'History', exact: true })
-  ).toBeDisabled()
+  await expect(docActions(page).getByRole('button', { name: 'History', exact: true })).toHaveCount(
+    0
+  )
   expect(await xOf(page, 'Copy')).toBe(withHistory)
 
   await openNewSnippet(page)

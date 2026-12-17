@@ -1,7 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { rmSync } from 'node:fs'
 import {
-  closeSnippet,
   docActions,
   editInPlace,
   expect,
@@ -12,6 +11,7 @@ import {
   openNewSnippet,
   showPanel,
   snippetDoc,
+  snippetMoreMenu,
   test
 } from '../../Support/fixtures.ts'
 import { clipboardText } from '../../Support/clipboard.ts'
@@ -66,7 +66,8 @@ async function editSnippet(page: Page, name: string, body: string): Promise<void
 async function openHistory(page: Page, name: string): Promise<Locator> {
   await page.locator('.snippets-section .row', { hasText: name }).first().click()
   const view = page.getByRole('region', { name: 'Snippet', exact: true })
-  await docActions(page).getByRole('button', { name: 'History', exact: true }).click()
+  await snippetMoreMenu(page).click()
+  await page.getByRole('menuitem', { name: 'History' }).click()
   // Docked beside the snippet, which stays open.
   await expect(view).toBeVisible()
   return page.getByRole('complementary', { name: /^History — / })
@@ -80,10 +81,13 @@ async function dragGripLeft(page: Page, panel: Locator): Promise<void> {
   await page.mouse.up()
 }
 
-test('History is in the ⋯ menu of a snippet with no versions yet', async ({ page }) => {
+test('History is in the ⋯ menu only, also for a snippet with no versions yet', async ({ page }) => {
   await createSnippet(page, 'Fresh note', 'replicas: 1')
   await page.locator('.snippets-section .row', { hasText: 'Fresh note' }).first().click()
-  await docActions(page).getByRole('button', { name: 'More snippet actions' }).click()
+  await expect(docActions(page).getByRole('button', { name: 'History', exact: true })).toHaveCount(
+    0
+  )
+  await snippetMoreMenu(page).click()
   await page.getByRole('menuitem', { name: 'History' }).click()
   const panel = page.getByRole('complementary', { name: /^History — / })
   await expect(panel).toBeVisible()
@@ -95,14 +99,6 @@ test('two edits become two versions, each diffed against its predecessor', async
   page
 }) => {
   await createSnippet(page, 'Rollout plan', 'replicas: 1')
-  // A snippet with no history yet keeps the History button's place, disabled.
-  await page.locator('.snippets-section .row', { hasText: 'Rollout plan' }).first().click()
-  await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
-  await expect(
-    docActions(page).getByRole('button', { name: 'History', exact: true })
-  ).toBeDisabled()
-  await closeSnippet(page)
-
   await editSnippet(page, 'Rollout plan', 'replicas: 3')
   await editSnippet(page, 'Rollout plan', 'replicas: 5')
 
