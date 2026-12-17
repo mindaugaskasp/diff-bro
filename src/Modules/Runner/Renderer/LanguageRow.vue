@@ -25,7 +25,7 @@ const isOn = computed(() => status.value?.isEnabled === true)
 const errorKey = computed(() => ERROR_KEYS.get(props.store.errorFor(props.language) ?? '') ?? null)
 const isRedetected = computed(() => props.store.noticeFor(props.language) === 'redetected')
 const field = { store: props.store, language: props.language, status }
-const { draft, version, programs, hasMenu, canFindAgain, menu, submit, choose, findAgain, browse } =
+const { draft, version, programs, canFindAgain, menu, submit, choose, findAgain, browse } =
   useProgramField(field)
 const { open: isMenuOpen, toggle: toggleMenu, onKeydown: onMenuKeydown, backdrop } = menu
 const stopAfter = useStopAfter(field)
@@ -55,7 +55,6 @@ async function toggle(isTurningOn: boolean): Promise<void> {
         />
         <span v-if="version" class="lang-version">{{ version }}</span>
         <button
-          v-if="hasMenu"
           type="button"
           class="btn btn-icon lang-chevron"
           aria-haspopup="menu"

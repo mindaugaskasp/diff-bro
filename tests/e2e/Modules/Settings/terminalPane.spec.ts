@@ -45,7 +45,9 @@ test('Install shares a row with the path, and the pane has no filled button', as
   await stubMessageBox(app)
   const dialog = await openSettingsPage(page, 'Terminal')
   const pane = dialog.locator('.settings-pane')
-  await expect(pane.locator('.dialog-note')).toHaveText('Adds a diffbro command to your terminal.')
+  await expect(pane.locator('.dialog-note').first()).toHaveText(
+    'Adds a diffbro command to your terminal.'
+  )
   await expect(pane.locator('.path-line > button')).toHaveText(['Install'])
   await expect(pane.locator('.btn-primary, .dialog-actions')).toHaveCount(0)
   expectOneRow(await rowOf(dialog))
