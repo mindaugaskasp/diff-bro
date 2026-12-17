@@ -50,6 +50,17 @@ afterEach(() => {
 })
 
 describe('LogSettings', () => {
+  it('says what the folder holds, over plain buttons that start with Change folder…', () => {
+    const shown = mountComponent(LogSettings, { folder: logMain('kept').folder })
+    expect(shown.find('.dialog-note').textContent).toBe(
+      'Unexpected errors are written to this folder.'
+    )
+    expect(
+      shown.findAll('.folder-actions button').map((button) => button.textContent.trim())
+    ).toEqual(['Change folder…', 'Reveal', 'Use default', 'Delete logs'])
+    expect(shown.findAll('.btn-primary, .dialog-actions')).toEqual([])
+  })
+
   it('shows where the logs are, and offers no default while they are there', async () => {
     const shown = mountComponent(LogSettings, { folder: logMain('kept').folder })
     await shown.settle()
