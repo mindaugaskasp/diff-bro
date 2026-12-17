@@ -33,13 +33,28 @@ const notes = (dialog: Dialog): string[] =>
 
 const button = (dialog: Dialog, label: string): HTMLButtonElement => {
   const found = dialog
-    .findAll('.export-actions button')
+    .findAll('.dialog-actions button')
     .find((candidate) => candidate.textContent.trim() === label)
   if (!(found instanceof HTMLButtonElement)) throw new Error(`no ${label} button`)
   return found
 }
 
 describe('DiffImageDialog', () => {
+  it('keeps its actions in the ordinary row: Close, Save PNG…, then the primary Copy image', () => {
+    const [dialog] = openDialog()
+    const actions = dialog.findAll('.dialog-actions > button')
+    expect(actions.map((action) => action.textContent.trim())).toEqual([
+      'Close',
+      'Save PNG…',
+      'Copy image'
+    ])
+    expect(actions.map((action) => action.className)).toEqual([
+      'btn btn-ghost',
+      'btn',
+      'btn btn-primary'
+    ])
+  })
+
   it('previews a picture of the diff with its size', () => {
     const [dialog] = openDialog()
     expect(dialog.find('h3').textContent).toBe('Export as image')

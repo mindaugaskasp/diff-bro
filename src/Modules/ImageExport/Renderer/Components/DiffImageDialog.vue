@@ -72,18 +72,16 @@ async function save(): Promise<void> {
     </p>
 
     <template #actions>
-      <div class="export-actions">
-        <button type="button" class="btn btn-ghost" @click="store.close()">
-          {{ $t('common.close') }}
-        </button>
-        <button type="button" class="btn" :disabled="isBusy" @click="save">
-          {{ $t('imageExport.diffImageDialog.savePNG') }}
-        </button>
-        <button type="button" class="btn btn-primary" :disabled="isBusy" @click="copy">
-          <AppIcon :name="copied ? 'check' : 'copy'" />
-          {{ copied ? $t('common.copied') : $t('diffImageDialog.copyImage') }}
-        </button>
-      </div>
+      <button type="button" class="btn btn-ghost" @click="store.close()">
+        {{ $t('common.close') }}
+      </button>
+      <button type="button" class="btn" :disabled="isBusy" @click="save">
+        {{ $t('imageExport.diffImageDialog.savePNG') }}
+      </button>
+      <button type="button" class="btn btn-primary" :disabled="isBusy" @click="copy">
+        <AppIcon :name="copied ? 'check' : 'copy'" />
+        {{ copied ? $t('common.copied') : $t('diffImageDialog.copyImage') }}
+      </button>
     </template>
   </DialogShell>
 </template>

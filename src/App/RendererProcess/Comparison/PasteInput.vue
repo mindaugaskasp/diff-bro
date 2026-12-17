@@ -106,16 +106,16 @@ const rightDrop = useFileTextDrop((content, name, path) => {
         <pre v-else class="pane file-view">{{ store.pasteRightFile.content }}</pre>
       </div>
     </div>
-    <div class="actions">
+    <div class="actions dialog-actions">
+      <button class="btn btn-ghost" @click="store.togglePasteMode">
+        {{ $t('common.cancel') }}
+      </button>
       <button
         class="btn btn-primary"
         :disabled="!store.canComparePasted()"
         @click="store.comparePasted"
       >
         {{ $t('pasteInput.compare') }}
-      </button>
-      <button class="btn btn-ghost" @click="store.togglePasteMode">
-        {{ $t('common.cancel') }}
       </button>
     </div>
   </div>

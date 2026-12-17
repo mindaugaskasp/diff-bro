@@ -822,6 +822,9 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   `autofocus`, which fires once per page), else the primary, else the panel.
   `tests/e2e/Shared/Ui/Dialog/layout.spec.ts` holds every dialog to all of this in English and
   `en-XA`.
+  Paste mode's row, the one action row outside `DialogShell`, follows the same
+  rule: Cancel, then Compare, right-aligned under the Changed box
+  (`tests/e2e/App/Comparison/pasteActions.spec.ts`).
 - **A dialog is a sheet whose body scrolls, never the dialog** (#144, Q8). The
   panel is `--bg-raised` with no edge (`--dialog-edge` is the keyline on
   contrast, beacon and volcano). The header and the `#actions` row stay put and

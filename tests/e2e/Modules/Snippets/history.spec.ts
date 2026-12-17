@@ -94,6 +94,22 @@ test('History is in the ⋯ menu only, also for a snippet with no versions yet',
   await expect(panel).toContainText('No earlier versions yet')
 })
 
+test('one version draws no diff; the diff appears once a second is saved', async ({ page }) => {
+  await createSnippet(page, 'Single note', 'replicas: 1')
+  const panel = await openHistory(page, 'Single note')
+  await expect(panel).toContainText('No earlier versions yet')
+  await expect(panel.locator('.hist-version')).toHaveCount(1)
+  await expect(panel.locator('.hist-diff')).toHaveCount(0)
+  await expect(panel.locator('.monaco-diff-editor')).toHaveCount(0)
+
+  await editSnippet(page, 'Single note', 'replicas: 3')
+  await expect(panel.locator('.hist-version')).toHaveCount(2)
+  await expect(panel).not.toContainText('No earlier versions yet')
+  await expect(panel.locator('.hist-diff .monaco-diff-editor')).toBeVisible()
+  await expect(panel.locator('.hist-diff')).toContainText('replicas: 3')
+  await expect(panel.locator('.hist-diff')).toContainText('replicas: 1')
+})
+
 test('two edits become two versions, each diffed against its predecessor', async ({
   app,
   page
