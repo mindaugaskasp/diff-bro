@@ -2199,7 +2199,7 @@
       "expiredAdder": "Try again to get a new code.",
       "requestNewCode": "Ask them to request a new pairing code.",
       "cancelled": "Request cancelled",
-      "cancelledNote": "They cancelled the request.",
+      "cancelledNote": "LAN pairing request cancelled from {name}.",
       "connectionLost": "Connection lost",
       "connectionLostNote": "Check you’re both on the same network and try again.",
       "tryAgain": "Try again",

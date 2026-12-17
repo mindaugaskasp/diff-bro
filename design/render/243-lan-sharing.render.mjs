@@ -159,7 +159,7 @@ const DIALOGS = {
   }),
   'request-cancelled': dialogHtml({
     title: 'Request cancelled',
-    body: note('They cancelled the request.'),
+    body: note('LAN pairing request cancelled from Ana.'),
     actions: spacer + primary('Close')
   }),
   'connection-lost': dialogHtml({
