@@ -5,6 +5,7 @@ import {
   TOOL_DIALOG_SIZE,
   useToolDraft
 } from '../../../Modules/TextTools/renderer'
+import PassphraseField from '../../../Shared/Ui/Control/PassphraseField.vue'
 import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
@@ -87,10 +88,11 @@ function close(): void {
       </label>
     </div>
     <div v-if="keyMode === 'passphrase'" class="row">
-      <label class="grow">
-        {{ $t('encryptDecryptDialog.passphrase') }}
-        <input v-model="passphrase" type="password" autocomplete="off" spellcheck="false" />
-      </label>
+      <PassphraseField
+        v-model="passphrase"
+        class="grow"
+        :label="$t('encryptDecryptDialog.passphrase')"
+      />
     </div>
     <template v-else>
       <div class="row">

@@ -48,10 +48,10 @@ describe('RecipientPicker, its rows', () => {
     expect(textsOf(mounted, '.rc-name')).toEqual(['Ana', 'Ben', 'Cara'])
     expect(textsOf(mounted, '.rc-mail')).toEqual([
       'ana@example.test',
-      'no address',
+      'No email',
       'cara@example.test'
     ])
-    expect(mounted.find('.rc-mail.none').textContent.trim()).toBe('no address')
+    expect(mounted.find('.rc-mail.none').textContent.trim()).toBe('No email')
     expect(mounted.findAll('.rc-net')).toEqual([])
   })
 
@@ -111,7 +111,9 @@ describe('RecipientPicker, searching', () => {
     const picker = pickerOver(KEYS)
     const mounted = mountPicker({ picker })
     expect(mounted.findAll('.field-search button')).toEqual([])
-    expect(textsOf(mounted, '.listfoot span')[0]).toBe('3 keys')
+    expect(textsOf(mounted, '.listfoot span')[0]).toBe('3 people')
+    expect(field(mounted).placeholder).toBe('Search people…')
+    expect(field(mounted).getAttribute('aria-label')).toBe('Search people')
     await type(mounted, 'an')
     expect(textsOf(mounted, '.rc-name')).toEqual(['Ana'])
     expect(textsOf(mounted, '.listfoot span')[0]).toBe('1 of 3')
@@ -139,12 +141,24 @@ describe('RecipientPicker, searching', () => {
     expect(textsOf(mounted, '.chip-name')).toEqual(['Cara'])
   })
 
+  it('draws no strip for the picked until someone is, and none once no one is', async () => {
+    const picker = pickerOver(KEYS)
+    const mounted = mountPicker({ picker })
+    expect(mounted.findAll('.picked')).toEqual([])
+    boxes(mounted)[0]?.dispatchEvent(new Event('change'))
+    await mounted.settle()
+    expect(textsOf(mounted, '.picked .chip-name')).toEqual(['Ana'])
+    mounted.find('.chip').click()
+    await mounted.settle()
+    expect(mounted.findAll('.picked')).toEqual([])
+  })
+
   it('shows only keys with an address while the filter is on', async () => {
     const picker = pickerOver([BEN])
     const mounted = mountPicker({ picker, hasEmailFilter: true })
     const filter = mounted.find('.filterbar > button')
-    expect(filter.textContent.trim()).toBe('With an address')
-    expect(filter.dataset['tip']).toBe('Show only recipients with an email address')
+    expect(filter.textContent.trim()).toBe('Has email')
+    expect(filter.dataset['tip']).toBe('Show only people with an email address')
     filter.click()
     await mounted.settle()
     expect(filter.classList.contains('active')).toBe(true)
@@ -187,9 +201,10 @@ describe('RecipientPicker, keys and its footer', () => {
     expect(mounted.emissions('close')).toEqual([[]])
   })
 
-  it('counts one key in the singular and asks for another from its button', () => {
+  it('counts one person in the singular and asks for another from its button', () => {
     const mounted = mountPicker({ picker: pickerOver([ANA]) })
-    expect(textsOf(mounted, '.listfoot span')[0]).toBe('1 key')
+    expect(textsOf(mounted, '.listfoot span')[0]).toBe('1 person')
+    expect(mounted.find('.listfoot button').textContent.trim()).toBe('Add person…')
     mounted.find('.listfoot button').click()
     expect(mounted.emissions('add')).toEqual([[]])
   })

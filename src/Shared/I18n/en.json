@@ -669,9 +669,8 @@
     "nothingToPreviewYetSwitch": "Nothing to preview yet — switch to Plain to write."
   },
   "keyboardShortcutsDialog": {
-    "shortcutsForPlatform": "Shortcuts for {platform}.",
-    "platformMac": "macOS",
-    "platformOther": "this system"
+    "filter": "Filter shortcuts",
+    "noMatches": "No matches"
   },
   "logSettings": {
     "logs": "Logs",
@@ -1033,7 +1032,7 @@
     "import": "Import",
     "export": "Export",
     "enterExisting": "Enter the passphrase this file was exported with.",
-    "chooseNew": "Choose a passphrase. You'll need it again to reimport this file.",
+    "chooseNew": "You'll need this passphrase to import the file.",
     "importTitle": "Import snippets",
     "exportAllTitle": "Export all snippets",
     "exportTagTitle": "Export \"{tag}\" tag",
@@ -1309,7 +1308,13 @@
     "restored": "Configuration restored — identity keys and trusted hosts are updated."
   },
   "passphrase": {
-    "tooShort": "Passphrase must be at least {count} characters."
+    "tooShort": "Passphrase must be at least {count} characters.",
+    "repeat": "Repeat passphrase",
+    "mismatch": "Passphrases don't match"
+  },
+  "passphraseField": {
+    "show": "Show passphrase",
+    "hide": "Hide passphrase"
   },
   "configBackup": {
     "dialog": {
@@ -1453,15 +1458,15 @@
       "chooseAFileInstead": "Choose a file instead…"
     },
     "recipientPicker": {
-      "searchRecipients": "Search recipients…",
-      "searchRecipients2": "Search recipients",
+      "searchPeople": "Search people…",
+      "searchPeopleLabel": "Search people",
       "clearSearch": "Clear search",
-      "showOnlyRecipientsWithAn": "Show only recipients with an email address",
-      "withAnAddress": "With an address",
-      "addRecipient": "Add recipient…",
-      "noAddress": "no address",
+      "hasEmailTip": "Show only people with an email address",
+      "hasEmail": "Has email",
+      "addPerson": "Add person…",
+      "noEmail": "No email",
       "visibleOfTotal": "{shown} of {total}",
-      "keyCount": "{n} key | {n} keys",
+      "peopleCount": "{n} person | {n} people",
       "noneHaveEmail": "No trusted key has an email address yet."
     },
     "removeTrustedKeyDialog": {
@@ -1484,7 +1489,7 @@
     "diffDialog": {
       "shareDiff": "Share diff",
       "shareDiffOneTimeSetup": "Share diff — one-time setup",
-      "sealFor": "Seal for",
+      "shareWith": "Share with",
       "emailThisDiff": "Email this diff",
       "createFile": "Create file…",
       "addAnAddress": "Add an address…",

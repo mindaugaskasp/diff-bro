@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { HOVER_STEP, SEPARATOR, TEXT } from './floors.ts'
+import { DIM, HOVER_STEP, SEPARATOR, TEXT } from './floors.ts'
 import { openWithFile } from './mergeLaunch.ts'
 import { closeOpenedTabs } from './openedTabs.ts'
 import { piniaStore } from './rendererBridge.ts'
@@ -56,24 +56,61 @@ const cryptSwitch: Surface = {
 const backupDialog = (page: Page): Locator =>
   page.getByRole('dialog', { name: 'Back up configuration' })
 
+async function openBackup(page: Page, repeated: string): Promise<void> {
+  const backup = await piniaStore<ConfigBackupStore>(page, 'configBackup')
+  await backup.evaluate((store) => {
+    store.open('backup')
+  })
+  await backup.dispose()
+  await backupDialog(page).getByLabel('Passphrase', { exact: true }).fill('correct horse battery')
+  await backupDialog(page).getByLabel('Repeat passphrase', { exact: true }).fill(repeated)
+}
+
+async function closeBackup(page: Page): Promise<void> {
+  await backupDialog(page).getByRole('button', { name: 'Cancel' }).click()
+  await backupDialog(page).waitFor({ state: 'detached' })
+}
+
 const dialogButtonRow: Surface = {
   name: 'dialog-button-row',
-  open: async (page) => {
-    const backup = await piniaStore<ConfigBackupStore>(page, 'configBackup')
-    await backup.evaluate((store) => {
-      store.open('backup')
-    })
-    await backup.dispose()
-    await backupDialog(page).getByLabel('Passphrase').fill('correct horse battery')
-  },
-  close: async (page) => {
-    await backupDialog(page).getByRole('button', { name: 'Cancel' }).click()
-    await backupDialog(page).waitFor({ state: 'detached' })
-  },
+  open: (page) => openBackup(page, 'correct horse battery'),
+  close: closeBackup,
   probes: {
     'cancel label': ['.dialog-actions .btn-ghost', TEXT],
     'cancel label, hovered': ['.dialog-actions .btn-ghost', TEXT, 'text', 'hover'],
     'primary label': ['.dialog-actions .btn-primary', TEXT]
+  }
+}
+
+const passphraseMismatch: Surface = {
+  name: 'passphrase-mismatch',
+  open: (page) => openBackup(page, 'correct horse batery'),
+  close: closeBackup,
+  probes: {
+    'field label': ['.passphrase-field label', DIM],
+    eye: ['.passphrase-field .eye', DIM],
+    'eye, hovered': ['.passphrase-field .eye', DIM, 'text', 'hover'],
+    'mismatch message': ['.passphrase-field .issue', TEXT]
+  }
+}
+
+const shortcutsDialog = (page: Page): Locator =>
+  page.getByRole('dialog', { name: 'Keyboard shortcuts' })
+
+const shortcutsFilter: Surface = {
+  name: 'shortcuts-filter',
+  open: async (page) => {
+    await patchStore(page, 'ui', { showShortcutsDialog: true })
+    await shortcutsDialog(page).getByRole('searchbox').fill('zzzz')
+  },
+  close: async (page) => {
+    await patchStore(page, 'ui', { showShortcutsDialog: false })
+    await shortcutsDialog(page).waitFor({ state: 'detached' })
+  },
+  probes: {
+    'filter icon': ['.dialog .field-search svg', DIM],
+    'filter text': ['.dialog .field-search input', TEXT],
+    'no matches': ['.dialog .no-matches', TEXT]
   }
 }
 
@@ -105,5 +142,7 @@ export const DIALOG_SURFACES: readonly Surface[] = [
   toolDialog,
   cryptSwitch,
   dialogButtonRow,
+  passphraseMismatch,
+  shortcutsFilter,
   openWithPrompt
 ]

@@ -201,7 +201,7 @@ test('a recipient with no address is not offered the email route', async () => {
 
     await expect(share.getByRole('button', { name: 'Email this diff' })).toHaveCount(0)
     await expect(share.getByRole('button', { name: 'Create file' })).toBeVisible()
-    await expect(share.getByText('no address')).toBeVisible()
+    await expect(share.getByText('No email')).toBeVisible()
   } finally {
     await app.close()
   }
@@ -246,7 +246,8 @@ test('a recipient row lays out as a row, not a column', async () => {
 })
 
 // Filtering and ticking both once changed the dialog's height under the pointer.
-test('the dialog does not resize while picking or filtering', async () => {
+// The first pick alone adds a line: the strip of who is picked takes no room while empty.
+test('the dialog does not resize while picking or filtering, past the first pick', async () => {
   test.setTimeout(90_000)
   const dir = freshProfileDir()
   seedKeys(dir, teammates(20))
@@ -260,10 +261,12 @@ test('the dialog does not resize while picking or filtering', async () => {
     await expect(share).toBeVisible()
 
     const height = async (): Promise<number> => (await boxOf(share)).height
-    const opened = await height()
+    const unpicked = await height()
 
     await share.getByRole('checkbox').first().check()
-    expect(Math.abs((await height()) - opened)).toBeLessThanOrEqual(1)
+    await expect(share.locator('.picked .chip')).toHaveCount(1)
+    const opened = await height()
+    expect(opened).toBeGreaterThan(unpicked)
 
     // More chips once wrapped onto a second row: the same jump, later.
     for (const i of [1, 2, 3, 4]) {
@@ -272,7 +275,7 @@ test('the dialog does not resize while picking or filtering', async () => {
     await expect(share.locator('.picked .chip')).toHaveCount(5)
     expect(Math.abs((await height()) - opened)).toBeLessThanOrEqual(1)
 
-    const search = share.getByRole('searchbox', { name: 'Search recipients' })
+    const search = share.getByRole('searchbox', { name: 'Search people' })
     await search.fill('Teammate 07')
     await expect(share.locator('.recipients li')).toHaveCount(1)
     expect(Math.abs((await height()) - opened)).toBeLessThanOrEqual(1)
@@ -315,7 +318,7 @@ test('the picker holds thirty keys and a filter cannot hide a selection', async 
     await share.getByRole('checkbox').first().check()
     await expect(share.locator('.picked .chip')).toHaveCount(1)
 
-    await share.getByRole('searchbox', { name: 'Search recipients' }).fill('Teammate 29')
+    await share.getByRole('searchbox', { name: 'Search people' }).fill('Teammate 29')
     await expect(share.locator('.recipients li')).toHaveCount(1)
     await expect(share.locator('.picked .chip')).toHaveCount(1)
     await expect(share.locator('.picked .chip').first()).toContainText('Teammate 01')

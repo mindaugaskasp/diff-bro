@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
-import { MIN_PASSPHRASE_LENGTH } from '../../../Shared/Kernel/minPassphraseLength'
+import PassphraseField from '../../../Shared/Ui/Control/PassphraseField.vue'
+import { usePassphraseChoice } from '../../../Shared/Ui/Control/usePassphraseChoice'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSnippetStore } from './useSnippetStore'
-import { vFocus } from '../../../Shared/Ui/Focus/vFocus'
 
 const store = useSnippetStore()
 const diff = useDiffStore()
-const passphrase = ref('')
 const isBusy = ref(false)
 
 const mode = computed(() => (store.isImportPending ? 'import' : 'export'))
+const choice = usePassphraseChoice(() => mode.value === 'export')
+const { passphrase, repeated, isRevealed, canSubmit, issueText } = choice
 const isExportAll = computed(() => store.pendingExport?.all === true)
 const exportTagName = computed(() => (store.pendingExport?.tag ?? '') || 'Default')
 const title = computed(() => {
@@ -51,16 +51,11 @@ async function runExport(): Promise<void> {
 function close(): void {
   store.pendingExport = null
   store.isImportPending = false
-  passphrase.value = ''
+  choice.clear()
 }
 
 async function submit(): Promise<void> {
-  if (!passphrase.value || isBusy.value) return
-  // A minimum only when creating a file: an import takes whatever the file was made with.
-  if (mode.value === 'export' && isPassphraseTooShort(passphrase.value)) {
-    diff.showNotice(t('passphrase.tooShort', { count: MIN_PASSPHRASE_LENGTH }))
-    return
-  }
+  if (!canSubmit.value || isBusy.value) return
   isBusy.value = true
   try {
     await (mode.value === 'import' ? runImport() : runExport())
@@ -81,15 +76,25 @@ async function submit(): Promise<void> {
             : $t('snippetPassphraseDialog.chooseNew')
         }}
       </p>
-      <label>
-        {{ $t('snippetPassphraseDialog.passphrase') }}
-        <input v-model="passphrase" v-focus type="password" autocomplete="off" spellcheck="false" />
-      </label>
+      <PassphraseField
+        v-model="passphrase"
+        v-model:is-revealed="isRevealed"
+        :label="$t('snippetPassphraseDialog.passphrase')"
+        should-focus
+      />
+      <PassphraseField
+        v-if="mode === 'export'"
+        v-model="repeated"
+        :is-revealed="isRevealed"
+        :label="$t('passphrase.repeat')"
+        :issue="issueText"
+        is-eyeless
+      />
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" @click="close">
           {{ $t('common.cancel') }}
         </button>
-        <button type="submit" class="btn btn-primary" :disabled="!passphrase || isBusy">
+        <button type="submit" class="btn btn-primary" :disabled="!canSubmit || isBusy">
           {{
             mode === 'import'
               ? $t('snippetPassphraseDialog.import')

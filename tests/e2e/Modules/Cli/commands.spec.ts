@@ -226,7 +226,8 @@ test('`diffbro backup <path>` seals to the path the terminal named', async () =>
     // Nobody should type a passphrase for a path they cannot see.
     await expect(dialog.locator('.dest')).toContainText(target)
 
-    await dialog.locator('input[type="password"]').fill('a-long-enough-passphrase')
+    await dialog.getByLabel('Passphrase', { exact: true }).fill('a-long-enough-passphrase')
+    await dialog.getByLabel('Repeat passphrase', { exact: true }).fill('a-long-enough-passphrase')
     await dialog
       .getByRole('button', { name: /Back up|Save|Confirm/ })
       .first()
