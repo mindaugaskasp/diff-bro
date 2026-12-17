@@ -161,16 +161,6 @@
   },
   {
     "theme": "sepia",
-    "where": "ToolRegex.css .tre-flag",
-    "ratio": 3.93
-  },
-  {
-    "theme": "solar",
-    "where": "ToolRegex.css .tre-flag",
-    "ratio": 4.36
-  },
-  {
-    "theme": "sepia",
     "where": "ToolRegex.css .tre-preview",
     "ratio": 3.93
   },

@@ -374,7 +374,7 @@ HTTP/SSE transport or a local socket into the running app were rejected, because
 either one opens a socket in Diff Bro.
 
 **Consent is a signed grant, not a setting.** Settings ▸ Integrations ▸ Claude holds a master
-checkbox, **Enable Claude MCP connection**. Ticking it shows what the
+checkbox, **Let Claude apps on this computer use Diff Bro**. Ticking it shows what the
 connection means and takes effect only on **Enable**. The switch and its five
 scopes are written by main to `claude-grant.json` with an HMAC under a key
 derived from the vault key (`signGrant.ts`, `verifyGrant.ts`). A plain flag in `settings.json`

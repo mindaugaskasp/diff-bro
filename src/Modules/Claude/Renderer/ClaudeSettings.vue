@@ -41,6 +41,7 @@ const onMaster = (isOn: boolean): void => {
     >
       {{ $t('claude.settings.enable') }}
     </SettingToggle>
+    <p class="setting-note">{{ $t('claude.settings.warningRead') }}</p>
 
     <div
       v-if="store.isConfirming"

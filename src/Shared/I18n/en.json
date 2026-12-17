@@ -494,7 +494,7 @@
     "presentation": "Present"
   },
   "backupSettings": {
-    "olderThan": "Older than",
+    "olderThan": "Delete backups older than",
     "backups": "Backups",
     "keepsARollingCopyOf": "A rolling copy of your snippets and kept diffs.",
     "backUpAutomatically": "Back up automatically",
@@ -1252,7 +1252,22 @@
     "replacement": "Replacement",
     "firstMatchesOnly": "first matches only",
     "tooSlow": "this pattern is too slow on this input — stopped early",
-    "flagTip": "Flag {flag}",
+    "flag": {
+      "global": "global",
+      "ignoreCase": "ignore case",
+      "multiline": "multiline",
+      "dotAll": "dot matches newline",
+      "unicode": "unicode",
+      "sticky": "sticky"
+    },
+    "flagTip": {
+      "global": "Global — find every match",
+      "ignoreCase": "Ignore case — A matches a",
+      "multiline": "Multiline — ^ and $ match at every line",
+      "dotAll": "Dot matches newline — . also matches a line break",
+      "unicode": "Unicode — match whole code points",
+      "sticky": "Sticky — match only where the last match ended"
+    },
     "replacePlaceholder": "Replace with… ($1, $<name>)"
   },
   "toolUrl": {
@@ -1924,7 +1939,7 @@
   "claude": {
     "settings": {
       "title": "Claude",
-      "enable": "Enable Claude MCP connection",
+      "enable": "Let Claude apps on this computer use Diff Bro",
       "warningTitle": "Before you turn this on",
       "warningRead": "Claude can read the snippets and saved diffs you allow below. Your Claude app sends what it reads to Anthropic.",
       "warningNever": "Secret snippets and diffs you received are never shared.",

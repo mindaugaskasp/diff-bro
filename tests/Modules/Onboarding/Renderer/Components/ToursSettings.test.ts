@@ -43,7 +43,13 @@ describe('ToursSettings', () => {
     const mounted = mountedWith(tour)
     const rows = mounted.findAll('.tour-row').map((row) => row.dataset['tourRow'])
     expect(rows).toEqual(['core', 'snippets', 'diagrams', 'later'])
-    expect(mounted.findAll('h5.ts-sub')[0]?.textContent).toBe('New in 0.18.0')
+    expect(mounted.findAll('h4').map((heading) => heading.textContent)).toEqual([
+      'Tours',
+      'New in 0.18.0',
+      'After an update',
+      'Daily tips'
+    ])
+    expect(mounted.findAll('h5')).toEqual([])
     for (const button of mounted.findAll('.tour-row button')) button.click()
     expect(mounted.emissions('take')).toEqual([['core'], ['snippets'], ['diagrams'], ['later']])
   })

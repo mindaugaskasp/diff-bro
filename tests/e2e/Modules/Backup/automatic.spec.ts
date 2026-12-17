@@ -56,9 +56,19 @@ test('the storage pane reports what backups cost and offers the age back', async
   expect(shown).toMatch(/\d+(\.\d+)?\s?(B|KB|MB)/)
 
   // Every backup was just written, so nothing is a week old and there is nothing to prune.
-  const prune = page.locator('.prune button.btn')
-  await expect(prune).toHaveText('Nothing that old')
-  await expect(prune).toBeDisabled()
+  const prune = page.locator('.prune')
+  await expect(prune.locator('.seg-label')).toHaveText('Delete backups older than')
+  await expect(prune.locator('.seg-label')).toHaveCSS('text-transform', 'none')
+  await expect(prune.locator('.prune-none')).toHaveText('Nothing that old')
+  await expect(prune.locator('.btn')).toHaveCount(0)
+
+  // The segmented control is in both states and as tall as the button, so the row never moves.
+  const heightOf = (selector: string): Promise<number> =>
+    page.locator(selector).evaluate((box) => box.getBoundingClientRect().height)
+  expect(await heightOf('.prune')).toBe(26)
+  expect(await heightOf('.prune .seg')).toBe(26)
+  await prune.getByRole('button', { name: '2 weeks' }).click()
+  expect(await heightOf('.prune')).toBe(26)
 })
 
 // The handler takes an age, never a filename: a renderer that can name a file can name the wrong one.

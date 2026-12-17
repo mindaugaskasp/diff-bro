@@ -43,11 +43,6 @@ describe('what a prune of old backups would give back', () => {
     expect(prune.stale.value.map((copy) => copy.name)).toEqual(['old'])
   })
 
-  it('says nothing is that old rather than offering a delete of nothing', () => {
-    const prune = useBackupPrune(ref([copyOf('new', 1, 10)]))
-    expect(prune.pruneLabel.value).toBe('Nothing that old')
-  })
-
   it('names how many a prune deletes and the space it frees', () => {
     const prune = useBackupPrune(ref([copyOf('one', 8, 2048)]))
     expect(prune.pruneLabel.value).toBe('Delete 1 backup (2.0 KB)')

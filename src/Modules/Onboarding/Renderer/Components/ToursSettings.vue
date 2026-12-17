@@ -35,7 +35,7 @@ onBeforeUnmount(() => {
       @take="$emit('take', $event)"
     />
     <template v-for="group in tour.tourRows.releases" :key="group.version">
-      <h5 class="ts-sub">{{ $t('settingsTours.newIn', { version: group.version }) }}</h5>
+      <h4>{{ $t('settingsTours.newIn', { version: group.version }) }}</h4>
       <TourRow
         v-for="row in group.rows"
         :key="row.id"
@@ -44,11 +44,11 @@ onBeforeUnmount(() => {
         @take="$emit('take', $event)"
       />
     </template>
-    <h5 class="ts-sub">{{ $t('settingsTours.afterUpdate') }}</h5>
+    <h4>{{ $t('settingsTours.afterUpdate') }}</h4>
     <SettingToggle :is-checked="tour.offerTours" @change="tour.setOfferTours">
       {{ $t('settingsTours.offerTours') }}
     </SettingToggle>
-    <h5 class="ts-sub">{{ $t('settingsTours.dailyTips') }}</h5>
+    <h4>{{ $t('settingsTours.dailyTips') }}</h4>
     <SettingToggle :is-checked="tour.tips.on" @change="tour.setShowTips">
       {{ $t('settingsTours.showTips') }}
     </SettingToggle>

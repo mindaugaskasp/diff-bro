@@ -49,7 +49,7 @@ let isInboxSeeded = false
 export async function seedClaudeInbox(page: Page, profileDir: string): Promise<void> {
   if (isInboxSeeded) return
   const dlg = await openClaudePane(page)
-  await dlg.getByLabel('Enable Claude MCP connection').check()
+  await dlg.getByLabel('Let Claude apps on this computer use Diff Bro').check()
   await dlg.getByRole('alertdialog').getByRole('button', { name: 'Enable', exact: true }).click()
   await dlg.getByLabel('Offer new snippets').check()
   await closeSettingsDialog(page)

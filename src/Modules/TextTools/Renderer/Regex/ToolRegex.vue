@@ -4,6 +4,7 @@
 import { computed, ref } from 'vue'
 import type { CopyText } from '../../../../Shared/Ports/CopyText'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import { REGEX_FLAG_NAMES } from '../../Domain/Regex/regexFlagNames'
 import { REGEX_FLAGS } from '../../Domain/Regex/regexFlags'
 import { replacedOutput } from '../../Domain/Regex/replacedOutput'
 import { runRegex } from '../../Domain/Regex/runRegex'
@@ -55,10 +56,12 @@ const { copied, copy } = useCopy((text) => props.copyText(text))
         class="tre-flag"
         :class="{ on: flags.includes(f) }"
         :aria-pressed="flags.includes(f)"
-        :data-tip="$t('toolRegex.flagTip', { flag: f })"
+        :data-flag="f"
+        :data-tip="$t(REGEX_FLAG_NAMES[f].tipKey)"
         @click="toggleFlag(f)"
       >
-        {{ f }}
+        <span class="tre-flag-key mono">{{ f }}</span>
+        {{ $t(REGEX_FLAG_NAMES[f].wordKey) }}
       </button>
     </div>
 
