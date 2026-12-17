@@ -94,6 +94,26 @@ const passphraseMismatch: Surface = {
   }
 }
 
+const shortcutsDialog = (page: Page): Locator =>
+  page.getByRole('dialog', { name: 'Keyboard shortcuts' })
+
+const shortcutsFilter: Surface = {
+  name: 'shortcuts-filter',
+  open: async (page) => {
+    await patchStore(page, 'ui', { showShortcutsDialog: true })
+    await shortcutsDialog(page).getByRole('searchbox').fill('zzzz')
+  },
+  close: async (page) => {
+    await patchStore(page, 'ui', { showShortcutsDialog: false })
+    await shortcutsDialog(page).waitFor({ state: 'detached' })
+  },
+  probes: {
+    'filter icon': ['.dialog .field-search svg', DIM],
+    'filter text': ['.dialog .field-search input', TEXT],
+    'no matches': ['.dialog .no-matches', TEXT]
+  }
+}
+
 const openWithPrompt: Surface = {
   name: 'open-with-prompt',
   open: async (page, { profileDir }) => {
@@ -123,5 +143,6 @@ export const DIALOG_SURFACES: readonly Surface[] = [
   cryptSwitch,
   dialogButtonRow,
   passphraseMismatch,
+  shortcutsFilter,
   openWithPrompt
 ]

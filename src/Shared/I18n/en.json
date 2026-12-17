@@ -669,9 +669,8 @@
     "nothingToPreviewYetSwitch": "Nothing to preview yet — switch to Plain to write."
   },
   "keyboardShortcutsDialog": {
-    "shortcutsForPlatform": "Shortcuts for {platform}.",
-    "platformMac": "macOS",
-    "platformOther": "this system"
+    "filter": "Filter shortcuts",
+    "noMatches": "No matches"
   },
   "logSettings": {
     "logs": "Logs",
