@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { releaseVerdict } from '../../scripts/lib/releaseVerified.ts'
+import { checkRunsOf, releaseVerdict, runStatuses } from '../../scripts/lib/releaseVerified.ts'
 
 interface CheckRun {
   readonly name: string
@@ -52,5 +52,38 @@ describe('releaseVerdict', () => {
     expect(releaseVerdict([...FULL, { name: 'CodeQL', conclusion: 'neutral' }]).isVerified).toBe(
       true
     )
+  })
+})
+
+describe('what GitHub answered', () => {
+  it('reads the status of every CI run', () => {
+    expect(runStatuses({ workflow_runs: [{ status: 'completed' }, { status: 'queued' }] })).toEqual(
+      ['completed', 'queued']
+    )
+    expect(runStatuses({ workflow_runs: [] })).toEqual([])
+  })
+
+  it('reads each check run, a pending one with no conclusion yet', () => {
+    const body = {
+      check_runs: [
+        { name: 'packaged', conclusion: 'success', id: 1 },
+        { name: 'e2e (1)', conclusion: null }
+      ]
+    }
+    expect(checkRunsOf(body)).toEqual([
+      { name: 'packaged', conclusion: 'success' },
+      { name: 'e2e (1)', conclusion: null }
+    ])
+  })
+
+  it('refuses an answer of another shape rather than reading it as no runs', () => {
+    for (const body of [null, 'Not Found', {}, { workflow_runs: {} }, { workflow_runs: [{}] }]) {
+      expect(() => runStatuses(body)).toThrow()
+    }
+    for (const run of [null, {}, { name: 'packaged' }, { name: 1, conclusion: null }]) {
+      expect(() => checkRunsOf({ check_runs: [run] })).toThrow()
+    }
+    expect(() => checkRunsOf({ check_runs: [{ name: 'packaged', conclusion: 0 }] })).toThrow()
+    expect(() => checkRunsOf({ message: 'Bad credentials' })).toThrow()
   })
 })
