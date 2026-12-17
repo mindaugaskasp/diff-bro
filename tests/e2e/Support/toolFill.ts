@@ -33,7 +33,7 @@ export const FILLING_TOOLS: readonly FillingTool[] = [
     tile: 'JSON',
     alias: 'JSON',
     fields: [['JSON', '{"a":1,"b":[1,2]}']],
-    boxes: ['.hl-text', '.tjs-block', '.tjs-tree']
+    boxes: ['.hl-text', '.tjs-block']
   },
   {
     tile: 'XML',
