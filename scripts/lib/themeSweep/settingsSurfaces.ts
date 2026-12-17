@@ -111,9 +111,9 @@ const snippetColour: Surface = {
     'menu label': ['.rcm-hd', DIM],
     'menu keyline': ['.rcm', SEPARATOR, 'border'],
     'cursor keyline': ['.rcm-sw.hot', DIM, 'border'],
-    'menu item': ['.rcm .ctx-item:not(.rcm-danger)', TEXT],
+    'menu item': ['.rcm .ctx-item:not(.danger)', TEXT],
     'secret item': ['.rcm .ctx-item[role="menuitemcheckbox"]', TEXT],
-    'Delete… on the menu': ['.rcm .rcm-danger', TEXT]
+    'Delete… on the menu': ['.rcm .ctx-item.danger', TEXT]
   }
 }
 

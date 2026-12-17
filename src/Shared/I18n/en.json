@@ -57,11 +57,11 @@
   "menu": {
     "file": {
       "title": "File",
-      "openLeft": "Open Left",
-      "openRight": "Open Right",
+      "openLeft": "Open Left…",
+      "openRight": "Open Right…",
       "openAsSnippet": "Open File as Snippet…",
-      "save": "Save",
-      "share": "Share",
+      "save": "Save…",
+      "share": "Share…",
       "import": "Import",
       "importShared": "Shared Diff…",
       "importSnippets": "Snippets…",
@@ -126,18 +126,7 @@
       "format": "Format",
       "generate": "Generate",
       "inspect": "Inspect",
-      "secure": "Secure",
-      "base64": "Base64",
-      "url": "URL Encode / Decode",
-      "json": "JSON",
-      "xml": "XML",
-      "lines": "Lines",
-      "uuid": "UUID",
-      "epoch": "Epoch / Date",
-      "checksum": "Checksum / Hash",
-      "jwt": "JWT Decode",
-      "regex": "Regex Tester",
-      "encryptDecrypt": "Encrypt / Decrypt"
+      "secure": "Secure & Apply"
     },
     "help": {
       "title": "Help",
@@ -332,16 +321,12 @@
     },
     "fallbackTitle": "Tools",
     "alias": {
-      "base64": "Base64",
       "jwt": "JWT Decode",
-      "url": "URL",
+      "url": "URL Encode / Decode",
       "epoch": "Epoch / Date",
-      "json": "JSON",
-      "xml": "XML",
-      "uuid": "UUID",
-      "lines": "Lines",
-      "hash": "Checksum",
-      "regex": "Regex"
+      "hash": "Checksum / Hash",
+      "regex": "Regex Tester",
+      "crypt": "Encrypt / Decrypt"
     }
   },
   "palette": {

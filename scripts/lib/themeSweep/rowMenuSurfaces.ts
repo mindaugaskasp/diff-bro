@@ -55,9 +55,22 @@ const diffRowMore: Surface = {
     await clearComparison(page)
   },
   probes: {
-    'menu item': ['.rcm .ctx-item:not(.rcm-danger)', TEXT],
-    'Delete… on the menu': ['.rcm .rcm-danger', TEXT],
+    'menu item': ['.rcm .ctx-item:not(.danger)', TEXT],
+    'Delete… on the menu': ['.rcm .ctx-item.danger', TEXT],
     'menu keyline': ['.rcm', SEPARATOR, 'border']
+  }
+}
+
+const tabMenu: Surface = {
+  name: 'tab-menu',
+  open: async (page) => {
+    await page.locator('.diff-tabs .tab').first().click({ button: 'right' })
+    await page.locator('.ctx').waitFor()
+  },
+  close: (page) => page.keyboard.press('Escape'),
+  probes: {
+    'menu item': ['.ctx .ctx-item:not(:disabled):not(.danger)', TEXT],
+    'Close All on the menu': ['.ctx .ctx-item.danger', TEXT]
   }
 }
 
@@ -119,6 +132,7 @@ const keysPanel: Surface = {
 export const ROW_MENU_SURFACES: readonly Surface[] = [
   snippetMore,
   diffRowMore,
+  tabMenu,
   startSurface,
   snippetTab,
   keysPanel

@@ -4,6 +4,7 @@ export interface QuickLookRow {
   readonly name?: string
   readonly nameKey?: string
   readonly tags?: readonly string[]
+  readonly aliases?: readonly string[]
   readonly isSecret?: boolean
   readonly color?: string | null
   readonly isFavorite?: boolean

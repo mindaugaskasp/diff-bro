@@ -98,7 +98,7 @@ test('File ▸ Save saves the snippet in front', async ({ app, page }) => {
   await page.keyboard.press('End')
   await page.keyboard.type(' Via the menu.')
   await expect(page.locator('.diff-tabs .tab .dirty')).toHaveCount(1)
-  await clickAppMenuItem(app, 'Save')
+  await clickAppMenuItem(app, 'Save…')
   await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
   await expect(page.locator('.diff-tabs .tab .dirty')).toHaveCount(0)
   await expect(doc.locator('.editor')).toContainText('Via the menu.')

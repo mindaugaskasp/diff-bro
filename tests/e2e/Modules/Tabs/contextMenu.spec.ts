@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, showPanel, test } from '../../Support/fixtures.ts'
 
 // The part that matters: one discard prompt for a close that takes several tabs.
 
@@ -131,6 +131,28 @@ test('a close that takes no unsaved work does not ask at all', async ({ page }) 
   await menuEntry(page, 'Close to the Right').click()
   await expect(tabs(page)).toHaveCount(1)
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+const inkOf = (entry: Locator): Promise<[colour: string, weight: string]> =>
+  entry.evaluate((element): [string, string] => {
+    const style = getComputedStyle(element)
+    return [style.color, style.fontWeight]
+  })
+
+test('Close All is drawn as the row menu draws Delete…', async ({ page }) => {
+  await savedTabs(page, 2)
+  await openMenuOn(page, 0)
+  const closeAll = await inkOf(menuEntry(page, 'Close All'))
+  const plain = await inkOf(menuEntry(page, 'Close'))
+  await page.keyboard.press('Escape')
+
+  await showPanel(page, 'diffs')
+  await page.locator('li.diff', { hasText: 'tab 0' }).click({ button: 'right' })
+  const remove = page.locator('.rcm').getByRole('menuitem', { name: 'Delete…' })
+  await expect(remove).toBeVisible()
+  expect(closeAll).toEqual(await inkOf(remove))
+  expect(closeAll[1]).toBe(plain[1])
+  expect(closeAll[0]).not.toBe(plain[0])
 })
 
 // Shift+F10 is the platform's "open the context menu here".

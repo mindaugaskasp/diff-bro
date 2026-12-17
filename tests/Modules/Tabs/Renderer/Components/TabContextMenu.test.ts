@@ -48,7 +48,9 @@ describe('TabContextMenu', () => {
       false,
       false
     ])
-    expect(menu.findAll('.danger').map((row) => row.textContent.trim())).toEqual(['Close All'])
+    expect(menu.findAll('.ctx-item.danger').map((row) => row.textContent.trim())).toEqual([
+      'Close All'
+    ])
   })
 
   it('lights the row under the cursor, and follows it', async () => {

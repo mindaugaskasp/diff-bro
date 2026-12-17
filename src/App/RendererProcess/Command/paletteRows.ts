@@ -1,4 +1,4 @@
-import { TOOLS, toolPaletteItems } from '../../../Modules/TextTools/renderer'
+import { TOOLS, toolAliases, toolPaletteItems } from '../../../Modules/TextTools/renderer'
 import { rankedMatches } from '../../../Shared/Ui/Search/rankedMatches'
 import type { PaletteCommand } from './flattenCommands'
 
@@ -10,6 +10,8 @@ export interface PaletteRow {
   readonly name: string
   readonly group: string
   readonly keys: string
+  // Found by a query, never drawn.
+  readonly aliases: readonly string[]
   readonly icon: string
   readonly kind: string
   // The label over the row that opens a section, else empty.
@@ -30,6 +32,7 @@ const commandRow = (command: PaletteCommand): PaletteRow => ({
   name: command.name,
   group: command.group,
   keys: command.keys,
+  aliases: command.aliases,
   icon: '',
   kind: '',
   section: '',
@@ -43,6 +46,7 @@ function toolRow(...[tool, sectionKey, source]: [Tool, string, PaletteSource]): 
     name,
     group: '',
     keys: '',
+    aliases: toolAliases(tool, source.translate),
     icon: tool.icon,
     kind: source.translate(tool.kindKey),
     section: sectionKey === '' ? '' : source.translate(sectionKey),

@@ -74,7 +74,6 @@ export const enterHintKey = (row: Row | null | undefined, folds: Folds = {}): st
 
 export const CONVERT_TOOLS = own.CONVERT_TOOLS as readonly {
   readonly id: string
-  readonly nameKey: string
   readonly panel: string
 }[]
 

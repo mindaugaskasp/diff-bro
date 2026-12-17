@@ -12,7 +12,7 @@ const openTool = (page: Page, label: string): Promise<void> =>
   openMenu(page, 'Tools', label.startsWith('Checksum') ? 'Generate' : 'Inspect', label)
 
 test('the checksum tool digests text through main and names a pasted match', async ({ page }) => {
-  await openTool(page, 'Checksum / Hash')
+  await openTool(page, 'Checksum')
   const dialog = page.getByRole('dialog', { name: 'Checksum' })
   await expect(dialog).toBeVisible()
 
@@ -34,7 +34,7 @@ test('the checksum tool digests text through main and names a pasted match', asy
 })
 
 test('the regex tester highlights matches without building markup', async ({ page }) => {
-  await openTool(page, 'Regex Tester')
+  await openTool(page, 'Regex')
   const dialog = page.getByRole('dialog', { name: 'Regex' })
   await expect(dialog).toBeVisible()
 
@@ -49,7 +49,7 @@ test('the regex tester highlights matches without building markup', async ({ pag
 
 // Hard rule 8, and the only place it can actually be observed.
 test('a subject containing HTML renders as text, never as elements', async ({ page }) => {
-  await openTool(page, 'Regex Tester')
+  await openTool(page, 'Regex')
   const dialog = page.getByRole('dialog', { name: 'Regex' })
   await dialog.getByLabel('Regular expression').fill('script')
   await dialog.getByLabel('Subject text').fill('<script>alert(1)</script>')
@@ -59,7 +59,7 @@ test('a subject containing HTML renders as text, never as elements', async ({ pa
 })
 
 test('an invalid pattern is reported, and the subject survives it', async ({ page }) => {
-  await openTool(page, 'Regex Tester')
+  await openTool(page, 'Regex')
   const dialog = page.getByRole('dialog', { name: 'Regex' })
   await dialog.getByLabel('Subject text').fill('keep me')
   await dialog.getByLabel('Regular expression').fill('(unclosed')
@@ -69,7 +69,7 @@ test('an invalid pattern is reported, and the subject survives it', async ({ pag
 })
 
 test('flags are chips, so an invalid flag cannot be typed', async ({ page }) => {
-  await openTool(page, 'Regex Tester')
+  await openTool(page, 'Regex')
   const dialog = page.getByRole('dialog', { name: 'Regex' })
   await dialog.getByLabel('Regular expression').fill('ABC')
   await dialog.getByLabel('Subject text').fill('abc')

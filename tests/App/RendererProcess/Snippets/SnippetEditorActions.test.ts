@@ -44,6 +44,12 @@ describe('SnippetEditorActions: the buttons a snippet has', () => {
     ])
   })
 
+  it('draws Save as its icon and its word, as a comparison does', () => {
+    const save = buttonNamed(mountActions(), 'Save')
+    expect(save.querySelectorAll('svg')).toHaveLength(1)
+    expect(save.textContent.trim()).toBe('Save')
+  })
+
   it.each(['mermaid', 'php', 'markdown'])('offers no Format to a %s snippet', (language) => {
     const mounted = mountActions({ language })
     expect(mounted.findAll('.fmt-split')).toEqual([])

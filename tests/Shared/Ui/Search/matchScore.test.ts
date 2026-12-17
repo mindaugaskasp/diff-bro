@@ -29,6 +29,14 @@ describe('matchScore', () => {
     expect(matchScore('q', { name: 'notes', tags: [], lang: 'sql' })).toBe(3)
   })
 
+  it('finds a row by an alias, in the band of a tag', () => {
+    expect(matchScore('decode', { name: 'JWT', aliases: ['JWT Decode'] })).toBe(2)
+    expect(matchScore('jwt decode', { name: 'JWT', tags: ['auth'], aliases: ['JWT Decode'] })).toBe(
+      2
+    )
+    expect(matchScore('tester', { name: 'JWT', aliases: null })).toBe(NO_MATCH)
+  })
+
   it('matches a number as its digits', () => {
     expect(matchScore(7, { name: '7 wonders' })).toBe(0)
     expect(matchScore('7', { name: 'route', tags: [77] })).toBe(2)

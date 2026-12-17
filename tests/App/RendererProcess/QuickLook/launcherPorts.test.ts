@@ -61,6 +61,11 @@ describe('a tool as the launcher offers it', () => {
     expect(offered?.icon).toMatch(/\S/u)
   })
 
+  it('carries the name on its tile, and the longer one a search still finds it by', () => {
+    expect(offeredTool('uuid')).toMatchObject({ nameKey: 'tools.uuid.name', aliases: [] })
+    expect(offeredTool('epoch')).toMatchObject({ aliases: ['Epoch / Date'] })
+  })
+
   it('is nothing for an id no tool has', () => {
     expect(offeredTool('nope')).toBeUndefined()
   })
