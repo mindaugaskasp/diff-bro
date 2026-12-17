@@ -61,7 +61,7 @@ where the concept lives in this repo.
   tools used last, then the rest of the library and every tool, each folded
   (`src/Modules/QuickLook/Domain/shelfRows.ts`).
 - **Compact** — Quick Look summoned as its search field alone, growing to fit
-  what typing finds (Settings ▸ Shortcuts ▸ Start compact, on by default).
+  what typing finds (Settings ▸ Quick look-up ▸ Start compact, on by default).
 
 ## Text tools
 

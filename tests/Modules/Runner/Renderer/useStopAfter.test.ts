@@ -18,4 +18,16 @@ describe('useStopAfter', () => {
     expect('value' in panel).toBe(false)
     expect(stopAfter.minutes.value).toBe(2)
   })
+
+  it('holds no minutes, and empties the field, before main has answered', () => {
+    const harness = runnerHarness()
+    const stopAfter = useStopAfter({ store: harness.store, language: 'python', status: ref(null) })
+    const field = document.createElement('input')
+    field.addEventListener('change', stopAfter.commit)
+    field.value = '1.5'
+    field.dispatchEvent(new Event('change'))
+    expect(stopAfter.minutes.value).toBeNull()
+    expect(field.value).toBe('')
+    expect(harness.asked).toEqual([])
+  })
 })

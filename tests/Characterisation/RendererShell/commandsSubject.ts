@@ -27,7 +27,7 @@ export interface UiShelf {
   ['showCommandPalette']: boolean
   paletteScope: string
   mermaidView: { name: string; code: string; theme: string } | null
-  rowColorMenu: unknown
+  rowMenu: unknown
   sidebarQuery: string
   sidebarTags: string[]
   diffZoom: number

@@ -30,12 +30,18 @@ describe('SettingsLimits', () => {
       ['1024', '16', '8192', ''],
       ['4000', '1000', '12000', '500']
     ])
-    expect(limits.findAll('label.row span').map((label) => label.textContent)).toEqual([
-      'Max Text & code file (MB)',
-      'Max Spreadsheet (.xlsx) file (MB)',
-      'Max snippet size (KB)',
-      'Max diff image height (px)'
+    expect(
+      limits
+        .findAll('label.row')
+        .map((row) => [...row.querySelectorAll('.name, .unit')].map((part) => part.textContent))
+    ).toEqual([
+      ['Text or code file', 'MB'],
+      ['Spreadsheet', 'MB'],
+      ['Snippet', 'KB'],
+      ['Diff image height', 'px']
     ])
+    expect(limits.find('h4').textContent).toBe('Limits')
+    expect(limits.findAll('label.row .measure > input + .unit')).toHaveLength(4)
   })
 
   it('keeps what is entered, put back in range', async () => {

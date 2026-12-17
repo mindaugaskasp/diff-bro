@@ -65,9 +65,9 @@ describe('TabBar, the strip', () => {
   it('names each tab, marks the one in front, and switches to one clicked', async () => {
     const { store, ids } = twoComparisons()
     const bar = mountComponent(TabBar, { store, mod: 'Ctrl' })
-    expect(namesOf(bar)).toEqual(['a.txt ↔ b.txt', 'c.txt ↔ d.txt'])
+    expect(namesOf(bar)).toEqual(['a ↔ b.txt', 'c ↔ d.txt'])
     expect(bar.findAll('[data-active="true"] .name').map((name) => name.textContent)).toEqual([
-      'c.txt ↔ d.txt'
+      'c ↔ d.txt'
     ])
     expect(tabOpener(bar, 0).dataset['tip']).toBe('a.txt ↔ b.txt — double-click to rename')
     tabOpener(bar, 0).click()
@@ -98,7 +98,7 @@ describe('TabBar, the strip', () => {
     const bar = mountComponent(TabBar, { store: desk.store, mod: 'Ctrl' })
     desk.live.snapshot = pairOf('renamed.txt', 'd.txt')
     await bar.settle()
-    expect(namesOf(bar)[1]).toBe('renamed.txt ↔ d.txt')
+    expect(namesOf(bar)[1]).toBe('renamed ↔ d.txt')
   })
 })
 
@@ -164,7 +164,7 @@ describe('TabBar, renaming', () => {
     field.dispatchEvent(new Event('input'))
     field.dispatchEvent(new KeyboardEvent('keyup', { key: 'Escape' }))
     await bar.settle()
-    expect(namesOf(bar)[0]).toBe('a.txt ↔ b.txt')
+    expect(namesOf(bar)[0]).toBe('a ↔ b.txt')
     const again = await startRenaming(bar)
     again.value = 'kept'
     again.dispatchEvent(new Event('input'))
@@ -271,7 +271,7 @@ describe('TabBar, a strip with tabs off screen', () => {
     back.click()
     await bar.settle()
     expect(store.activeId).toBe(ids[0])
-    expect(revealed.at(-1)).toContain('a.txt ↔ b.txt')
+    expect(revealed.at(-1)).toContain('a ↔ b.txt')
     expect([back.hasAttribute('disabled'), ahead.hasAttribute('disabled')]).toEqual([true, false])
     ahead.click()
     expect(store.activeId).toBe(ids[1])

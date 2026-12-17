@@ -35,6 +35,8 @@ const GROUPS: readonly ShortcutGroup[] = [
     labelKey: 'shortcuts.group.edit',
     items: [
       { keys: 'Mod+Shift+S', labelKey: 'shortcuts.swapSides' },
+      { keys: 'F7', labelKey: 'shortcuts.nextChange' },
+      { keys: 'Shift+F7', labelKey: 'shortcuts.prevChange' },
       { keys: 'Mod+Shift+C', labelKey: 'shortcuts.copyPatch' },
       { keys: 'Mod+Shift+F', labelKey: 'shortcuts.copyFile' },
       { keys: 'Mod+Shift+1', labelKey: 'shortcuts.copyLeft' },

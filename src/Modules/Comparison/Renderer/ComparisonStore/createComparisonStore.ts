@@ -60,6 +60,7 @@ const emptyState = (): ComparisonState => ({
   ...waitingState(),
   diffSaved: false,
   diffRevision: 0,
+  changeStep: null,
   dismissedFormatHint: { left: null, right: null }
 })
 

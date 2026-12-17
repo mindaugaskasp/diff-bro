@@ -102,7 +102,7 @@ test('Cmd/Ctrl+Enter copies a tool result and closes; Cmd/Ctrl+S keeps it as a s
 })
 
 test('with Start compact off, every summons shows the whole card', async ({ app, page }) => {
-  const dialog = await openSettingsPage(page, 'Shortcuts')
+  const dialog = await openSettingsPage(page, 'Quick look-up')
   await dialog.getByRole('checkbox', { name: 'Start compact' }).uncheck()
   await saveSettings(page)
 

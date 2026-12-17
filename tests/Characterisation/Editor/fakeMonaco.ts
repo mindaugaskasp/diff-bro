@@ -150,6 +150,7 @@ interface ViewApi {
   readonly dispose: () => void
   readonly onDidChangeCursorPosition: (listener: Listeners['cursor'][number]) => void
   readonly onDidChangeModelContent: (listener: Listeners['content'][number]) => void
+  readonly onDidChangeModel: (listener: () => void) => void
   readonly onDidPaste: (listener: () => void) => void
 }
 
@@ -226,6 +227,7 @@ function viewApi(state: EditorState): ViewApi {
     onDidChangeModelContent: (listener): void => {
       listeners.content.push(listener)
     },
+    onDidChangeModel: (): void => undefined,
     onDidPaste: (listener): void => {
       listeners.paste.push(listener)
     }

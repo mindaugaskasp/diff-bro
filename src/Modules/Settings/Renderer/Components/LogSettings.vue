@@ -23,18 +23,20 @@ const reset = (): Promise<void> =>
 <template>
   <section>
     <h4>{{ $t('logSettings.logs') }}</h4>
-    <i18n-t keypath="logSettings.intro" tag="p" class="dialog-note">
-      <template #never
-        ><strong>{{ $t('logSettings.neverSent') }}</strong></template
-      >
-    </i18n-t>
+    <p class="dialog-note">{{ $t('logSettings.intro') }}</p>
     <div class="path">
       <code :title="dir">{{ dir }}</code>
       <span v-if="isDefault" class="badge">{{ $t('logSettings.default') }}</span>
     </div>
-    <div class="dialog-actions">
+    <div class="folder-actions">
+      <button class="btn" :disabled="isBusy" @click="choose">
+        {{ $t('logSettings.changeFolder') }}
+      </button>
       <button class="btn" :disabled="isBusy" @click="folder.reveal()">
         {{ $t('logSettings.reveal') }}
+      </button>
+      <button class="btn" :disabled="isBusy || isDefault" @click="reset">
+        {{ $t('logSettings.useDefault') }}
       </button>
       <button
         class="btn"
@@ -45,12 +47,6 @@ const reset = (): Promise<void> =>
         @click="requestClear"
       >
         {{ clearLabel }}
-      </button>
-      <button class="btn" :disabled="isBusy || isDefault" @click="reset">
-        {{ $t('logSettings.useDefault') }}
-      </button>
-      <button class="btn btn-primary" :disabled="isBusy" @click="choose">
-        {{ $t('logSettings.changeFolder') }}
       </button>
     </div>
   </section>

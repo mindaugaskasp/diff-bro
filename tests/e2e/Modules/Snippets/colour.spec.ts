@@ -135,10 +135,14 @@ test('the keyboard drives the menu without the pointer', async ({ page }) => {
   await seedSnippet(page, 'Kafka lag query')
   await openMenu(page, 'Kafka lag query')
 
-  // Opens on None (no colour yet); Home is the first colour, → steps on.
-  await page.keyboard.press('Home')
-  await page.keyboard.press('ArrowRight')
-  await page.keyboard.press('Enter')
+  // Opens on Copy; the swatches follow the row's actions, and → steps on.
+  await expect(menu(page).locator('.hot')).toHaveText('Copy')
+  const actions = await menu(page)
+    .locator('.rcm-row')
+    .locator('xpath=preceding-sibling::button')
+    .count()
+  for (const key of [...Array.from({ length: actions }, () => 'ArrowDown'), 'ArrowRight', 'Enter'])
+    await page.keyboard.press(key)
   await expect(menu(page)).toHaveCount(0)
   await expect(row(page, 'Kafka lag query')).toHaveAttribute('data-color', 'amber')
 })

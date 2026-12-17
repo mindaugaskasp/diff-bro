@@ -69,6 +69,8 @@ const isSnapping = useSnapOnRepeat(() => settings.sidebarCollapsed)
             v-model:scope="scope"
             :placeholder="$t(sidebarSearchKey(panel))"
             :tags="isFilterable ? tags.namesIn(panel) : []"
+            :counts="tags.countsIn(panel)"
+            :color-of="snippetStore.colorOf"
           />
           <button
             v-if="panel === 'tools'"

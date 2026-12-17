@@ -34,14 +34,27 @@ async function opening(pending: Pending, isImport = false): Promise<Mounted> {
   return mounted
 }
 
-async function submitWith(mounted: Mounted, passphrase: string): Promise<void> {
-  const field = mounted.find('input[type="password"]', HTMLInputElement)
-  field.value = passphrase
-  field.dispatchEvent(new Event('input'))
+const fields = (mounted: Mounted): HTMLInputElement[] =>
+  mounted.findAll('.passphrase-field input').filter((field) => field instanceof HTMLInputElement)
+
+async function typeEach(mounted: Mounted, first: string, second = first): Promise<void> {
+  for (const [place, field] of fields(mounted).entries()) {
+    field.value = place === 0 ? first : second
+    field.dispatchEvent(new Event('input'))
+  }
   await mounted.settle()
+}
+
+async function submitWith(mounted: Mounted, passphrase: string): Promise<void> {
+  await typeEach(mounted, passphrase)
   mounted.find('form').dispatchEvent(new Event('submit', { cancelable: true }))
   await mounted.settle()
 }
+
+const primary = (mounted: Mounted): HTMLButtonElement =>
+  mounted.find('button[type="submit"]', HTMLButtonElement)
+const issue = (mounted: Mounted): string | undefined =>
+  mounted.root.querySelector('.issue')?.textContent
 
 const title = (mounted: Mounted): string => mounted.find('.dialog-header h3').textContent.trim()
 const notice = (): string | null => useDiffStore().notice
@@ -99,7 +112,8 @@ describe('SnippetPassphraseDialog exporting', () => {
     const mounted = await opening({ all: true })
     await submitWith(mounted, 'short')
     expect(exportSnippets).not.toHaveBeenCalled()
-    expect(notice()).toBe('Passphrase must be at least 8 characters.')
+    expect(primary(mounted).disabled).toBe(true)
+    expect(issue(mounted)).toBe('Passphrase must be at least 8 characters.')
     expect(useSnippetStore().pendingExport).toEqual({ all: true })
   })
 
@@ -132,17 +146,14 @@ describe('SnippetPassphraseDialog exporting', () => {
 describe('SnippetPassphraseDialog guarding', () => {
   it('submits nothing without a passphrase', async () => {
     const mounted = await opening({ all: true })
-    expect(mounted.find('button[type="submit"]', HTMLButtonElement).disabled).toBe(true)
+    expect(primary(mounted).disabled).toBe(true)
     await submitWith(mounted, '')
     expect(exportSnippets).not.toHaveBeenCalled()
   })
 
   it('exports once however often it is submitted while busy', async () => {
     const mounted = await opening({ all: true })
-    const field = mounted.find('input[type="password"]', HTMLInputElement)
-    field.value = LONG_ENOUGH
-    field.dispatchEvent(new Event('input'))
-    await mounted.settle()
+    await typeEach(mounted, LONG_ENOUGH)
     const form = mounted.find('form')
     form.dispatchEvent(new Event('submit', { cancelable: true }))
     form.dispatchEvent(new Event('submit', { cancelable: true }))
@@ -152,12 +163,53 @@ describe('SnippetPassphraseDialog guarding', () => {
 
   it('closes on cancel, forgetting what was typed', async () => {
     const mounted = await opening({ all: true })
-    const field = mounted.find('input[type="password"]', HTMLInputElement)
-    field.value = LONG_ENOUGH
-    field.dispatchEvent(new Event('input'))
+    await typeEach(mounted, LONG_ENOUGH)
     mounted.find('.btn-ghost').click()
     await mounted.settle()
     expect(useSnippetStore().pendingExport).toBeNull()
-    expect(field.value).toBe('')
+    expect(fields(mounted).map((field) => field.value)).toEqual(['', ''])
+  })
+})
+
+describe('SnippetPassphraseDialog choosing a passphrase', () => {
+  it('asks for a new passphrase twice, and says what it is for', async () => {
+    const mounted = await opening({ all: true })
+    expect(mounted.find('.dialog-note').textContent.trim()).toBe(
+      "You'll need this passphrase to import the file."
+    )
+    expect(mounted.findAll('.passphrase-field label').map((label) => label.textContent)).toEqual([
+      'Passphrase',
+      'Repeat passphrase'
+    ])
+    expect(document.activeElement).toBe(fields(mounted)[0])
+  })
+
+  it('asks once for the passphrase of a file being imported', async () => {
+    const mounted = await opening(null, true)
+    expect(fields(mounted)).toHaveLength(1)
+  })
+
+  it('keeps Export off until the repeat matches, saying so once it was typed in', async () => {
+    const mounted = await opening({ all: true })
+    await typeEach(mounted, LONG_ENOUGH, '')
+    expect(primary(mounted).disabled).toBe(true)
+    expect(issue(mounted)).toBe('')
+    await typeEach(mounted, LONG_ENOUGH, 'correct hoarse')
+    expect(primary(mounted).disabled).toBe(true)
+    expect(issue(mounted)).toBe("Passphrases don't match")
+    mounted.find('form').dispatchEvent(new Event('submit', { cancelable: true }))
+    await mounted.settle()
+    expect(exportSnippets).not.toHaveBeenCalled()
+    await typeEach(mounted, LONG_ENOUGH)
+    expect(primary(mounted).disabled).toBe(false)
+    expect(issue(mounted)).toBe('')
+  })
+
+  it('shows both fields from the one eye', async () => {
+    const mounted = await opening({ all: true })
+    expect(mounted.findAll('button.eye')).toHaveLength(1)
+    mounted.find('button.eye').click()
+    await mounted.settle()
+    expect(fields(mounted).map((field) => field.type)).toEqual(['text', 'text'])
   })
 })

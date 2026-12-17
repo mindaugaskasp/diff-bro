@@ -5,6 +5,7 @@ import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { Comparable } from '../../Domain/Adapter/ComparisonAdapter'
 import { diffLineStats } from '../../Domain/Toolbar/diffLineStats'
 import type { DiffEditor, EditorSide, EditorView } from '../Viewer/DiffEditor'
+import { useChangeSteps } from '../Viewer/useChangeSteps'
 import type { ViewerDesk } from '../Viewer/ViewerDesk'
 import PaneLabels from './PaneLabels.vue'
 
@@ -19,6 +20,8 @@ const store = props.desk.comparison()
 const workbench = props.desk.diffWorkbench()
 const host = ref<HTMLElement | null>(null)
 let editor: DiffEditor | null = null
+const steps = useChangeSteps()
+const { count: changeCount, place: changePlace } = steps
 
 const textOf = (held: unknown): string => (typeof held === 'string' ? held : '')
 const sideOf = (comparable: Comparable): EditorSide => ({
@@ -37,7 +40,9 @@ function showSides(): void {
 
 onMounted(() => {
   editor = workbench.open(presentOf(host.value, 'the diff editor host'), viewNow())
+  steps.follow(editor)
   editor.onDiff((changes) => {
+    steps.show(changes)
     const stats = diffLineStats(changes)
     store.showStats(stats)
     // The editor reports once before it has compared anything: that is no
@@ -51,6 +56,12 @@ watch(viewNow, (view) => editor?.setView(view))
 watch(
   () => props.isShown,
   (isShown) => editor?.setShown(isShown)
+)
+watch(
+  () => store.changeStep,
+  (asked) => {
+    if (asked && props.isShown) steps.step(asked.delta)
+  }
 )
 onBeforeUnmount(() => editor?.dispose())
 </script>
@@ -71,6 +82,27 @@ onBeforeUnmount(() => editor?.dispose())
         {{ $t('diffViewer.lines') }}
         <span class="add">{{ $t('count.added', store.stats.additions) }}</span> ·
         <span class="del">{{ $t('count.removed', store.stats.deletions) }}</span>
+      </span>
+      <span v-if="changeCount > 0" class="band-end change-steps">
+        <button
+          class="btn btn-square change-step"
+          :data-tip="$t('diffViewer.previousChange')"
+          :aria-label="$t('diffViewer.previousChange')"
+          @click="steps.step(-1)"
+        >
+          <AppIcon name="chevron-up" />
+        </button>
+        <span class="change-place">{{
+          $t('diffViewer.changePlace', { n: changePlace, total: changeCount })
+        }}</span>
+        <button
+          class="btn btn-square change-step"
+          :data-tip="$t('diffViewer.nextChange')"
+          :aria-label="$t('diffViewer.nextChange')"
+          @click="steps.step(1)"
+        >
+          <AppIcon name="chevron-down" />
+        </button>
       </span>
     </div>
   </div>

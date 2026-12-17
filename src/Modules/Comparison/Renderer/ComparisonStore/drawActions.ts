@@ -14,6 +14,9 @@ export function drawActions(): DrawActions & ThisType<ComparisonSelf> {
     },
     setViewOption(option, isOn): void {
       this[option] = isOn
+    },
+    stepChange(delta): void {
+      this.changeStep = { delta }
     }
   }
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // openSealed rejects an unverified import, so every stored external diff earns its trust mark.
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { rowFormatKey, rowTags } from '../../../Modules/Comparison/renderer'
 import {
   DIFF_DRAG_TYPE,
@@ -8,15 +8,15 @@ import {
   setRowDragPayload,
   tagsOffSection
 } from '../../../Modules/Snippets/renderer'
-import ActionMenu from '../../../Shared/Ui/Menu/ActionMenu.vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { presentOf } from '../../../Shared/Kernel/presentOf'
+import { rowMenuAnchor } from '../../../Shared/Ui/Menu/rowMenuAnchor'
 import { injectRowReorder } from '../../../Shared/Ui/Row/injectRowReorder'
 import { rowKind } from '../../../Shared/Ui/Row/rowKind'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { countdownClock } from './countdownClock'
 import { diffLifetime } from './diffLifetime'
 import { hasOpenedSavedDiff } from './hasOpenedSavedDiff'
-import { revealStore } from './revealStore'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useImageExportStore } from '../ImageExport/useImageExportStore'
 import { useRowTags } from '../Sidebar/useRowTags'
@@ -75,20 +75,16 @@ function onDragStart(pressed: DragEvent): void {
   setRowDragPayload(pressed.dataTransfer, DIFF_DRAG_TYPE, [props.entry.id])
   reorder.onDragStart(pressed, { group: props.group, index: props.index })
 }
-const moreItems = computed(() => [
-  ...(props.entry.format === 'excel'
-    ? []
-    : [{ action: 'export', label: t('savedDiffRow.exportAsImage'), icon: 'image' }]),
-  { action: 'reveal', label: t('showInFolder.label'), icon: 'folder' }
-])
-function onMore(action: string): void {
-  if (action === 'export') void imageExport.exportSaved(props.entry.id)
-  else revealStore('vault')
+const row = useTemplateRef<HTMLElement>('row')
+function openMenu(pressed: MouseEvent): void {
+  const anchor = rowMenuAnchor(pressed, presentOf(row.value, 'the saved diff row'))
+  shell.rowMenu = { kind: 'diff', id: props.entry.id, ...anchor }
 }
 </script>
 
 <template>
   <li
+    ref="row"
     class="diff"
     :class="[
       {
@@ -101,6 +97,7 @@ function onMore(action: string): void {
     ]"
     :data-new-row="isNew ? entry.id : null"
     draggable="true"
+    @contextmenu.prevent="openMenu($event)"
     @keydown="reorder.onRowKey($event, { group, index })"
     @dragstart="onDragStart"
     v-on="reorder.handlersFor(group, index)"
@@ -160,7 +157,7 @@ function onMore(action: string): void {
 
     <span class="diffacts">
       <button
-        v-if="entry.from && entry.format !== 'excel'"
+        v-if="entry.format !== 'excel'"
         class="row-btn"
         :data-tip="$t('savedDiffRow.exportThisDiffAsA')"
         :aria-label="$t('savedDiffRow.exportAsImage')"
@@ -184,20 +181,6 @@ function onMore(action: string): void {
         @click="share.shareEntry(entry.id)"
       >
         <AppIcon name="share" />
-      </button>
-      <ActionMenu
-        v-if="!entry.from"
-        :label="$t('savedDiffRow.moreActions')"
-        :items="moreItems"
-        @pick="onMore"
-      />
-      <button
-        class="row-btn delete"
-        :data-tip="$t('savedDiffRow.deleteThisSavedDiffNow')"
-        :aria-label="$t('savedDiffRow.deleteNow')"
-        @click="vault.requestDelete(entry.id, entry.name)"
-      >
-        <AppIcon name="trash" />
       </button>
     </span>
   </li>

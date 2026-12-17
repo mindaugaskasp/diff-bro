@@ -92,7 +92,27 @@ const sidebarTools: Surface = {
   }
 }
 
+const tagScopeList: Surface = {
+  name: 'tag-scope-list',
+  open: async (page) => {
+    await showPanel(page, 'snippets')
+    await page.locator('.usb-top input[type="search"]').fill('#')
+    await page.locator('.scope-list li').first().waitFor()
+  },
+  close: async (page) => {
+    await page.locator('.usb-top input[type="search"]').fill('')
+    await showPanel(page, 'home')
+  },
+  probes: {
+    'tag word, selected': ['.scope-list li.on .tw-label', TEXT],
+    'tag count, selected': ['.scope-list li.on .scope-count', TEXT],
+    'tag word': ['.scope-list li:not(.on) .tw-label', TEXT],
+    'tag count': ['.scope-list li:not(.on) .scope-count', TEXT]
+  }
+}
+
 export const SIDEBAR_SURFACES: readonly Surface[] = [
+  tagScopeList,
   sidebarHome,
   presentationExit,
   diffsSwitch,

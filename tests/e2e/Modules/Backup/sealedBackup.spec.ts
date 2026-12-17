@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { existsSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -20,6 +20,49 @@ import {
 // A backup written beside the profile goes when the profile does.
 const backupIn = (profileDir: string): string => join(profileDir, 'backup.diffbroconf')
 
+async function typeNewPassphrase(dialog: Locator, passphrase: string): Promise<void> {
+  await dialog.getByLabel('Passphrase', { exact: true }).fill(passphrase)
+  await dialog.getByLabel('Repeat passphrase', { exact: true }).fill(passphrase)
+}
+
+test('a backup passphrase is typed twice before Back up is offered', async ({ page }) => {
+  await openMenu(page, 'Security', 'Configuration', 'Back Up')
+  const backup = page.getByRole('dialog', { name: 'Back up configuration' })
+  const backUpNow = backup.getByRole('button', { name: 'Back up', exact: true })
+  await expect(backup).toContainText("Keep the passphrase safe — it's the only way to restore.")
+
+  await backup.getByLabel('Passphrase', { exact: true }).fill('backup-pass-123')
+  await expect(backUpNow).toBeDisabled()
+  await expect(backup.getByRole('alert')).toHaveText('')
+
+  await backup.getByLabel('Repeat passphrase', { exact: true }).fill('backup-pass-124')
+  await expect(backup.getByRole('alert')).toHaveText("Passphrases don't match")
+  await expect(backUpNow).toBeDisabled()
+
+  await backup.getByRole('button', { name: 'Show passphrase' }).click()
+  await expect(backup.getByLabel('Passphrase', { exact: true })).toHaveAttribute('type', 'text')
+  await expect(backup.getByLabel('Repeat passphrase', { exact: true })).toHaveValue(
+    'backup-pass-124'
+  )
+  await expect(backup.getByLabel('Repeat passphrase', { exact: true })).toHaveAttribute(
+    'type',
+    'text'
+  )
+
+  await backup.getByLabel('Repeat passphrase', { exact: true }).fill('backup-pass-123')
+  await expect(backup.getByRole('alert')).toHaveText('')
+  await expect(backUpNow).toBeEnabled()
+})
+
+test('a restore asks for its passphrase once', async ({ page }) => {
+  await openMenu(page, 'Security', 'Configuration', 'Restore')
+  const restore = page.getByRole('dialog', { name: 'Restore configuration' })
+  await expect(restore.getByLabel('Passphrase', { exact: true })).toBeFocused()
+  await expect(restore.getByLabel('Repeat passphrase')).toHaveCount(0)
+  await restore.getByLabel('Passphrase', { exact: true }).fill('abc')
+  await expect(restore.getByRole('button', { name: 'Restore', exact: true })).toBeEnabled()
+})
+
 test('backing up then restoring recovers the saved settings', async ({ app, page, profileDir }) => {
   const backupPath = backupIn(profileDir)
 
@@ -31,7 +74,7 @@ test('backing up then restoring recovers the saved settings', async ({ app, page
   await stubSaveDialog(app, backupPath)
   await openMenu(page, 'Security', 'Configuration', 'Back Up')
   const backup = page.getByRole('dialog', { name: 'Back up configuration' })
-  await backup.getByLabel('Passphrase').fill('backup-pass-123')
+  await typeNewPassphrase(backup, 'backup-pass-123')
   await backup.getByRole('button', { name: 'Back up' }).click()
   await expect(page.getByText(/backed up/i)).toBeVisible()
 
@@ -42,7 +85,7 @@ test('backing up then restoring recovers the saved settings', async ({ app, page
   await stubOpenDialog(app, backupPath)
   await openMenu(page, 'Security', 'Configuration', 'Restore')
   const restore = page.getByRole('dialog', { name: 'Restore configuration' })
-  await restore.getByLabel('Passphrase').fill('backup-pass-123')
+  await restore.getByLabel('Passphrase', { exact: true }).fill('backup-pass-123')
   await restore.getByRole('button', { name: 'Restore' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'neon')
 })
@@ -53,14 +96,14 @@ test('restore rejects a wrong passphrase', async ({ app, page, profileDir }) => 
   await stubSaveDialog(app, backupPath)
   await openMenu(page, 'Security', 'Configuration', 'Back Up')
   const backup = page.getByRole('dialog', { name: 'Back up configuration' })
-  await backup.getByLabel('Passphrase').fill('the-right-one')
+  await typeNewPassphrase(backup, 'the-right-one')
   await backup.getByRole('button', { name: 'Back up' }).click()
   await expect(page.getByText(/backed up/i)).toBeVisible()
 
   await stubOpenDialog(app, backupPath)
   await openMenu(page, 'Security', 'Configuration', 'Restore')
   const restore = page.getByRole('dialog', { name: 'Restore configuration' })
-  await restore.getByLabel('Passphrase').fill('the-wrong-one')
+  await restore.getByLabel('Passphrase', { exact: true }).fill('the-wrong-one')
   await restore.getByRole('button', { name: 'Restore' }).click()
   await expect(page.getByText(/Wrong passphrase/i)).toBeVisible()
 })
@@ -86,7 +129,7 @@ test('restoring an identity retires the outgoing key instead of destroying it', 
   await stubSaveDialog(app, backupPath)
   await openMenu(page, 'Security', 'Configuration', 'Back Up')
   const backup = page.getByRole('dialog', { name: 'Back up configuration' })
-  await backup.getByLabel('Passphrase').fill('identity-pass-123')
+  await typeNewPassphrase(backup, 'identity-pass-123')
   await backup.getByRole('button', { name: 'Back up' }).click()
   await expect(page.getByText(/backed up/i)).toBeVisible()
   const identityA = await fingerprintOf()
@@ -104,7 +147,7 @@ test('restoring an identity retires the outgoing key instead of destroying it', 
   await stubOpenDialog(app, backupPath)
   await openMenu(page, 'Security', 'Configuration', 'Restore')
   const restore = page.getByRole('dialog', { name: 'Restore configuration' })
-  await restore.getByLabel('Passphrase').fill('identity-pass-123')
+  await restore.getByLabel('Passphrase', { exact: true }).fill('identity-pass-123')
   await restore.getByRole('button', { name: 'Restore' }).click()
 
   await expect.poll(fingerprintOf).toBe(identityA)
@@ -117,7 +160,7 @@ const PASSPHRASE = 'backup-pass-123'
 async function backUp(page: Page): Promise<void> {
   await openMenu(page, 'Security', 'Configuration', 'Back Up')
   const backup = page.getByRole('dialog', { name: 'Back up configuration' })
-  await backup.getByLabel('Passphrase').fill(PASSPHRASE)
+  await typeNewPassphrase(backup, PASSPHRASE)
   await backup.getByRole('button', { name: 'Back up' }).click()
   await expect(page.getByText(/backed up/i)).toBeVisible()
 }
@@ -125,7 +168,7 @@ async function backUp(page: Page): Promise<void> {
 async function restoreBackup(page: Page): Promise<void> {
   await openMenu(page, 'Security', 'Configuration', 'Restore')
   const restoring = page.getByRole('dialog', { name: 'Restore configuration' })
-  await restoring.getByLabel('Passphrase').fill(PASSPHRASE)
+  await restoring.getByLabel('Passphrase', { exact: true }).fill(PASSPHRASE)
   await restoring.getByRole('button', { name: 'Restore' }).click()
   await expect(page.getByText(/restored/i)).toBeVisible()
 }

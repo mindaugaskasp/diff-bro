@@ -57,9 +57,9 @@ const reservedRows = computed(() => Math.min(props.picker.total.value, MAX_VISIB
           v-model="query"
           v-focus
           type="search"
-          :placeholder="$t('share.recipientPicker.searchRecipients')"
+          :placeholder="$t('share.recipientPicker.searchPeople')"
           spellcheck="false"
-          :aria-label="$t('share.recipientPicker.searchRecipients2')"
+          :aria-label="$t('share.recipientPicker.searchPeopleLabel')"
           @keydown="pressKey"
         />
         <button
@@ -76,10 +76,10 @@ const reservedRows = computed(() => Math.min(props.picker.total.value, MAX_VISIB
         type="button"
         class="btn btn-sm"
         :class="{ active: picker.isEmailOnly.value }"
-        :data-tip="$t('share.recipientPicker.showOnlyRecipientsWithAn')"
+        :data-tip="$t('share.recipientPicker.hasEmailTip')"
         @click="picker.setEmailOnly(!picker.isEmailOnly.value)"
       >
-        {{ $t('share.recipientPicker.withAnAddress') }}
+        {{ $t('share.recipientPicker.hasEmail') }}
       </button>
     </div>
 
@@ -115,7 +115,7 @@ const reservedRows = computed(() => Math.min(props.picker.total.value, MAX_VISIB
             />
             <span class="rc-name">{{ row.label }}</span>
             <span v-if="row.email" class="rc-mail">{{ row.email }}</span>
-            <span v-else class="rc-mail none">{{ $t('share.recipientPicker.noAddress') }}</span>
+            <span v-else class="rc-mail none">{{ $t('share.recipientPicker.noEmail') }}</span>
             <span v-if="reachable" class="rc-net" :class="{ on: !isUnreachable(row.fingerprint) }">
               {{ $t(isUnreachable(row.fingerprint) ? 'lan.share.offline' : 'lan.share.online') }}
             </span>
@@ -134,10 +134,10 @@ const reservedRows = computed(() => Math.min(props.picker.total.value, MAX_VISIB
           })
         }}
       </span>
-      <span v-else>{{ $t('share.recipientPicker.keyCount', picker.total.value) }}</span>
+      <span v-else>{{ $t('share.recipientPicker.peopleCount', picker.total.value) }}</span>
       <span class="spacer" />
       <button type="button" class="btn btn-sm" @click="emit('add')">
-        {{ $t('share.recipientPicker.addRecipient') }}
+        {{ $t('share.recipientPicker.addPerson') }}
       </button>
     </div>
   </div>

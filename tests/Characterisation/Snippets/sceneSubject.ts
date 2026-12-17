@@ -11,7 +11,9 @@ import { firstClaudeUrl } from '../../../src/Modules/Claude/Domain/Link/firstCla
 import { DEFAULT_TAG as MODULE_DEFAULT_TAG } from '../../../src/Modules/Snippets/Renderer/Filter/defaultTag'
 import { isSnippetDragType as moduleIsDragType } from '../../../src/Modules/Snippets/Renderer/Drag/isSnippetDragType'
 import { useDiagramWarmup } from '../../../src/Modules/Snippets/Renderer/Editor/useDiagramWarmup'
-import { useRowColorMenu } from '../../../src/Modules/Snippets/Renderer/Row/useRowColorMenu'
+import { pickedRowColor } from '../../../src/Modules/Snippets/Domain/RowColor/pickedRowColor'
+import { snippetMenuEntries } from '../../../src/Modules/Snippets/Renderer/Row/snippetMenuEntries'
+import { useRowMenu } from '../../../src/Shared/Ui/Menu/useRowMenu'
 import { useSidebarTags } from '../../../src/Modules/Snippets/Renderer/Filter/useSidebarTags'
 import { useSnippetDiffSync } from '../../../src/Modules/Snippets/Renderer/Drag/useSnippetDiffSync'
 import { useSnippetDrag } from '../../../src/Modules/Snippets/Renderer/Drag/useSnippetDrag'
@@ -169,13 +171,12 @@ export interface ScopeSearch {
 
 export interface ColorMenu {
   cursor(): number
-  readonly clearIndex: number
-  readonly secretIndex: number
-  readonly colors: string[]
+  // Every target in order, a swatch as `color:<name>`.
+  readonly targets: string[]
   // Whether the key was kept from whatever is behind the menu.
   isKeyTaken(key: string): boolean
-  choose(color: string | null): void
   point(index: number): void
+  // The colour each picked swatch leaves on the row.
   readonly picked: (string | null)[]
   readonly asked: string[]
 }
@@ -184,6 +185,7 @@ interface SidebarTags {
   activeTags(): string[]
   all(): { name: string; color: string; count: number }[]
   namesIn(panel: string): string[]
+  countsIn(panel: string): Map<string, number>
   pick(name: string): void
   clear(): void
 }
@@ -358,28 +360,46 @@ export function openDrag(): Drag {
 
 // ── a row's colour menu ──────────────────────────────────────────────────────
 
+const SWATCH = 'color:'
+
+function targetsOf(entries: ReturnType<typeof snippetMenuEntries>): string[] {
+  return entries.flatMap((entry) => {
+    if (entry.kind === 'separator') return []
+    if (entry.kind === 'action') return [entry.action]
+    return entry.choices.map((choice) => `${entry.action}:${choice.id}`)
+  })
+}
+
 export function openColorMenu(current: string | null): ColorMenu {
   const picked: (string | null)[] = []
   const asked: string[] = []
-  const kept = useRowColorMenu({
-    current: () => current,
-    onPick: (color): void => void picked.push(color),
-    onSecret: (): void => void asked.push('secret'),
+  const row = {
+    name: 'kept',
+    secret: false,
+    tags: [],
+    history: [],
+    ...(current ? { color: current } : {})
+  }
+  const entries = snippetMenuEntries(row, { isShareOffered: false })
+  const kept = useRowMenu({
+    entries: () => entries,
+    onPick: (action): void => {
+      if (action.startsWith(SWATCH))
+        picked.push(pickedRowColor(current, action.slice(SWATCH.length)))
+      else asked.push(action)
+    },
     onClose: (): void => void asked.push('close')
   })
   return {
     picked,
     asked,
-    clearIndex: kept.clearIndex,
-    secretIndex: kept.secretIndex,
-    colors: kept.colors.map((color) => color.id),
+    targets: targetsOf(entries),
     cursor: () => kept.cursor.value,
     isKeyTaken: (key): boolean => {
       const press = keyPress(key)
       kept.onKeydown(press.event)
       return press.isTaken()
     },
-    choose: kept.choose,
     point: kept.point
   }
 }
@@ -392,6 +412,7 @@ function sidebarTagsOver(): SidebarTags {
     activeTags: () => [...kept.active.value],
     all: () => [...kept.all.value],
     namesIn: kept.namesIn,
+    countsIn: kept.countsIn,
     pick: kept.pick,
     clear: kept.clear
   }

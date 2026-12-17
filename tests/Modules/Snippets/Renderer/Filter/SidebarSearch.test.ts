@@ -9,9 +9,12 @@ interface Start {
   readonly modelValue?: string
   readonly scope?: string
   readonly tags?: readonly string[]
+  readonly counts?: ReadonlyMap<string, number>
+  readonly colorOf?: (path: string) => string | null
 }
 
 const TAGS = ['work/api', 'home']
+const colorOf = (path: string): string | null => (path === 'home' ? '#299ff4' : null)
 const ON_QUERY = 'onUpdate:modelValue'
 const ON_SCOPE = 'onUpdate:scope'
 
@@ -31,9 +34,9 @@ function showSearch(start: Start = {}): Shown {
 
 const box = (shown: Shown): HTMLInputElement => shown.find('input[type="search"]', HTMLInputElement)
 const scopeRows = (shown: Shown): string[] =>
-  shown.findAll('.scope-list [role="option"]').map((row) => row.textContent.trim())
+  shown.findAll('.scope-list [role="option"] .tw-label').map((row) => row.textContent.trim())
 const selectedRow = (shown: Shown): string | undefined =>
-  shown.findAll('[aria-selected="true"]').map((row) => row.textContent.trim())[0]
+  shown.findAll('[aria-selected="true"] .tw-label').map((row) => row.textContent.trim())[0]
 
 async function press(shown: Shown, key: string): Promise<void> {
   box(shown).dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }))
@@ -102,11 +105,39 @@ describe('SidebarSearch', () => {
     expect(selectedRow(shown)).toBe('work')
     await press(shown, 'ArrowDown')
     expect(selectedRow(shown)).toBe('work/api')
-    expect(shown.find('.scope-list .on').textContent.trim()).toBe('work/api')
+    expect(shown.find('.scope-list .on .tw-label').textContent).toBe('work/api')
     await press(shown, 'Enter')
     expect(shown.emissions('update:scope')).toEqual([['work/api']])
     expect(box(shown).value).toBe('')
     expect(scopeRows(shown)).toEqual([])
+  })
+
+  it('draws each scope as its dot and word, with how many items sit under it', async () => {
+    const counts = new Map([
+      ['home', 12],
+      ['work', 3],
+      ['work/api', 1]
+    ])
+    const shown = showSearch({ tags: TAGS, counts, colorOf })
+    await type(shown, '#')
+    const rows = shown.findAll('.scope-list [role="option"]')
+    expect(rows.map((row) => row.querySelector('.scope-count')?.textContent)).toEqual([
+      '12',
+      '3',
+      '1'
+    ])
+    expect(rows.map((row) => row.querySelectorAll('.tag-word .tw-dot').length)).toEqual([1, 1, 1])
+    const inks = shown
+      .findAll('.scope-list .tag-word')
+      .map((word) => word.style.getPropertyValue('--tc'))
+    expect(inks).toEqual(['#299ff4', '', ''])
+  })
+
+  it('draws a scope without a count or a colour when it is told neither', async () => {
+    const shown = showSearch({ tags: TAGS })
+    await type(shown, '#home')
+    expect(shown.find('.scope-count').textContent).toBe('')
+    expect(shown.find('.scope-list .tag-word').getAttribute('style')).toBeNull()
   })
 
   it('picks a scope pressed with the pointer', async () => {

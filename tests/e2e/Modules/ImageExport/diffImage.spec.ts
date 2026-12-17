@@ -34,8 +34,7 @@ async function saveDiff(
 async function openImageExport(page: Page, name: string): Promise<Locator> {
   const row = page.locator('li.diff', { hasText: name })
   await row.hover()
-  await row.getByRole('button', { name: 'More actions' }).click()
-  await page.getByRole('menuitem', { name: 'Export as image' }).click()
+  await row.getByRole('button', { name: 'Export as image' }).click()
   return page.getByRole('dialog', { name: 'Export as image' })
 }
 
@@ -446,8 +445,7 @@ test('a warning note reads as one sentence, not as columns', async ({ page }) =>
   const laidOut = await page.evaluate(() => {
     const note = document.createElement('p')
     note.className = 'dialog-note warn'
-    note.innerHTML =
-      'Raise <strong id="probe">Max diff image height</strong> in Settings to capture.'
+    note.innerHTML = 'Raise <strong id="probe">Diff image height</strong> in Settings to capture.'
     document.querySelector('.dialog')?.appendChild(note)
     const probe = note.querySelector('#probe')
     if (!probe) throw new Error('the probe did not render')

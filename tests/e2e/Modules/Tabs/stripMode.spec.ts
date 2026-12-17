@@ -26,12 +26,12 @@ test('switching to paste mode on a file comparison keeps its tab, and + opens a 
 
     await enterPasteMode(page)
     await expect(tabs(page)).toHaveCount(1)
-    await expect(tabs(page).first()).toContainText('alpha.txt')
+    await expect(tabs(page).first()).toContainText('alpha ↔ beta.txt')
 
     await addTab(page).click()
     await expect(tabs(page)).toHaveCount(2)
     await tabs(page).first().locator('.tab-open').click()
-    await expect(tabs(page).first()).toContainText('alpha.txt')
+    await expect(tabs(page).first()).toContainText('alpha ↔ beta.txt')
     await expect(tabs(page).first()).toHaveClass(/active/)
   } finally {
     rmSync(dir, { recursive: true, force: true })

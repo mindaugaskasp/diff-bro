@@ -23,7 +23,9 @@ class EditorLog {
   public readonly views: EditorView[] = []
   public readonly visibility: boolean[] = []
   #disposals = 0
+  public readonly visited: number[] = []
   #listener: ((changes: readonly LineChange[] | null) => void) | null = null
+  #cursor: ((line: number) => void) | null = null
 
   public editor(view: EditorView): DiffEditor {
     this.views.push(view)
@@ -40,10 +42,21 @@ class EditorLog {
       onDiff: (listener): void => {
         this.#listener = listener
       },
+      onCursor: (listener): void => {
+        this.#cursor = listener
+      },
+      goToLine: (line): void => {
+        this.visited.push(line)
+        this.moveCursor(line)
+      },
       dispose: (): void => {
         this.#disposals += 1
       }
     }
+  }
+
+  public moveCursor(line: number): void {
+    this.#cursor?.(line)
   }
 
   public report(changes: readonly LineChange[] | null): void {

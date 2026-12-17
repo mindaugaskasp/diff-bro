@@ -92,7 +92,7 @@ function submit(): void {
     @escape="onEscape"
   >
     <form class="dialog-form" @submit.prevent="submit">
-      <div class="field-label">{{ $t('share.diffDialog.sealFor') }}</div>
+      <div class="field-label">{{ $t('share.diffDialog.shareWith') }}</div>
       <RecipientPicker
         :picker="picker"
         :reachable="reachable"

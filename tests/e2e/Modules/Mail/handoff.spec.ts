@@ -201,7 +201,7 @@ test('a recipient with no address is not offered the email route', async () => {
 
     await expect(share.getByRole('button', { name: 'Email this diff' })).toHaveCount(0)
     await expect(share.getByRole('button', { name: 'Create file' })).toBeVisible()
-    await expect(share.getByText('no address')).toBeVisible()
+    await expect(share.getByText('No email')).toBeVisible()
   } finally {
     await app.close()
   }
@@ -263,6 +263,7 @@ test('the dialog does not resize while picking or filtering', async () => {
     const opened = await height()
 
     await share.getByRole('checkbox').first().check()
+    await expect(share.locator('.picked .chip')).toHaveCount(1)
     expect(Math.abs((await height()) - opened)).toBeLessThanOrEqual(1)
 
     // More chips once wrapped onto a second row: the same jump, later.
@@ -272,7 +273,7 @@ test('the dialog does not resize while picking or filtering', async () => {
     await expect(share.locator('.picked .chip')).toHaveCount(5)
     expect(Math.abs((await height()) - opened)).toBeLessThanOrEqual(1)
 
-    const search = share.getByRole('searchbox', { name: 'Search recipients' })
+    const search = share.getByRole('searchbox', { name: 'Search people' })
     await search.fill('Teammate 07')
     await expect(share.locator('.recipients li')).toHaveCount(1)
     expect(Math.abs((await height()) - opened)).toBeLessThanOrEqual(1)
@@ -315,7 +316,7 @@ test('the picker holds thirty keys and a filter cannot hide a selection', async 
     await share.getByRole('checkbox').first().check()
     await expect(share.locator('.picked .chip')).toHaveCount(1)
 
-    await share.getByRole('searchbox', { name: 'Search recipients' }).fill('Teammate 29')
+    await share.getByRole('searchbox', { name: 'Search people' }).fill('Teammate 29')
     await expect(share.locator('.recipients li')).toHaveCount(1)
     await expect(share.locator('.picked .chip')).toHaveCount(1)
     await expect(share.locator('.picked .chip').first()).toContainText('Teammate 01')

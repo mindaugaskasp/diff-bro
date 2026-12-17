@@ -104,6 +104,7 @@ describe('ShareDiffDialog, picking', () => {
   it('titles itself by what is shared, under no paragraph of its own', async () => {
     const { world, mounted } = await openDialog([ANA, BEN])
     expect(titleOf(mounted)).toBe('Share diff')
+    expect(mounted.find('.field-label').textContent).toBe('Share with')
     expect(mounted.findAll('.dialog-note')).toEqual([])
     world.store.shareSnippet({ id: 'snippet-1' })
     await mounted.settle()
@@ -148,7 +149,7 @@ describe('ShareDiffDialog, picking', () => {
     await click(mounted, 'Create file…')
     await pick(mounted, 'Ben')
     await click(mounted, 'Add an address…')
-    await click(mounted, 'Add recipient…')
+    await click(mounted, 'Add person…')
     expect(world.store.isTrustedOpen).toBe(true)
     expect(world.main.asked).toEqual([
       ['mail', ['fp-ana']],

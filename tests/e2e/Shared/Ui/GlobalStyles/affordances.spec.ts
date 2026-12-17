@@ -108,14 +108,17 @@ test('saved-diff actions stay out of the way until the row is hovered', async ({
   await expect(row).toBeVisible()
 
   // At rest the actions are hidden, so the name gets the width.
-  await expect(row.getByRole('button', { name: 'Delete now' })).toBeHidden()
+  await expect(row.getByRole('button', { name: 'Edit tags' })).toBeHidden()
   await expect(row).not.toContainText('kept')
 
   await row.hover()
-  const deleteButton = row.getByRole('button', { name: 'Delete now' })
-  await expect(deleteButton).toBeVisible()
+  await expect(row.getByRole('button', { name: 'Edit tags' })).toBeVisible()
+  await row.click({ button: 'right' })
+  const deleteLine = page.getByRole('menuitem', { name: 'Delete…' })
+  await expect(deleteLine).toBeVisible()
   // The trash icon, like every other delete in the app.
-  await expect(deleteButton.locator('svg path').first()).toHaveAttribute('d', /M3 6h18|M19 6v14/)
+  await expect(deleteLine.locator('svg path').first()).toHaveAttribute('d', /M3 6h18|M19 6v14/)
+  await page.keyboard.press('Escape')
 })
 
 // data-tip is the app's own tooltip; assistive tech never sees it.
@@ -214,6 +217,8 @@ async function comparePasted(page: Page): Promise<void> {
   await page.getByPlaceholder('Paste or type the changed text').fill('a\nc')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
   await expect(page.locator('.toolbar [data-action="toggle-paste"]')).toBeVisible()
+  // A face still easing out reads as an interpolated oklab(), which no probe here parses.
+  await page.waitForFunction(() => document.getAnimations().length === 0)
 }
 
 // A resting .btn is plain (#144): no plate and no lift until the pointer arrives.

@@ -96,6 +96,8 @@ export interface ComparisonState {
   ['diffSaved']: boolean
   // Raised by the text viewer each time its diff is drawn.
   diffRevision: number
+  // Asked of the text viewer; a new object each time, so asking twice steps twice.
+  changeStep: { readonly delta: 1 | -1 } | null
   // The content each side held when its offer to format was dismissed.
   dismissedFormatHint: { left: unknown; right: unknown }
 }

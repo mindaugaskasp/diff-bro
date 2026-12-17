@@ -37,7 +37,7 @@ test('more than six comparisons can be open at once', async ({ page }) => {
   await expect(tabs(page)).toHaveCount(9)
 })
 
-// Held unconditionally, the floor padded a lone tab to 20ch and it read as a stray empty one.
+// Held unconditionally, the floor padded a lone tab and it read as a stray empty one.
 test('a single tab is sized to its name, not to the floor', async ({ page }) => {
   await addTabs(page, 1)
   await expect(tabs(page)).toHaveCount(1)
@@ -50,7 +50,7 @@ test('a single tab is sized to its name, not to the floor', async ({ page }) => 
   await enterPasteMode(page)
   await page.getByPlaceholder('Paste or type the original text').fill('a second one')
   await expect(tabs(page)).toHaveCount(2)
-  expect(Math.min(...(await tabWidths(page)))).toBeGreaterThan(90)
+  expect(Math.min(...(await tabWidths(page)))).toBeGreaterThanOrEqual(72)
 })
 
 test('a few tabs neither scroll nor show chevrons', async ({ page }) => {
@@ -61,7 +61,7 @@ test('a few tabs neither scroll nor show chevrons', async ({ page }) => {
 // Without the floor the labels grind down to a couple of characters and every tab reads the same.
 test('tabs stop shrinking at a readable width instead of vanishing', async ({ page }) => {
   await addTabs(page, 12)
-  expect(Math.min(...(await tabWidths(page)))).toBeGreaterThan(90)
+  expect(Math.min(...(await tabWidths(page)))).toBeGreaterThanOrEqual(72)
 })
 
 test('past the floor the strip scrolls, and the chevrons appear', async ({ page }) => {

@@ -34,6 +34,9 @@ export function editMenu(
       ]),
       row(send, 'edit.applyPatch', null, 'apply-patch'),
       { type: 'separator' },
+      row(send, 'edit.nextChange', 'F7', 'next-change'),
+      row(send, 'edit.previousChange', 'Shift+F7', 'previous-change'),
+      { type: 'separator' },
       row(send, 'edit.pasteMode', 'CmdOrCtrl+T', 'toggle-paste')
     ]
   }

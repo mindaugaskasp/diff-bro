@@ -20,6 +20,10 @@ export interface DiffEditor {
   // Called with the changed blocks each time the editor has compared; null
   // before its first comparison has come back.
   onDiff: (listener: (changes: readonly LineChange[] | null) => void) => void
+  // Called with the line the cursor stands on in the changed text.
+  onCursor: (listener: (line: number) => void) => void
+  // Puts the cursor on a line of the changed text and brings it into view.
+  goToLine: (line: number) => void
   dispose: () => void
 }
 

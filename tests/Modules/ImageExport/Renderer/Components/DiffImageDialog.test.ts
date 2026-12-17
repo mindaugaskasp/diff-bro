@@ -61,9 +61,9 @@ describe('DiffImageDialog', () => {
   it('words a diagram picture, and says where to raise the height it stopped at', () => {
     const [dialog] = openDialog({ subject: 'diagram', name: 'Flow', isTruncated: true })
     expect(dialog.find('.shot img', HTMLImageElement).alt).toBe('Diagram: Flow')
-    expect(dialog.find('.warn strong').textContent).toBe('Max diff image height')
+    expect(dialog.find('.warn strong').textContent).toBe('Diff image height')
     expect(notes(dialog)[1]).toBe(
-      'This diagram was longer than the export height — the picture stops partway down. Raise Max diff image height in Settings → Limits to capture more.'
+      'This diagram was longer than the export height — the picture stops partway down. Raise Diff image height in Settings → Limits to capture more.'
     )
   })
 

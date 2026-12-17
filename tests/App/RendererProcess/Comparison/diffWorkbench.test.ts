@@ -57,7 +57,11 @@ function codeEditor(side: string): object {
     ['getOption']: () => ({ fontSize: 13 }),
     updateOptions: recording(`${side}.updateOptions`),
     setScrollTop: recording(`${side}.setScrollTop`),
-    onDidChangeCursorSelection: recording(`${side}.onDidChangeCursorSelection`)
+    onDidChangeCursorSelection: recording(`${side}.onDidChangeCursorSelection`),
+    onDidChangeCursorPosition: recording(`${side}.onDidChangeCursorPosition`),
+    onDidChangeModel: recording(`${side}.onDidChangeModel`),
+    setPosition: recording(`${side}.setPosition`),
+    revealLineInCenter: recording(`${side}.revealLineInCenter`)
   }
 }
 
@@ -199,6 +203,40 @@ describe('diffWorkbench comparing', () => {
       .onDiff(() => undefined)
     fake.compare()
     expect(namesOf()).not.toContain('modified.setScrollTop')
+  })
+})
+
+type Telling = (told?: unknown) => void
+
+function listenerOf(name: string): Telling {
+  const listener = made.calls.find((call) => call[0] === name)?.[1]
+  if (typeof listener !== 'function') throw new Error(`nothing listens to ${name}`)
+  return (told) => {
+    Reflect.apply(listener, undefined, [told])
+  }
+}
+
+describe('diffWorkbench stepping through changes', () => {
+  it('says the line the cursor stands on in the changed text, and the first for new texts', () => {
+    made.editor = fakeDiffEditor([]).editor
+    const lines: number[] = []
+    diffWorkbench()
+      .open(document.createElement('div'), VIEW)
+      .onCursor((line) => lines.push(line))
+    listenerOf('modified.onDidChangeCursorPosition')({ position: { lineNumber: 7 } })
+    listenerOf('modified.onDidChangeModel')()
+    expect(lines).toEqual([7, 1])
+  })
+
+  it('puts the cursor on a line of the changed text and brings it into view', () => {
+    made.editor = fakeDiffEditor([]).editor
+    const diff = diffWorkbench().open(document.createElement('div'), VIEW)
+    made.calls.length = 0
+    diff.goToLine(12)
+    expect(made.calls).toEqual([
+      ['modified.setPosition', { lineNumber: 12, column: 1 }],
+      ['modified.revealLineInCenter', 12]
+    ])
   })
 })
 

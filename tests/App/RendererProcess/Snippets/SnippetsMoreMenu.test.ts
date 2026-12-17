@@ -6,10 +6,12 @@ import { mountComponent } from '../../../Shared/Ui/mountComponent'
 type Mounted = ReturnType<typeof mountComponent>
 
 const openFile = vi.fn(async () => Promise.resolve(null))
+const storeReveal = vi.fn(async () => Promise.resolve({}))
 
 async function picking(label: string): Promise<Mounted> {
   openFile.mockClear()
-  const mounted = mountComponent(SnippetsMoreMenu, {}, { api: { openFile } })
+  storeReveal.mockClear()
+  const mounted = mountComponent(SnippetsMoreMenu, {}, { api: { openFile, storeReveal } })
   mounted.find('button[aria-label="Snippet library actions"]').click()
   await mounted.settle()
   const choice = mounted
@@ -21,14 +23,15 @@ async function picking(label: string): Promise<Mounted> {
 }
 
 describe('SnippetsMoreMenu', () => {
-  it('offers opening a file, with its shortcut, and both directions of a snippet file', async () => {
+  it('offers opening a file, both directions of a snippet file, and the folder', async () => {
     const mounted = mountComponent(SnippetsMoreMenu, {})
     mounted.find('button[aria-label="Snippet library actions"]').click()
     await mounted.settle()
     expect(mounted.findAll('.ctx-label').map((label) => label.textContent)).toEqual([
       'Open a text file as a snippet',
       'Export all snippets to a passphrase-protected file',
-      'Import snippets from a file'
+      'Import snippets from a file',
+      'Show in folder'
     ])
     expect(mounted.find('.ctx-keys').textContent).toBe('Ctrl+O')
   })
@@ -49,5 +52,12 @@ describe('SnippetsMoreMenu', () => {
     await picking('Import snippets from a file')
     expect(useSnippetStore().isImportPending).toBe(true)
     expect(useSnippetStore().pendingExport).toBeNull()
+    expect(storeReveal).not.toHaveBeenCalled()
+  })
+
+  it('shows the snippet file in its folder, by store name', async () => {
+    await picking('Show in folder')
+    expect(storeReveal).toHaveBeenCalledWith('snippets')
+    expect(useSnippetStore().isImportPending).toBe(false)
   })
 })

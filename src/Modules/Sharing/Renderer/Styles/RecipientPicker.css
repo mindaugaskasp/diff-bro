@@ -9,14 +9,8 @@
   gap: var(--space-2);
 }
 
-/* Selected recipients. Above the divider and outside the scroller on purpose:
-   these must stay on screen whatever the query excludes. Always rendered and
-   height-reserved, so ticking the first one does not grow the dialog under the
-   pointer. */
-/* ONE line, always. Reserving a single row was not enough: three or four long
-   labels wrapped to a second row and the dialog grew anyway — the same jump,
-   just later. Chips scroll sideways instead, so the height is fixed whatever is
-   picked, and the footer's "Sealed for N" carries the count. */
+/* Outside the scroller, so the picked stay on screen whatever the query excludes.
+   One reserved line that scrolls sideways: no pick, first or fifth, resizes the dialog. */
 .picked {
   list-style: none;
   margin: 0;

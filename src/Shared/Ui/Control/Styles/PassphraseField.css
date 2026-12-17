@@ -1,0 +1,64 @@
+.passphrase-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.passphrase-field label {
+  font-size: var(--font-md);
+  color: var(--text-dim);
+}
+.box {
+  position: relative;
+  display: flex;
+}
+.box input {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-h);
+  box-sizing: border-box;
+  padding: 0 var(--space-2);
+  background: var(--field-face);
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: var(--font-md);
+}
+.box.has-eye input {
+  padding-right: var(--control-h);
+}
+.box input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.eye {
+  position: absolute;
+  inset-block: 0;
+  right: calc((var(--control-h) - var(--control-h-sm)) / 2);
+  margin-block: auto;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-meta);
+  font-size: var(--font-lg);
+  cursor: pointer;
+}
+.eye:hover {
+  background: var(--btn-face-hover);
+  color: var(--text);
+}
+.eye:focus-visible {
+  outline: 1px solid var(--accent);
+}
+.issue {
+  margin: 0;
+  min-height: 1lh;
+  font-size: var(--font-sm);
+  /* Neither danger token reads as text on every ground: one is tuned for dark themes, one for light. */
+  color: color-mix(in srgb, var(--danger-bg) 65%, var(--text));
+}

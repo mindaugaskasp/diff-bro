@@ -1,5 +1,6 @@
 export { canIgnoreWhitespace } from './Domain/ViewOption/canIgnoreWhitespace'
 export { canSplitView } from './Domain/ViewOption/canSplitView'
+export { canStepChanges } from './Domain/ViewOption/canStepChanges'
 export type { Comparable, ComparisonAdapter, LoadedFile } from './Domain/Adapter/ComparisonAdapter'
 export { contentStats } from './Domain/Toolbar/contentStats'
 export { detectSnippetLanguage } from './Domain/Language/detectSnippetLanguage'

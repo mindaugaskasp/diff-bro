@@ -11,8 +11,11 @@ const props = withDefaults(
     // The tags the list carries, for the # scope.
     tags?: readonly string[]
     scope?: string
+    // How many of the list's items sit under each scope, and a tag's colour.
+    counts?: ReadonlyMap<string, number>
+    colorOf?: (path: string) => string | null
   }>(),
-  { modelValue: '', tags: () => [], scope: '' }
+  { modelValue: '', tags: () => [], scope: '', counts: () => new Map(), colorOf: () => null }
 )
 const emit = defineEmits<{
   'update:modelValue': [query: string]
@@ -105,7 +108,11 @@ function hash(): void {
         :class="{ on: index === cursor }"
         @mousedown.prevent="pick(path)"
       >
-        {{ path }}
+        <span class="tag-word" :style="{ '--tc': colorOf(path) ?? undefined }">
+          <span class="tw-dot"></span>
+          <span class="tw-label">{{ path }}</span>
+        </span>
+        <span class="scope-count">{{ counts.get(path) }}</span>
       </li>
     </ul>
   </div>

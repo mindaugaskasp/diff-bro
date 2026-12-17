@@ -197,7 +197,7 @@ OS clipboard whenever it liked.
 
 ### Show in folder
 
-A saved diff or snippet row can reveal its store in the OS file manager. The
+The Snippets panel's menu and a saved diff's row menu can reveal their store in the OS file manager. The
 renderer sends a store name; main maps it through `revealableStoreFile`, which
 allows `vault` and `snippets` only, joins it to the data directory and calls
 `shell.showItemInFolder`. Any other name returns `unknown-store` and reveals

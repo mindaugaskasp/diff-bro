@@ -85,6 +85,8 @@
       "copyLeft": "Left Side",
       "copyRight": "Right Side",
       "applyPatch": "Apply Patch…",
+      "nextChange": "Next Change",
+      "previousChange": "Previous Change",
       "pasteMode": "Paste Mode"
     },
     "view": {
@@ -232,6 +234,8 @@
     "nextComparison": "Next comparison",
     "prevComparison": "Previous comparison",
     "swapSides": "Swap sides",
+    "nextChange": "Next change",
+    "prevChange": "Previous change",
     "copyPatch": "Copy diff as patch",
     "copyFile": "Copy diff as file",
     "pasteTextMode": "Paste mode",
@@ -526,7 +530,7 @@
   },
   "cliSettings": {
     "terminalCommand": "Terminal command",
-    "intro": "Adds a {cmd} command so a comparison can start from a terminal: {compare}, {create}, or {save} to keep what you just copied.",
+    "intro": "Adds a {cmd} command to your terminal.",
     "notOnPath": "That folder isn’t on your PATH, so your shell won’t find {cmd} by name.",
     "installed": "installed",
     "install": "Install",
@@ -588,7 +592,10 @@
   },
   "diffViewer": {
     "noDifferencesBothSidesAre": "No differences — both sides are identical",
-    "lines": "Lines"
+    "lines": "Lines",
+    "changePlace": "Change {n} of {total}",
+    "previousChange": "Previous change (Shift+F7)",
+    "nextChange": "Next change (F7)"
   },
   "appUpdatedNotice": {
     "updated": "Diff Bro was updated to v{version}",
@@ -669,17 +676,15 @@
     "nothingToPreviewYetSwitch": "Nothing to preview yet — switch to Plain to write."
   },
   "keyboardShortcutsDialog": {
-    "shortcutsForPlatform": "Shortcuts for {platform}.",
-    "platformMac": "macOS",
-    "platformOther": "this system"
+    "filter": "Filter shortcuts",
+    "noMatches": "No matches"
   },
   "logSettings": {
     "logs": "Logs",
     "reveal": "Reveal",
     "useDefault": "Use default",
     "changeFolder": "Change folder…",
-    "intro": "Diff Bro writes unexpected errors to a local log — {never}. Choose where the log files are stored.",
-    "neverSent": "nothing is ever sent anywhere",
+    "intro": "Unexpected errors are written to this folder.",
     "default": "default",
     "clickAgainToPermanently": "Click again to permanently delete every log file",
     "deleteAllLocalLog": "Delete all local log files",
@@ -817,20 +822,16 @@
     "openedFrom": "Opened from {folder} · not in your library yet"
   },
   "showInFolder": {
-    "label": "Show in folder",
-    "tip": "Show the encrypted file that holds your snippets"
+    "label": "Show in folder"
   },
   "savedDiffRow": {
-    "moreActions": "More actions",
     "exportAsImage": "Export as image",
     "editTags": "Edit tags",
     "shareAsSealedFile": "Share as sealed file",
-    "deleteNow": "Delete now",
     "verifiedTheSignatureMatchedA": "Verified — the signature matched a key you trust",
     "exportThisDiffAsA": "Export this diff as a picture (PNG)",
     "editThisDiffSTags": "Edit this diff's tags",
     "sealThisDiffForThe": "Seal this diff for the trusted people you pick",
-    "deleteThisSavedDiffNow": "Delete this saved diff now",
     "removeFromFavorites": "Remove from favorites",
     "pinToTheTop": "Pin to the top of the list",
     "unfavorite": "Unfavorite",
@@ -904,7 +905,7 @@
       "appearance": "Appearance",
       "behaviour": "Behaviour",
       "tours": "Tours",
-      "shortcuts": "Shortcuts",
+      "shortcuts": "Quick look-up",
       "desktop": "Desktop",
       "languages": "Languages",
       "claude": "Claude",
@@ -918,14 +919,18 @@
   },
   "settingsLimits": {
     "kind": {
-      "text": "Text & code",
-      "spreadsheet": "Spreadsheet (.xlsx)"
+      "text": "Text or code file",
+      "spreadsheet": "Spreadsheet"
+    },
+    "unit": {
+      "megabytes": "MB",
+      "kilobytes": "KB",
+      "pixels": "px"
     },
     "limits": "Limits",
-    "maxSnippetSizeKB": "Max snippet size (KB)",
-    "maxDiffImageHeightPx": "Max diff image height (px)",
-    "higherLimitsLetYouDiff": "Higher limits cost speed. A diff taller than the image height is cut short.",
-    "maxFileMb": "Max {kind} file (MB)"
+    "snippet": "Snippet",
+    "diffImageHeight": "Diff image height",
+    "higherLimitsLetYouDiff": "Higher limits cost speed. A diff taller than the image height is cut short."
   },
   "shortcutCapture": {
     "pressAKeyCombination": "Press a key combination…",
@@ -1030,7 +1035,7 @@
     "import": "Import",
     "export": "Export",
     "enterExisting": "Enter the passphrase this file was exported with.",
-    "chooseNew": "Choose a passphrase. You'll need it again to reimport this file.",
+    "chooseNew": "You'll need this passphrase to import the file.",
     "importTitle": "Import snippets",
     "exportAllTitle": "Export all snippets",
     "exportTagTitle": "Export \"{tag}\" tag",
@@ -1045,7 +1050,6 @@
     "openLinkInBrowser": "Open link in browser",
     "openClaudeLink": "Open Claude link",
     "copyToClipboard": "Copy to clipboard",
-    "delete": "Delete",
     "diagram": "Diagram",
     "open": "Open",
     "unfavorite": "Unfavorite",
@@ -1306,7 +1310,13 @@
     "restored": "Configuration restored — identity keys and trusted hosts are updated."
   },
   "passphrase": {
-    "tooShort": "Passphrase must be at least {count} characters."
+    "tooShort": "Passphrase must be at least {count} characters.",
+    "repeat": "Repeat passphrase",
+    "mismatch": "Passphrases don't match"
+  },
+  "passphraseField": {
+    "show": "Show passphrase",
+    "hide": "Hide passphrase"
   },
   "configBackup": {
     "dialog": {
@@ -1338,7 +1348,7 @@
   "imageExport": {
     "diffImageDialog": {
       "exportAsImage": "Export as image",
-      "maxDiffImageHeight": "Max diff image height",
+      "maxDiffImageHeight": "Diff image height",
       "savePNG": "Save PNG…",
       "hiddenColumns": "About {n} more screen of columns sits off the right edge and isn’t in the picture. Widen the window to take it in. | About {n} more screens of columns sit off the right edge and aren’t in the picture. Widen the window to take them in.",
       "shotOfDiff": "A {w} × {h} screenshot of the diff view as it is right now.",
@@ -1450,15 +1460,15 @@
       "chooseAFileInstead": "Choose a file instead…"
     },
     "recipientPicker": {
-      "searchRecipients": "Search recipients…",
-      "searchRecipients2": "Search recipients",
+      "searchPeople": "Search people…",
+      "searchPeopleLabel": "Search people",
       "clearSearch": "Clear search",
-      "showOnlyRecipientsWithAn": "Show only recipients with an email address",
-      "withAnAddress": "With an address",
-      "addRecipient": "Add recipient…",
-      "noAddress": "no address",
+      "hasEmailTip": "Show only people with an email address",
+      "hasEmail": "Has email",
+      "addPerson": "Add person…",
+      "noEmail": "No email",
       "visibleOfTotal": "{shown} of {total}",
-      "keyCount": "{n} key | {n} keys",
+      "peopleCount": "{n} person | {n} people",
       "noneHaveEmail": "No trusted key has an email address yet."
     },
     "removeTrustedKeyDialog": {
@@ -1481,7 +1491,7 @@
     "diffDialog": {
       "shareDiff": "Share diff",
       "shareDiffOneTimeSetup": "Share diff — one-time setup",
-      "sealFor": "Seal for",
+      "shareWith": "Share with",
       "emailThisDiff": "Email this diff",
       "createFile": "Create file…",
       "addAnAddress": "Add an address…",
@@ -1873,6 +1883,18 @@
     "secret": "Secret",
     "secretTip": "Keep the contents masked everywhere; copying still works"
   },
+  "rowMenu": {
+    "label": "Row actions",
+    "favorite": "Favorite",
+    "unfavorite": "Unfavorite",
+    "viewDiagram": "View Diagram",
+    "share": "Share…",
+    "exportAsFile": "Export as File…",
+    "editTags": "Edit Tags…",
+    "exportAsImage": "Export as Image…",
+    "showInFolder": "Show in Folder",
+    "delete": "Delete…"
+  },
   "homePanel": {
     "pinned": "Pinned",
     "recent": "Recent",
@@ -2034,7 +2056,6 @@
       "intro": "Run snippets with a program on this computer. They run with your access to files and the network.",
       "found": "Found on this computer",
       "typedPath": "Path to the program",
-      "foundWhenOn": "Found when you turn it on",
       "browse": "Browse…",
       "stopAfter": "Stop after {minutes} min",
       "noLimitTip": "0 for no limit",

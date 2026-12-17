@@ -3,6 +3,7 @@
   grid-template-columns: 96px minmax(0, 1fr) auto;
   gap: var(--space-2) var(--space-3);
   align-items: center;
+  min-height: var(--control-h);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border);
 }
@@ -36,12 +37,8 @@
 .lang-field .lang-path:focus {
   outline: none;
 }
-.lang-path::placeholder,
 .lang-version {
   color: var(--text-meta);
-}
-.lang-field .lang-path:placeholder-shown {
-  font-family: inherit;
 }
 .lang-version {
   flex: none;
@@ -53,11 +50,6 @@
   width: var(--chip-h);
   height: var(--chip-h);
   font-size: var(--font-md);
-  color: var(--text-meta);
-}
-/* Off greys the ink, never the opacity: a faded label drops under 4.5:1. */
-.lang-row.is-off .lang-path,
-.lang-row.is-off .lang-browse {
   color: var(--text-meta);
 }
 .lang-limit {
