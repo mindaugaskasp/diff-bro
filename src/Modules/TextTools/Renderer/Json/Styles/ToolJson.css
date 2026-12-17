@@ -4,7 +4,7 @@
   background: var(--bg-raised);
   font-family: var(--font-mono);
   font-size: var(--font-sm);
-  color: var(--danger-border);
+  color: var(--danger-ink);
 }
 .tjs-ctrls {
   display: flex;
