@@ -1456,15 +1456,15 @@
       "chooseAFileInstead": "[Çĥōōşé à ƒĩłé ĩńşţéàđ… ·øé·øé·ø]"
     },
     "recipientPicker": {
-      "searchRecipients": "[Šéàřçĥ řéçĩƥĩéńţş… ·øé·øé·]",
-      "searchRecipients2": "[Šéàřçĥ řéçĩƥĩéńţş ·øé·øé·]",
+      "searchPeople": "[Šéàřçĥ ƥéōƥłé… ·øé·ø]",
+      "searchPeopleLabel": "[Šéàřçĥ ƥéōƥłé ·øé·ø]",
       "clearSearch": "[Çłéàř şéàřçĥ ·øé·ø]",
-      "showOnlyRecipientsWithAn": "[Šĥōŵ ōńłŷ řéçĩƥĩéńţş ŵĩţĥ àń éɱàĩł àđđřéşş ·øé·øé·øé·øé·øé]",
-      "withAnAddress": "[Ŵĩţĥ àń àđđřéşş ·øé·øé]",
-      "addRecipient": "[Àđđ řéçĩƥĩéńţ… ·øé·ø]",
-      "noAddress": "[ńō àđđřéşş ·øé·]",
+      "hasEmailTip": "[Šĥōŵ ōńłŷ ƥéōƥłé ŵĩţĥ àń éɱàĩł àđđřéşş ·øé·øé·øé·øé·]",
+      "hasEmail": "[Ĥàş éɱàĩł ·øé·]",
+      "addPerson": "[Àđđ ƥéřşōń… ·øé·]",
+      "noEmail": "[Ńō éɱàĩł ·øé]",
       "visibleOfTotal": "[{shown} ōƒ {total} ·øé·ø]",
-      "keyCount": "[{n} ķéŷ | {n} ķéŷş ·øé·]",
+      "peopleCount": "[{n} ƥéřşōń | {n} ƥéōƥłé ·øé·øé]",
       "noneHaveEmail": "[Ńō ţřūşţéđ ķéŷ ĥàş àń éɱàĩł àđđřéşş ŷéţ. ·øé·øé·øé·øé·]"
     },
     "removeTrustedKeyDialog": {
@@ -1487,7 +1487,7 @@
     "diffDialog": {
       "shareDiff": "[Šĥàřé đĩƒƒ ·øé·]",
       "shareDiffOneTimeSetup": "[Šĥàřé đĩƒƒ — ōńé-ţĩɱé şéţūƥ ·øé·øé·øé]",
-      "sealFor": "[Šéàł ƒōř ·øé]",
+      "shareWith": "[Šĥàřé ŵĩţĥ ·øé·]",
       "emailThisDiff": "[Éɱàĩł ţĥĩş đĩƒƒ ·øé·øé]",
       "createFile": "[Çřéàţé ƒĩłé… ·øé·]",
       "addAnAddress": "[Àđđ àń àđđřéşş… ·øé·ø]",

@@ -1456,15 +1456,15 @@
       "chooseAFileInstead": "Choose a file instead…"
     },
     "recipientPicker": {
-      "searchRecipients": "Search recipients…",
-      "searchRecipients2": "Search recipients",
+      "searchPeople": "Search people…",
+      "searchPeopleLabel": "Search people",
       "clearSearch": "Clear search",
-      "showOnlyRecipientsWithAn": "Show only recipients with an email address",
-      "withAnAddress": "With an address",
-      "addRecipient": "Add recipient…",
-      "noAddress": "no address",
+      "hasEmailTip": "Show only people with an email address",
+      "hasEmail": "Has email",
+      "addPerson": "Add person…",
+      "noEmail": "No email",
       "visibleOfTotal": "{shown} of {total}",
-      "keyCount": "{n} key | {n} keys",
+      "peopleCount": "{n} person | {n} people",
       "noneHaveEmail": "No trusted key has an email address yet."
     },
     "removeTrustedKeyDialog": {
@@ -1487,7 +1487,7 @@
     "diffDialog": {
       "shareDiff": "Share diff",
       "shareDiffOneTimeSetup": "Share diff — one-time setup",
-      "sealFor": "Seal for",
+      "shareWith": "Share with",
       "emailThisDiff": "Email this diff",
       "createFile": "Create file…",
       "addAnAddress": "Add an address…",
