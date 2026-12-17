@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { namedTools } from '../../../Modules/TextTools/renderer'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
+import SidebarNoMatches from '../../../Shared/Ui/Sidebar/SidebarNoMatches.vue'
 import { homePins } from './homePins'
 import { homeRecent } from './homeRecent'
 import HomeRow from './HomeRow.vue'
@@ -10,12 +11,14 @@ import { useHomeActions } from './useHomeActions'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
 import { useToolsStore } from '../TextTools/useToolsStore'
 import { useVaultStore } from '../Vault/useVaultStore'
+import { useUiStore } from '../Window/useUiStore'
 
 const props = withDefaults(defineProps<{ search?: string }>(), { search: '' })
 
 const vault = useVaultStore()
 const snippets = useSnippetStore()
 const toolsStore = useToolsStore()
+const shell = useUiStore()
 const { openItem } = useHomeActions()
 
 const translate = (key: string): string => t(key)
@@ -67,7 +70,7 @@ const isEmpty = computed(() => !hasPins.value && recent.value.length === 0)
     </section>
 
     <template v-if="isEmpty">
-      <p v-if="query" class="home-empty">{{ $t('homePanel.noSearchResults') }}</p>
+      <SidebarNoMatches v-if="query" @clear="shell.sidebarQuery = ''" />
       <p v-else class="empty-note"><AppIcon name="inbox" /> {{ $t('homePanel.empty') }}</p>
     </template>
   </div>

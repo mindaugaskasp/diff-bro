@@ -26,7 +26,7 @@
   --control-h: 30px;
   --tab-min: 104px;
   --tab-max: 220px;
-  /* Sidebar section headers and the snippet Content bar share it across the divider. */
+  /* A band in the work area: the received band, a history or merge head. */
   --band-row: 52px;
   /* Below the top bar (31): a document head and the sidebar's search band end on
      the same line. */

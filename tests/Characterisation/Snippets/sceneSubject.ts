@@ -163,8 +163,6 @@ export interface ScopeSearch {
   cursor(): number
   pick(path: string): void
   startHash(): void
-  openList(): void
-  closeList(): void
   isKeyTaken(key: string): boolean
   untilSettled(): Promise<void>
 }
@@ -309,8 +307,6 @@ export function openScopeSearch(tags: readonly string[]): ScopeSearch {
     cursor: () => kept.cursor.value,
     pick: kept.pick,
     startHash: kept.startHash,
-    openList: kept.openList,
-    closeList: kept.closeList,
     isKeyTaken: (key): boolean => {
       const press = keyPress(key)
       kept.onKeydown(press.event)

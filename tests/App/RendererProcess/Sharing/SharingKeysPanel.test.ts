@@ -1,4 +1,6 @@
+import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it } from 'vitest'
+import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 import SharingKeysPanel from '../../../../src/App/RendererProcess/Sharing/SharingKeysPanel.vue'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 import { OWN_FINGERPRINT, sharingApi } from './sharingApi'
@@ -25,5 +27,19 @@ describe('SharingKeysPanel', () => {
     await mounted.settle()
     expect(mounted.root.textContent).toContain('Boris')
     expect(mounted.root.textContent).not.toContain('Ana')
+  })
+
+  it('clears the sidebar search when it matched no key', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useUiStore().sidebarQuery = 'zzzz'
+    const mounted = mountComponent(
+      SharingKeysPanel,
+      { search: 'zzzz' },
+      { api: sharingApi([ANA, BORIS]), pinia }
+    )
+    await mounted.settle()
+    mounted.find('.no-matches button').click()
+    expect(useUiStore().sidebarQuery).toBe('')
   })
 })

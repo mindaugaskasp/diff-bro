@@ -92,9 +92,16 @@ describe('KeysPanel, with trusted keys', () => {
     const [panel] = await openPanel(WITH_KEYS)
     expect(panel.findAll('.first-swap')).toEqual([])
     expect(panel.find('.trusted h3').textContent.trim()).toBe('Trusted 2')
-    expect(panel.find('.trusted h3 .count').textContent).toBe('2')
+    expect(panel.find('.trusted h3 .count-chip').textContent).toBe('2')
     await panel.setProps({ search: 'ben' })
     expect(panel.findAll('li.key .fp').map((print) => print.textContent)).toEqual(['fp-b en'])
+  })
+
+  it('asks for the sidebar search to be cleared when it matched no key', async () => {
+    const [panel] = await openPanel(WITH_KEYS)
+    await panel.setProps({ search: 'nobody' })
+    panel.find('.no-matches button').click()
+    expect(panel.emissions('clearSearch')).toEqual([[]])
   })
 
   it('adds another key, from a file or the clipboard', async () => {

@@ -56,13 +56,15 @@ describe('TrustedKeyList', () => {
     expect(shownNames(table)).toHaveLength(6)
   })
 
-  it('says when nothing matches its own search', async () => {
+  it('says its own search matched nothing as the sidebar does, and clears it', async () => {
     const [table] = await openList(MANY)
     await search(table, 'zed')
-    expect(table.find('p.empty').textContent.trim()).toBe(
-      t('share.trustedKeysDialog.noKeyMatches', { q: 'zed' })
-    )
+    expect(table.find('.no-matches').textContent).toContain(t('sidebarSearch.noMatches'))
     expect(table.findAll('ul.keys')).toEqual([])
+    table.find('.no-matches button').click()
+    await nextTick()
+    expect(shownNames(table)).toHaveLength(6)
+    expect(table.find('input[type="search"]', HTMLInputElement).value).toBe('')
   })
 
   it('follows a search it is given instead of its own', async () => {
@@ -70,12 +72,13 @@ describe('TrustedKeyList', () => {
     expect(table.findAll('input[type="search"]')).toEqual([])
     expect(shownNames(table)).toEqual(['Fay'])
     await table.setProps({ query: 'nobody' })
-    expect(table.find('p.empty').textContent).toContain('nobody')
+    table.find('.no-matches button').click()
+    expect(table.emissions('clearSearch')).toEqual([[]])
   })
 
   it('shows an empty table, not a miss, when there are no keys and no search', async () => {
     const [table] = await openList([])
-    expect(table.findAll('p.empty')).toEqual([])
+    expect(table.findAll('.no-matches')).toEqual([])
     expect(table.findAll('ul.keys li')).toEqual([])
   })
 

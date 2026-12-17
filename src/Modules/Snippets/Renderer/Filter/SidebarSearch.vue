@@ -41,7 +41,7 @@ const scope = computed({
     emit('update:scope', path)
   }
 })
-const { options, cursor, pick, startHash, openList, closeList, onKeydown } = useTagScopeSearch({
+const { options, cursor, pick, startHash, onKeydown } = useTagScopeSearch({
   query,
   scope,
   tags: () => props.tags
@@ -76,9 +76,6 @@ function hash(): void {
         :aria-expanded="options.length > 0"
         :placeholder="placeholder"
         spellcheck="false"
-        @focus="openList"
-        @click="openList"
-        @blur="closeList"
         @keydown="onKeydown"
       />
       <button

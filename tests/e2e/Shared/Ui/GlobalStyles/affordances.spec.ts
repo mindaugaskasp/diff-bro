@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import {
+  clickAppMenuItem,
   enterPasteMode,
   expect,
   newSnippetButton,
@@ -44,9 +45,7 @@ test('icon buttons keep a descriptive name alongside the short tooltip', async (
 
 test('a tool panel copy button has a hover tooltip, not just an aria-label', async ({ page }) => {
   await showPanel(page, 'tools')
-  await page.getByRole('button', { name: 'Search every tool' }).click()
-  await page.keyboard.type('json')
-  await page.keyboard.press('Enter')
+  await page.locator('.tt-tile', { hasText: 'JSON' }).first().click()
   const dialog = page.getByRole('dialog', { name: 'JSON' })
   await dialog.getByLabel('JSON', { exact: true }).fill('{"a":1}')
   await expect(dialog.locator('.tjs-copy')).toHaveAttribute('data-tip', 'Copy')
@@ -57,9 +56,8 @@ test('a tool panel copy button has a hover tooltip, not just an aria-label', asy
 })
 
 // The first section label is a pseudo-element; too small a margin clipped "Recent" against the search bar.
-test('the palette section label has room above its first row', async ({ page }) => {
-  await showPanel(page, 'tools')
-  await page.getByRole('button', { name: 'Search every tool' }).click()
+test('the palette section label has room above its first row', async ({ app, page }) => {
+  await clickAppMenuItem(app, 'Command Palette')
   await expect(page.locator('.cp')).toBeVisible()
 
   const room = await page
