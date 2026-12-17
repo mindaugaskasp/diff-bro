@@ -446,8 +446,7 @@ test('a warning note reads as one sentence, not as columns', async ({ page }) =>
   const laidOut = await page.evaluate(() => {
     const note = document.createElement('p')
     note.className = 'dialog-note warn'
-    note.innerHTML =
-      'Raise <strong id="probe">Max diff image height</strong> in Settings to capture.'
+    note.innerHTML = 'Raise <strong id="probe">Diff image height</strong> in Settings to capture.'
     document.querySelector('.dialog')?.appendChild(note)
     const probe = note.querySelector('#probe')
     if (!probe) throw new Error('the probe did not render')

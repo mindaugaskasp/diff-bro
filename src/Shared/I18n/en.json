@@ -903,7 +903,7 @@
       "appearance": "Appearance",
       "behaviour": "Behaviour",
       "tours": "Tours",
-      "shortcuts": "Shortcuts",
+      "shortcuts": "Quick look-up",
       "desktop": "Desktop",
       "languages": "Languages",
       "claude": "Claude",
@@ -917,14 +917,18 @@
   },
   "settingsLimits": {
     "kind": {
-      "text": "Text & code",
-      "spreadsheet": "Spreadsheet (.xlsx)"
+      "text": "Text or code file",
+      "spreadsheet": "Spreadsheet"
+    },
+    "unit": {
+      "megabytes": "MB",
+      "kilobytes": "KB",
+      "pixels": "px"
     },
     "limits": "Limits",
-    "maxSnippetSizeKB": "Max snippet size (KB)",
-    "maxDiffImageHeightPx": "Max diff image height (px)",
-    "higherLimitsLetYouDiff": "Higher limits cost speed. A diff taller than the image height is cut short.",
-    "maxFileMb": "Max {kind} file (MB)"
+    "snippet": "Snippet",
+    "diffImageHeight": "Diff image height",
+    "higherLimitsLetYouDiff": "Higher limits cost speed. A diff taller than the image height is cut short."
   },
   "shortcutCapture": {
     "pressAKeyCombination": "Press a key combination…",
@@ -1337,7 +1341,7 @@
   "imageExport": {
     "diffImageDialog": {
       "exportAsImage": "Export as image",
-      "maxDiffImageHeight": "Max diff image height",
+      "maxDiffImageHeight": "Diff image height",
       "savePNG": "Save PNG…",
       "hiddenColumns": "About {n} more screen of columns sits off the right edge and isn’t in the picture. Widen the window to take it in. | About {n} more screens of columns sit off the right edge and aren’t in the picture. Widen the window to take them in.",
       "shotOfDiff": "A {w} × {h} screenshot of the diff view as it is right now.",

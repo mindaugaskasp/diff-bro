@@ -37,4 +37,15 @@ describe('SettingsNav', () => {
       ?.click()
     expect(nav.emissions('page')).toEqual([['storage']])
   })
+
+  it('names the shortcuts page after its heading, Quick look-up', () => {
+    const nav = mountComponent(SettingsNav, { groups, page: 'appearance' })
+    const labels = nav.findAll('.nav-item').map((page) => page.textContent.trim())
+    expect(labels).not.toContain('Shortcuts')
+    nav
+      .findAll('.nav-item')
+      .find((page) => page.textContent.trim() === 'Quick look-up')
+      ?.click()
+    expect(nav.emissions('page')).toEqual([['shortcuts']])
+  })
 })

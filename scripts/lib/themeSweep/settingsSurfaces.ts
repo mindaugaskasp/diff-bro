@@ -55,6 +55,19 @@ const settingsAppearance: Surface = {
   }
 }
 
+const settingsLimits: Surface = {
+  name: 'settings-limits',
+  open: async (page) => {
+    const dlg = await openSettingsPage(page, 'Limits')
+    await dlg.locator('.limits .unit').first().waitFor()
+  },
+  close: closeSettingsDialog,
+  probes: {
+    'limit name': ['.limits .row .name', TEXT],
+    'limit unit': ['.limits .row .unit', TEXT]
+  }
+}
+
 const sidebarAffordances: Surface = {
   name: 'sidebar-affordances',
   open: async (page) => {
@@ -132,6 +145,7 @@ export const SETTINGS_SURFACES: readonly Surface[] = [
   settingsEmail,
   settingsNav,
   settingsAppearance,
+  settingsLimits,
   sidebarAffordances,
   snippetColour,
   waitingForSecond

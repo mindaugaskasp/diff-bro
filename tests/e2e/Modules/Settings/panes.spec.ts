@@ -42,7 +42,7 @@ test.describe('Settings domain panes', () => {
     await expect(page.getByRole('button', { name: 'Use the Light theme' })).toBeHidden()
 
     await openSettingsPage(page, 'Limits')
-    await expect(page.getByText('Max Spreadsheet (.xlsx) file (MB)')).toBeVisible()
+    await expect(page.getByRole('spinbutton', { name: 'Spreadsheet MB' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Data folder' })).toBeHidden()
 
     await openSettingsPage(page, 'Logs')
@@ -76,7 +76,7 @@ test('the dialog keeps one height across every pane', async ({ app, page }) => {
   await shrinkToMinimum(app, page)
   await openSettings(page)
   const dialog = page.getByRole('dialog', { name: 'Settings' })
-  const pages = ['Appearance', 'Behaviour', 'Shortcuts', 'Languages', 'Claude', 'Terminal']
+  const pages = ['Appearance', 'Behaviour', 'Quick look-up', 'Languages', 'Claude', 'Terminal']
   pages.push('Email', 'Storage', 'Limits', 'Logs')
 
   const heights: Record<string, number> = {}
@@ -188,7 +188,7 @@ test('the pane height follows the window, up to 700px; a field stops at 420px', 
   await win.evaluate((shown: Electron.BrowserWindow) => {
     shown.setBounds({ width: 1400, height: 900 })
   })
-  const dialog = await openSettingsPage(page, 'Shortcuts')
+  const dialog = await openSettingsPage(page, 'Quick look-up')
   const room = await page.evaluate(() => Math.min(innerHeight * 0.72, 700))
   const body = await boundsOf(dialog.locator('.settings-body'))
   expect(Math.abs(body.height - room)).toBeLessThanOrEqual(1)

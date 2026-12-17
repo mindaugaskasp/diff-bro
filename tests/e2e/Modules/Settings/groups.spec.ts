@@ -21,7 +21,7 @@ test('every page is listed under its group, one click from any other', async ({ 
     await expect(heading(page, name)).toBeVisible()
   }
   await expect(dialogOf(page).locator('.settings-nav [aria-expanded]')).toHaveCount(0)
-  for (const name of ['Behaviour', 'Shortcuts', 'Languages', 'Network', 'Storage', 'Logs']) {
+  for (const name of ['Behaviour', 'Quick look-up', 'Languages', 'Network', 'Storage', 'Logs']) {
     await expect(pageEntry(page, name)).toBeVisible()
   }
 
@@ -48,7 +48,7 @@ const CONTENT: readonly (readonly [string, (dialog: Locator) => Locator])[] = [
   ['Appearance', (dialog): Locator => dialog.getByRole('button', { name: 'Use the Light theme' })],
   ['Behaviour', (dialog): Locator => dialog.getByText('Show tags on sidebar rows')],
   ['Tours', (dialog): Locator => dialog.getByRole('heading', { name: 'Tours', exact: true })],
-  ['Shortcuts', (dialog): Locator => dialog.getByRole('heading', { name: 'Quick look-up' })],
+  ['Quick look-up', (dialog): Locator => dialog.getByRole('heading', { name: 'Quick look-up' })],
   [
     'Languages',
     (dialog): Locator => dialog.getByRole('heading', { name: 'Languages', exact: true })
@@ -60,7 +60,7 @@ const CONTENT: readonly (readonly [string, (dialog: Locator) => Locator])[] = [
   ['Terminal', (dialog): Locator => dialog.locator('.cli-list')],
   ['Email', (dialog): Locator => dialog.locator('.email-settings')],
   ['Storage', (dialog): Locator => dialog.getByRole('heading', { name: 'Data folder' })],
-  ['Limits', (dialog): Locator => dialog.getByText('Max Spreadsheet (.xlsx) file (MB)')],
+  ['Limits', (dialog): Locator => dialog.getByRole('spinbutton', { name: 'Spreadsheet MB' })],
   ['Logs', (dialog): Locator => dialog.getByRole('heading', { name: 'Logs' })]
 ]
 
@@ -90,7 +90,7 @@ test("Fun's switch lives in Appearance and the Fun page is gone", async ({ page 
 
 test('Desktop is a General page on Windows only', async ({ page }) => {
   await openSettings(page)
-  await expect(pageEntry(page, 'Shortcuts')).toBeVisible()
+  await expect(pageEntry(page, 'Quick look-up')).toBeVisible()
   await expect(pageEntry(page, 'Desktop')).toHaveCount(process.platform === 'win32' ? 1 : 0)
 })
 

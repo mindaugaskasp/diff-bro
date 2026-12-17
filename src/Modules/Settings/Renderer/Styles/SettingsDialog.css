@@ -117,6 +117,17 @@ h4:not(:first-child) {
   width: 88px;
   text-align: right;
 }
+.row .measure {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* One width, so the fields above and below stay in a column. */
+.row .unit {
+  width: 3ch;
+  font-size: var(--font-sm);
+  color: var(--text-meta);
+}
 /* Theme picker. A real grid, not wrapped chips: fourteen labels sized to their
    own text ran 85px to 111px wide and wrapped 4·4·3·3 with a torn right edge
    and no column to scan. `auto-fill` keeps the columns even at any dialog
