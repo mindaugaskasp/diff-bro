@@ -85,6 +85,8 @@
       "copyLeft": "Left Side",
       "copyRight": "Right Side",
       "applyPatch": "Apply Patch…",
+      "nextChange": "Next Change",
+      "previousChange": "Previous Change",
       "pasteMode": "Paste Mode"
     },
     "view": {
@@ -232,6 +234,8 @@
     "nextComparison": "Next comparison",
     "prevComparison": "Previous comparison",
     "swapSides": "Swap sides",
+    "nextChange": "Next change",
+    "prevChange": "Previous change",
     "copyPatch": "Copy diff as patch",
     "copyFile": "Copy diff as file",
     "pasteTextMode": "Paste mode",
@@ -588,7 +592,10 @@
   },
   "diffViewer": {
     "noDifferencesBothSidesAre": "No differences — both sides are identical",
-    "lines": "Lines"
+    "lines": "Lines",
+    "changePlace": "Change {n} of {total}",
+    "previousChange": "Previous change (Shift+F7)",
+    "nextChange": "Next change (F7)"
   },
   "appUpdatedNotice": {
     "updated": "Diff Bro was updated to v{version}",

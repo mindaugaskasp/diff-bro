@@ -11,6 +11,27 @@ const CHANGE = {
   modifiedEndLineNumber: 2
 }
 
+const changeAt = (line: number): typeof CHANGE => ({
+  originalStartLineNumber: line,
+  originalEndLineNumber: line,
+  modifiedStartLineNumber: line,
+  modifiedEndLineNumber: line
+})
+
+async function comparedViewer(): Promise<
+  Pick<ReturnType<typeof openDesk>, 'store' | 'editors'> & {
+    viewer: ReturnType<typeof mountComponent<typeof DiffViewer>>
+  }
+> {
+  const { desk, store, editors } = openDesk()
+  store.receive('left', fileAt('a.txt', 'one'))
+  store.receive('right', fileAt('b.txt', 'two'))
+  const viewer = mountComponent(DiffViewer, { desk })
+  editors.report([CHANGE, changeAt(8), changeAt(20)])
+  await viewer.settle()
+  return { viewer, store, editors }
+}
+
 describe('DiffViewer', () => {
   it('opens the editor on both texts, in the view the comparison asks for', () => {
     const { desk, store, editors } = openDesk()
@@ -47,9 +68,62 @@ describe('DiffViewer', () => {
     editors.report([CHANGE])
     await viewer.settle()
     expect(store.diffRevision).toBe(before + 1)
-    expect(viewer.find('.status-band').textContent.replaceAll(/\s+/g, ' ').trim()).toBe(
+    expect(viewer.find('.status-band > span').textContent.replaceAll(/\s+/g, ' ').trim()).toBe(
       'Lines 2 added · 1 removed'
     )
+  })
+
+  it('says which change the cursor is on, between an arrow back and an arrow on', async () => {
+    const { viewer, editors } = await comparedViewer()
+    expect(viewer.find('.change-place').textContent).toBe('Change 1 of 3')
+    const [back, onward] = viewer.findAll('.change-step')
+    expect([back?.getAttribute('aria-label'), onward?.dataset['tip']]).toEqual([
+      'Previous change (Shift+F7)',
+      'Next change (F7)'
+    ])
+    onward?.click()
+    await viewer.settle()
+    expect([editors.visited, viewer.find('.change-place').textContent]).toEqual([
+      [8],
+      'Change 2 of 3'
+    ])
+    back?.click()
+    back?.click()
+    await viewer.settle()
+    expect([editors.visited, viewer.find('.change-place').textContent]).toEqual([
+      [8, 1, 20],
+      'Change 3 of 3'
+    ])
+  })
+
+  it('steps when the comparison is asked to, each time it is asked', async () => {
+    const { viewer, store, editors } = await comparedViewer()
+    store.stepChange(1)
+    await viewer.settle()
+    store.stepChange(1)
+    await viewer.settle()
+    store.stepChange(-1)
+    await viewer.settle()
+    expect(editors.visited).toEqual([8, 20, 8])
+  })
+
+  it('does not step while it is hidden behind another tab', async () => {
+    const { viewer, store, editors } = await comparedViewer()
+    await viewer.setProps({ isShown: false })
+    store.stepChange(1)
+    await viewer.settle()
+    expect(editors.visited).toEqual([])
+  })
+
+  it('shows no arrows for a count the editor has given no changes for', async () => {
+    const { desk, store } = openDesk()
+    store.receive('left', fileAt('a.txt', 'one'))
+    store.receive('right', fileAt('b.txt', 'two'))
+    const viewer = mountComponent(DiffViewer, { desk })
+    store.showStats({ additions: 1, deletions: 1 })
+    await viewer.settle()
+    expect(viewer.find('.status-band').textContent).toContain('Lines')
+    expect(viewer.root.querySelector('.change-steps')).toBeNull()
   })
 
   it('says identical sides are identical, with no count', async () => {

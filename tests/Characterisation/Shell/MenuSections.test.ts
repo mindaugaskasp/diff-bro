@@ -49,6 +49,8 @@ describe('the Edit menu', () => {
       { path: 'Edit ▸ Copy ▸ Left Side', accelerator: 'CmdOrCtrl+Shift+1', sends: 'copy-left' },
       { path: 'Edit ▸ Copy ▸ Right Side', accelerator: 'CmdOrCtrl+Shift+2', sends: 'copy-right' },
       { path: 'Edit ▸ Apply Patch…', accelerator: null, sends: 'apply-patch' },
+      { path: 'Edit ▸ Next Change', accelerator: 'F7', sends: 'next-change' },
+      { path: 'Edit ▸ Previous Change', accelerator: 'Shift+F7', sends: 'previous-change' },
       { path: 'Edit ▸ Paste Mode', accelerator: 'CmdOrCtrl+T', sends: 'toggle-paste' }
     ])
   })
@@ -67,12 +69,18 @@ describe('the Edit menu', () => {
       'Copy',
       'Apply Patch…',
       'separator',
+      'Next Change',
+      'Previous Change',
+      'separator',
       'Paste Mode'
     ])
     expect(shapesOf(editMenu(send, false))).toEqual([
       'Swap Sides',
       'Copy',
       'Apply Patch…',
+      'separator',
+      'Next Change',
+      'Previous Change',
       'separator',
       'Paste Mode'
     ])

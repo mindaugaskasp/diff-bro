@@ -23,6 +23,8 @@ export const MENU_MAP = [
   'Edit ▸ Copy ▸ Left Side',
   'Edit ▸ Copy ▸ Right Side',
   'Edit ▸ Apply Patch…',
+  'Edit ▸ Next Change',
+  'Edit ▸ Previous Change',
   'Edit ▸ Paste Mode',
   'View ▸ Command Palette…',
   'View ▸ Toggle Sidebar',

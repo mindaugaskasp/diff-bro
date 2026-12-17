@@ -26,6 +26,18 @@ describe('what a viewer tells the comparison of what it drew', () => {
     expect(store.structureShowAll).toBe(false)
   })
 
+  it('asks the text viewer for the next or the previous change, anew each time', () => {
+    const { typed: store } = openComparison()
+    expect(store.changeStep).toBeNull()
+    store.stepChange(1)
+    const first = store.changeStep
+    store.stepChange(1)
+    expect(store.changeStep).toEqual({ delta: 1 })
+    expect(store.changeStep).not.toBe(first)
+    store.stepChange(-1)
+    expect(store.changeStep).toEqual({ delta: -1 })
+  })
+
   it('is a way of showing the comparison turned on or off', () => {
     const { typed: store } = openComparison()
     store.setViewOption('renderSideBySide', false)

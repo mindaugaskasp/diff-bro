@@ -57,7 +57,7 @@ describe('the registry covers every surface that dispatches into it', () => {
   it('names its actions for a caller to check against', () => {
     expect(commandActions()).toContain('open-left')
     expect(new Set(commandActions()).size).toBe(commandActions().length)
-    expect(commandActions()).toHaveLength(59)
+    expect(commandActions()).toHaveLength(61)
   })
 
   it('runs every action without reaching for a store it was not given', async () => {
@@ -321,6 +321,22 @@ describe('guards a hidden control would not enforce', () => {
     Reflect.set(stores['diff'] ?? {}, 'kind', 'diagram')
     runCommand('toggle-whitespace', stores)
     expect(fieldOf('diff', 'ignoreTrimWhitespace')).toBe(false)
+  })
+
+  it('steps through the changes of a settled text diff, either way', () => {
+    runCommand('next-change', stores)
+    runCommand('previous-change', stores)
+    expect(fieldOf('diff', 'stepChange')).toHaveBeenNthCalledWith(1, 1)
+    expect(fieldOf('diff', 'stepChange')).toHaveBeenNthCalledWith(2, -1)
+  })
+
+  it('steps through no changes of another viewer, or under the merge view', () => {
+    Reflect.set(stores['diff'] ?? {}, 'kind', 'tree')
+    runCommand('next-change', stores)
+    Reflect.set(stores['diff'] ?? {}, 'kind', 'text')
+    Reflect.set(stores['merge'] ?? {}, 'isOpen', true)
+    runCommand('previous-change', stores)
+    expect(fieldOf('diff', 'stepChange')).not.toHaveBeenCalled()
   })
 
   it('flips focus only on a diagram', () => {

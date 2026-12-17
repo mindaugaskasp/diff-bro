@@ -1,7 +1,18 @@
 import { blankSnapshot } from '../../../Modules/Tabs/renderer'
-import { canIgnoreWhitespace, canSplitView } from '../../../Modules/Comparison/renderer'
+import {
+  canIgnoreWhitespace,
+  canSplitView,
+  canStepChanges
+} from '../../../Modules/Comparison/renderer'
 import type { CommandRow } from './CommandRow'
 import type { CommandStores } from './CommandStores'
+
+// F7 is the merge view's own while it is open.
+const stepChange =
+  (delta: 1 | -1) =>
+  ({ diff, merge }: CommandStores): void => {
+    if (!merge.isOpen && canStepChanges(diff.view())) diff.stepChange(delta)
+  }
 
 // Each guard sits here, where every surface meets: hiding a toolbar control
 // does nothing for the shortcut, the menu item or the palette.
@@ -100,6 +111,8 @@ export const COMPARISON_COMMANDS: readonly CommandRow[] = [
         diff.$patch({ ignoreTrimWhitespace: !diff.ignoreTrimWhitespace })
     }
   },
+  { action: 'next-change', run: stepChange(1) },
+  { action: 'previous-change', run: stepChange(-1) },
   {
     action: 'toggle-focus',
     run: ({ diff }: CommandStores): void => {
