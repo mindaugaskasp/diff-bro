@@ -4,7 +4,18 @@ import { homeRecent } from '../../../../src/App/RendererProcess/Home/homeRecent'
 const NOW = new Date(2026, 11, 13, 12).getTime()
 const HOUR = 3_600_000
 
-type Diff = Parameters<typeof homeRecent>[0]['diffs'][number]
+type Sources = Parameters<typeof homeRecent>[0]
+type Diff = Sources['diffs'][number]
+type Days = ReturnType<typeof homeRecent>
+
+const WORDS: ReadonlyMap<string, string> = new Map([
+  ['homePanel.kind.diff', 'Diff'],
+  ['homePanel.kind.received', 'Received'],
+  ['homePanel.kind.snippet', 'Snippet'],
+  ['language.json', 'JSON'],
+  ['language.sql', 'SQL']
+])
+const translate = (key: string): string => WORDS.get(key) ?? key
 
 const diff = (id: string, createdAt: number): Diff => ({
   id,
@@ -15,17 +26,27 @@ const diff = (id: string, createdAt: number): Diff => ({
   tags: ['work']
 })
 
+const recentOf = (sources: Partial<Sources>): Days =>
+  homeRecent({
+    diffs: [],
+    snippets: [],
+    now: NOW,
+    query: '',
+    pinned: new Set(),
+    translate,
+    ...sources
+  })
+
+const keysOf = (days: Days): [string, string[]][] =>
+  days.map((day) => [day.key, day.tiles.map((tile) => `${tile.kind}:${tile.id}`)])
+
 describe("Home's recent rows", () => {
   it('group by day, newest first, each as a tile with its time', () => {
-    const days = homeRecent({
+    const days = recentOf({
       diffs: [diff('d1', NOW - HOUR), diff('d2', NOW - 30 * HOUR)],
-      snippets: [{ id: 's1', name: 'snippet s1', language: 'sql', createdAt: NOW - 2 * HOUR }],
-      now: NOW,
-      query: ''
+      snippets: [{ id: 's1', name: 'snippet s1', language: 'sql', createdAt: NOW - 2 * HOUR }]
     })
-    expect(
-      days.map((day) => [day.key, day.tiles.map((tile) => `${tile.kind}:${tile.id}`)])
-    ).toEqual([
+    expect(keysOf(days)).toEqual([
       ['today', ['diff:d1', 'snippet:s1']],
       ['yesterday', ['diff:d2']]
     ])
@@ -35,6 +56,7 @@ describe("Home's recent rows", () => {
       name: 'diff d1',
       hue: 'diff',
       icon: 'braces',
+      kindKey: 'homePanel.kind.diff',
       formatKey: 'language.json',
       tags: ['work'],
       at: NOW - HOUR
@@ -42,22 +64,64 @@ describe("Home's recent rows", () => {
   })
 
   it("drop a day whose rows all miss Home's search", () => {
-    const days = homeRecent({
+    const days = recentOf({
       diffs: [diff('d1', NOW - HOUR), diff('d2', NOW - 30 * HOUR)],
-      snippets: [],
-      now: NOW,
       query: 'd2'
     })
     expect(days.map((day) => day.key)).toEqual(['yesterday'])
   })
 
-  it('date a snippet with no creation time by its last edit, and give it an empty id', () => {
-    const days = homeRecent({
-      diffs: [],
-      snippets: [{ name: 'loose', updatedAt: NOW - HOUR }],
-      now: NOW,
-      query: ''
+  it('find a row by its kind, its format or a tag, as well as its name', () => {
+    const sources = {
+      diffs: [
+        diff('d1', NOW - HOUR),
+        { ...diff('d2', NOW - 2 * HOUR), format: null, from: 'Ana', tags: ['infra'] }
+      ],
+      snippets: [{ id: 's1', name: 'query', language: 'sql', createdAt: NOW - 3 * HOUR }]
+    }
+    const found = (query: string): string[] =>
+      keysOf(recentOf({ ...sources, query })).flatMap(([, keys]) => keys)
+    expect(found('json')).toEqual(['diff:d1'])
+    expect(found('received')).toEqual(['received:d2'])
+    expect(found('infra')).toEqual(['received:d2'])
+    expect(found('snippet')).toEqual(['snippet:s1'])
+    expect(found('sql')).toEqual(['snippet:s1'])
+  })
+
+  it('leave out what is pinned, and the day that empties', () => {
+    const days = recentOf({
+      diffs: [
+        diff('d1', NOW - HOUR),
+        { ...diff('d2', NOW - 2 * HOUR), from: 'Ana' },
+        diff('d3', NOW - 30 * HOUR)
+      ],
+      snippets: [
+        { id: 's1', name: 'kept', createdAt: NOW - 3 * HOUR },
+        { id: 's2', name: 'pinned', createdAt: NOW - 3 * HOUR },
+        { name: 'loose', createdAt: NOW - 4 * HOUR }
+      ],
+      pinned: new Set(['received-d2', 'diff-d3', 'snippet-s2'])
     })
+    expect(keysOf(days)).toEqual([['today', ['diff:d1', 'snippet:s1', 'snippet:']]])
+  })
+
+  it('still fill the list when the newest items are pinned', () => {
+    const diffs = Array.from({ length: 10 }, (_unused, i) => diff(`d${String(i)}`, NOW - i * 1000))
+    const days = recentOf({ diffs, pinned: new Set(['diff-d0', 'diff-d1']) })
+    expect(days[0]?.tiles.map((tile) => tile.id)).toEqual([
+      'd2',
+      'd3',
+      'd4',
+      'd5',
+      'd6',
+      'd7',
+      'd8',
+      'd9'
+    ])
+  })
+
+  it('date a snippet with no creation time by its last edit, and give it an empty id', () => {
+    const days = recentOf({ snippets: [{ name: 'loose', updatedAt: NOW - HOUR }] })
     expect(days[0]?.tiles[0]).toMatchObject({ kind: 'snippet', id: '', at: NOW - HOUR })
   })
 })

@@ -1,4 +1,5 @@
 .row-meta {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -17,4 +18,17 @@
 .varchip .app-icon {
   width: 13px;
   height: 13px;
+}
+.tw-more {
+  flex: none;
+}
+/* Never seen: it is the width a count would take, measured before one is drawn. */
+.tw-size {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+}
+.tw-size::before {
+  content: attr(data-more);
 }

@@ -7,8 +7,14 @@ export interface HomeTile {
   readonly name: string
   readonly hue: string
   readonly icon: string
-  // The word for its format or language, where it has one.
-  readonly formatKey?: string
   readonly tags: readonly string[]
   readonly action?: string
+}
+
+// A saved diff or a snippet, which Home draws as a row.
+export interface HomeEntryTile extends HomeTile {
+  readonly kind: HomeEntryKind
+  readonly kindKey: string
+  readonly formatKey: string
+  readonly at: number
 }
