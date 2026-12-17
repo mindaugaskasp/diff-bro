@@ -178,7 +178,7 @@ describe('ConfigBackupDialog', () => {
     typeEach(desk, 'long enough', '')
     await desk.mounted.settle()
     expect(primary(desk).disabled).toBe(true)
-    expect(issue(desk)).toBeUndefined()
+    expect(issue(desk)).toBe('')
     typeEach(desk, 'long enough', 'long enouhg')
     await desk.mounted.settle()
     expect(primary(desk).disabled).toBe(true)
@@ -189,7 +189,7 @@ describe('ConfigBackupDialog', () => {
     typeEach(desk, 'long enough')
     await desk.mounted.settle()
     expect(primary(desk).disabled).toBe(false)
-    expect(issue(desk)).toBeUndefined()
+    expect(issue(desk)).toBe('')
   })
 
   it('shows both fields from the one eye', async () => {

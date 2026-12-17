@@ -246,8 +246,7 @@ test('a recipient row lays out as a row, not a column', async () => {
 })
 
 // Filtering and ticking both once changed the dialog's height under the pointer.
-// The first pick alone adds a line: the strip of who is picked takes no room while empty.
-test('the dialog does not resize while picking or filtering, past the first pick', async () => {
+test('the dialog does not resize while picking or filtering', async () => {
   test.setTimeout(90_000)
   const dir = freshProfileDir()
   seedKeys(dir, teammates(20))
@@ -261,12 +260,11 @@ test('the dialog does not resize while picking or filtering, past the first pick
     await expect(share).toBeVisible()
 
     const height = async (): Promise<number> => (await boxOf(share)).height
-    const unpicked = await height()
+    const opened = await height()
 
     await share.getByRole('checkbox').first().check()
     await expect(share.locator('.picked .chip')).toHaveCount(1)
-    const opened = await height()
-    expect(opened).toBeGreaterThan(unpicked)
+    expect(Math.abs((await height()) - opened)).toBeLessThanOrEqual(1)
 
     // More chips once wrapped onto a second row: the same jump, later.
     for (const i of [1, 2, 3, 4]) {

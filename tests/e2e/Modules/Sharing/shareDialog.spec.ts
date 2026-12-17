@@ -63,28 +63,19 @@ test('the share dialog speaks of people and email', async () => {
   })
 })
 
-test('the list sits directly under the search row until someone is picked', async () => {
+test('picking and unpicking never moves the list', async () => {
   await withShareDialog(async (share) => {
-    const filterbar = share.locator('.filterbar')
     const rows = share.locator('.rows')
     const strip = share.locator('ul.picked')
-    const between = await share
-      .locator('.picker')
-      .evaluate((picker) => Number.parseFloat(getComputedStyle(picker).rowGap))
-
-    await expect(strip).toHaveCount(0)
-    const unpicked = (await edgesOf(rows)).top - (await edgesOf(filterbar)).bottom
-    expect(Math.abs(unpicked - between)).toBeLessThanOrEqual(0.5)
+    await expect(strip).toHaveCount(1)
+    const unpicked = (await edgesOf(rows)).top
 
     await share.getByRole('checkbox').first().check()
     await expect(strip.locator('.chip')).toHaveCount(1)
-    const stripEdges = await edgesOf(strip)
-    expect(stripEdges.top).toBeGreaterThanOrEqual((await edgesOf(filterbar)).bottom)
-    expect((await edgesOf(rows)).top).toBeGreaterThanOrEqual(stripEdges.bottom)
+    expect(Math.abs((await edgesOf(rows)).top - unpicked)).toBeLessThanOrEqual(0.5)
 
     await strip.locator('.chip').click()
-    await expect(strip).toHaveCount(0)
-    const again = (await edgesOf(rows)).top - (await edgesOf(filterbar)).bottom
-    expect(Math.abs(again - between)).toBeLessThanOrEqual(0.5)
+    await expect(strip.locator('.chip')).toHaveCount(0)
+    expect(Math.abs((await edgesOf(rows)).top - unpicked)).toBeLessThanOrEqual(0.5)
   })
 })

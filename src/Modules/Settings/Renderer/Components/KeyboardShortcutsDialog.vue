@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { acceleratorLabel } from '../../../../Shared/Kernel/acceleratorLabel'
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 import { vFocus } from '../../../../Shared/Ui/Focus/vFocus'
@@ -8,6 +8,7 @@ import { t } from '../../../../Shared/Ui/Locale/t'
 import type { ListedShortcut } from '../../Domain/Shortcut/matchingShortcutGroups'
 import { shortcutGroups } from '../../Domain/Shortcut/shortcutGroups'
 import type { SettingsStore } from '../SettingsStore'
+import { useHeldHeight } from '../useHeldHeight'
 import { useShortcutFilter } from '../useShortcutFilter'
 
 type Shortcut = Omit<ListedShortcut, 'label'>
@@ -47,6 +48,7 @@ const { query, shown, onEscape } = useShortcutFilter(
     emit('close')
   }
 )
+const heldStyle = useHeldHeight(useTemplateRef<HTMLElement>('held'))
 </script>
 
 <template>
@@ -68,18 +70,20 @@ const { query, shown, onEscape } = useShortcutFilter(
         :aria-label="$t('keyboardShortcutsDialog.filter')"
       />
     </span>
-    <p v-if="!shown.length" class="no-matches">{{ $t('keyboardShortcutsDialog.noMatches') }}</p>
-    <div v-else class="groups">
-      <section v-for="group in shown" :key="group.id" class="group">
-        <h4>{{ $t(group.labelKey) }}</h4>
-        <ul>
-          <!-- Keyed by label: the reader's own binding may land on one already listed. -->
-          <li v-for="shortcut in group.items" :key="shortcut.labelKey">
-            <span class="label">{{ shortcut.label }}</span>
-            <kbd>{{ shortcut.keys }}</kbd>
-          </li>
-        </ul>
-      </section>
+    <div ref="held" :style="heldStyle">
+      <p v-if="!shown.length" class="no-matches">{{ $t('keyboardShortcutsDialog.noMatches') }}</p>
+      <div v-else class="groups">
+        <section v-for="group in shown" :key="group.id" class="group">
+          <h4>{{ $t(group.labelKey) }}</h4>
+          <ul>
+            <!-- Keyed by label: the reader's own binding may land on one already listed. -->
+            <li v-for="shortcut in group.items" :key="shortcut.labelKey">
+              <span class="label">{{ shortcut.label }}</span>
+              <kbd>{{ shortcut.keys }}</kbd>
+            </li>
+          </ul>
+        </section>
+      </div>
     </div>
   </DialogShell>
 </template>

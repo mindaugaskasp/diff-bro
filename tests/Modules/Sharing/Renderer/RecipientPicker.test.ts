@@ -141,16 +141,17 @@ describe('RecipientPicker, searching', () => {
     expect(textsOf(mounted, '.chip-name')).toEqual(['Cara'])
   })
 
-  it('draws no strip for the picked until someone is, and none once no one is', async () => {
+  it('keeps the strip for the picked in place while no one is', async () => {
     const picker = pickerOver(KEYS)
     const mounted = mountPicker({ picker })
-    expect(mounted.findAll('.picked')).toEqual([])
+    expect(mounted.findAll('.picked')).toHaveLength(1)
     boxes(mounted)[0]?.dispatchEvent(new Event('change'))
     await mounted.settle()
     expect(textsOf(mounted, '.picked .chip-name')).toEqual(['Ana'])
     mounted.find('.chip').click()
     await mounted.settle()
-    expect(mounted.findAll('.picked')).toEqual([])
+    expect(mounted.findAll('.picked')).toHaveLength(1)
+    expect(mounted.findAll('.picked .chip')).toEqual([])
   })
 
   it('shows only keys with an address while the filter is on', async () => {

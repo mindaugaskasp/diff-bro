@@ -88,6 +88,7 @@ async function submit(): Promise<void> {
         :is-revealed="isRevealed"
         :label="$t('passphrase.repeat')"
         :issue="issueText"
+        has-issue-line
         is-eyeless
       />
       <div class="dialog-actions">

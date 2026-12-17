@@ -7,8 +7,14 @@ import { useRevealToggle } from './useRevealToggle'
 const passphrase = defineModel<string>({ required: true })
 const isRevealed = defineModel<boolean>('isRevealed', { default: false })
 withDefaults(
-  defineProps<{ label: string; issue?: string; isEyeless?: boolean; shouldFocus?: boolean }>(),
-  { issue: '', isEyeless: false, shouldFocus: false }
+  defineProps<{
+    label: string
+    issue?: string
+    hasIssueLine?: boolean
+    isEyeless?: boolean
+    shouldFocus?: boolean
+  }>(),
+  { issue: '', hasIssueLine: false, isEyeless: false, shouldFocus: false }
 )
 
 const fieldId = useId()
@@ -44,7 +50,7 @@ const toggleReveal = useRevealToggle(field, () => {
         <AppIcon :name="isRevealed ? 'eye-off' : 'eye'" />
       </button>
     </span>
-    <p v-if="issue" class="issue" role="alert">{{ issue }}</p>
+    <p v-if="hasIssueLine || issue" class="issue" role="alert">{{ issue }}</p>
   </div>
 </template>
 

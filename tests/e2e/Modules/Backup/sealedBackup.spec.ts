@@ -33,7 +33,7 @@ test('a backup passphrase is typed twice before Back up is offered', async ({ pa
 
   await backup.getByLabel('Passphrase', { exact: true }).fill('backup-pass-123')
   await expect(backUpNow).toBeDisabled()
-  await expect(backup.getByRole('alert')).toHaveCount(0)
+  await expect(backup.getByRole('alert')).toHaveText('')
 
   await backup.getByLabel('Repeat passphrase', { exact: true }).fill('backup-pass-124')
   await expect(backup.getByRole('alert')).toHaveText("Passphrases don't match")
@@ -50,7 +50,7 @@ test('a backup passphrase is typed twice before Back up is offered', async ({ pa
   )
 
   await backup.getByLabel('Repeat passphrase', { exact: true }).fill('backup-pass-123')
-  await expect(backup.getByRole('alert')).toHaveCount(0)
+  await expect(backup.getByRole('alert')).toHaveText('')
   await expect(backUpNow).toBeEnabled()
 })
 

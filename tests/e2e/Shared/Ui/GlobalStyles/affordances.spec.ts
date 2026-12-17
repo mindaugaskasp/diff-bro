@@ -217,6 +217,8 @@ async function comparePasted(page: Page): Promise<void> {
   await page.getByPlaceholder('Paste or type the changed text').fill('a\nc')
   await page.getByRole('button', { name: 'Compare', exact: true }).click()
   await expect(page.locator('.toolbar [data-action="toggle-paste"]')).toBeVisible()
+  // A face still easing out reads as an interpolated oklab(), which no probe here parses.
+  await page.waitForFunction(() => document.getAnimations().length === 0)
 }
 
 // A resting .btn is plain (#144): no plate and no lift until the pointer arrives.

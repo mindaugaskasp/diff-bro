@@ -45,14 +45,21 @@ test('a new passphrase is typed twice before Export is offered', async ({ page }
   await expect(dialog).toContainText("You'll need this passphrase to import the file.")
   await passphrase.fill(PASSPHRASE)
   await expect(exportIt).toBeDisabled()
-  await expect(dialog.getByRole('alert')).toHaveCount(0)
+  await expect(dialog.getByRole('alert')).toHaveText('')
+  const heightOf = (): Promise<number> =>
+    dialog.evaluate((shown) => shown.getBoundingClientRect().height)
+  const quiet = await heightOf()
 
   await repeated.fill('correct horse batery')
   await expect(dialog.getByRole('alert')).toHaveText("Passphrases don't match")
+  expect(
+    Math.abs((await heightOf()) - quiet),
+    'the message has its line already'
+  ).toBeLessThanOrEqual(1)
   await expect(exportIt).toBeDisabled()
 
   await repeated.fill(PASSPHRASE)
-  await expect(dialog.getByRole('alert')).toHaveCount(0)
+  await expect(dialog.getByRole('alert')).toHaveText('')
   await expect(exportIt).toBeEnabled()
 })
 

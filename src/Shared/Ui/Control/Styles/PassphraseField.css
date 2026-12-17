@@ -57,6 +57,7 @@
 }
 .issue {
   margin: 0;
+  min-height: 1lh;
   font-size: var(--font-sm);
   /* Neither danger token reads as text on every ground: one is tuned for dark themes, one for light. */
   color: color-mix(in srgb, var(--danger-bg) 65%, var(--text));

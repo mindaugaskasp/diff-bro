@@ -81,9 +81,16 @@ test('the filter narrows the rows by label or key, and Escape empties it first',
   await expect(rows).toHaveCount(1)
   await expect(rows.locator('kbd')).toContainText('Shift+Tab')
 
+  const heightOf = (): Promise<number> =>
+    dialog.evaluate((shown) => shown.getBoundingClientRect().height)
+  const narrowed = await heightOf()
   await filter.fill('zzzz')
   await expect(rows).toHaveCount(0)
   await expect(dialog.getByText('No matches', { exact: true })).toBeVisible()
+  expect(
+    Math.abs((await heightOf()) - narrowed),
+    'filtering never resizes the dialog'
+  ).toBeLessThanOrEqual(1)
 
   await page.keyboard.press('Escape')
   await expect(filter).toHaveValue('')

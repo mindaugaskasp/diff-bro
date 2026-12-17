@@ -83,7 +83,7 @@ const reservedRows = computed(() => Math.min(props.picker.total.value, MAX_VISIB
       </button>
     </div>
 
-    <ul v-if="!isBare && picker.picked.value.length" class="picked">
+    <ul v-if="!isBare" class="picked">
       <li v-for="chosen in picker.picked.value" :key="chosen.fingerprint">
         <button
           type="button"

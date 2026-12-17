@@ -193,7 +193,7 @@ describe('SnippetPassphraseDialog choosing a passphrase', () => {
     const mounted = await opening({ all: true })
     await typeEach(mounted, LONG_ENOUGH, '')
     expect(primary(mounted).disabled).toBe(true)
-    expect(issue(mounted)).toBeUndefined()
+    expect(issue(mounted)).toBe('')
     await typeEach(mounted, LONG_ENOUGH, 'correct hoarse')
     expect(primary(mounted).disabled).toBe(true)
     expect(issue(mounted)).toBe("Passphrases don't match")
@@ -202,7 +202,7 @@ describe('SnippetPassphraseDialog choosing a passphrase', () => {
     expect(exportSnippets).not.toHaveBeenCalled()
     await typeEach(mounted, LONG_ENOUGH)
     expect(primary(mounted).disabled).toBe(false)
-    expect(issue(mounted)).toBeUndefined()
+    expect(issue(mounted)).toBe('')
   })
 
   it('shows both fields from the one eye', async () => {
