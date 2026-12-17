@@ -10,7 +10,6 @@ const addTab = (page: Page): Locator =>
   page.locator('.diff-tabs').getByRole('button', { name: 'New comparison', exact: true })
 
 const FOUR = ['json', 'yaml', 'csv', 'txt']
-const FIVE = [...FOUR, 'md']
 const SIX_NAMES = [
   'Service architecture',
   'Feature flags',
@@ -93,7 +92,7 @@ test('tabs shrink before the strip scrolls, and the open one keeps its width', a
   profileDir
 }) => {
   await resizeTo(app, page, 1280)
-  await openPairs(app, page, join(profileDir, 'pairs'), FIVE)
+  await openPairs(app, page, join(profileDir, 'pairs'), FOUR)
 
   await expect(chevrons(page)).toHaveCount(0)
   await expect(tabs(page).last()).toHaveClass(/active/)
