@@ -53,6 +53,9 @@ const EDIT = [
   'Edit ▸ Copy ▸ Right Side [CmdOrCtrl+Shift+2]',
   'Edit ▸ Apply Patch…',
   'Edit ▸ ---',
+  'Edit ▸ Next Change [F7]',
+  'Edit ▸ Previous Change [Shift+F7]',
+  'Edit ▸ ---',
   'Edit ▸ Paste Mode [CmdOrCtrl+T]'
 ]
 
@@ -204,6 +207,8 @@ const ACTIONS = [
   ['Edit ▸ Swap Sides', 'swap'],
   ['Edit ▸ Copy ▸ Diff as Patch', 'copy-diff'],
   ['Edit ▸ Apply Patch…', 'apply-patch'],
+  ['Edit ▸ Next Change', 'next-change'],
+  ['Edit ▸ Previous Change', 'previous-change'],
   ['Edit ▸ Paste Mode', 'toggle-paste'],
   ['View ▸ Command Palette…', 'command-palette'],
   ['View ▸ Toggle Sidebar', 'toggle-sidebar'],

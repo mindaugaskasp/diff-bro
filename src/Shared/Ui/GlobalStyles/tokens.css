@@ -24,6 +24,8 @@
   --chip-h: 20px;
   --check-size: 14px;
   --control-h: 30px;
+  --tab-min: 72px;
+  --tab-max: 220px;
   /* Sidebar section headers and the snippet Content bar share it across the divider. */
   --band-row: 52px;
   /* Below the top bar (31): a document head and the sidebar's search band end on

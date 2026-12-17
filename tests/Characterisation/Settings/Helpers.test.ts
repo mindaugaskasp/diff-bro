@@ -216,7 +216,7 @@ describe('the shortcuts the app advertises', () => {
       [
         ['file', 'shortcuts.group.file', 8],
         ['comparisons', 'shortcuts.group.comparisons', 4],
-        ['edit', 'shortcuts.group.edit', 7],
+        ['edit', 'shortcuts.group.edit', 9],
         ['view', 'shortcuts.group.view', 10],
         ['tools', 'shortcuts.group.tools', 6]
       ]

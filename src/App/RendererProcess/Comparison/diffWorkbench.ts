@@ -98,6 +98,25 @@ function shownTexts(editor: Editor): ShownTexts {
   }
 }
 
+function changeCursor(editor: Editor): Pick<DiffEditor, 'onCursor' | 'goToLine'> {
+  const modified = editor.getModifiedEditor()
+  return {
+    onCursor: (listener): void => {
+      modified.onDidChangeCursorPosition((moved) => {
+        listener(moved.position.lineNumber)
+      })
+      modified.onDidChangeModel(() => {
+        listener(1)
+      })
+    },
+    // The original pane follows: the editor keeps the two scrolled together.
+    goToLine: (line): void => {
+      modified.setPosition({ lineNumber: line, column: 1 })
+      modified.revealLineInCenter(line)
+    }
+  }
+}
+
 // The real editor, by what a comparison does with it.
 function diffEditor(
   ...[editor, following, scroller]: [Editor, Following, PaneScroller]
@@ -118,6 +137,7 @@ function diffEditor(
       if (isShown) editor.layout()
     },
     onDiff,
+    ...changeCursor(editor),
     dispose(): void {
       cameraScroller.register(null)
       // The editor first, which lets go of its models.

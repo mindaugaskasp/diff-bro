@@ -26,8 +26,7 @@
 }
 
 /* Width follows the name. Tabs give ground together as the row fills, but only
-   down to a floor: past that the label is a stub, so the track scrolls instead.
-   20ch ≈ the dirty dot, ~11 characters and the close control. */
+   down to a floor: past that the label is a stub, so the track scrolls instead. */
 .diff-tabs .tab {
   display: inline-flex;
   align-items: center;
@@ -36,13 +35,11 @@
   color: var(--text-dim);
   white-space: nowrap;
   flex: 0 1 auto;
-  max-width: 32ch;
+  max-width: var(--tab-max);
 }
-/* The floor is there to stop tabs grinding each other down to a stub, so it
-   applies only once there is something to be crowded by — a lone tab sized to a
-   20ch minimum just looked like an empty one sitting there. */
+/* A lone tab padded to the floor read as an empty one. */
 .diff-tabs .tab:not(:only-child) {
-  min-width: 20ch;
+  min-width: var(--tab-min);
 }
 .diff-tabs .tab-open {
   display: inline-flex;
@@ -75,6 +72,7 @@
   background: var(--bg);
   border-bottom-color: var(--accent);
   font-weight: 600;
+  flex-shrink: 0;
 }
 /* Renaming in place: the field lies over the label, which keeps its box, so
    neither the tab nor the text moves; a short name's field reaches over its neighbours. */

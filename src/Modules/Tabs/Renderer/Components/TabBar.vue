@@ -4,6 +4,7 @@ import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { adjacentTabId } from '../../Domain/Strip/adjacentTabId'
 import { hasContent } from '../../Domain/Tab/hasContent'
 import { MAX_TAB_NAME } from '../../Domain/Name/maxTabName'
+import { shortTabLabel } from '../../Domain/Name/shortTabLabel'
 import { stripTabs } from '../../Domain/Strip/stripTabs'
 import { tabLabel } from '../../Domain/Name/tabLabel'
 import { tabTitle } from '../../Domain/Name/tabTitle'
@@ -121,7 +122,7 @@ function onTabKey(pressed: KeyboardEvent, tabId: string): void {
             @keydown="onTabKey($event, tab.id)"
           >
             <AppIcon v-if="tab.kind === 'snippet'" name="code" class="kind" />
-            <span class="name">{{ tabLabel(tab) }}</span>
+            <span class="name">{{ shortTabLabel(tab) }}</span>
           </button>
           <input
             v-if="renamingId === tab.id"

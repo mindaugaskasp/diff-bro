@@ -24,6 +24,13 @@ export const editSection = (dispatch: Dispatch): AppMenuSection => ({
     { label: t('menu.edit.copy'), items: copyEntries(dispatch) },
     menuEntry(dispatch, { key: 'menu.edit.applyPatch', action: 'apply-patch' }),
     SEPARATOR,
+    menuEntry(dispatch, { key: 'menu.edit.nextChange', action: 'next-change', keys: 'F7' }),
+    menuEntry(dispatch, {
+      key: 'menu.edit.previousChange',
+      action: 'previous-change',
+      keys: 'Shift+F7'
+    }),
+    SEPARATOR,
     menuEntry(dispatch, { key: 'menu.edit.pasteMode', action: 'toggle-paste', keys: `${MOD}+T` })
   ]
 })

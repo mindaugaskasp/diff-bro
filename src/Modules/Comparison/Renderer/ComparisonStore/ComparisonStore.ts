@@ -144,6 +144,7 @@ export interface DrawActions {
   // Whether a tree shows its unchanged rows too.
   showAllStructure: (isWhole: boolean) => void
   setViewOption: (option: ViewOption, isOn: boolean) => void
+  stepChange: (delta: 1 | -1) => void
 }
 
 export interface LibraryActions {
