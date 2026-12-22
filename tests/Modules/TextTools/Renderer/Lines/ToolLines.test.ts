@@ -30,6 +30,42 @@ async function tick(panel: Panel, label: string): Promise<void> {
   await toggle(box)
 }
 
+describe('ToolLines fields', () => {
+  it('name what they want, with no ellipsis', () => {
+    const panel = mountPart(ToolLines, { copyText })
+    expect(
+      panel.findAll('.tln-build input.tln-field').map((field) => field.getAttribute('placeholder'))
+    ).toEqual([
+      'Split by, e.g. ", " (blank = lines)',
+      'Find',
+      'Replace with',
+      'Prefix',
+      'Suffix',
+      'Join with, e.g. ,'
+    ])
+  })
+
+  it('sit in one grid: the split field, then Find over Prefix down to the two boxes', () => {
+    const panel = mountPart(ToolLines, { copyText })
+    const cells = [...panel.find('.tln-build').children].map(
+      (cell) => cell.getAttribute('aria-label') ?? textOf(cell)
+    )
+    expect(cells).toEqual([
+      'Split by',
+      'Find',
+      'Replace',
+      'TextWordRegex',
+      'Ignore case',
+      'Prefix',
+      'Suffix',
+      'Separator',
+      'One per line'
+    ])
+    expect(panel.find('.tln-build > .tln-split').getAttribute('aria-label')).toBe('Split by')
+    expect(panel.find('.tln-build > .tln-modes').classList.contains('seg-field')).toBe(true)
+  })
+})
+
 describe('ToolLines', () => {
   it('counts no lines for no text', () => {
     const panel = mountPart(ToolLines, { copyText, isCompact: true })

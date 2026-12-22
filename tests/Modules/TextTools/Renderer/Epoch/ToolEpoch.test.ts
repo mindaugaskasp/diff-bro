@@ -39,8 +39,18 @@ describe('ToolEpoch', () => {
     expect(panel.find('.te-now-v').dataset['tip']).toBe('Copy 1753880400')
     await vi.advanceTimersByTimeAsync(1000)
     expect(textOf(panel.find('.te-now-v'))).toBe('1753880401')
-    await pickOption(panel, 'millis')
+    await pickOption(panel, 'Milliseconds')
     expect(textOf(panel.find('.te-now-v'))).toBe('1753880401000')
+  })
+
+  it('names its options in sentence case, in full', () => {
+    const panel = mountPart(ToolEpoch, { copyText })
+    expect(panel.findAll('.te-controls .seg-opt').map((option) => textOf(option))).toEqual([
+      'Seconds',
+      'Milliseconds',
+      'UTC',
+      'Local'
+    ])
   })
 
   it('copies the time now', async () => {

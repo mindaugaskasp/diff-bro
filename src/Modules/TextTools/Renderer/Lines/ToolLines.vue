@@ -101,55 +101,49 @@ offerToolOutput(
     </div>
 
     <div class="tln-build">
-      <div class="tln-row">
-        <input
-          v-model="splitBy"
-          class="tln-field"
-          placeholder='Split input by, e.g. ", " (blank = lines)'
-          :aria-label="$t('toolLines.splitBy')"
-        />
-      </div>
-      <div class="tln-row">
-        <input
-          v-model="find"
-          class="tln-field"
-          :placeholder="$t('toolLines.find')"
-          :aria-label="$t('toolLines.find2')"
-        />
-        <input
-          v-model="replace"
-          class="tln-field"
-          :placeholder="$t('toolLines.replace')"
-          :aria-label="$t('toolLines.replace2')"
-        />
-        <SegmentedControl v-model:picked="mode" :options="MODES" />
-        <label class="tln-chk">
-          <input v-model="isCaseInsensitive" type="checkbox" /> {{ $t('toolLines.ignoreCase') }}
-        </label>
-      </div>
-      <div class="tln-row">
-        <input
-          v-model="prefix"
-          class="tln-field"
-          :placeholder="$t('toolLines.prefixEachLine')"
-          :aria-label="$t('toolLines.prefix')"
-        />
-        <input
-          v-model="suffix"
-          class="tln-field"
-          :placeholder="$t('toolLines.suffix')"
-          :aria-label="$t('toolLines.suffix2')"
-        />
-        <input
-          v-model="joiner"
-          class="tln-field"
-          :placeholder="$t('toolLines.joinWithEG')"
-          :aria-label="$t('toolLines.separator')"
-        />
-        <label class="tln-chk"
-          ><input v-model="isPerLine" type="checkbox" /> {{ $t('toolLines.onePerLine') }}</label
-        >
-      </div>
+      <input
+        v-model="splitBy"
+        class="tln-field tln-split"
+        :placeholder="$t('toolLines.splitByEG')"
+        :aria-label="$t('toolLines.splitBy')"
+      />
+      <input
+        v-model="find"
+        class="tln-field"
+        :placeholder="$t('toolLines.find')"
+        :aria-label="$t('toolLines.find')"
+      />
+      <input
+        v-model="replace"
+        class="tln-field"
+        :placeholder="$t('toolLines.replaceWith')"
+        :aria-label="$t('toolLines.replace')"
+      />
+      <SegmentedControl v-model:picked="mode" class="tln-modes" :options="MODES" />
+      <label class="tln-chk">
+        <input v-model="isCaseInsensitive" type="checkbox" /> {{ $t('toolLines.ignoreCase') }}
+      </label>
+      <input
+        v-model="prefix"
+        class="tln-field"
+        :placeholder="$t('toolLines.prefix')"
+        :aria-label="$t('toolLines.prefix')"
+      />
+      <input
+        v-model="suffix"
+        class="tln-field"
+        :placeholder="$t('toolLines.suffix')"
+        :aria-label="$t('toolLines.suffix')"
+      />
+      <input
+        v-model="joiner"
+        class="tln-field"
+        :placeholder="$t('toolLines.joinWithEG')"
+        :aria-label="$t('toolLines.separator')"
+      />
+      <label class="tln-chk"
+        ><input v-model="isPerLine" type="checkbox" /> {{ $t('toolLines.onePerLine') }}</label
+      >
     </div>
 
     <p v-if="'error' in transformed" class="tln-err">{{ transformed.error }}</p>

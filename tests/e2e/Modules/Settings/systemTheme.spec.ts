@@ -74,11 +74,11 @@ test(
 )
 
 test(
-  'Toggle Light/Dark flips what is showing and leaves System',
+  'Switch to Light Theme flips what is showing and leaves System',
   withApp(async ({ app, page }) => {
     await setOs(app, 'dark')
     await expect.poll(() => shownTheme(page)).toBe('dark')
-    await clickAppMenuItem(app, 'Toggle Light/Dark Theme')
+    await expect(() => clickAppMenuItem(app, 'Switch to Light Theme')).toPass()
     await expect.poll(() => shownTheme(page)).toBe('light')
 
     await setOs(app, 'light')

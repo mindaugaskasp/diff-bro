@@ -44,7 +44,7 @@ const { copied, copy } = useCopy((text) => props.copyText(text))
         v-model="pattern"
         class="tre-field mono"
         spellcheck="false"
-        placeholder="pattern"
+        :placeholder="$t('toolRegex.pattern')"
         :aria-label="$t('toolRegex.regularExpression')"
       />
       <span class="tre-slash">/</span>

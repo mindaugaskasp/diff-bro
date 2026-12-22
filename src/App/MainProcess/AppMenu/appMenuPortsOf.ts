@@ -4,6 +4,7 @@ import { APP_TRAY } from '../Tray/appTray'
 import { fieldOf } from '../Legacy/fieldOf'
 import { installMenu } from './installMenu'
 import { MAIN_LOCALE } from '../Locale/mainLocale'
+import { MENU_LOOK } from './menuLook'
 import { reportIssue } from './reportIssue'
 
 interface Page {
@@ -34,6 +35,10 @@ export function appMenuPortsOf(): AppMenuPorts {
       MAIN_LOCALE.set(locale)
       installMenu()
       APP_TRAY.refreshMenu()
+    },
+    noteView: (view): void => {
+      MENU_LOOK.noteView(view)
+      installMenu()
     },
     reportIssue: async (caller, title) => reportIssue(windowOf(caller), title)
   }

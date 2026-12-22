@@ -23,7 +23,7 @@ test('right-click lists a saved diff’s actions in words, Delete… apart and l
   const row = await saveDiff(page, 'Menu words')
   await row.click({ button: 'right' })
   await expect(menu(page).locator('.ctx-label')).toHaveText([
-    'Favorite',
+    'Pin',
     'Share…',
     'Edit Tags…',
     'Export as Image…',
@@ -34,11 +34,19 @@ test('right-click lists a saved diff’s actions in words, Delete… apart and l
   await expect(menu(page)).toHaveCount(0)
 })
 
-test('Favorite stars the diff from the menu', async ({ page }) => {
+test('Pin stars the diff under Pinned, and its menu then says Unpin', async ({ page }) => {
   const row = await saveDiff(page, 'Menu star')
   await row.click({ button: 'right' })
-  await menu(page).getByRole('menuitem', { name: 'Favorite' }).click()
-  await expect(page.locator('li.diff.favorite', { hasText: 'Menu star' })).toBeVisible()
+  await menu(page).getByRole('menuitem', { name: 'Pin', exact: true }).click()
+  const pinned = page.locator('.diffs-panel .ts-head[data-path="★"]')
+  await expect(pinned).toContainText('Pinned')
+  const starred = page.locator('.diffs-panel .ts-head[data-path="★"] + .ts-rows li.diff.favorite')
+  await expect(starred).toContainText('Menu star')
+  await expect(starred.locator('.star')).toHaveAttribute('aria-label', 'Unpin')
+
+  await starred.click({ button: 'right' })
+  await expect(menu(page).locator('.ctx-label').first()).toHaveText('Unpin')
+  await expect(menu(page).getByRole('menuitem', { name: /favorite/i })).toHaveCount(0)
 })
 
 test('Delete… asks before it deletes, and the row itself has no Delete button', async ({

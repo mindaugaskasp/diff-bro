@@ -54,6 +54,13 @@ describe('legacyAppMenuApi', () => {
     ])
   })
 
+  it('says what the window shows, for the native View rows', async () => {
+    const { api, sent } = apiOver({ ok: true, value: null })
+    const view = { isSidebarHidden: true, isDarkGround: false }
+    await expect(api.noteMenuView(view)).resolves.toBeUndefined()
+    expect(sent).toEqual([['app:noteMenuView', view]])
+  })
+
   // A build that cannot say is taken as packaged: dev-only rows stay hidden.
   it('answers whether the build is packaged, and yes when it cannot be told', async () => {
     await expect(apiOver({ ok: true, value: false }).api.isPackaged()).resolves.toBe(false)

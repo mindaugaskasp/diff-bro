@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test'
 import { expect, openMenu, test } from '../../Support/fixtures.ts'
 import { clipboardText } from '../../Support/clipboard.ts'
 
@@ -24,6 +25,39 @@ test('builds a SQL IN-clause list from a messy UUID paste and copies it', async 
 
   await dlg.locator('.tln-copy').click()
   await expect.poll(() => clipboardText(app)).toBe('"1a2b",\n"3c4d",\n"5e6f"')
+})
+
+async function edges(target: Locator): Promise<readonly [number, number]> {
+  const box = await target.boundingBox()
+  if (!box) throw new Error('a Lines field is off screen')
+  return [Math.round(box.x), Math.round(box.x + box.width)]
+}
+
+test('the two rows of fields share their columns, and the two boxes share theirs', async ({
+  page
+}) => {
+  await openMenu(page, 'Tools', 'Format', 'Lines')
+  const dlg = page.getByRole('dialog', { name: 'Lines' })
+  const field = (label: string): Locator => dlg.getByLabel(label, { exact: true })
+
+  expect(await edges(field('Find'))).toEqual(await edges(field('Prefix')))
+  expect(await edges(field('Replace'))).toEqual(await edges(field('Suffix')))
+  expect(await edges(dlg.locator('.tln-build .seg'))).toEqual(await edges(field('Separator')))
+  const [ignoreLeft] = await edges(dlg.locator('.tln-chk', { hasText: 'Ignore case' }))
+  const [perLineLeft] = await edges(dlg.locator('.tln-chk', { hasText: 'One per line' }))
+  expect(ignoreLeft).toBe(perLineLeft)
+
+  const [splitLeft, splitRight] = await edges(field('Split by'))
+  const [buildLeft, buildRight] = await edges(dlg.locator('.tln-build'))
+  expect(splitLeft).toBeGreaterThan(buildLeft)
+  expect(splitRight).toBeLessThan(buildRight)
+  expect(splitLeft).toBe((await edges(field('Find')))[0])
+  expect(splitRight).toBeGreaterThanOrEqual(perLineLeft)
+
+  await expect(field('Find')).toHaveAttribute('placeholder', 'Find')
+  await expect(field('Replace')).toHaveAttribute('placeholder', 'Replace with')
+  await expect(field('Prefix')).toHaveAttribute('placeholder', 'Prefix')
+  await expect(field('Suffix')).toHaveAttribute('placeholder', 'Suffix')
 })
 
 test('explodes a delimited line into a wrapped list', async ({ page }) => {

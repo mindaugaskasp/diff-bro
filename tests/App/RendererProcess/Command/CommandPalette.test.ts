@@ -1,5 +1,7 @@
+import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CommandPalette from '../../../../src/App/RendererProcess/Command/CommandPalette.vue'
+import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 
@@ -72,11 +74,27 @@ describe('CommandPalette', () => {
       ...new Set(mounted.findAll('.cp-row[data-section]').map((row) => row.dataset['section']))
     ])
     expect(mounted.findAll('.cp-kind')).toEqual([])
-    await search(mounted, 'toggle sidebar')
+    await search(mounted, 'hide sidebar')
     const first = mounted.find('.cp-row')
     expect(first.querySelector('.cp-kind')?.textContent).toBe('View')
     expect(first.querySelector('.cp-keys')?.textContent).toBe('Ctrl+B')
     expect(first.hasAttribute('data-section')).toBe(false)
+  })
+
+  it('names the sidebar, the theme and the Quick Look-up keys as they stand when it opens', async () => {
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    useSettingsStore().$patch({
+      sidebarCollapsed: true,
+      theme: 'dark',
+      quickLookShortcut: 'Control+Shift+L'
+    })
+    const mounted = mountComponent(CommandPalette, {}, { api: { appVersion: '1.0.0' }, pinia })
+    await mounted.settle()
+    expect(rowNames()).toEqual(expect.arrayContaining(['Show Sidebar', 'Switch to Light Theme']))
+    expect(rowNames()).not.toEqual(expect.arrayContaining(['Search Tools…']))
+    await search(mounted, 'quick look-up')
+    expect(mounted.find('.cp-row').querySelector('.cp-keys')?.textContent).toBe('Ctrl+Shift+L')
   })
 
   it('runs the chosen command on Enter and closes', async () => {
@@ -112,7 +130,7 @@ describe('CommandPalette', () => {
     const mounted = await mountPalette('all')
     press(mounted, 'ArrowDown')
     await mounted.settle()
-    await search(mounted, 'toggle')
+    await search(mounted, 'view')
     expect(rowNames().length).toBeGreaterThan(1)
     expect(selectedName()).toBe(rowNames()[0])
   })

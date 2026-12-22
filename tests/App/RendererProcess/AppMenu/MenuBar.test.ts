@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import MenuBar from '../../../../src/App/RendererProcess/AppMenu/MenuBar.vue'
+import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 
@@ -113,6 +114,53 @@ describe('MenuBar', () => {
       .dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }))
     await mounted.settle()
     expect(openMenus()).toEqual([])
+  })
+
+  it('renames the sidebar and theme rows as the window changes under an open menu', async () => {
+    const { mounted } = mountBar(true)
+    const settings = useSettingsStore()
+    settings.$patch({ sidebarCollapsed: false, theme: 'light' })
+    topButton('View').click()
+    await mounted.settle()
+    expect(rowNamed('Hide Sidebar').querySelector('kbd')?.textContent).toBe('Ctrl+B')
+    expect(rowNamed('Switch to Dark Theme').querySelector('kbd')?.textContent).toBe('Ctrl+D')
+    settings.$patch({ sidebarCollapsed: true, theme: 'matrix' })
+    await mounted.settle()
+    expect(() => rowNamed('Show Sidebar')).not.toThrow()
+    expect(() => rowNamed('Switch to Light Theme')).not.toThrow()
+    expect(() => rowNamed('Hide Sidebar')).toThrow()
+  })
+
+  it('shows the Quick Look-up keys set in Settings', async () => {
+    const { mounted } = mountBar(true)
+    useSettingsStore().$patch({ quickLookShortcut: 'Control+Shift+L' })
+    topButton('View').click()
+    await mounted.settle()
+    expect(rowNamed('Quick Look-up').querySelector('kbd')?.textContent).toBe('Ctrl+Shift+L')
+  })
+
+  it('opens Tools with Search Tools…, which raises the palette on its tools alone', async () => {
+    const { mounted } = mountBar(true)
+    topButton('Tools').click()
+    await mounted.settle()
+    const rows = [...document.body.querySelectorAll('.dropdown > *')]
+    expect(rows[0]?.querySelector('span')?.textContent).toBe('Search Tools…')
+    expect(rows[0]?.querySelector('kbd')).toBeNull()
+    expect(rows[1]?.className).toContain('sep')
+    rowNamed('Search Tools…').click()
+    await mounted.settle()
+    const shell = useUiStore()
+    expect([shell.paletteScope, shell.showCommandPalette]).toEqual(['tools', true])
+  })
+
+  it('lists Add Trusted Key… in Security itself, behind no submenu', async () => {
+    const { mounted } = mountBar(true)
+    topButton('Security').click()
+    await mounted.settle()
+    const direct = [...document.body.querySelectorAll('.menubar .menu > .dropdown > button.item')]
+    expect(direct.map((row) => row.querySelector('span')?.textContent)).toEqual([
+      'Add Trusted Key…'
+    ])
   })
 
   it('offers developer tools only to a build that is not packaged', async () => {

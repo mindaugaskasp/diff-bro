@@ -17,7 +17,19 @@ describe('the in-app Tools menu', () => {
 
   it('names its groups as the Tools panel does, in the menu’s Title Case', () => {
     const panelGroups = TOOL_GROUPS.map((group) => t(group.labelKey).toLowerCase())
-    expect(section.items.map((group) => (group.label ?? '').toLowerCase())).toEqual(panelGroups)
+    expect(
+      section.items.filter((group) => group.items).map((group) => (group.label ?? '').toLowerCase())
+    ).toEqual(panelGroups)
+  })
+
+  it('opens with Search Tools…, ruled off above the groups and left out of the palette', () => {
+    const dispatch = vi.fn<(action: string) => void>()
+    const [search, rule] = toolsSection(dispatch).items
+    expect(search).toMatchObject({ label: 'Search Tools…', paletteHidden: true })
+    expect(search).not.toHaveProperty('keys')
+    expect(rule).toEqual({ sep: true })
+    search?.run?.()
+    expect(dispatch).toHaveBeenCalledWith('tools-palette')
   })
 
   it('keeps a tool’s longer name as an alias only', () => {

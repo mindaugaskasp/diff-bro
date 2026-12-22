@@ -59,9 +59,8 @@
   text-transform: none;
   font-size: var(--font-2xs);
   font-weight: 600;
-  color: var(--accent-ink);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--text-meta);
+  border: 1px solid var(--field-edge);
   border-radius: var(--radius-sm);
   padding: 0 var(--space-1);
 }

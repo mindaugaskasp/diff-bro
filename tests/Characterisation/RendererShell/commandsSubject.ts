@@ -78,8 +78,15 @@ export interface PaletteCommand {
   readonly run: () => void
 }
 
+// The window at rest: its sidebar shown, a light theme, the default binding.
+const LOOK_AT_REST = {
+  isSidebarHidden: false,
+  isDarkGround: false,
+  quickLookKeys: 'Ctrl+Alt+Space'
+}
+
 export const buildMenus = (dispatch: (action: string) => void): readonly MenuEntry[] =>
-  ownMenus(dispatch)
+  ownMenus(dispatch, LOOK_AT_REST)
 
 // The cases hand over loosely shaped trees, as the old palette took them.
 export const flattenCommands = (menus: unknown): readonly PaletteCommand[] =>

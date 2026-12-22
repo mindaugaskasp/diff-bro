@@ -113,7 +113,7 @@ defineExpose({ focus: () => nextTick(() => textareaEl.value?.focus()) })
         </button>
       </template>
       <button class="btn btn-primary btn-sm" :disabled="!canSave" @click="emit('save')">
-        <AppIcon name="check" /> {{ isSaving ? $t('quickLookCompose.saving') : $t('common.save') }}
+        <AppIcon name="save" /> {{ isSaving ? $t('quickLookCompose.saving') : $t('common.save') }}
       </button>
     </div>
 

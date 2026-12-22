@@ -14,12 +14,7 @@ export const securitySection = (dispatch: Dispatch): AppMenuSection => ({
         menuEntry(dispatch, { key: 'menu.security.replaceKey', action: 'rotate-key' })
       ]
     },
-    {
-      label: t('menu.security.trustedKeys'),
-      items: [
-        menuEntry(dispatch, { key: 'menu.security.addTrustedKey', action: 'add-trusted-key' })
-      ]
-    },
+    menuEntry(dispatch, { key: 'menu.security.addTrustedKey', action: 'add-trusted-key' }),
     SEPARATOR,
     {
       label: t('menu.security.configuration'),

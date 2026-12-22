@@ -2,6 +2,8 @@ import { TOOLS, toolAliases } from '../../../Modules/TextTools/renderer'
 import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import { t } from '../../../Shared/Ui/Locale/t'
 import type { AppMenuEntry, AppMenuSection, Dispatch } from './AppMenuEntry'
+import { menuEntry } from './menuEntry'
+import { SEPARATOR } from './separator'
 
 type Tool = (typeof TOOLS)[number]
 
@@ -41,8 +43,15 @@ const toolEntry =
 export const toolsSection = (dispatch: Dispatch): AppMenuSection => ({
   id: 'tools',
   label: t('menu.tools.title'),
-  items: GROUPS.map(([key, ids]) => ({
-    label: t(key),
-    items: TOOLS.filter((tool) => ids.includes(tool.id)).map(toolEntry(dispatch))
-  }))
+  items: [
+    {
+      ...menuEntry(dispatch, { key: 'menu.tools.search', action: 'tools-palette' }),
+      ['paletteHidden']: true
+    },
+    SEPARATOR,
+    ...GROUPS.map(([key, ids]) => ({
+      label: t(key),
+      items: TOOLS.filter((tool) => ids.includes(tool.id)).map(toolEntry(dispatch))
+    }))
+  ]
 })

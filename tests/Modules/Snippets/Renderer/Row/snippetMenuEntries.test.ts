@@ -34,7 +34,7 @@ describe('a snippet row’s menu', () => {
   it('lists what the row does, what marks it, then Delete apart', () => {
     expect(words(entriesOf())).toEqual([
       'Copy',
-      'Favorite',
+      'Pin',
       'Export as File…',
       '—',
       'Colour',
@@ -46,9 +46,9 @@ describe('a snippet row’s menu', () => {
     expect(lineOf(entriesOf(), 'delete')).toMatchObject({ isDanger: true, icon: 'trash' })
   })
 
-  it('offers Unfavorite on a favourite, and View Diagram on a diagram', () => {
+  it('offers Unpin on a pinned row, and View Diagram on a diagram', () => {
     const entries = entriesOf({ favorite: true, language: 'mermaid' })
-    expect(words(entries).slice(0, 3)).toEqual(['Copy', 'Unfavorite', 'View Diagram'])
+    expect(words(entries).slice(0, 3)).toEqual(['Copy', 'Unpin', 'View Diagram'])
     expect(lineOf(entries, 'favorite')).toMatchObject({ icon: 'star-filled' })
     expect(lineOf(entriesOf(), 'favorite')).toMatchObject({ icon: 'star' })
   })
@@ -56,7 +56,7 @@ describe('a snippet row’s menu', () => {
   it('lists Share… only while there is someone to hand it to', () => {
     expect(words(entriesOf({}, true)).slice(0, 4)).toEqual([
       'Copy',
-      'Favorite',
+      'Pin',
       'Share…',
       'Export as File…'
     ])

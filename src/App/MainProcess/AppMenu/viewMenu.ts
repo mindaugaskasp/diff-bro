@@ -1,4 +1,5 @@
 import type { MenuItemConstructorOptions } from 'electron'
+import { MENU_LOOK } from './menuLook'
 import { MENU_ROWS } from './menuRows'
 import { t } from '../Locale/t'
 import { toggleQuickLook } from '../QuickLook/toggleQuickLook'
@@ -29,11 +30,20 @@ function zoomRows(send: Send): MenuItemConstructorOptions[] {
   ]
 }
 
+// The keys are shown and never bound here: the global shortcut already answers them.
+function quickLookRow(): MenuItemConstructorOptions {
+  const accelerator = MENU_LOOK.current().quickLookKeys
+  return {
+    label: t('menu.view.quickLook'),
+    click: toggleQuickLook,
+    ...(accelerator === null ? {} : { accelerator, registerAccelerator: false })
+  }
+}
+
 function windowRows(send: Send): MenuItemConstructorOptions[] {
   const { row } = MENU_ROWS
   return [
-    // Its global shortcut is the person's own, so the row names none.
-    { label: t('menu.view.quickLook'), click: toggleQuickLook },
+    quickLookRow(),
     row(send, 'view.mergeConflicts', 'CmdOrCtrl+Shift+K', 'merge-conflicts'),
     row(send, 'view.notifications', null, 'notifications')
   ]
@@ -41,14 +51,17 @@ function windowRows(send: Send): MenuItemConstructorOptions[] {
 
 export function viewMenu(send: Send, isDev: boolean): MenuItemConstructorOptions {
   const { row, group } = MENU_ROWS
+  const look = MENU_LOOK.current()
+  const sidebar = look.isSidebarHidden ? 'view.showSidebar' : 'view.hideSidebar'
+  const theme = look.isDarkGround ? 'view.switchToLight' : 'view.switchToDark'
   return {
     label: t('menu.view.title'),
     submenu: [
       row(send, 'view.commandPalette', 'CmdOrCtrl+Shift+P', 'command-palette'),
-      row(send, 'view.toggleSidebar', 'CmdOrCtrl+B', 'toggle-sidebar'),
+      row(send, sidebar, 'CmdOrCtrl+B', 'toggle-sidebar'),
       SEPARATOR,
       group('view.display', displayRows(send)),
-      row(send, 'view.toggleTheme', 'CmdOrCtrl+D', 'toggle-theme'),
+      row(send, theme, 'CmdOrCtrl+D', 'toggle-theme'),
       row(send, 'view.presentation', 'F5', 'toggle-presentation'),
       SEPARATOR,
       ...windowRows(send),

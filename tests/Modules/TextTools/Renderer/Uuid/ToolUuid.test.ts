@@ -61,6 +61,27 @@ describe('ToolUuid', () => {
     })
   })
 
+  it('names its options and its fields in sentence case, and keeps the forms that show themselves', async () => {
+    const panel = mountPart(ToolUuid, { copyText })
+    expect(panel.findAll('.tu-opts .seg-opt').map((option) => option.textContent.trim())).toEqual([
+      'Lower',
+      'Upper',
+      'Canonical',
+      '32-hex',
+      'URN',
+      '{ }'
+    ])
+    expect(panel.find('input[aria-label="UUID"]').getAttribute('placeholder')).toBe(
+      'Paste or generate a UUID'
+    )
+    await pick(panel, 'v5')
+    expect(
+      ['Name', 'Verify UUID'].map((label) =>
+        panel.find(`input[aria-label="${label}"]`).getAttribute('placeholder')
+      )
+    ).toEqual(['Name — e.g. example.com', 'Verify a UUID against this namespace + name'])
+  })
+
   it('takes a namespace typed by hand, which no chip names', async () => {
     const panel = mountPart(ToolUuid, { copyText })
     await pick(panel, 'v5')
@@ -95,7 +116,7 @@ describe('ToolUuid', () => {
     const panel = mountPart(ToolUuid, { copyText })
     await typeInto(panel, 'input[aria-label="UUID"]', `urn:uuid:${EXAMPLE_V5}`)
     expect(badge(panel)).toBe('v5 · RFC 4122')
-    await pick(panel, 'UPPER')
+    await pick(panel, 'Upper')
     await pick(panel, '32-hex')
     expect(shown(panel)).toBe(EXAMPLE_V5.replaceAll('-', '').toUpperCase())
     await pick(panel, '{ }')
@@ -115,7 +136,7 @@ describe('ToolUuid', () => {
   it('copies the UUID as shown', async () => {
     const panel = mountPart(ToolUuid, { copyText })
     await typeInto(panel, 'input[aria-label="UUID"]', EXAMPLE_V5)
-    await pick(panel, 'urn')
+    await pick(panel, 'URN')
     await press(panel, 'Copy')
     expect(clipboard.copied).toEqual([`urn:uuid:${EXAMPLE_V5}`])
     expect(isTicked(buttonNamed(panel, 'Copy'))).toBe(true)

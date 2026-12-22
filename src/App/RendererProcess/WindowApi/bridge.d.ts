@@ -83,6 +83,11 @@ interface WindowApi
   readonly pruneBackups: (days: number) => Promise<LegacyAnswer>
   // What the in-app menu bar asks of main directly, past the registry.
   readonly quickLookToggle: () => Promise<void>
+  // Main builds the native menu: the window says what its View rows should name.
+  readonly noteMenuView: (view: {
+    readonly isSidebarHidden: boolean
+    readonly isDarkGround: boolean
+  }) => Promise<void>
   readonly toggleDevTools: () => Promise<void>
   readonly quit: () => Promise<void>
   readonly reportIssue: (title?: unknown) => Promise<void>
