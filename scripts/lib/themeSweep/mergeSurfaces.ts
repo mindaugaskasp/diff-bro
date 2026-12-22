@@ -59,7 +59,25 @@ const mergeView: Surface = {
     'branch name': ['.merge-rev', TEXT],
     'conflicts left': ['.merge-count', TEXT],
     'file name': ['.merge-file', TEXT],
-    "result pane's own head": ['.merge-pane.result .merge-hint', TEXT]
+    "result pane's own head": ['.merge-pane.result .merge-hint', TEXT],
+    'take, this conflict': ['[data-testid="merge-take-ours"]', TEXT],
+    'take, every conflict': ['[data-testid="merge-all-ours"]', TEXT]
+  }
+}
+
+const pasteHead: Surface = {
+  name: 'paste-head',
+  open: async (page) => {
+    await enterPasteMode(page)
+    await page.locator('.paste .pane-head .btn').first().waitFor()
+  },
+  close: async (page) => {
+    await page.locator('.paste .actions').getByRole('button', { name: 'Cancel' }).click()
+    await page.locator('.paste').waitFor({ state: 'detached' })
+  },
+  probes: {
+    'load file': ['.paste .pane-head .btn', TEXT],
+    'load file, hovered': ['.paste .pane-head .btn', TEXT, 'text', 'hover']
   }
 }
 
@@ -85,4 +103,10 @@ const depsDiff: Surface = {
   }
 }
 
-export const MERGE_SURFACES: readonly Surface[] = [updateNotice, conflictList, mergeView, depsDiff]
+export const MERGE_SURFACES: readonly Surface[] = [
+  updateNotice,
+  conflictList,
+  mergeView,
+  pasteHead,
+  depsDiff
+]

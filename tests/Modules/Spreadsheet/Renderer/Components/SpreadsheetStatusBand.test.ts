@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { type VNode, h } from 'vue'
 import type { WireSheet } from '../../../../../src/Modules/Spreadsheet/Contract/WireSheetSchema'
 import SpreadsheetStatusBand from '../../../../../src/Modules/Spreadsheet/Renderer/Components/SpreadsheetStatusBand.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
@@ -20,7 +21,18 @@ const underNotes = (count: number): WireSheet => ({
   rows: [...Array.from({ length: count }, () => ['note']), ...(QUARTERS.rows ?? [])]
 })
 
+const ORIGIN = { slots: { origin: (): VNode => h('i', { class: 'origin' }, 'from Ana') } }
+
 describe('SpreadsheetStatusBand', () => {
+  it('seats what the shell says of where the diff came from in its band, ahead of the band’s end', () => {
+    const band = mountComponent(
+      SpreadsheetStatusBand,
+      { totals: TOTALS, rowCount: 4, sheetCount: 1 },
+      ORIGIN
+    )
+    expect(band.find('.status-band > .origin').nextElementSibling?.className).toContain('band-end')
+  })
+
   it('counts the cells, rows and sheets, and leaves out columns that did not move', () => {
     expect(bandText({ totals: TOTALS, rowCount: 4, sheetCount: 1 })).toBe(
       'Cells 2 changed | Rows 1 added · 3 removed | 4 rows | 1 sheet'

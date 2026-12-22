@@ -167,7 +167,9 @@ async function exportRegister(): Promise<void> {
       :totals="totals"
       :row-count="everyRow.length"
       :sheet-count="sheets.length"
-    />
+    >
+      <template #origin><slot name="origin" /></template>
+    </SpreadsheetStatusBand>
   </div>
 </template>
 

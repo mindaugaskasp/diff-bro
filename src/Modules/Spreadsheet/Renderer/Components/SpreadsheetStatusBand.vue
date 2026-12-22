@@ -44,6 +44,7 @@ const headerNote = computed(() => {
         <span class="chg cols">{{ $t('count.moved', totals.columns) }}</span>
       </span>
     </template>
+    <slot name="origin" />
     <span class="band-end">
       <span v-if="headerNote">
         {{

@@ -64,6 +64,12 @@ describe('MergeView', () => {
     expect(mounted.findAll('.merge-note')).toEqual([])
   })
 
+  it('heads the panes Yours, Result and Theirs, and says where to edit', () => {
+    const { mounted } = scene()
+    expect(textsOf(mounted, '.merge-head')).toEqual(['Yours', 'Result edit here', 'Theirs'])
+    expect(textsOf(mounted, '.merge-hint')).toEqual(['edit here'])
+  })
+
   it('names their branch too', () => {
     const { mounted } = scene({ ...SHOWN, oursName: 'main', theirsName: 'feature' })
     expect(textsOf(mounted, '.merge-rev')).toEqual(['from main', 'from feature'])

@@ -18,20 +18,20 @@
   },
   "merge": {
     "remaining": "Nothing left to resolve | {n} conflict left | {n} conflicts left",
-    "takeOurs": "Ours",
+    "takeOurs": "Yours",
     "takeTheirs": "Theirs",
     "takeBoth": "Both",
     "takeNeither": "Neither",
     "save": "Save the merge",
     "unreadable": "That file’s conflict markers do not close, so there is nothing safe to resolve. Finish it by hand.",
-    "ours": "Ours",
+    "ours": "Yours",
     "theirs": "Theirs",
     "result": "Result",
-    "editable": "yours to edit",
-    "allOurs": "All ours",
+    "editable": "edit here",
+    "allOurs": "All yours",
     "allTheirs": "All theirs",
     "fileOf": "{n} of {total}",
-    "takeOursTip": "Take ours",
+    "takeOursTip": "Take yours",
     "takeTheirsTip": "Take theirs",
     "prevTip": "Previous conflict · Shift+F7",
     "nextTip": "Next conflict · F7",
@@ -51,7 +51,7 @@
     "error": {
       "gone": "git no longer calls that file conflicted, so nothing was written.",
       "take-failed": "That side could not be read out of the index.",
-      "blocked": "That file cannot be opened as text. Answer it with Ours or Theirs."
+      "blocked": "That file cannot be opened as text. Answer it with Yours or Theirs."
     }
   },
   "menu": {

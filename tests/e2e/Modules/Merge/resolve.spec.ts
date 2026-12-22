@@ -132,6 +132,52 @@ test('refuses a file with no conflict markers', async () => {
   }
 })
 
+test('keeps one Save on screen, says Yours, and rules the takes for all off from the rest', async () => {
+  const { dir, file } = conflictedRepo()
+  const profileDir = freshProfileDir()
+  const app = await launchApp(profileDir)
+  const page = await firstReadyPage(app)
+  try {
+    await runMergetool(profileDir, dir, file)
+    await expect(page.locator('.merge-view')).toBeVisible({ timeout: 20000 })
+
+    await expect(page.locator('.toolbar [data-action="save"]')).toHaveCount(0)
+    await expect(page.locator('.toolbar .group.actions')).toHaveCount(0)
+    await expect(page.locator('.toolbar [aria-haspopup]').first()).toBeVisible()
+    await expect(page.locator('.btn-primary:visible')).toHaveText(['Save the merge'])
+
+    const takes = page.locator('.merge-actions > .merge-count ~ *')
+    await expect(takes).toHaveText([
+      'Yours',
+      'Theirs',
+      'Both',
+      'Neither',
+      '',
+      'All yours',
+      'All theirs'
+    ])
+    const rule = page.locator('.merge-actions .divider')
+    await expect(rule).toHaveCount(1)
+    const [neither, ruled, allYours] = await Promise.all([
+      boxOf(page.getByTestId('merge-take-neither')),
+      boxOf(rule),
+      boxOf(page.getByTestId('merge-all-ours'))
+    ])
+    expect(ruled.width).toBe(1)
+    expect(ruled.height).toBe(20)
+    expect(ruled.x).toBeGreaterThan(neither.x + neither.width)
+    expect(allYours.x).toBeGreaterThan(ruled.x + ruled.width)
+    await expect(page.locator('.merge-head')).toHaveText([
+      /^\s*Yours/,
+      /^\s*Result\s*edit here\s*$/,
+      /^\s*Theirs/
+    ])
+  } finally {
+    await app.close().catch(() => undefined)
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('takes a side, then lets the reader type the answer neither side had', async () => {
   const { dir, file } = conflictedRepo()
   const profileDir = freshProfileDir()

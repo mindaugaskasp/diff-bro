@@ -83,6 +83,7 @@ onBeforeUnmount(() => editor?.dispose())
         <span class="add">{{ $t('count.added', store.stats.additions) }}</span> ·
         <span class="del">{{ $t('count.removed', store.stats.deletions) }}</span>
       </span>
+      <slot name="origin" />
       <span v-if="changeCount > 0" class="band-end change-steps">
         <button
           class="btn btn-square change-step"

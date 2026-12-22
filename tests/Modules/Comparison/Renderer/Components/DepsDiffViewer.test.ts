@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { type VNode, h } from 'vue'
 import DepsDiffViewer from '../../../../../src/Modules/Comparison/Renderer/Components/DepsDiffViewer.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
 import { type Desk, openDesk } from './viewerDesk'
@@ -38,7 +39,17 @@ function deskWith(left: Pins, right: Pins): Desk {
 
 const textOf = (element: Element): string => element.textContent.replaceAll(/\s+/g, ' ').trim()
 
+const ORIGIN = { slots: { origin: (): VNode => h('i', { class: 'origin' }, 'from Ana') } }
+
 describe('DepsDiffViewer', () => {
+  it('seats what the shell says of where the diff came from in its band, ahead of the band’s end', () => {
+    const { desk } = deskWith({ direct: { vue: '3.4.0' } }, { direct: { vue: '3.5.0' } })
+    const viewer = mountComponent(DepsDiffViewer, { desk }, ORIGIN)
+    expect(viewer.find('.status-band > .origin').nextElementSibling?.className).toContain(
+      'band-end'
+    )
+  })
+
   it('draws nothing for sides that are no pair of lockfiles', () => {
     const { desk } = openDesk()
     expect(mountComponent(DepsDiffViewer, { desk }).root.querySelector('.deps-diff')).toBeNull()

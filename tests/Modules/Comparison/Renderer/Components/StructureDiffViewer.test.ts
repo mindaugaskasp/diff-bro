@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { type VNode, h } from 'vue'
 import StructureDiffViewer from '../../../../../src/Modules/Comparison/Renderer/Components/StructureDiffViewer.vue'
 import { fileAt } from '../../../../Characterisation/Comparison/storeSubject'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
@@ -20,7 +21,17 @@ const keys = (count: number): string =>
     )
   )
 
+const ORIGIN = { slots: { origin: (): VNode => h('i', { class: 'origin' }, 'from Ana') } }
+
 describe('StructureDiffViewer', () => {
+  it('seats what the shell says of where the diff came from in its band, ahead of the band’s end', () => {
+    const { desk } = deskWith('{"a":1}', '{"a":2}')
+    const viewer = mountComponent(StructureDiffViewer, { desk }, ORIGIN)
+    expect(viewer.find('.status-band > .origin').nextElementSibling?.className).toContain(
+      'band-end'
+    )
+  })
+
   it('says documents holding the same data are identical', () => {
     const { desk } = deskWith('{"a":1}', '{ "a": 1 }')
     const viewer = mountComponent(StructureDiffViewer, { desk })
