@@ -28,10 +28,9 @@ function routeOver(refusal?: StageError): {
       sweep: (): Promise<void> => Promise.resolve()
     },
     pasteboard: {
-      text: (): string => '',
-      putText: (): void => undefined,
-      clear: (): void => undefined,
-      putFlavour: (): void => undefined
+      text: (): Promise<string> => Promise.resolve(''),
+      putText: (): Promise<void> => Promise.resolve(),
+      putFlavours: (): Promise<void> => Promise.resolve()
     },
     runProgram: (): Promise<void> => Promise.resolve(),
     environment: (): Record<string, string> => ({})

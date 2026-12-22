@@ -1,6 +1,6 @@
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   HOME,
   closeRouting,
@@ -301,7 +301,9 @@ describe('the verbs main answers itself', () => {
     rendererReady(page)
     world.clipboardText = 'copied text'
     routing.routeCliArgv([EXE, 'clipboard', 'save'], '/work')
-    expect(commandsSent(page)).toEqual([{ name: 'clipboard-save', text: 'copied text' }])
+    await vi.waitFor(() => {
+      expect(commandsSent(page)).toEqual([{ name: 'clipboard-save', text: 'copied text' }])
+    })
   })
 
   it('holds `backup`’s destination in main, where the zip alone reads it', async () => {

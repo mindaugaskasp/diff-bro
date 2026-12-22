@@ -52,18 +52,7 @@ function textToolsPortsOf(legacy: LegacyMain): TextToolsPorts {
 
 function clipboardPortsOf(legacy: LegacyMain): ClipboardPorts {
   return {
-    pasteboard: {
-      text: () => legacy.clipboard.readText(),
-      putText: (text): void => {
-        legacy.clipboard.writeText(text)
-      },
-      clear: (): void => {
-        legacy.clipboard.clear()
-      },
-      putFlavour: (format, bytes): void => {
-        legacy.clipboard.writeBuffer(format, bytes)
-      }
-    },
+    pasteboard: legacy.clipboard,
     platform: process.platform,
     temporaryRoot: () => legacy.app.getPath('temp'),
     environment: () => process.env,

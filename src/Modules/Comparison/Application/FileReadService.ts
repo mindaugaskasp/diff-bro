@@ -49,7 +49,7 @@ export class FileReadService {
     const { gate, paths, files, desk } = this.ports
     const served: Served[] = []
     if (!desk.isPasteGesture(caller)) return served
-    for (const copied of desk.clipboardPaths().slice(0, MOST_CLIPBOARD_FILES)) {
+    for (const copied of (await desk.clipboardPaths()).slice(0, MOST_CLIPBOARD_FILES)) {
       const path = paths.canonical(copied)
       if (paths.isInProfile(path) || !(await files.isFile(path))) continue
       gate.allow(path)

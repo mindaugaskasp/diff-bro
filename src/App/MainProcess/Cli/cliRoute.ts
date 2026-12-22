@@ -124,7 +124,9 @@ const ROUTED_HERE: ReadonlyMap<string, (command: Command) => void> = new Map([
   [
     'clipboard-save',
     (command: Command): void => {
-      CLI_DELIVERY.deliver({ ...command, text: clipboard.readText() })
+      void clipboard.readText().then((text) => {
+        CLI_DELIVERY.deliver({ ...command, text })
+      })
     }
   ]
 ])

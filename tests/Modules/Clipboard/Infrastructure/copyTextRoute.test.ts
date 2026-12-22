@@ -8,12 +8,12 @@ const MEBIBYTE = 1024 * 1024
 function routeOver(): { answer: (request: unknown) => Promise<unknown>; put: string[] } {
   const put: string[] = []
   const { answer } = copyTextRoute({
-    text: (): string => '',
-    putText: (text): void => {
+    text: () => Promise.resolve(''),
+    putText: (text): Promise<void> => {
       put.push(text)
+      return Promise.resolve()
     },
-    clear: (): void => undefined,
-    putFlavour: (): void => undefined
+    putFlavours: () => Promise.resolve()
   })
   return { answer, put }
 }

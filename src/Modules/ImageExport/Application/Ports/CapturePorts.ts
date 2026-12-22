@@ -26,7 +26,7 @@ export interface Picture {
   readonly previewUrl: (size: Size | null, scaleFactor: number) => string
   readonly png: (scaleFactor: number) => Uint8Array
   // Onto the OS clipboard, as an image.
-  readonly copy: () => void
+  readonly copy: () => Promise<void>
 }
 
 export interface CapturePorts {

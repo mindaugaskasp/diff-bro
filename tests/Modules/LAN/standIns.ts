@@ -68,7 +68,7 @@ export function lanPortsOver(
       hostname: () => 'Test Box',
       run: () => Promise.reject(new Error('no program runs here'))
     },
-    clipboardText: () => '',
+    clipboardText: () => Promise.resolve(''),
     tellWindows: (channel, told): void => void seen.ports.told.push([channel, told]),
     log: (): void => undefined,
     reportFault: (message): void => void seen.ports.faults.push(message),

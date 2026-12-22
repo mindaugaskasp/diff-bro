@@ -25,9 +25,7 @@ async function newScript(app: ElectronApplication, page: Page, code: string): Pr
   await newSnippetButton(page).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
   await focusEditor(doc)
-  await app.evaluate(({ clipboard }, text) => {
-    clipboard.writeText(text)
-  }, SHEBANG + code)
+  await app.evaluate(({ clipboard }, text) => clipboard.writeText(text), SHEBANG + code)
   await page.keyboard.press('ControlOrMeta+v')
   await expect(doc.locator('.view-lines')).toContainText('python3')
   return doc

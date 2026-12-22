@@ -27,8 +27,7 @@ export class FileCopyService {
     if (this.ports.platform === 'win32') return this.copyPathWindows(path)
     const flavours = fileFlavours({ paths: [path], platform: this.ports.platform })
     if (flavours.length === 0) return err('unsupported')
-    this.ports.pasteboard.clear()
-    for (const { format, buffer } of flavours) this.ports.pasteboard.putFlavour(format, buffer)
+    await this.ports.pasteboard.putFlavours(flavours)
     return ok(null)
   }
 

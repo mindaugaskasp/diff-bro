@@ -1,10 +1,11 @@
-import { app, clipboard, dialog, ipcMain } from 'electron'
+import { app, dialog, ipcMain } from 'electron'
 import { stat } from 'node:fs/promises'
 import { hashBuffer, hashFile } from '../../../Modules/Comparison/index'
 import { appendLog } from '../ErrorLog/appendLog'
 import { BACKUP_ARCHIVE } from '../Backup/backupArchive'
 import { BACKUP_OFFER } from '../Backup/backupOffer'
 import { claudeLent } from '../Claude/claudeLent'
+import { SYSTEM_CLIPBOARD } from '../Clipboard/systemClipboard'
 import { CLI } from '../Cli/cli'
 import { CLI_ROUTE } from '../Cli/cliRoute'
 import { COMPARISON } from '../Comparison/comparison'
@@ -33,7 +34,7 @@ const lent = (): LegacyMain => ({
   comparison: COMPARISON,
   imageExport: IMAGE_EXPORT,
   dialog,
-  clipboard,
+  clipboard: SYSTEM_CLIPBOARD,
   app,
   cli: CLI,
   cliReady: CLI_ROUTE.rendererReady,

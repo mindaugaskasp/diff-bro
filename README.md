@@ -25,7 +25,8 @@
 
 ## Install
 
-[Windows, macOS and Linux installers](https://github.com/mindaugaskasp/diff-bro/releases/latest), or:
+[Windows, macOS and Linux installers](https://github.com/mindaugaskasp/diff-bro/releases/latest)
+(macOS 13 or later), or:
 
 ```bash
 brew tap mindaugaskasp/tap && brew install --cask diff-bro

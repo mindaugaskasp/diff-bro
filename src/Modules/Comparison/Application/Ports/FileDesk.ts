@@ -19,7 +19,7 @@ export interface FileDesk {
   // Tells the asking window its file is being read, so the pane can say so.
   readonly announceReading: (caller: unknown) => void
   // The files a file manager put on the clipboard.
-  readonly clipboardPaths: () => string[]
+  readonly clipboardPaths: () => Promise<string[]>
   // Whether the asking window's page just had the person's own paste key
   // press, seen by main as input, never as a request. Spent once asked.
   readonly isPasteGesture: (caller: unknown) => boolean

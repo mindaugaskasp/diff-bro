@@ -17,7 +17,10 @@ const MIN_HEIGHT = 640
 // toolbar past the window's own minimum width.
 function pinZoom(window: BrowserWindow): void {
   const contents = window.webContents
-  void contents.setVisualZoomLevelLimits(1, 1)
+  // Electron 45 rejects this before the page has a frame.
+  contents.on('dom-ready', () => {
+    void contents.setVisualZoomLevelLimits(1, 1)
+  })
   contents.setZoomFactor(1)
   contents.on('zoom-changed', () => {
     contents.setZoomFactor(1)

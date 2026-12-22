@@ -36,9 +36,7 @@ async function openScript(app: ElectronApplication, page: Page): Promise<void> {
   await newSnippetButton(page).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
   await focusEditor(doc)
-  await app.evaluate(({ clipboard }, text) => {
-    clipboard.writeText(text)
-  }, SCRIPT)
+  await app.evaluate(({ clipboard }, text) => clipboard.writeText(text), SCRIPT)
   await page.keyboard.press('ControlOrMeta+v')
   await expect(docActions(page).getByRole('button', { name: 'Run', exact: true })).toBeVisible()
 }

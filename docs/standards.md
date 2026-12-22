@@ -147,6 +147,32 @@ regression test from decoration.
    diagram desk sanitises every Mermaid drawing with it before
    `MermaidDiagram.vue`, the one file ESLint lets parse markup, adopts it.
 
+   **Electron 45.8.2, audited 2026-12-22** (from 42.11.18). The lockfile
+   changed in the `electron` entry alone: its dependencies (`@electron/get` 5,
+   `@electron-internal/extract-zip`, `@types/node`) were already 42's, both are
+   install-time only and neither is in `build/`, and no `hasInstallScript`
+   entry was added. `tests/e2e/App/Security/` passes on it, the offline launch
+   among them. What the three majors changed here:
+   - `clipboard` is the W3C API (44): every read and write is a promise, so
+     the ports that reach it are async, and all of it goes through
+     `src/App/MainProcess/Clipboard/systemClipboard.ts` or a plain
+     `readText`/`writeText`.
+   - The synchronous `safeStorage` calls are deprecated (45, removed in 46)
+     and are kept: the keychain ports wrap and unwrap exactly as on 42.
+     `eslint.config.ts` switches `no-deprecated` off for the three files that
+     call them. **46 needs the async API** (`isAsyncEncryptionAvailable`,
+     `encryptStringAsync`, `decryptStringAsync`) through async ports, here and
+     in `scripts/lib/seed/`, and that migration needs a verified read of
+     profiles written by earlier versions on macOS, Windows and a Linux
+     keyring. Two things measured on 45 in the container to start it from:
+     under Linux's `basic_text` the synchronous calls answer unavailable and
+     `encryptString` throws, and the async calls answer available with no
+     secret service at all, wrapping under Chromium's built-in key (a `v10`
+     tag).
+   - `setVisualZoomLevelLimits` rejects before the page has a frame (45), so
+     the main window pins it on `dom-ready`.
+   - macOS 13 is the minimum (44); the Homebrew cask says `:ventura`.
+
    **The TypeScript migration's tooling, audited 2026-12-10** (#291,
    `specs/2026-12-10-typescript-migration/plan.md`). "Clean audit" here means
    _adds no advisory_: the tree already carried 19 before these, and carries 19
@@ -265,22 +291,29 @@ regression test from decoration.
    **Copy as file** (`src/Modules/Clipboard`) stages bytes and puts the staged path on
    the clipboard; `clipboard:writeFile` takes **bytes and a display name, never a
    path**, so the renderer cannot name a file to stage, read one back, or learn
-   the staging directory. Windows cannot use `writeBuffer` at all: it is not
-   additive (each call REPLACES the clipboard, so the descriptor pair
-   `FileGroupDescriptorW` + `FileContents` can never coexist — verified, only the
-   last format survives), and the predefined `CF_HDROP` has no name to register,
-   so writing under that name mints a private format nothing outside the app can
-   paste. The `FileGroupDescriptorW`/`FileContents` route was tried and shipped
-   before this was understood; it does not work — do not restore it. Instead
-   Windows shells out to `powershell.exe … SetFileDropList`
+   the staging directory. Windows could not use Electron 43's `writeBuffer` at
+   all: it was not additive (each call REPLACED the clipboard, so the descriptor
+   pair `FileGroupDescriptorW` + `FileContents` could never coexist — verified,
+   only the last format survived), and the predefined `CF_HDROP` has no name to
+   register, so writing under that name minted a private format nothing outside
+   the app could paste. The `FileGroupDescriptorW`/`FileContents` route was tried
+   and shipped before this was understood; it does not work — do not restore it.
+   Instead Windows shells out to `powershell.exe … SetFileDropList`
    (`windowsFileDropListCommand`), which writes the genuine `CF_HDROP` the shell
    reads. That subprocess is fenced like any other sandbox exit: the path is
    computed in MAIN and passed by ENV (`DIFFBRO_CLIP_PATH`), NEVER interpolated
    into the constant `-EncodedCommand` script, so no renderer-supplied string
    reaches a command line; it opens no socket. It fails closed under Constrained
-   Language Mode (returns an error, never a half-written clipboard). The macOS and
-   freedesktop flavours still use `writeBuffer` because their format names ARE
-   registered and their last-written format is the one the file manager reads.
+   Language Mode (returns an error, never a half-written clipboard). Electron 44
+   rebuilt `clipboard` on the W3C API, where `text/uri-list` maps to `CF_HDROP`;
+   nobody has proven that on Windows, so the PowerShell route stays until
+   someone does. The macOS and freedesktop flavours go in ONE `ClipboardItem`,
+   each under `electron application/osclipboard;format="<native name>"`
+   (`src/App/MainProcess/Clipboard/systemClipboard.ts`): one `write` commits
+   every flavour together, and a second would replace the first. Read back on
+   Linux, the clipboard holds both `text/uri-list` and
+   `x-special/gnome-copied-files` (`tests/e2e/Modules/Clipboard/copyAsFile.spec.ts`);
+   the macOS pair is proven only by running that spec on a Mac.
    Staged copies live in a `0o700` directory under the OS
    temp dir, are pruned after 30 minutes, and are swept both on `will-quit` and
    on next launch — the second sweep because a crash skips the first, and a

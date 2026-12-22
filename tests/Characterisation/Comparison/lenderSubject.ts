@@ -54,6 +54,17 @@ export const world: World = {
   handlers: new Map()
 }
 
+// One clipboard item holding every flavour, a text one as its UTF-8 bytes.
+function heldItem(): object {
+  const held = new Map<string, Buffer>(world.clipboardBytes)
+  for (const [format, text] of world.clipboardText) held.set(format, Buffer.from(text, 'utf8'))
+  return {
+    types: [...held.keys()],
+    ['getType']: (type: string): Promise<Blob> =>
+      Promise.resolve(new Blob([new Uint8Array(held.get(type) ?? [])]))
+  }
+}
+
 function recordAsked(dialog: string, given: readonly unknown[]): void {
   const [parent, options] = given.length > 1 ? given : [null, given[0]]
   world.asked.push({ dialog, parent, options: (options ?? {}) as Fields })
@@ -69,8 +80,7 @@ vi.mock('electron', () => ({
     ['getAllWindows']: (): ShownWindow[] => world.windows
   },
   clipboard: {
-    ['read']: (format: string): string => world.clipboardText.get(format) ?? '',
-    ['readBuffer']: (format: string): Buffer => world.clipboardBytes.get(format) ?? Buffer.alloc(0)
+    read: (): Promise<object[]> => Promise.resolve([heldItem()])
   },
   dialog: {
     showOpenDialog: async (...given: unknown[]): Promise<Fields> => {

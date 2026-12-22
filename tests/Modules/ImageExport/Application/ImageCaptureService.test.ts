@@ -44,8 +44,9 @@ function serviceOver(given: Partial<Desk> = {}): { pictures: ImageCaptureService
           `${size ? 'small' : 'whole'} ${width.toString()}x${height.toString()}@${scale.toString()}`,
         png: (scale) =>
           new TextEncoder().encode(`png@${scale.toString()} of ${scaleFactor.toString()}`),
-        copy: (): void => {
+        copy: (): Promise<void> => {
           desk.copied.push(picture)
+          return Promise.resolve()
         }
       }
       return picture
@@ -150,9 +151,9 @@ describe('ImageCaptureService.appendSlice and stitch', () => {
 describe('ImageCaptureService.copy, save and forget', () => {
   it('copies the picture last taken, and has none before one is', async () => {
     const { pictures, desk } = serviceOver()
-    expect(pictures.copy()).toEqual(err('nothing-captured'))
+    expect(await pictures.copy()).toEqual(err('nothing-captured'))
     await pictures.capture(PANE, CALLER)
-    expect(pictures.copy()).toEqual(ok(null))
+    expect(await pictures.copy()).toEqual(ok(null))
     expect(desk.copied).toHaveLength(1)
   })
 
@@ -177,7 +178,7 @@ describe('ImageCaptureService.copy, save and forget', () => {
     await pictures.capture(PANE, CALLER)
     await pictures.appendSlice({ rect: PANE, isFirst: true }, CALLER)
     pictures.forget()
-    expect([pictures.copy(), pictures.stitch(CALLER)]).toEqual([
+    expect([await pictures.copy(), pictures.stitch(CALLER)]).toEqual([
       err('nothing-captured'),
       err('empty')
     ])

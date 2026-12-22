@@ -50,18 +50,21 @@ interface RawFlavours {
 // raw flavours are read out of the real OS clipboard and decoded here.
 const readBackPaths = async (app: ElectronApplication): Promise<string[]> => {
   if (process.platform === 'win32') return shellDropList()
-  const raw: RawFlavours = await app.evaluate(({ clipboard }) => {
-    const flavour = (format: string): string => {
-      try {
-        return clipboard.readBuffer(format).toString('utf8')
-      } catch {
-        return ''
+  const raw: RawFlavours = await app.evaluate(async ({ clipboard }) => {
+    const entries = await clipboard.read()
+    const flavour = async (format: string): Promise<string> => {
+      const native = `electron application/osclipboard;format="${format}"`
+      for (const entry of entries) {
+        const type = entry.types.find((held) => held === format || held === native)
+        const held = type === undefined ? null : await entry.getType(type)
+        if (held instanceof Blob) return held.text()
       }
+      return ''
     }
     return {
-      plist: flavour('NSFilenamesPboardType'),
-      uris: flavour('text/uri-list'),
-      gnome: flavour('x-special/gnome-copied-files')
+      plist: await flavour('NSFilenamesPboardType'),
+      uris: await flavour('text/uri-list'),
+      gnome: await flavour('x-special/gnome-copied-files')
     }
   })
   const fromPlist = [...raw.plist.matchAll(/<string>([\s\S]*?)<\/string>/g)].map(

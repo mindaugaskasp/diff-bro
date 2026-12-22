@@ -1,6 +1,7 @@
-import { BrowserWindow, type FileFilter, clipboard, dialog } from 'electron'
+import { BrowserWindow, type FileFilter, dialog } from 'electron'
 import { clipboardFilePaths } from '../../../Modules/Clipboard/index'
 import type { ComparisonPorts } from '../../../Modules/Comparison/index'
+import { SYSTEM_CLIPBOARD } from '../Clipboard/systemClipboard'
 import { exportTarget } from '../../../Modules/ImageExport/index'
 import { fieldOf } from '../Legacy/fieldOf'
 import { pageMatcherOf } from '../Window/pageMatcherOf'
@@ -67,11 +68,7 @@ export const COMPARISON_DESK: Desk = {
   saveFile,
   isLargeLoadConfirmed,
   announceReading,
-  clipboardPaths: () =>
-    clipboardFilePaths({
-      textOf: (format) => clipboard.read(format),
-      bytesOf: (format) => clipboard.readBuffer(format)
-    }),
+  clipboardPaths: async () => clipboardFilePaths(SYSTEM_CLIPBOARD.flavours()),
   isPasteGesture: (caller) => PASTE_GESTURES.hasFreshPaste(fieldOf(caller, 'sender')),
   sizeLimitMb: (fileType) => fieldOf(VAULT.settings()['fileSizeLimitsMb'], fileType),
   exportTarget

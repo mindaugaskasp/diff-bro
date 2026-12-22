@@ -69,9 +69,7 @@ test('Copy pressed with no name says so in red, copies nothing and moves nothing
   app,
   page
 }) => {
-  await app.evaluate(({ clipboard }) => {
-    clipboard.writeText('untouched')
-  })
+  await app.evaluate(({ clipboard }) => clipboard.writeText('untouched'))
   await openKeys(page)
   await page.locator('.keys-panel').getByRole('button', { name: 'Share my key' }).click()
   const dialog = page.getByRole('dialog', { name: 'Share my public key' })
@@ -117,9 +115,7 @@ test('a second key with a name already in use is offered a distinct one', async 
   const confirmDialog = page.getByRole('dialog', { name: 'Add Trusted Key' })
   const add = async (): Promise<void> => {
     const text = encodePublicKey({ ...realKey(), format: KEY_FORMAT, label: 'Alex' })
-    await app.evaluate(({ clipboard }, copied) => {
-      clipboard.writeText(copied)
-    }, text)
+    await app.evaluate(({ clipboard }, copied) => clipboard.writeText(copied), text)
     await paste.click()
     await expect(confirmDialog).toBeVisible()
   }

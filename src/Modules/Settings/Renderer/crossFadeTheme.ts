@@ -28,5 +28,6 @@ export function crossFadeTheme(theme: string, show: () => void): void {
   const release = (): void => {
     if (latest.fade === fade) document.body.removeAttribute(SWITCHING)
   }
+  fade.ready.catch(release)
   fade.finished.then(release, release)
 }

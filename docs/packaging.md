@@ -161,7 +161,7 @@ has no callers), so every cask install is quarantined. That makes the ad-hoc
 signature from `resetAdHocDarwinSignature` load-bearing: without it, clearing
 quarantine does not rescue the app.
 
-The cask declares `depends_on arch: :arm64` and `depends_on macos: :monterey`
+The cask declares `depends_on arch: :arm64` and `depends_on macos: :ventura`
 (a bare symbol is Homebrew's ">=" form) to match the arm64-only DMG and the
 app's `LSMinimumSystemVersion`, so `brew install` fails fast on an unsupported
 Mac. Without the `macos` stanza `brew audit` crashes outright. Validate a

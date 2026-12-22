@@ -61,8 +61,8 @@ function sourceOf(
   texts: Readonly<Record<string, string>> = {}
 ): FlavourSource {
   return {
-    textOf: (format) => texts[format] ?? '',
-    bytesOf: (format) => buffers[format] ?? NOTHING
+    bytesOf: (format) =>
+      Promise.resolve(buffers[format] ?? Buffer.from(texts[format] ?? '', 'utf8'))
   }
 }
 
@@ -184,42 +184,41 @@ describe('paths read from a Windows drop', () => {
 
 describe('the files on a clipboard', () => {
   // Plain copied text must keep going to the paste flow.
-  it('is empty when the clipboard holds only text, or throws on every read', () => {
-    expect(clipboardFilePaths(sourceOf({}, { 'text/plain': 'a.txt\nb.txt' }))).toEqual([])
-    expect(clipboardFilePaths(sourceOf({}))).toEqual([])
+  it('is empty when the clipboard holds only text, or throws on every read', async () => {
+    await expect(
+      clipboardFilePaths(sourceOf({}, { 'text/plain': 'a.txt\nb.txt' }))
+    ).resolves.toEqual([])
+    await expect(clipboardFilePaths(sourceOf({}))).resolves.toEqual([])
     const broken: FlavourSource = {
-      textOf: () => {
-        throw new Error('no such format')
-      },
-      bytesOf: () => {
-        throw new Error('no such format')
-      }
+      bytesOf: () => Promise.reject(new Error('no such format'))
     }
-    expect(clipboardFilePaths(broken)).toEqual([])
+    await expect(clipboardFilePaths(broken)).resolves.toEqual([])
   })
 
-  it('prefers the uri-list, as a buffer and then as text', () => {
+  it('prefers the uri-list', async () => {
     const uriLines = Buffer.from('file:///tmp/a.txt\nfile:///tmp/b.txt\n')
-    expect(
+    await expect(
       clipboardFilePaths(sourceOf({ 'text/uri-list': uriLines, NSFilenamesPboardType: MAC_BPLIST }))
-    ).toEqual(['/tmp/a.txt', '/tmp/b.txt'])
-    expect(
+    ).resolves.toEqual(['/tmp/a.txt', '/tmp/b.txt'])
+    await expect(
       clipboardFilePaths(sourceOf({}, { 'text/uri-list': 'file:///C:/Users/me/a.txt\r\n' }))
-    ).toEqual(['C:/Users/me/a.txt'])
+    ).resolves.toEqual(['C:/Users/me/a.txt'])
   })
 
   // macOS lists text/uri-list and serves nothing for it.
-  it('falls past an empty flavour to the one holding the files', () => {
-    expect(clipboardFilePaths(sourceOf({ NSFilenamesPboardType: MAC_BPLIST }))).toEqual(MAC_PATHS)
-    expect(
+  it('falls past an empty flavour to the one holding the files', async () => {
+    await expect(
+      clipboardFilePaths(sourceOf({ NSFilenamesPboardType: MAC_BPLIST }))
+    ).resolves.toEqual(MAC_PATHS)
+    await expect(
       clipboardFilePaths(
         sourceOf({ NSFilenamesPboardType: Buffer.from('<string>/Users/me/a.txt</string>') })
       )
-    ).toEqual(['/Users/me/a.txt'])
+    ).resolves.toEqual(['/Users/me/a.txt'])
   })
 
-  it('falls back to the Apple URL flavour, then to the single file URL', () => {
-    expect(
+  it('falls back to the Apple URL flavour, then to the single file URL', async () => {
+    await expect(
       clipboardFilePaths(
         sourceOf({
           'Apple URL pasteboard type': Buffer.from(
@@ -227,18 +226,20 @@ describe('the files on a clipboard', () => {
           )
         })
       )
-    ).toEqual(['/tmp/a b.txt'])
-    expect(clipboardFilePaths(sourceOf({}, { 'public.file-url': 'file:///tmp/a.txt' }))).toEqual([
-      '/tmp/a.txt'
-    ])
+    ).resolves.toEqual(['/tmp/a b.txt'])
+    await expect(
+      clipboardFilePaths(sourceOf({}, { 'public.file-url': 'file:///tmp/a.txt' }))
+    ).resolves.toEqual(['/tmp/a.txt'])
   })
 
-  it('prefers a Windows drop over the single-path fallback', () => {
+  it('prefers a Windows drop over the single-path fallback', async () => {
     const single = Buffer.from('C:\\only.txt\0', 'utf16le')
-    expect(
+    await expect(
       clipboardFilePaths(sourceOf({ CF_HDROP: dropFiles(WINDOWS_PATHS), FileNameW: single }))
-    ).toEqual(WINDOWS_PATHS)
-    expect(clipboardFilePaths(sourceOf({ FileNameW: single }))).toEqual(['C:\\only.txt'])
+    ).resolves.toEqual(WINDOWS_PATHS)
+    await expect(clipboardFilePaths(sourceOf({ FileNameW: single }))).resolves.toEqual([
+      'C:\\only.txt'
+    ])
   })
 })
 

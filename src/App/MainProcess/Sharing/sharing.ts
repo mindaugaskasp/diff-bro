@@ -21,9 +21,7 @@ export const SHARING = startSharing({
   desktop: {
     ...FILE_KIND_DIALOGS,
     clipboardText: () => clipboard.readText(),
-    copyText: (text): void => {
-      clipboard.writeText(text)
-    },
+    copyText: (text) => clipboard.writeText(text),
     canRead: (path) => COMPARISON.mayReadPath(path)
   },
   addresses: { isValid: isValidEmail, normalizedEmail: normalizeEmail },

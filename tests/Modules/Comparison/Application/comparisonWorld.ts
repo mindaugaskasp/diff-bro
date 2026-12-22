@@ -92,7 +92,7 @@ export const deskOver = (world: World): FileDesk => ({
   announceReading: (caller): void => {
     world.announced.push(caller)
   },
-  clipboardPaths: () => world.clipboardPaths,
+  clipboardPaths: () => Promise.resolve(world.clipboardPaths),
   isPasteGesture: (caller): boolean => {
     world.asked.push(['paste gesture', caller])
     return world.isPasteGesture

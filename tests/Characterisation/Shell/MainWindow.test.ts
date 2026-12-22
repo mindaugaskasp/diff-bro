@@ -75,10 +75,12 @@ describe('the main window’s zoom', () => {
   it('is pinned at 1, and put back every time Chromium changes it', async () => {
     const shell = await launchShell()
     const page = shell.window.createWindow().webContents
-    expect(page.sent).toEqual(['zoom limits', 'zoom factor'])
+    expect(page.sent).toEqual(['zoom factor'])
+    emit(page, 'dom-ready')
+    expect(page.sent).toEqual(['zoom factor', 'zoom limits'])
     emit(page, 'zoom-changed', {}, 'in')
     emit(page, 'zoom-changed', {}, 'out')
-    expect(page.sent).toEqual(['zoom limits', 'zoom factor', 'zoom factor', 'zoom factor'])
+    expect(page.sent).toEqual(['zoom factor', 'zoom limits', 'zoom factor', 'zoom factor'])
   })
 })
 

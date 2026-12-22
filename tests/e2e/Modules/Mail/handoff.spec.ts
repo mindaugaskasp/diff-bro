@@ -355,9 +355,7 @@ const pickersOpened = (app: ElectronApplication): Promise<unknown> =>
   })
 
 async function copyToClipboard(app: ElectronApplication, text: string): Promise<void> {
-  await app.evaluate(({ clipboard }, copied) => {
-    clipboard.writeText(copied)
-  }, text)
+  await app.evaluate(({ clipboard }, copied) => clipboard.writeText(copied), text)
 }
 
 test('Email opens an UNADDRESSED draft carrying the fingerprint, key staged for pasting', async () => {

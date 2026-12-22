@@ -16,7 +16,7 @@ describe('pairingRoutes before sharing has started', () => {
   ])('answers %s with no request', async (name, request) => {
     const routes = pairingRoutes(
       () => null,
-      () => ''
+      () => Promise.resolve('')
     )
     expect(await answerOf(routes, name, request)).toEqual({ ok: false, error: 'no-request' })
   })

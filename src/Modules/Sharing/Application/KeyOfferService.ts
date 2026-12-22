@@ -56,7 +56,7 @@ export class KeyOfferService {
   // app can be offered. A window never supplies the text.
   public async clipboardKey(): Promise<Offered> {
     const { desktop, reader } = this.ports
-    return this.offerFrom(() => reader.keyIn(desktop.clipboardText()), 'no-key')
+    return this.offerFrom(async () => reader.keyIn(await desktop.clipboardText()), 'no-key')
   }
 
   // The fingerprint is recomputed from the key material: a window's is never

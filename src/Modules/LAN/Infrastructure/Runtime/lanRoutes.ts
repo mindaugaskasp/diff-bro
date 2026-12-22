@@ -15,7 +15,7 @@ import { pairingRoutes } from '../Pairing/pairingRoutes'
 
 export interface RouteDeps {
   readonly sharing: SharingService<Runtime>
-  readonly clipboardText: () => string
+  readonly clipboardText: () => Promise<string>
   readonly tellWindows: (channel: 'lan:itemsChanged', told: null) => void
 }
 

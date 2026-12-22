@@ -6,9 +6,9 @@ export const asset = (version: string): string => `diff-bro-v${version}.dmg`
 const ASSET_TEMPLATE = 'diff-bro-v#{version}.dmg'
 
 // Mirrors Electron's LSMinimumSystemVersion; bump with the Electron major or `brew audit` fails.
-const ELECTRON_MAJOR = '42'
-const MIN_MACOS = '12.0'
-const MIN_MACOS_SYMBOL = 'monterey'
+const ELECTRON_MAJOR = '45'
+const MIN_MACOS = '13.0'
+const MIN_MACOS_SYMBOL = 'ventura'
 
 export interface CaskRelease {
   readonly version: string
