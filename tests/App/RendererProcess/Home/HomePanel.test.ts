@@ -149,8 +149,8 @@ describe('HomePanel, the library', () => {
 
   it('finds a row by the kind, the format and the tags it shows, and a tool by its name', async () => {
     const entries = [
-      savedDiffOf('Config', { format: 'json' }),
-      savedDiffOf('Notes', { tags: ['json-schema'] }),
+      savedDiffOf('Config', { format: 'json', createdAt: 2000 }),
+      savedDiffOf('Notes', { tags: ['json-schema'], createdAt: 1000 }),
       savedDiffOf('From Ana', { from: 'Ana', favorite: true }),
       savedDiffOf('Plain')
     ]

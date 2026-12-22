@@ -88,3 +88,15 @@ The five default roles, each label named after its role. See `docs/agents/triage
 ### Domain docs
 
 Single-context: `docs/glossary.md`, with decisions in each spec's Decisions table. See `docs/agents/domain.md`.
+
+## graphify
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+Rules:
+
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- The graph is committed, and `.github/workflows/graph.yml` rebuilds it on every push to `main` (code only, no API cost). Never commit a change to `graphify-out/` from a branch: two branches that both rewrite `graph.json` cannot be merged. `graphify update .` is fine for local work; `git restore graphify-out` before committing.
+- `graph.json` is rewritten whole on every build, so the large diff in the bot's commit is expected.
