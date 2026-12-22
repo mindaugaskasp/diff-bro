@@ -4,7 +4,8 @@ import { isLive } from '../Domain/isLive'
 import type { SavedDiff } from '../Domain/SavedDiff'
 import { savedDiffsFrom } from '../Domain/savedDiffsFrom'
 import { untitledDiff } from './untitledDiff'
-import type { GroupActions, Self, VaultStorePorts } from './VaultStore'
+import type { GroupActions, Self } from './VaultStore'
+import type { VaultStorePorts } from './VaultStorePorts'
 
 type Readers = Pick<
   GroupActions,

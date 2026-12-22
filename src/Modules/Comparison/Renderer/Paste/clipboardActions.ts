@@ -1,6 +1,7 @@
 import { sideName } from '../../Domain/Side/sideName'
-import type { LoadedSide, SideName } from '../ComparisonStore/ComparisonState'
+import type { SideName } from '../ComparisonStore/ComparisonState'
 import type { ClipboardActions, ComparisonSelf } from '../ComparisonStore/ComparisonStore'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
 
 // A pasted side has no path, so it is never read again from disk.
 const pastedSide = (side: SideName, text: string): LoadedSide => ({

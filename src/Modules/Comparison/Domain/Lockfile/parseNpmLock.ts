@@ -1,5 +1,6 @@
-import type { LockPackage, ParsedLock } from './Lock'
 import { recordOf } from '../Record/recordOf'
+import type { LockPackage } from './LockPackage'
+import type { ParsedLock } from './ParsedLock'
 
 const DEP_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies']
 const NODE_MODULES = 'node_modules/'

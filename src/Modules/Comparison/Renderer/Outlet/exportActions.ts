@@ -2,8 +2,9 @@ import { t } from '../../../../Shared/Ui/Locale/t'
 import { comparedSides } from '../../Domain/Side/comparedSides'
 import { diffToHtml } from '../../Domain/Patch/diffToHtml'
 import { STREAMED_LIMITS } from '../../Domain/Toolbar/streamedLimits'
-import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { ComparisonSelf, OutletActions } from '../ComparisonStore/ComparisonStore'
+import type { ComparisonSelf } from '../ComparisonStore/ComparisonStore'
+import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonStorePorts'
+import type { OutletActions } from '../ComparisonStore/OutletActions'
 
 type Exporting = Pick<OutletActions, 'exportDiff' | 'exportChangeRegister'>
 

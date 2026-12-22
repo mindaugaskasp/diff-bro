@@ -3,13 +3,9 @@ import { TextCryptError, type TextCryptErrorCode } from '../Domain/TextCrypt/Tex
 import { envelopeOf } from './envelopeOf'
 import { keyMaterialBytes } from './keyMaterialBytes'
 import type { KeyDeriver } from '../../../Shared/Ports/KeyDeriver'
-import type { SealedText, TextCipher } from './Ports/TextCipher'
-
-export interface RawKeyRequest {
-  readonly ciphertext: string
-  readonly key: string
-  readonly iv: string
-}
+import type { TextCipher } from './Ports/TextCipher'
+import type { SealedText } from './Ports/SealedText'
+import type { RawKeyRequest } from './RawKeyRequest'
 
 const KEY_BYTES = 32
 const BLOCK_BYTES = 16

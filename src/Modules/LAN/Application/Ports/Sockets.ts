@@ -1,24 +1,7 @@
-import type { Sighting } from '../../Domain/Peer/Peer'
-import type { ConnectionHandlers } from './Connection'
-
-// What this computer says of itself, or null while it is hidden.
-export interface Presence {
-  readonly name: string
-  readonly port: number
-}
-
-export interface Listener {
-  // Null when no address could be bound.
-  readonly port: number | null
-  close(): Promise<unknown>
-}
-
-// A peer as discovery heard it: where it is reached, and where its packet came from.
-export interface Heard extends Sighting {
-  readonly source: string
-  readonly addr?: string | undefined
-}
-
+import type { ConnectionHandlers } from './ConnectionHandlers'
+import type { Heard } from './Heard'
+import type { Listener } from './Listener'
+import type { Presence } from './Presence'
 export interface Discovery {
   announce(): Promise<unknown>
   query(): Promise<unknown>

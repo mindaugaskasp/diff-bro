@@ -1,5 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto'
-import type { CbcInput, SealedText, TextCipher } from '../Application/Ports/TextCipher'
+import type { CbcInput, TextCipher } from '../Application/Ports/TextCipher'
+import type { SealedText } from '../Application/Ports/SealedText'
 
 const SALT_BYTES = 16
 const GCM_IV_BYTES = 12

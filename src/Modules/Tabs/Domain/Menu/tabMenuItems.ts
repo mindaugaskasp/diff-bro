@@ -1,12 +1,6 @@
 import { TAB_MENU_ACTIONS } from './tabMenuActions'
 import { type TabMenuAction, tabsClosedBy } from '../Closing/tabsClosedBy'
-
-export interface TabMenuItem {
-  readonly action?: TabMenuAction
-  readonly labelKey?: string
-  readonly isEnabled?: boolean
-  readonly isSeparator?: boolean
-}
+import type { TabMenuItem } from './TabMenuItem'
 
 const LABEL_KEYS: Readonly<Record<TabMenuAction, string>> = {
   close: 'tabMenu.close',

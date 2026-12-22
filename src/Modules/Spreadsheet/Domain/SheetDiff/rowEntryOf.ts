@@ -1,9 +1,11 @@
 import { comparableCell } from '../Tolerance/comparableCell'
 import { metaAt } from '../Sheet/metaAt'
-import type { SheetRow } from '../Sheet/Sheet'
-import type { AlignedRow, MetaIndex, RowEntry } from './SheetDiff'
+import type { MetaIndex } from './SheetDiff'
 import type { ComparableCell } from '../Tolerance/TaggedCell'
 import type { TolerancePolicy } from '../Tolerance/TolerancePolicy'
+import type { SheetRow } from '../Sheet/SheetRow'
+import type { AlignedRow } from './AlignedRow'
+import type { RowEntry } from './RowEntry'
 
 interface DisplayedPair {
   readonly display: number

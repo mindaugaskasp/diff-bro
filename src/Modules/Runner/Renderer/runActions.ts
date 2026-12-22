@@ -1,6 +1,7 @@
 import type { RunnerClient } from '../Contract/RunnerClient'
 import type { RunState } from '../Domain/Report/RunState'
-import type { RunActions, Self, StartReply, StartRequest } from './RunnerStore'
+import type { RunActions, Self, StartReply } from './RunnerStore'
+import type { StartRequest } from './StartRequest'
 
 type Starting = Pick<RunActions, 'start' | 'bindStartReply'>
 type Ending = Pick<RunActions, 'stop' | 'clear' | 'close' | 'drop' | 'endUnstarted'>

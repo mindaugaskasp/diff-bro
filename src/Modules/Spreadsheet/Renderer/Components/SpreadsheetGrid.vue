@@ -2,8 +2,11 @@
 import { cellText } from '../../Domain/Sheet/cellText'
 import { columnName } from '../../Domain/Formula/columnName'
 import { metaAt } from '../../Domain/Sheet/metaAt'
-import type { CellMeta, SheetRow } from '../../Domain/Sheet/Sheet'
-import type { AlignedColumn, MetaIndex, RowEntry } from '../../Domain/SheetDiff/SheetDiff'
+import type { MetaIndex } from '../../Domain/SheetDiff/SheetDiff'
+import type { CellMeta } from '../../Domain/Sheet/CellMeta'
+import type { SheetRow } from '../../Domain/Sheet/SheetRow'
+import type { AlignedColumn } from '../../Domain/SheetDiff/AlignedColumn'
+import type { RowEntry } from '../../Domain/SheetDiff/RowEntry'
 
 const props = withDefaults(
   defineProps<{

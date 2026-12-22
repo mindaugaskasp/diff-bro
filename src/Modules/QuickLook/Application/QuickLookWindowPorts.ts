@@ -1,5 +1,5 @@
 import type { Result } from '../../../Shared/Kernel/Result'
-import type { Size } from '../Domain/Geometry'
+import type { Size } from '../Domain/Size'
 
 // The launcher's window and its global shortcut, as the platform keeps them.
 export interface QuickLookWindowPorts {

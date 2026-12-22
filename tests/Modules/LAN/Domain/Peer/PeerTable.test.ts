@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Sighting } from '../../../../../src/Modules/LAN/Domain/Peer/Peer'
 import { PeerTable } from '../../../../../src/Modules/LAN/Domain/Peer/PeerTable'
+import type { Sighting } from '../../../../../src/Modules/LAN/Domain/Peer/Sighting'
 
 const SELF = 'ff'.repeat(16)
 const ANA = 'ab'.repeat(16)

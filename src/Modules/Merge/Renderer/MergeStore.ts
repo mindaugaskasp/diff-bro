@@ -1,7 +1,6 @@
 import type { StoreDefinition } from 'pinia'
 import type { MergeClient } from '../Contract/MergeClient'
-import type { Region } from '../Domain/Region/Region'
-import type { Span } from '../Domain/Pane/Span'
+import type { MergeState } from './MergeState'
 
 // What main delivers for a merge: the conflicted text, and the sides, the
 // names and the place in the walk when git has them.
@@ -15,29 +14,6 @@ export interface MergeShown {
   readonly ['base']?: string | null | undefined
   readonly oursName?: string | undefined
   readonly theirsName?: string | undefined
-}
-
-export interface MergeState {
-  isOpen: boolean
-  fileName: string
-  position: number
-  total: number
-  // The branches the two sides come from; empty when git cannot name them.
-  oursName: string
-  theirsName: string
-  // The editable middle pane, free of markers from the moment it opens.
-  merged: string
-  // Where each region opens: the panes anchor their decorations here.
-  regionSpans: Span[]
-  ours: string
-  theirs: string
-  ancestor: string | null
-  regions: Region[]
-  error: '' | 'unreadable' | 'write-failed'
-  hasMixedEndings: boolean
-  isSaved: boolean
-  // The region the reader is on.
-  at: number
 }
 
 export interface MergeActions {

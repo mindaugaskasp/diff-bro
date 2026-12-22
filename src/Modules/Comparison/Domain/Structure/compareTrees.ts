@@ -5,7 +5,8 @@ import { isTreeMap } from './isTreeMap'
 import { MAX_TREE_DEPTH } from './maxTreeDepth'
 import { pushSubtree } from './pushSubtree'
 import { renderLeaf } from './renderLeaf'
-import { type Slot, slotAt } from './slotAt'
+import { slotAt } from './slotAt'
+import type { Slot } from './Slot'
 
 const MISSING = Symbol('missing')
 

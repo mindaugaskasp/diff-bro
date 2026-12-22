@@ -1,10 +1,10 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { QuickLookRow } from '../Domain/QuickLookRow'
 import type { ConvertTool } from './ConvertTool'
-import type { CardSizeState } from './useCardSize'
 import type { DiscardGuard } from './useDiscardGuard'
 import type { useComposeSheet } from './useComposeSheet'
 import type { CopyCue } from './useLauncherHandoff'
+import type { CardSizeState } from './CardSizeState'
 
 export interface Launcher {
   readonly query: Ref<string>

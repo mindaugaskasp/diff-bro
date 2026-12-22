@@ -1,7 +1,8 @@
 import { oneSidedDiff } from './oneSidedDiff'
 import type { Sheet } from '../Sheet/Sheet'
-import type { DiffChoices, SheetDiff } from './SheetDiff'
+import type { SheetDiff } from './SheetDiff'
 import { SheetDiffFactory } from './SheetDiffFactory'
+import type { DiffChoices } from './DiffChoices'
 
 // The left file's sheets in their order, then the ones only the right has.
 export function diffSheets(

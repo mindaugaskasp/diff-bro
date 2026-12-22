@@ -3,8 +3,8 @@ import { effectiveLanguage } from '../../Domain/Language/effectiveLanguage'
 import { promptVars } from '../../Domain/Template/promptVars'
 import type { SnippetEntry } from '../../Domain/Library/SnippetEntry'
 import { cleanName } from './cleanName'
-import type { Box } from '../Library/SnippetDesk'
-import type { NewSnippet } from '../Library/SnippetStore'
+import type { Box } from '../Library/Box'
+import type { NewSnippet } from '../Library/NewSnippet'
 
 export interface Sealed {
   // What the box is bound to, which never changes.

@@ -1,7 +1,8 @@
 import type { EditStep } from './EditStep'
 import { editSteps } from './editSteps'
 import { pairedColumns } from './pairedColumns'
-import type { AlignedColumn, Rows } from '../SheetDiff/SheetDiff'
+import type { Rows } from '../SheetDiff/SheetDiff'
+import type { AlignedColumn } from '../SheetDiff/AlignedColumn'
 
 export interface ColumnPairing {
   readonly columns: readonly AlignedColumn[]

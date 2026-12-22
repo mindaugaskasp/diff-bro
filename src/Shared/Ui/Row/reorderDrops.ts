@@ -1,6 +1,9 @@
 import type { Ref } from 'vue'
 import { REORDER_DRAG_TYPE } from './reorderDragType'
-import type { DragPress, DropHalf, ReorderRow, RowReorder } from './RowReorder'
+import type { RowReorder } from './RowReorder'
+import type { DragPress } from './DragPress'
+import type { DropHalf } from './DropHalf'
+import type { ReorderRow } from './ReorderRow'
 
 interface DropState {
   readonly source: Ref<ReorderRow | null>

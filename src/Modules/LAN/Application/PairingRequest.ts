@@ -1,31 +1,5 @@
 import type { Connection } from './Ports/Connection'
-
-export type Stage =
-  | 'connecting'
-  | 'enter-code'
-  | 'confirming'
-  | 'waiting'
-  | 'show-code'
-  | 'confirm'
-  | 'added'
-  | 'mismatch'
-  | 'cancelled'
-  | 'expired'
-  | 'declined'
-  | 'connection-lost'
-
-// What a screen is told of a request, at each step.
-export interface PairingView {
-  readonly id: string
-  readonly role: 'adder' | 'holder'
-  readonly stage: Stage
-  readonly fp: string
-  readonly name: string
-  readonly expiresAt: number
-  // On the holder's screen only, for the adder to type.
-  readonly code?: string
-  readonly confirm?: string
-}
+import type { Stage } from './Stage'
 
 // One add in progress, on either side of it.
 export interface PairingRequest {

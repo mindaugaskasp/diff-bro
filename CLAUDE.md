@@ -22,8 +22,8 @@ file below is imported into context automatically.
   and `specs/2026-12-16-scripts-e2e-typescript/plan.md`.
 - **Never `git commit` unless explicitly asked.**
 - **Run `npm run check` before declaring any task done** — oxlint, ESLint,
-  types, the style, theme, architecture, unused-code, mirror, case, folder and
-  i18n guards, then every test at 100% coverage, then the build.
+  types, the style, theme, architecture, unused-code, mirror, case, folder,
+  interface and i18n guards, then every test at 100% coverage, then the build.
 - **Grill the user before proposing a spec, design or technical artifact.**
   Ask about every open detail first — behaviour, edge cases, scope, wording,
   what is out — one question at a time with a recommended answer (the

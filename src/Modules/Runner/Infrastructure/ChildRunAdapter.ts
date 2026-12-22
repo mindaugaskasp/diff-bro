@@ -1,6 +1,8 @@
-import type { Exit, RunControl, Spawning } from '../Application/Ports/ProgramRunner'
-import type { Child } from './ChildProcesses'
 import { outputMeter } from './outputMeter'
+import type { Exit } from '../Application/Ports/Exit'
+import type { RunControl } from '../Application/Ports/RunControl'
+import type { Spawning } from '../Application/Ports/Spawning'
+import type { Child } from './Child'
 
 const DEFAULT_TIMEOUT_MS = 2 * 60_000
 const DEFAULT_OUTPUT_BYTES = 1024 * 1024

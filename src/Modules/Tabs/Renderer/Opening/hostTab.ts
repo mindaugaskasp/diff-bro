@@ -5,7 +5,8 @@ import { recyclableTab } from '../../Domain/Opening/recyclableTab'
 import type { TabSnapshot } from '../../Domain/Tab/TabSnapshot'
 import { hasMadeRoom } from '../Capacity/hasMadeRoom'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { OpenOptions, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { OpenOptions } from '../Store/OpenOptions'
 
 export interface Hosting {
   readonly snapshot: TabSnapshot

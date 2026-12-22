@@ -1,30 +1,14 @@
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
-import type { Grant } from '../Domain/Grant/Grant'
 import { GRANT_OFF } from '../Domain/Grant/grantOff'
 import { scopesFrom } from '../Domain/Grant/scopesFrom'
-import type { Setup } from '../Domain/Setup/Setup'
-import type { ClaudeFiles, Logged } from './Ports/ClaudeFiles'
-import type { GrantSeal } from './Ports/GrantSeal'
-import type { Inbox, Summary } from './Ports/Inbox'
+import type { Summary } from './Ports/Inbox'
+import type { Logged } from './Ports/Logged'
+import type { ConnectionPorts } from './ConnectionPorts'
+import type { ConnectionState } from './ConnectionState'
 
 type Fields = Record<string, unknown>
-
-export interface ConnectionState extends Grant {
-  // The vault key could not be read, so nothing can be signed or verified.
-  readonly hasKeyError: boolean
-  readonly setup: Pick<Setup, 'cli' | 'desktopJson'>
-}
-
-export interface ConnectionPorts {
-  readonly vaultKey: () => Promise<Uint8Array | null>
-  readonly seal: GrantSeal
-  readonly files: ClaudeFiles
-  readonly inbox: Inbox
-  readonly setup: () => Setup
-  readonly now: () => number
-}
 
 // The connection as Settings and the sidebar see it. The window names no file
 // and never sees a key: summaries out, and one proposal by its id.

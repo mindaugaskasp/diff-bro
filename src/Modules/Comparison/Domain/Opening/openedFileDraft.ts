@@ -1,20 +1,10 @@
 import { languageForName } from '../Language/languageForName'
+import type { OpenedDraft } from './OpenedDraft'
 
 export interface OpenedFile {
   readonly path: string
   readonly name: string
   readonly content: string
-}
-
-export interface OpenedDraft {
-  readonly id: null
-  readonly initialName: string
-  readonly initialContent: string
-  readonly initialLanguage: string
-  readonly initialTags: string[]
-  readonly openedPath: string
-  // The folder it was opened from.
-  readonly openedFrom: string
 }
 
 // The unsaved snippet a file opened on its own becomes. Its syntax is its

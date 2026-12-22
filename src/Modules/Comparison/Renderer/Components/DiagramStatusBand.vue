@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ChangeStepper from '../../../../Shared/Ui/ChangeStep/ChangeStepper.vue'
-import type { DiagramDiff } from '../../Domain/Diagram/diffDiagrams'
-import type { GraphStatus } from '../../Domain/Diagram/Graph'
+import type { DiagramDiff } from '../../Domain/Diagram/DiagramDiff'
+import type { GraphStatus } from '../../Domain/Diagram/GraphStatus'
 
 // What changed between two diagrams, in words, under the picture.
 defineProps<{

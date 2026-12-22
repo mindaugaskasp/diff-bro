@@ -1,7 +1,7 @@
 import { createPinia } from 'pinia'
 import { describe, expect, it } from 'vitest'
-import type { ComparisonStorePorts } from '../../../../../src/Modules/Comparison/Renderer/ComparisonStore/ComparisonPorts'
 import { createComparisonStore } from '../../../../../src/Modules/Comparison/Renderer/ComparisonStore/createComparisonStore'
+import type { ComparisonStorePorts } from '../../../../../src/Modules/Comparison/Renderer/ComparisonStore/ComparisonStorePorts'
 
 const refuse = (): never => {
   throw new Error('not asked here')

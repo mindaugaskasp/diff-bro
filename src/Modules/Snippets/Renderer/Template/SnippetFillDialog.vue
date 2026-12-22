@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import DialogShell from '../../../../Shared/Ui/Dialog/DialogShell.vue'
 import type { SnippetStore } from '../Library/SnippetStore'
-import { type FillDesk, useSnippetFill } from './useSnippetFill'
+import { useSnippetFill } from './useSnippetFill'
 import { vFocus } from '../../../../Shared/Ui/Focus/vFocus'
+import type { FillDesk } from './FillDesk'
 
 const props = defineProps<{ store: SnippetStore; desk: FillDesk }>()
 

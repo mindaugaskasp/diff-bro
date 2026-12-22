@@ -1,7 +1,8 @@
 import { reactive } from 'vue'
 import { centeredRect } from '../../Domain/Resize/centeredRect'
-import type { Rect, Size } from '../../Domain/Resize/Rect'
+import type { Rect } from '../../Domain/Resize/Rect'
 import { type CornerDrag, resizeRect } from '../../Domain/Resize/resizeRect'
+import type { Size } from '../../Domain/Resize/Size'
 
 // Kept between the panel and the edge of the window.
 const MARGIN = 8

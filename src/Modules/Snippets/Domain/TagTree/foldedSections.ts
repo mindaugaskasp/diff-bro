@@ -1,5 +1,4 @@
-import type { TagNode } from './TagTree'
-
+import type { TagNode } from './TagNode'
 function foldedNode<TEntry>(node: TagNode<TEntry>): TagNode<TEntry> {
   const [only, ...others] = node.children
   if (node.items.length > 0 || only === undefined || others.length > 0)

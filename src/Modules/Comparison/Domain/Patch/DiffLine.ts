@@ -1,10 +1,4 @@
-export type DiffSign = ' ' | '+' | '-'
-
-export interface DiffEdit {
-  readonly sign: DiffSign
-  readonly text: string
-}
-
+import type { DiffEdit } from './DiffEdit'
 // One line of two aligned texts. Line numbers count from one; null where a
 // side has no such line.
 export interface DiffLine extends DiffEdit {

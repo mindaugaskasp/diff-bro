@@ -1,7 +1,9 @@
 import { type Ref, computed, ref } from 'vue'
 import { reorderDrops } from './reorderDrops'
 import { rowKeyMover } from './rowKeyMover'
-import type { DropHalf, ReorderRow, RowReorder } from './RowReorder'
+import type { RowReorder } from './RowReorder'
+import type { DropHalf } from './DropHalf'
+import type { ReorderRow } from './ReorderRow'
 
 // The drop line, and the row being carried: the rest of the list dims
 // against it.

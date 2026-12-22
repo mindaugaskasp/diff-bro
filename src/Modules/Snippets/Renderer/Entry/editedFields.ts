@@ -4,8 +4,8 @@ import { promptVars } from '../../Domain/Template/promptVars'
 import type { SnippetEntry } from '../../Domain/Library/SnippetEntry'
 import type { Version } from '../../Domain/History/Version'
 import { cleanName } from './cleanName'
-import type { Box } from '../Library/SnippetDesk'
-import type { SnippetEdit } from '../Library/SnippetStore'
+import type { Box } from '../Library/Box'
+import type { SnippetEdit } from '../Library/SnippetEdit'
 
 export interface Edited {
   readonly box: Box

@@ -1,5 +1,4 @@
-import type { SheetRow } from '../Sheet/Sheet'
-
+import type { SheetRow } from '../Sheet/SheetRow'
 // A cell's text cannot hold it, so ['a','b'] and ['a b',''] stay two keys.
 const SEPARATOR = '\u0000'
 

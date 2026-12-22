@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { changeRegister } from '../../../../../src/Modules/Spreadsheet/Domain/ChangeRegister/changeRegister'
-import type {
-  RowEntry,
-  SheetDiff
-} from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiff'
+import type { SheetDiff } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiff'
 import { diffWorkbooks } from '../../../../../src/Modules/Spreadsheet/Renderer/diffWorkbooks'
+import type { RowEntry } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/RowEntry'
 
 type Cell = string | number
 

@@ -1,5 +1,5 @@
-import type { GraphStatus, NodeRow } from './Graph'
-
+import type { GraphStatus } from './GraphStatus'
+import type { NodeRow } from './NodeRow'
 // The one node of a status under each label; null where a label picks out
 // more than one.
 function soleByLabel(nodes: readonly NodeRow[], status: GraphStatus): Map<string, NodeRow | null> {

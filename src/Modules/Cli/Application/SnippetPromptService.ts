@@ -1,12 +1,12 @@
 import { BODY_ABORT_WORDS } from '../Domain/Draft/bodyAbortWords'
 import { type Body, bodyFrom } from '../Domain/Draft/bodyFrom'
 import { BODY_SAVE_WORDS } from '../Domain/Draft/bodySaveWords'
-import type { SnippetFlags } from '../Domain/Launch/Command'
 import type { Draft } from '../Domain/Draft/Draft'
 import { type Answers, type Offer, draftFrom } from '../Domain/Draft/draftFrom'
 import { paint } from '../Domain/Terminal/paint'
 import { syntaxRows } from '../Domain/Draft/syntaxRows'
 import type { Reader } from './Ports/Reader'
+import type { SnippetFlags } from '../Domain/Launch/SnippetFlags'
 
 const EMPTY = 'empty'
 

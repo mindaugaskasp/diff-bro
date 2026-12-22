@@ -2,10 +2,11 @@ import { alignSheetRows } from '../Alignment/alignSheetRows'
 import { headerPairing } from '../Alignment/headerPairing'
 import { rowEntryOf } from './rowEntryOf'
 import type { Sheet } from '../Sheet/Sheet'
-import type { DiffChoices, SheetDiff } from './SheetDiff'
+import type { SheetDiff } from './SheetDiff'
 import { sheetStateOf } from './sheetStateOf'
 import { TolerancePolicy } from '../Tolerance/TolerancePolicy'
 import { totalsOf } from './totalsOf'
+import type { DiffChoices } from './DiffChoices'
 
 export class SheetDiffFactory {
   private readonly policy: TolerancePolicy

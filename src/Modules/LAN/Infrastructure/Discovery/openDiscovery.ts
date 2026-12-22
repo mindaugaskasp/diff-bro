@@ -1,5 +1,4 @@
 import { type Socket, createSocket } from 'node:dgram'
-import type { Heard } from '../../Application/Ports/Sockets'
 import { announcementsFrom } from './announcementsFrom'
 import { decodePacket } from './decodePacket'
 import { encodeQuery } from './encodeQuery'
@@ -7,6 +6,7 @@ import { isPeerAddress } from '../PrivateAddress/isPeerAddress'
 import { isServiceQuestion } from './isServiceQuestion'
 import { MDNS } from './mdns'
 import { reachableAt } from './reachableAt'
+import type { Heard } from '../../Application/Ports/Heard'
 
 type Build = (address: string) => Buffer | null
 

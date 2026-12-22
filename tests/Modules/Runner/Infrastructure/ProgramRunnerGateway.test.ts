@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { describe, expect, it } from 'vitest'
-import type { Exit } from '../../../../src/Modules/Runner/Application/Ports/ProgramRunner'
 import { ProgramRunnerGateway } from '../../../../src/Modules/Runner/Infrastructure/ProgramRunnerGateway'
+import type { Exit } from '../../../../src/Modules/Runner/Application/Ports/Exit'
 
 const quiet = { exe: '/bin/x', args: [], stdin: '', onOutput: (): void => undefined }
 

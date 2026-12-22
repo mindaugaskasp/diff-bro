@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { LineChange } from '../../../../../src/Modules/Comparison/Domain/Toolbar/diffLineStats'
 import { useChangeSteps } from '../../../../../src/Modules/Comparison/Renderer/Viewer/useChangeSteps'
 import { openDesk } from '../Components/viewerDesk'
+import type { LineChange } from '../../../../../src/Modules/Comparison/Domain/Toolbar/LineChange'
 
 const changeAt = (line: number): LineChange => ({
   originalStartLineNumber: line,

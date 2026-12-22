@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  type FolderPorts,
-  StorageFolderService
-} from '../../../../src/Modules/Vault/Application/StorageFolderService'
+import { StorageFolderService } from '../../../../src/Modules/Vault/Application/StorageFolderService'
+import type { FolderPorts } from '../../../../src/Modules/Vault/Application/FolderPorts'
 
 interface World {
   folder: string

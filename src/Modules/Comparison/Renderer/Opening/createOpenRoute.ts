@@ -2,8 +2,8 @@ import { fileNameOf } from '../../../../Shared/Kernel/fileNameOf'
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { openedFileDraft } from '../../Domain/Opening/openedFileDraft'
 import { openWithTarget } from '../../Domain/Opening/openWithTarget'
-import type { LoadedSide } from '../ComparisonStore/ComparisonState'
 import type { OpenRoutePorts } from './OpenRoutePorts'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
 
 export interface OpenRoute {
   // The file picker, then the same route as a file opened from outside.

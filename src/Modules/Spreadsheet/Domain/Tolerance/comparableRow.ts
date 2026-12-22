@@ -1,8 +1,8 @@
 import { comparableCell } from './comparableCell'
 import type { ComparableRow } from './TaggedCell'
 import { metaKeyOf } from '../Sheet/metaKeyOf'
-import type { SheetRow } from '../Sheet/Sheet'
 import type { MetaIndex } from '../SheetDiff/SheetDiff'
+import type { SheetRow } from '../Sheet/SheetRow'
 
 // The row as the diff sees it; the raw row when nothing on the sheet is tagged.
 export function comparableRow(row: SheetRow, rowAt: number, index: MetaIndex): ComparableRow {

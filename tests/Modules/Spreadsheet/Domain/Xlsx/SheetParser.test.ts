@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { CellDisplayFormatter } from '../../../../../src/Modules/Spreadsheet/Domain/NumberFormat/CellDisplayFormatter'
 import { CellMetaFactory } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/CellMetaFactory'
-import {
-  READER_DEFAULTS,
-  type ReaderLimits
-} from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/readerDefaults'
+import { READER_DEFAULTS } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/readerDefaults'
 import { SheetParser } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/SheetParser'
 import { XlsxError } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/XlsxError'
 import { chunk, close, open, sendText } from './xmlEvents'
+import type { ReaderLimits } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/ReaderLimits'
 
 function parserWith(limits: Partial<ReaderLimits> = {}): SheetParser {
   const metaFactory = new CellMetaFactory([], new CellDisplayFormatter(false))

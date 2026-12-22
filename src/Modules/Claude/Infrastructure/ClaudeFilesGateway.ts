@@ -1,7 +1,8 @@
 import { appendFileSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import type { ClaudeFiles, Logged } from '../Application/Ports/ClaudeFiles'
+import type { ClaudeFiles } from '../Application/Ports/ClaudeFiles'
 import type { GrantRecord } from '../Application/Ports/GrantSeal'
 import type { ClaudePaths } from './claudePathsOf'
+import type { Logged } from '../Application/Ports/Logged'
 
 type Fields = Readonly<Record<string, unknown>>
 

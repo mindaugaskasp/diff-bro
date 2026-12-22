@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/LanStore'
 import PairingDialogs from '../../../../src/Modules/LAN/Renderer/PairingDialogs.vue'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 import { ANA_FP, type LanWorld, lanWorld, offerOf } from './lanStoreFake'
+import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/PairingShown'
 
 type Shown = LanWorld & ReturnType<typeof mountComponent<typeof PairingDialogs>>
 

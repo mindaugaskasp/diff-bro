@@ -2,7 +2,9 @@ import type { Result } from '../../../../Shared/Kernel/Result'
 import { ok } from '../../../../Shared/Kernel/ok'
 import { formatTagFor } from '../../Domain/Tag/formatTagFor'
 import { newEntry } from './newEntry'
-import type { NewSnippet, SnippetSelf, SnippetStorePorts } from '../Library/SnippetStore'
+import type { SnippetSelf } from '../Library/SnippetStore'
+import type { NewSnippet } from '../Library/NewSnippet'
+import type { SnippetStorePorts } from '../Library/SnippetStorePorts'
 
 // Seals a draft and keeps it: the new snippet's id, or why it could not be sealed.
 export async function createEntry(

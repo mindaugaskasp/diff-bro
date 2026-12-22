@@ -1,5 +1,4 @@
-import type { ChannelHost } from '../../../src/Shared/Ipc/registerChannels'
-
+import type { ChannelHost } from '../../../src/Shared/Ipc/ChannelHost'
 type Listener = (event: unknown, request: unknown) => Promise<unknown>
 
 // The main process's side of IPC, in memory: what was registered, and a way to call it.

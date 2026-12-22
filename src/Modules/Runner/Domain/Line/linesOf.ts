@@ -1,7 +1,7 @@
 import { isRunnableLanguage } from '../Language/isRunnableLanguage'
-import type { Lines } from './isRunnableLine'
 import { lineScansFor } from './lineScansFor'
 import { syntaxOf } from './syntaxOf'
+import type { Lines } from './Lines'
 
 // A snippet's lines as scanned, or null for a language that cannot run.
 export function linesOf(language: unknown, text: string): Lines | null {

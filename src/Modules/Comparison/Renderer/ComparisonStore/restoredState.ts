@@ -1,5 +1,4 @@
-import type { ComparisonSnapshot } from './ComparisonState'
-
+import type { ComparisonSnapshot } from './ComparisonSnapshot'
 const DEFAULTS = {
   left: null,
   right: null,

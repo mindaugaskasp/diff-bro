@@ -1,7 +1,9 @@
 import { unwrap } from '../../../Shared/Kernel/unwrap'
 import { proposedSides } from '../Domain/Proposal/proposedSides'
 import { proposedSnippet } from '../Domain/Proposal/proposedSnippet'
-import type { ClaudeStorePorts, Desk, InboxActions, Opened, Self, Waiting } from './ClaudeStore'
+import type { InboxActions, Opened, Self, Waiting } from './ClaudeStore'
+import type { ClaudeStorePorts } from './ClaudeStorePorts'
+import type { Desk } from './Desk'
 
 type Readers = Pick<
   InboxActions,

@@ -3,9 +3,9 @@ import { FrameRouterService } from '../../../../src/Modules/LAN/Application/Fram
 import { LanSessionService } from '../../../../src/Modules/LAN/Application/LanSessionService'
 import type {
   DiscoveryOpening,
-  Presence,
   Sockets
 } from '../../../../src/Modules/LAN/Application/Ports/Sockets'
+import type { Presence } from '../../../../src/Modules/LAN/Application/Ports/Presence'
 
 const SETTINGS = { isEnabled: true, isVisible: true, name: 'Me', theme: 'kept' }
 

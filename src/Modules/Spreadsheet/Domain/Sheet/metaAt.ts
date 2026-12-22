@@ -1,6 +1,6 @@
 import { metaKeyOf } from './metaKeyOf'
-import type { CellMeta } from './Sheet'
 import type { MetaIndex } from '../SheetDiff/SheetDiff'
+import type { CellMeta } from './CellMeta'
 
 export function metaAt(
   index: MetaIndex,

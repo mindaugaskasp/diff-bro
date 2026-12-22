@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/LanStore'
 import PairingResultDialog from '../../../../src/Modules/LAN/Renderer/PairingResultDialog.vue'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 import { ANA_FP, type LanWorld, askedNames, lanWorld } from './lanStoreFake'
+import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/PairingShown'
 
 const requestAt = (role: string, stage: string): PairingShown => ({
   role,

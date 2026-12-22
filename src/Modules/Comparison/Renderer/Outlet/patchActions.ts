@@ -1,8 +1,9 @@
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { applyUnifiedDiff } from '../../Domain/Patch/applyUnifiedDiff'
-import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { LoadedSide } from '../ComparisonStore/ComparisonState'
-import type { ComparisonSelf, OutletActions } from '../ComparisonStore/ComparisonStore'
+import type { ComparisonSelf } from '../ComparisonStore/ComparisonStore'
+import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonStorePorts'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
+import type { OutletActions } from '../ComparisonStore/OutletActions'
 
 type Patching = Pick<OutletActions, 'patchedSides'>
 type TextFile = LoadedSide & { readonly content: string }

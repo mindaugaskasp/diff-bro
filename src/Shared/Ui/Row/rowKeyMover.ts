@@ -1,5 +1,4 @@
-import type { ReorderRow } from './RowReorder'
-
+import type { ReorderRow } from './ReorderRow'
 // The slot a row lands in, counted in the list before the move as a drag
 // counts it: one place down is two slots on.
 const SLOT_OFFSETS: Readonly<Record<string, number>> = { ArrowUp: -1, ArrowDown: 2 }

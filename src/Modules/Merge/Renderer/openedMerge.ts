@@ -3,7 +3,8 @@ import { openingSpans } from '../Domain/ConflictText/openingSpans'
 import { parsedConflicts } from '../Domain/ConflictText/parsedConflicts'
 import { sidesFromConflicts } from '../Domain/ConflictText/sidesFromConflicts'
 import { withoutProseConflicts } from '../Domain/ConflictText/withoutProseConflicts'
-import type { MergeShown, MergeState } from './MergeStore'
+import type { MergeShown } from './MergeStore'
+import type { MergeState } from './MergeState'
 
 type Opened = Omit<MergeState, 'isOpen' | 'isSaved' | 'at'>
 

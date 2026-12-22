@@ -2,7 +2,8 @@ import { bulletLines } from './bulletLines'
 import { mapLines } from './mapLines'
 import { prefixLine } from './prefixLine'
 import type { SelectionEdit } from './SelectionEdit'
-import { type SelectionRange, TextSelection } from './TextSelection'
+import { TextSelection } from './TextSelection'
+import type { SelectionRange } from './SelectionRange'
 
 // Heading levels and the quote exclude one another.
 const LINE_MARKER = /^(#{1,6}|>)\s+/

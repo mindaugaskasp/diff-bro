@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { presentOf } from '../../../../Shared/Kernel/presentOf'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import type { GraphStatus } from '../../Domain/Diagram/Graph'
 import { naturalWidthOf } from '../../Domain/Diagram/naturalWidthOf'
 import { useDiagramDiff } from '../Diagram/useDiagramDiff'
 import { useDiagramSteps } from '../Diagram/useDiagramSteps'
@@ -12,6 +11,7 @@ import DiagramChangeRegister from './DiagramChangeRegister.vue'
 import DiagramStatusBand from './DiagramStatusBand.vue'
 import MermaidDiagram from './MermaidDiagram.vue'
 import PaneLabels from './PaneLabels.vue'
+import type { GraphStatus } from '../../Domain/Diagram/GraphStatus'
 
 // Two diagrams compared as a picture: one drawing of both revisions, or
 // each on its own side by side, with what changed listed beside it.

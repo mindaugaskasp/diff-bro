@@ -53,6 +53,8 @@ regression test from decoration.
   - `check:case` — no two tracked paths that differ only in letter case;
   - `check:folders` — no folder under `src/` holds more than 40 files
     directly, and an `App/*` root holds only its signed-off files;
+  - `check:interfaces` — an exported interface two or more files import has a
+    file named after it, and none is exported beside a class;
   - `check:i18n` / `check:rawtext` — the catalogue and the raw-text guard.
 - `.githooks/pre-commit` runs oxlint, ESLint and Prettier `--check` on staged
   files; `.githooks/pre-push` runs `vue-tsc -b`, the architecture and unused-code
@@ -452,6 +454,15 @@ needs the maintainer's sign-off.
   `Error` (Domain, Application, Infrastructure). A Domain class with no suffix
   is a value object, and its name must be a term in `docs/glossary.md`
   (`naming/domain-term-in-glossary`).
+- **Where an interface lives** (`check:interfaces`, #332). Beside its one user,
+  until a second file imports it; then it moves to a file named after it. A
+  class file exports its class and nothing else, so a service's ports are a
+  file of their own (`SessionPorts.ts` beside `LanSessionService.ts`). Private
+  helpers stay above the class as functions: a static-only class is still
+  banned. Left alone: a module's `index.ts` and `renderer.ts`, a component's
+  script, and an interface whose own file name is taken in another case
+  (`RowWindow` beside `rowWindow.ts`). `scripts/lib/interfaceBaseline.ts` holds
+  the sixteen that have not moved; it only shrinks.
 - **Class rules.** One class per file. `extends` only an `abstract` class or
   `Error`, one level deep. No static-only or empty class; a stateless function
   stays an exported function in a file named after it, and a stateless adapter
@@ -500,6 +511,7 @@ never raised.
 - `scripts/lib/knipBaseline.ts` holds knip findings that predate it. It is
   empty too; `node scripts/checkUnused.ts --prune` only ever shortens it.
 - `eslint-rules/castAllowlist.ts` may grow only with a written reason.
+- `scripts/lib/interfaceBaseline.ts` holds the interfaces still out of place.
 - `scripts/lib/installWarnings.ts` — see **Workflow**.
 - Mutation testing is run by hand, per module (`npm run mutate`): a suite that
   guards a main-process core kills 80% of mutants, one that guards sealing or

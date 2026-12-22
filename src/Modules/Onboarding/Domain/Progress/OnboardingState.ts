@@ -1,5 +1,4 @@
-import type { TipState } from '../Tip/Tip'
-
+import type { TipState } from '../Tip/TipState'
 export type TourOutcome = 'done' | 'skipped'
 
 // What the progress file holds, less its schema, under the file's names.
@@ -14,12 +13,4 @@ export interface OnboardingState {
   // Release tours closed with the cross, or there before the install.
   known: string[]
   tips: TipState
-}
-
-// The library, by what tells a fresh profile.
-export interface Library {
-  readonly diffs: number
-  readonly snippets: readonly { readonly tags?: readonly string[] }[]
-  // The tag the seeded examples carry.
-  readonly exampleTag: string
 }

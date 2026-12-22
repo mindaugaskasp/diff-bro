@@ -1,5 +1,5 @@
-import type { LockPackage, ParsedLock } from './Lock'
-
+import type { LockPackage } from './LockPackage'
+import type { ParsedLock } from './ParsedLock'
 // `"@vue/shared@3.4.21"` and `lodash@^4.0.0`: the last @ separates the
 // range, so a scoped name keeps its own.
 function nameFromSpec(spec: string): string {

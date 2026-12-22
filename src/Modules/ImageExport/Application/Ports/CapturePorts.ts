@@ -1,5 +1,6 @@
 import type { Bitmap } from '../../Domain/Bitmap'
-import type { Rect, Size } from '../../Domain/Rect'
+import type { Rect } from '../../Domain/Rect'
+import type { Size } from '../../Domain/Size'
 
 // One photograph of an area of a page.
 interface Shot {

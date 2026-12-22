@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PairingBookService } from '../../../../src/Modules/LAN/Application/PairingBookService'
-import type { PairingView } from '../../../../src/Modules/LAN/Application/PairingRequest'
 import { ANA, wire } from '../fakes'
+import type { PairingView } from '../../../../src/Modules/LAN/Application/PairingView'
 
 function bookWith(): { book: PairingBookService; views: PairingView[]; runOut: () => void } {
   const views: PairingView[] = []

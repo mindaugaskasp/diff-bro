@@ -1,5 +1,4 @@
-import type { ComposeLibrary } from './ComposePorts'
-
+import type { ComposeLibrary } from './ComposeLibrary'
 interface Draft {
   readonly name: string
   readonly content: string

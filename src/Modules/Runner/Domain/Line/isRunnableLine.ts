@@ -1,15 +1,10 @@
-import type { Language } from '../Language/Language'
 import { isContinuedLine } from './isContinuedLine'
 import type { LineScan } from './LineScan'
 import { scanAt } from './scanAt'
+import type { Lines } from './Lines'
 
 const PHP_OPEN_TAG = /^\s*<\?php\b/
 const CURL_START = /^\s*curl(\.exe)?(\s|$)/
-
-export interface Lines {
-  readonly language: Language
-  readonly scans: readonly LineScan[]
-}
 
 function isOwnStatement({ language, scans }: Lines, scan: LineScan, line: number): boolean {
   if (language === 'curl') {

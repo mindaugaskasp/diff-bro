@@ -1,7 +1,8 @@
 import { captureTab } from './captureTab'
 import { showTab } from './showTab'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { SwitchActions, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { SwitchActions } from '../Store/SwitchActions'
 
 type Switching = Pick<SwitchActions, 'activate' | 'step'>
 

@@ -4,11 +4,7 @@ import { isHalfLoaded } from '../Tab/isHalfLoaded'
 import type { StoredDiffTab, StoredSnippetTab } from './StoredTab'
 import type { TabSnapshot } from '../Tab/TabSnapshot'
 import { withoutSides } from '../Tab/withoutSides'
-
-export interface LiveDocument {
-  readonly snapshot: TabSnapshot
-  readonly ['diffSaved']: boolean
-}
+import type { LiveDocument } from './LiveDocument'
 
 type Packed = Omit<StoredDiffTab, 'active'> | Omit<StoredSnippetTab, 'active'>
 

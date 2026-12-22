@@ -6,7 +6,9 @@ import { captureTab } from '../Switching/captureTab'
 import { showTab } from '../Switching/showTab'
 import { tabsFullRefusal } from '../Capacity/tabsFullRefusal'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { OpenActions, SnippetMeta, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { OpenActions } from '../Store/OpenActions'
+import type { SnippetMeta } from '../Store/SnippetMeta'
 
 type SnippetTabs = Pick<OpenActions, 'openSnippet' | 'setSnippetMeta'>
 

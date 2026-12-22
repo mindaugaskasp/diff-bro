@@ -1,9 +1,4 @@
-// What a tag tree places: a row by its id, under the tags it carries.
-export interface TagEntry {
-  readonly id?: string | undefined
-  readonly tags?: readonly string[]
-}
-
+import type { TagEntry } from './TagEntry'
 // One tag of a sidebar tree, and what sits under it.
 export interface TagNode<TEntry extends TagEntry> {
   // The tag as written, a/b/c.

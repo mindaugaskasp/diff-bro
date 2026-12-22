@@ -2,12 +2,13 @@ import { type Ref, ref } from 'vue'
 import { draftFieldsOf } from './draftFieldsOf'
 import type { SnippetEditing } from './SnippetEditing'
 import { useDraftActions } from './useDraftActions'
-import { type DraftBaseline, useDraftBaseline } from './useDraftBaseline'
+import { useDraftBaseline } from './useDraftBaseline'
 import { useDraftClose } from './useDraftClose'
 import { useDraftLanguage } from './useDraftLanguage'
 import { useDraftReveal } from './useDraftReveal'
 import { useDraftSave } from './useDraftSave'
 import { useSnippetStore } from '../useSnippetStore'
+import type { DraftBaseline } from './DraftBaseline'
 
 interface DraftHost {
   readonly editing: SnippetEditing

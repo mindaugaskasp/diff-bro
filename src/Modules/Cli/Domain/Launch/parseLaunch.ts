@@ -1,4 +1,3 @@
-import type { Launch } from './Command'
 import { launchWords } from './launchWords'
 import { parseBackup } from './parseBackup'
 import { parseCompare } from './parseCompare'
@@ -7,6 +6,7 @@ import { parseMerge } from './parseMerge'
 import { parseOpen } from './parseOpen'
 import type { Reading } from './Reading'
 import { stringsOf } from './stringsOf'
+import type { Launch } from './Launch'
 
 interface Asked {
   readonly tail: readonly string[]

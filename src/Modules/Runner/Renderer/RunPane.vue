@@ -7,7 +7,7 @@ import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
 import { LANGUAGE_LABEL_KEYS } from '../Domain/Language/languageLabelKeys'
 import { runDetails } from '../Domain/Report/runDetails'
 import type { RunState } from '../Domain/Report/RunState'
-import type { SnippetRun } from './useSnippetRun'
+import type { SnippetRun } from './SnippetRun'
 
 const props = defineProps<{
   tabKey: string

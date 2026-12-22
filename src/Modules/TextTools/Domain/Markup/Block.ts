@@ -1,12 +1,5 @@
 import type { Inline } from './Inline'
-
-export interface BulletEntry {
-  // One for the outermost level.
-  readonly depth: number
-  readonly inlines: Inline[]
-  readonly isTask?: boolean
-  readonly isChecked?: boolean
-}
+import type { BulletEntry } from './BulletEntry'
 
 export type Align = 'left' | 'center' | 'right' | null
 

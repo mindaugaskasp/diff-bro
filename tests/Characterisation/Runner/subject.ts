@@ -1,6 +1,3 @@
-// The one file that knows where the Runner module's rules live. The suites
-// beside it were frozen through the conversion; only these bindings moved.
-import type { Spawning } from '../../../src/Modules/Runner/Application/Ports/ProgramRunner'
 import { outputBatch as moduleOutputBatch } from '../../../src/Modules/Runner/Application/outputBatch'
 import { programForEnable as moduleProgramForEnable } from '../../../src/Modules/Runner/Application/programForEnable'
 import { RunRegistryService } from '../../../src/Modules/Runner/Application/RunRegistryService'
@@ -29,6 +26,7 @@ import { ProgramRunnerGateway } from '../../../src/Modules/Runner/Infrastructure
 import { RunnerSettingsGateway } from '../../../src/Modules/Runner/Infrastructure/RunnerSettingsGateway'
 import { searchFolders } from '../../../src/Modules/Runner/Infrastructure/searchFolders'
 import { typedPathRefusal as moduleTypedPathRefusal } from '../../../src/Modules/Runner/Infrastructure/typedPathRefusal'
+import type { Spawning } from '../../../src/Modules/Runner/Application/Ports/Spawning'
 
 // ── what a snippet becomes ───────────────────────────────────────────────────
 

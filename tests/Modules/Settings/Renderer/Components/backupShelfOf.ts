@@ -1,8 +1,6 @@
 import type { BackupCopy } from '../../../../../src/Modules/Settings/Domain/Backup/BackupCopy'
-import type {
-  BackupShelf,
-  RestoredCounts
-} from '../../../../../src/Modules/Settings/Renderer/BackupShelf'
+import type { BackupShelf } from '../../../../../src/Modules/Settings/Renderer/BackupShelf'
+import type { RestoredCounts } from '../../../../../src/Modules/Settings/Renderer/RestoredCounts'
 
 export interface ShelfDesk {
   readonly shelf: BackupShelf

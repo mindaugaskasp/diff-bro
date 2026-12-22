@@ -1,13 +1,8 @@
-import type { LineChange } from '../../Domain/Toolbar/diffLineStats'
-
+import type { LineChange } from '../../Domain/Toolbar/LineChange'
+import type { EditorView } from './EditorView'
 export interface EditorSide {
   readonly text: string
   readonly language: string
-}
-
-export interface EditorView {
-  readonly isSideBySide: boolean
-  readonly shouldIgnoreTrimWhitespace: boolean
 }
 
 // The diff editor, by what the comparison does with it.
@@ -25,10 +20,4 @@ export interface DiffEditor {
   // Puts the cursor on a line of the changed text and brings it into view.
   goToLine: (line: number) => void
   dispose: () => void
-}
-
-// Makes the editor in an element. It is asked for in a component's setup,
-// since the editor follows the app's zoom, typeface and theme.
-export interface DiffWorkbench {
-  open: (host: HTMLElement, view: EditorView) => DiffEditor
 }

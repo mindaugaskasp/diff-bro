@@ -4,11 +4,10 @@ import { err } from '../../../../src/Shared/Kernel/err'
 import { ok } from '../../../../src/Shared/Kernel/ok'
 import type { SnippetEntry } from '../../../../src/Modules/Snippets/Domain/Library/SnippetEntry'
 import { createSnippetStore } from '../../../../src/Modules/Snippets/Renderer/Library/createSnippetStore'
-import type { Box, Cipher } from '../../../../src/Modules/Snippets/Renderer/Library/SnippetDesk'
-import type {
-  SnippetStore,
-  SnippetStorePorts
-} from '../../../../src/Modules/Snippets/Renderer/Library/SnippetStore'
+import type { SnippetStore } from '../../../../src/Modules/Snippets/Renderer/Library/SnippetStore'
+import type { Box } from '../../../../src/Modules/Snippets/Renderer/Library/Box'
+import type { Cipher } from '../../../../src/Modules/Snippets/Renderer/Library/Cipher'
+import type { SnippetStorePorts } from '../../../../src/Modules/Snippets/Renderer/Library/SnippetStorePorts'
 
 type Picked = { readonly name?: unknown; readonly content?: unknown } | null
 

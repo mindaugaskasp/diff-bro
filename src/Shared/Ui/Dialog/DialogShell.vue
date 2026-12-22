@@ -3,12 +3,12 @@
 import { type StyleValue, computed, onMounted, ref } from 'vue'
 import { presentOf } from '../../Kernel/presentOf'
 import AppIcon from '../Icons/AppIcon.vue'
-import type { DialogSize } from './resizeCentered'
 import { RESIZE_GRIPS } from './resizeGrips'
 import { takeFocus } from './takeFocus'
 import { useBackdropClose } from './useBackdropClose'
 import { useDialogResize } from './useDialogResize'
 import { useModalLayer } from './useModalLayer'
+import type { DialogSize } from './DialogSize'
 
 const props = withDefaults(
   defineProps<{

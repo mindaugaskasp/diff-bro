@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { InflationPolicy } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/InflationPolicy'
 import { isWorkbookPart } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/isWorkbookPart'
-import {
-  READER_DEFAULTS,
-  type ReaderLimits
-} from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/readerDefaults'
+import { READER_DEFAULTS } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/readerDefaults'
 import { XlsxError } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/XlsxError'
+import type { ReaderLimits } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/ReaderLimits'
 
 const policyWith = (limits: Partial<ReaderLimits>): InflationPolicy =>
   new InflationPolicy({ ...READER_DEFAULTS, ...limits })

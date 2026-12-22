@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
-import type { EdgeRow, NodeRow } from '../../Domain/Diagram/Graph'
+import type { EdgeRow } from '../../Domain/Diagram/EdgeRow'
+import type { NodeRow } from '../../Domain/Diagram/NodeRow'
 
 // What changed between two diagrams, as a list beside the drawing.
 const props = defineProps<{ nodes: readonly NodeRow[]; edges: readonly EdgeRow[] }>()

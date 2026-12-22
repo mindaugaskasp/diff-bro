@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { EdgeRow, NodeRow } from '../../../../../src/Modules/Comparison/Domain/Diagram/Graph'
 import DiagramChangeRegister from '../../../../../src/Modules/Comparison/Renderer/Components/DiagramChangeRegister.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
+import type { EdgeRow } from '../../../../../src/Modules/Comparison/Domain/Diagram/EdgeRow'
+import type { NodeRow } from '../../../../../src/Modules/Comparison/Domain/Diagram/NodeRow'
 
 const NODES: NodeRow[] = [
   { id: 'a', label: 'Orders', status: 'added' },

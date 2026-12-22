@@ -1,11 +1,9 @@
 import { afterEach } from 'vitest'
 import { type Ref, ref } from 'vue'
 import type { RunnerStore } from '../../../../src/Modules/Runner/Renderer/RunnerStore'
-import {
-  type SnippetRun,
-  useSnippetRun
-} from '../../../../src/Modules/Runner/Renderer/useSnippetRun'
+import { useSnippetRun } from '../../../../src/Modules/Runner/Renderer/useSnippetRun'
 import { mountedIn } from '../../../Shared/Ui/mountedIn'
+import type { SnippetRun } from '../../../../src/Modules/Runner/Renderer/SnippetRun'
 
 interface Draft {
   readonly language: Ref<string>

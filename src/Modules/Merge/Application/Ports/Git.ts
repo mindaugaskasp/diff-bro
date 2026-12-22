@@ -1,11 +1,4 @@
-// What one invocation came to. It resolves and never rejects: a missing
-// revision is an answer.
-export interface Ran {
-  readonly isDone: boolean
-  readonly output: string
-  readonly complaint: string
-}
-
+import type { Ran } from './Ran'
 // git, run in a folder main chose with a vector the module built: never one
 // assembled by a caller.
 export interface Git {

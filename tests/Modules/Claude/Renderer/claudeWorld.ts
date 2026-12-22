@@ -2,12 +2,12 @@ import { type Pinia, createPinia, setActivePinia } from 'pinia'
 import type { ClaudeClient } from '../../../../src/Modules/Claude/Contract/ClaudeClient'
 import type {
   ClaudeStore,
-  ClaudeStorePorts,
   Connection,
-  Desk,
   Opened
 } from '../../../../src/Modules/Claude/Renderer/ClaudeStore'
 import { createClaudeStore } from '../../../../src/Modules/Claude/Renderer/createClaudeStore'
+import type { ClaudeStorePorts } from '../../../../src/Modules/Claude/Renderer/ClaudeStorePorts'
+import type { Desk } from '../../../../src/Modules/Claude/Renderer/Desk'
 
 type Reply<TMethod extends keyof ClaudeClient> = Awaited<ReturnType<ClaudeClient[TMethod]>>
 type Apps = Extract<Reply<'claudeApps'>, { ok: true }>['value']

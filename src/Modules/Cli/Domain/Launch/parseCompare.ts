@@ -1,7 +1,7 @@
-import type { Launch } from './Command'
 import { pathsIn } from './pathsIn'
 import type { Reading } from './Reading'
 import { sideOf } from './sideOf'
+import type { Launch } from './Launch'
 
 // A difftool launch compares git's own copies, so it is marked as throwaway.
 export function parseCompare(

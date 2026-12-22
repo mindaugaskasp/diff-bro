@@ -2,8 +2,9 @@ import { FrameRouterService } from '../../Application/FrameRouterService'
 import { LanSessionService } from '../../Application/LanSessionService'
 import type { Sockets } from '../../Application/Ports/Sockets'
 import type { SessionSettings } from '../../Application/SessionSettings'
-import type { Endpoint, PeerRow } from '../../Domain/Peer/Peer'
 import { platformSockets } from '../Connection/platformSockets'
+import type { Endpoint } from '../../Domain/Peer/Endpoint'
+import type { PeerRow } from '../../Domain/Peer/PeerRow'
 
 export interface SessionOpening<TSettings extends SessionSettings> {
   readonly settings: TSettings

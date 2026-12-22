@@ -1,5 +1,6 @@
 import { displayIndexForPoint } from './displayIndexForPoint'
-import type { Display, Point } from './Geometry'
+import type { Display } from './Display'
+import type { Point } from './Point'
 
 // The display a point is on, else the first, else none.
 export function displayForPoint<TDisplay extends Display>(

@@ -1,6 +1,7 @@
 import { isFreshProfile } from './isFreshProfile'
-import type { Library, OnboardingState, TourOutcome } from './OnboardingState'
+import type { OnboardingState, TourOutcome } from './OnboardingState'
 import { SCHEMA } from './schema'
+import type { Library } from './Library'
 
 type Read = Omit<OnboardingState, 'tips'> & { ['current']: boolean }
 type Fields = Readonly<Record<string, unknown>>

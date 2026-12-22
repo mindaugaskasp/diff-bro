@@ -1,8 +1,8 @@
 import { join } from 'node:path'
-import type { ConnectionHandlers } from '../../../src/Modules/LAN/Application/Ports/Connection'
 import type { DiscoveryOpening, Sockets } from '../../../src/Modules/LAN/Application/Ports/Sockets'
 import type { LanPorts } from '../../../src/Modules/LAN/Infrastructure/Runtime/LanPorts'
 import { type Keys, type World, sharingOver } from './fakes'
+import type { ConnectionHandlers } from '../../../src/Modules/LAN/Application/Ports/ConnectionHandlers'
 
 export interface SocketsSeen {
   listens: number

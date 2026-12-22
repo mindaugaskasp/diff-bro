@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  type TagRoom,
-  fittingTagCount
-} from '../../../../../src/Modules/Snippets/Domain/Tag/fittingTagCount'
+import { fittingTagCount } from '../../../../../src/Modules/Snippets/Domain/Tag/fittingTagCount'
+import type { TagRoom } from '../../../../../src/Modules/Snippets/Domain/Tag/TagRoom'
 
 const room = (changes: Partial<TagRoom>): TagRoom => ({
   available: 100,

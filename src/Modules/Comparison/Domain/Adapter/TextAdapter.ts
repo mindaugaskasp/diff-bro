@@ -1,5 +1,7 @@
-import type { Comparable, ComparisonAdapter, LoadedFile } from './ComparisonAdapter'
+import type { ComparisonAdapter } from './ComparisonAdapter'
 import { languageForName } from '../Language/languageForName'
+import type { Comparable } from './Comparable'
+import type { LoadedFile } from './LoadedFile'
 
 // The signs a language is told by sit near the top of a file, and running
 // them over megabytes of pasted text costs more than colouring is worth.

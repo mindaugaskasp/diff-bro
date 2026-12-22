@@ -6,8 +6,10 @@ import { createEntry } from './createEntry'
 import { editedFields } from './editedFields'
 import { entryBinding } from './entryBinding'
 import { isRebound } from './isRebound'
-import type { Box } from '../Library/SnippetDesk'
-import type { EntryActions, SnippetSelf, SnippetStorePorts } from '../Library/SnippetStore'
+import type { SnippetSelf } from '../Library/SnippetStore'
+import type { Box } from '../Library/Box'
+import type { EntryActions } from '../Library/EntryActions'
+import type { SnippetStorePorts } from '../Library/SnippetStorePorts'
 
 type Writing = Pick<EntryActions, 'create' | 'update' | 'setSnippetSecret'>
 type Opening = Pick<EntryActions, 'load' | 'loadVersion'>

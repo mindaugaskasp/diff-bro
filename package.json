@@ -21,7 +21,7 @@
     "format": "prettier --write \"src/**/*.{ts,vue,css}\" \"tests/**/*.ts\" \"eslint-rules/**/*.ts\" \"scripts/**/*.ts\" \"*.{ts,mts}\"",
     "check": "npm run check:static && npm run test:coverage && npm run build && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/markChecked.ts",
     "check:static": "npm run lint:fast && npm run lint && npm run typecheck && npm run check:guards",
-    "check:guards": "npm run check:styles && npm run check:themes && npm run check:architecture && npm run check:unused && npm run check:mirror && npm run check:case && npm run check:folders && npm run check:i18n && npm run check:rawtext",
+    "check:guards": "npm run check:styles && npm run check:themes && npm run check:architecture && npm run check:unused && npm run check:mirror && npm run check:case && npm run check:folders && npm run check:interfaces && npm run check:i18n && npm run check:rawtext",
     "postinstall": "electron-builder install-app-deps",
     "build:win": "npm run build && electron-builder --win --publish never",
     "build:mac": "npm run build && electron-builder --mac --publish never",
@@ -40,7 +40,8 @@
     "mutate": "stryker run stryker.config.ts --mutate",
     "check:mirror": "node scripts/checkMirror.ts",
     "check:case": "node scripts/checkCase.ts",
-    "check:folders": "node scripts/checkFolders.ts"
+    "check:folders": "node scripts/checkFolders.ts",
+    "check:interfaces": "node scripts/checkInterfaces.ts"
   },
   "dependencies": {
     "@intlify/core": "^11.4.27",

@@ -5,11 +5,12 @@ import { launcherKeys } from './launcherKeys'
 import type { LauncherPorts } from './LauncherPorts'
 import { launcherTools } from './launcherTools'
 import { shelfKey } from './shelfKey'
-import { type CardSizeState, useCardSize } from './useCardSize'
+import { useCardSize } from './useCardSize'
 import { useComposeSheet } from './useComposeSheet'
 import { useDiscardGuard } from './useDiscardGuard'
 import { useLauncherHandoff } from './useLauncherHandoff'
 import { useLauncherRows } from './useLauncherRows'
+import type { CardSizeState } from './CardSizeState'
 
 interface Parts {
   readonly query: Ref<string>

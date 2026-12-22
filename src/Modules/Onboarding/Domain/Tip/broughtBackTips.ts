@@ -1,5 +1,4 @@
-import type { TipState } from './Tip'
-
+import type { TipState } from './TipState'
 // The tips with those that were known brought back; those only seen stay
 // seen.
 export function broughtBackTips(tips: TipState): TipState {

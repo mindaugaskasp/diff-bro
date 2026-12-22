@@ -2,23 +2,12 @@ import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
 import { fileTypeOf } from '../Domain/FileRead/fileTypeOf'
-import type { ReadRefusal, ServedFile } from '../Domain/FileRead/ServedFile'
+import type { ServedFile } from '../Domain/FileRead/ServedFile'
 import { sizeLimitBytes } from '../Domain/FileRead/sizeLimitBytes'
 import { STREAM_THRESHOLD_BYTES } from '../Domain/FileRead/streamThresholdBytes'
-import type { FileDesk } from './Ports/FileDesk'
-import type { FileStore } from './Ports/FileStore'
-import type { PathRules } from './Ports/PathRules'
-import type { Readers } from './Ports/Readers'
-import type { ReadGateService } from './ReadGateService'
 import { servedBytes } from './servedBytes'
-
-export interface ReadPorts {
-  readonly gate: ReadGateService
-  readonly paths: PathRules
-  readonly files: FileStore
-  readonly desk: FileDesk
-  readonly readers: Readers
-}
+import type { ReadRefusal } from '../Domain/FileRead/ReadRefusal'
+import type { ReadPorts } from './ReadPorts'
 
 // The file; null when the person declined a large one, or closed a dialog.
 export type Served = Result<ServedFile | null, ReadRefusal>

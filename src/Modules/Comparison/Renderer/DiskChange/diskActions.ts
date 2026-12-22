@@ -1,9 +1,11 @@
-import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { LoadedSide, PasteFile } from '../ComparisonStore/ComparisonState'
 import type { ComparisonSelf, DiskActions } from '../ComparisonStore/ComparisonStore'
 import { DISK_NOTICE_MS } from './diskNoticeMs'
 import { diskNoticeText } from './diskNoticeText'
-import { type Moved, type Slot, reloadedSlot } from './reloadedSlot'
+import { type Slot, reloadedSlot } from './reloadedSlot'
+import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonStorePorts'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
+import type { PasteFile } from '../ComparisonStore/PasteFile'
+import type { Moved } from './Moved'
 
 const NOTICE_MS = 5000
 const SLOTS: readonly Slot[] = ['left', 'right', 'pasteLeftFile', 'pasteRightFile']

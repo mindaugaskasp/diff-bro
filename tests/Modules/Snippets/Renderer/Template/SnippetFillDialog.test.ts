@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { isoDate } from '../../../../../src/Modules/Snippets/Domain/Template/isoDate'
 import SnippetFillDialog from '../../../../../src/Modules/Snippets/Renderer/Template/SnippetFillDialog.vue'
-import type { FillDesk } from '../../../../../src/Modules/Snippets/Renderer/Template/useSnippetFill'
 import { type Mounted, type PropsOf, mountComponent } from '../../../../Shared/Ui/mountComponent'
 import { type DialogWorld, openDialogWorld } from '../snippetDialogStore'
+import type { FillDesk } from '../../../../../src/Modules/Snippets/Renderer/Template/FillDesk'
 
 interface Desk {
   readonly copied: string[]

@@ -3,11 +3,7 @@ import type { Route } from '../../Shared/Ipc/route'
 import type { Result } from '../../Shared/Kernel/Result'
 import type { KeyDeriver } from '../../Shared/Ports/KeyDeriver'
 import { type ArchiveError, ConfigArchiveService } from './Application/ConfigArchiveService'
-import {
-  type BackupSettings,
-  RollingBackupService,
-  type Taken
-} from './Application/RollingBackupService'
+import { RollingBackupService, type Taken } from './Application/RollingBackupService'
 import { BackupFolderGateway } from './Infrastructure/BackupFolderGateway'
 import { backupsRoute } from './Infrastructure/backupsRoute'
 import { NodeArchiveCipherGateway } from './Infrastructure/NodeArchiveCipherGateway'
@@ -15,6 +11,7 @@ import { pruneBackupsRoute } from './Infrastructure/pruneBackupsRoute'
 import { restoreBackupRoute } from './Infrastructure/restoreBackupRoute'
 import { StoreFileGateway } from './Infrastructure/StoreFileGateway'
 import { zipArchive } from './Infrastructure/zipArchive'
+import type { BackupSettings } from './Application/BackupSettings'
 
 export interface BackupPorts {
   readonly keyDeriver: KeyDeriver

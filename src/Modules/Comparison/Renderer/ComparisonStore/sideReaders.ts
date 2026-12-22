@@ -1,8 +1,8 @@
-import type { Comparable } from '../../Domain/Adapter/ComparisonAdapter'
-import type { ComparisonStorePorts } from './ComparisonPorts'
-import type { LoadedSide } from './ComparisonState'
 import type { ComparisonSelf, SideReaders } from './ComparisonStore'
 import { hasPasted } from './hasPasted'
+import type { Comparable } from '../../Domain/Adapter/Comparable'
+import type { ComparisonStorePorts } from './ComparisonStorePorts'
+import type { LoadedSide } from './LoadedSide'
 
 type Loaded = Pick<SideReaders, 'isReady' | 'hasActive' | 'isIdentical' | 'canComparePasted'>
 

@@ -1,8 +1,8 @@
 import type { ComputedRef, Ref } from 'vue'
-import type { ComposeLibrary } from './ComposePorts'
 import { saveDraft } from './saveDraft'
 import type { useDraftFields } from './useDraftFields'
 import type { useDraftLanguage } from './useDraftLanguage'
+import type { ComposeLibrary } from './ComposeLibrary'
 
 interface Saving {
   readonly wiring: { readonly library: ComposeLibrary; readonly onSaved?: (name: string) => void }

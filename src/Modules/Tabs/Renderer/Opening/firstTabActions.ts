@@ -1,6 +1,7 @@
 import { createTab } from '../../Domain/Tab/createTab'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { SwitchActions, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { SwitchActions } from '../Store/SwitchActions'
 
 // The window opens on what the comparison holds already, so that is the
 // first tab, and no blank one is put in front of it.

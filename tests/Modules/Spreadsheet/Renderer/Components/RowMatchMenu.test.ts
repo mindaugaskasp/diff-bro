@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { AlignedColumn } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiff'
 import RowMatchMenu from '../../../../../src/Modules/Spreadsheet/Renderer/Components/RowMatchMenu.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
+import type { AlignedColumn } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/AlignedColumn'
 
 const COLUMNS: readonly AlignedColumn[] = [
   { left: 0, right: 0, name: 'Account' },

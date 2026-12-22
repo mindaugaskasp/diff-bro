@@ -1,8 +1,9 @@
 import { registerMermaidLanguage } from '../../../Modules/Comparison/renderer'
 import { EXPLICIT_LANGUAGES } from '../../../Modules/Snippets/renderer'
 import { registerJiraLanguage } from '../../../Modules/TextTools/renderer'
-import type { KeyRule, MonacoSetupApi, MonacoWorkers } from './MonacoSetupApi'
+import type { KeyRule, MonacoSetupApi } from './MonacoSetupApi'
 import { workerFor } from './workerFor'
+import type { MonacoWorkers } from './MonacoWorkers'
 
 interface ShellGrammar {
   readonly conf: object

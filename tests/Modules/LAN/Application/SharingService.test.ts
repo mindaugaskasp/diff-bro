@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { LanState } from '../../../../src/Modules/LAN/Application/LanState'
-import {
-  SharingService,
-  type Started
-} from '../../../../src/Modules/LAN/Application/SharingService'
+import { SharingService } from '../../../../src/Modules/LAN/Application/SharingService'
 import { defaultSettings } from '../../../../src/Modules/LAN/Domain/Setting/defaultSettings'
 import type { LanSettings } from '../../../../src/Modules/LAN/Domain/Setting/LanSettings'
 import { ANA, NOW, newKeys, newWorld, sharingOver } from '../fakes'
+import type { Started } from '../../../../src/Modules/LAN/Application/Started'
 
 interface Seen {
   readonly events: string[]

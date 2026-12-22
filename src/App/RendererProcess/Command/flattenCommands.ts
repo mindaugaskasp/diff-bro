@@ -1,4 +1,5 @@
-import type { AppMenuEntry, AppMenuSection } from '../AppMenu/AppMenuEntry'
+import type { AppMenuEntry } from '../AppMenu/AppMenuEntry'
+import type { AppMenuSection } from '../AppMenu/AppMenuSection'
 
 // One command of the palette: a menu leaf, its submenu labels folded into its name.
 export interface PaletteCommand {

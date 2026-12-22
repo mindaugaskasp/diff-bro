@@ -1,5 +1,5 @@
 import { t } from '../../../../Shared/Ui/Locale/t'
-import type { LoadedSide } from '../ComparisonStore/ComparisonState'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
 
 const REFUSALS: ReadonlyMap<string, string> = new Map([
   ['binary', 'diffNotices.binaryFile'],

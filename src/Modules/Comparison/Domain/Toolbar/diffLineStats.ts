@@ -1,12 +1,4 @@
-// A changed block as the editor reports it; an end of 0 means that side
-// has no line in the block.
-export interface LineChange {
-  readonly originalStartLineNumber: number
-  readonly originalEndLineNumber: number
-  readonly modifiedStartLineNumber: number
-  readonly modifiedEndLineNumber: number
-}
-
+import type { LineChange } from './LineChange'
 const linesOf = (start: number, end: number): number => (end > 0 ? end - start + 1 : 0)
 
 // Lines added and removed, for the toolbar. Null while the editor has yet

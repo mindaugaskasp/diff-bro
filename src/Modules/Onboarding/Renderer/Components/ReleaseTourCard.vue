@@ -4,7 +4,7 @@ import { activeLocale } from '../../../../Shared/Ui/Locale/activeLocale'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
 import type { OnboardingStore } from '../OnboardingStore'
-import type { ReleaseCardView } from '../useReleaseCard'
+import type { ReleaseCardView } from '../ReleaseCardView'
 
 const props = defineProps<{ tour: OnboardingStore; card: ReleaseCardView }>()
 

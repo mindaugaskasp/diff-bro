@@ -1,8 +1,9 @@
 import { type Ref, onBeforeUnmount, onMounted, watch } from 'vue'
 import { applyTransform } from './applyTransform'
-import { type Cursor, type InputWiring, MonacoInput } from './MonacoInput'
+import { type InputWiring, MonacoInput } from './MonacoInput'
 import { replaceKeepingUndo } from './replaceKeepingUndo'
 import { setEditorLanguage } from './setEditorLanguage'
+import type { Cursor } from './Cursor'
 
 function followInput(input: MonacoInput, wiring: InputWiring): void {
   watch(wiring.container, (element) => {

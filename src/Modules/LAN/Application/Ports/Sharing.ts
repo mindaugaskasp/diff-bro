@@ -1,10 +1,6 @@
 import type { SharedEntry } from '../../Domain/Offer/SharedEntry'
 import type { TrustedKey } from '../../Domain/Delivery/TrustedKey'
-
-export interface Identity {
-  readonly priv: { readonly sign: string }
-  readonly pub: { readonly fingerprint: string }
-}
+import type { Identity } from './Identity'
 
 // What Sharing does for the network: identity, the trust store and sealing.
 // Private keys stay behind it; this module signs only through `priv.sign`

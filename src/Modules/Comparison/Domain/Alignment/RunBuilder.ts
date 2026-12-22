@@ -1,4 +1,5 @@
-import type { Region, Run } from './AlignmentPart'
+import type { Run } from './AlignmentPart'
+import type { Region } from './Region'
 
 // Collects decisions about single lines of a region into the fewest runs
 // that say them. Rows and columns are counted from the region's start.

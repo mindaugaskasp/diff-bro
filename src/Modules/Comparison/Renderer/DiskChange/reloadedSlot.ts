@@ -1,15 +1,7 @@
-import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { LoadedSide } from '../ComparisonStore/ComparisonState'
-
+import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonStorePorts'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
+import type { Moved } from './Moved'
 export type Slot = 'left' | 'right' | 'pasteLeftFile' | 'pasteRightFile'
-
-export interface Moved {
-  readonly name: string
-  // The file changed, and the app's own copy was kept.
-  readonly isHeld: boolean
-  // What the slot holds from now on, where it was reloaded.
-  readonly next?: LoadedSide
-}
 
 async function readAgain(ports: ComparisonStorePorts, path: string): Promise<LoadedSide | null> {
   if (path === '') return null

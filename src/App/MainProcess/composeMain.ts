@@ -19,12 +19,9 @@ import { type TextToolsPorts, textToolsRoutes } from '../../Modules/TextTools/in
 import type { VaultModule } from '../../Modules/Vault/index'
 import type { Route } from '../../Shared/Ipc/route'
 import type { SyncRoute } from '../../Shared/Ipc/syncRoute'
-import {
-  type ChannelHost,
-  type ReportFault,
-  registerChannels
-} from '../../Shared/Ipc/registerChannels'
+import { type ReportFault, registerChannels } from '../../Shared/Ipc/registerChannels'
 import { type SyncChannelHost, registerSyncChannels } from '../../Shared/Ipc/registerSyncChannels'
+import type { ChannelHost } from '../../Shared/Ipc/ChannelHost'
 
 export interface MainPorts extends TextToolsPorts, ClipboardPorts, BackupPorts {
   // The clipboard half of the hand-off is the Clipboard module's, wired here.

@@ -2,9 +2,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { computed, ref } from 'vue'
 import DailyTipCard from '../../../../../src/Modules/Onboarding/Renderer/Components/DailyTipCard.vue'
-import type { DailyTipView } from '../../../../../src/Modules/Onboarding/Renderer/useDailyTipCard'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
 import { storeOf } from '../onboardingStoreOf'
+import type { DailyTipView } from '../../../../../src/Modules/Onboarding/Renderer/DailyTipView'
 
 beforeEach(() => {
   setActivePinia(createPinia())

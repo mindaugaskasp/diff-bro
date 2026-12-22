@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import type { DialogSize } from '../../../../src/Shared/Ui/Dialog/resizeCentered'
 import {
   type DialogResizing,
   useDialogResize
 } from '../../../../src/Shared/Ui/Dialog/useDialogResize'
+import type { DialogSize } from '../../../../src/Shared/Ui/Dialog/DialogSize'
 
 function panelOf(width: number, height: number): DialogResizing['panel'] {
   const panel = document.createElement('div')

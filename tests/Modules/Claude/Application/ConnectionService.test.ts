@@ -1,14 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { ConnectionService } from '../../../../src/Modules/Claude/Application/ConnectionService'
-import type {
-  ClaudeFiles,
-  Logged
-} from '../../../../src/Modules/Claude/Application/Ports/ClaudeFiles'
+import type { ClaudeFiles } from '../../../../src/Modules/Claude/Application/Ports/ClaudeFiles'
 import type { Inbox, Proposal } from '../../../../src/Modules/Claude/Application/Ports/Inbox'
 import { claudeSetup } from '../../../../src/Modules/Claude/Domain/Setup/claudeSetup'
 import { signGrant } from '../../../../src/Modules/Claude/Infrastructure/signGrant'
 import { verifyGrant } from '../../../../src/Modules/Claude/Infrastructure/verifyGrant'
 import { KEY, grantWith } from '../fakes'
+import type { Logged } from '../../../../src/Modules/Claude/Application/Ports/Logged'
 
 const PROPOSAL: Proposal = {
   id: 'p1',

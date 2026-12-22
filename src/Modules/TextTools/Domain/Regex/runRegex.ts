@@ -2,7 +2,8 @@ import { compileSearch } from './compileSearch'
 import { faultMessage } from '../../../../Shared/Kernel/faultMessage'
 import { REGEX_LIMITS } from './regexLimits'
 import type { RegexSearch } from './RegexSearch'
-import { type RegexWalk, RegexWalkBuilder } from './RegexWalkBuilder'
+import { RegexWalkBuilder } from './RegexWalkBuilder'
+import type { RegexWalk } from './RegexWalk'
 
 export interface RegexOutcome extends RegexWalk {
   // An invalid pattern, said the way JavaScript says it.

@@ -1,6 +1,6 @@
 import { formatBodyOf } from './formatBodyOf'
 import { type FormatKind, formatKindOf } from './formatKindOf'
-import type { CellValue } from '../Sheet/Sheet'
+import type { CellValue } from '../Sheet/CellValue'
 
 const DAY_MS = 86_400_000
 // 1899-12-30, the epoch that makes serial 61 (1900-03-01) land correctly.

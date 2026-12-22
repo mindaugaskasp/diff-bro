@@ -12,11 +12,9 @@ import { shimTarget as moduleShimTarget } from '../../../src/Modules/Cli/Infrast
 import { stageDraft as moduleStageDraft } from '../../../src/Modules/Cli/Infrastructure/stageDraft'
 import { sweepDrafts as moduleSweepDrafts } from '../../../src/Modules/Cli/Infrastructure/sweepDrafts'
 import { takeDraft as moduleTakeDraft } from '../../../src/Modules/Cli/Infrastructure/takeDraft'
-import {
-  type Streams,
-  TerminalReaderGateway
-} from '../../../src/Modules/Cli/Infrastructure/TerminalReaderGateway'
+import { TerminalReaderGateway } from '../../../src/Modules/Cli/Infrastructure/TerminalReaderGateway'
 import { type Draft, SYNTAXES, type Term, translate } from './subject'
+import type { Streams } from '../../../src/Modules/Cli/Infrastructure/Streams'
 
 // ── the conversation ─────────────────────────────────────────────────────────
 

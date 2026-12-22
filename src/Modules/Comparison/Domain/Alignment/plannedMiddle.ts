@@ -1,10 +1,11 @@
 import type { AlignmentBudget } from './AlignmentBudget'
-import type { AlignmentPart, Region } from './AlignmentPart'
+import type { AlignmentPart } from './AlignmentPart'
 import { anchorPairs } from './anchorPairs'
 import { anchorSplit } from './anchorSplit'
 import { lcsParts } from './lcsParts'
 import { longestIncreasing } from './longestIncreasing'
 import type { Sides } from './Sides'
+import type { Region } from './Region'
 
 const countsOf = (region: Region): [number, number] => [
   region.leftEnd - region.leftStart,

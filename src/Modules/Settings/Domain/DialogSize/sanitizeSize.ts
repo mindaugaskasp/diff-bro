@@ -1,14 +1,10 @@
 import { clampNumber } from '../Limit/clampNumber'
+import type { DialogSize } from './DialogSize'
 
 // The ends a remembered size is kept between, so that an old file cannot
 // bring back an absurd box.
 const MIN_SIZE = { width: 320, height: 240 }
 const MAX_SIZE = { width: 3000, height: 3000 }
-
-export interface DialogSize {
-  readonly width: number
-  readonly height: number
-}
 
 const sideOf = (size: object, side: 'width' | 'height'): number | null =>
   clampNumber(Reflect.get(size, side) ?? Number.NaN, null, MIN_SIZE[side], MAX_SIZE[side])

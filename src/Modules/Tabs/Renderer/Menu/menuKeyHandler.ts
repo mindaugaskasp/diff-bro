@@ -1,6 +1,6 @@
 import { type ComputedRef, type Ref, nextTick } from 'vue'
-import type { TabMenuItem } from '../../Domain/Menu/tabMenuItems'
 import { MENU_KEYS } from './menuKeys'
+import type { TabMenuItem } from '../../Domain/Menu/TabMenuItem'
 
 export interface MenuKeyPress {
   readonly key: string

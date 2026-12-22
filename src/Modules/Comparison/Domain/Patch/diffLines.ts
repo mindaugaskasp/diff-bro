@@ -1,10 +1,11 @@
 import { err } from '../../../../Shared/Kernel/err'
 import { ok } from '../../../../Shared/Kernel/ok'
 import type { Result } from '../../../../Shared/Kernel/Result'
-import type { DiffEdit, DiffLine } from './DiffLine'
+import type { DiffLine } from './DiffLine'
 import { lcsEdits } from './lcsEdits'
 import { MAX_DIFF_LINES } from './maxDiffLines'
 import { splitDiffLines } from './splitDiffLines'
+import type { DiffEdit } from './DiffEdit'
 
 function numberedLines(edits: readonly DiffEdit[]): DiffLine[] {
   let [oldNo, newNo] = [1, 1]

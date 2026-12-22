@@ -4,7 +4,8 @@ import { captureTab } from '../Switching/captureTab'
 import { emptyLastTab } from './emptyLastTab'
 import { settleOn } from './settleOn'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { CloseActions, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { CloseActions } from '../Store/CloseActions'
 
 type Closing = Pick<CloseActions, 'close' | 'closeMany'>
 

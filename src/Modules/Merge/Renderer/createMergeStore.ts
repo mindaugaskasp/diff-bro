@@ -1,12 +1,7 @@
 import { defineStore } from 'pinia'
-import type {
-  MergeActions,
-  MergeSelf,
-  MergeState,
-  MergeStoreDefinition,
-  MergeStorePorts
-} from './MergeStore'
+import type { MergeActions, MergeSelf, MergeStoreDefinition, MergeStorePorts } from './MergeStore'
 import { openedMerge } from './openedMerge'
+import type { MergeState } from './MergeState'
 
 type Working = Pick<MergeActions, 'begin' | 'markResolved' | 'step' | 'setMerged'> &
   Pick<MergeActions, 'remaining' | 'canSave' | 'isWalkShown'>

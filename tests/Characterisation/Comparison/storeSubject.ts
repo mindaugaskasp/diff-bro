@@ -11,20 +11,16 @@ import {
 } from '../../../src/App/RendererProcess/Comparison/comparisonSemantics'
 import { clipboardSnippetName } from '../../../src/Modules/Cli/renderer'
 import { patchFileName } from '../../../src/Modules/Clipboard/renderer'
-import type {
-  FormatBanner,
-  FormatHint
-} from '../../../src/Modules/Comparison/Domain/FormatHint/mergeFormatBanner'
-import type { StructureDiff } from '../../../src/Modules/Comparison/Domain/Structure/TreeRow'
-import type {
-  FilePort,
-  LibraryPort,
-  OutletPort
-} from '../../../src/Modules/Comparison/Renderer/ComparisonStore/ComparisonPorts'
 import { createComparisonStore } from '../../../src/Modules/Comparison/Renderer/ComparisonStore/createComparisonStore'
 import { DISK_NOTICE_MS as MODULE_DISK_MS } from '../../../src/Modules/Comparison/Renderer/DiskChange/diskNoticeMs'
 import { snippetSource } from '../../../src/Modules/Snippets/renderer'
 import { changeRegister, toCsv } from '../../../src/Modules/Spreadsheet/renderer'
+import type { FormatBanner } from '../../../src/Modules/Comparison/Domain/FormatHint/FormatBanner'
+import type { FormatHint } from '../../../src/Modules/Comparison/Domain/FormatHint/FormatHint'
+import type { StructureDiff } from '../../../src/Modules/Comparison/Domain/Structure/StructureDiff'
+import type { FilePort } from '../../../src/Modules/Comparison/Renderer/ComparisonStore/FilePort'
+import type { LibraryPort } from '../../../src/Modules/Comparison/Renderer/ComparisonStore/LibraryPort'
+import type { OutletPort } from '../../../src/Modules/Comparison/Renderer/ComparisonStore/OutletPort'
 
 type Fields = Readonly<Record<string, unknown>>
 

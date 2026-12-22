@@ -1,5 +1,4 @@
-import type { GraphStatus } from './Graph'
-
+import type { GraphStatus } from './GraphStatus'
 interface Sides<TRow> {
   readonly before: readonly TRow[]
   readonly after: readonly TRow[]

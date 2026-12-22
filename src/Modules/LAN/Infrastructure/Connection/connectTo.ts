@@ -1,8 +1,9 @@
 import { connect } from 'node:net'
-import type { Connection, ConnectionHandlers } from '../../Application/Ports/Connection'
-import type { Endpoint } from '../../Domain/Peer/Peer'
+import type { Connection } from '../../Application/Ports/Connection'
 import { connectionOver } from './connectionOver'
 import { isPrivateAddress } from '../PrivateAddress/isPrivateAddress'
+import type { ConnectionHandlers } from '../../Application/Ports/ConnectionHandlers'
+import type { Endpoint } from '../../Domain/Peer/Endpoint'
 
 // An address that is not private is refused without being tried.
 export function connectTo(

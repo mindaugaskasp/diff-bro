@@ -1,19 +1,13 @@
 import { PeerTable } from '../Domain/Peer/PeerTable'
 import type { FrameRouterService } from './FrameRouterService'
-import type { ConnectionHandlers } from './Ports/Connection'
-import type { Discovery, Heard, Listener, Presence, Sockets } from './Ports/Sockets'
+import type { Discovery } from './Ports/Sockets'
 import type { SessionSettings } from './SessionSettings'
 import { sessionTimers } from './sessionTimers'
-
-export interface SessionPorts<TSettings extends SessionSettings> {
-  readonly settings: TSettings
-  readonly selfFp: string
-  readonly sockets: Sockets
-  readonly frames: FrameRouterService
-  readonly onChange: () => void
-  readonly log?: ((message: string) => void) | undefined
-  readonly now: () => number
-}
+import type { ConnectionHandlers } from './Ports/ConnectionHandlers'
+import type { Heard } from './Ports/Heard'
+import type { Listener } from './Ports/Listener'
+import type { Presence } from './Ports/Presence'
+import type { SessionPorts } from './SessionPorts'
 
 function presenceOf(settings: SessionSettings, listener: Listener | null): Presence | null {
   const port = listener?.port ?? null

@@ -1,7 +1,8 @@
 import { type ExecFileOptions, execFile } from 'node:child_process'
-import type { Git, Ran } from '../Application/Ports/Git'
+import type { Git } from '../Application/Ports/Git'
 import { gitEnvironment } from '../Domain/Git/gitEnvironment'
 import { hostGitProgram } from './hostGitProgram'
+import type { Ran } from '../Application/Ports/Ran'
 
 const MAX_OUTPUT_BYTES = 64 * 1024 * 1024
 const NO_GIT = 'git was not found on PATH'

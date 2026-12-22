@@ -3,13 +3,8 @@ import { InputError } from '../Domain/Input/InputError'
 import type { ToolDefinition } from '../Domain/Protocol/toolDefinitions'
 import type { Asking } from './Asking'
 import { refusalAnswer } from './refusalAnswer'
-import type { ToolAnswer } from './ToolAnswer'
 import type { Runner } from './toolRunners'
-
-export interface Called {
-  readonly answer: ToolAnswer
-  readonly touched: string | null
-}
+import type { Called } from './Called'
 
 type Told = Pick<ToolDefinition, 'name' | 'description' | 'inputSchema'>
 

@@ -16,13 +16,11 @@ import { waitingOffersChannel } from '../../../../src/Modules/LAN/Contract/Waiti
 import { createLanStore } from '../../../../src/Modules/LAN/Renderer/createLanStore'
 import AppIcon from '../../../../src/Shared/Ui/Icons/AppIcon.vue'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
-import type {
-  LanEvents,
-  LanStore,
-  Offer,
-  PairingShown,
-  Person
-} from '../../../../src/Modules/LAN/Renderer/LanStore'
+import type { LanStore } from '../../../../src/Modules/LAN/Renderer/LanStore'
+import type { LanEvents } from '../../../../src/Modules/LAN/Renderer/LanEvents'
+import type { Offer } from '../../../../src/Modules/LAN/Renderer/Offer'
+import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/PairingShown'
+import type { Person } from '../../../../src/Modules/LAN/Renderer/Person'
 
 type Fields = Record<string, unknown>
 

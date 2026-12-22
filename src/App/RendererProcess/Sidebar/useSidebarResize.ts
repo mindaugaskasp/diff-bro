@@ -3,7 +3,8 @@ import { clampSidebarWidth } from '../../../Shared/Ui/Sidebar/clampSidebarWidth'
 import { sidebarWidthOf } from '../../../Shared/Ui/Sidebar/sidebarWidthOf'
 import { storeText } from '../Persistence/storeText'
 import { storedText } from '../Persistence/storedText'
-import { type EdgeDragging, useEdgeDrag } from './useEdgeDrag'
+import { useEdgeDrag } from './useEdgeDrag'
+import type { EdgeDragging } from './EdgeDragging'
 
 // Its own key rather than a corner of the settings, which are at their
 // size cap.

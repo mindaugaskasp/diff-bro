@@ -2,9 +2,9 @@ import { ok } from '../../../../Shared/Kernel/ok'
 import type { Result } from '../../../../Shared/Kernel/Result'
 import type { Version } from '../../Domain/History/Version'
 import type { SnippetEntry } from '../../Domain/Library/SnippetEntry'
-import type { Cipher } from '../Library/SnippetDesk'
-import type { SnippetStorePorts } from '../Library/SnippetStore'
 import { entryBinding } from './entryBinding'
+import type { Cipher } from '../Library/Cipher'
+import type { SnippetStorePorts } from '../Library/SnippetStorePorts'
 
 interface Rebinding {
   readonly before: string

@@ -1,5 +1,6 @@
 import { builtinFormatCode } from '../NumberFormat/builtinFormatCode'
-import type { XmlElement, XmlSink } from './XmlSink'
+import type { XmlSink } from './XmlSink'
+import type { XmlElement } from './XmlElement'
 
 const MAX_FORMATS = 65_536
 

@@ -1,11 +1,7 @@
 import type { RESIZE_GRIPS } from './resizeGrips'
+import type { DialogSize } from './DialogSize'
 
 export type ResizeGrip = (typeof RESIZE_GRIPS)[number]
-
-export interface DialogSize {
-  readonly width: number
-  readonly height: number
-}
 
 export interface Drag {
   readonly grip: ResizeGrip

@@ -8,11 +8,9 @@ import type { RunnerStatus } from '../Domain/Program/RunnerStatus'
 import { type Found, statusOf } from '../Domain/Program/statusOf'
 import { versionIn } from '../Domain/Program/versionIn'
 import { withLanguage } from '../Domain/Setting/withLanguage'
-import type { Asking } from './Ports/Asking'
-import type { ProgramRunner } from './Ports/ProgramRunner'
-import type { PathRefusal, ProgramFinder } from './Ports/ProgramFinder'
-import type { SettingsStore } from './Ports/SettingsStore'
+import type { PathRefusal } from './Ports/ProgramFinder'
 import { programForEnable } from './programForEnable'
+import type { ChoicePorts } from './ChoicePorts'
 
 type ChoiceAnswer =
   | { readonly kind: 'canceled' }
@@ -26,13 +24,6 @@ type ChoiceAnswer =
 type ChoiceError = PathRefusal | 'bad-request' | 'not-enabled' | 'not-that-language'
 
 type Outcome = Result<ChoiceAnswer, ChoiceError>
-
-export interface ChoicePorts {
-  readonly runner: Pick<ProgramRunner, 'versionOutput'>
-  readonly store: SettingsStore
-  readonly finder: ProgramFinder
-  readonly asking: Omit<Asking, 'isFirstRunConfirmed'>
-}
 
 interface StopAfter {
   readonly stopAfterMinutes: number

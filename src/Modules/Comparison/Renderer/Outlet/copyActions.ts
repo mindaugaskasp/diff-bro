@@ -1,8 +1,9 @@
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { copyableSide } from '../../Domain/Side/copyableSide'
-import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { ComparisonSelf, OutletActions } from '../ComparisonStore/ComparisonStore'
+import type { ComparisonSelf } from '../ComparisonStore/ComparisonStore'
 import { patchFileOf } from './patchFileOf'
+import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonStorePorts'
+import type { OutletActions } from '../ComparisonStore/OutletActions'
 
 type Patches = Pick<OutletActions, 'copyDiff' | 'copyDiffAsFile'>
 type Sides = Pick<OutletActions, 'copySide'>

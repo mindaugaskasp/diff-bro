@@ -4,31 +4,13 @@ import { ok } from '../../../Shared/Kernel/ok'
 import type { LineIndex } from '../Domain/LineIndex/LineIndex'
 import { lineWindow } from '../Domain/LineIndex/lineWindow'
 import { MAX_INDEXED_LINES } from '../Domain/LineIndex/maxIndexedLines'
-import type { Readers } from './Ports/Readers'
-import type { ReadGateService } from './ReadGateService'
+import type { StreamOpened } from './StreamOpened'
+import type { StreamPorts } from './StreamPorts'
 
 // Each holds two indexes, about sixty-four megabytes each at the line cap,
 // so this is a memory ceiling and not a convenience.
 const MAX_SESSIONS = 4
 const MAX_CACHED_INDEXES = 4
-
-export interface StreamPorts {
-  readonly gate: ReadGateService
-  readonly readers: Readers
-  readonly newToken: () => string
-}
-
-export interface StreamOpened {
-  readonly token: string
-  readonly runs: Int32Array<ArrayBuffer>
-  readonly additions: number
-  readonly deletions: number
-  readonly isApproximate: boolean
-  readonly leftLines: number
-  readonly rightLines: number
-  readonly isTruncated: boolean
-  readonly maxLines: number
-}
 
 interface Session {
   readonly left: LineIndex

@@ -1,8 +1,9 @@
 import { finishedNodes } from './finishedNodes'
-import { type Growing, isPlaced } from './isPlaced'
+import { isPlaced } from './isPlaced'
 import { placingParts } from './placingParts'
 import { tagPath } from '../Tag/tagPath'
 import type { TagTree, Taggable, TreeOptions } from './TagTree'
+import type { Growing } from './Growing'
 
 interface Scope<TEntry> {
   readonly within: string

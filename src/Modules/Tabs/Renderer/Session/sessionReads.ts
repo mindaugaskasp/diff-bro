@@ -4,7 +4,8 @@ import { sessionOf } from '../../Domain/Session/sessionOf'
 import { tabFromStored } from '../../Domain/Session/tabFromStored'
 import { showTab } from '../Switching/showTab'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { SessionActions, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { SessionActions } from '../Store/SessionActions'
 
 type Reads = Pick<SessionActions, 'restoreSession'>
 

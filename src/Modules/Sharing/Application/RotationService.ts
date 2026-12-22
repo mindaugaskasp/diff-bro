@@ -1,13 +1,5 @@
 import type { KeptIdentity } from '../Domain/Identity/KeptIdentity'
-import type { IdentityStoreService } from './IdentityStoreService'
-import type { IdentityCrypto } from './Ports/IdentityCrypto'
-import type { IdentityFiles } from './Ports/IdentityFiles'
-
-export interface RotationPorts {
-  readonly store: IdentityStoreService
-  readonly crypto: Pick<IdentityCrypto, 'newKeys' | 'signRotation'>
-  readonly files: Pick<IdentityFiles, 'removeRetired'>
-}
+import type { RotationPorts } from './RotationPorts'
 
 const bare = ({ priv, pub }: KeptIdentity): KeptIdentity => ({ priv, pub })
 

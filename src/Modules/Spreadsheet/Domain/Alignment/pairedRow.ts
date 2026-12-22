@@ -1,6 +1,6 @@
 import type { SideRow } from './SideRow'
-import type { AlignedRow } from '../SheetDiff/SheetDiff'
 import type { TolerancePolicy } from '../Tolerance/TolerancePolicy'
+import type { AlignedRow } from '../SheetDiff/AlignedRow'
 
 // Nothing differing once the tolerance is applied means the rows are the same.
 export function pairedRow<TCell>(

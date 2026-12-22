@@ -5,17 +5,11 @@ import type { Bitmap } from '../Domain/Bitmap'
 import { MAX_PREVIEW_HEIGHT } from '../Domain/maxPreviewHeight'
 import { MAX_PREVIEW_WIDTH } from '../Domain/maxPreviewWidth'
 import { previewSize } from '../Domain/previewSize'
-import type { Size } from '../Domain/Rect'
 import { safeImageName } from '../Domain/safeImageName'
 import { stitchBitmaps } from '../Domain/stitchBitmaps'
 import type { CapturePorts, Picture } from './Ports/CapturePorts'
 import { shootStrip } from './shootStrip'
-
-// What a window is shown of a picture: a preview, and the picture's own
-// size in device pixels.
-export interface ShownPicture extends Size {
-  readonly previewUrl: string
-}
+import type { ShownPicture } from './ShownPicture'
 
 // The picture stays in main: a window gets a preview, and its bytes never cross back.
 export class ImageCaptureService {

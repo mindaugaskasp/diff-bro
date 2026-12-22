@@ -1,51 +1,14 @@
-import { type ComputedRef, type Ref, computed, onBeforeUnmount, onMounted } from 'vue'
-import type { CopyText } from '../../../Shared/Ports/CopyText'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { codeForLine } from '../Domain/Line/codeForLine'
 import { isRunnableLanguage } from '../Domain/Language/isRunnableLanguage'
-import type { LineRange } from '../Domain/Line/LineRange'
 import { lineRangeFor } from '../Domain/Line/lineRangeFor'
 import { runnableLines } from '../Domain/Line/runnableLines'
-import type { GutterEditor } from './gutterSpot'
-import type { RunnerStore, StartRequest } from './RunnerStore'
-import { type RunGutter, useRunGutter } from './useRunGutter'
-
-export interface SnippetRunOptions {
-  readonly store: RunnerStore
-  readonly copyText: CopyText
-  // Keeps a run's output as a new snippet.
-  readonly keepAsSnippet: (text: string) => void
-  readonly tab: { readonly id: string }
-  // What is on screen, saved or not.
-  readonly draft: {
-    readonly language: Ref<string>
-    readonly content: Ref<string>
-    readonly secret: Ref<unknown>
-  }
-  readonly editing: { readonly id?: string | null }
-  readonly editorInstance: () => GutterEditor | null
-  readonly lineHeightOf: (editor: GutterEditor) => number
-  readonly ready: Ref<boolean>
-}
-
-interface Starts {
-  readonly lineRangeFor: (line: number) => LineRange | null
-  readonly start: () => void
-  readonly startLine: (line: number) => void
-  // The way it ran last: whole, or up to the same line.
-  readonly runAgain: () => void
-}
-
-// One snippet tab's hold on running.
-export interface SnippetRun
-  extends Starts, Pick<SnippetRunOptions, 'store' | 'copyText' | 'keepAsSnippet'> {
-  readonly canRun: ComputedRef<boolean>
-  readonly isSecret: ComputedRef<boolean>
-  readonly hasCode: ComputedRef<boolean>
-  readonly isRunning: ComputedRef<boolean>
-  readonly runnableLines: ComputedRef<ReadonlySet<number>>
-  readonly stop: () => void
-  readonly gutter: RunGutter
-}
+import type { RunnerStore } from './RunnerStore'
+import { useRunGutter } from './useRunGutter'
+import type { StartRequest } from './StartRequest'
+import type { SnippetRun } from './SnippetRun'
+import type { Starts } from './Starts'
+import type { SnippetRunOptions } from './SnippetRunOptions'
 
 type Origin = Pick<StartRequest, 'line' | 'firstLine' | 'lastLine'>
 

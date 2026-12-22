@@ -1,5 +1,6 @@
-import type { Area, Point, Size } from './Geometry'
-
+import type { Area } from './Area'
+import type { Point } from './Point'
+import type { Size } from './Size'
 // How much of the free height is left above the window: a launcher sits
 // a little above the middle.
 const TOP_FRACTION = 0.28

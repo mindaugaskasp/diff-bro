@@ -5,13 +5,14 @@
 // bindings move.
 import type { ComputedRef, Ref } from 'vue'
 import type { Tip } from '../../../src/Modules/Onboarding/Domain/Tip/Tip'
-import type { Tour, TourStep } from '../../../src/Modules/Onboarding/Domain/Tour/Tour'
+import type { Tour } from '../../../src/Modules/Onboarding/Domain/Tour/Tour'
 import * as daily from '../../../src/App/RendererProcess/Onboarding/useDailyTip'
 import * as releases from '../../../src/App/RendererProcess/Onboarding/useReleaseOffer'
 import * as showMe from '../../../src/App/RendererProcess/Onboarding/useTipShowMe'
 import * as tourStep from '../../../src/App/RendererProcess/Onboarding/useTourStep'
 import * as own from '../../../src/Modules/Onboarding/renderer'
 import { useUiStore } from '../../../src/App/RendererProcess/Window/useUiStore'
+import type { TourStep } from '../../../src/Modules/Onboarding/Domain/Tour/TourStep'
 
 export type { Tour }
 

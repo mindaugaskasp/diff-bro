@@ -1,6 +1,6 @@
 import type { Route } from '../../../../Shared/Ipc/route'
 import type { Reachable } from '../../Application/AddressService'
-import type { Sealable, Written } from '../../Application/DiffShareService'
+import type { Written } from '../../Application/DiffShareService'
 import { namedPublicKey } from '../../Application/namedPublicKey'
 import type { KeptIdentity } from '../../Domain/Identity/KeptIdentity'
 import type { PublicKey } from '../../Domain/PublicKey/PublicKey'
@@ -10,6 +10,7 @@ import { identityRoutes } from '../Identity/identityRoutes'
 import type { SharingPorts } from './SharingPorts'
 import { sharingServices } from './sharingServices'
 import { trustRoutes } from '../Trust/trustRoutes'
+import type { Sealable } from '../../Application/Sealable'
 
 // Sealed diff sharing: this machine's identity, the keys it trusts, and the
 // files that pass between peers. Other parts of main reach the identity and

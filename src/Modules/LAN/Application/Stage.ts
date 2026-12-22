@@ -1,0 +1,13 @@
+export type Stage =
+  | 'connecting'
+  | 'enter-code'
+  | 'confirming'
+  | 'waiting'
+  | 'show-code'
+  | 'confirm'
+  | 'added'
+  | 'mismatch'
+  | 'cancelled'
+  | 'expired'
+  | 'declined'
+  | 'connection-lost'

@@ -3,19 +3,12 @@ import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import { CURL_ERROR_KEYS } from '../Domain/Curl/curlErrorKeys'
 import { invocationFor } from '../Domain/Invocation/invocationFor'
-import type { Language } from '../Domain/Language/Language'
 import { type RunPlan, type RunRefusal, runPlan } from '../Domain/Invocation/runPlan'
-import type { Asking } from './Ports/Asking'
 import type { Audience } from './Ports/Audience'
-import type { SettingsStore } from './Ports/SettingsStore'
 import type { RunRegistryService } from './RunRegistryService'
-
-export interface RunRequest {
-  readonly key: string
-  readonly language: Language
-  readonly code: string
-  readonly snippetId?: string | null | undefined
-}
+import type { RunPorts } from './RunPorts'
+import type { RunRequest } from './RunRequest'
+import type { StartRefusal } from './StartRefusal'
 
 export type RunAnswer =
   | { readonly kind: 'canceled' }
@@ -25,20 +18,6 @@ export type RunAnswer =
       readonly version: string | null
       readonly stopAfterMinutes: number
     }
-
-export interface StartRefusal {
-  readonly code: RunRefusal
-  // Why a curl snippet is not one curl command, in words.
-  readonly message?: string
-}
-
-export interface RunPorts {
-  readonly store: SettingsStore
-  readonly asking: Pick<Asking, 'isFirstRunConfirmed'>
-  readonly isSecretSnippet: (snippetId: string) => boolean
-  readonly audienceOf: (caller: unknown) => Audience
-  readonly translate: (key: string, named?: Readonly<Record<string, string>>) => string
-}
 
 const MINUTE_MS = 60_000
 

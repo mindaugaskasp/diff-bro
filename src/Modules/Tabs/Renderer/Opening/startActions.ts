@@ -2,7 +2,8 @@ import { blankSnapshot } from '../../Domain/Tab/blankSnapshot'
 import { isBlank } from '../../Domain/Tab/isBlank'
 import { captureTab } from '../Switching/captureTab'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { OpenActions, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { OpenActions } from '../Store/OpenActions'
 
 // The blank comparison there is already, put in front; null for none.
 function revisitedBlank(self: TabsSelf, isTransient: boolean): string | null {

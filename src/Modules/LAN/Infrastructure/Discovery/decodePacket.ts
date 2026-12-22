@@ -1,20 +1,6 @@
 import { dnsNameAt } from './dnsNameAt'
-
-export interface DnsRecord {
-  readonly name: string
-  readonly type: number
-  readonly ttl: number
-  // Where its bytes sit in the packet.
-  readonly start: number
-  readonly length: number
-  readonly packet: Buffer
-}
-
-export interface Packet {
-  readonly isResponse: boolean
-  readonly questions: readonly { readonly name: string; readonly type: number }[]
-  readonly records: readonly DnsRecord[]
-}
+import type { Packet } from './Packet'
+import type { DnsRecord } from './DnsRecord'
 
 const HEADER_BYTES = 12
 const MAX_PACKET_BYTES = 9000

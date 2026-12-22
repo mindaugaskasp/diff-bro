@@ -7,21 +7,9 @@ import { mergeLauncherScript } from '../Domain/GitTool/mergeLauncherScript'
 import { registerVectors } from '../Domain/GitTool/registerVectors'
 import { TOOL_NAME } from '../Domain/GitTool/toolName'
 import { unregisterVectors } from '../Domain/GitTool/unregisterVectors'
-import type { GitConfig } from './Ports/GitConfig'
-import type { LauncherFiles } from './Ports/LauncherFiles'
 import type { ToolPlace } from './ToolPlace'
-
-export interface ToolPorts {
-  readonly configure: GitConfig
-  readonly files: LauncherFiles
-  readonly place: () => ToolPlace
-}
-
-export interface ToolStatus {
-  readonly isAvailable: boolean
-  readonly isRegistered: boolean
-  readonly target: string
-}
+import type { ToolPorts } from './ToolPorts'
+import type { ToolStatus } from './ToolStatus'
 
 // Registers this app with git as its diff tool and merge tool: two launcher
 // scripts, and the `git config` that points at them. git is run with a fixed

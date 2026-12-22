@@ -1,12 +1,6 @@
 import { isRunnableLanguage } from '../Language/isRunnableLanguage'
 import type { Language } from '../Language/Language'
-
-export interface Syntax {
-  readonly comments: readonly string[]
-  readonly block: readonly [string, string] | null
-  readonly quotes: readonly string[]
-  readonly multilineQuotes: readonly string[]
-}
+import type { Syntax } from './Syntax'
 
 const SYNTAX: Readonly<Record<Language, Syntax>> = {
   python: {

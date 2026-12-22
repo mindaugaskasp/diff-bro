@@ -1,35 +1,14 @@
 import type { StoreDefinition } from 'pinia'
 import type { RunnerClient } from '../Contract/RunnerClient'
 import type { Language } from '../Domain/Language/Language'
-import type { RunnerStatus } from '../Domain/Program/RunnerStatus'
 import type { RunState } from '../Domain/Report/RunState'
-import type { ExitReport, OutputReport, RunReports } from './RunReports'
-
-export interface RunnerStorePorts {
-  readonly client: RunnerClient
-  readonly reports: RunReports
-}
-
-export interface StartRequest {
-  readonly language: Language
-  readonly code: string
-  readonly snippetId?: string | null
-  readonly line?: number | null
-  readonly firstLine?: number | null
-  readonly lastLine?: number | null
-}
+import type { OutputReport } from './RunReports'
+import type { ExitReport } from './ExitReport'
+import type { RunnerState } from './RunnerState'
+import type { StartRequest } from './StartRequest'
 
 export type ChoiceReply = Awaited<ReturnType<RunnerClient['enableLanguage']>>
 export type StartReply = Awaited<ReturnType<RunnerClient['startRun']>>
-
-export interface RunnerState {
-  status: RunnerStatus | null
-  // Why main turned the last change down, or what it noticed, per language.
-  settingsMessage: { language: string; error: string | null; notice: string | null } | null
-  // One per tab.
-  runs: Record<string, RunState>
-  isListening: boolean
-}
 
 export interface SettingsActions {
   load: () => Promise<void>

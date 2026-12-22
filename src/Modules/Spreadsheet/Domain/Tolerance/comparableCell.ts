@@ -1,5 +1,6 @@
-import type { CellMeta, CellValue } from '../Sheet/Sheet'
 import type { ComparableCell } from './TaggedCell'
+import type { CellMeta } from '../Sheet/CellMeta'
+import type { CellValue } from '../Sheet/CellValue'
 
 function standsBehind(meta: CellMeta): string {
   if (meta.isError) return '#'

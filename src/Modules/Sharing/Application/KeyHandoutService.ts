@@ -2,18 +2,8 @@ import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
 import { keyFileName } from '../Domain/PublicKey/keyFileName'
-import type { IdentityStoreService } from './IdentityStoreService'
 import { namedPublicKey } from './namedPublicKey'
-import type { Desktop } from './Ports/Desktop'
-import type { ShareFiles } from './Ports/ShareFiles'
-
-export interface HandoutPorts {
-  readonly identity: IdentityStoreService
-  readonly desktop: Desktop
-  readonly files: Pick<ShareFiles, 'keepText'>
-  readonly encodeKey: (key: object) => string
-  readonly translate: (key: string) => string
-}
+import type { HandoutPorts } from './HandoutPorts'
 
 // This machine's public key, handed to a peer as a file or as text. The
 // private half never leaves main.

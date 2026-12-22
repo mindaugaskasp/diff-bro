@@ -1,7 +1,8 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import type { AppMenuSection, Dispatch } from './AppMenuEntry'
+import type { Dispatch } from './AppMenuEntry'
 import { menuEntry } from './menuEntry'
 import { SEPARATOR } from './separator'
+import type { AppMenuSection } from './AppMenuSection'
 
 export const helpSection = (dispatch: Dispatch): AppMenuSection => ({
   id: 'help',

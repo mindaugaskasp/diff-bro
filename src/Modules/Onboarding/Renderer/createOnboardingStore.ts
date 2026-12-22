@@ -7,13 +7,14 @@ import { endActions } from './endActions'
 import { offerActions } from './offerActions'
 import { onboardingReaders } from './onboardingReaders'
 import type { OnboardingPorts } from './OnboardingPorts'
-import type { OnboardingStoreDefinition, OnboardingStoreState } from './OnboardingStore'
+import type { OnboardingStoreDefinition } from './OnboardingStore'
 import { releaseActions } from './releaseActions'
 import { stepActions } from './stepActions'
 import { tipActions } from './tipActions'
 import { tipSwitches } from './tipSwitches'
 import { tourActions } from './tourActions'
 import { tourStarts } from './tourStarts'
+import type { OnboardingStoreState } from './OnboardingStoreState'
 
 const stateOf = (ports: OnboardingPorts): OnboardingStoreState => ({
   ...progressOf(ports.progress.fileContents(), ports.progress.library(), localDay(new Date())),

@@ -1,16 +1,10 @@
 import { proposedSides } from '../Domain/Proposal/proposedSides'
 import { proposedSnippet } from '../Domain/Proposal/proposedSnippet'
-import type {
-  ClaudeStorePorts,
-  Desk,
-  Opened,
-  Self,
-  Settled,
-  SettleActions,
-  Verb,
-  Waiting
-} from './ClaudeStore'
+import type { Opened, Self, SettleActions, Verb, Waiting } from './ClaudeStore'
 import { undoActions } from './undoActions'
+import type { ClaudeStorePorts } from './ClaudeStorePorts'
+import type { Desk } from './Desk'
+import type { Settled } from './Settled'
 
 type Accepts = Pick<SettleActions, 'keepProposal' | 'accept' | 'settleAccepted' | 'acceptSelected'>
 type Discards = Pick<SettleActions, 'discard' | 'discardSelected' | 'discardAll' | 'discardMany'>

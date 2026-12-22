@@ -1,4 +1,5 @@
-import type { Opened, OfferSummary } from './Offer'
+import type { OfferSummary } from './Offer'
+import type { Opened } from './Offer'
 
 export function offerSummary(
   kept: { readonly id: string; readonly receivedAt: number },

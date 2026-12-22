@@ -1,15 +1,5 @@
-export interface SelectionRange {
-  readonly text: string
-  readonly start: number
-  readonly end: number
-}
-
-export interface BlockPick {
-  // An offset into the inserted block, and how much of it to leave selected.
-  readonly offset: number
-  readonly length: number
-}
-
+import type { BlockPick } from './BlockPick'
+import type { SelectionRange } from './SelectionRange'
 // A whole text and what is selected in it. Every edit answers a new one.
 export class TextSelection implements SelectionRange {
   public constructor(

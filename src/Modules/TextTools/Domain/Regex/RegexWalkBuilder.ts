@@ -1,25 +1,7 @@
-interface RegexGroup {
-  readonly name: string
-  readonly text: string | undefined
-}
-
-export interface RegexMatch {
-  readonly index: number
-  readonly text: string
-  readonly groups: readonly RegexGroup[]
-}
-
-export interface Segment {
-  readonly text: string
-  readonly isMatch: boolean
-}
-
-export interface RegexWalk {
-  readonly matches: readonly RegexMatch[]
-  // The subject, split into matched and unmatched runs.
-  readonly segments: readonly Segment[]
-}
-
+import type { RegexMatch } from './RegexMatch'
+import type { RegexWalk } from './RegexWalk'
+import type { Segment } from './Segment'
+import type { RegexGroup } from './RegexGroup'
 function groupsOf(match: RegExpExecArray): RegexGroup[] {
   const numbered = match
     .slice(1)

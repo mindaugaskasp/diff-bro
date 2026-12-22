@@ -1,7 +1,8 @@
-import type { Region, Run } from './AlignmentPart'
+import type { Run } from './AlignmentPart'
 import { lcsTable } from './lcsTable'
 import type { LineMatcher } from './lineMatcher'
 import { RunBuilder } from './RunBuilder'
+import type { Region } from './Region'
 
 type Step = 'keep' | 'remove' | 'insert'
 

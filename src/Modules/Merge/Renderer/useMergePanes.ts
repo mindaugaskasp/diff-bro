@@ -1,5 +1,4 @@
 import { type Ref, onBeforeUnmount, ref, watch } from 'vue'
-import type { TakeButton } from '../Domain/Pane/takeButtons'
 import { answerRegion } from './answerRegion'
 import type { MergeEditor } from './MergeEditor'
 import type { MergeStore } from './MergeStore'
@@ -12,6 +11,7 @@ import { seedRegions } from './seedRegions'
 import { syncScroll } from './syncScroll'
 import { takeLayout } from './takeLayout'
 import type { Workbench } from './Workbench'
+import type { TakeButton } from '../Domain/Pane/TakeButton'
 
 type Containers = Record<Side, Ref<HTMLElement | null>>
 type Takes = Record<'ours' | 'theirs', TakeButton[]>

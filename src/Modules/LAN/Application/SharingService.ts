@@ -3,28 +3,9 @@ import { shownPeers } from '../Domain/Peer/shownPeers'
 import { silencedBy } from '../Domain/Notification/silencedBy'
 import type { LanState } from './LanState'
 import { patchedSettings } from './patchedSettings'
-import type { SettingsFile } from './Ports/SettingsFile'
-import type { Identity, Sharing } from './Ports/Sharing'
-import type { Pairing } from './pairingOver'
-import type { Session } from './Ports/Session'
 import type { SettingsPatch } from './SettingsPatch'
-
-// What is started under one identity key, as far as Settings acts on it.
-export interface Started {
-  readonly session: Session
-  readonly pairing: Pick<Pairing, 'cancelAll'>
-}
-
-export interface SharingPorts<TRuntime extends Started> {
-  readonly files: SettingsFile
-  readonly sharing: Sharing
-  readonly computerName: () => Promise<string>
-  // Wires a session and what runs over it; nothing is open until it is started.
-  readonly openRuntime: (settings: LanSettings, identity: Identity) => TRuntime
-  readonly refreshSenders: () => Promise<void>
-  readonly tellWindows: (channel: 'lan:changed', state: LanState) => void
-  readonly now: () => number
-}
+import type { SharingPorts } from './SharingPorts'
+import type { Started } from './Started'
 
 const OFF: LanSettings = {
   isEnabled: false,

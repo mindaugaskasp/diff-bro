@@ -1,7 +1,7 @@
 import type { StoreDefinition } from 'pinia'
 import type { NUMERIC_LIMITS } from '../Domain/Limit/numericLimits'
-import type { DialogSize } from '../Domain/DialogSize/sanitizeSize'
 import type { SettingsState } from '../Domain/SettingsState/SettingsState'
+import type { DialogSize } from '../Domain/DialogSize/DialogSize'
 
 interface SettingsReaders {
   maxSnippetSizeBytes: number

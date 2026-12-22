@@ -3,10 +3,11 @@ import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import type { Header } from '../Domain/Frame/Header'
 import type { PairingBookService } from './PairingBookService'
-import type { PairingRequest, Stage } from './PairingRequest'
+import type { PairingRequest } from './PairingRequest'
 import { pairingViewOf } from './pairingViewOf'
-import type { Frame } from './Ports/Connection'
 import type { PairingPorts } from './Ports/PairingPorts'
+import type { Stage } from './Stage'
+import type { Frame } from './Ports/Frame'
 
 type Parsed = ReturnType<PairingPorts['parseKey']>
 

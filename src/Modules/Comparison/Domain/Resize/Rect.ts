@@ -4,8 +4,3 @@ export interface Rect {
   readonly width: number
   readonly height: number
 }
-
-export interface Size {
-  readonly width: number
-  readonly height: number
-}

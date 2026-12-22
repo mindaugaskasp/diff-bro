@@ -1,7 +1,7 @@
 import { diffStructures } from './diffStructures'
 import type { StructureReaders } from './StructureReaders'
 import { treeComparable } from './treeComparable'
-import type { StructureDiff } from './TreeRow'
+import type { StructureDiff } from './StructureDiff'
 
 interface Side {
   readonly content?: unknown

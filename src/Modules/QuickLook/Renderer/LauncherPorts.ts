@@ -1,7 +1,8 @@
 import type { CardSizing } from './useCardSize'
-import type { ComposeLanguages, ComposeLibrary } from './ComposePorts'
 import type { HandoffPorts } from './HandoffPorts'
 import type { LauncherSources } from './LauncherSources'
+import type { ComposeLanguages } from './ComposeLanguages'
+import type { ComposeLibrary } from './ComposeLibrary'
 
 interface LauncherLibrary extends ComposeLibrary {
   // The launcher has a store of its own: the library is read again at

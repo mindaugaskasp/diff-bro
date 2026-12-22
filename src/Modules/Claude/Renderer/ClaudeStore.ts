@@ -1,8 +1,7 @@
 import type { StoreDefinition } from 'pinia'
 import type { ClaudeClient } from '../Contract/ClaudeClient'
 import type { Grant, Scope } from '../Domain/Grant/Grant'
-import type { ProposedSides } from '../Domain/Proposal/proposedSides'
-import type { ProposedSnippet } from '../Domain/Proposal/proposedSnippet'
+import type { Settled } from './Settled'
 
 type Told<TMethod extends keyof ClaudeClient> = Extract<
   Awaited<ReturnType<ClaudeClient[TMethod]>>,
@@ -16,40 +15,6 @@ type Logged = Told<'claudeActivity'>[number]
 export type Waiting = Told<'inboxList'>[number]
 export type Opened = NonNullable<Told<'inboxRead'>>
 export type Target = Parameters<ClaudeClient['connectClaudeApp']>[0]['target']
-
-// A proposal opened for review: the draft as the editor takes it.
-interface DraftSnippet extends Omit<ProposedSnippet, 'language' | 'tags'> {
-  readonly language: string
-  readonly tags: string[]
-}
-
-// The app's own library and tabs. Accept goes through them, so a proposal
-// lands exactly as if the user had made it.
-export interface Desk {
-  // Each answers the saved id, or null when the library could not keep it.
-  keepSnippet(snippet: ProposedSnippet): Promise<string | null>
-  keepComparison(name: string, sides: ProposedSides): Promise<string | null>
-  forgetSnippet(savedId: string): void
-  forgetComparison(savedId: string): void
-  // Each answers the tab it opened, or null when none could be.
-  openSnippetDraft(draft: DraftSnippet, title: string): string | null
-  openComparison(sides: ProposedSides, title: string): string | null
-}
-
-export interface ClaudeStorePorts {
-  readonly client: ClaudeClient
-  readonly desk: Desk
-  // Main saying the inbox changed.
-  readonly onInboxChanged: (listener: () => Promise<void>) => void
-}
-
-// A proposal that was accepted or discarded, until that can no longer be undone.
-export interface Settled {
-  readonly id: string
-  readonly name: string
-  readonly kind?: string
-  readonly savedId?: string
-}
 
 export type Verb = 'accepted' | 'discarded'
 

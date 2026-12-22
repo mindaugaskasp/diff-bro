@@ -1,7 +1,7 @@
-import type { Region } from './AlignmentPart'
 import type { Sides } from './Sides'
 import { bucketAt } from './bucketAt'
 import { soleOccurrences } from './soleOccurrences'
+import type { Region } from './Region'
 
 // Lines that occur once on each side of the region, as a flat
 // [left, right, left, right, …] with the left lines increasing. The right

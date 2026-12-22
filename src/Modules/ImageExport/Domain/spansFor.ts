@@ -1,13 +1,9 @@
-import { type SyntaxRole, roleOf } from './roleOf'
+import { roleOf } from './roleOf'
+import type { CodeSpan } from './CodeSpan'
 
 export interface CodeToken {
   readonly offset: number
   readonly type: string
-}
-
-export interface CodeSpan {
-  readonly text: string
-  readonly role: SyntaxRole
 }
 
 // One line as coloured runs. They are drawn as text and never as markup,

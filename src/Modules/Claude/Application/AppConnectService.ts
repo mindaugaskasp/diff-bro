@@ -3,25 +3,15 @@ import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import { codeAddArgs } from '../Domain/Setup/codeAddArgs'
 import { codeRemoveArgs } from '../Domain/Setup/codeRemoveArgs'
-import { type EntryStatus, entryStatus } from '../Domain/Setup/entryStatus'
+import { entryStatus } from '../Domain/Setup/entryStatus'
 import { mergedDesktopConfig } from '../Domain/Setup/mergedDesktopConfig'
 import { serverEntryOf } from '../Domain/Setup/serverEntryOf'
 import type { Setup } from '../Domain/Setup/Setup'
-import type { ClaudeApps, ConfigText } from './Ports/ClaudeApps'
-
-export type Target = 'code' | 'desktop'
-
-interface AppState {
-  readonly isAvailable: boolean
-  // Whether its config starts this copy of the app, another, or none.
-  readonly status: EntryStatus | 'unknown'
-}
-
-export interface Apps {
-  readonly code: AppState
-  // Null where Claude Desktop does not ship.
-  readonly desktop: AppState | null
-}
+import type { ConfigText } from './Ports/ClaudeApps'
+import type { AppConnectPorts } from './AppConnectPorts'
+import type { Apps } from './Apps'
+import type { Target } from './Target'
+import type { AppState } from './AppState'
 
 export type ConnectFault = 'not-installed' | 'cli-failed' | 'unreadable-config'
 
@@ -29,13 +19,6 @@ export type Connected = Result<
   { readonly kind: 'connected' | 'canceled'; readonly apps: Apps },
   { readonly code: ConnectFault; readonly apps: Apps }
 >
-
-export interface AppConnectPorts {
-  readonly apps: ClaudeApps
-  readonly setup: () => Setup
-  // Asked in main, of the user, before anything outside the app is touched.
-  readonly isConfirmed: (caller: unknown, target: Target, setup: Setup) => Promise<boolean>
-}
 
 function statusOf(config: ConfigText, setup: Setup): AppState['status'] {
   return config === 'unreadable' ? 'unknown' : entryStatus(serverEntryOf(config.text), setup)

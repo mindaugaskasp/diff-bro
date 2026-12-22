@@ -1,9 +1,9 @@
 import { isOpenLine } from './isOpenLine'
-import type { Lines } from './isRunnableLine'
 import { isContinuedLine } from './isContinuedLine'
 import type { LineScan } from './LineScan'
 import { pythonStatementEnd } from './pythonStatementEnd'
 import { scanAt } from './scanAt'
+import type { Lines } from './Lines'
 
 type Scans = readonly LineScan[]
 

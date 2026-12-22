@@ -1,5 +1,6 @@
 import { win32 } from 'node:path'
-import type { Child, ChildProcesses } from './ChildProcesses'
+import type { ChildProcesses } from './ChildProcesses'
+import type { Child } from './Child'
 
 export interface Killing {
   readonly platform: string

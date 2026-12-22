@@ -1,7 +1,8 @@
 import { isTreeBranch } from './isTreeBranch'
 import { MAX_TREE_DEPTH } from './maxTreeDepth'
 import { renderLeaf } from './renderLeaf'
-import { type Slot, slotAt } from './slotAt'
+import { slotAt } from './slotAt'
+import type { Slot } from './Slot'
 
 function entriesOf(branch: object): [string, unknown][] {
   if (Array.isArray(branch)) return branch.map((child: unknown, index) => [index.toString(), child])

@@ -2,33 +2,11 @@ import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
 import { ok } from '../../../Shared/Kernel/ok'
-import type { IdentityStoreService } from './IdentityStoreService'
-import type { Archive } from './Ports/Archive'
 import type { Desktop } from './Ports/Desktop'
-import type { ShareFiles } from './Ports/ShareFiles'
-import type { Vetting } from './Ports/Vetting'
-import type { RotationService } from './RotationService'
-import type { TrustStoreService } from './TrustStoreService'
+import type { ArchivePorts } from './ArchivePorts'
+import type { Restored } from './Restored'
 
 type Fields = Readonly<Record<string, unknown>>
-
-export interface ArchivePorts {
-  readonly identity: IdentityStoreService
-  readonly rotation: RotationService
-  readonly trust: TrustStoreService
-  readonly archive: Archive
-  readonly vetting: Vetting
-  readonly files: Pick<ShareFiles, 'textAt' | 'keepText'>
-  readonly desktop: Desktop
-  readonly translate: (key: string) => string
-}
-
-export interface Restored {
-  readonly snippets: unknown
-  readonly settings: unknown
-  readonly vault: unknown
-  readonly session: string | null
-}
 
 // What a window is handed to apply itself.
 function restoredOf(parts: Fields, vault: unknown): Restored {

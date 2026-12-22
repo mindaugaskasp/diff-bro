@@ -1,8 +1,8 @@
 import { type ComputedRef, computed, ref, shallowRef } from 'vue'
 import { changePlace } from '../../Domain/ChangeStep/changePlace'
 import { steppedChangeLine } from '../../Domain/ChangeStep/steppedChangeLine'
-import type { LineChange } from '../../Domain/Toolbar/diffLineStats'
 import type { DiffEditor } from './DiffEditor'
+import type { LineChange } from '../../Domain/Toolbar/LineChange'
 
 export interface ChangeSteps {
   readonly count: ComputedRef<number>

@@ -1,5 +1,6 @@
 import type { Header } from '../Domain/Frame/Header'
-import type { Connection, Frame } from './Ports/Connection'
+import type { Connection } from './Ports/Connection'
+import type { Frame } from './Ports/Frame'
 
 type Handler = (frame: Frame, connection: Connection) => void
 type Check = (header: Header) => boolean

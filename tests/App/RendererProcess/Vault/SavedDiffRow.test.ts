@@ -10,7 +10,6 @@ import { useStorageFolder } from '../../../../src/App/RendererProcess/Vault/useS
 import { useVaultStore } from '../../../../src/App/RendererProcess/Vault/useVaultStore'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 import type { SavedDiff } from '../../../../src/Modules/Vault/Domain/SavedDiff'
-import type { RowReorderPart } from '../../../../src/Shared/Ui/Row/RowReorder'
 import { ROW_REORDER_KEY } from '../../../../src/Shared/Ui/Row/rowReorderKey'
 import {
   type Mounted,
@@ -19,6 +18,7 @@ import {
   mountComponent
 } from '../../../Shared/Ui/mountComponent'
 import { savedDiffOf } from './savedDiffOf'
+import type { RowReorderPart } from '../../../../src/Shared/Ui/Row/RowReorderPart'
 
 type Shown = Mounted<PropsOf<typeof SavedDiffRow>>
 

@@ -1,5 +1,4 @@
-import type { MonacoWorkers } from './MonacoSetupApi'
-
+import type { MonacoWorkers } from './MonacoWorkers'
 const FAMILIES: readonly (readonly [readonly string[], keyof MonacoWorkers])[] = [
   [['json'], 'json'],
   [['css', 'scss', 'less'], 'css'],

@@ -1,7 +1,8 @@
 import { isProposalId } from '../Domain/isProposalId'
 import type { Proposal } from '../Domain/Proposal'
 import { proposalSummary } from '../Domain/proposalSummary'
-import { type Draft, ProposalInboxGateway } from './ProposalInboxGateway'
+import { ProposalInboxGateway } from './ProposalInboxGateway'
+import type { Draft } from './Draft'
 
 export interface ProposalInbox {
   // The id it was kept under, or null when the inbox is full.

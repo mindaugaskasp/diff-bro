@@ -1,6 +1,7 @@
-import type { Align, Block, BulletEntry } from '../../Domain/Markup/Block'
+import type { Align, Block } from '../../Domain/Markup/Block'
 import type { Emphasis, Inline } from '../../Domain/Markup/Inline'
 import { isLooseNode } from './isLooseNode'
+import type { BulletEntry } from '../../Domain/Markup/BulletEntry'
 
 const EMPHASES: ReadonlyMap<string, Emphasis> = new Map<string, Emphasis>([
   ['STRONG', 'strong'],

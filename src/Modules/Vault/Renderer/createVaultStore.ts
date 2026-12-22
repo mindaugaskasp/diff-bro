@@ -6,7 +6,8 @@ import { groupActions } from './groupActions'
 import { sealActions } from './sealActions'
 import { shareActions } from './shareActions'
 import { untitledDiff } from './untitledDiff'
-import type { VaultState, VaultStoreDefinition, VaultStorePorts } from './VaultStore'
+import type { VaultState, VaultStoreDefinition } from './VaultStore'
+import type { VaultStorePorts } from './VaultStorePorts'
 
 // The saved diffs. Their content is sealed and opened in main; only name,
 // tags and times are plain here, and the key never reaches the window.

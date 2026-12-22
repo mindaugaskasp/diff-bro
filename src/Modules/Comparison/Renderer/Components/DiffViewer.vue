@@ -3,12 +3,13 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { presentOf } from '../../../../Shared/Kernel/presentOf'
 import ChangeStepper from '../../../../Shared/Ui/ChangeStep/ChangeStepper.vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
-import type { Comparable } from '../../Domain/Adapter/ComparisonAdapter'
 import { diffLineStats } from '../../Domain/Toolbar/diffLineStats'
-import type { DiffEditor, EditorSide, EditorView } from '../Viewer/DiffEditor'
+import type { DiffEditor, EditorSide } from '../Viewer/DiffEditor'
 import { useChangeSteps } from '../Viewer/useChangeSteps'
 import type { ViewerDesk } from '../Viewer/ViewerDesk'
 import PaneLabels from './PaneLabels.vue'
+import type { Comparable } from '../../Domain/Adapter/Comparable'
+import type { EditorView } from '../Viewer/EditorView'
 
 // Two texts in the diff editor. Searching a pane is the editor's own find
 // widget, which is already a pane's own and closed until asked for.

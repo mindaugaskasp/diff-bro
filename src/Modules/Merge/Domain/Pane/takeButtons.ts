@@ -1,14 +1,9 @@
 import type { Span } from './Span'
+import type { TakeButton } from './TakeButton'
 
 // Half a button's height, so one that straddles the top edge still reads as
 // one to press.
 const BLEED = 10
-
-export interface TakeButton {
-  readonly index: number
-  readonly top: number
-  readonly isDim: boolean
-}
 
 export interface Viewport {
   readonly spans: readonly (Span | null)[] | null | undefined

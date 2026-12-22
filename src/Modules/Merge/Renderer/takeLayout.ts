@@ -1,5 +1,6 @@
-import { type TakeButton, takeButtons } from '../Domain/Pane/takeButtons'
+import { takeButtons } from '../Domain/Pane/takeButtons'
 import type { Panes } from './Panes'
+import type { TakeButton } from '../Domain/Pane/TakeButton'
 
 // Where a side's take buttons go, read off the live editor: on every repaint
 // and every scroll.

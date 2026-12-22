@@ -7,10 +7,3 @@ export interface SnippetEditing {
   readonly initialTags?: readonly string[] | undefined
   readonly initialLanguage?: string | undefined
 }
-
-export interface DraftFields {
-  readonly name: string
-  readonly content: string
-  readonly tags: string[]
-  readonly language: string
-}

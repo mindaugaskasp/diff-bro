@@ -1,5 +1,8 @@
 import { bareDiagramId } from '../Diagram/bareDiagramId'
-import type { EdgeRow, GraphDiff, GraphStatus, NodeRow } from '../Diagram/Graph'
+import type { EdgeRow } from '../Diagram/EdgeRow'
+import type { GraphDiff } from '../Diagram/GraphDiff'
+import type { GraphStatus } from '../Diagram/GraphStatus'
+import type { NodeRow } from '../Diagram/NodeRow'
 
 export interface DiagramChange {
   readonly key: string

@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { bellActions } from './bellActions'
-import type { LanStoreDefinition, LanStorePorts, LanStoreState } from './LanStore'
+import type { LanStoreDefinition, LanStoreState } from './LanStore'
 import { offerActions } from './offerActions'
 import { pairingActions } from './pairingActions'
 import { stateActions } from './stateActions'
+import type { LanStorePorts } from './LanStorePorts'
 
 // The window's side of sharing on the local network: names and fingerprints
 // only, never an address or a port.

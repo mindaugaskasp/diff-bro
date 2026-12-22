@@ -1,16 +1,16 @@
 import type { StreamClient } from '../../../../../src/Modules/Comparison/Contract/StreamClient'
 import type { Graph } from '../../../../../src/Modules/Comparison/Domain/Diagram/Graph'
-import type { LineChange } from '../../../../../src/Modules/Comparison/Domain/Toolbar/diffLineStats'
 import type { DiagramDesk } from '../../../../../src/Modules/Comparison/Renderer/Diagram/DiagramDesk'
 import type {
   DiffEditor,
-  EditorSide,
-  EditorView
+  EditorSide
 } from '../../../../../src/Modules/Comparison/Renderer/Viewer/DiffEditor'
 import type { ViewerDesk } from '../../../../../src/Modules/Comparison/Renderer/Viewer/ViewerDesk'
 import { err } from '../../../../../src/Shared/Kernel/err'
 import { ok } from '../../../../../src/Shared/Kernel/ok'
 import { openComparison } from '../../../../Characterisation/Comparison/storeSubject'
+import type { LineChange } from '../../../../../src/Modules/Comparison/Domain/Toolbar/LineChange'
+import type { EditorView } from '../../../../../src/Modules/Comparison/Renderer/Viewer/EditorView'
 
 type Opened = Extract<Awaited<ReturnType<StreamClient['openStream']>>, { ok: true }>['value']
 type Store = ReturnType<typeof openComparison>['typed']

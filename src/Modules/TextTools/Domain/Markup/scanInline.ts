@@ -1,9 +1,5 @@
 import type { Inline } from './Inline'
-
-export interface InlineToken {
-  readonly length: number
-  readonly node: Inline
-}
+import type { InlineToken } from './InlineToken'
 
 export type TokenAt = (text: string, cursor: number) => InlineToken | null
 

@@ -1,11 +1,7 @@
 import { outputBatch } from './outputBatch'
-import type { RunControl, Spawning } from './Ports/ProgramRunner'
-
-export interface Beginning extends Spawning {
-  // The window that asked, and the tab it asked from.
-  readonly owner: number | undefined
-  readonly key: string
-}
+import type { RunControl } from './Ports/RunControl'
+import type { Spawning } from './Ports/Spawning'
+import type { Beginning } from './Beginning'
 
 interface Going {
   readonly owner: number | undefined

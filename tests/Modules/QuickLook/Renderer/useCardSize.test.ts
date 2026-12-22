@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { computed, nextTick, ref } from 'vue'
-import type { Size } from '../../../../src/Modules/QuickLook/Domain/Geometry'
 import { useCardSize } from '../../../../src/Modules/QuickLook/Renderer/useCardSize'
+import type { Size } from '../../../../src/Modules/QuickLook/Domain/Size'
 
 const FULL: Size = { width: 760, height: 480 }
 const BARE: Size = { width: 760, height: 70 }

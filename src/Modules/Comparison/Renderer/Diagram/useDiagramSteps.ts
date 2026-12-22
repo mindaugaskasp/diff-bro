@@ -3,9 +3,9 @@ import { presentOf } from '../../../../Shared/Kernel/presentOf'
 import type { ChangeStepRequest } from '../../../../Shared/Ports/ChangeStepRequest'
 import { type ChangeWalk, useChangeWalk } from '../../../../Shared/Ui/ChangeStep/useChangeWalk'
 import { type DiagramChange, diagramChanges } from '../../Domain/ChangeStep/diagramChanges'
-import type { GraphDiff } from '../../Domain/Diagram/Graph'
 import { revealingPan } from '../../Domain/Diagram/revealingPan'
 import type { ZoomPan } from './useZoomPan'
+import type { GraphDiff } from '../../Domain/Diagram/GraphDiff'
 
 interface SteppedDiagram {
   readonly stage: Ref<HTMLElement | null>

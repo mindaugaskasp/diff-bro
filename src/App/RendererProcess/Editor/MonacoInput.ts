@@ -5,6 +5,7 @@ import { MONACO_THEME } from './monacoTheme'
 import { followEditorText } from './followEditorText'
 import { followEditorTheme } from './followEditorTheme'
 import { setEditorLanguage } from './setEditorLanguage'
+import type { Cursor } from './Cursor'
 
 type Editor = monaco.editor.IStandaloneCodeEditor
 
@@ -34,11 +35,6 @@ export interface InputWiring {
   readonly language: Readonly<Ref<string>>
   readonly readOnly?: Readonly<Ref<boolean>>
   readonly options?: monaco.editor.IStandaloneEditorConstructionOptions
-}
-
-export interface Cursor {
-  readonly line: number
-  readonly column: number
 }
 
 // The editor of an input, made again whenever a container appears: a

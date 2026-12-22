@@ -2,11 +2,11 @@
 import { computed, ref } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
-import type { StreamRow } from '../../Domain/RowPlan/RowPlan'
 import { useStreamedDiff } from '../StreamedDiff/useStreamedDiff'
 import type { ViewerDesk } from '../Viewer/ViewerDesk'
 import PaneLabels from './PaneLabels.vue'
 import StreamedMarker from './StreamedMarker.vue'
+import type { StreamRow } from '../../Domain/RowPlan/StreamRow'
 
 // Two panes of rows of one height over one scrolling box, for files too
 // large to hold in an editor. The padding that stands in for the rows not

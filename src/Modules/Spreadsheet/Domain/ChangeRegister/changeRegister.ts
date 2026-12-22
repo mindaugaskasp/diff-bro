@@ -2,7 +2,9 @@ import { cellText } from '../Sheet/cellText'
 import { columnName } from '../Formula/columnName'
 import { metaAt } from '../Sheet/metaAt'
 import { REGISTER_HEADER } from './registerHeader'
-import type { AlignedColumn, MetaIndex, RowEntry, SheetDiff } from '../SheetDiff/SheetDiff'
+import type { MetaIndex, SheetDiff } from '../SheetDiff/SheetDiff'
+import type { AlignedColumn } from '../SheetDiff/AlignedColumn'
+import type { RowEntry } from '../SheetDiff/RowEntry'
 
 type Cells = RowEntry['left']
 

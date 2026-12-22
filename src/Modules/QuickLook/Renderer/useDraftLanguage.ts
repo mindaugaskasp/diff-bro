@@ -1,5 +1,5 @@
 import { type ComputedRef, type Ref, computed, ref, watch } from 'vue'
-import type { ComposeLanguages } from './ComposePorts'
+import type { ComposeLanguages } from './ComposeLanguages'
 
 // The draft keeps auto: a language chosen for it would override the
 // library's own detection and cost the snippet its highlighting.

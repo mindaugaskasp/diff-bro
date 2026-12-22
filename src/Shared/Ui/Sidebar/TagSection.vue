@@ -4,7 +4,8 @@ import { computed, useTemplateRef } from 'vue'
 import { presentOf } from '../../Kernel/presentOf'
 import AppIcon from '../Icons/AppIcon.vue'
 import type { TagManaging } from './TagManaging'
-import type { TagEntry, TagNode } from './TagNode'
+import type { TagNode } from './TagNode'
+import type { TagEntry } from './TagEntry'
 
 defineOptions({ name: 'TagSection' })
 const props = withDefaults(

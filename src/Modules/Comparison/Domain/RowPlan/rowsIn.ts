@@ -1,7 +1,8 @@
-import type { RowPlan, StreamRow } from './RowPlan'
+import type { RowPlan } from './RowPlan'
 import { runAt } from './runAt'
 import { runIndexAt } from './runIndexAt'
 import { runStartRow } from './runStartRow'
+import type { StreamRow } from './StreamRow'
 
 function statusOf(isSame: boolean, row: Omit<StreamRow, 'status'>): StreamRow['status'] {
   if (isSame) return 'same'

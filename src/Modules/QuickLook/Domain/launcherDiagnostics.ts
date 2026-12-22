@@ -1,5 +1,7 @@
 import { displayIndexForPoint } from './displayIndexForPoint'
-import type { Area, Display, Point } from './Geometry'
+import type { Area } from './Area'
+import type { Display } from './Display'
+import type { Point } from './Point'
 
 interface MainWindow {
   readonly ['visible']: boolean

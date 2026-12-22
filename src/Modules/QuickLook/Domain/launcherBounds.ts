@@ -1,8 +1,9 @@
-import type { Area, Size } from './Geometry'
 import { launcherGutter } from './launcherGutter'
 import type { LauncherRoute } from './launcherRoute'
 import { launcherSize } from './launcherSize'
 import { placeWindow } from './placeWindow'
+import type { Area } from './Area'
+import type { Size } from './Size'
 
 // The card's top sits where the full card's would, so a compact card grows down from it.
 export function launcherBounds(

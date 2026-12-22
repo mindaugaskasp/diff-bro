@@ -1,11 +1,4 @@
-// Some lines of both sides still to be aligned: [start, end) on each.
-export interface Region {
-  readonly leftStart: number
-  readonly leftEnd: number
-  readonly rightStart: number
-  readonly rightEnd: number
-}
-
+import type { Region } from './Region'
 interface SamePart {
   readonly kind: 'same'
   readonly leftStart: number

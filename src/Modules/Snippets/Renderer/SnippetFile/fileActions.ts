@@ -10,12 +10,8 @@ import type { SnippetBundle } from '../../Domain/SnippetFile/SnippetBundle'
 import { bundleOf } from './bundleOf'
 import { keepBundleTags } from './keepBundleTags'
 import { restoredDrafts } from './restoredDrafts'
-import type {
-  FileActions,
-  ImportRefusal,
-  SnippetSelf,
-  SnippetStorePorts
-} from '../Library/SnippetStore'
+import type { FileActions, ImportRefusal, SnippetSelf } from '../Library/SnippetStore'
+import type { SnippetStorePorts } from '../Library/SnippetStorePorts'
 
 type Bundling = Pick<FileActions, 'fullBundle' | 'restoreBundle'>
 type Seeding = Pick<FileActions, 'seedExamples' | 'importFromFile'>

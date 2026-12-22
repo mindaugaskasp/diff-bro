@@ -1,6 +1,6 @@
 import type { Opened } from './Opened'
-import type { Reader } from './openedEnvelope'
 import { type TrustedSigner, openSealed } from './openSealed'
+import type { Reader } from './Reader'
 
 // Retired keys still open, never sign or seal: a rotation must not orphan unopened diffs.
 export function openSealedWith(

@@ -1,9 +1,9 @@
-import type { ToolPorts } from '../Application/GitToolService'
 import type { GitConfig } from '../Application/Ports/GitConfig'
 import type { ToolPlace } from '../Application/ToolPlace'
 import { LauncherFilesGateway } from './LauncherFilesGateway'
 import { launcherPaths } from './launcherPaths'
 import type { MergePorts } from './MergePorts'
+import type { ToolPorts } from '../Application/ToolPorts'
 
 // What registering needs of the machine the launchers are installed on.
 export function toolPorts({ installing }: MergePorts, configure: GitConfig): ToolPorts {

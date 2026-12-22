@@ -1,9 +1,10 @@
 import { hasMatchingTag } from '../../../Modules/Snippets/renderer'
 import { sidebarRecent } from '../../../Shared/Ui/Sidebar/sidebarRecent'
-import { type HomeEntry, homeEntryTile } from './homeEntryTile'
+import { homeEntryTile } from './homeEntryTile'
 import { homeEntryWords } from './homeEntryWords'
 import type { HomeEntryTile } from './HomeTile'
 import { isHomeMatch } from './isHomeMatch'
+import type { HomeEntry } from './HomeEntry'
 
 type Kept = HomeEntry & {
   readonly id: string

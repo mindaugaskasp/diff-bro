@@ -1,14 +1,12 @@
 import type { Asking } from '../../../src/Modules/Runner/Application/Ports/Asking'
 import type { Audience } from '../../../src/Modules/Runner/Application/Ports/Audience'
 import type { ProgramFinder } from '../../../src/Modules/Runner/Application/Ports/ProgramFinder'
-import type {
-  ProgramRunner,
-  Spawning
-} from '../../../src/Modules/Runner/Application/Ports/ProgramRunner'
+import type { ProgramRunner } from '../../../src/Modules/Runner/Application/Ports/ProgramRunner'
 import type { SettingsStore } from '../../../src/Modules/Runner/Application/Ports/SettingsStore'
 import type { RunnerSettings } from '../../../src/Modules/Runner/Domain/Setting/RunnerSettings'
 import { settingsFrom } from '../../../src/Modules/Runner/Domain/Setting/settingsFrom'
 import { typedPathRefusal } from '../../../src/Modules/Runner/Infrastructure/typedPathRefusal'
+import type { Spawning } from '../../../src/Modules/Runner/Application/Ports/Spawning'
 
 export interface Fakes {
   readonly store: SettingsStore & { held: RunnerSettings }

@@ -9,14 +9,8 @@ import { isBackup } from '../Domain/isBackup'
 import { isDue } from '../Domain/isDue'
 import { KEEP_GENERATIONS } from '../Domain/keepGenerations'
 import { WINDOW_HOURS } from '../Domain/windowHours'
-import type { BackupFolder } from './Ports/BackupFolder'
-import type { StoreFiles } from './Ports/StoreFiles'
-
-export interface Listed {
-  readonly name: string
-  readonly at: number
-  readonly bytes: number
-}
+import type { Listed } from './Listed'
+import type { RollingPorts } from './RollingPorts'
 
 export type Taken =
   | { readonly kind: 'written'; readonly name: string }
@@ -25,18 +19,6 @@ export type Taken =
 
 export type OpenError = 'not-a-backup' | 'unreadable'
 export type RestoreError = OpenError | 'write-failed'
-
-export interface BackupSettings {
-  readonly autoBackup?: unknown
-  readonly autoBackupHours?: unknown
-}
-
-export interface RollingPorts {
-  readonly folder: BackupFolder
-  readonly stores: StoreFiles
-  // Read at each save: the setting can change while the app runs.
-  readonly settings: () => BackupSettings
-}
 
 const DAY_MS = 86_400_000
 

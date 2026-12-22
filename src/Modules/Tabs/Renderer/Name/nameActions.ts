@@ -1,7 +1,8 @@
 import { tabNameFor } from '../../Domain/Name/tabNameFor'
 import { tabTitle } from '../../Domain/Name/tabTitle'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { SwitchActions, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { SwitchActions } from '../Store/SwitchActions'
 
 type Naming = Pick<SwitchActions, 'rename' | 'syncActiveTitle'>
 

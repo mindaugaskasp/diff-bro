@@ -1,8 +1,9 @@
 import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import { t } from '../../../Shared/Ui/Locale/t'
-import type { AppMenuSection, Dispatch } from './AppMenuEntry'
+import type { Dispatch } from './AppMenuEntry'
 import { menuEntry } from './menuEntry'
 import { SEPARATOR } from './separator'
+import type { AppMenuSection } from './AppMenuSection'
 
 // Copying a side is Shift over the digit that opens it.
 const copyEntries = (dispatch: Dispatch): AppMenuSection['items'] => [

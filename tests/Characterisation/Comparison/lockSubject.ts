@@ -4,7 +4,7 @@
 // conversion; only these bindings move.
 import { parse as parseYaml } from 'yaml'
 import { diffLocks } from '../../../src/Modules/Comparison/Domain/Lockfile/diffLocks'
-import type { Lock, LockPackage } from '../../../src/Modules/Comparison/Domain/Lockfile/Lock'
+import type { Lock } from '../../../src/Modules/Comparison/Domain/Lockfile/Lock'
 import type { LockDiff } from '../../../src/Modules/Comparison/Domain/Lockfile/LockDiff'
 import { lockfileKind } from '../../../src/Modules/Comparison/Domain/Lockfile/lockfileKind'
 import { LOCKFILE_KINDS } from '../../../src/Modules/Comparison/Domain/Lockfile/lockfileKinds'
@@ -12,6 +12,7 @@ import { lockPairOf as modulePairOf } from '../../../src/Modules/Comparison/Doma
 import { parseLockfile } from '../../../src/Modules/Comparison/Domain/Lockfile/parseLockfile'
 import { semverStep as moduleStep } from '../../../src/Modules/Comparison/Domain/Lockfile/semverStep'
 import { splitPackageKey as moduleSplit } from '../../../src/Modules/Comparison/Domain/Lockfile/splitPackageKey'
+import type { LockPackage } from '../../../src/Modules/Comparison/Domain/Lockfile/LockPackage'
 
 export type { Lock, LockDiff, LockPackage }
 

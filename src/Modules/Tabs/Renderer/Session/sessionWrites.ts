@@ -4,7 +4,8 @@ import { SESSION_AAD } from '../../Domain/Session/sessionAad'
 import { SESSION_VERSION } from '../../Domain/Session/sessionVersion'
 import { droppedTabsText } from './droppedTabsText'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { SessionActions, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { SessionActions } from '../Store/SessionActions'
 
 // Said when the number changes, and not on each write.
 function reportDropped(...[self, ports, count]: [TabsSelf, TabsPorts, number]): void {

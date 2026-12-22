@@ -3,8 +3,9 @@ import { computed, ref } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { daysLeft } from '../Domain/Offer/daysLeft'
-import type { LanStore, Offer } from './LanStore'
+import type { LanStore } from './LanStore'
 import SilenceMenu from './SilenceMenu.vue'
+import type { Offer } from './Offer'
 
 const props = defineProps<{ store: LanStore; offer: Offer }>()
 

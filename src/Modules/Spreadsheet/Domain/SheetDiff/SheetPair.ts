@@ -1,5 +1,6 @@
 import type { Sheet } from '../Sheet/Sheet'
-import type { AlignedColumn, MetaIndex } from './SheetDiff'
+import type { MetaIndex } from './SheetDiff'
+import type { AlignedColumn } from './AlignedColumn'
 
 export interface SheetPair {
   readonly left: Sheet

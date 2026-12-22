@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import TourRow from '../../../../../src/Modules/Onboarding/Renderer/Components/TourRow.vue'
-import type { TourRow as Row } from '../../../../../src/Modules/Onboarding/Domain/Tour/tourRows'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
+import type { TourRow as Row } from '../../../../../src/Modules/Onboarding/Domain/Tour/TourRow'
 
 const ROW: Row = {
   id: 'snippets',

@@ -1,7 +1,8 @@
-import type { Connection, ConnectionHandlers } from '../../Application/Ports/Connection'
+import type { Connection } from '../../Application/Ports/Connection'
 import { encodeFrame } from './encodeFrame'
 import { frameReader } from './frameReader'
 import { SOCKET_LIMITS } from './socketLimits'
+import type { ConnectionHandlers } from '../../Application/Ports/ConnectionHandlers'
 
 // A socket, as much of one as a connection uses.
 export interface RawSocket {

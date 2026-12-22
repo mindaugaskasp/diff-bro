@@ -2,8 +2,8 @@ import type { EditStep } from './EditStep'
 import { oneSidedRow } from './oneSidedRow'
 import { pairedRow } from './pairedRow'
 import type { SideRow } from './SideRow'
-import type { AlignedRow } from '../SheetDiff/SheetDiff'
 import type { TolerancePolicy } from '../Tolerance/TolerancePolicy'
+import type { AlignedRow } from '../SheetDiff/AlignedRow'
 
 function rowsOf<TCell>(
   gap: readonly EditStep<SideRow<TCell>>[],

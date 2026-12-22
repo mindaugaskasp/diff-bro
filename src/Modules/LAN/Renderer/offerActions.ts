@@ -1,6 +1,8 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import type { LanStorePorts, Offer, OfferActions, Self } from './LanStore'
+import type { OfferActions, Self } from './LanStore'
 import { openReceived } from './openReceived'
+import type { LanStorePorts } from './LanStorePorts'
+import type { Offer } from './Offer'
 
 type Queue = Pick<
   OfferActions,

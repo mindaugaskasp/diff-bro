@@ -1,8 +1,8 @@
-import type { LockPackage } from './Lock'
 import type { LockMove, LockRow } from './LockDiff'
 import { type SemverStep, semverStep } from './semverStep'
 import { versionOrder } from './versionOrder'
 import { versionTriple } from './versionTriple'
+import type { LockPackage } from './LockPackage'
 
 // Two versions that cannot be read are a bump: nothing says it went back.
 function moveOf(from: LockPackage, until: LockPackage): LockMove {

@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Offer } from '../../../../src/Modules/LAN/Renderer/LanStore'
 import OfferCard from '../../../../src/Modules/LAN/Renderer/OfferCard.vue'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 import { type LanWorld, iconShapes, lanWorld, offerOf, shapesIn } from './lanStoreFake'
+import type { Offer } from '../../../../src/Modules/LAN/Renderer/Offer'
 
 const NOW = 1_700_000_000_000
 

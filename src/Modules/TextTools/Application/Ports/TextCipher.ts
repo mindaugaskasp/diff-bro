@@ -1,9 +1,4 @@
-export interface SealedText {
-  readonly iv: Uint8Array
-  readonly ciphertext: Uint8Array
-  readonly tag: Uint8Array
-}
-
+import type { SealedText } from './SealedText'
 export interface CbcInput {
   readonly key: Uint8Array
   readonly iv: Uint8Array

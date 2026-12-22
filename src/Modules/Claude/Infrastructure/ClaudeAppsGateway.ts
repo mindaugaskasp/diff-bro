@@ -4,21 +4,7 @@ import type { ClaudeApps, ConfigText } from '../Application/Ports/ClaudeApps'
 import { cliCandidates } from './cliCandidates'
 import { configTextAt } from './configTextAt'
 import { desktopConfigPath } from './desktopConfigPath'
-import type { Machine } from './Machine'
-
-type Environment = Readonly<Record<string, string | undefined>>
-
-export interface AppsHost {
-  // Asked each time: the home folder is the user's, not the app's.
-  readonly machine: () => Machine
-  readonly environment: () => Environment
-  // Starts a program with arguments, never through a shell.
-  readonly runProgram: (
-    file: string,
-    args: string[],
-    options: { cwd: string; timeout: number; env: Environment }
-  ) => Promise<unknown>
-}
+import type { AppsHost } from './AppsHost'
 
 const OWNER_ONLY = 0o600
 const TIMEOUT_MS = 20_000

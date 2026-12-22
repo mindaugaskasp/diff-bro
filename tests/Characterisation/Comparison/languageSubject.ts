@@ -14,11 +14,11 @@ import { isMermaid as moduleIsMermaid } from '../../../src/Modules/Comparison/Do
 import { languageForName as moduleLanguageForName } from '../../../src/Modules/Comparison/Domain/Language/languageForName'
 import { MERMAID_KEYWORDS as MODULE_KEYWORDS } from '../../../src/Modules/Comparison/Domain/Diagram/mermaidKeywords'
 import { mermaidThemeFor as moduleThemeFor } from '../../../src/Modules/Comparison/Domain/Diagram/mermaidThemeFor'
-import type { OpenedDraft } from '../../../src/Modules/Comparison/Domain/Opening/openedFileDraft'
 import { repairMermaid as moduleRepair } from '../../../src/Modules/Comparison/Domain/Diagram/repairMermaid'
 import { stripMermaidFence as moduleStrip } from '../../../src/Modules/Comparison/Domain/Diagram/stripMermaidFence'
 import { nextDiagramId as moduleNextId } from '../../../src/Modules/Comparison/Renderer/Diagram/nextDiagramId'
 import { isDarkTheme, THEMES as LEGACY_THEMES } from '../../../src/Modules/Settings/renderer'
+import type { OpenedDraft } from '../../../src/Modules/Comparison/Domain/Opening/OpenedDraft'
 
 export type { OpenedDraft }
 

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
-import type { LanStore, Person } from './LanStore'
+import type { LanStore } from './LanStore'
+import type { Person } from './Person'
 
 const props = defineProps<{ store: LanStore; person: Person }>()
 

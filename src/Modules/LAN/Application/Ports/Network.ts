@@ -1,5 +1,6 @@
-import type { Endpoint } from '../../Domain/Peer/Peer'
-import type { Connection, ConnectionHandlers } from './Connection'
+import type { Connection } from './Connection'
+import type { Endpoint } from '../../Domain/Peer/Endpoint'
+import type { ConnectionHandlers } from './ConnectionHandlers'
 
 // The session and the connector, as the services that send use them.
 export interface Network {

@@ -4,22 +4,11 @@ import { RPC_CODES } from '../Domain/Protocol/rpcCodes'
 import { RpcError } from '../Domain/Protocol/RpcError'
 import { utf8Length } from '../../../Shared/Kernel/utf8Length'
 import type { McpHandlers } from './McpHandlers'
+import type { Reply } from './Reply'
+import type { Server } from './Server'
 
 type Fields = Readonly<Record<string, unknown>>
 type Method = (params: Fields) => unknown
-
-export interface Reply {
-  readonly jsonrpc: '2.0'
-  readonly id: unknown
-  readonly ['result']?: unknown
-  readonly error?: { readonly code: number; readonly message: string }
-}
-
-// The server, as it names itself to a client.
-export interface Server {
-  readonly name: string
-  readonly version: string
-}
 
 // Methods that answer while the connection is off, so a client can say why.
 const ALWAYS_OPEN = new Set(['initialize', 'ping'])

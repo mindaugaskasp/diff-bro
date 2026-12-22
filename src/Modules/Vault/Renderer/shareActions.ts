@@ -1,5 +1,7 @@
 import { arrivalOf } from './arrivalOf'
-import type { Fields, Self, ShareActions, VaultStorePorts } from './VaultStore'
+import type { Self, ShareActions } from './VaultStore'
+import type { Fields } from './Fields'
+import type { VaultStorePorts } from './VaultStorePorts'
 
 type Outgoing = Pick<
   ShareActions,

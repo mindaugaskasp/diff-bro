@@ -1,4 +1,5 @@
-import type { XmlElement, XmlSink } from './XmlSink'
+import type { XmlSink } from './XmlSink'
+import type { XmlElement } from './XmlElement'
 
 // A target is relative to xl/, or absolute from the package root.
 function partNameOf(target: string): string {

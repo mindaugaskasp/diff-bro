@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildTagTree } from '../../../../../src/Modules/Snippets/Domain/TagTree/buildTagTree'
 import { foldedSections } from '../../../../../src/Modules/Snippets/Domain/TagTree/foldedSections'
-import type { TagNode } from '../../../../../src/Modules/Snippets/Domain/TagTree/TagTree'
+import type { TagNode } from '../../../../../src/Modules/Snippets/Domain/TagTree/TagNode'
 
 interface Row {
   readonly id: string

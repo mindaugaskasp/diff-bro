@@ -1,5 +1,6 @@
-import type { Endpoint, PeerRow, Sighting } from './Peer'
-
+import type { Endpoint } from './Endpoint'
+import type { PeerRow } from './PeerRow'
+import type { Sighting } from './Sighting'
 interface Entry extends PeerRow, Endpoint {
   readonly expiresAt: number
 }

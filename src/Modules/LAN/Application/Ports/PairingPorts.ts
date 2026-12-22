@@ -1,6 +1,7 @@
-import type { PairingView } from '../PairingRequest'
 import type { Codes } from './Codes'
-import type { Connection, ConnectionHandlers } from './Connection'
+import type { Connection } from './Connection'
+import type { PairingView } from '../PairingView'
+import type { ConnectionHandlers } from './ConnectionHandlers'
 
 export interface Timers {
   readonly set: (run: () => void, delayMs: number) => unknown
