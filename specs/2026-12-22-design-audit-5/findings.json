@@ -1,0 +1,589 @@
+[
+  {
+    "id": "settings-cancel",
+    "kind": "Non-standard",
+    "where": "Settings",
+    "title": "Settings: the button beside Save says Close, and it discards",
+    "problem": "Change a setting and the footer reads Close · Save. Close throws the change away, as do Escape and the ×. The app’s own vocabulary says Close ends a dialog and Discard drops edits; beside Save, desktop apps say Cancel.",
+    "fix": "Cancel · Save. The behaviour stays exactly as decided: only Save stores.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "“Close”, next to an enabled Save, on a dialog with an unsaved change.",
+        "why": "Close reads as “I am done here”. Pressed after ticking a box, it silently undoes the tick. Save diff, Share and every form dialog in the app already say Cancel in this position.",
+        "adds": "The word that means “leave without keeping this”, where people expect it."
+      }
+    ],
+    "note": "docs/standards.md, Labels: “Close ends a tab or dialog; Discard drops unsaved edits.” Wording only. Audit III’s D1 (Escape, Close and × discard; only Save stores) is untouched."
+  },
+  {
+    "id": "reveal-names",
+    "kind": "Inconsistency",
+    "where": "Settings ▸ Storage, Logs · error report · row menus",
+    "title": "“Reveal” and “Show in Folder” name the same act",
+    "problem": "Storage and Logs have a Reveal button, the error report has Reveal log, and the row menu of a diff or snippet has Show in Folder. All four open the file manager at a path.",
+    "fix": "One name, the one the menus and the catalogue’s own tooltip already use: Show in folder (Title Case in a menu).",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "“Reveal” in Storage (Logs has the same button) and “Reveal log” in the error report.",
+        "why": "Reveal is the macOS Finder’s word; on Windows and Linux, where the app also ships, nothing else on the system uses it. And it has no object: reveal what?",
+        "adds": "The button says where you will end up."
+      },
+      {
+        "n": 2,
+        "wrong": "“Show in Folder” in the row menu: the same act under its other name.",
+        "why": "Two names one click apart make it look like two features.",
+        "adds": "Nothing changes here; the buttons follow."
+      }
+    ],
+    "note": "docs/standards.md: “The same act has the same name in a menu, on its button and in its shortcut hint.” Keys: settings.storage.reveal, logs.reveal, errorLog.revealLog, rowMenu.showInFolder."
+  },
+  {
+    "id": "share-key",
+    "kind": "Confusing",
+    "where": "Share my public key · Keys panel",
+    "title": "Share my public key opens with three dead buttons and no reason",
+    "problem": "Until the key has a name, Copy, Email and Export… are all disabled. The dialog does not say a name is needed; the hint row under the field shows only “0 / 40”. The Keys panel offers the same three in another order.",
+    "fix": "Say what is missing, and use one order (the panel’s: Email, Copy, Export…). Two ways to say it are drawn.",
+    "alts": {
+      "a": {
+        "name": "the hint says it",
+        "note": "The buttons stay disabled. The empty hint row carries “Name your key to share it” from the moment the dialog opens."
+      },
+      "b": {
+        "name": "the buttons answer",
+        "note": "The buttons are live. Pressing one with no name puts the existing message “Add a name first” under the field, in the danger ink with the field’s error border, which is the state drawn here."
+      }
+    },
+    "chosen": "b",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "Three disabled buttons, the primary among them, on a dialog that has just opened.",
+        "why": "A disabled primary with no explanation is how a dialog comes to look broken. The standards’ own comment in ShareButtons.vue says so.",
+        "adds": "A: the reason is on screen. B: the buttons work and explain themselves when pressed."
+      },
+      {
+        "n": 2,
+        "wrong": "The hint row under Name is empty except for the counter. The message “Add a name first” exists, but only appears after typing and deleting.",
+        "why": "The one sentence that would explain the dead buttons is withheld until the user has already guessed.",
+        "adds": "A shows a neutral prompt from the start; B shows the existing message on demand."
+      },
+      {
+        "n": 3,
+        "wrong": "The Keys panel: Email, Copy, Export…. The dialog: Copy, Email, Export….",
+        "why": "The same three actions in two orders, and the panel’s buttons open this dialog when the key has no name.",
+        "adds": "Both Afters put the dialog in the panel’s order. Nothing changes in the panel."
+      }
+    ],
+    "note": "Decided on this sheet, 2026-12-17: B, and the message is to draw the eye, so it takes --danger-ink and the field takes --danger-border, as an invalid snippet name does. Nothing in the dialog resizes in either After: the hint row is already reserved (audit rule: a dialog does not shift while the user types)."
+  },
+  {
+    "id": "security-submenu",
+    "kind": "Non-standard",
+    "where": "Security menu",
+    "title": "Security ▸ Trusted Keys is a submenu with one item",
+    "problem": "Audit IV noted that this menu opened a dialog repeating the Keys panel. That entry is gone: the submenu now holds a single item, Add Trusted Key….",
+    "fix": "The item sits in the menu itself.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "A submenu arrow, a hover, and then exactly one choice.",
+        "why": "A submenu promises a set. One item behind an arrow costs a second movement and hides the only thing there is.",
+        "adds": "One click to Add Trusted Key…, and the menu is three rows of the same kind."
+      }
+    ],
+    "note": "securitySection.ts builds the “Trusted Keys” group from one menuEntry. The native menu reads the same map, so tests/menuMap.fixture.ts moves with it."
+  },
+  {
+    "id": "key-pictures",
+    "kind": "Inconsistency",
+    "where": "Keys panel",
+    "title": "Your key has a picture; the keys you trust are told apart by hex",
+    "problem": "The panel draws your own key with an identicon. The five trusted keys under it have a name and 32 hex digits each. Two people with the same name can only be told apart by reading the digits.",
+    "fix": "Every key gets the picture its fingerprint makes, in the same well.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "The identicon: drawn once, for the one key you never need to recognise among others.",
+        "why": "The component exists (KeyIdenticon) and takes any fingerprint.",
+        "adds": "Nothing changes here."
+      },
+      {
+        "n": 2,
+        "wrong": "Five rows that differ only in text.",
+        "why": "Checking “is this still Ana’s key?” means comparing hex by eye, which people do not do.",
+        "adds": "A shape to recognise at a glance, and to compare with the one the other person sees on their own card."
+      }
+    ],
+    "note": "The patterns in the After are derived from each fingerprint by the render script, not by the app’s KeyIdenticon function, so the real shapes will differ. The picture takes 40px from the row, so the fingerprint wraps to two lines, as it already does on your own card."
+  },
+  {
+    "id": "keys-row-menu",
+    "kind": "Inconsistency",
+    "where": "Keys panel · row hover",
+    "title": "A key row has no menu, and its × means “stop trusting”",
+    "problem": "Right-clicking a diff or a snippet opens a row menu. Right-clicking a key does nothing. On hover a key shows a pencil and an ×; everywhere else in the app × closes a tab, a dialog or clears a field.",
+    "fix": "The same row menu as the rest of the library, with the destructive act in the menu’s red: Rename, Edit Email, Copy Fingerprint, Remove….",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "A pencil and an × that appear on hover. The × stops trusting the key (it asks first).",
+        "why": "The glyph used for “close this” sits on the one act here that cuts someone off from your shared diffs. And a right-click, which works on every other row, is dead.",
+        "adds": "One pattern for rows; removal is named, red and behind an ellipsis, as Delete… is."
+      }
+    ],
+    "note": "Captured for the first time in this audit. The menu is the app’s own .rcm, cloned from a diff row; Copy Fingerprint is new, the other three exist as inline actions today. Clicking the name or the address to edit in place stays."
+  },
+  {
+    "id": "change-stepping",
+    "kind": "Inconsistency",
+    "where": "Comparison · status band",
+    "title": "“Change 1 of 3” exists in the text view only",
+    "problem": "A text comparison ends its status band with ‹ Change 1 of 2 ›, bound to F7. The grid view (CSV, spreadsheets) and the diagram view count their changes in the same band and offer no way to walk them.",
+    "fix": "The same stepper in every view that counts changes.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "The text view: arrows and a position.",
+        "why": "This is the control to copy.",
+        "adds": "Nothing changes here."
+      },
+      {
+        "n": 2,
+        "wrong": "The grid: “2 changed · 1 added”, and no stepper.",
+        "why": "In a real sheet the two changed cells are hundreds of rows apart. The count says they exist; finding them is scrolling.",
+        "adds": "F7 lands on the next changed cell or added row."
+      },
+      {
+        "n": 3,
+        "wrong": "The diagram: nodes and edges counted, no stepper.",
+        "why": "Same gap: a count with no way to go to what it counts.",
+        "adds": "F7 moves through the changed nodes."
+      }
+    ],
+    "note": "The After draws the control only; which cell or node is “current” still needs a highlight in each view. The structure view (JSON, YAML) has the same gap and would take the same stepper.",
+    "reverses": "#317 D1 scoped change stepping to the text view. This asks to widen that scope, not to undo anything built."
+  },
+  {
+    "id": "view-menu",
+    "kind": "Non-standard",
+    "where": "View menu",
+    "title": "View menu: two “Toggle” items and a shortcut that is not shown",
+    "problem": "“Toggle Sidebar” and “Toggle Light/Dark Theme” name the mechanism, not the result. Quick Look-up has a global shortcut, set in Settings, and the menu row shows none.",
+    "fix": "Each item says what choosing it will do, and Quick Look-up shows its keys.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "“Toggle Sidebar”.",
+        "why": "A menu item is read as an action with an outcome. “Toggle” leaves the reader to work out which way it will go.",
+        "adds": "“Hide Sidebar” while it is showing, “Show Sidebar” while it is not."
+      },
+      {
+        "n": 2,
+        "wrong": "“Toggle Light/Dark Theme”.",
+        "why": "Same, and with 20 themes the name is not quite true: it switches between a light and a dark one.",
+        "adds": "“Switch to Light Theme” on a dark theme, “Switch to Dark Theme” on a light one."
+      },
+      {
+        "n": 3,
+        "wrong": "Quick Look-up: no shortcut in its row, though one is bound.",
+        "why": "The menu is where people learn shortcuts. This is the one feature built around its shortcut.",
+        "adds": "The keys from Settings ▸ Quick look-up, shown like every other."
+      }
+    ],
+    "note": "docs/standards.md: “a shortcut never needs its submenu opened”, and the menu map holds both menus to one set of labels. “Toggle Developer Tools” is left: it is Electron’s own conventional name."
+  },
+  {
+    "id": "load-file",
+    "kind": "Non-standard",
+    "where": "Comparison · Paste mode",
+    "title": "Paste mode: “Load file…” is a blue text link",
+    "problem": "Over each paste box, “Load file…” is drawn as accent-coloured text. It opens a file picker, like every other picker in the app, and those are buttons.",
+    "fix": "A plain small button: full ink at rest, the usual hover face.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "Two accent-coloured links in a row of labels.",
+        "why": "The standards keep the accent off labels (it scores below 4.5:1 on five themes) and have buttons opt into .btn. A link also suggests navigation, not a dialog.",
+        "adds": "It reads as a control in all 20 themes, and matches Cancel and Compare under the boxes."
+      }
+    ],
+    "note": "docs/standards.md: “Buttons opt into .btn + a variant”; “the accent … NEVER on the label”. The class today is .link, scoped to PasteInput."
+  },
+  {
+    "id": "tool-options",
+    "kind": "Inconsistency",
+    "where": "Tools ▸ UUID, Epoch, Lines, Regex",
+    "title": "Tool options: three casings, three placeholder styles, blue captions, ragged columns",
+    "problem": "Option labels are “lower / UPPER / canonical / urn”, “seconds / millis” beside “UTC / Local”, and “global / ignore case” beside “Ignore case”. Placeholders are “pattern”, “Find…”, “…suffix”, “paste or generate”. Captions such as NOW, DATE → EPOCH and the result count are accent blue.",
+    "fix": "Sentence case for every option and placeholder; no ellipsis on a field that opens nothing; captions in the meta ink every other caption uses; the Lines fields on one grid.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "Options in lower case, one in capitals to illustrate itself, an abbreviation (“millis”), and regex flag names in lower case beside the Lines tool’s “Ignore case”.",
+        "why": "The standards have one rule: every label is sentence case. Regex’s flags were named by audit IV; this finishes that row and its siblings.",
+        "adds": "Lower / Upper, Canonical / URN, Seconds / Milliseconds, Global / Ignore case …."
+      },
+      {
+        "n": 2,
+        "wrong": "Placeholders: “pattern”, “Find…”, “Replace…”, “Prefix each line…”, “…suffix”, “paste or generate”.",
+        "why": "The ellipsis means “more input follows” everywhere else in the app. Here it is decoration, and it leads on one field and trails on the next.",
+        "adds": "Each field names what it wants: Pattern, Find, Replace with, Prefix, Suffix."
+      },
+      {
+        "n": 3,
+        "wrong": "Small captions in the accent colour: the UUID badge, NOW, DATE → EPOCH, EPOCH → DATE, “0 → 0 lines”.",
+        "why": "The accent marks what can be pressed or what is selected. These are neither.",
+        "adds": "Captions in --text-meta, as VERSION, CASE and SORT beside them already are."
+      },
+      {
+        "n": 4,
+        "wrong": "In Lines, the two rows of fields do not share their columns: Find and Replace are wider than Prefix and Suffix under them, and the Text / Word / Regex switch starts mid-way over “Join with”.",
+        "why": "Three fields over three fields read as a table, and a table whose columns do not line up looks broken.",
+        "adds": "One grid for both rows: Find over Prefix, Replace with over Suffix, the switch over Join with, the two checkboxes in one column at the right."
+      }
+    ],
+    "note": "Merges two notes: audit IV’s “tool options are cased three ways” and the check of every tool’s option row against the renamed regex flags. Base64, JSON, URL and Checksum were checked and already comply. “{ }” and “32-hex” stay: they show the form itself."
+  },
+  {
+    "id": "behaviour-label",
+    "kind": "Confusing",
+    "where": "Settings ▸ Behaviour",
+    "title": "A setting that explains itself in brackets",
+    "problem": "“Maximize tool & snippet windows (turn off to restore each one’s size)”. The first setting in the same pane puts its explanation on a second line, in the note style.",
+    "fix": "The label names the setting; the consequence goes in a note under it, as on the first row.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "A label and its explanation in one line, the explanation in brackets, with an ampersand.",
+        "why": "It is the longest line in the pane and the only one that has to be read twice. The pattern for this is four lines up.",
+        "adds": "One way to explain a setting in this pane."
+      }
+    ],
+    "note": "The note’s wording (“Off: each window opens at the size you left it.”) is a proposal; it says what the bracket said."
+  },
+  {
+    "id": "quicklook-pane",
+    "kind": "Confusing",
+    "where": "Settings ▸ Quick look-up",
+    "title": "Quick look-up: an unlabelled field and an unexplained checkbox",
+    "problem": "The pane is a paragraph, a box showing “Ctrl+Alt+Space” and a checkbox “Start compact”. How to change the shortcut is the last sentence of the paragraph. Nothing says what compact means.",
+    "fix": "A short description, a labelled field with its instruction under it, and one line under the checkbox.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "Two sentences of description with the instruction for the field tucked on the end.",
+        "why": "The instruction is read before the thing it is about, and missed when it is needed.",
+        "adds": "The description says what the feature is, in half the words."
+      },
+      {
+        "n": 2,
+        "wrong": "A field with no label.",
+        "why": "Every other field in Settings has one. This one is recognisable only because it happens to contain key names.",
+        "adds": "“Shortcut”, and “Click the field, then press the keys.” where the eye is when it matters."
+      },
+      {
+        "n": 3,
+        "wrong": "“Start compact”.",
+        "why": "Compact compared with what? The other setting panes explain a toggle whose name is not enough.",
+        "adds": "What you get, and how to get the rest: the search field alone, ↓ for the list."
+      }
+    ],
+    "note": "Uses .setting-note, as Behaviour and Claude do. Wording is a proposal."
+  },
+  {
+    "id": "tools-palette",
+    "kind": "Leftover",
+    "where": "Command palette · tools view",
+    "title": "The tools-only palette has no way in",
+    "problem": "The command palette has a second view that lists only the twelve tools (“Search tools…”). Its one entry point was the magnifier beside the Tools panel’s search field, which audit IV removed. The view is still in the code and nothing opens it.",
+    "fix": "Decide: remove it, or give it a door.",
+    "alts": {
+      "a": {
+        "name": "remove the view",
+        "note": "The full palette (Ctrl+Shift+P) already finds every tool: typing “regex” lists Inspect · Regex. The Tools panel’s own search does the same job in the sidebar. openToolsPalette and paletteScope go."
+      },
+      "b": {
+        "name": "give it an entry",
+        "note": "The Tools menu opens with “Search Tools…”, above its five groups. No shortcut is drawn: none is free that the File and View menus do not already use nearby."
+      }
+    },
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "A whole view, reachable only by calling the store from a test.",
+        "why": "Dead UI is still built, translated (“Search tools…”) and covered by tests, and the next person to read CommandPalette.vue has to work out that it is unreachable.",
+        "adds": "A: less code and one palette. B: the menu gains a fast path to twelve tools that today sit one submenu deep."
+      }
+    ],
+    "chosen": "b",
+    "note": "Decided on this sheet, 2026-12-17: B, the view gets an entry. uiStore.openToolsPalette has no caller in src/ outside its definition; chromeCommands.ts always opens the palette with paletteScope “all”."
+  },
+  {
+    "id": "claude-note",
+    "kind": "Leftover",
+    "where": "Settings ▸ Claude",
+    "title": "“…you allow below”, with nothing below",
+    "problem": "While the switch is off, the note under it says “Claude can read the snippets and saved diffs you allow below.” The list it points to appears only after the switch is on.",
+    "fix": "While off, the note says what turning it on leads to.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "“below” refers to an empty pane.",
+        "why": "The sentence was written for the on state and moved into the off state by audit IV’s finding 13. A reader looks for the list, finds none, and cannot tell whether the pane is broken.",
+        "adds": "A sentence that is true in the state it is shown in. The on state keeps today’s wording, where “below” is right."
+      }
+    ],
+    "note": "Key: claude.settings.warningRead. The second sentence (“Your Claude app sends what it reads to Anthropic.”) is the standards’ allowed exception and stays word for word."
+  },
+  {
+    "id": "export-expired",
+    "kind": "Leftover",
+    "where": "Diffs ▸ row ▸ Export as image",
+    "title": "An expired diff flashes the export dialog before saying it expired",
+    "problem": "Since the export fix (#324) the export dialog opens before its picture exists. For a saved diff that has expired there is no picture to wait for, yet the dialog still opens, for about four frames, and then gives way to a notice.",
+    "fix": "The notice alone. Whether the diff can be opened is known before the dialog needs to be.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "A 720px dialog with three buttons that appears and vanishes inside a tenth of a second.",
+        "why": "It reads as a flicker or a crash. The buttons are on screen just long enough to aim at.",
+        "adds": "Nothing opens that will not be used; the notice says why."
+      }
+    ],
+    "note": "The Before was held on screen for the photograph by pausing the vault’s load; in the app it lasts four frames (PAINT_FRAMES twice in takePicture.ts). The After is the app’s real end state, unpatched. Rare in practice: it needs a diff that expired while its row was still listed."
+  },
+  {
+    "id": "export-warning",
+    "kind": "Leftover",
+    "where": "Export as image",
+    "title": "A warning pushes the size line up from where “Taking the picture…” stood",
+    "problem": "The dialog reserves one height, and the status line sits at the bottom of it while the picture is taken. When the picture arrives with a warning (cut short, or columns off the edge), the warning is added under the status line, which jumps up by the warning’s height.",
+    "fix": "The status line stays the last line. A warning sits between the picture and it, so only the well gives way.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "The same line in two places: at the bottom while waiting (left), a warning’s height higher once a warning is under it (right).",
+        "why": "The eye is on that line, waiting for it to change. It changes and moves at once. With both warnings it moves twice as far.",
+        "adds": "The line the reader is watching fills in where it stands."
+      },
+      {
+        "n": 2,
+        "wrong": "The warning itself, appended below everything.",
+        "why": "It is the more important message and it arrives in the least read position, next to the buttons.",
+        "adds": "It sits against the picture it is about."
+      }
+    ],
+    "note": "Mild: it happens once, when the picture lands, not while the user is acting. The picture inside the dialog shows a corner of the window because the render runs at 2× zoom; the layout around it is what the finding is about. The warning also writes “Settings → Limits” where the tour card writes “Settings ▸ Tours”."
+  },
+  {
+    "id": "merge-toolbar",
+    "kind": "Confusing",
+    "where": "Merge view",
+    "title": "Merge view: two Save buttons, four dead ones, six takes in a row, and “Ours”",
+    "problem": "Above the merge bar the comparison toolbar stays, with Copy, Capture, Share and Save all disabled; none can ever apply to a merge. Its filled Save sits right over the merge’s own filled “Save the merge”. In the bar, the takes for this conflict and the takes for every conflict are six equal buttons.",
+    "fix": "The toolbar keeps only what works during a merge. The two “all” buttons stand apart from the four that act on one conflict.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "Four disabled actions, including a filled Save.",
+        "why": "They cannot become enabled here. A dimmed Save above the real one invites the question which of the two finishes the merge.",
+        "adds": "One Save on screen."
+      },
+      {
+        "n": 2,
+        "wrong": "“Save the merge”: the real primary, under a second filled button.",
+        "why": "The standards allow one primary per group; these are two groups one row apart that look like one.",
+        "adds": "It is the only filled button."
+      },
+      {
+        "n": 3,
+        "wrong": "Ours · Theirs · Both · Neither · All ours · All theirs, evenly spaced.",
+        "why": "“All theirs” overwrites every decision made so far and sits a few pixels from “Neither”, which touches one conflict.",
+        "adds": "A divider between acting on this conflict and acting on all of them."
+      },
+      {
+        "n": 4,
+        "wrong": "“Ours” and “All ours”.",
+        "why": "It is git’s word for the side you are on. One person is merging, so “ours” has no “we”; and it sits beside “Theirs”, which already speaks to that one person.",
+        "adds": "“Yours” and “All yours”, the plain opposite of “Theirs” (maintainer, on this sheet)."
+      }
+    ],
+    "note": "Captured for the first time in this audit (audit IV’s second launch timed out). Network settings made the same move in audit III: controls that cannot apply are not drawn."
+  },
+  {
+    "id": "bell-hover",
+    "kind": "Non-standard",
+    "where": "Notifications (the bell)",
+    "title": "A notification grows when the pointer crosses it",
+    "problem": "Each card hides its Decline and Open buttons until it is hovered or focused. Hovering makes the card about half again as tall and pushes every card under it down.",
+    "fix": "The buttons are always there. A card is one height, hovered or not.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "Decline and Open exist only while the pointer is on the card.",
+        "why": "At rest nothing says a card can be acted on, and on a touch screen or with a pen there is no hover at all.",
+        "adds": "What can be done with a card is visible before reaching for it."
+      },
+      {
+        "n": 2,
+        "wrong": "The card below has moved down by the height of those buttons.",
+        "why": "Moving the pointer down the list makes each card jump as the one above it shrinks back. The app decided dialogs never shift under the hand; this popover does it on every pass.",
+        "adds": "The list holds still."
+      }
+    ],
+    "note": "NotificationCard.css: .actions is display:none until .card:hover or :focus-within. The After makes the list one button row taller per card.",
+    "reverses": "None, but it extends “nothing resizes or shifts while the user interacts” from dialogs to this popover."
+  },
+  {
+    "id": "tour-links",
+    "kind": "Inconsistency",
+    "where": "Onboarding · first card",
+    "title": "The tour’s first card uses underlined links; the rest use buttons",
+    "problem": "Card 1 of 3 offers “Load them for me · Skip” as underlined text. Cards 2 and 3 offer Skip as a ghost button. Nothing else in the app underlines a control.",
+    "fix": "The same two kinds of button as the cards that follow.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "Two underlined text links joined by a dot.",
+        "why": "This is the first thing a new user is asked to press, and it is drawn unlike every other control they are about to meet. “Load them for me” is the main way forward and looks like a footnote.",
+        "adds": "A plain button for the way forward and a ghost button for Skip."
+      },
+      {
+        "n": 2,
+        "wrong": "Skip on the next card: .btn-ghost, top right.",
+        "why": "It shows the tour already has a treatment for Skip.",
+        "adds": "Nothing changes here."
+      }
+    ],
+    "note": "Captured past its first card for the first time. Class today: .link-btn in SampleFileChips. Cards 2, 3 and the closing card were checked and are consistent with each other."
+  },
+  {
+    "id": "pinned-favorites",
+    "kind": "Inconsistency",
+    "where": "Home · Diffs · Snippets · row menus",
+    "title": "Starred items are “Pinned” on Home and “Favorites” everywhere else",
+    "problem": "Star a diff and it appears under Pinned on Home and under Favorites in its own panel. The menu item is Unfavorite, its tooltip says “Pin to the top of the list”, and the button’s label reads “Favorite (pin to top)”.",
+    "fix": "One word. Both are drawn.",
+    "alts": {
+      "a": {
+        "name": "Pinned",
+        "note": "The panels and menus follow Home: Pinned, Pin, Unpin. It says what happens (the item moves to the top). The star stays as the mark."
+      },
+      "b": {
+        "name": "Favorites",
+        "note": "Home follows the panels: its heading becomes Favorites. It matches the star, and only one label changes."
+      }
+    },
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "Home: “Pinned”.",
+        "why": "The same three items, under a different name than in the panel they came from.",
+        "adds": "A: stays. B: becomes Favorites."
+      },
+      {
+        "n": 2,
+        "wrong": "Diffs (and Snippets): “★ Favorites”.",
+        "why": "Someone told to “look under Pinned” will not find that word here.",
+        "adds": "A: becomes Pinned. B: stays."
+      },
+      {
+        "n": 3,
+        "wrong": "Row menu: “Unfavorite”, on an item Home calls pinned.",
+        "why": "The label that explains itself in brackets (“Favorite (pin to top)”) is the app noticing it has two words.",
+        "adds": "A: Pin / Unpin. B: stays."
+      }
+    ],
+    "chosen": "a",
+    "note": "Decided on this sheet, 2026-12-17: A, Pinned. Keys: homePanel.pinned, sidebar.favorites, rowMenu.favorite / unfavorite, savedDiffRow.favoritePinToTop."
+  },
+  {
+    "id": "received-row",
+    "kind": "Confusing",
+    "where": "Diffs ▸ Received",
+    "title": "A received diff’s sender is cut to make room for its tags",
+    "problem": "A row in Received reads “JSON · 21h left  from Bob — …  ✓ ● json”. The sender, the one fact that makes the row a received one, is ellipsised at about eight characters while tags keep their full width.",
+    "fix": "The sender is whole; tags give way to +N.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "“from Bob — …”, “from Alic…”, “from Caro…”.",
+        "why": "Three rows from three people are distinguishable only by hovering for the tooltip. The verified mark ends up attached to an ellipsis.",
+        "adds": "Who sent it and that the signature checked out, readable in the list."
+      }
+    ],
+    "note": "SavedDiffRow.css gives .from flex: 0 1 auto, so it shrinks first. Audit III’s finding 09 made the same trade on Home (tags yield, then +N). The row still starts with its kind (#276)."
+  },
+  {
+    "id": "received-open",
+    "kind": "Confusing",
+    "where": "Comparison · an opened received diff",
+    "title": "Open a received diff and it stops saying who sent it",
+    "problem": "Once opened, a received diff is a tab with a name and two panes, the same as a comparison of your own. The sender, the verified mark and “21h left” are only on its sidebar row.",
+    "fix": "The status band carries them for as long as the tab is open.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "The tab: a name, nothing else.",
+        "why": "With three tabs open nothing tells the received one from your own work.",
+        "adds": "Nothing changes on the tab."
+      },
+      {
+        "n": 2,
+        "wrong": "The status band: line counts and the change stepper.",
+        "why": "This diff deletes itself in 21 hours and came from someone else. Neither fact is on the screen that shows it.",
+        "adds": "Sender, verified mark and time left, beside the counts."
+      }
+    ],
+    "note": "Captured for the first time in this audit. The After reuses the row’s own text and mark; LAN has a ReceivedBar component that was not examined for this."
+  },
+  {
+    "id": "tag-manage",
+    "kind": "Confusing",
+    "where": "Diffs · Snippets · tag header",
+    "title": "Rename, recolour, export or delete a tag: only by right-click, and Rename overflows",
+    "problem": "A tag header’s right-click opens “Manage tag”. Nothing on the header shows that; on hover it gains only its count and chevron. Rows, by contrast, show their actions on hover.",
+    "fix": "A ⋯ on the hovered header that opens the same popover. Right-click stays.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "The header under the pointer: no affordance.",
+        "why": "Four features, one of them destructive and one an export, behind a gesture nothing advertises.",
+        "adds": "The popover is one visible click away."
+      },
+      {
+        "n": 2,
+        "wrong": "What the right-click opens today.",
+        "why": "Shown so the hidden surface is on the sheet. Its title is in small capitals, the style audit IV removed from Settings ▸ Tours.",
+        "adds": "Nothing changes in the popover here."
+      },
+      {
+        "n": 3,
+        "wrong": "Rename runs 30px past the popover’s right edge.",
+        "why": "The three buttons need more room than the popover has, and the row neither wraps nor widens. The standards have an action row wrap rather than overflow its panel. Measured in the app at 1× and at 2×: the button ends at 278px, the popover at 248px.",
+        "adds": "The popover is as wide as its actions, so its main button sits inside it."
+      }
+    ],
+    "note": "Captured for the first time in this audit. TagSection.vue: @contextmenu.prevent emits “manage”; Favorites has none."
+  },
+  {
+    "id": "ql-save",
+    "kind": "Inconsistency",
+    "where": "Quick Look ▸ new snippet",
+    "title": "Quick Look’s Save has a tick where the app’s Save has a disk",
+    "problem": "Audit IV gave Save one look in the main window: the disk icon and the word, on a comparison and on a snippet. Quick Look’s compose view was not captured then, and its Save carries a check mark.",
+    "fix": "The same Save.",
+    "spots": [
+      {
+        "n": 1,
+        "wrong": "A check mark on Save.",
+        "why": "In this app a check means “done” or “copied” (it replaces the copy icon after copying). On a button not yet pressed it reads as already saved.",
+        "adds": "The main button is the same object in both windows."
+      }
+    ],
+    "note": "Captured at 1× (the launcher window is a fixed size), so this pair is softer than the others. The rest of the compose view was checked: name field, language select and footer hints match the launcher’s own conventions."
+  }
+]
