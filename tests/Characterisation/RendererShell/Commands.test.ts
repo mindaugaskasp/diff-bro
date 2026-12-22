@@ -330,8 +330,16 @@ describe('guards a hidden control would not enforce', () => {
     expect(fieldOf('diff', 'stepChange')).toHaveBeenNthCalledWith(2, -1)
   })
 
-  it('steps through no changes of another viewer, or under the merge view', () => {
-    Reflect.set(stores['diff'] ?? {}, 'kind', 'tree')
+  it('steps through the changes of a tree, a diagram and a grid alike', () => {
+    for (const kind of ['tree', 'diagram', 'spreadsheet']) {
+      Reflect.set(stores['diff'] ?? {}, 'kind', kind)
+      runCommand('next-change', stores)
+    }
+    expect(fieldOf('diff', 'stepChange')).toHaveBeenCalledTimes(3)
+  })
+
+  it('steps through no changes of a streamed comparison, or under the merge view', () => {
+    Reflect.set(stores['diff'] ?? {}, 'kind', 'streamed')
     runCommand('next-change', stores)
     Reflect.set(stores['diff'] ?? {}, 'kind', 'text')
     Reflect.set(stores['merge'] ?? {}, 'isOpen', true)

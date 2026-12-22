@@ -1,9 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { presentOf } from '../../../../Shared/Kernel/presentOf'
 import { zoomedPx } from '../../../../Shared/Kernel/zoomedPx'
+import { useChangeWalk } from '../../../../Shared/Ui/ChangeStep/useChangeWalk'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
+import { scrollToRow } from '../../../../Shared/Ui/Row/scrollToRow'
 import { useVirtualRows } from '../../../../Shared/Ui/Row/useVirtualRows'
+import { gridChanges } from '../../Domain/ChangeStep/gridChanges'
 import { changeRegister } from '../../Domain/ChangeRegister/changeRegister'
 import { GRID_ROW_HEIGHT } from '../../Domain/Sheet/gridRowHeight'
 import { toCsv } from '../../Domain/Delimited/toCsv'
@@ -49,6 +53,22 @@ props.desk.captureRegion(box)
 const rowHeight = computed(() => zoomedPx(GRID_ROW_HEIGHT, props.desk.zoom()))
 const view = useVirtualRows(box, () => everyRow.value.length, rowHeight)
 const windowed = computed(() => everyRow.value.slice(view.value.start, view.value.end))
+// The header sticks over the rows, so a row under it is not yet in sight.
+const steps = useChangeWalk({
+  changes: () => gridChanges(activeSheet.value),
+  stepRequest: props.desk.stepRequest,
+  reveal: (change): void => {
+    scrollToRow(box.value, { index: change.row, rowHeight: rowHeight.value, lead: rowHeight.value })
+    void nextTick(() => {
+      const cells = presentOf(box.value, 'the box of the grids').querySelectorAll('.cell-current')
+      ;[...cells].at(-1)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    })
+  }
+})
+const currentMark = computed(() => {
+  const current = steps.current.value
+  return current && { row: current.row - view.value.start, column: current.column }
+})
 // Two tables, so hovering a row in one cannot reach the row beside it.
 const hoveredRow = ref(-1)
 const SIDES = ['left', 'right'] as const
@@ -158,6 +178,7 @@ async function exportRegister(): Promise<void> {
         :hovered-row="hoveredRow"
         :pad-top="view.padTop"
         :pad-bottom="view.padBottom"
+        :current="currentMark"
         @hover="hoveredRow = $event"
       />
     </div>
@@ -167,6 +188,9 @@ async function exportRegister(): Promise<void> {
       :totals="totals"
       :row-count="everyRow.length"
       :sheet-count="sheets.length"
+      :place="steps.place.value"
+      :change-count="steps.count.value"
+      @step="steps.step"
     />
   </div>
 </template>

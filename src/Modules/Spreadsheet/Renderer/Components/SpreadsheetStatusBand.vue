@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import ChangeStepper from '../../../../Shared/Ui/ChangeStep/ChangeStepper.vue'
 import type { SheetDiff } from '../../Domain/SheetDiff/SheetDiff'
 
 interface Totals {
@@ -11,9 +12,17 @@ interface Totals {
 
 // What changed on the sheet on show, in words, under the grids.
 const props = withDefaults(
-  defineProps<{ totals: Totals; rowCount: number; sheetCount: number; sheet?: SheetDiff | null }>(),
-  { sheet: null }
+  defineProps<{
+    totals: Totals
+    rowCount: number
+    sheetCount: number
+    sheet?: SheetDiff | null
+    place?: number
+    changeCount?: number
+  }>(),
+  { sheet: null, place: 1, changeCount: 0 }
 )
+const emit = defineEmits<{ step: [delta: 1 | -1] }>()
 
 // Said only where the headers were not on the first row; counted from
 // one, as the grid's gutter counts.
@@ -54,6 +63,7 @@ const headerNote = computed(() => {
       </span>
       <span>{{ $t('count.rows', rowCount) }}</span>
       <span>{{ $t('count.sheets', sheetCount) }}</span>
+      <ChangeStepper :place="place" :total="changeCount" @step="emit('step', $event)" />
     </span>
   </div>
 </template>

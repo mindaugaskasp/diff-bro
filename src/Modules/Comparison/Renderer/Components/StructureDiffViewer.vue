@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import ChangeStepper from '../../../../Shared/Ui/ChangeStep/ChangeStepper.vue'
+import { useChangeWalk } from '../../../../Shared/Ui/ChangeStep/useChangeWalk'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import { scrollToRow } from '../../../../Shared/Ui/Row/scrollToRow'
+import { structureChanges } from '../../Domain/ChangeStep/structureChanges'
 import { STRUCTURE_ROW_HEIGHT } from '../../Domain/Structure/structureRowHeight'
 import type { TreeRow } from '../../Domain/Structure/TreeRow'
 import { visibleStructureRows } from '../../Domain/Structure/visibleStructureRows'
@@ -30,6 +34,14 @@ props.desk.captureRegion(box)
 const rowHeight = computed(() => zoomedPx(STRUCTURE_ROW_HEIGHT, props.desk.zoom()))
 const view = useVirtualRows(box, () => shown.value.length, rowHeight)
 const windowed = computed(() => shown.value.slice(view.value.start, view.value.end))
+const steps = useChangeWalk({
+  changes: () => structureChanges(shown.value),
+  stepRequest: () => store.changeStep,
+  reveal: (change): void => {
+    scrollToRow(box.value, { index: change.row, rowHeight: rowHeight.value })
+  }
+})
+const isCurrent = (row: TreeRow): boolean => String(row.path) === steps.current.value?.key
 const cappedAt = computed(() =>
   tree.value !== null && tree.value.hiddenCount > 0 ? tree.value.rows.length : null
 )
@@ -68,8 +80,9 @@ const isRetyped = (row: TreeRow): boolean =>
         v-for="row in windowed"
         :key="String(row.path)"
         class="sd-row"
-        :class="row.status"
+        :class="[row.status, { current: isCurrent(row) }]"
         role="listitem"
+        :aria-current="isCurrent(row) ? 'true' : undefined"
         :style="{ '--indent': row.depth }"
       >
         <span class="sd-mark" aria-hidden="true">{{ MARKS[row.status] }}</span>
@@ -108,6 +121,7 @@ const isRetyped = (row: TreeRow): boolean =>
           />
           {{ $t('structureDiffViewer.showUnchanged') }}
         </label>
+        <ChangeStepper :place="steps.place.value" :total="steps.count.value" @step="steps.step" />
       </span>
     </div>
   </div>

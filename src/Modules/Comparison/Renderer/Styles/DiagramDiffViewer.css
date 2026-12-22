@@ -131,6 +131,12 @@
   stroke: var(--dg-add) !important;
   stroke-width: 2px !important;
 }
+/* The change stood on: a ring round the part's own box, clear of the stroke
+   that says its status. */
+.dg-stage :deep(.dg-current) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 .dg-stage.split .dg-zoom {
   display: flex;
   align-items: flex-start;

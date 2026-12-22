@@ -157,4 +157,29 @@ describe('SpreadsheetGrid', () => {
     await mounted.setProps({ hoveredRow: 3 })
     expect(hoveredFlags()).toEqual([false, false, false, true, false])
   })
+
+  it('rings the cell stood on, and no other', () => {
+    const { root } = mountComponent(
+      SpreadsheetGrid,
+      gridOf(SHEET, 'right', { current: { row: 2, column: 1 } })
+    )
+    const ringed = [...root.querySelectorAll('td.cell-current')]
+    expect(textsOf(ringed)).toEqual(['5'])
+    expect(root.querySelector('tr.current')).toBeNull()
+  })
+
+  it('rings the whole row where a row came or went', () => {
+    const { root } = mountComponent(
+      SpreadsheetGrid,
+      gridOf(SHEET, 'right', { current: { row: 4, column: null } })
+    )
+    expect(bodyRows(root).map((row) => row.classList.contains('current'))).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true
+    ])
+    expect(root.querySelector('td.cell-current')).toBeNull()
+  })
 })

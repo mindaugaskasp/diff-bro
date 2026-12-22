@@ -20,7 +20,9 @@ const statusBand: Surface = {
     'count, added': ['.status-band .add', TEXT],
     'count, changed': ['.status-band .chg', TEXT],
     'count, removed': ['.status-band .del', TEXT],
-    'band label': ['.status-band', TEXT]
+    'band label': ['.status-band', TEXT],
+    'change place': ['.status-band .change-place', TEXT],
+    'current row ring': ['.sd-row.current', SEPARATOR, 'outline']
   }
 }
 

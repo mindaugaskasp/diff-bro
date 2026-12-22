@@ -7,6 +7,7 @@ export const gridViewerDesk: GridViewerDesk = {
   grids: () => comparisonViewerDesk.comparison().gridSheets(),
   zoom: comparisonViewerDesk.zoom,
   captureRegion: comparisonViewerDesk.captureRegion,
+  stepRequest: () => comparisonViewerDesk.comparison().changeStep,
   clearLineStats: (): void => {
     comparisonViewerDesk.comparison().showStats(null)
   },

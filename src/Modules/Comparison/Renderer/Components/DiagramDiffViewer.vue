@@ -5,9 +5,11 @@ import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { GraphStatus } from '../../Domain/Diagram/Graph'
 import { naturalWidthOf } from '../../Domain/Diagram/naturalWidthOf'
 import { useDiagramDiff } from '../Diagram/useDiagramDiff'
+import { useDiagramSteps } from '../Diagram/useDiagramSteps'
 import { useZoomPan } from '../Diagram/useZoomPan'
 import type { ViewerDesk } from '../Viewer/ViewerDesk'
 import DiagramChangeRegister from './DiagramChangeRegister.vue'
+import DiagramStatusBand from './DiagramStatusBand.vue'
 import MermaidDiagram from './MermaidDiagram.vue'
 import PaneLabels from './PaneLabels.vue'
 
@@ -16,22 +18,27 @@ import PaneLabels from './PaneLabels.vue'
 const props = defineProps<{ desk: ViewerDesk }>()
 const store = props.desk.comparison()
 const diagrams = props.desk.diagrams
-const { source, beforeSource, afterSource, error, full, hiddenCount, type } = useDiagramDiff(
+const { source, beforeSource, afterSource, error, full, drawn, hiddenCount, type } = useDiagramDiff(
   store,
   diagrams.model
 )
 // The same pan and zoom as the diagram viewer: a large map is unreadable
 // fitted to a pane.
-const { transform, percent, zoom, fit, onWheel, onDown, onMove, onUp } = useZoomPan()
+const pan = useZoomPan()
+const { transform, percent, zoom, fit, onWheel, onDown, onMove, onUp } = pan
 const stage = ref<HTMLElement | null>(null)
+const steps = useDiagramSteps({
+  stage,
+  drawn: () => drawn.value,
+  stepRequest: () => store.changeStep,
+  pan
+})
 
 interface Marked {
   readonly status: GraphStatus
 }
 const changedOf = <TRow extends Marked>(rows: readonly TRow[] | undefined): TRow[] =>
   (rows ?? []).filter((row) => row.status !== 'same')
-const tally = (rows: readonly Marked[], status: GraphStatus): number =>
-  rows.filter((row) => row.status === status).length
 
 // A drawing is given the width its layout asked for, so it is read at its
 // own size and the stage scrolls.
@@ -42,6 +49,10 @@ function sizeToNatural(): void {
       Object.assign(svg.style, { width: `${width.toString()}px`, maxWidth: 'none', height: 'auto' })
     }
   }
+}
+function settleDrawing(): void {
+  sizeToNatural()
+  steps.mark()
 }
 const zoomStyle = computed(() => ({
   transform: transform.value,
@@ -122,7 +133,7 @@ const registerLabelKey = computed(() =>
                 :desk="diagrams"
                 :code="beforeSource"
                 :debounce="0"
-                @rendered="sizeToNatural"
+                @rendered="settleDrawing"
               />
             </div>
             <div class="dg-pane">
@@ -131,7 +142,7 @@ const registerLabelKey = computed(() =>
                 :desk="diagrams"
                 :code="afterSource"
                 :debounce="0"
-                @rendered="sizeToNatural"
+                @rendered="settleDrawing"
               />
             </div>
           </template>
@@ -140,7 +151,7 @@ const registerLabelKey = computed(() =>
             :desk="diagrams"
             :code="source"
             :debounce="0"
-            @rendered="sizeToNatural"
+            @rendered="settleDrawing"
           />
         </div>
       </div>
@@ -151,34 +162,14 @@ const registerLabelKey = computed(() =>
       />
     </div>
 
-    <div class="status-band">
-      <span v-if="full">
-        {{ $t('diagramDiffViewer.nodes') }}
-        <span class="add">{{ $t('count.added', tally(full.nodes, 'added')) }}</span> ·
-        <span class="chg">{{
-          $t('count.changed', tally(full.nodes, 'changed') + tally(full.nodes, 'renamed'))
-        }}</span>
-        ·
-        <span class="del">{{ $t('count.removed', tally(full.nodes, 'removed')) }}</span>
-      </span>
-      <span v-if="full">
-        {{ $t('diagramDiffViewer.edges') }}
-        <span class="add">{{ $t('count.added', tally(full.edges, 'added')) }}</span> ·
-        <span class="del">{{ $t('count.removed', tally(full.edges, 'removed')) }}</span>
-      </span>
-      <span class="band-end">
-        <span
-          v-if="store.renderSideBySide && error === ''"
-          class="dg-drift"
-          :data-tip="$t('diagramDiffViewer.alignedAtTheFirstNode')"
-        >
-          {{ $t('diagramDiffViewer.laidOutApart') }}
-        </span>
-        <span v-if="hiddenCount > 0" class="dg-hidden">{{
-          $t('count.unchangedHidden', hiddenCount)
-        }}</span>
-      </span>
-    </div>
+    <DiagramStatusBand
+      :full="full"
+      :is-drifting="store.renderSideBySide && error === ''"
+      :hidden-count="hiddenCount"
+      :place="steps.place.value"
+      :change-count="steps.count.value"
+      @step="steps.step"
+    />
   </div>
 </template>
 

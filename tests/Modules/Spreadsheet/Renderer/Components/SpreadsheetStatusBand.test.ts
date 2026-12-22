@@ -66,4 +66,26 @@ describe('SpreadsheetStatusBand', () => {
       'Header row 2 · 1'
     )
   })
+
+  it('ends with where the reader stands among the changes, and passes a step on', () => {
+    const band = mountComponent(SpreadsheetStatusBand, {
+      totals: TOTALS,
+      rowCount: 4,
+      sheetCount: 1,
+      place: 2,
+      changeCount: 6
+    })
+    expect(band.find('.band-end > :last-child .change-place').textContent).toBe('Change 2 of 6')
+    band.find('button[aria-label="Next change (F7)"]').click()
+    expect(band.emissions('step')).toEqual([[1]])
+  })
+
+  it('shows no arrows with no change to stand on', () => {
+    const band = mountComponent(SpreadsheetStatusBand, {
+      totals: TOTALS,
+      rowCount: 4,
+      sheetCount: 1
+    })
+    expect(band.root.querySelector('.change-steps')).toBeNull()
+  })
 })
