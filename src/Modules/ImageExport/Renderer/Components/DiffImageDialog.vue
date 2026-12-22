@@ -69,12 +69,6 @@ async function save(): Promise<void> {
           :alt="$t(ALT_KEYS[picture.subject], { name: picture.name })"
         />
       </div>
-      <p v-if="picture" class="dialog-note" role="status">
-        {{ $t(SHOT_KEYS[picture.subject], { w: picture.width, h: picture.height }) }}
-      </p>
-      <p v-else class="dialog-note" role="status">
-        {{ $t('imageExport.diffImageDialog.takingThePicture') }}
-      </p>
       <p v-if="picture && picture.hiddenColumns > 0" class="dialog-note warn">
         {{ $t('imageExport.diffImageDialog.hiddenColumns', picture.hiddenColumns) }}
       </p>
@@ -84,6 +78,12 @@ async function save(): Promise<void> {
             <strong>{{ $t('imageExport.diffImageDialog.maxDiffImageHeight') }}</strong>
           </template>
         </i18n-t>
+      </p>
+      <p v-if="picture" class="dialog-note shot-status" role="status">
+        {{ $t(SHOT_KEYS[picture.subject], { w: picture.width, h: picture.height }) }}
+      </p>
+      <p v-else class="dialog-note shot-status" role="status">
+        {{ $t('imageExport.diffImageDialog.takingThePicture') }}
       </p>
     </div>
 

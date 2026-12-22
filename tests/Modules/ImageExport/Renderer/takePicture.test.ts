@@ -91,7 +91,7 @@ describe('the preview of a picture being taken', () => {
     ])
   })
 
-  it('is painted before a snippet is read or put on its stage', async () => {
+  it('is painted before a snippet is put on its stage, with its text already read', async () => {
     const studio = openStudio()
     studio.stageColumn()
     const seen: unknown[] = []
@@ -103,7 +103,7 @@ describe('the preview of a picture being taken', () => {
     const taking = studio.exportSnippet(studio.addSnippet(DEPLOY))
     expect([studio.isPending(), studio.snippetStage()]).toEqual([true, null])
     await taking
-    expect(seen).toEqual([[1, true, 0], [2, true, 0], [3, true, 1], 'Deploy steps'])
+    expect(seen).toEqual([[1, true, 1], [2, true, 1], [3, true, 1], 'Deploy steps'])
   })
 
   it('waits over a saved comparison drawn afresh, and lifts over what was on screen', async () => {
@@ -226,21 +226,36 @@ describe('a picture that could not be taken', () => {
     expect([studio.frames(), studio.camera.still]).toEqual([0, []])
   })
 
-  it('closes the preview with its notice where what was asked for will not open', async () => {
+  it('opens no preview for a saved comparison already past its expiry, and says so', async () => {
     const studio = openStudio()
     studio.stageColumn()
     const expired = studio.keepDiff('Nightly config', SAVED)
     studio.expireDiff(expired)
+    const refused = studio.exportSaved(expired)
+    expect(studio.isPending()).toBe(false)
+    await refused
+    expect(studio.notice()).toContain('expired or could not be decrypted')
+    expect([studio.frames(), studio.camera.still, studio.picture()]).toEqual([0, [], null])
+  })
+
+  it('closes the preview before a frame is painted where what was asked for will not open', async () => {
+    const studio = openStudio()
+    studio.stageColumn()
+    const broken = studio.keepDiff('Nightly config', SAVED)
+    studio.breakDiff(broken)
     const unread = studio.addSnippet({ ...DEPLOY, content: null })
+    const painted: boolean[] = []
+    studio.onFrame = (): void => void painted.push(studio.isPending())
     const notices: unknown[] = []
-    for (const refused of [studio.exportSaved(expired), studio.exportSnippet(unread)]) {
-      await refused
-      notices.push(studio.notice())
-    }
+    await studio.exportSaved(broken)
+    notices.push(studio.notice())
+    await studio.exportSnippet(unread)
+    notices.push(studio.notice())
     expect(notices).toEqual([
       expect.stringContaining('expired or could not be decrypted'),
       expect.stringContaining('could not be opened')
     ])
+    expect(painted.includes(true)).toBe(false)
     expect([studio.isPending(), studio.picture(), studio.snippetStage()]).toEqual([
       false,
       null,
@@ -250,6 +265,17 @@ describe('a picture that could not be taken', () => {
       [],
       ['thaw', 'thaw']
     ])
+  })
+
+  it('says nothing of what would not open once its preview is closed', async () => {
+    const studio = openStudio()
+    studio.stageColumn()
+    const broken = studio.keepDiff('Nightly config', SAVED)
+    studio.breakDiff(broken)
+    const refused = studio.exportSaved(broken)
+    studio.close()
+    await refused
+    expect([studio.notice(), studio.isPending()]).toEqual([null, false])
   })
 })
 

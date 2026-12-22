@@ -87,6 +87,18 @@ test('Escape during the Save step keeps the dialog and the tour', async ({ page 
   await expectRinged(page, diffSaveButton(page))
 })
 
+test('the offer’s two actions are buttons, with no underlined link', async ({ page }) => {
+  const actions = offer(page).locator('.so-actions button')
+  await expect(actions).toHaveText(['Load them for me', 'Skip'])
+  await expect(actions.nth(0)).toHaveClass('btn btn-sm')
+  await expect(actions.nth(1)).toHaveClass('btn btn-sm btn-ghost')
+  const underlines = await actions.evaluateAll((buttons) =>
+    buttons.map((button) => getComputedStyle(button).textDecorationLine)
+  )
+  expect(underlines).toEqual(['none', 'none'])
+  await expect(offer(page).locator('.so-actions')).toHaveText('Load them for meSkip')
+})
+
 test('Skip ends the tour from the coach mark', async ({ page }) => {
   await offer(page).getByRole('button', { name: 'Load them for me' }).click()
   await coach(page).getByRole('button', { name: 'Skip' }).click()

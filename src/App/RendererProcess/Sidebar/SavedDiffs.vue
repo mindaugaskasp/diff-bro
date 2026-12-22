@@ -4,6 +4,7 @@ import { SidebarEdge } from '../../../Modules/Settings/renderer'
 import { SidebarSearch, TagManagePopover } from '../../../Modules/Snippets/renderer'
 import { ToolsSection } from '../../../Modules/TextTools/renderer'
 import SidebarNotice from '../../../Shared/Ui/Sidebar/SidebarNotice.vue'
+import type { TagManaging } from '../../../Shared/Ui/Sidebar/TagManaging'
 import DiffsPanel from '../Vault/DiffsPanel.vue'
 import HomePanel from '../Home/HomePanel.vue'
 import SidebarNav from '../Settings/SettingsSidebarNav.vue'
@@ -35,7 +36,7 @@ const isFilterable = computed(() => ['home', 'diffs', 'snippets'].includes(panel
 const search = computed(() => (shell.sidebarQuery.startsWith('#') ? '' : shell.sidebarQuery))
 const toolsStore = useToolsStore()
 const { run } = useCommands()
-const managing = ref('')
+const managing = ref<TagManaging | null>(null)
 // The # chip in the search box: one tag path, kept as the sidebar's tag filter.
 const scope = computed({
   get: () => tags.active.value[0] ?? '',
@@ -76,8 +77,9 @@ const isSnapping = useSnapOnRepeat(() => settings.sidebarCollapsed)
       <TagManagePopover
         v-if="managing"
         :store="snippetStore"
-        :name="managing"
-        @close="managing = ''"
+        :name="managing.path"
+        :anchor="managing.anchor"
+        @close="managing = null"
       />
       <div class="usb-scroll">
         <HomePanel v-if="panel === 'home'" :search="search" :tags="tags.active.value" />

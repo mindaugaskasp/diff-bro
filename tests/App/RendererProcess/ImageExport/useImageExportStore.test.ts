@@ -81,6 +81,20 @@ describe('useImageExportStore comparisons', () => {
     ])
     expect(useDiffStore().diffSaved).toBe(false)
   })
+
+  it('refuses a saved diff past its expiry by its row alone, with nothing read', async () => {
+    const api = recordingApi({
+      sealText: answering({ ok: true, value: { iv: 'iv', data: 'sealed' } })
+    })
+    const id = await useVaultStore().save('Short lived', 1, {})
+    Object.assign(useVaultStore().entries[0] ?? {}, { expiresAt: Date.now() - 1 })
+    const camera = useImageExportStore()
+    const refused = camera.exportSaved(id ?? '')
+    expect(camera.isPending).toBe(false)
+    await refused
+    expect(useDiffStore().notice).toBe(t('imageExportNotices.thisSavedDiffHasExpired'))
+    expect(api.callsTo('openText')).toEqual([])
+  })
 })
 
 describe('useImageExportStore snippets', () => {

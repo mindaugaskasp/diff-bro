@@ -246,7 +246,7 @@ test('a diff taller than the pane is exported whole, not cropped at the fold', a
   await saveDiff(page, name, [TALL_LEFT, TALL_RIGHT])
   const dialog = await openImageExport(page, name)
 
-  const [, height] = dimensionsIn(await dialog.locator('.dialog-note').first().innerText())
+  const [, height] = dimensionsIn(await dialog.locator('.shot-status').innerText())
 
   const paneHeight = (await contentRect(page)).height
   const dpr = await devicePixelRatio(page)
@@ -292,7 +292,7 @@ async function pasteCompare(...[page, left, right]: [Page, string, string]): Pro
 const shotHeight = async (page: Page): Promise<number> => {
   const dialog = page.getByRole('dialog', { name: 'Export as image' })
   await expect(dialog.locator('.shot img')).toBeVisible()
-  const [, height] = dimensionsIn(await dialog.locator('.dialog-note').first().innerText())
+  const [, height] = dimensionsIn(await dialog.locator('.shot-status').innerText())
   await dialog.locator('.dialog-actions').getByRole('button', { name: 'Close' }).click()
   await expect(dialog).toHaveCount(0)
   return height

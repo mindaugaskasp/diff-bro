@@ -17,6 +17,7 @@ import { useTabsStore } from '../Tabs/useTabsStore'
 import { useUiStore } from '../Window/useUiStore'
 import SidebarNoMatches from '../../../Shared/Ui/Sidebar/SidebarNoMatches.vue'
 import { useVaultStore } from './useVaultStore'
+import type { TagManaging } from '../../../Shared/Ui/Sidebar/TagManaging'
 
 type SavedEntry = ReturnType<ReturnType<typeof useVaultStore>['ownActive']>[number]
 
@@ -24,7 +25,7 @@ const props = withDefaults(defineProps<{ search?: string; tags?: readonly string
   search: '',
   tags: () => []
 })
-defineEmits<{ manageTag: [path: string] }>()
+defineEmits<{ manageTag: [managing: TagManaging] }>()
 const slots = defineSlots<{ title?: () => unknown; lead?: () => unknown }>()
 
 const tabs = useTabsStore()

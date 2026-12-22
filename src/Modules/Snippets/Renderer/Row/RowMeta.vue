@@ -12,17 +12,21 @@ const props = withDefaults(
     kindKey: string
     // One more fact about the row, said after its kind.
     note?: string
+    // What the slot draws, as text: a change in it fits the tags again.
+    added?: string
     vars?: readonly string[]
     tags?: readonly string[]
   }>(),
-  { leadKey: '', note: '', vars: () => [], tags: () => [] }
+  { leadKey: '', note: '', added: '', vars: () => [], tags: () => [] }
 )
 
 const { shown, more } = useTagFit({
   meta: useTemplateRef<HTMLElement>('meta'),
   tags: () => props.tags,
   signature: () =>
-    [props.leadKey, props.kindKey, props.note, props.vars.length, ...props.tags].join('\n')
+    [props.leadKey, props.kindKey, props.note, props.added, props.vars.length, ...props.tags].join(
+      '\n'
+    )
 })
 </script>
 

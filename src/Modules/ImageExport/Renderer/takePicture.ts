@@ -6,7 +6,7 @@ import { isTrueWithin } from './isTrueWithin'
 import { takeShot } from './takeShot'
 
 // Frames for what was just put on screen to be painted: the waiting preview
-// before the work that blocks the page, its subject before the still frame.
+// before the drawing that blocks the page, its subject before the still frame.
 const PAINT_FRAMES = 2
 // Frames for the preview and the page put back under it to be drawn before the still lifts.
 const SETTLE_FRAMES = 4
@@ -18,6 +18,8 @@ export interface Sitting {
   // The part of the view to take; null for the whole of it.
   readonly band: Band | null
   readonly failure: string
+  // Fetches the subject without drawing it; answers what to say where it will not open.
+  readonly read: () => Promise<string | null>
   // Puts the subject on screen and waits for it to be drawn; answers what to say where it cannot be.
   readonly pose: () => Promise<string | null>
   readonly strike: () => void
@@ -30,9 +32,12 @@ const isAwaited = (self: ImageExportState): boolean => self.isPending
 
 // The preview is painted before its subject is: opening one blocks the
 // page, and a preview set in the same turn would only show with the picture.
+// The read comes before those frames, so one that fails closes a preview not yet painted.
 async function poseUnderPreview(
   ...[self, ports, sitting]: [ImageExportState, ImageExportPorts, Sitting]
 ): Promise<string | null> {
+  const unread = await sitting.read()
+  if (unread !== null) return unread
   await afterFrames(PAINT_FRAMES, ports.frames())
   if (!isAwaited(self)) return sitting.failure
   const refusal = await sitting.pose()

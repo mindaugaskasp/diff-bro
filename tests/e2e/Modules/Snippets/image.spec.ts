@@ -35,7 +35,7 @@ async function shoot(page: Page, name: string): Promise<Locator> {
 }
 
 const reportedSize = async (dialog: Locator): Promise<[number, number]> => {
-  const note = await dialog.locator('.dialog-note').first().innerText()
+  const note = await dialog.locator('.shot-status').innerText()
   const size = /(\d+) × (\d+)/.exec(note)
   if (!size) throw new Error(`no size in "${note}"`)
   return [Number(size[1]), Number(size[2])]
@@ -160,7 +160,7 @@ test('a captured snippet carries its name and is cropped to itself', async ({ ap
   const preview = dialog.locator('.shot img')
   await expect(preview).toBeVisible()
   await expect(preview).toHaveAttribute('alt', `Diagram: ${smallName}`)
-  await expect(dialog.locator('.dialog-note').first()).toContainText('screenshot of this')
+  await expect(dialog.locator('.shot-status')).toContainText('screenshot of this')
 
   const [width, height] = await reportedSize(dialog)
   expect(width).toBeGreaterThan(100)

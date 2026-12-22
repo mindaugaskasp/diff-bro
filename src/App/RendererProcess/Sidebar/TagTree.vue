@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="TEntry extends TagEntry">
 import { computed, toRef } from 'vue'
 import { buildTagTree, foldedSections } from '../../../Modules/Snippets/renderer'
+import type { TagManaging } from '../../../Shared/Ui/Sidebar/TagManaging'
 import type { TagEntry, TagNode } from '../../../Shared/Ui/Sidebar/TagNode'
 import TagSection from '../../../Shared/Ui/Sidebar/TagSection.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
@@ -27,7 +28,7 @@ const props = withDefaults(
     tagsOf: (entry: TEntry) => entry.tags ?? []
   }
 )
-defineEmits<{ manage: [path: string] }>()
+defineEmits<{ manage: [managing: TagManaging] }>()
 defineSlots<{ row: (scope: { ['item']: TEntry; section: string }) => unknown }>()
 
 const settings = useSettingsStore()
@@ -80,7 +81,7 @@ function branchColor(node: Branch): string {
     >
       <template #row="slotProps"><slot name="row" v-bind="slotProps" /></template>
     </TagSection>
-    <TagSection v-if="untagged.count" :node="untagged" :sections="sections">
+    <TagSection v-if="untagged.count" :node="untagged" :sections="sections" is-untagged>
       <template #row="slotProps"><slot name="row" v-bind="slotProps" /></template>
     </TagSection>
   </ul>

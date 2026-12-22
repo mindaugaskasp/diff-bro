@@ -16,8 +16,9 @@ const startSampleChips: Surface = {
     'chip name': ['.sample-offer .so-chip', TEXT],
     'chip glyph': ['.sample-offer .so-chip svg', DIM],
     'chip keyline': ['.sample-offer .so-chip', SEPARATOR, 'border'],
-    'load link': ['.sample-offer .link-btn', TEXT],
-    'load link, hovered': ['.sample-offer .link-btn', TEXT, 'text', 'hover']
+    'load button': ['.sample-offer .btn:not(.btn-ghost)', TEXT],
+    'load button, hovered': ['.sample-offer .btn:not(.btn-ghost)', TEXT, 'text', 'hover'],
+    'skip button': ['.sample-offer .btn-ghost', TEXT]
   }
 }
 

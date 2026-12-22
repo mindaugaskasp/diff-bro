@@ -8,8 +8,9 @@ import SavedDiffsSection from './SavedDiffsSection.vue'
 import { useDiffRows } from './useDiffRows'
 import { useUiStore } from '../Window/useUiStore'
 import { useVaultStore } from './useVaultStore'
+import type { TagManaging } from '../../../Shared/Ui/Sidebar/TagManaging'
 
-defineEmits<{ manageTag: [path: string] }>()
+defineEmits<{ manageTag: [managing: TagManaging] }>()
 const props = withDefaults(defineProps<{ search?: string; tags?: readonly string[] }>(), {
   search: '',
   tags: () => []

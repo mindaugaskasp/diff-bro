@@ -16,6 +16,7 @@ import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSnippetStore } from './useSnippetStore'
 import { useUiStore } from '../Window/useUiStore'
 import SidebarNoMatches from '../../../Shared/Ui/Sidebar/SidebarNoMatches.vue'
+import type { TagManaging } from '../../../Shared/Ui/Sidebar/TagManaging'
 
 type SnippetEntry = ReturnType<typeof useSnippetStore>['entries'][number]
 
@@ -23,7 +24,7 @@ const props = withDefaults(defineProps<{ search?: string; tags?: readonly string
   search: '',
   tags: () => []
 })
-defineEmits<{ manageTag: [path: string] }>()
+defineEmits<{ manageTag: [managing: TagManaging] }>()
 const store = useSnippetStore()
 const shell = useUiStore()
 

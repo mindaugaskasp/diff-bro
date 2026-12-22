@@ -301,7 +301,7 @@ test('exports the spreadsheet grid as a stitched picture', async ({ app, page })
     const shot = page.locator('.shot img')
     await expect(shot).toBeVisible()
     await expect(shot).toHaveAttribute('src', /^data:image\/png;base64,/)
-    await expect(page.locator('.dialog-note').first()).toContainText(/\d+ × \d+ screenshot/)
+    await expect(page.locator('.shot-status')).toContainText(/\d+ × \d+ screenshot/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

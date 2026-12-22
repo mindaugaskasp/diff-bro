@@ -141,8 +141,8 @@ describe('DiffImageDialog', () => {
     const [dialog] = openDialog({ subject: 'snippet', name: 'Query', hiddenColumns: 2 })
     expect(dialog.find('.shot img', HTMLImageElement).alt).toBe('Snippet: Query')
     expect(notes(dialog)).toEqual([
-      'A 800 × 600 screenshot of this snippet.',
-      'About 2 more screens of columns sit off the right edge and aren’t in the picture. Widen the window to take them in.'
+      'About 2 more screens of columns sit off the right edge and aren’t in the picture. Widen the window to take them in.',
+      'A 800 × 600 screenshot of this snippet.'
     ])
   })
 
@@ -150,9 +150,22 @@ describe('DiffImageDialog', () => {
     const [dialog] = openDialog({ subject: 'diagram', name: 'Flow', isTruncated: true })
     expect(dialog.find('.shot img', HTMLImageElement).alt).toBe('Diagram: Flow')
     expect(dialog.find('.warn strong').textContent).toBe('Diff image height')
-    expect(notes(dialog)[1]).toBe(
-      'This diagram was longer than the export height — the picture stops partway down. Raise Diff image height in Settings → Limits to capture more.'
-    )
+    expect(notes(dialog)).toEqual([
+      'This diagram was longer than the export height — the picture stops partway down. Raise Diff image height in Settings ▸ Limits to capture more.',
+      'A 800 × 600 screenshot of this diagram.'
+    ])
+  })
+
+  it('keeps the status line last, under both warnings', () => {
+    const [dialog] = openDialog({ hiddenColumns: 1, isTruncated: true })
+    const classes = dialog.findAll('.shot-frame > *').map((part) => part.className)
+    expect(classes).toEqual([
+      'shot',
+      'dialog-note warn',
+      'dialog-note warn',
+      'dialog-note shot-status'
+    ])
+    expect(dialog.find('.shot-status').getAttribute('role')).toBe('status')
   })
 
   it('holds both buttons while copying, then shows the copy landed', async () => {
