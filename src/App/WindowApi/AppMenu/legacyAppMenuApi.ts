@@ -1,3 +1,4 @@
+import type { MenuView } from '../../../Modules/AppMenu/Contract/MenuViewSchema'
 import type { ModuleApi } from '../composePreload'
 
 type SendSync = (name: string, request: unknown) => unknown
@@ -10,6 +11,7 @@ export interface LegacyAppMenuApi {
   readonly quit: () => Promise<void>
   readonly reportIssue: (title?: unknown) => Promise<void>
   readonly setLocale: (locale: unknown) => Promise<void>
+  readonly noteMenuView: (view: MenuView) => Promise<void>
 }
 
 const versionOf = (answer: unknown): string => {
@@ -39,6 +41,9 @@ export function legacyAppMenuApi(modules: ModuleApi, sendSync: SendSync): Legacy
     },
     setLocale: async (locale): Promise<void> => {
       await modules.setLocale(locale)
+    },
+    noteMenuView: async (view): Promise<void> => {
+      await modules.noteMenuView(view)
     }
   }
 }

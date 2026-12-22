@@ -4,13 +4,15 @@ import MenuList from '../../../Shared/Ui/Menu/MenuList.vue'
 import type { MenuRow } from '../../../Shared/Ui/Menu/MenuRow'
 import { buildMenus } from './buildMenus'
 import { useCommands } from '../Command/useCommands'
+import { useMenuLook } from './useMenuLook'
 
 // The menu strip for Windows and Linux (macOS keeps the native bar); it mirrors
 // the hidden app menu, which still binds the accelerators.
 const { runFromMenu } = useCommands()
-// Computed, not built once: the labels come from t(), so a language switch
-// has to rebuild them.
-const menus = computed(() => buildMenus(runFromMenu))
+const look = useMenuLook()
+// Computed, not built once: the labels come from t() and from what the window
+// shows, so a language switch or a hidden sidebar has to rebuild them.
+const menus = computed(() => buildMenus(runFromMenu, look.value))
 const openId = ref<string | null>(null)
 // DevTools is dev-only; hidden in packaged builds.
 const isPackaged = ref(true)

@@ -105,12 +105,8 @@ function openMenu(pressed: MouseEvent): void {
     <button
       class="star"
       :class="{ on: entry.favorite }"
-      :data-tip="
-        entry.favorite ? $t('savedDiffRow.removeFromFavorites') : $t('savedDiffRow.pinToTheTop')
-      "
-      :aria-label="
-        entry.favorite ? $t('savedDiffRow.unfavorite') : $t('savedDiffRow.favoritePinToTop')
-      "
+      :data-tip="entry.favorite ? $t('savedDiffRow.unpin') : $t('savedDiffRow.pin')"
+      :aria-label="entry.favorite ? $t('savedDiffRow.unpin') : $t('savedDiffRow.pin')"
       @click="vault.toggleFavorite(entry.id)"
     >
       <AppIcon :name="entry.favorite ? 'star-filled' : 'star'" />

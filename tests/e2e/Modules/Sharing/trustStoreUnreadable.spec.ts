@@ -31,7 +31,7 @@ test('a trust store that does not parse is never written over, and the window sa
       clipboard.clear()
     })
     await stubOpenDialog(app, keyPath)
-    await openMenu(page, 'Security', 'Trusted Keys', 'Add Trusted Key')
+    await openMenu(page, 'Security', 'Add Trusted Key')
     const add = page.getByRole('dialog', { name: 'Add trusted key' })
     await add.getByRole('button', { name: 'Add', exact: true }).click()
     const added = page.locator('.keys-panel').getByText('Ben', { exact: true })

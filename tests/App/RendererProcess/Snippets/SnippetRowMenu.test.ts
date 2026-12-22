@@ -42,7 +42,7 @@ describe('SnippetRowMenu', () => {
   it('lists the row’s actions in words, and closes once one is taken', async () => {
     const menu = menuFor(listedSnippet('s1', { name: 'Greeting' }))
     expect(menu.find('.rcm').getAttribute('aria-label')).toBe('Row actions')
-    expect(words(menu)).toEqual(['Copy', 'Favorite', 'Export as File…', 'Secret', 'Delete…'])
+    expect(words(menu)).toEqual(['Copy', 'Pin', 'Export as File…', 'Secret', 'Delete…'])
     await pick(menu, 'copy')
     expect(api.copyText).toHaveBeenCalledWith('body text')
     expect(useUiStore().sidebarNotice).toBe('Copied Snippet - Greeting')

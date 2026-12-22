@@ -132,6 +132,7 @@ describe('composePreload', () => {
       'quit',
       'reportIssue',
       'setLocale',
+      'noteMenuView',
       'demoFiles',
       'fullScreen',
       'openLink',

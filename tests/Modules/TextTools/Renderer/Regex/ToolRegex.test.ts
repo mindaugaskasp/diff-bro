@@ -79,13 +79,14 @@ describe('ToolRegex', () => {
     const panel = mountPart(ToolRegex, { copyText })
     const chips = panel.findAll('.tre-flag')
     expect(chips.map((chip) => textOf(chip))).toEqual([
-      'g global',
-      'i ignore case',
-      'm multiline',
-      's dot matches newline',
-      'u unicode',
-      'y sticky'
+      'g Global',
+      'i Ignore case',
+      'm Multiline',
+      's Dot matches newline',
+      'u Unicode',
+      'y Sticky'
     ])
+    expect(panel.find(PATTERN).getAttribute('placeholder')).toBe('Pattern')
     expect(chips.map((chip) => textOf(chip.querySelector('.tre-flag-key.mono')))).toEqual([
       'g',
       'i',

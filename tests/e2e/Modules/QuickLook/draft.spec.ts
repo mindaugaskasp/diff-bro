@@ -1,5 +1,5 @@
 import type { ElectronApplication, Page } from '@playwright/test'
-import { expect, skipUnlessWindowsMayShow, test } from '../../Support/fixtures.ts'
+import { enterPasteMode, expect, skipUnlessWindowsMayShow, test } from '../../Support/fixtures.ts'
 
 skipUnlessWindowsMayShow('summons Quick Look')
 
@@ -41,6 +41,26 @@ async function summon(app: ElectronApplication, page: Page): Promise<Page> {
   await expect(launcher.locator('.ql-input')).toBeVisible()
   return launcher
 }
+
+const iconPaths = (target: Page, selector: string): Promise<(string | null)[]> =>
+  target
+    .locator(`${selector} svg.app-icon path`)
+    .evaluateAll((paths) => paths.map((path) => path.getAttribute('d')))
+
+test('the compose view’s Save is the app’s Save: the same icon and word', async ({ app, page }) => {
+  await enterPasteMode(page)
+  await page.getByPlaceholder('Paste or type the original text').fill('before')
+  await page.getByPlaceholder('Paste or type the changed text').fill('after')
+  await page.getByRole('button', { name: 'Compare', exact: true }).click()
+  await expect(page.locator('.toolbar [data-action="save"]')).toHaveText('Save')
+  const appSave = await iconPaths(page, '.toolbar [data-action="save"]')
+  expect(appSave.length).toBeGreaterThan(0)
+  const launcher = await summon(app, page)
+  await launcher.locator('.ql-add').click()
+  const save = launcher.locator('.ql-compose-head .btn-primary')
+  await expect(save).toHaveText('Save')
+  expect(await iconPaths(launcher, '.ql-compose-head .btn-primary')).toEqual(appSave)
+})
 
 test('composing grows the card down from where the field sat, and keeps it whole', async ({
   app,

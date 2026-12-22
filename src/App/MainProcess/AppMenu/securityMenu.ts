@@ -11,7 +11,7 @@ export function securityMenu(send: (action: string) => void): MenuItemConstructo
         row(send, 'security.sharePublicKey', null, 'export-pubkey'),
         row(send, 'security.replaceKey', null, 'rotate-key')
       ]),
-      group('security.trustedKeys', [row(send, 'security.addTrustedKey', null, 'add-trusted-key')]),
+      row(send, 'security.addTrustedKey', null, 'add-trusted-key'),
       { type: 'separator' },
       group('security.configuration', [
         row(send, 'security.backUp', null, 'config-backup'),

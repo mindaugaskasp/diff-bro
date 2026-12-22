@@ -1,5 +1,7 @@
 // The approved menu map (specs/2026-10-27-label-vocabulary): every item as its
 // path of labels. Both menus, native and in-app, are held to this one list.
+// View's two rows that follow the window are named as a shown sidebar and a
+// light theme name them.
 export const MENU_MAP = [
   'File ▸ Open Left…',
   'File ▸ Open Right…',
@@ -27,12 +29,12 @@ export const MENU_MAP = [
   'Edit ▸ Previous Change',
   'Edit ▸ Paste Mode',
   'View ▸ Command Palette…',
-  'View ▸ Toggle Sidebar',
+  'View ▸ Hide Sidebar',
   'View ▸ Display ▸ Structure View',
   'View ▸ Display ▸ Split View',
   'View ▸ Display ▸ Ignore Whitespace',
   'View ▸ Display ▸ Focus on Changes',
-  'View ▸ Toggle Light/Dark Theme',
+  'View ▸ Switch to Dark Theme',
   'View ▸ Presentation Mode',
   'View ▸ Quick Look-up',
   'View ▸ Merge Conflicts…',
@@ -42,9 +44,10 @@ export const MENU_MAP = [
   'View ▸ Zoom ▸ Reset Zoom',
   'Security ▸ My Key ▸ Share My Public Key…',
   'Security ▸ My Key ▸ Replace My Key…',
-  'Security ▸ Trusted Keys ▸ Add Trusted Key…',
+  'Security ▸ Add Trusted Key…',
   'Security ▸ Configuration ▸ Back Up…',
   'Security ▸ Configuration ▸ Restore…',
+  'Tools ▸ Search Tools…',
   'Tools ▸ Encode ▸ Base64',
   'Tools ▸ Encode ▸ URL',
   'Tools ▸ Format ▸ JSON',

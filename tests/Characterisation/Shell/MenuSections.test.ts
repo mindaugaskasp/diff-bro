@@ -97,9 +97,9 @@ describe('the Edit menu', () => {
 })
 
 describe('the Security menu', () => {
-  it('groups the key, the trusted keys and the configuration', () => {
+  it('groups the key and the configuration, with Add Trusted Key… between them', () => {
     const menu = securityMenu(send)
-    expect(shapesOf(menu)).toEqual(['My Key', 'Trusted Keys', 'separator', 'Configuration'])
+    expect(shapesOf(menu)).toEqual(['My Key', 'Add Trusted Key…', 'separator', 'Configuration'])
     expect(commandsOf(menu)).toEqual([
       {
         path: 'Security ▸ My Key ▸ Share My Public Key…',
@@ -108,7 +108,7 @@ describe('the Security menu', () => {
       },
       { path: 'Security ▸ My Key ▸ Replace My Key…', accelerator: null, sends: 'rotate-key' },
       {
-        path: 'Security ▸ Trusted Keys ▸ Add Trusted Key…',
+        path: 'Security ▸ Add Trusted Key…',
         accelerator: null,
         sends: 'add-trusted-key'
       },
@@ -119,8 +119,10 @@ describe('the Security menu', () => {
 })
 
 describe('the Tools menu', () => {
-  it('follows the Tools panel’s job groups', () => {
+  it('opens with Search Tools…, then follows the Tools panel’s job groups', () => {
     expect(shapesOf(toolsMenu(send))).toEqual([
+      'Search Tools…',
+      'separator',
       'Encode',
       'Format',
       'Generate',
@@ -131,6 +133,7 @@ describe('the Tools menu', () => {
 
   it('sends each tool', () => {
     expect(commandsOf(toolsMenu(send))).toEqual([
+      { path: 'Tools ▸ Search Tools…', accelerator: null, sends: 'tools-palette' },
       { path: 'Tools ▸ Encode ▸ Base64', accelerator: 'CmdOrCtrl+Shift+B', sends: 'tools-base64' },
       { path: 'Tools ▸ Encode ▸ URL', accelerator: null, sends: 'tools-url' },
       { path: 'Tools ▸ Format ▸ JSON', accelerator: 'CmdOrCtrl+Shift+J', sends: 'tools-json' },

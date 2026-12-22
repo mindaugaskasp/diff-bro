@@ -62,14 +62,14 @@ const EDIT = [
 const VIEW = [
   'View',
   'View ▸ Command Palette… [CmdOrCtrl+Shift+P]',
-  'View ▸ Toggle Sidebar [CmdOrCtrl+B]',
+  'View ▸ Hide Sidebar [CmdOrCtrl+B]',
   'View ▸ ---',
   'View ▸ Display',
   'View ▸ Display ▸ Structure View [CmdOrCtrl+Shift+D]',
   'View ▸ Display ▸ Split View [CmdOrCtrl+\\]',
   'View ▸ Display ▸ Ignore Whitespace',
   'View ▸ Display ▸ Focus on Changes',
-  'View ▸ Toggle Light/Dark Theme [CmdOrCtrl+D]',
+  'View ▸ Switch to Dark Theme [CmdOrCtrl+D]',
   'View ▸ Presentation Mode [F5]',
   'View ▸ ---',
   'View ▸ Quick Look-up',
@@ -87,13 +87,14 @@ const SECURITY_AND_TOOLS = [
   'Security ▸ My Key',
   'Security ▸ My Key ▸ Share My Public Key…',
   'Security ▸ My Key ▸ Replace My Key…',
-  'Security ▸ Trusted Keys',
-  'Security ▸ Trusted Keys ▸ Add Trusted Key…',
+  'Security ▸ Add Trusted Key…',
   'Security ▸ ---',
   'Security ▸ Configuration',
   'Security ▸ Configuration ▸ Back Up…',
   'Security ▸ Configuration ▸ Restore…',
   'Tools',
+  'Tools ▸ Search Tools…',
+  'Tools ▸ ---',
   'Tools ▸ Encode',
   'Tools ▸ Encode ▸ Base64 [CmdOrCtrl+Shift+B]',
   'Tools ▸ Encode ▸ URL',
@@ -211,12 +212,12 @@ const ACTIONS = [
   ['Edit ▸ Previous Change', 'previous-change'],
   ['Edit ▸ Paste Mode', 'toggle-paste'],
   ['View ▸ Command Palette…', 'command-palette'],
-  ['View ▸ Toggle Sidebar', 'toggle-sidebar'],
+  ['View ▸ Hide Sidebar', 'toggle-sidebar'],
   ['View ▸ Display ▸ Structure View', 'toggle-structure'],
   ['View ▸ Display ▸ Split View', 'toggle-split'],
   ['View ▸ Display ▸ Ignore Whitespace', 'toggle-whitespace'],
   ['View ▸ Display ▸ Focus on Changes', 'toggle-focus'],
-  ['View ▸ Toggle Light/Dark Theme', 'toggle-theme'],
+  ['View ▸ Switch to Dark Theme', 'toggle-theme'],
   ['View ▸ Presentation Mode', 'toggle-presentation'],
   ['View ▸ Merge Conflicts…', 'merge-conflicts'],
   ['View ▸ Notifications', 'notifications'],
@@ -313,6 +314,42 @@ describe('the app channels', () => {
       shell.menu.registerMenuIpc()
       expect(await ask(shell, 'app:isPackaged')).toBe(isPackaged)
     }
+  })
+})
+
+describe('the View rows that follow the window', () => {
+  it('name what choosing them will do, each time the window says what it shows', async () => {
+    const shell = await launchShell()
+    shell.menu.registerMenuIpc()
+    await ask(shell, 'app:noteMenuView', { isSidebarHidden: true, isDarkGround: true })
+    expect(menuLines(installedMenu(shell))).toEqual(
+      expect.arrayContaining([
+        'View ▸ Show Sidebar [CmdOrCtrl+B]',
+        'View ▸ Switch to Light Theme [CmdOrCtrl+D]'
+      ])
+    )
+    await ask(shell, 'app:noteMenuView', { isSidebarHidden: false, isDarkGround: false })
+    expect(menuLines(installedMenu(shell))).toEqual(
+      expect.arrayContaining([
+        'View ▸ Hide Sidebar [CmdOrCtrl+B]',
+        'View ▸ Switch to Dark Theme [CmdOrCtrl+D]'
+      ])
+    )
+  })
+
+  it('leave the menu alone for a view that is not two yes-or-no answers', async () => {
+    const shell = await launchShell()
+    shell.menu.registerMenuIpc()
+    await expect(ask(shell, 'app:noteMenuView', { isSidebarHidden: 'yes' })).rejects.toThrow(
+      'bad-request'
+    )
+    expect(shell.electron.stage.installed).toHaveLength(0)
+  })
+
+  it('show the Quick Look-up keys once the shortcut is bound', async () => {
+    const shell = await launchShell()
+    shell.quickLook.registerQuickLook(() => undefined)
+    expect(menuLines(installedMenu(shell))).toContain('View ▸ Quick Look-up [Control+Alt+Space]')
   })
 })
 

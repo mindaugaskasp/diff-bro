@@ -45,7 +45,7 @@ describe('SnippetRow drawing', () => {
     const mounted = rowFor(listedSnippet('s1', { name: 'Greeting' }))
     expect(mounted.find('.nm').textContent).toBe('Greeting')
     expect(mounted.find('.row-well').dataset['tip']).toBe('Language: plaintext')
-    expect(button(mounted, 'Favorite (pin to top)').dataset['tip']).toBe('Favorite')
+    expect(button(mounted, 'Pin').dataset['tip']).toBe('Pin')
     expect(mounted.find('li.row').getAttribute('draggable')).toBe('true')
     expect(mounted.find('li.row').getAttribute('style')).toBeNull()
     expect(mounted.findAll('.secret-mark, .new-badge')).toEqual([])
@@ -60,7 +60,7 @@ describe('SnippetRow drawing', () => {
     expect(row.dataset['color']).toBe('rose')
     expect(row.style.getPropertyValue('--snip-color')).toBe('#e9687e')
     expect(mounted.root.querySelectorAll('svg.secret-mark, .nm-line svg')).toHaveLength(1)
-    expect(button(mounted, 'Unfavorite').classList.contains('on')).toBe(true)
+    expect(button(mounted, 'Unpin').classList.contains('on')).toBe(true)
   })
 
   it('marks the row just made until it is pressed, and the row just moved', async () => {
@@ -86,7 +86,7 @@ describe('SnippetRow acting', () => {
     const store = useSnippetStore()
     mounted.find('button.entry').click()
     expect(store.editingSnippet).toEqual({ id: 's1' })
-    button(mounted, 'Favorite (pin to top)').click()
+    button(mounted, 'Pin').click()
     expect(store.entries[0]?.favorite).toBe(true)
     expect(mounted.findAll('.rowacts button').map((act) => act.getAttribute('aria-label'))).toEqual(
       ['Copy to clipboard']
@@ -162,7 +162,7 @@ describe('SnippetRow without an id', () => {
     mounted.find('button.entry').dispatchEvent(new Event('pointerdown'))
     mounted.find('button.entry').click()
     expect(store.editingSnippet).toEqual({ id: null })
-    button(mounted, 'Favorite (pin to top)').click()
+    button(mounted, 'Pin').click()
     expect(store.entries[0]?.favorite).toBeUndefined()
     mounted.find('li.row').dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }))
     expect(useUiStore().rowMenu).toEqual({ kind: 'snippet', id: '', x: 0, y: 0 })

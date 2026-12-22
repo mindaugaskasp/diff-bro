@@ -12,6 +12,12 @@ export const TOOL_COMMANDS: readonly CommandRow[] = [
     }
   })),
   {
+    action: 'tools-palette',
+    run: ({ ui: shell }: CommandStores): void => {
+      shell.openToolsPalette()
+    }
+  },
+  {
     action: 'tools-crypt',
     run: ({ ui: shell }: CommandStores): void => {
       shell.$patch({ ['showCryptDialog']: true })

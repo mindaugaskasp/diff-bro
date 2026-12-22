@@ -74,6 +74,8 @@ function collect(entries: readonly MenuEntry[] | undefined, seen: [string, strin
   }
 }
 
+const QUICK_LOOK_KEYS = 'Ctrl+Alt+Space'
+
 // Every key a menu of the app binds, with the label that binds it.
 export function menuKeys(): [string, string][] {
   Reflect.set(
@@ -89,8 +91,13 @@ export function menuKeys(): [string, string][] {
   )
   const seen: [string, string][] = []
   collect(
-    run(buildMenus, () => undefined),
+    run(buildMenus, () => undefined, {
+      isSidebarHidden: false,
+      isDarkGround: false,
+      quickLookKeys: QUICK_LOOK_KEYS
+    }),
     seen
   )
-  return seen
+  // The Quick Look-up row shows its keys; the system-wide shortcut binds them, not a menu.
+  return seen.filter(([keys]) => keys !== QUICK_LOOK_KEYS)
 }

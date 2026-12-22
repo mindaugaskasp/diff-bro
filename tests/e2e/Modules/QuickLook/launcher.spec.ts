@@ -103,7 +103,7 @@ test('pinned snippets lead under their label, and typing takes the labels away',
   await showPanel(page, 'snippets')
   const row = page.locator('.snippets-section .row', { hasText: 'Mermaid diagram, v2' }).first()
   await row.hover()
-  await row.getByRole('button', { name: 'Favorite (pin to top)' }).click()
+  await row.getByRole('button', { name: 'Pin', exact: true }).click()
 
   const launcher = await summon(app, page)
   await showShelf(launcher)

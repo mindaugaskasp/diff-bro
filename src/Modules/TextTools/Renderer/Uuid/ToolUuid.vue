@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import type { CopyText } from '../../../../Shared/Ports/CopyText'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
+import { t } from '../../../../Shared/Ui/Locale/t'
 import { describeUuid } from '../../Domain/Uuid/describeUuid'
 import { type UuidChoices, formatUuid } from '../../Domain/Uuid/formatUuid'
 import { toCanonicalUuid } from '../../Domain/Uuid/toCanonicalUuid'
@@ -26,13 +27,13 @@ type Version = 'v1' | 'v4' | 'v5' | 'v6' | 'v7'
 
 const VERSIONS = (['v1', 'v4', 'v5', 'v6', 'v7'] as const).map((id) => ({ id, label: id }))
 const CASES = [
-  { id: 'lower', label: 'lower' },
-  { id: 'upper', label: 'UPPER' }
+  { id: 'lower', label: t('toolUuid.lower') },
+  { id: 'upper', label: t('toolUuid.upper') }
 ]
 const FORMS: { id: Form; label: string }[] = [
-  { id: 'canonical', label: 'canonical' },
+  { id: 'canonical', label: t('toolUuid.canonical') },
   { id: 'hex', label: '32-hex' },
-  { id: 'urn', label: 'urn' },
+  { id: 'urn', label: t('toolUuid.urn') },
   { id: 'braced', label: '{ }' }
 ]
 const NAMESPACES = Object.entries(UUID_NAMESPACES).map(([name, uuid]) => ({ name, uuid }))

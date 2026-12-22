@@ -8,6 +8,7 @@ import { useBackdropClose } from '../../../Shared/Ui/Dialog/useBackdropClose'
 import { useModalLayer } from '../../../Shared/Ui/Dialog/useModalLayer'
 import { useRowKeys } from '../../../Shared/Ui/Keyboard/useRowKeys'
 import { buildMenus } from '../AppMenu/buildMenus'
+import { useMenuLook } from '../AppMenu/useMenuLook'
 import { flattenCommands } from './flattenCommands'
 import { paletteRows } from './paletteRows'
 import { useCommands } from './useCommands'
@@ -17,7 +18,7 @@ import { useUiStore } from '../Window/useUiStore'
 const shell = useUiStore()
 const settings = useSettingsStore()
 const { runFromMenu } = useCommands()
-const commands = flattenCommands(buildMenus(runFromMenu))
+const commands = flattenCommands(buildMenus(runFromMenu, useMenuLook().value))
 const query = ref('')
 const selected = ref(0)
 const input = useTemplateRef<HTMLInputElement>('input')

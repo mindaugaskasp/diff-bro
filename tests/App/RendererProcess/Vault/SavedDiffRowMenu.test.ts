@@ -45,7 +45,7 @@ describe('SavedDiffRowMenu, a diff of your own', () => {
     const menu = menuFor()
     expect(menu.find('.rcm').getAttribute('aria-label')).toBe('Row actions')
     expect(words(menu)).toEqual([
-      'Favorite',
+      'Pin',
       'Share…',
       'Edit Tags…',
       'Export as Image…',
@@ -86,9 +86,9 @@ describe('SavedDiffRowMenu, a diff of your own', () => {
     })
   })
 
-  it('offers Unfavorite on a favourite, and no image of a spreadsheet', () => {
+  it('offers Unpin on a pinned row, and no image of a spreadsheet', () => {
     expect(words(menuFor({ favorite: true, format: 'excel' }))).toEqual([
-      'Unfavorite',
+      'Unpin',
       'Share…',
       'Edit Tags…',
       'Show in Folder',
@@ -100,7 +100,7 @@ describe('SavedDiffRowMenu, a diff of your own', () => {
 describe('SavedDiffRowMenu, other rows', () => {
   it('offers neither sharing nor the folder for a diff someone sent', () => {
     expect(words(menuFor({ from: 'Ana' }))).toEqual([
-      'Favorite',
+      'Pin',
       'Edit Tags…',
       'Export as Image…',
       'Delete…'

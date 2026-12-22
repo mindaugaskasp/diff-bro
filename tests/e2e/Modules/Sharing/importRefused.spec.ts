@@ -55,7 +55,7 @@ async function trustSender(app: ElectronApplication, page: Page): Promise<void> 
     clipboard.clear()
   })
   await stubOpenDialog(app, path)
-  await openMenu(page, 'Security', 'Trusted Keys', 'Add Trusted Key')
+  await openMenu(page, 'Security', 'Add Trusted Key')
   const add = page.getByRole('dialog', { name: 'Add trusted key' })
   await add.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(page.locator('.keys-panel')).toBeVisible()

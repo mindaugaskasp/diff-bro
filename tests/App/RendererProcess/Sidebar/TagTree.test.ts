@@ -63,9 +63,9 @@ beforeEach(() => {
 })
 
 describe('TagTree sections', () => {
-  it('lists Favorites, each tag, then Untagged, rows through the slot', () => {
+  it('lists Pinned, each tag, then Untagged, rows through the slot', () => {
     const mounted = tree({ items: ITEMS })
-    expect(labels(mounted)).toEqual(['Favorites', 'work', 'api', 'Untagged'])
+    expect(labels(mounted)).toEqual(['Pinned', 'work', 'api', 'Untagged'])
     expect(rowsIn(mounted, '★')).toEqual(['starred'])
     expect(rowsIn(mounted, 'work/api')).toEqual(['tagged'])
     expect(rowsIn(mounted, '∅')).toEqual(['plain', 'bare'])
@@ -73,14 +73,14 @@ describe('TagTree sections', () => {
     expect(mounted.root.querySelectorAll('[data-path="work"] svg')).toHaveLength(1)
   })
 
-  it('leaves out Favorites and Untagged when nothing belongs there', () => {
+  it('leaves out Pinned and Untagged when nothing belongs there', () => {
     const mounted = tree({ items: [{ id: 'tagged', tags: ['ops'] }] })
     expect(labels(mounted)).toEqual(['ops'])
   })
 
   it('shows only the scoped branch', () => {
     const mounted = tree({ items: [...ITEMS, { id: 'other', tags: ['home'] }], scope: 'home' })
-    expect(labels(mounted)).toEqual(['Favorites', 'home'])
+    expect(labels(mounted)).toEqual(['Pinned', 'home'])
   })
 
   it('places an entry by the tags the panel names', () => {
