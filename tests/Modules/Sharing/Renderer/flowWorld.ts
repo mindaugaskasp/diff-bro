@@ -84,8 +84,8 @@ export function openFlowWorld(): FlowWorld {
       hasActive: () => false,
       openSaveDialog: refuseCall,
       markSaved: refuseCall,
-      restore: (payload): void => {
-        note('restore', payload)
+      restore: (payload, entryId): void => {
+        note('restore', payload, entryId)
       },
       openKeysPanel: refuseCall,
       copyText: refuseCall

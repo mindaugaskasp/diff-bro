@@ -16,10 +16,12 @@ const offerOf = (id: string, from: string): Record<string, unknown> => ({
 })
 
 async function openBellWithTwoOffers(page: Page): Promise<void> {
-  await inStores(page, `const l = st('lan'); l.offers = a; l.offerQueue = []`, [
-    offerOf('o1', 'Ana Petrova'),
-    offerOf('o2', 'Chen Wei')
-  ])
+  const offers = [offerOf('o1', 'Ana Petrova'), offerOf('o2', 'Chen Wei')]
+  // The store's first read of main's (empty) list may land after the offers are put in.
+  await expect(async () => {
+    await inStores(page, `const l = st('lan'); l.offers = a; l.offerQueue = []`, offers)
+    await expect(page.getByTestId('lan-bell')).toBeVisible({ timeout: 500 })
+  }).toPass({ timeout: 8000 })
   await page.getByTestId('lan-bell').click()
   await expect(page.getByTestId('lan-card')).toHaveCount(2)
 }

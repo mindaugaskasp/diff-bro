@@ -45,6 +45,7 @@ interface Desk {
   isSaveDialogOpen: boolean
   savedMarks: number
   readonly restored: unknown[]
+  readonly openedAs: unknown[]
   // The sidebar: which panel was asked for, and whether it was collapsed.
   readonly sidebar: [string, unknown][]
   // Every email composed, and what the composer answers.
@@ -82,6 +83,7 @@ const newDesk = (): Desk => ({
   isSaveDialogOpen: false,
   savedMarks: 0,
   restored: [],
+  openedAs: [],
   sidebar: [],
   composed: [],
   composeOutcome: 'opened',
@@ -108,8 +110,17 @@ vi.mock('../../../src/App/RendererProcess/Comparison/useDiffStore', () => ({
     },
     markSaved: (): void => {
       world.desk.savedMarks += 1
-    },
-    restore: (payload: unknown): void => void world.desk.restored.push(payload)
+    }
+  })
+}))
+
+// An arrived diff opens as the saved entry it is, so its tab knows who sent it.
+vi.mock('../../../src/App/RendererProcess/Tabs/useTabsStore', () => ({
+  useTabsStore: (): unknown => ({
+    open: (payload: unknown, asked: unknown): void => {
+      world.desk.restored.push(payload)
+      world.desk.openedAs.push(asked)
+    }
   })
 }))
 
@@ -143,9 +154,11 @@ const vaultAsk =
     return world.vault.answers[name]
   }
 
+const ENTRIES = [{ id: 'in-1', name: 'notes' }]
+
 function vaultStandIn(): Fields {
   const asks = [...VAULT_ASKS, ...VAULT_ASKS_MORE]
-  return Object.fromEntries(asks.map((name) => [name, vaultAsk(name)]))
+  return { ...Object.fromEntries(asks.map((name) => [name, vaultAsk(name)])), entries: ENTRIES }
 }
 
 vi.mock('../../../src/App/RendererProcess/Vault/useVaultStore', () => ({

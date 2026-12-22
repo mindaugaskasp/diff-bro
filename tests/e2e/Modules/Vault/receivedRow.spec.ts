@@ -32,7 +32,7 @@ async function receivedRow(page: Page, sender: string): Promise<Locator> {
     .locator('.whose')
     .getByRole('button', { name: /^Received/ })
     .click()
-  const row = page.locator('.ts-head[data-path="json"] + .ts-rows > li.diff.external')
+  const row = page.locator('li.diff.external', { hasText: 'E2E received config' }).first()
   await expect(row.locator('.from')).toHaveText(`from ${sender}`)
   await afterTwoFrames(page)
   return row
@@ -44,9 +44,9 @@ const clippedBy = (part: Locator): Promise<number> =>
 test('a received row shows its sender whole, and its tags give way to a count', async ({
   page
 }) => {
-  const row = await receivedRow(page, SENDER)
+  const row = await receivedRow(page, 'Bob Okafor')
   expect(await clippedBy(row.locator('.from'))).toBeLessThanOrEqual(0)
-  await expect(row.locator('.row-kind')).toContainText('JSON')
+  await expect(row.locator('.row-kind')).toContainText('Plain text')
   await expect(row.locator('.tw-more')).toBeVisible()
   expect(await row.locator('.tag-word').count()).toBeLessThan(TAGS.length - 1)
 

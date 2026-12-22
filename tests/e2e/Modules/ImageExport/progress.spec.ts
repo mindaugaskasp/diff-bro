@@ -351,7 +351,7 @@ test('a picture that comes with warnings leaves the status line where the pendin
   await expect(dialog.locator('.dialog-note.warn').last()).toContainText('Settings ▸ Limits')
 })
 
-// Its row is still listed until the vault's clock next ticks: nothing needs reading to refuse it.
+// Its row is listed until the vault's clock notices; the raw write keeps the clock asleep.
 test('exporting a saved diff past its expiry shows the notice and never the dialog', async ({
   page
 }) => {
@@ -359,7 +359,7 @@ test('exporting a saved diff past its expiry shows the notice and never the dial
   await saveDiff(page, name)
   await inStores(
     page,
-    `st('vault').entries.find((e) => e.name === a).expiresAt = Date.now() - 1`,
+    `st('vault').entries.find((e) => e.name === a).__v_raw.expiresAt = Date.now() - 1`,
     name
   )
   await watchFrames(page, 'no such marker')

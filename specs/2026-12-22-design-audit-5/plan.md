@@ -3,7 +3,7 @@
 |                                         |                              |
 | --------------------------------------- | ---------------------------- |
 | **Status**                              | in-progress                  |
-| **Progress**                            | 0 / 29 steps                 |
+| **Progress**                            | 28 / 29 steps                |
 | **Branch**                              | `improvement/design-audit-5` |
 | **Started**                             | 2026-12-22                   |
 | **Finished**                            |                              |
@@ -146,34 +146,34 @@ One branch and one PR, as the earlier audits. A release waits for the maintainer
 
 ## Implementation plan
 
-- [ ] 1. Settings: the button beside Save says Close, and it discards (finding 01).
-- [ ] 2. “Reveal” and “Show in Folder” name the same act (finding 02).
-- [ ] 3. Share my public key opens with three dead buttons and no reason (finding 03).
-- [ ] 4. Security ▸ Trusted Keys is a submenu with one item (finding 04).
-- [ ] 5. Your key has a picture; the keys you trust are told apart by hex (finding 05).
-- [ ] 6. A key row has no menu, and its × means “stop trusting” (finding 06).
-- [ ] 7. “Change 1 of 3” exists in the text view only (finding 07).
-- [ ] 8. View menu: two “Toggle” items and a shortcut that is not shown (finding 08).
-- [ ] 9. Paste mode: “Load file…” is a blue text link (finding 09).
-- [ ] 10. Tool options: three casings, three placeholder styles, blue captions, ragged columns (finding 10).
-- [ ] 11. A setting that explains itself in brackets (finding 11).
-- [ ] 12. Quick look-up: an unlabelled field and an unexplained checkbox (finding 12).
-- [ ] 13. The tools-only palette has no way in (finding 13).
-- [ ] 14. “…you allow below”, with nothing below (finding 14).
-- [ ] 15. An expired diff flashes the export dialog before saying it expired (finding 15).
-- [ ] 16. A warning pushes the size line up from where “Taking the picture…” stood (finding 16).
-- [ ] 17. Merge view: two Save buttons, four dead ones, six takes in a row, and “Ours” (finding 17).
-- [ ] 18. A notification grows when the pointer crosses it (finding 18).
-- [ ] 19. The tour’s first card uses underlined links; the rest use buttons (finding 19).
-- [ ] 20. Starred items are “Pinned” on Home and “Favorites” everywhere else (finding 20).
-- [ ] 21. A received diff’s sender is cut to make room for its tags (finding 21).
-- [ ] 22. Open a received diff and it stops saying who sent it (finding 22).
-- [ ] 23. Rename, recolour, export or delete a tag: only by right-click, and Rename overflows (finding 23).
-- [ ] 24. Quick Look’s Save has a tick where the app’s Save has a disk (finding 24).
-- [ ] 25. `npm run check`.
-- [ ] 26. `make e2e` and the theme sweep.
-- [ ] 27. `docs/features.md`, `docs/standards.md`, `docs/screenshots/`.
-- [ ] 28. Validation.
+- [x] 1. Settings: the button beside Save says Close, and it discards (finding 01).
+- [x] 2. “Reveal” and “Show in Folder” name the same act (finding 02).
+- [x] 3. Share my public key opens with three dead buttons and no reason (finding 03).
+- [x] 4. Security ▸ Trusted Keys is a submenu with one item (finding 04).
+- [x] 5. Your key has a picture; the keys you trust are told apart by hex (finding 05).
+- [x] 6. A key row has no menu, and its × means “stop trusting” (finding 06).
+- [x] 7. “Change 1 of 3” exists in the text view only (finding 07).
+- [x] 8. View menu: two “Toggle” items and a shortcut that is not shown (finding 08).
+- [x] 9. Paste mode: “Load file…” is a blue text link (finding 09).
+- [x] 10. Tool options: three casings, three placeholder styles, blue captions, ragged columns (finding 10).
+- [x] 11. A setting that explains itself in brackets (finding 11).
+- [x] 12. Quick look-up: an unlabelled field and an unexplained checkbox (finding 12).
+- [x] 13. The tools-only palette has no way in (finding 13).
+- [x] 14. “…you allow below”, with nothing below (finding 14).
+- [x] 15. An expired diff flashes the export dialog before saying it expired (finding 15).
+- [x] 16. A warning pushes the size line up from where “Taking the picture…” stood (finding 16).
+- [x] 17. Merge view: two Save buttons, four dead ones, six takes in a row, and “Ours” (finding 17).
+- [x] 18. A notification grows when the pointer crosses it (finding 18).
+- [x] 19. The tour’s first card uses underlined links; the rest use buttons (finding 19).
+- [x] 20. Starred items are “Pinned” on Home and “Favorites” everywhere else (finding 20).
+- [x] 21. A received diff’s sender is cut to make room for its tags (finding 21).
+- [x] 22. Open a received diff and it stops saying who sent it (finding 22).
+- [x] 23. Rename, recolour, export or delete a tag: only by right-click, and Rename overflows (finding 23).
+- [x] 24. Quick Look’s Save has a tick where the app’s Save has a disk (finding 24).
+- [x] 25. `npm run check`.
+- [x] 26. `make e2e` and the theme sweep.
+- [x] 27. `docs/features.md`, `docs/standards.md`, `docs/screenshots/`.
+- [x] 28. Validation.
 - [ ] 29. PR; merge and tag on the maintainer's word (D8).
 
 ## Decisions
@@ -188,14 +188,17 @@ One branch and one PR, as the earlier audits. A release waits for the maintainer
 | D6  | 2026-12-17 | 23: the Manage tag popover is as wide as its actions (Rename overflowed it by 30px, measured at 1× and 2×). A bug: failing e2e first.                                                                                                                                                                                                                 | maintainer, on the sheet: "button out of bounds"                                       | wrapping the row  |
 | D7  | 2026-12-22 | 07: the stepper appears in the grid, diagram and structure views, bound to the same F7 / Shift+F7, and each view marks the current change (a ring on the cell, node or row) and scrolls it into view. Widens #317 D1. 18 extends "nothing shifts while the user interacts" to the bell's cards. 05's pictures come from the app's own `KeyIdenticon`. | the sheet; a stepper needs a visible position                                          |                   |
 | D8  | 2026-12-22 | No tag until the maintainer says so.                                                                                                                                                                                                                                                                                                                  | "proceed" answered which findings to build, not a release                              |                   |
+| D9  | 2026-12-22 | 22: a shared diff opened straight from its import is opened as the saved entry it became (`sharingDesk.restore` goes through the tabs store), so its tab carries the entry's name and its band names the sender. Found by the roundtrip e2e.                                                                                                          |
+| D10 | 2026-12-22 | 07, as built: the grid steps by changed cell (an added or removed row is one step) on the sheet shown, so its N can exceed the band's row count; a diagram also steps its changed edges. Open to the maintainer.                                                                                                                                      |
+| D11 | 2026-12-22 | 08: the native View labels need the renderer's state, so one channel was added, `app:noteMenuView` (two booleans, validated in main). 15: a known expiry is refused before the dialog opens; a decrypt failure can still show it for a frame.                                                                                                         |
 
 ## Validation
 
 - [ ] `/validate`
-- [ ] `npm run check`
-- [ ] `make e2e`
-- [ ] theme sweep
-- [ ] docs
+- [x] `npm run check`: exit 0, 100% coverage
+- [x] `make e2e`: 1070 passed, 10 skipped, 3 failed (2 known root-in-container; `bellCards` fixed, 3/3 on repeat)
+- [x] theme sweep: 7420 measurements across 20 themes
+- [x] docs: `features.md`, `standards.md`, `glossary.md`, `security.md`, six screenshots
 - [ ] token usage measured
 
 ### Token usage

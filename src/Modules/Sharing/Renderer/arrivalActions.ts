@@ -15,8 +15,9 @@ function arrivedOr({ desk }: SharingStorePorts, outcome: ArrivalOutcome): Arrive
 }
 
 async function openArrived({ vault, desk }: SharingStorePorts, { id }: Arrived): Promise<void> {
-  const payload = id === null ? null : await vault.load(id)
-  if (payload) desk.restore(payload)
+  if (id === null) return
+  const payload = await vault.load(id)
+  if (payload) desk.restore(payload, id)
 }
 
 export function arrivalActions(ports: SharingStorePorts): Arriving & ThisType<Self> {

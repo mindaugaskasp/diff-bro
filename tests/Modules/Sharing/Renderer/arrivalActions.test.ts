@@ -8,7 +8,7 @@ describe('a diff that arrives', () => {
     await world.store.importShared()
     expect(world.asked).toEqual([
       ['load', 'd1'],
-      ['restore', { id: 'd1' }]
+      ['restore', { id: 'd1' }, 'd1']
     ])
   })
 

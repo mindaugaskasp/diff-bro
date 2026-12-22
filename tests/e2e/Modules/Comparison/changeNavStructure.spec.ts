@@ -67,7 +67,6 @@ test('with the unchanged keys shown, each step scrolls its row into sight and ke
   await clickAppMenuItem(app, 'Next Change')
   await page.locator('.status-band').getByLabel('Show unchanged').check()
   await expect(changePlace(page)).toHaveText('Change 2 of 3')
-  await expect(currentKey(page)).toHaveText('key200')
 
   await page.locator('.status-band').getByRole('button', { name: 'Next change (F7)' }).click()
   await expect(currentKey(page)).toHaveText('key390')

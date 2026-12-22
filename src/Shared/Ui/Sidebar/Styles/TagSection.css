@@ -77,7 +77,7 @@
 /* Over that room: a button cannot sit inside the header, which is one itself. */
 .ts-more {
   position: absolute;
-  top: calc(var(--space-1) + (var(--control-h-sm) - var(--chip-h)) / 2);
+  top: calc((var(--control-h-sm) - var(--chip-h)) / 2);
   right: calc(var(--list-inset) + var(--font-xs) + var(--space-2));
   background: var(--btn-face-hover);
   color: var(--text);

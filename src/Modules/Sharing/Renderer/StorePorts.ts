@@ -82,7 +82,7 @@ export interface SharingDesk {
   hasActive(): boolean
   openSaveDialog(): void
   markSaved(): void
-  restore(payload: Fields): void
+  restore(payload: Fields, entryId: string): void
   openKeysPanel(): void
   readonly copyText: CopyText
 }

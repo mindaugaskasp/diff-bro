@@ -21,8 +21,8 @@ const SEED = `
     await snippets.create({ name: 'note ' + tag, content: 'body', tags: [tag], shouldMark: false })
     await vault.save('diff ' + tag, null, { mode: 'paste', pasteLeft: 'a', pasteRight: 'b' }, [tag])
   }
-  await snippets.create({ name: 'pinned', content: 'body', tags: [a[0]], shouldMark: false })
-  snippets.toggleFavorite(snippets.entries.find((entry) => entry.name === 'pinned').id)
+  const pinned = await snippets.create({ name: 'pinned', content: 'body', tags: [a[0]], shouldMark: false })
+  await snippets.toggleFavorite(pinned)
 `
 
 const header = (page: Page, tag: string): Locator =>
@@ -82,6 +82,7 @@ test('a hovered tag header shows a button that opens Manage tag under itself', a
   await seedLibrary(page, 'snippets')
   const head = header(page, FIRST)
   const parts = [head, head.locator('.ts-label'), head.locator('.ts-chev')]
+  await head.scrollIntoViewIfNeeded()
   await page.mouse.move(700, 500)
   await afterTwoFrames(page)
   await expect(moreOf(page, FIRST)).toHaveCSS('opacity', '0')
