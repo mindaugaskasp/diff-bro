@@ -143,7 +143,7 @@ test('at the smallest window the dialog fits and keeps its actions in view', asy
   expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
   const actions = dialog.locator(':scope > .dialog-actions')
   await expect(actions.getByRole('button', { name: 'Save' })).toBeInViewport({ ratio: 1 })
-  await expect(actions.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 })
+  await expect(actions.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 1 })
 
   const scrollers = await dialog.evaluate((panel) =>
     [panel.querySelector('.dialog-body'), panel.querySelector('.settings-pane')].map((scroller) => {

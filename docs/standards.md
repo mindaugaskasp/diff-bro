@@ -250,10 +250,11 @@ regression test from decoration.
    Four sibling surfaces hand a PATH to the OS rather than a URL, and are
    fenced the same way. `shell.showItemInFolder` has three call sites —
    `mailLent.ts`, which reveals the sealed file it just wrote; `src/App/MainProcess/ErrorLog/revealLog.ts`
-   (`log:reveal`, which also uses `shell.openPath`); and `src/App/MainProcess/Vault/vault.ts`, which
+   (`log:reveal`, Show in folder in Settings ▸ Logs and Show log in folder in the error report,
+   which also uses `shell.openPath`); and `src/App/MainProcess/Vault/vault.ts`, which
    lends it to the Vault module (`store:reveal`, Show in folder in the Snippets
    panel's menu and a saved diff's row menu). `shell.openPath` has one more at `vault.ts`
-   (`datadir:reveal`). In all of them the path is COMPUTED IN MAIN and the
+   (`datadir:reveal`, Show in folder in Settings ▸ Storage). In all of them the path is COMPUTED IN MAIN and the
    renderer names no file: `store:reveal` takes a store NAME, and
    `revealableStoreFile` (`src/Modules/Vault/Domain`)
    allows only `vault` and `snippets`, so a traversing or absolute name, or any
@@ -863,8 +864,10 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
     disk. Share hands something to another person (a diff, your public key).
     Import brings in a file you pick; Add puts in one item by hand. Delete
     destroys a saved item; Remove takes something out of a list or field;
-    Close ends a tab or dialog; Discard drops unsaved edits; Clear empties an
-    input, search or filter.
+    Close ends a tab or dialog; Cancel leaves a dialog that has a Save beside
+    it, keeping nothing; Discard drops unsaved edits; Clear empties an input,
+    search or filter. Show in folder opens the file manager at a file, on a
+    button and (Show in Folder) in a menu; never Reveal.
   - **Placeholders** for a body of text read "Paste or type <thing>…", plus
     ", or drop a file" where a drop works. A single-value field names what it
     wants.

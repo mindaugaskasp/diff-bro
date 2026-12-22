@@ -41,13 +41,18 @@
   font-size: var(--font-sm);
   color: var(--text);
 }
-.capture-msg {
-  margin: var(--space-2) 0 0;
-  font-size: var(--font-xs);
+.capture-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--font-md);
+  color: var(--text);
 }
-.capture-msg.error {
+.capture-note {
+  margin: var(--space-1) 0 var(--space-3);
+}
+.capture-note.error {
   color: var(--danger-border);
 }
-.capture-msg.ok {
+.capture-note.ok {
   color: var(--success-text);
 }

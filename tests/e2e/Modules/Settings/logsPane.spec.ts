@@ -16,7 +16,7 @@ test('the log folder’s buttons run from the left edge under the path, Change f
   const pane = dialog.locator('.settings-pane')
   await expect(pane.locator('.folder-actions button')).toHaveText([
     'Change folder…',
-    'Reveal',
+    'Show in folder',
     'Use default',
     'Delete logs'
   ])

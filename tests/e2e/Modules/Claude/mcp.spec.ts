@@ -142,7 +142,7 @@ test('the connection is off until the user confirms the warning', async ({ page,
       dialog.getByLabel('Let Claude apps on this computer use Diff Bro')
     ).not.toBeChecked()
     await expect(dialog.locator('.claude-settings .setting-toggle + .setting-note')).toHaveText(
-      'Claude can read the snippets and saved diffs you allow below. Your Claude app sends what it reads to Anthropic.'
+      'Once on, you choose which snippets and saved diffs Claude can read. Your Claude app sends what it reads to Anthropic.'
     )
     await dialog.getByLabel('Let Claude apps on this computer use Diff Bro').check()
     await dialog.getByRole('alertdialog').getByRole('button', { name: 'Cancel' }).click()
@@ -161,7 +161,12 @@ test('Claude reads allowed snippets, never a secret, and its proposal is reviewe
 }) => {
   await createSnippet(page, 'Deploy notes', 'kubectl rollout restart')
   await createSnippet(page, 'Prod token', 'sk-live-0123', { isSecret: true })
-  await enableWith(page, ['Read snippets', 'Offer new snippets'])
+  const settings = await enableWith(page, ['Read snippets', 'Offer new snippets'])
+  await expect(
+    settings.locator('.claude-settings .setting-toggle + .setting-note').first()
+  ).toHaveText(
+    'Claude can read the snippets and saved diffs you allow below. Your Claude app sends what it reads to Anthropic.'
+  )
   await closeSettings(page)
 
   const client = mcpClient(profileDir)

@@ -25,6 +25,17 @@ describe('SettingsBehaviour', () => {
     expect(mounted.find('h4').textContent).toBe('Behaviour')
   })
 
+  it('names the window switch in its label, and says what off does in a note under it', () => {
+    const mounted = mountComponent(SettingsBehaviour, { store: settingsStoreOver().store })
+    const rows = mounted.findAll('.setting-toggle')
+    const last = rows[rows.length - 1]
+    expect(last?.textContent.trim()).toBe('Maximize tool and snippet windows')
+    expect(last?.nextElementSibling?.className).toBe('setting-note')
+    expect(last?.nextElementSibling?.textContent.trim()).toBe(
+      'Off: each window opens at the size you left it.'
+    )
+  })
+
   it('keeps every switch the reader flips', async () => {
     const { store, written } = settingsStoreOver({
       showRowTags: true,

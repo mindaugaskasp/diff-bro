@@ -21,6 +21,7 @@ defineProps<{ store: SettingsStore }>()
     <SettingToggle :is-checked="store.maximizeDialogs" @change="store.setMaximizeDialogs">
       {{ $t('settingsDialog.maximizeToolSnippet') }}
     </SettingToggle>
+    <p class="setting-note">{{ $t('settingsDialog.maximizeNote') }}</p>
   </section>
 </template>
 
