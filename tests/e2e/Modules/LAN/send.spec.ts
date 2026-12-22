@@ -101,7 +101,7 @@ test('a picked person who leaves the network stays picked, and a file becomes th
     await expect(dialog.locator('.share-reason')).toHaveText('')
     const before = await dialog.boundingBox()
     await dialog.getByRole('button', { name: 'Send now' }).click()
-    await expect(dialog.locator('.share-reason')).toHaveText('Someone picked is offline.')
+    await expect(dialog.locator('.share-reason')).toHaveText('One of recipients is offline')
     expect(await dialog.boundingBox()).toEqual(before)
     const heights = await dialog
       .locator('.dialog-actions .btn')
