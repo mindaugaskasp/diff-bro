@@ -1,4 +1,5 @@
-import type { RowEntry, SheetDiff } from '../SheetDiff/SheetDiff'
+import type { SheetDiff } from '../SheetDiff/SheetDiff'
+import { changedColumns } from './changedColumns'
 
 export interface GridChange {
   readonly key: string
@@ -6,14 +7,6 @@ export interface GridChange {
   readonly row: number
   // The display column of a changed cell; null where the whole row came or went.
   readonly column: number | null
-}
-
-const ascending = (near: number, far: number): number => near - far
-
-function changedColumns(entry: RowEntry): readonly (number | null)[] {
-  if (entry.status === 'same') return []
-  const cells = [...entry.changed, ...entry.formulaChanged].toSorted(ascending)
-  return entry.status === 'changed' && cells.length > 0 ? cells : [null]
 }
 
 // What changed on a sheet, as it is read: row by row, and along each row.

@@ -1,5 +1,6 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
 import type { WireSheet } from '../Contract/WireSheetSchema'
+import { changedColumns } from '../Domain/ChangeStep/changedColumns'
 import type { SheetDiff } from '../Domain/SheetDiff/SheetDiff'
 import { diffWorkbooks } from './diffWorkbooks'
 import { type KeyColumns, useKeyColumns } from './useKeyColumns'
@@ -32,10 +33,16 @@ export interface SpreadsheetDiff extends ToleranceChoice, Omit<KeyColumns, 'bySh
 
 const NOTHING: Totals = { changed: 0, added: 0, removed: 0, columns: 0 }
 
+// Cells, as the stepper walks them: a changed row counts once for each of its cells.
+const changedCellCount = (sheet: SheetDiff): number =>
+  sheet.rows
+    .filter((entry) => entry.status === 'changed')
+    .reduce((count, entry) => count + changedColumns(entry).length, 0)
+
 const totalsOf = (sheets: readonly SheetDiff[]): Totals =>
   sheets.reduce(
     (sum, sheet) => ({
-      changed: sum.changed + sheet.stats.changed,
+      changed: sum.changed + changedCellCount(sheet),
       added: sum.added + sheet.stats.added,
       removed: sum.removed + sheet.stats.removed,
       columns: sum.columns + sheet.columnsAdded + sheet.columnsRemoved

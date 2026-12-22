@@ -33,6 +33,14 @@ describe('gridChanges', () => {
     ])
   })
 
+  it('lists a cell once where both its value and its formula changed', () => {
+    const rows = [rowOf({ status: 'changed', changed: [2], formulaChanged: [2, 4] })]
+    expect(placesOf(rows)).toEqual([
+      [0, 2],
+      [0, 4]
+    ])
+  })
+
   it('lists a row that came or went once, as a whole row', () => {
     const rows = [rowOf({ status: 'added', changed: [1, 2] }), SAME, rowOf({ status: 'removed' })]
     expect(placesOf(rows)).toEqual([
