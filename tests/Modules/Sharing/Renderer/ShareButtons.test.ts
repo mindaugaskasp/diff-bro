@@ -31,6 +31,8 @@ const shownOf = (mounted: Buttons): ButtonShown[] =>
     isDisabled: button.hasAttribute('disabled')
   }))
 
+const reasonIn = (mounted: Buttons): string => mounted.find('.share-reason').textContent.trim()
+
 const press = (mounted: Buttons, name: string): void => {
   mounted
     .findAll('button')
@@ -76,7 +78,7 @@ describe('ShareButtons, on the network', () => {
   it('ends on Send now, and keeps email and a file for a diff', () => {
     expect(shownOf(mountButtons({ picks: [ANA, BEN], isNetwork: true }))).toEqual([
       { name: 'Cancel', isPrimary: false, isDisabled: false },
-      { name: 'Email', isPrimary: false, isDisabled: true },
+      { name: 'Email', isPrimary: false, isDisabled: false },
       { name: 'Create file…', isPrimary: false, isDisabled: false },
       { name: 'Send now', isPrimary: true, isDisabled: false }
     ])
@@ -86,8 +88,8 @@ describe('ShareButtons, on the network', () => {
     const offline = { picks: [ANA, BEN], isNetwork: true, isEveryoneReachable: false }
     expect(shownOf(mountButtons(offline))).toEqual([
       { name: 'Cancel', isPrimary: false, isDisabled: false },
-      { name: 'Email', isPrimary: false, isDisabled: true },
-      { name: 'Send now', isPrimary: false, isDisabled: true },
+      { name: 'Email', isPrimary: false, isDisabled: false },
+      { name: 'Send now', isPrimary: false, isDisabled: false },
       { name: 'Create file…', isPrimary: true, isDisabled: false }
     ])
   })
@@ -98,12 +100,30 @@ describe('ShareButtons, on the network', () => {
     expect(mounted.emissions('file')).toEqual([[]])
   })
 
-  it('holds Send now for a snippet while someone picked is offline, still its one way', () => {
+  it('says why Send now cannot go while someone picked is offline, and sends nothing', async () => {
     const offline = { picks: [ANA], isNetwork: true, isSnippet: true, isEveryoneReachable: false }
-    expect(shownOf(mountButtons(offline))).toEqual([
-      { name: 'Cancel', isPrimary: false, isDisabled: false },
-      { name: 'Send now', isPrimary: true, isDisabled: true }
-    ])
+    const mounted = mountButtons(offline)
+    expect(reasonIn(mounted)).toBe('')
+    press(mounted, 'Send now')
+    await mounted.settle()
+    expect(reasonIn(mounted)).toBe('Someone picked is offline.')
+    expect(mounted.emissions('send')).toEqual([])
+  })
+
+  it('says why Email cannot go while someone picked has no address, until they all have one', async () => {
+    const mounted = mountButtons({ picks: [ANA, BEN], isNetwork: true })
+    press(mounted, 'Email')
+    await mounted.settle()
+    expect(reasonIn(mounted)).toBe('Someone picked has no email address.')
+    expect(mounted.emissions('email')).toEqual([])
+    await mounted.setProps({ picker: pickerOver([ANA, BEN, CARA], [ANA]) })
+    expect(reasonIn(mounted)).toBe('')
+  })
+
+  it('draws every button at the one height, with room kept for the reason', () => {
+    const mounted = mountButtons({ picks: [ANA, BEN], isNetwork: true, isEveryoneReachable: false })
+    expect(mounted.findAll('button.btn-sm')).toEqual([])
+    expect(mounted.findAll('.share-reason')).toHaveLength(1)
   })
 
   it('offers only Send now for a snippet, and nothing until someone is picked', () => {

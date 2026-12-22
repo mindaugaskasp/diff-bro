@@ -42,6 +42,8 @@ function rowFaults(): string[] {
       return edge.left < left - 0.5 || edge.right > right + 0.5
     })
     const clipped = buttons.filter((button) => button.scrollWidth > button.clientWidth + 1)
+    // Two sizes in one row is not a hierarchy: the fill is what marks the main button.
+    const heights = [...new Set(edges.map((edge) => Math.round(edge.height)))]
     const main =
       buttons.find((button) => button.classList.contains('btn-primary')) ??
       buttons.find((button) => button.classList.contains('btn-destructive'))
@@ -54,6 +56,7 @@ function rowFaults(): string[] {
         (button) => `"${button.innerText.trim().slice(0, 30)}" leaves the panel's padding`
       ),
       ...clipped.map((button) => `"${button.innerText.trim().slice(0, 30)}" is clipped`),
+      ...(heights.length > 1 ? [`the row's buttons are ${heights.join(' and ')}px tall`] : []),
       ...(isMainLast ? [] : [`"${main.innerText.trim().slice(0, 30)}" is not the rightmost button`])
     ]
   })

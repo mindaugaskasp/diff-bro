@@ -830,6 +830,11 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   Paste mode's row, the one action row outside `DialogShell`, follows the same
   rule: Cancel, then Compare, right-aligned under the Changed box
   (`tests/e2e/App/Comparison/pasteActions.spec.ts`).
+- **An action row is one button size.** Every button in a `.dialog-actions` row
+  is a `.btn`; the fill marks the main one, never a smaller neighbour. The share
+  dialog once drew its secondary ways out as `.btn-sm` beside a full-height
+  primary, and nothing failed: the layout spec compared no heights and opened
+  that dialog with nobody picked. It now compares them, with someone picked.
 - **A dialog is a sheet whose body scrolls, never the dialog** (#144, Q8). The
   panel is `--bg-raised` with no edge (`--dialog-edge` is the keyline on
   contrast, beacon and volcano). The header and the `#actions` row stay put and

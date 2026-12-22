@@ -1,0 +1,9 @@
+.share-reason {
+  min-height: calc(var(--font-sm) * 1.5);
+  margin: 0;
+  font-size: var(--font-sm);
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--danger-ink);
+  text-align: right;
+}

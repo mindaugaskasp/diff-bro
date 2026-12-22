@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import type { PickerModel } from './PickerModel'
 
@@ -14,13 +14,33 @@ const props = withDefaults(
   }>(),
   { isNetwork: false, isSnippet: false, isSending: false, isEveryoneReachable: true }
 )
-defineEmits<{ send: []; email: []; file: []; address: []; close: [] }>()
+const emit = defineEmits<{ send: []; email: []; file: []; address: []; close: [] }>()
 
 // While someone picked is offline, a diff goes as a file; a snippet has no other way.
 const isFileFirst = computed(() => !props.isSnippet && !props.isEveryoneReachable)
+
+// A way out that cannot go says why when pressed, until it can.
+const asked = ref<'email' | 'send' | null>(null)
+const reasonKey = computed(() => {
+  if (asked.value === 'email' && !props.picker.hasEveryEmail.value)
+    return 'share.diffDialog.noAddress'
+  if (asked.value === 'send' && !props.isEveryoneReachable) return 'share.diffDialog.offline'
+  return null
+})
+
+function askEmail(): void {
+  asked.value = 'email'
+  if (props.picker.hasEveryEmail.value) emit('email')
+}
+
+function askSend(): void {
+  asked.value = 'send'
+  if (props.isEveryoneReachable) emit('send')
+}
 </script>
 
 <template>
+  <p class="share-reason" role="alert">{{ reasonKey ? $t(reasonKey) : '' }}</p>
   <div class="dialog-actions">
     <button type="button" class="btn btn-ghost" @click="$emit('close')">
       {{ $t('common.cancel') }}
@@ -29,16 +49,16 @@ const isFileFirst = computed(() => !props.isSnippet && !props.isEveryoneReachabl
       <template v-if="!isSnippet">
         <button
           type="button"
-          class="btn btn-sm"
-          :disabled="!picker.hasEveryEmail.value || isSending"
-          @click="$emit('email')"
+          class="btn"
+          :disabled="!picker.canSubmit.value || isSending"
+          @click="askEmail"
         >
           {{ $t('lan.share.email') }}
         </button>
         <button
           v-if="!isFileFirst"
           type="button"
-          class="btn btn-sm"
+          class="btn"
           :disabled="!picker.canSubmit.value || isSending"
           @click="$emit('file')"
         >
@@ -48,9 +68,9 @@ const isFileFirst = computed(() => !props.isSnippet && !props.isEveryoneReachabl
       <button
         type="button"
         class="btn"
-        :class="isFileFirst ? 'btn-sm' : 'btn-primary'"
-        :disabled="!picker.canSubmit.value || isSending || !isEveryoneReachable"
-        @click="$emit('send')"
+        :class="{ 'btn-primary': !isFileFirst }"
+        :disabled="!picker.canSubmit.value || isSending"
+        @click="askSend"
       >
         <AppIcon name="send" />
         {{ isSending ? $t('lan.share.sending') : $t('lan.share.sendNow') }}
@@ -69,7 +89,7 @@ const isFileFirst = computed(() => !props.isSnippet && !props.isEveryoneReachabl
       <button
         v-if="picker.canSubmit.value && !picker.hasEveryEmail.value"
         type="button"
-        class="btn btn-sm"
+        class="btn"
         @click="$emit('address')"
       >
         {{ $t('share.diffDialog.addAnAddress') }}
@@ -79,7 +99,7 @@ const isFileFirst = computed(() => !props.isSnippet && !props.isEveryoneReachabl
       <button
         type="button"
         class="btn"
-        :class="picker.hasEveryEmail.value ? 'btn-sm' : 'btn-primary'"
+        :class="{ 'btn-primary': !picker.hasEveryEmail.value }"
         :disabled="!picker.canSubmit.value"
         @click="$emit('file')"
       >
@@ -97,3 +117,5 @@ const isFileFirst = computed(() => !props.isSnippet && !props.isEveryoneReachabl
     </template>
   </div>
 </template>
+
+<style scoped src="./Styles/ShareButtons.css"></style>
