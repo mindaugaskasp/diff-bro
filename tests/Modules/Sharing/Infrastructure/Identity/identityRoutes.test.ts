@@ -28,7 +28,8 @@ function portsOver(storage: string): SharingPorts {
       saveFile: refuseCall,
       clipboardText: refuseCall,
       copyText: refuseCall,
-      canRead: () => false
+      canRead: () => false,
+      isConfirmed: refuseCall
     },
     addresses: { isValid: () => true, normalizedEmail: String },
     archive: {

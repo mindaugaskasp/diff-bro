@@ -82,6 +82,8 @@ export interface LegacyMain {
   readonly ipcMain: Readonly<Record<'handle', ChannelHost['listen']>> &
     Partial<Record<'on', SyncListen>> &
     Partial<Record<'once', ListenOnce>>
+  // Whether an IPC event came from the top frame of one of the app's own windows.
+  readonly isOwnFrame: (event: unknown) => boolean
   readonly appendLog: (entry: LogRecord) => void
   readonly hashBuffer: (bytes: Uint8Array) => Record<string, string>
   readonly hashFile: (path: string) => Promise<Record<string, string>>

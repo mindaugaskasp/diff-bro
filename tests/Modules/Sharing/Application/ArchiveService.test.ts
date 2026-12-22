@@ -118,6 +118,24 @@ describe('ArchiveService', () => {
     }
   )
 
+  it('asks for nothing under a bundle that cannot be written as JSON', async () => {
+    const world = { ...newWorld(), saved: '/out/b.diffbroconf' }
+    const vault = newVault()
+    const archive = archiveOver(world, vault)
+    const looped: Record<string, unknown> = {}
+    looped['vault'] = looped
+    expect(await archive.backup(looped, 'correct horse')).toEqual({
+      ok: false,
+      error: 'bad-request'
+    })
+    expect(await archive.backupTo({ vault: 10n }, 'correct horse')).toEqual({
+      ok: false,
+      error: 'bad-request'
+    })
+    expect(world.shown).toEqual([])
+    expect(vault.sealed).toEqual([])
+  })
+
   it('makes no identity and seals nothing when the dialog is closed', async () => {
     const world = newWorld()
     const vault = newVault()

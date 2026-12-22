@@ -163,6 +163,10 @@
       "message": "Open a new message in your mail app?",
       "detail": "To: {to}\n\n{file} is already saved. Diff Bro will copy it to the clipboard so you can paste it into the message — it does not send anything itself."
     },
+    "trustKey": {
+      "message": "Trust this key?",
+      "confirm": "Trust"
+    },
     "keyMail": {
       "message": "Open a new message with your key ready to paste?",
       "detail": "{file} is already on the clipboard as a file — paste it into the message and address it yourself. The draft includes your fingerprint so the other person can verify it with you."

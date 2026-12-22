@@ -12,6 +12,7 @@ import { COMPARISON } from '../Comparison/comparison'
 import { IMAGE_EXPORT } from '../ImageExport/imageExport'
 import { lanLent } from '../LAN/lanLent'
 import type { LegacyMain } from './LegacyMain'
+import { isOwnFrame } from '../Security/isOwnFrame'
 import { mailLent } from '../Mail/mailLent'
 import { MERGE } from '../Merge/merge'
 import { runnerLent } from '../Runner/runnerLent'
@@ -23,6 +24,7 @@ import { VAULT } from '../Vault/vault'
 
 const lent = (): LegacyMain => ({
   ipcMain,
+  isOwnFrame,
   appendLog,
   hashBuffer,
   hashFile,

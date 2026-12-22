@@ -1,6 +1,7 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
+import { groupedFingerprint } from '../Domain/PublicKey/groupedFingerprint'
 import { isAcceptedKeyFormat } from '../Domain/PublicKey/isAcceptedKeyFormat'
 import { keyReadRefusal } from '../Domain/PublicKey/keyReadRefusal'
 import type { PublicKey } from '../Domain/PublicKey/PublicKey'
@@ -34,7 +35,7 @@ function keyPairOf(key: unknown): PublicKey | null {
 }
 
 // A peer's key is read and offered, never stored, until the person has named
-// it: there is no way to add one silently. This machine's own key is never
+// it and said yes to main's own dialog: there is no way to add one silently. This machine's own key is never
 // offered.
 export class KeyOfferService {
   public constructor(private readonly ports: OfferPorts) {}
@@ -60,7 +61,7 @@ export class KeyOfferService {
   }
 
   // The fingerprint is recomputed from the key material: a window's is never
-  // taken.
+  // taken, and neither is a window's word that the person agreed.
   public async trust(key: unknown, label: unknown): Promise<Result<Trusted, string>> {
     const pair = keyPairOf(key)
     if (!pair) return err('not-a-key')
@@ -69,6 +70,7 @@ export class KeyOfferService {
       return err('own-key')
     const named = await this.ports.trust.checkedName(fingerprint, label)
     if (!named.ok) return named
+    if (!(await this.isTrustConfirmed(named.value, fingerprint))) return err('cancelled')
     await this.ports.trust.store(pair, fingerprint, named.value)
     return ok({ label: named.value, fingerprint, vouchedBy: await this.vouchedBy(key) })
   }
@@ -85,6 +87,15 @@ export class KeyOfferService {
     const trusted = await this.ports.trust.trustedKeys()
     const previous = trusted.find((entry) => entry['fingerprint'] === from)
     return this.voucher({ record, pair, from }, previous)
+  }
+
+  private isTrustConfirmed(label: string, fingerprint: string): Promise<boolean> {
+    const { desktop, translate } = this.ports
+    return desktop.isConfirmed({
+      message: translate('dialog.trustKey.message'),
+      detail: `${label}\n${groupedFingerprint(fingerprint)}`,
+      confirmLabel: translate('dialog.trustKey.confirm')
+    })
   }
 
   // The predecessor's signing key comes from the trust store, never from the

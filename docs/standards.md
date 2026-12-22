@@ -204,6 +204,19 @@ regression test from decoration.
    log server with no bind address for as long as it lasts. Dev-only, run by
    hand per module, never in `npm run check`.
 
+   **Three of the advisories are in the shipped tree, not in dev tooling**
+   (`npm audit --omit=dev`, read 2026-12-22). All three arrive through
+   `mermaid`, and none is overridden:
+
+   | package             | advisory                                                                                                    | reachable in the app                                                                                                                                                                                                                                                                                                                                              |
+   | ------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `es-toolkit` 1.53.0 | high, GHSA-mc5p-3gj7-h877: `compat`'s `template` compiles its options into source                           | No. Mermaid is its only dependent, and its `dist` imports `clone`, `isEmpty`, `memoize` and `merge` from `es-toolkit/compat` and nothing else (`grep -rhoE "from ['\"]es-toolkit[^'\"]*['\"]" node_modules/mermaid/dist`). `template` is never bundled into a path that runs. Fixed in 1.53.1, inside Mermaid's own range: it goes with the next lockfile update. |
+   | `katex` 0.16.x      | low, GHSA-238p-pmpm-9mq7: a prototype that is already polluted lets input past KaTeX's `trust` restrictions | Yes, narrowly. Mermaid loads KaTeX when a diagram's label holds `$$` maths. The advisory needs a pollution that already happened, and what it then allows is markup the diagram desk's DOMPurify pass, the navigation block and the kill switch each stop on their own.                                                                                           |
+   | `mermaid` 11.x      | low: only because it depends on that `katex`                                                                | As above. The fix is Mermaid 13, a major, which waits for its own network audit.                                                                                                                                                                                                                                                                                  |
+
+   Re-read this table whenever `mermaid` moves: a new import of
+   `es-toolkit/compat` is what would make the first row a real finding.
+
 3. **Renderer never touches Node or Electron.** All fs, dialog, and crypto
    work lives in the main process behind small, validated IPC channels.
    The renderer talks only to `window.api`, which `src/App/WindowApi` builds
@@ -616,9 +629,19 @@ export const mailHandoffChannel = defineChannel({
 - `defineChannel` (`src/Shared/Ipc`) is the only way to get a channel. A channel
   takes one request object. A string, array or byte field that carries what a
   file or another machine supplied gets a `.max()`; review holds that, no gate
-  does. Of the 134 channels, 16 requests carry an uncapped `z.string()` (21
-  fields) and 42 take `z.unknown()` fields the schema does not check at all
-  (64 fields), so 56 leave a size to the handler. Counted 2026-12-16.
+  does. Of the 134 channels, 14 requests carry an uncapped `z.string()` (16
+  fields) and 40 take `z.unknown()` fields the schema does not check at all
+  (56 fields), so 52 leave a size to the handler. Counted 2026-12-22. A field
+  that must stay `z.unknown()`, because what is no text is the handler's to
+  answer, is still capped with a `.refine()` (`isTextWithin`, `isJsonWithin`
+  in `Shared/Kernel`), and `MAX_REQUEST_TEXT_CHARS` is the most text one
+  request carries.
+- A request is answered only for the top frame of one of the app's own
+  windows, on one of the app's own pages (`isOwnFrame`, in
+  `src/App/MainProcess/Security/`). `startModules.ts` asks it for every
+  channel before the schema reads the request, for the channels a window
+  waits on and for the two one-way messages. A stranger is refused as a bad
+  request is.
 - Main answers it with `route(channel, answer)` in the module's
   `Infrastructure/`. `registerChannels` parses the request with the channel's
   schema before `answer` runs: a request that fails it is rejected with
@@ -1169,7 +1192,21 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   container's npm, which is pinned to the same major as the host's
   (npm 11). npm majors disagree about optional/platform packages in the
   lock, and a lock written by one fails `npm ci` under the other; keep
-  host npm and the Dockerfile's `npm install -g npm@11` in step.
+  host npm and the Dockerfile's in step on the major. The Dockerfile and every
+  workflow install one exact version, `npm install -g npm@11.19.1`, never the
+  floating `npm@11`: the release is built by whatever that line installs.
+  Renovate moves all of them in one PR (the `npm` group) and never merges it
+  by itself.
+- **Renovate merges only lint, test and type tooling by itself.** Anything that
+  ships, and anything that builds, transforms or packages what ships
+  (`electron-builder`, `electron-vite`, `vite`, `rollup`, `esbuild` and their
+  plugins, `@vitejs/*`, `@electron/*`, `vue-tsc`, `typescript`,
+  `monaco-editor`, Node, npm and the GitHub Actions), waits for a person:
+  `main` has no required checks, so an automerged build tool would be an
+  unreviewed release. Every `actions/checkout` sets
+  `persist-credentials: false` except the two jobs that push (`graph.yml`'s
+  commit and `release.yml`'s version sync), which check out with their own
+  app token.
 - **Install scripts are gated** (npm 11): a package may only run one if it is
   listed in `allowScripts` in `package.json`. The approved six are all build
   toolchain (`electron`, `esbuild`, `fsevents`, `electron-winstaller`,

@@ -57,6 +57,24 @@ const hiddenArgs = (): string[] => (canShowWindows() ? [] : ['--hidden'])
 
 type LaunchOptions = NonNullable<Parameters<typeof electron.launch>[0]>
 
+// Main asks before a key is trusted, naming it over its grouped fingerprint. A
+// spec is the person who says yes; every other question keeps the answer its
+// own spec stubs, and a later stubMessageBox answers this one too.
+async function sayYesToTrusting(app: ElectronApplication): Promise<void> {
+  await retriedInMain(() =>
+    app.evaluate(({ dialog }) => {
+      const ask = dialog.showMessageBox.bind(dialog)
+      Object.assign(dialog, {
+        showMessageBox: async (...asked: Parameters<typeof ask>) => {
+          const detail = String(Reflect.get(Object(asked.at(-1)), 'detail'))
+          const isTrustQuestion = /\n(?:[0-9a-f]{4} ){7}[0-9a-f]{4}$/.test(detail)
+          return isTrustQuestion ? Promise.resolve({ response: 0 }) : ask(...asked)
+        }
+      })
+    })
+  )
+}
+
 // The BUILT app against a given userData dir. A launch is handed over once the
 // window exists: an evaluate sent before it can lose its answer (#291).
 export async function launchApp(
@@ -69,6 +87,7 @@ export async function launchApp(
     ...options
   })
   await app.firstWindow()
+  await sayYesToTrusting(app)
   return app
 }
 

@@ -6,6 +6,7 @@ import type { LegacyMain } from '../../../../src/App/MainProcess/startModules'
 export function idleLegacyMain(): LegacyMain {
   return {
     ipcMain: { handle: (): void => undefined },
+    isOwnFrame: () => true,
     appendLog: (): void => undefined,
     hashBuffer: () => ({}),
     hashFile: () => Promise.resolve({}),

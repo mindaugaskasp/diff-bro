@@ -4,6 +4,7 @@ import { startSharing } from '../../../Modules/Sharing/index'
 import { BACKUP_ARCHIVE } from '../Backup/backupArchive'
 import { COMPARISON } from '../Comparison/comparison'
 import { FILE_KIND_DIALOGS } from './fileKindDialogs'
+import { isQuestionConfirmed } from './isQuestionConfirmed'
 import { t } from '../Locale/t'
 import { isKeychainProtecting } from '../Security/isKeychainProtecting'
 import { VAULT } from '../Vault/vault'
@@ -22,7 +23,8 @@ export const SHARING = startSharing({
     ...FILE_KIND_DIALOGS,
     clipboardText: () => clipboard.readText(),
     copyText: (text) => clipboard.writeText(text),
-    canRead: (path) => COMPARISON.mayReadPath(path)
+    canRead: (path) => COMPARISON.mayReadPath(path),
+    isConfirmed: isQuestionConfirmed
   },
   addresses: { isValid: isValidEmail, normalizedEmail: normalizeEmail },
   archive: BACKUP_ARCHIVE.archive,

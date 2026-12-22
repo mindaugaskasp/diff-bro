@@ -9,10 +9,13 @@ interface Meta {
   readonly fromFp?: unknown
   readonly digest?: unknown
   readonly expiresAt?: unknown
+  readonly bytes?: unknown
 }
 
 const MAX_WAITING = 50
 const MAX_PER_SENDER = 10
+// Every listing opens what waits, so one sender's items are capped by size too.
+const MAX_SENDER_BYTES = 64 * 1024 * 1024
 const WEEK_MS = 7 * 24 * 3600 * 1000
 const OWNER_ONLY = 0o700
 const SEEN = 'seen.json'
@@ -37,6 +40,16 @@ function fieldsOf(found: unknown): Readonly<Record<string, unknown>> {
   return typeof found === 'object' && found !== null ? { ...found } : {}
 }
 
+// The expiry is the sender's claim. Past a week, or no time at all, it would
+// keep a digest in the seen list for ever, or not at all.
+function seenUntil(expiresAt: number | undefined, now: number): number {
+  const latest = now + WEEK_MS
+  const isDated = typeof expiresAt === 'number' && Number.isFinite(expiresAt)
+  return isDated ? Math.min(expiresAt, latest) : latest
+}
+
+const bytesOf = (meta: Meta): number => (typeof meta.bytes === 'number' ? meta.bytes : 0)
+
 function isKept(record: Readonly<Record<string, unknown>>, id: string): boolean {
   const { fromFp, sealed } = record
   const isFromSomeone = typeof fromFp === 'string' && FINGERPRINT.test(fromFp)
@@ -53,18 +66,15 @@ export class OfferInboxGateway implements OfferInbox {
     return typeof id === 'string' && FILE.test(`${id}.json`)
   }
 
-  public keep({
-    sealed,
-    fromFp,
-    now,
-    expiresAt = now + WEEK_MS
-  }: Arrival): { id: string } | { refusal: string } {
+  public keep(arrival: Arrival): { id: string } | { refusal: string } {
+    const { sealed, fromFp, now, bytes = 0 } = arrival
     mkdirSync(this.directory(), { recursive: true, mode: OWNER_ONLY })
     const digest = digestOf(sealed)
-    const refusal = this.refusalOf(digest, fromFp, now)
+    const refusal = this.refusalOf({ digest, fromFp, bytes }, now)
     if (refusal !== null) return { refusal }
     const id = randomUUID()
-    jsonFile.keepAt(this.metaPath(id), { fromFp, digest, expiresAt })
+    const expiresAt = seenUntil(arrival.expiresAt, now)
+    jsonFile.keepAt(this.metaPath(id), { fromFp, digest, expiresAt, bytes })
     jsonFile.keepAt(this.path(id), { v: 1, id, fromFp, receivedAt: now, sealed })
     return { id }
   }
@@ -95,13 +105,18 @@ export class OfferInboxGateway implements OfferInbox {
     for (const kept of this.offers()) if (kept.fromFp === fromFp) this.remove(kept.id, now)
   }
 
-  private refusalOf(digest: string, fromFp: string, now: number): string | null {
+  private refusalOf(
+    { digest, fromFp, bytes }: { digest: string; fromFp: string; bytes: number },
+    now: number
+  ): string | null {
     const waiting = this.metas()
     const isKnown = waiting.some((meta) => meta.digest === digest) || digest in this.liveSeen(now)
     if (isKnown) return 'duplicate'
     if (waiting.length >= MAX_WAITING) return 'inbox-full'
     const fromSender = waiting.filter((meta) => meta.fromFp === fromFp)
-    return fromSender.length >= MAX_PER_SENDER ? 'sender-full' : null
+    const held = fromSender.reduce((sum, meta) => sum + bytesOf(meta), bytes)
+    const isFull = fromSender.length >= MAX_PER_SENDER || held > MAX_SENDER_BYTES
+    return isFull ? 'sender-full' : null
   }
 
   private liveSeen(now: number): Record<string, unknown> {

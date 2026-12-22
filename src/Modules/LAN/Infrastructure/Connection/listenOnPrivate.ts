@@ -3,6 +3,7 @@ import { networkInterfaces } from 'node:os'
 import { Admission } from '../../Domain/Throttle/Admission'
 import { boundPort } from './boundPort'
 import { connectionOver } from './connectionOver'
+import { firstByteDeadline } from './firstByteDeadline'
 import { admitPrivate } from './admitPrivate'
 import { isPrivateAddress } from '../PrivateAddress/isPrivateAddress'
 import { SOCKET_LIMITS } from './socketLimits'
@@ -47,6 +48,7 @@ function admitter(
     }
     sockets.add(socket)
     const connection = connectionOver(socket, onFrame, isAccepted)
+    firstByteDeadline(socket, SOCKET_LIMITS.firstByteMs)
     socket.on('close', () => {
       admission.release(remote)
       sockets.delete(socket)

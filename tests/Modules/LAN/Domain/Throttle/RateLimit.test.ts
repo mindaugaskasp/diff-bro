@@ -12,6 +12,18 @@ describe('RateLimit', () => {
     expect(rate.isAllowed('a', 149)).toBe(false)
   })
 
+  it('says a key has had its few without counting the asking', () => {
+    const rate = new RateLimit(2, 100)
+    expect(rate.isSpent('a', 0)).toBe(false)
+    rate.isAllowed('a', 0)
+    rate.isAllowed('a', 10)
+    expect(rate.isSpent('a', 20)).toBe(true)
+    expect(rate.isSpent('b', 20)).toBe(false)
+    expect(rate.isSpent('a', 100)).toBe(false)
+    expect(rate.isSpent('a', 110)).toBe(false)
+    expect(rate.size()).toBe(0)
+  })
+
   it('forgets a key once its window has passed', () => {
     const rate = new RateLimit(2, 100)
     rate.isAllowed('a', 0)

@@ -82,6 +82,8 @@ vi.mock('electron', () => ({
       world.script.dialogs.push(options)
       return Promise.resolve(pickedAnswer(world.script.openPath, 'filePaths'))
     },
+    // The person says yes to main's own question before a key is trusted.
+    showMessageBox: (): Promise<Fields> => Promise.resolve({ response: 0 }),
     showSaveDialog: (options: Fields): Promise<Fields> => {
       world.script.dialogs.push(options)
       return Promise.resolve(pickedAnswer(world.script.savePath, 'filePath'))

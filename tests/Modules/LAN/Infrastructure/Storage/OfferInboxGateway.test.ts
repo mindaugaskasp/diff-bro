@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -13,6 +13,8 @@ const arrival = (text: string, fromFp = ANA): Parameters<OfferInboxGateway['keep
   now: NOW,
   expiresAt: NOW + 1000
 })
+const MEBI = 1024 * 1024
+const WEEK_MS = 7 * 24 * 3600 * 1000
 const base64 = (text: string): string => Buffer.from(text).toString('base64')
 const arrivalOf = (sealed: unknown): Parameters<OfferInboxGateway['keep']>[0] => ({
   sealed,
@@ -72,6 +74,41 @@ describe('OfferInboxGateway', () => {
     expect(inbox.keep(arrivalOf({ ...sealed, keys: [{ to: BEN }, { to: ANA }] }))).toEqual({
       refusal: 'duplicate'
     })
+  })
+
+  it('holds no more than sixty-four mebibytes from one sender, however few items that is', () => {
+    const keepSized = (
+      text: string,
+      bytes: number,
+      fromFp = ANA
+    ): ReturnType<OfferInboxGateway['keep']> => inbox.keep({ ...arrival(text, fromFp), bytes })
+    const kept = keepSized('one', 25 * MEBI)
+    keepSized('two', 25 * MEBI)
+    expect(keepSized('three', 14 * MEBI + 1)).toEqual({ refusal: 'sender-full' })
+    expect(keepSized('three', 14 * MEBI)).toHaveProperty('id')
+    expect(keepSized('four', 1)).toEqual({ refusal: 'sender-full' })
+    expect(keepSized('theirs', 25 * MEBI, BEN)).toHaveProperty('id')
+    inbox.remove(idOf(kept), NOW)
+    expect(keepSized('five', 25 * MEBI)).toHaveProperty('id')
+  })
+
+  it('counts an item kept before sizes were written down as no bytes at all', () => {
+    const old = idOf(inbox.keep({ ...arrival('old'), bytes: 64 * MEBI }))
+    const meta = join(root, 'lan-inbox', `${old}.meta.json`)
+    writeFileSync(meta, JSON.stringify({ fromFp: ANA, digest: 'old', expiresAt: NOW + 1000 }))
+    expect(inbox.keep({ ...arrival('new'), bytes: 64 * MEBI })).toHaveProperty('id')
+  })
+
+  // The expiry is the sender's own claim: a replay stays refused a week at most.
+  it.each([
+    ['ten years away', NOW + 3650 * 24 * 3600 * 1000],
+    ['no time at all', Number.POSITIVE_INFINITY],
+    ['not a number', Number.NaN]
+  ])('remembers an item it let go of for a week, when its expiry is %s', (_what, expiresAt) => {
+    const claimed = { ...arrival('one'), expiresAt }
+    inbox.remove(idOf(inbox.keep(claimed)), NOW)
+    expect(inbox.keep({ ...claimed, now: NOW + WEEK_MS - 1 })).toEqual({ refusal: 'duplicate' })
+    expect(inbox.keep({ ...claimed, now: NOW + WEEK_MS })).toHaveProperty('id')
   })
 
   it('forgets everything one sender sent, and nothing anyone else did', () => {

@@ -17,6 +17,12 @@ export class RateLimit {
     return true
   }
 
+  // Whether a key has had its few, without counting the asking.
+  public isSpent(key: string, now: number): boolean {
+    this.prune(now)
+    return (this.hits.get(key)?.length ?? 0) >= this.limit
+  }
+
   public size(): number {
     return this.hits.size
   }

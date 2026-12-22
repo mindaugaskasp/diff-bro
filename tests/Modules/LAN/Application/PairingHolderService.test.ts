@@ -12,6 +12,7 @@ const request = frame({
 })
 const reveal = frame({ type: 'add-reveal', nonce: 'theirs' })
 const matched = frame({ type: 'add-result', result: 'matched' })
+const MINUTE = 60_000
 
 describe('PairingHolderService', () => {
   it.each([
@@ -70,6 +71,68 @@ describe('PairingHolderService', () => {
     lost.holder.receive(request, other)
     lost.holder.hangUp(other)
     expect(lost.views.at(-1)?.stage).toBe('connection-lost')
+  })
+
+  // Each unrevealed request hands out a nonce to grind the code against.
+  describe('after five requests that never kept their commitment, whoever sent them', () => {
+    const clock = { now: 0 }
+    const timed: (() => void)[] = []
+    const abandoningParty = (): ReturnType<typeof partyOf> => {
+      Object.assign(clock, { now: 0 })
+      timed.length = 0
+      let made = 0
+      return partyOf(ANA, {
+        now: () => clock.now,
+        newId: () => `request-${String((made += 1))}`,
+        timers: { set: (run) => timed.push(run), clear: () => undefined }
+      })
+    }
+    const abandon = (party: ReturnType<typeof partyOf>, how: number): void => {
+      const connection = wire(`192.168.1.${String(how + 10)}`)
+      party.holder.receive(request, connection)
+      if (how % 3 === 0) party.holder.hangUp(connection)
+      else if (how % 3 === 1)
+        party.holder.receive(frame({ type: 'add-reveal', nonce: 'other' }), connection)
+      else timed.at(-1)?.()
+      timed.length = 0
+    }
+
+    it('answers no request, from any address, until ten minutes have passed', () => {
+      const party = abandoningParty()
+      for (let how = 0; how < 5; how += 1) abandon(party, how)
+      const stranger = wire('192.168.1.99')
+      party.holder.receive(request, stranger)
+      expect(stranger.sent).toEqual([])
+      expect(stranger.seen.destroys).toBe(1)
+      expect(party.logLines.at(-1)).toBe(
+        'request from 192.168.1.99 refused: too many abandoned requests'
+      )
+      clock.now = 10 * MINUTE
+      const later = wire('192.168.1.99')
+      party.holder.receive(request, later)
+      expect(later.sent).toHaveLength(1)
+    })
+
+    it('still answers after four', () => {
+      const party = abandoningParty()
+      for (let how = 0; how < 4; how += 1) abandon(party, how)
+      const connection = wire()
+      party.holder.receive(request, connection)
+      expect(connection.sent).toHaveLength(1)
+    })
+
+    it('counts no request that kept its commitment, however it ended', async () => {
+      const party = abandoningParty()
+      for (let turn = 0; turn < 6; turn += 1) {
+        const connection = wire()
+        for (const arrived of [request, reveal, matched]) party.holder.receive(arrived, connection)
+        await party.holder.confirm(`request-${String(turn + 1)}`, false)
+        for (const run of timed.splice(0)) run()
+      }
+      const connection = wire()
+      party.holder.receive(request, connection)
+      expect(connection.sent).toHaveLength(1)
+    })
   })
 
   it('asks the allowance of a connection whose address is gone under one shared name', () => {

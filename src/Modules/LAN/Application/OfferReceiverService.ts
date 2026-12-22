@@ -32,7 +32,8 @@ export class OfferReceiverService {
     if (!opened) return 'bad-item'
     if (!senderLimit.isAllowed(fromFp, now())) return 'rate-limited'
     const receivedAt = now()
-    const kept = inbox.keep({ sealed, fromFp, now: receivedAt, expiresAt: opened.entry.expiresAt })
+    const { expiresAt } = opened.entry
+    const kept = inbox.keep({ sealed, fromFp, now: receivedAt, expiresAt, bytes: body.length })
     if ('refusal' in kept) return kept.refusal
     queueMicrotask(() => {
       notify(offerSummary({ id: kept.id, receivedAt }, opened))

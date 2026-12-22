@@ -35,8 +35,10 @@ WORKDIR /app
 
 # Match the host's npm major version: npm 10 and 11 disagree about which
 # optional/platform packages belong in package-lock.json, and a lock written
-# by one fails `npm ci` under the other. One resolver everywhere.
-RUN npm install -g npm@11
+# by one fails `npm ci` under the other. One resolver everywhere, at an exact
+# version, the one every workflow installs: a floating tag would run whatever
+# was published last on the machine that builds the release.
+RUN npm install -g npm@11.19.1
 
 # The E2E suite drives the app's own Electron (playwright's `_electron`), never
 # a bundled browser — so skip Playwright's ~400 MB Chromium/Firefox/WebKit
