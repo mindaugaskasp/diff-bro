@@ -134,6 +134,11 @@ const seededKey = (place: number): SeededKey => {
 }
 
 // `ids` are the library rows seedLibrary made.
+async function shareDiffTo(...[page, id, name]: [Page, string, string]): Promise<void> {
+  await inStores(page, `st('share').shareEntry(a)`, id)
+  await page.locator('.dialog .recipient', { hasText: name }).getByRole('checkbox').check()
+}
+
 export function dialogOpeners(ids: LibraryIds): DialogOpener[] {
   const key = seededKey(0)
   const far = seededKey(2)
@@ -170,6 +175,9 @@ export function dialogOpeners(ids: LibraryIds): DialogOpener[] {
         })
     },
     { id: 'share-diff', open: (page: Page) => inStores(page, `st('share').shareEntry(a)`, ids.id) },
+    // With someone picked the row gains its second way out: one with an address, one without.
+    { id: 'share-diff-to-ana', open: (page: Page) => shareDiffTo(page, ids.id, 'Ana Petrova') },
+    { id: 'share-diff-to-ben', open: (page: Page) => shareDiffTo(page, ids.id, 'Ben Okafor') },
     {
       id: 'share-snippet',
       open: (page: Page) => inStores(page, `st('share').shareSnippet(a)`, ids.s2)

@@ -97,8 +97,16 @@ test('a picked person who leaves the network stays picked, and a file becomes th
     await expect(benRow.getByText('Offline', { exact: true })).toBeVisible({ timeout: 20_000 })
     await expect(benRow.getByRole('checkbox')).toBeEnabled()
     await expect(benRow.getByRole('checkbox')).toBeChecked()
-    await expect(dialog.getByRole('button', { name: 'Send now' })).toBeDisabled()
     await expect(dialog.locator('.dialog-actions .btn-primary')).toHaveText('Create file…')
+    await expect(dialog.locator('.share-reason')).toHaveText('')
+    const before = await dialog.boundingBox()
+    await dialog.getByRole('button', { name: 'Send now' }).click()
+    await expect(dialog.locator('.share-reason')).toHaveText('Someone picked is offline.')
+    expect(await dialog.boundingBox()).toEqual(before)
+    const heights = await dialog
+      .locator('.dialog-actions .btn')
+      .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height))
+    expect(new Set(heights).size).toBe(1)
   } finally {
     await stop(ana, ben)
   }

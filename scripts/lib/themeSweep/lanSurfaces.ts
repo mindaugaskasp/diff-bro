@@ -59,6 +59,9 @@ const shareNearby: Surface = {
     await save.getByRole('button', { name: 'Next: choose recipient' }).click()
     await patchLan(page, { isEnabled: true, isOnline: true, peers: NEARBY_PEERS })
     await page.getByTestId('share-nearby').waitFor()
+    await page.locator('.recipients .recipient').first().getByRole('checkbox').check()
+    await page.locator('.dialog-actions').getByRole('button', { name: 'Send now' }).click()
+    await page.locator('.share-reason:not(:empty)').waitFor()
   },
   close: async (page) => {
     await page.keyboard.press('Escape')
@@ -70,7 +73,8 @@ const shareNearby: Surface = {
     name: ['.nearby-row:not(.off) .rc-name', TEXT],
     'needs update': ['.nearby-row.off .rc-net', DIM],
     'recipient name': ['.recipients .recipient .rc-name', TEXT],
-    'recipient status': ['.recipients .recipient .rc-net:not(.on)', TEXT]
+    'recipient status': ['.recipients .recipient .rc-net:not(.on)', TEXT],
+    'why a way out cannot go': ['.share-reason', TEXT]
   }
 }
 
