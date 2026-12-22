@@ -22,6 +22,7 @@ export class StorageFolderService {
     const { storage, desktop, translate } = this.ports
     const picked = await desktop.pickFolder(translate('dialog.chooseDataFolder'))
     if (picked === null || !(await this.isRestartConfirmed(picked))) return err('cancelled')
+    await this.ports.settleStores()
     return ok({ dir: storage.moveTo(picked, false) })
   }
 
@@ -31,6 +32,7 @@ export class StorageFolderService {
     const { storage } = this.ports
     const home = storage.profile()
     if (!(await this.isRestartConfirmed(home))) return err('cancelled')
+    await this.ports.settleStores()
     return ok({ dir: storage.moveTo(home, true) })
   }
 
@@ -46,7 +48,9 @@ export class StorageFolderService {
     return ok(null)
   }
 
-  public relaunch(): void {
+  // An exit skips will-quit, so what is still to land is waited for here.
+  public async relaunch(): Promise<void> {
+    await this.ports.settleStores()
     this.ports.desktop.relaunch()
   }
 

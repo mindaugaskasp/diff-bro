@@ -16,13 +16,16 @@ const props = withDefaults(
     added?: string
     vars?: readonly string[]
     tags?: readonly string[]
+    // The row's width when its list measures it; without it the line watches itself.
+    fitWidth?: number | undefined
   }>(),
-  { leadKey: '', note: '', added: '', vars: () => [], tags: () => [] }
+  { leadKey: '', note: '', added: '', vars: () => [], tags: () => [], fitWidth: undefined }
 )
 
 const { shown, more } = useTagFit({
   meta: useTemplateRef<HTMLElement>('meta'),
   tags: () => props.tags,
+  width: () => props.fitWidth,
   signature: () =>
     [props.leadKey, props.kindKey, props.note, props.added, props.vars.length, ...props.tags].join(
       '\n'

@@ -39,6 +39,9 @@ export interface VaultModule {
   readonly fileAt: (name: string) => string
   readonly settings: () => Readonly<Record<string, unknown>>
   readonly storeText: (name: 'snippets' | 'vault') => string | null
+  // Saves leave main's thread, so a quit asks whether any is still to land.
+  readonly hasUnwrittenStores: () => boolean
+  readonly settleStores: () => Promise<void>
 }
 
 export function startVault(ports: VaultPorts): VaultModule {
@@ -53,7 +56,11 @@ export function startVault(ports: VaultPorts): VaultModule {
     ports.offerBackup
   )
   const cipher = new CipherService(() => keys.key(), { seal: sealText, open: openText })
-  const folder = new StorageFolderService({ ...ports, storage })
+  const settleStores = async (): Promise<void> => {
+    await stores.settle()
+    stores.forgetSettings()
+  }
+  const folder = new StorageFolderService({ ...ports, storage, settleStores })
   return {
     routes: vaultRoutes({ cipher, stores, folder }),
     syncRoutes: [syncRoute(storedTextChannel, ({ name }) => ok(stores.text(name)))],
@@ -62,6 +69,8 @@ export function startVault(ports: VaultPorts): VaultModule {
     folder: () => storage.folder(),
     fileAt: (name) => storage.fileAt(name),
     settings: () => stores.settings(),
-    storeText: (name) => stores.text(name)
+    storeText: (name) => stores.text(name),
+    hasUnwrittenStores: () => stores.hasUnwritten(),
+    settleStores: async () => stores.settle()
   }
 }

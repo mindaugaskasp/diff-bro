@@ -6,6 +6,7 @@ function nodeIn<TEntry>(
     path,
     label,
     items: [],
+    own: new Set<TEntry>(),
     children: new Map(),
     all: new Set<TEntry>()
   }
@@ -26,6 +27,8 @@ export function isPlaced<TEntry>(
     leaf.all.add(entry)
     nodes = leaf.children
   }
-  if (leaf && !leaf.items.includes(entry)) leaf.items.push(entry)
-  return leaf !== null
+  if (leaf === null || leaf.own.has(entry)) return leaf !== null
+  leaf.own.add(entry)
+  leaf.items.push(entry)
+  return true
 }

@@ -108,3 +108,8 @@
 .ts-rows > :deep(.diff) {
   padding-left: calc((var(--depth) - 1) * var(--space-4));
 }
+/* One height for every row, so a gap can stand in for the rows not drawn. */
+.ts-rows > :deep(.row),
+.ts-rows > :deep(.diff) {
+  height: var(--row-h-2);
+}

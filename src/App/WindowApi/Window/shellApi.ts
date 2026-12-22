@@ -1,16 +1,17 @@
 import type { PreloadPorts } from '../Channel/PreloadPorts'
 
 type Told = (told: unknown) => void
+type Stop = () => void
 
 interface ShellApi {
-  readonly onAppUpdated: (listener: (version: string) => void) => void
-  readonly onMenuAction: (listener: Told) => void
-  readonly onFullScreenChange: (listener: Told) => void
-  readonly onQuickLookShow: (listener: () => void) => void
-  readonly onQuickLookDismiss: (listener: () => void) => void
-  readonly onQuickLookOpen: (listener: Told) => void
-  readonly onCliCommand: (listener: Told) => void
-  readonly onFileReading: (listener: Told) => void
+  readonly onAppUpdated: (listener: (version: string) => void) => Stop
+  readonly onMenuAction: (listener: Told) => Stop
+  readonly onFullScreenChange: (listener: Told) => Stop
+  readonly onQuickLookShow: (listener: () => void) => Stop
+  readonly onQuickLookDismiss: (listener: () => void) => Stop
+  readonly onQuickLookOpen: (listener: Told) => Stop
+  readonly onCliCommand: (listener: Told) => Stop
+  readonly onFileReading: (listener: Told) => Stop
   readonly cliReady: () => void
   readonly quickLookCapturingShortcut: (isCapturing: unknown) => void
 }
@@ -23,9 +24,8 @@ type Pushed = Pick<
 function pushedEvents(listen: PreloadPorts['listen']): Pushed {
   const heard =
     (name: string) =>
-    (listener: Told): void => {
+    (listener: Told): Stop =>
       listen(name, listener)
-    }
   return {
     onMenuAction: heard('menu:action'),
     onFullScreenChange: heard('window:fullscreen'),
@@ -42,22 +42,19 @@ function pushedEvents(listen: PreloadPorts['listen']): Pushed {
 export function shellApi({ listen, send }: PreloadPorts): ShellApi {
   return {
     ...pushedEvents(listen),
-    onAppUpdated: (listener): void => {
+    onAppUpdated: (listener) =>
       listen('app:updated', (version) => {
         listener(String(version))
-      })
-    },
-    onQuickLookShow: (listener): void => {
+      }),
+    onQuickLookShow: (listener) =>
       listen('quicklook:show', () => {
         listener()
-      })
-    },
+      }),
     // Main leaves the hide to the launcher's fade.
-    onQuickLookDismiss: (listener): void => {
+    onQuickLookDismiss: (listener) =>
       listen('quicklook:dismiss', () => {
         listener()
-      })
-    },
+      }),
     cliReady: (): void => {
       send('cli:ready', undefined)
     },

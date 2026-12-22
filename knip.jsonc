@@ -3,6 +3,8 @@
   "entry": [
     "src/App/RendererProcess/main.ts",
     "src/App/RendererProcess/quicklook.ts",
+    // A worker thread's entry: built by electron.vite.config.ts, started by path.
+    "src/App/MainProcess/Spreadsheet/xlsxWorker.ts",
     "scripts/*.ts",
     "scripts/hooks/pre*.ts",
     "tests/**/*.test.ts",

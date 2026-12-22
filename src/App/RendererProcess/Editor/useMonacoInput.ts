@@ -12,7 +12,7 @@ function followInput(input: MonacoInput, wiring: InputWiring): void {
   })
   watch(wiring.content, (text) => {
     const editor = input.current()
-    if (editor && editor.getValue() !== text) replaceKeepingUndo(editor, text)
+    if (editor && !input.isShowing(text)) replaceKeepingUndo(editor, text)
   })
   watch(wiring.language, (language) => {
     const editor = input.current()

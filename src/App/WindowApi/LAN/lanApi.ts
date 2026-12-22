@@ -1,6 +1,6 @@
 import type { ModuleApi } from '../composePreload'
 
-type Listen = (channel: string, listener: (told: unknown) => void) => void
+type Listen = (channel: string, listener: (told: unknown) => void) => () => void
 type Told = (told: unknown) => void
 
 type Calls = Pick<
@@ -21,7 +21,7 @@ type Calls = Pick<
 
 type Events = Record<
   'onLanChanged' | 'onLanPairing' | 'onLanItemArrived' | 'onLanItemsChanged' | 'onLanRevoked',
-  (listener: Told) => void
+  (listener: Told) => () => void
 >
 
 function lanCalls(modules: ModuleApi): Calls {
@@ -44,9 +44,8 @@ function lanCalls(modules: ModuleApi): Calls {
 function lanEvents(listen: Listen): Events {
   const heard =
     (channel: string) =>
-    (listener: Told): void => {
+    (listener: Told): (() => void) =>
       listen(channel, listener)
-    }
   return {
     onLanChanged: heard('lan:changed'),
     onLanPairing: heard('lan:pairing'),

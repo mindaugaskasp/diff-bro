@@ -1,5 +1,6 @@
 export interface QuickLookRow {
-  readonly kind: 'snippet' | 'command' | 'tools' | 'library' | 'label' | 'notice' | 'create'
+  readonly kind:
+    'snippet' | 'command' | 'tools' | 'library' | 'label' | 'notice' | 'more' | 'create'
   readonly id: string
   readonly name?: string
   readonly nameKey?: string

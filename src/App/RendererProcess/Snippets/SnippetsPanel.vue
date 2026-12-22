@@ -123,16 +123,18 @@ function newSnippet(): void {
         :scope="tags[0] ?? ''"
         :color-of="store.colorOf"
         :tags-of="ownTags"
+        :kept="shell.lastCreatedRowId"
         :class="{ reordering: reorder.isReordering.value }"
         @manage="$emit('manageTag', $event)"
       >
-        <template #row="{ item: entry, section }">
+        <template #row="{ item: entry, section, width }">
           <SnippetRow
             :entry="entry"
             :is-favorite="entry.favorite === true"
             :group="groupOf(entry, section)"
             :index="places.get(entry.id)"
             :section="section"
+            :fit-width="width"
           />
         </template>
       </TagTree>

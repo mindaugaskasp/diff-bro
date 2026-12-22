@@ -55,7 +55,7 @@ interface WindowApi
   readonly onRunExit: RunnerStorePorts['reports']['onExit']
   readonly copyText: CopyText
   // Main says when a newer build replaced the bundle under the running app.
-  readonly onAppUpdated: (listener: (version: string) => void) => void
+  readonly onAppUpdated: (listener: (version: string) => void) => () => void
   readonly appVersion: string
   // The tour's sample pair, contents and all; null where main has none.
   readonly demoFiles: () => Promise<
@@ -117,18 +117,18 @@ interface WindowApi
     readonly height: number
   }) => Promise<unknown>
   readonly quickLookPointer: (pointed: { readonly isOverCard: boolean }) => Promise<unknown>
-  readonly onQuickLookShow: (listener: () => void) => void
-  readonly onQuickLookDismiss: (listener: () => void) => void
+  readonly onQuickLookShow: (listener: () => void) => () => void
+  readonly onQuickLookDismiss: (listener: () => void) => () => void
   // The main window: a launcher result to open, a menu action, a terminal command.
-  readonly onQuickLookOpen: (listener: (payload: unknown) => void) => void
-  readonly onMenuAction: (listener: (action: string) => void) => void
-  readonly onCliCommand: (listener: (command: unknown) => void) => void
+  readonly onQuickLookOpen: (listener: (payload: unknown) => void) => () => void
+  readonly onMenuAction: (listener: (action: string) => void) => () => void
+  readonly onCliCommand: (listener: (command: unknown) => void) => () => void
   // Main is reading a file the window asked for.
-  readonly onFileReading: (listener: () => void) => void
+  readonly onFileReading: (listener: () => void) => () => void
   // The restored session is in place: main may release a held command.
   readonly cliReady: () => void
   // Main says each time the window enters or leaves full screen.
-  readonly onFullScreenChange: (listener: (isFullScreen: boolean) => void) => void
+  readonly onFullScreenChange: (listener: (isFullScreen: boolean) => void) => () => void
   // A file the person picks, read by legacy main: its name and text, or null
   // when the picker was closed.
   readonly openFile: (kind: string) => Promise<LegacyAnswer | null>

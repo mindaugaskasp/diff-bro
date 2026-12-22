@@ -77,6 +77,9 @@ const rowClass = (row: QuickLookRow, place: number): Record<string, boolean> => 
       <li v-else-if="row.kind === 'notice'" class="ql-notice" :data-notice="row.id">
         {{ $t(row.nameKey ?? '') }}
       </li>
+      <li v-else-if="row.kind === 'more'" class="ql-label ql-more">
+        {{ $t('common.moreMatches', { n: row.count }) }}
+      </li>
       <li
         v-else
         class="ql-res"

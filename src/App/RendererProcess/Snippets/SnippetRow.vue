@@ -31,8 +31,10 @@ const props = withDefaults(
     index?: number | undefined
     // The tag section it is listed under, whose tags the row need not repeat.
     section?: string
+    // The width its list measured for every row.
+    fitWidth?: number | undefined
   }>(),
-  { isFavorite: false, group: '', index: -1, section: '' }
+  { isFavorite: false, group: '', index: -1, section: '', fitWidth: undefined }
 )
 
 const store = useSnippetStore()
@@ -111,6 +113,7 @@ function onDragStart(dragged: DragEvent): void {
           :kind-key="kind.labelKey"
           :vars="entry.vars ?? []"
           :tags="shownTags"
+          :fit-width="fitWidth"
         />
       </span>
     </button>

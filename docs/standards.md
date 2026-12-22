@@ -658,7 +658,10 @@ export const mailHandoffChannel = defineChannel({
 - The preload forwards and does not validate; main validates. `WindowApi`
   exposes every channel in `Channel/channels.ts` as a `window.api` method
   (`channelApi`), plus a `legacy*Api` adapter per module where the renderer
-  still reads an older shape.
+  still reads an older shape. It builds them from `Channel/channelNames.ts`,
+  the same list by method and name alone, so the preload constructs no
+  schema; a channel goes in both files, and
+  `tests/App/WindowApi/Channel/channelNames.test.ts` fails when they differ.
 - A module's renderer never names `window.api`. Its store or component is
   handed a typed client (`ChannelApi` over its own channels, such as
   `MailClient`) and any port it needs, by `App/RendererProcess`.

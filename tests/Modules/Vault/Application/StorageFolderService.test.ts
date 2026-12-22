@@ -10,6 +10,7 @@ interface World {
   readonly titles: string[]
   readonly moves: [string, boolean][]
   readonly handed: string[]
+  readonly order: string[]
 }
 
 const newWorld = (): World => ({
@@ -19,7 +20,8 @@ const newWorld = (): World => ({
   questions: [],
   titles: [],
   moves: [],
-  handed: []
+  handed: [],
+  order: []
 })
 
 function portsOver(world: World): FolderPorts {
@@ -30,6 +32,7 @@ function portsOver(world: World): FolderPorts {
       fileAt: (name) => `${world.folder}/${name}`,
       moveTo: (folder, isSourceWinning): string => {
         world.moves.push([folder, isSourceWinning])
+        world.order.push('move')
         Object.assign(world, { folder })
         return folder
       }
@@ -45,7 +48,14 @@ function portsOver(world: World): FolderPorts {
       },
       openFolder: (path): void => void world.handed.push(`open ${path}`),
       selectFile: (path): void => void world.handed.push(`select ${path}`),
-      relaunch: (): void => void world.handed.push('relaunch')
+      relaunch: (): void => {
+        world.handed.push('relaunch')
+        world.order.push('relaunch')
+      }
+    },
+    settleStores: async (): Promise<void> => {
+      await Promise.resolve()
+      world.order.push('settled')
     },
     translate: (key, named) => (named ? `${key} ${JSON.stringify(named)}` : key)
   }
@@ -93,6 +103,15 @@ describe('StorageFolderService', () => {
     expect(world.moves).toEqual([['/chosen', false]])
   })
 
+  it('lets every save land before it moves the files or restarts', async () => {
+    const world = { ...newWorld(), picked: '/chosen' }
+    const service = new StorageFolderService(portsOver(world))
+    await service.choose()
+    await service.reset()
+    await service.relaunch()
+    expect(world.order).toEqual(['settled', 'move', 'settled', 'move', 'settled', 'relaunch'])
+  })
+
   it('goes back to the profile only when confirmed, and then what is in use wins', async () => {
     const world = { ...newWorld(), folder: '/chosen', pressed: 1 }
     const service = new StorageFolderService(portsOver(world))
@@ -104,13 +123,13 @@ describe('StorageFolderService', () => {
     expect(world.questions).toHaveLength(2)
   })
 
-  it('opens the folder, selects a saved-items store file, and relaunches', () => {
+  it('opens the folder, selects a saved-items store file, and relaunches', async () => {
     const world = newWorld()
     const service = new StorageFolderService(portsOver(world))
     service.reveal()
     expect(service.revealStore('vault')).toEqual({ ok: true, value: null })
     expect(service.revealStore('snippets')).toEqual({ ok: true, value: null })
-    service.relaunch()
+    await service.relaunch()
     expect(world.handed).toEqual([
       'open /profile',
       'select /profile/vault.json',

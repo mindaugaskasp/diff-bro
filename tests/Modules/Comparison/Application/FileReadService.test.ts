@@ -212,6 +212,26 @@ describe('a read that fails with something that is no error', () => {
     )
   })
 
+  it('refuses a workbook whose reader, on another thread, rejects', async () => {
+    const world = newWorld()
+    world.disk.set('/book.xlsx', XLSX)
+    const gate = new ReadGateService(paths)
+    const reads = new FileReadService({
+      gate,
+      paths,
+      files: filesOver(world),
+      desk: deskOver(world),
+      readers: {
+        ...readersOver(world),
+        workbookSheets: async (): Promise<never> => Promise.reject(new Error('took too long'))
+      }
+    })
+    gate.allow('/book.xlsx')
+    expect(await reads.read('/book.xlsx', LOUD)).toEqual(
+      err({ code: 'xlsx', name: 'book.xlsx', path: '/book.xlsx', message: 'took too long' })
+    )
+  })
+
   it('calls a workbook unreadable where its reader says nothing of why', async () => {
     const world = newWorld()
     world.disk.set('/book.xlsx', XLSX)

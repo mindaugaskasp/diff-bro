@@ -24,11 +24,12 @@
   overflow: hidden;
   pointer-events: none;
 }
+/* Out of flow: in it, every key laid the whole tool out again, result and all. */
 .hl-text {
-  position: relative;
-  flex: 1;
-  height: auto;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   resize: none;
   overflow: auto;
   border-color: var(--border);

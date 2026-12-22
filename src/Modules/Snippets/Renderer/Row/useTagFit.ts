@@ -18,6 +18,8 @@ interface FittedRow {
   readonly tags: () => readonly string[]
   // Whatever the line draws: a change in it is a reason to fit again.
   readonly signature: () => string
+  // The row's width, when its list measures it once for every row.
+  readonly width?: () => number | undefined
 }
 
 type Measure = (meta: HTMLElement) => TagRoom
@@ -41,7 +43,10 @@ export function useTagFit(
       fitted.value = fittedCount(row, measure)
     })
   }
-  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(refit) : null
+  const width = (): number | undefined => row.width?.()
+  // A list that measures its rows spares each of them an observer of its own.
+  const observer =
+    width() === undefined && typeof ResizeObserver === 'function' ? new ResizeObserver(refit) : null
   onMounted(() => {
     fitted.value = fittedCount(row, measure)
     if (row.meta.value) observer?.observe(row.meta.value)
@@ -49,7 +54,7 @@ export function useTagFit(
   onBeforeUnmount(() => {
     observer?.disconnect()
   })
-  watch(row.signature, refit)
+  watch([row.signature, width], refit)
   const shown = computed(() => row.tags().slice(0, fitted.value ?? TAGS_BEFORE_MORE))
   return { shown, more: computed(() => row.tags().length - shown.value.length) }
 }

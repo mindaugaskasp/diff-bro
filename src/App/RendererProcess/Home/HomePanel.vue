@@ -3,7 +3,9 @@ import { computed } from 'vue'
 import { namedTools } from '../../../Modules/TextTools/renderer'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
+import { MATCH_CAP } from '../../../Shared/Ui/Search/matchCap'
 import SidebarNoMatches from '../../../Shared/Ui/Sidebar/SidebarNoMatches.vue'
+import { cappedDays } from './cappedDays'
 import { homePins } from './homePins'
 import { homeRecent } from './homeRecent'
 import HomeRow from './HomeRow.vue'
@@ -48,6 +50,7 @@ const recent = computed(() =>
     translate
   })
 )
+const listed = computed(() => cappedDays(recent.value, MATCH_CAP))
 const isEmpty = computed(() => !hasPins.value && recent.value.length === 0)
 </script>
 
@@ -68,10 +71,13 @@ const isEmpty = computed(() => !hasPins.value && recent.value.length === 0)
 
     <section v-if="recent.length" class="home-block">
       <h3 class="home-head">{{ $t('homePanel.recent') }}</h3>
-      <template v-for="day in recent" :key="day.key">
+      <template v-for="day in listed.days" :key="day.key">
         <h4 class="home-day">{{ $t(day.labelKey) }}</h4>
         <HomeRow v-for="tile in day.tiles" :key="`${tile.kind}-${tile.id}`" :tile="tile" />
       </template>
+      <p v-if="listed.more" class="home-day home-more">
+        {{ $t('common.moreMatches', { n: listed.more }) }}
+      </p>
     </section>
 
     <template v-if="isEmpty">

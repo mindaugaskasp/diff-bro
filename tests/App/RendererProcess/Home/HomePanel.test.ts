@@ -141,6 +141,21 @@ describe('HomePanel, the library', () => {
     expect(useDiffStore().notice).toBe(EXPIRED_NOTICE)
   })
 
+  it('draws fifty of a search’s matches and counts the rest, in a library of a thousand', () => {
+    const entries = Array.from({ length: 1000 }, (_entry, place) =>
+      savedDiffOf(`Release ${String(place)}`, { createdAt: 1000 - place })
+    )
+    const mounted = mountHome(entries, 'release')
+    expect(mounted.findAll('.home-row')).toHaveLength(50)
+    expect(namesIn(mounted, '.home-row')[0]).toBe('Release 0')
+    expect(mounted.find('.home-more').textContent.trim()).toBe('950 more')
+  })
+
+  it('counts nothing when every match is drawn', () => {
+    const mounted = mountHome([savedDiffOf('Release')], 'release')
+    expect(mounted.findAll('.home-more')).toEqual([])
+  })
+
   it('finds by search, trimmed and in any case', () => {
     const mounted = mountHome([savedDiffOf('Release')], ' RELEASE ')
     expect(headsIn(mounted)).toEqual(['Recent'])

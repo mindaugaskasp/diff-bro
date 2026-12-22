@@ -3,6 +3,8 @@
 import { computed, useTemplateRef } from 'vue'
 import { presentOf } from '../../Kernel/presentOf'
 import AppIcon from '../Icons/AppIcon.vue'
+import type { RowViewport } from '../Row/RowViewport'
+import { useSectionRows } from '../Row/useSectionRows'
 import type { TagManaging } from './TagManaging'
 import type { TagNode } from './TagNode'
 import type { TagEntry } from './TagEntry'
@@ -13,15 +15,20 @@ const props = withDefaults(
     node: TagNode<TEntry>
     depth?: number
     sections: { isOpen: (path: string) => boolean; toggle: (path: string) => void }
+    viewport: RowViewport
+    // The id of a row to draw wherever the list is scrolled to.
+    kept?: string | null
     // The branch's colour, set once at its top.
     inherited?: string
     isStarred?: boolean
     isUntagged?: boolean
   }>(),
-  { depth: 0, inherited: '', isStarred: false, isUntagged: false }
+  { kept: null, depth: 0, inherited: '', isStarred: false, isUntagged: false }
 )
 const emit = defineEmits<{ manage: [managing: TagManaging] }>()
-defineSlots<{ row: (scope: { ['item']: TEntry; section: string }) => unknown }>()
+defineSlots<{
+  row: (scope: { ['item']: TEntry; section: string; width: number }) => unknown
+}>()
 
 const isOpen = computed(() => props.sections.isOpen(props.node.path))
 const children = computed(() => props.node.children ?? [])
@@ -29,6 +36,12 @@ const canManage = computed(() => !props.isStarred && !props.isUntagged)
 const head = useTemplateRef<HTMLElement>('head')
 const label = useTemplateRef<HTMLElement>('label')
 const more = useTemplateRef<HTMLElement>('more')
+const { lines, holding } = useSectionRows({
+  rows: useTemplateRef<HTMLElement>('rows'),
+  items: () => props.node.items,
+  viewport: props.viewport,
+  kept: () => props.kept
+})
 
 // Opens under the header, from the left edge of what was pressed.
 function manageFrom(opener: Element | null): void {
@@ -70,9 +83,27 @@ function manageFrom(opener: Element | null): void {
       <span class="ts-more-room"></span>
     </button>
     <template v-if="isOpen">
-      <ul v-if="node.items.length" class="ts-rows" :style="{ '--depth': depth + 1 }">
-        <template v-for="entry in node.items" :key="entry.id">
-          <slot name="row" :item="entry" :section="node.path" />
+      <ul
+        v-if="node.items.length"
+        ref="rows"
+        class="ts-rows"
+        :style="{ '--depth': depth + 1 }"
+        v-on="holding"
+      >
+        <template v-for="line in lines" :key="'gap' in line ? `gap-${line.from}` : line.entry.id">
+          <li
+            v-if="'gap' in line"
+            class="ts-gap"
+            aria-hidden="true"
+            :style="{ height: `${line.gap}px` }"
+          ></li>
+          <slot
+            v-else
+            name="row"
+            :item="line.entry"
+            :section="node.path"
+            :width="viewport.width.value"
+          />
         </template>
       </ul>
       <ul v-if="children.length" class="ts-children">
@@ -82,6 +113,8 @@ function manageFrom(opener: Element | null): void {
           :node="child"
           :depth="depth + 1"
           :sections="sections"
+          :viewport="viewport"
+          :kept="kept"
           :inherited="inherited"
           @manage="$emit('manage', $event)"
         >

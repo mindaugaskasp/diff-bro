@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -34,5 +34,31 @@ describe('StageDirectoryGateway', () => {
     await new StageDirectoryGateway(() => root).stage('a.txt', Buffer.from('left behind'))
     await new StageDirectoryGateway(() => root).sweep()
     expect(readdirSync(root)).toEqual([])
+  })
+
+  it('holds what it has staged to a total, the oldest copies going first', async () => {
+    const gateway = new StageDirectoryGateway(() => root, 10)
+    const staged = [
+      await gateway.stage('a.txt', Buffer.from('1234')),
+      await gateway.stage('b.txt', Buffer.from('1234')),
+      await gateway.stage('c.txt', Buffer.from('123456'))
+    ]
+    expect(staged.map((copy) => copy.ok && existsSync(copy.value))).toEqual([false, true, true])
+  })
+
+  it('still stages one copy larger than the total, alone', async () => {
+    const gateway = new StageDirectoryGateway(() => root, 2)
+    const first = await gateway.stage('a.txt', Buffer.from('1'))
+    const large = await gateway.stage('b.txt', Buffer.from('123'))
+    expect([first, large].map((copy) => copy.ok && existsSync(copy.value))).toEqual([false, true])
+  })
+
+  it('counts nothing a sweep removed against the next copy', async () => {
+    const gateway = new StageDirectoryGateway(() => root, 10)
+    await gateway.stage('a.txt', Buffer.from('12345678'))
+    await gateway.sweep()
+    const kept = await gateway.stage('b.txt', Buffer.from('12345678'))
+    const next = await gateway.stage('c.txt', Buffer.from('12'))
+    expect([kept, next].map((copy) => copy.ok && existsSync(copy.value))).toEqual([true, true])
   })
 })

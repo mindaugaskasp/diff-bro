@@ -134,7 +134,7 @@ const CONFIGURATION: IConfiguration = {
       from: {
         orphan: true,
         path: '^src/(Modules|Shared|App)/',
-        pathNot: ['(^|/)(index|renderer|main|quicklook)\\.ts$', '\\.d\\.ts$']
+        pathNot: ['(^|/)(index|renderer|main|quicklook|xlsxWorker)\\.ts$', '\\.d\\.ts$']
       },
       to: {}
     }

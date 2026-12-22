@@ -61,11 +61,13 @@ function launcherMain(isCopyRefused = false): LauncherMain {
   const summons: (() => void)[] = []
   const dismissals: (() => void)[] = []
   const api: Partial<WindowApi> = {
-    onQuickLookShow: (listener): void => {
+    onQuickLookShow: (listener) => {
       summons.push(listener)
+      return (): void => undefined
     },
-    onQuickLookDismiss: (listener): void => {
+    onQuickLookDismiss: (listener) => {
       dismissals.push(listener)
+      return (): void => undefined
     },
     openText: () => Promise.resolve({ ok: true, value: 'echo hello' }),
     sealText: () => Promise.resolve({ ok: true, value: { iv: 'iv', data: 'sealed' } }),

@@ -29,8 +29,8 @@ function folderRoutes(folder: StorageFolderService): Route[] {
       return ok(null)
     }),
     route(revealStoreChannel, ({ name }) => folder.revealStore(name)),
-    route(relaunchAppChannel, () => {
-      folder.relaunch()
+    route(relaunchAppChannel, async () => {
+      await folder.relaunch()
       return ok(null)
     })
   ]
@@ -42,8 +42,8 @@ export function vaultRoutes({ cipher, stores, folder }: RouteDeps): Route[] {
   return [
     route(sealTextChannel, async ({ plaintext, aad }) => ok(await cipher.seal(plaintext, aad))),
     route(openTextChannel, async ({ box, aad }) => ok(await cipher.open(box, aad))),
-    route(saveStoreChannel, ({ name, contents }) => {
-      stores.keep(name, contents)
+    route(saveStoreChannel, async ({ name, contents }) => {
+      await stores.keep(name, contents)
       return ok(null)
     }),
     ...folderRoutes(folder)

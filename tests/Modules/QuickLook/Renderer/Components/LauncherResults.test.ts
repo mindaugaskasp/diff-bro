@@ -227,6 +227,15 @@ describe('LauncherResults', () => {
     expect(openMark?.innerHTML).toBe(iconHtml('chevron-down'))
   })
 
+  it('counts the matches a capped list leaves out, on a quiet row nothing chooses', () => {
+    const rows = mountRows({ results: [PLAIN, { kind: 'more', id: '__more__', count: 950 }] })
+    const more = rows.find('li.ql-more')
+    expect(textOf(more)).toBe('950 more')
+    expect(more.classList.contains('ql-res')).toBe(false)
+    more.click()
+    expect(rows.emissions('choose')).toEqual([])
+  })
+
   it('chooses a row on a single click, and ignores the second click of a double', () => {
     const rows = mountRows({ results: [SNIPPET, PLAIN] })
     const second = rows.findAll('li.ql-res')[1]
