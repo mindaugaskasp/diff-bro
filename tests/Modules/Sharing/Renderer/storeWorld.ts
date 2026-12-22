@@ -24,6 +24,8 @@ export interface World {
   readonly main: Main
   readonly notices: string[]
   readonly panels: number[]
+  // What was put on the clipboard as text; the next copy fails when told to.
+  readonly clipboard: { readonly copied: string[]; isRefusing: boolean }
 }
 
 const refuseCall = (): never => {
@@ -87,6 +89,7 @@ export function openWorld(): World {
   }
   const notices: string[] = []
   const panels: number[] = []
+  const clipboard: World['clipboard'] = { copied: [], isRefusing: false }
   const useStore = createSharingStore({
     client: clientOver(main),
     vault: {
@@ -109,8 +112,12 @@ export function openWorld(): World {
       openSaveDialog: refuseCall,
       markSaved: refuseCall,
       restore: refuseCall,
-      openKeysPanel: (): void => void panels.push(panels.length)
+      openKeysPanel: (): void => void panels.push(panels.length),
+      copyText: (text): Promise<{ ok: boolean }> => {
+        if (!clipboard.isRefusing) clipboard.copied.push(text)
+        return Promise.resolve({ ok: !clipboard.isRefusing })
+      }
     }
   })
-  return { store: useStore(), main, notices, panels }
+  return { store: useStore(), main, notices, panels, clipboard }
 }

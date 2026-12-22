@@ -9,6 +9,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { pickKeyAction } from '../../Support/keyRows.ts'
 
 // The single-key round-trip is in roundtrip.spec; this stresses the manager with an org's worth of keys.
 const KEY_COUNT = 15
@@ -114,7 +115,7 @@ test('the trusted-keys manager stays stable with 15 keys', async () => {
     expect(isScrolling).toBe(true)
 
     const target = keysPanel.locator('li.key', { hasText: 'Teammate 08' })
-    await target.getByRole('button', { name: 'Rename' }).click()
+    await pickKeyAction(page, target, 'Rename')
     await keysPanel.locator('input.inline-edit').fill('Teammate 08 — laptop')
     await keysPanel.locator('input.inline-edit').press('Enter')
     await expect(keysPanel.getByText('Teammate 08 — laptop')).toBeVisible()
@@ -125,16 +126,10 @@ test('the trusted-keys manager stays stable with 15 keys', async () => {
         .getByRole('dialog', { name: 'Remove trusted key?' })
         .getByRole('button', { name: 'Remove' })
         .click()
-    await keysPanel
-      .locator('li.key', { hasText: 'Teammate 03' })
-      .getByRole('button', { name: 'Remove' })
-      .click()
+    await pickKeyAction(page, keysPanel.locator('li.key', { hasText: 'Teammate 03' }), 'Remove…')
     await confirmRemove()
     await expect(keysPanel.locator('li.key')).toHaveCount(KEY_COUNT - 1)
-    await keysPanel
-      .locator('li.key', { hasText: 'Teammate 12' })
-      .getByRole('button', { name: 'Remove' })
-      .click()
+    await pickKeyAction(page, keysPanel.locator('li.key', { hasText: 'Teammate 12' }), 'Remove…')
     await confirmRemove()
     await expect(keysPanel.locator('li.key')).toHaveCount(KEY_COUNT - 2)
     await expect(keysPanel.getByText('Teammate 03', { exact: true })).toBeHidden()

@@ -1509,9 +1509,6 @@
       "nameExampleCom": "name{'@'}example.com",
       "nameForThisKey": "Name for this key",
       "emailAddressForThisKey": "Email address for this key",
-      "rename": "Rename",
-      "renameThisKey": "Rename this key",
-      "stopTrustingThisKey": "Stop trusting this key",
       "added": "Added"
     },
     "trustedKeysDialog": {
@@ -1649,6 +1646,7 @@
     "importedKept": "Imported \"{name}\" from {from} into External diffs — kept your current diff open; select it there to view.",
     "importedOpened": "Opened \"{name}\" from {from} — same expiry as on the sender.",
     "importedDropped": "Imported \"{name}\" from {from} — same expiry as on the sender.",
+    "fingerprintCopied": "Fingerprint copied.",
     "keySaved": "Your public key was saved. Send this file to the other person — they import it. To receive their diffs, import THEIR key (Security → Add Trusted Key).",
     "keyCopied": "Your public key was copied. Send it to the other person — they import it. To receive their diffs, import THEIR key.",
     "nowTrusting": "Now trusting \"{label}\" ({fingerprint})."
@@ -1774,6 +1772,12 @@
   },
   "trustedKeyRow": {
     "addEmail": "Add email"
+  },
+  "keyRowMenu": {
+    "rename": "Rename",
+    "editEmail": "Edit Email",
+    "copyFingerprint": "Copy Fingerprint",
+    "remove": "Remove…"
   },
   "trustedKeysDialog": {
     "searchKeys": "Search {count} keys…"

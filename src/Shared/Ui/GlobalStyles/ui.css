@@ -612,6 +612,10 @@
   outline: none;
   border-color: var(--accent);
 }
+.dialog input.invalid,
+.dialog input.invalid:focus {
+  border-color: var(--danger-border);
+}
 /* A tool panel fills its host: its boxes share the free height, its option rows
    keep their size. */
 .tool-panel {

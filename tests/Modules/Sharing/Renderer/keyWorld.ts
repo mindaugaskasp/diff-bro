@@ -39,6 +39,8 @@ export interface KeyWorld {
   readonly main: KeyMain
   readonly notices: string[]
   readonly panels: number[]
+  // What was put on the clipboard as text.
+  readonly copied: string[]
   // Holds every answer from main until the returned release is called.
   readonly hold: () => () => void
 }
@@ -171,6 +173,7 @@ export function openKeyWorld(changes: Partial<KeyMain> = {}): KeyWorld {
   const main = Object.assign(openMain(), changes)
   const notices: string[] = []
   const panels: number[] = []
+  const copied: string[] = []
   const pinia = createPinia()
   const useStore = createSharingStore({
     client: clientOver(main),
@@ -202,7 +205,11 @@ export function openKeyWorld(changes: Partial<KeyMain> = {}): KeyWorld {
       openSaveDialog: refuseCall,
       markSaved: refuseCall,
       restore: refuseCall,
-      openKeysPanel: (): void => void panels.push(panels.length)
+      openKeysPanel: (): void => void panels.push(panels.length),
+      copyText: (text): Promise<{ ok: boolean }> => {
+        copied.push(text)
+        return Promise.resolve({ ok: true })
+      }
     }
   })
   const hold = (): (() => void) => {
@@ -215,5 +222,5 @@ export function openKeyWorld(changes: Partial<KeyMain> = {}): KeyWorld {
       for (const release of releases) release()
     }
   }
-  return { store: useStore(pinia), pinia, main, notices, panels, hold }
+  return { store: useStore(pinia), pinia, main, notices, panels, copied, hold }
 }

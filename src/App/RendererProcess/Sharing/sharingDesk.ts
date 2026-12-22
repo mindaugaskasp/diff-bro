@@ -1,5 +1,6 @@
 import type { ComparisonStore } from '../../../Modules/Comparison/renderer'
 import type { SharingDesk } from '../../../Modules/Sharing/renderer'
+import { copyText } from '../Clipboard/copyText'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 
@@ -30,5 +31,6 @@ export const sharingDesk: SharingDesk = {
   openKeysPanel: (): void => {
     sidebar().setSidebarPanel('keys')
     sidebar().setSidebarCollapsed(false)
-  }
+  },
+  copyText
 }

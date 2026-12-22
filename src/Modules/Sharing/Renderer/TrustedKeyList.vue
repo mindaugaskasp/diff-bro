@@ -59,6 +59,7 @@ watch(
         @editing="emit('editing', $event)"
         @rename="store.renameTrusted(trusted.fingerprint, $event)"
         @email="store.keepEmail(trusted.fingerprint, $event)"
+        @copy="store.copyFingerprint(trusted.fingerprint)"
         @remove="store.askRemoval(trusted)"
       />
     </ul>

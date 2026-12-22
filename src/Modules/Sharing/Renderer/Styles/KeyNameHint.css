@@ -10,6 +10,9 @@
   color: var(--text);
   font-weight: 600;
 }
+.problem.invalid {
+  color: var(--danger-ink);
+}
 .count {
   margin-left: auto;
   font-variant-numeric: tabular-nums;

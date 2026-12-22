@@ -1,4 +1,5 @@
 import type { Result } from '../../../Shared/Kernel/Result'
+import type { CopyText } from '../../../Shared/Ports/CopyText'
 import type { Recipient } from './Recipient'
 
 type Fields = Readonly<Record<string, unknown>>
@@ -83,4 +84,5 @@ export interface SharingDesk {
   markSaved(): void
   restore(payload: Fields): void
   openKeysPanel(): void
+  readonly copyText: CopyText
 }
