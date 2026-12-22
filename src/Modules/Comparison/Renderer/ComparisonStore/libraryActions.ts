@@ -1,8 +1,8 @@
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { recordOf } from '../../Domain/Record/recordOf'
-import type { ComparisonStorePorts } from './ComparisonPorts'
-import type { LoadedSide } from './ComparisonState'
 import type { ComparisonSelf, LibraryActions } from './ComparisonStore'
+import type { ComparisonStorePorts } from './ComparisonStorePorts'
+import type { LoadedSide } from './LoadedSide'
 
 type Snippets = Pick<LibraryActions, 'importSnippets' | 'dropSnippets' | 'saveClipboardSnippet'>
 type Launcher = Pick<LibraryActions, 'openFromQuickLook'>

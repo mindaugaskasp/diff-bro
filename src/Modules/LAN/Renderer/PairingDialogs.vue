@@ -3,12 +3,13 @@ import { computed, onMounted } from 'vue'
 import type { CopyText } from '../../../Shared/Ports/CopyText'
 import AddCodeDialog from './AddCodeDialog.vue'
 import ConfirmCodeDialog from './ConfirmCodeDialog.vue'
-import type { LanStore, PairingShown } from './LanStore'
+import type { LanStore } from './LanStore'
 import OfferDialog from './OfferDialog.vue'
 import PairingResultDialog from './PairingResultDialog.vue'
 import RevokedDialog from './RevokedDialog.vue'
 import ShowCodeDialog from './ShowCodeDialog.vue'
 import StopSharingDialog from './StopSharingDialog.vue'
+import type { PairingShown } from './PairingShown'
 
 const props = defineProps<{ store: LanStore; copyText: CopyText }>()
 

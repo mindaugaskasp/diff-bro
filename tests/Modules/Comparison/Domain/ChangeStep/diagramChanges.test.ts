@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { diagramChanges } from '../../../../../src/Modules/Comparison/Domain/ChangeStep/diagramChanges'
-import type { GraphDiff } from '../../../../../src/Modules/Comparison/Domain/Diagram/Graph'
+import type { GraphDiff } from '../../../../../src/Modules/Comparison/Domain/Diagram/GraphDiff'
 
 const DIFF: GraphDiff = {
   nodes: [

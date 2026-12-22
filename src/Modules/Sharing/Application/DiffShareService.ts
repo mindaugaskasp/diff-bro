@@ -1,27 +1,8 @@
 import { ttlRefusal } from '../Domain/Expiry/ttlRefusal'
-import type { KeptIdentity } from '../Domain/Identity/KeptIdentity'
 import type { TrustedKey } from '../Domain/Trust/TrustedKey'
-import type { Desktop } from './Ports/Desktop'
-import type { OpenedDiff, Sealing } from './Ports/Sealing'
-import type { ShareFiles } from './Ports/ShareFiles'
-import type { RotationService } from './RotationService'
-import type { TrustStoreService } from './TrustStoreService'
-
-export interface SharePorts {
-  readonly rotation: RotationService
-  readonly trust: TrustStoreService
-  readonly sealing: Sealing
-  readonly files: ShareFiles
-  readonly desktop: Desktop
-  readonly translate: (key: string, count?: number) => string
-}
-
-export interface Sealable {
-  readonly entry: unknown
-  readonly fingerprints: unknown
-  // Passed in, not loaded here: whoever calls has already answered for it.
-  readonly identity: KeptIdentity
-}
+import type { OpenedDiff } from './Ports/Sealing'
+import type { Sealable } from './Sealable'
+import type { SharePorts } from './SharePorts'
 
 // Where the sealed file went and who it is for; that the dialog was closed;
 // or why nothing was sealed.

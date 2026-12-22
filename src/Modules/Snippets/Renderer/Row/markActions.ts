@@ -1,5 +1,6 @@
 import { rowColorId } from '../../Domain/RowColor/rowColorId'
-import type { EntryActions, SnippetSelf } from '../Library/SnippetStore'
+import type { SnippetSelf } from '../Library/SnippetStore'
+import type { EntryActions } from '../Library/EntryActions'
 
 type Marking = Pick<EntryActions, 'setSnippetColor'>
 

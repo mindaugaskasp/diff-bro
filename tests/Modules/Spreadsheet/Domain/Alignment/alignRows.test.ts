@@ -8,7 +8,7 @@ import type { EditStep } from '../../../../../src/Modules/Spreadsheet/Domain/Ali
 import { rowKey } from '../../../../../src/Modules/Spreadsheet/Domain/Alignment/rowKey'
 import { rowSignature } from '../../../../../src/Modules/Spreadsheet/Domain/Alignment/rowSignature'
 import type { SideRow } from '../../../../../src/Modules/Spreadsheet/Domain/Alignment/SideRow'
-import type { AlignedRow } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiff'
+import type { AlignedRow } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/AlignedRow'
 
 const statuses = (entries: readonly AlignedRow<unknown>[]): string[] =>
   entries.map((entry) => entry.status)

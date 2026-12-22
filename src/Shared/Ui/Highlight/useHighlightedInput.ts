@@ -1,6 +1,6 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
 import { miniLines } from './miniLines'
-import type { MiniSpan } from './miniSpans'
+import type { MiniSpan } from './MiniSpan'
 
 // An empty <div> has no height, which rides the overlay up a line for every
 // blank line in the body. A zero-width space gives the box back without

@@ -1,8 +1,9 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
 import { nextEnabledIndex } from '../../Domain/Menu/nextEnabledIndex'
-import { type TabMenuItem, tabMenuItems } from '../../Domain/Menu/tabMenuItems'
+import { tabMenuItems } from '../../Domain/Menu/tabMenuItems'
 import { type MenuKeyPress, type MenuRun, menuKeyHandler } from './menuKeyHandler'
 import { menuPlace } from './menuPlace'
+import type { TabMenuItem } from '../../Domain/Menu/TabMenuItem'
 
 interface Point {
   readonly x: number

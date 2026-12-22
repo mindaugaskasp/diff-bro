@@ -1,6 +1,11 @@
 import { classifiedRows } from './classifiedRows'
-import type { EdgeRow, Graph, GraphDiff, GraphEdge, GraphNode, GraphStatus, NodeRow } from './Graph'
+import type { Graph } from './Graph'
 import { pairRenames } from './pairRenames'
+import type { EdgeRow } from './EdgeRow'
+import type { GraphEdge } from './GraphEdge'
+import type { GraphNode } from './GraphNode'
+import type { NodeRow } from './NodeRow'
+import type { DiagramDiff } from './DiagramDiff'
 
 // Keyed on the id a node is written with, never on the one Mermaid draws
 // it under: that one advances with every parse.
@@ -22,10 +27,6 @@ const edgeChange = (was: GraphEdge, now: GraphEdge): Pick<EdgeRow, 'was'> | null
 
 const nodesOf = (graph: Graph | null): readonly GraphNode[] => graph?.nodes ?? []
 const edgesOf = (graph: Graph | null): readonly GraphEdge[] => graph?.edges ?? []
-
-export interface DiagramDiff extends GraphDiff {
-  readonly counts: Record<GraphStatus, number>
-}
 
 // Two parsed diagrams compared as graphs.
 export function diffDiagrams(before: Graph | null, after: Graph | null): DiagramDiff {

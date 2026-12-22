@@ -1,8 +1,8 @@
 import { type Ref, type ShallowRef, ref, shallowRef, watchEffect } from 'vue'
-import type { CodeSpan } from '../Domain/spansFor'
 import { tokenizedLines } from './tokenizedLines'
 import type { Tokenizer } from './Tokenizer'
 import { warmLanguage } from './warmLanguage'
+import type { CodeSpan } from '../Domain/CodeSpan'
 
 // Warming only starts the load: the editor takes a grammar in later and
 // says nothing when it lands, so the first reading of a cold language

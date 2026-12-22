@@ -7,7 +7,10 @@ import type { SavedDiff } from '../Domain/SavedDiff'
 import { openedText } from './openedText'
 import { sealedBox } from './sealedBox'
 import { untitledDiff } from './untitledDiff'
-import type { Arrival, Fields, SealActions, Self, VaultStorePorts } from './VaultStore'
+import type { SealActions, Self } from './VaultStore'
+import type { Arrival } from './Arrival'
+import type { Fields } from './Fields'
+import type { VaultStorePorts } from './VaultStorePorts'
 
 type Makers = Pick<SealActions, 'save' | 'receive' | 'keep' | 'noteKeyFailure'>
 type Openers = Pick<SealActions, 'update' | 'load'>

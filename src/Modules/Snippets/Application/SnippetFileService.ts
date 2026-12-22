@@ -4,27 +4,10 @@ import { ok } from '../../../Shared/Kernel/ok'
 import { MAX_SNIPPET_FILE_BYTES } from '../Domain/SnippetFile/maxSnippetFileBytes'
 import { SNIPPET_FILE_EXTENSION } from '../Domain/SnippetFile/snippetFileExtension'
 import { snippetFileName } from '../Domain/SnippetFile/snippetFileName'
-import type { FileKind, SnippetDesk } from './Ports/SnippetDesk'
-import type { SnippetFileStore } from './Ports/SnippetFileStore'
-import type { SnippetSealing } from './Ports/SnippetSealing'
-
-export interface SnippetFilePorts {
-  readonly desk: SnippetDesk
-  readonly files: SnippetFileStore
-  readonly sealing: SnippetSealing
-  readonly translate: (key: string) => string
-}
-
-export interface ExportAsked {
-  readonly bundle?: unknown
-  readonly passphrase?: unknown
-  readonly defaultName?: unknown
-}
-
-export interface Imported {
-  readonly bundle: unknown
-  readonly signer: string | null
-}
+import type { FileKind } from './Ports/SnippetDesk'
+import type { ExportAsked } from './ExportAsked'
+import type { Imported } from './Imported'
+import type { SnippetFilePorts } from './SnippetFilePorts'
 
 const isPassphrase = (given: unknown): given is string => typeof given === 'string' && given !== ''
 const isBundle = (given: unknown): given is object => typeof given === 'object' && given !== null

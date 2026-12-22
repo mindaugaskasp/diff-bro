@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import { relativeAge } from '../Domain/Offer/relativeAge'
-import type { LanStore, Offer } from './LanStore'
+import type { LanStore } from './LanStore'
+import type { Offer } from './Offer'
 
 const props = defineProps<{ store: LanStore; offer: Offer }>()
 

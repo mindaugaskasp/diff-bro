@@ -1,16 +1,14 @@
 import type { StoreDefinition } from 'pinia'
-import type { Comparable } from '../../Domain/Adapter/ComparisonAdapter'
 import type { ComparisonView } from '../../Domain/ViewOption/ComparisonView'
 import type { Lock } from '../../Domain/Lockfile/Lock'
-import type { FormatBanner, FormatHint } from '../../Domain/FormatHint/mergeFormatBanner'
-import type { StructureDiff } from '../../Domain/Structure/TreeRow'
-import type {
-  ComparisonSnapshot,
-  ComparisonState,
-  LoadedSide,
-  SideName,
-  SideSource
-} from './ComparisonState'
+import type { ComparisonState, SideName, SideSource } from './ComparisonState'
+import type { Comparable } from '../../Domain/Adapter/Comparable'
+import type { FormatBanner } from '../../Domain/FormatHint/FormatBanner'
+import type { FormatHint } from '../../Domain/FormatHint/FormatHint'
+import type { StructureDiff } from '../../Domain/Structure/StructureDiff'
+import type { ComparisonSnapshot } from './ComparisonSnapshot'
+import type { LoadedSide } from './LoadedSide'
+import type { OutletActions } from './OutletActions'
 
 export interface SideReaders {
   isReady: () => boolean
@@ -116,19 +114,6 @@ export interface FormatActions {
   formatBoth: () => void
   dismissFormatHint: (side: SideName) => void
   dismissFormatHints: (sides: readonly SideName[]) => void
-}
-
-export interface OutletActions {
-  copyDiff: () => Promise<void>
-  copyDiffAsFile: () => Promise<void>
-  copySide: (side: SideName) => Promise<void>
-  patchedSides: () => Promise<{ left: LoadedSide; right: LoadedSide } | null>
-  exportDiff: () => Promise<void>
-  // The changes of a grid as CSV text, and how many there are.
-  exportChangeRegister: (register: {
-    readonly count: number
-    readonly text: string
-  }) => Promise<void>
 }
 
 // A way of showing a comparison that the reader turns on or off.

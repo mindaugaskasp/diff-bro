@@ -2,11 +2,11 @@ import { CellDisplayFormatter } from '../Domain/NumberFormat/CellDisplayFormatte
 import { CellMetaFactory } from '../Domain/Xlsx/CellMetaFactory'
 import { InflationPolicy } from '../Domain/Xlsx/InflationPolicy'
 import { isWorkbookPart } from '../Domain/Xlsx/isWorkbookPart'
-import { READER_DEFAULTS, type ReaderLimits } from '../Domain/Xlsx/readerDefaults'
+import { READER_DEFAULTS } from '../Domain/Xlsx/readerDefaults'
 import { rejectDoctype } from '../Domain/Xlsx/rejectDoctype'
 import { RelationshipsParser } from '../Domain/Xlsx/RelationshipsParser'
 import { SharedStringsParser } from '../Domain/Xlsx/SharedStringsParser'
-import type { Sheet, SheetGrid, Workbook } from '../Domain/Sheet/Sheet'
+import type { Sheet, Workbook } from '../Domain/Sheet/Sheet'
 import { SheetParser } from '../Domain/Xlsx/SheetParser'
 import { StylesParser } from '../Domain/Xlsx/StylesParser'
 import { WorkbookPartParser } from '../Domain/Xlsx/WorkbookPartParser'
@@ -14,6 +14,8 @@ import { XlsxError } from '../Domain/Xlsx/XlsxError'
 import type { XmlSink } from '../Domain/Xlsx/XmlSink'
 import type { ArchiveInflater } from './Ports/ArchiveInflater'
 import type { XmlScanner } from './Ports/XmlScanner'
+import type { ReaderLimits } from '../Domain/Xlsx/ReaderLimits'
+import type { SheetGrid } from '../Domain/Sheet/SheetGrid'
 
 type Parts = ReadonlyMap<string, Uint8Array>
 

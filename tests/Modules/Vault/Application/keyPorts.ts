@@ -1,6 +1,6 @@
 import type { KeyCodec } from '../../../../src/Modules/Vault/Application/Ports/KeyCodec'
-import type { KeyPorts } from '../../../../src/Modules/Vault/Application/VaultKeyService'
 import { keyCodec } from '../../../../src/Modules/Vault/Infrastructure/keyCodec'
+import type { KeyPorts } from '../../../../src/Modules/Vault/Application/KeyPorts'
 
 export interface KeyWorld {
   hasKeychain: boolean

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TOURS } from '../../../../../src/Modules/Onboarding/Domain/Tour/tours'
-import type { TourStep } from '../../../../../src/Modules/Onboarding/Domain/Tour/Tour'
 import CoachMark from '../../../../../src/Modules/Onboarding/Renderer/Components/CoachMark.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
+import type { TourStep } from '../../../../../src/Modules/Onboarding/Domain/Tour/TourStep'
 
 afterEach(() => {
   vi.restoreAllMocks()

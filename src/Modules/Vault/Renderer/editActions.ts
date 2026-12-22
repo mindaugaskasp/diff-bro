@@ -1,6 +1,7 @@
 import { movedRows } from '../../../Shared/Ui/Row/movedRows'
 import { DIFF_GROUPS } from '../Domain/diffGroups'
-import type { EditActions, Group, Self, VaultStorePorts } from './VaultStore'
+import type { EditActions, Group, Self } from './VaultStore'
+import type { VaultStorePorts } from './VaultStorePorts'
 
 type Placing = Pick<EditActions, 'reorder' | 'toggleFavorite' | 'remove'>
 type Naming = Pick<EditActions, 'setTags' | 'rename'>

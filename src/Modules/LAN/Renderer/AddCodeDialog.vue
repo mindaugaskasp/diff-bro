@@ -4,7 +4,8 @@ import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { codeBoxes } from '../Domain/Pairing/codeBoxes'
 import { normalizeCode } from '../Domain/Pairing/normalizeCode'
-import type { LanStore, PairingShown } from './LanStore'
+import type { LanStore } from './LanStore'
+import type { PairingShown } from './PairingShown'
 
 const props = defineProps<{ store: LanStore; pairing: PairingShown }>()
 

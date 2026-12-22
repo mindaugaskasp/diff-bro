@@ -1,5 +1,6 @@
 import type { RunnerClient } from '../Contract/RunnerClient'
-import type { ChoiceReply, RunnerState, Self, SettingsActions } from './RunnerStore'
+import type { ChoiceReply, Self, SettingsActions } from './RunnerStore'
+import type { RunnerState } from './RunnerState'
 
 type Changed = Extract<Extract<ChoiceReply, { ok: true }>['value'], { kind: 'changed' }>
 type Message = RunnerState['settingsMessage']

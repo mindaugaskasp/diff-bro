@@ -1,9 +1,10 @@
 import { dragIdsFrom } from '../../Domain/Drag/dragIdsFrom'
-import type { DragSource, DragTarget } from '../../Domain/Drag/DragPayload'
 import { isSecret } from '../../Domain/Secret/isSecret'
 import { setRowDragPayload } from '../../Domain/Drag/setRowDragPayload'
 import { SNIPPET_DRAG_TYPE } from '../../Domain/Drag/snippetDragType'
 import { isSnippetDragType } from './isSnippetDragType'
+import type { DragSource } from '../../Domain/Drag/DragSource'
+import type { DragTarget } from '../../Domain/Drag/DragTarget'
 
 interface Dragging {
   readonly ['dataTransfer']?: DragTarget | null

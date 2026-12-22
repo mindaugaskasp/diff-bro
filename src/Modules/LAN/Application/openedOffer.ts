@@ -1,6 +1,6 @@
 import { isValidEntry } from '../Domain/Offer/isValidEntry'
-import type { Opened } from '../Domain/Offer/Offer'
 import type { Sharing } from './Ports/Sharing'
+import type { Opened } from '../Domain/Offer/Offer'
 
 // What a sealed file opens to, or null. A header naming a sender is no proof
 // of who sealed what follows: the signer must be who it was said to be from.

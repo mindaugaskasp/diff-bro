@@ -1,4 +1,6 @@
-import type { Comparable, ComparisonAdapter, LoadedFile } from './ComparisonAdapter'
+import type { ComparisonAdapter } from './ComparisonAdapter'
+import type { Comparable } from './Comparable'
+import type { LoadedFile } from './LoadedFile'
 
 // Reads a file too large to hold. Main hands back where it is and not its
 // text, so what is compared carries the path a viewer reads windows from.

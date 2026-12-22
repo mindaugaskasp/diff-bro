@@ -1,5 +1,4 @@
-import type { Tolerance } from '../Domain/SheetDiff/SheetDiff'
-
+import type { Tolerance } from '../Domain/SheetDiff/Tolerance'
 export interface ToleranceOption {
   readonly id: string
   readonly label: string

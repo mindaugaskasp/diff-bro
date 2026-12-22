@@ -1,5 +1,5 @@
-import type { DragSource } from './DragPayload'
 import { SNIPPET_DRAG_TYPE } from './snippetDragType'
+import type { DragSource } from './DragSource'
 
 // A comparison has two sides, and an id is a uuid. Both caps are there so a
 // crafted drag cannot make the app open an unbounded list of anything.

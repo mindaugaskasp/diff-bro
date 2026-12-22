@@ -3,15 +3,7 @@ import type { Reader } from '../Application/Ports/Reader'
 import { matchingNames } from '../Domain/Completion/matchingNames'
 import type { Term } from '../Domain/Terminal/Term'
 import { termOf } from '../Domain/Terminal/termOf'
-
-export interface Streams {
-  // Asked late: reading the names parses the whole library, and a piped run
-  // never reaches the question that needs them.
-  readonly names: () => string[]
-  readonly input: NodeJS.ReadableStream & { readonly isTTY?: boolean }
-  readonly output: NodeJS.WritableStream & { readonly isTTY?: boolean; readonly columns?: number }
-  readonly environment: Readonly<Record<string, string | undefined>>
-}
+import type { Streams } from './Streams'
 
 function bytesOf(chunk: string | Buffer): Buffer {
   return typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : chunk

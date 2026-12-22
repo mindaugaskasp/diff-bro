@@ -1,10 +1,8 @@
 import { type Pinia, createPinia } from 'pinia'
 import type { SnippetEntry } from '../../../../src/Modules/Snippets/Domain/Library/SnippetEntry'
 import { createSnippetStore } from '../../../../src/Modules/Snippets/Renderer/Library/createSnippetStore'
-import type {
-  SnippetStore,
-  SnippetStorePorts
-} from '../../../../src/Modules/Snippets/Renderer/Library/SnippetStore'
+import type { SnippetStore } from '../../../../src/Modules/Snippets/Renderer/Library/SnippetStore'
+import type { SnippetStorePorts } from '../../../../src/Modules/Snippets/Renderer/Library/SnippetStorePorts'
 
 export interface DialogWorld {
   readonly pinia: Pinia

@@ -1,5 +1,4 @@
-import type { DialogSize } from '../DialogSize/sanitizeSize'
-
+import type { DialogSize } from '../DialogSize/DialogSize'
 // The preferences, under the names the settings file keeps them by. They
 // are plain text on disk: nothing here is a secret.
 interface StoredSettings {

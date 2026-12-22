@@ -1,5 +1,7 @@
-import type { Graph, GraphEdge, GraphNode } from './Graph'
+import type { Graph } from './Graph'
 import { recordOf } from '../Record/recordOf'
+import type { GraphEdge } from './GraphEdge'
+import type { GraphNode } from './GraphNode'
 
 // An entity's id carries the order it was parsed in (entity-CUSTOMER-0),
 // so putting one above renumbers every one below and the whole diagram

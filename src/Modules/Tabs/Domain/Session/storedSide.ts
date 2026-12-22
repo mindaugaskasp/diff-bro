@@ -1,5 +1,4 @@
-import type { TabSide } from '../Tab/TabSnapshot'
-
+import type { TabSide } from '../Tab/TabSide'
 const textOf = (held: unknown): string | null => (typeof held === 'string' ? held : null)
 
 function gridOf(side: TabSide): Pick<TabSide, 'kind' | 'sheets'> | null {

@@ -8,11 +8,12 @@ import { choiceRoutes } from './Infrastructure/choiceRoutes'
 import { DISK_FILES } from './Infrastructure/diskFiles'
 import type { NativeDialogs } from './Infrastructure/NativeDialogs'
 import { NODE_CHILD_PROCESSES } from './Infrastructure/nodeChildProcesses'
-import { type Finding, ProgramFinderGateway } from './Infrastructure/ProgramFinderGateway'
+import { ProgramFinderGateway } from './Infrastructure/ProgramFinderGateway'
 import { ProgramRunnerGateway } from './Infrastructure/ProgramRunnerGateway'
 import { RunnerDialogsGateway } from './Infrastructure/RunnerDialogsGateway'
 import { RunnerSettingsGateway } from './Infrastructure/RunnerSettingsGateway'
 import { runRoutes } from './Infrastructure/runRoutes'
+import type { Finding } from './Infrastructure/Finding'
 
 export type { Audience } from './Application/Ports/Audience'
 

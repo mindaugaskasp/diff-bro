@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type Ref, createApp, h, nextTick, ref } from 'vue'
-import type { TagRoom } from '../../../../../src/Modules/Snippets/Domain/Tag/fittingTagCount'
 import { useTagFit } from '../../../../../src/Modules/Snippets/Renderer/Row/useTagFit'
+import type { TagRoom } from '../../../../../src/Modules/Snippets/Domain/Tag/TagRoom'
 
 type Fit = ReturnType<typeof useTagFit>
 

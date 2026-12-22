@@ -4,15 +4,7 @@ import { fillTemplate } from '../../Domain/Template/fillTemplate'
 import { parseTemplateVars } from '../../Domain/Template/parseTemplateVars'
 import { presetFills } from '../../Domain/Template/presetFills'
 import type { SnippetStore } from '../Library/SnippetStore'
-
-export interface FillDesk {
-  readonly shouldPrefillDates: () => boolean
-  readonly locale: () => string
-  readonly copyText: (text: string) => Promise<unknown>
-  readonly showNotice: (text: string) => void
-  // What the last fill-in was for.
-  readonly noteFill: (snippetId: string | null) => void
-}
+import type { FillDesk } from './FillDesk'
 
 export interface SnippetFill {
   readonly name: string

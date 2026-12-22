@@ -1,5 +1,5 @@
 import type { CardSize } from './CardSize'
-import type { Size } from './Geometry'
+import type { Size } from './Size'
 
 // Heights as the stylesheets draw them: change one there, change it here.
 const RIM = 2

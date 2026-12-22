@@ -1,6 +1,7 @@
 import { MAX_CAPTURE_SIDE } from './maxCaptureSide'
 import { MIN_CAPTURE_SIDE } from './minCaptureSide'
-import type { Rect, Size } from './Rect'
+import type { Rect } from './Rect'
+import type { Size } from './Size'
 
 const fieldOf = (held: unknown, name: string): unknown =>
   typeof held === 'object' && held !== null ? Reflect.get(held, name) : undefined

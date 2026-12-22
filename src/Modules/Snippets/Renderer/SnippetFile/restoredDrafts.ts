@@ -1,5 +1,5 @@
 import { URL_LANGUAGE } from '../../Domain/Language/urlLanguage'
-import type { NewSnippet } from '../Library/SnippetStore'
+import type { NewSnippet } from '../Library/NewSnippet'
 
 const textOr = <TFallback>(kept: unknown, fallback: TFallback): string | TFallback =>
   typeof kept === 'string' ? kept : fallback

@@ -1,16 +1,8 @@
 import type { KeyMaterial } from '../../../Shared/Kernel/KeyMaterial'
 import { VaultKeyUnavailableError } from '../Domain/VaultKeyUnavailableError'
-import type { KeyCodec } from './Ports/KeyCodec'
-import type { KeyFile } from './Ports/KeyFile'
-import type { Keychain } from './Ports/Keychain'
+import type { KeyPorts } from './KeyPorts'
 
 const PLAIN_PREFIX = 'plain:'
-
-export interface KeyPorts {
-  readonly keychain: Keychain
-  readonly file: KeyFile
-  readonly codec: KeyCodec
-}
 
 // The vault's one key. The OS keychain protects it at rest; where there is
 // none, it is kept as it is and marked plain. It never leaves main.

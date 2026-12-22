@@ -5,8 +5,9 @@ import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { useCopyFeedback } from '../../../Shared/Ui/Control/useCopyFeedback'
 import { formatCode } from '../Domain/Pairing/formatCode'
-import type { LanStore, PairingShown } from './LanStore'
+import type { LanStore } from './LanStore'
 import { useCountdown } from './useCountdown'
+import type { PairingShown } from './PairingShown'
 
 const props = defineProps<{ store: LanStore; pairing: PairingShown; copyText: CopyText }>()
 

@@ -5,8 +5,9 @@ import { positionalSteps } from './positionalSteps'
 import type { RowSides } from './RowSides'
 import { rowSignature } from './rowSignature'
 import type { SideRow } from './SideRow'
-import type { AlignChoices, AlignedRow } from '../SheetDiff/SheetDiff'
 import { TolerancePolicy } from '../Tolerance/TolerancePolicy'
+import type { AlignChoices } from '../SheetDiff/AlignChoices'
+import type { AlignedRow } from '../SheetDiff/AlignedRow'
 
 const DEFAULT_BUDGET = 4_000_000
 

@@ -10,14 +10,8 @@ import { PROPOSAL_KINDS } from '../Domain/proposalKinds'
 import { PROPOSAL_TTL_MS } from '../Domain/proposalTtlMs'
 import { openText } from './openText'
 import { sealText } from './sealText'
-
-type Fields = Readonly<Record<string, unknown>>
-
-export interface Draft {
-  readonly kind: string
-  readonly body: Fields
-  readonly now: number
-}
+import type { Draft } from './Draft'
+import type { Fields } from './Fields'
 
 function idsIn(folder: string): string[] {
   try {

@@ -10,16 +10,18 @@ import {
 } from 'vue'
 import { buildRowPlan } from '../../Domain/RowPlan/buildRowPlan'
 import { lineSpanOf } from '../../Domain/RowPlan/lineSpanOf'
-import type { RowPlan, StreamRow } from '../../Domain/RowPlan/RowPlan'
+import type { RowPlan } from '../../Domain/RowPlan/RowPlan'
 import { rowsIn } from '../../Domain/RowPlan/rowsIn'
 import type { RowWindow } from '../../../../Shared/Kernel/rowWindow'
 import { STREAM_ROW_HEIGHT } from '../../Domain/RowPlan/streamRowHeight'
 import { zoomedPx } from '../../../../Shared/Kernel/zoomedPx'
 import type { StreamClient } from '../../Contract/StreamClient'
-import type { LoadedSide, SideName } from '../ComparisonStore/ComparisonState'
+import type { SideName } from '../ComparisonStore/ComparisonState'
 import { type LineCache, createLineCache } from './createLineCache'
 import type { StreamedDiffPorts } from './StreamedDiffPorts'
 import { useVirtualRows } from '../../../../Shared/Ui/Row/useVirtualRows'
+import type { StreamRow } from '../../Domain/RowPlan/StreamRow'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
 
 // Main refuses a wider request rather than clamping it: see maxWindowRows.
 const MAX_REQUEST_ROWS = 400

@@ -1,5 +1,5 @@
 import type { LineScan } from './LineScan'
-import type { Syntax } from './syntaxOf'
+import type { Syntax } from './Syntax'
 
 // The string or comment a position sits in.
 interface Inside {

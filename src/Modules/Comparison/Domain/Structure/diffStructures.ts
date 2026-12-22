@@ -1,6 +1,7 @@
 import { compareTrees } from './compareTrees'
 import { MAX_TREE_ROWS } from './maxTreeRows'
-import type { StructureDiff, TreeRow } from './TreeRow'
+import type { TreeRow } from './TreeRow'
+import type { StructureDiff } from './StructureDiff'
 
 // Two parsed documents as the tree of what differs. Both were read into
 // plain trees first, so key order and formatting are gone before anything

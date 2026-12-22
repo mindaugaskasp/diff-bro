@@ -4,12 +4,10 @@ import type { VaultClient } from '../../../../src/Modules/Vault/Contract/VaultCl
 import { openText } from '../../../../src/Modules/Vault/Infrastructure/openText'
 import { sealText } from '../../../../src/Modules/Vault/Infrastructure/sealText'
 import { createVaultStore } from '../../../../src/Modules/Vault/Renderer/createVaultStore'
-import type {
-  Fields,
-  VaultSharing,
-  VaultStore
-} from '../../../../src/Modules/Vault/Renderer/VaultStore'
+import type { VaultStore } from '../../../../src/Modules/Vault/Renderer/VaultStore'
 import { ok } from '../../../../src/Shared/Kernel/ok'
+import type { Fields } from '../../../../src/Modules/Vault/Renderer/Fields'
+import type { VaultSharing } from '../../../../src/Modules/Vault/Renderer/VaultSharing'
 
 const HOUR_MS = 3_600_000
 

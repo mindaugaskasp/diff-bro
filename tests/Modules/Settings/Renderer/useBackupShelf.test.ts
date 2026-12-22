@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import type { BackupCopy } from '../../../../src/Modules/Settings/Domain/Backup/BackupCopy'
-import type {
-  BackupShelf,
-  RestoredCounts
-} from '../../../../src/Modules/Settings/Renderer/BackupShelf'
+import type { BackupShelf } from '../../../../src/Modules/Settings/Renderer/BackupShelf'
 import { useBackupShelf } from '../../../../src/Modules/Settings/Renderer/useBackupShelf'
 import { mountedIn } from '../../../Shared/Ui/mountedIn'
+import type { RestoredCounts } from '../../../../src/Modules/Settings/Renderer/RestoredCounts'
 
 const settle = async (): Promise<void> => {
   await nextTick()

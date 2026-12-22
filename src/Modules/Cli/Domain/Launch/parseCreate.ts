@@ -1,8 +1,8 @@
-import type { Launch } from './Command'
 import { isInteractiveFlag } from './isInteractiveFlag'
 import { parseSnippetFlags } from './parseSnippetFlags'
 import { snippetTail } from './snippetTail'
 import type { Translate } from './Translate'
+import type { Launch } from './Launch'
 
 // One verb: with the interactive switch it asks in the terminal, without it the
 // empty editor opens. Null for a noun it does not make.

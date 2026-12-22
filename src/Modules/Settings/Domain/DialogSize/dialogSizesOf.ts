@@ -1,4 +1,5 @@
-import { type DialogSize, sanitizeSize } from './sanitizeSize'
+import { sanitizeSize } from './sanitizeSize'
+import type { DialogSize } from './DialogSize'
 
 // The sizes dialogs were left at, by the name of each; one that is no
 // size is left out.

@@ -1,11 +1,6 @@
 import type { PrismToken } from 'prismjs/components/prism-core'
 import { prism } from './prism'
-
-export interface MiniSpan {
-  readonly text: string
-  // One of the five roles the --syn-* tokens paint, or '' for plain.
-  readonly role: string
-}
+import type { MiniSpan } from './MiniSpan'
 
 // Snippet language ids are Monaco's; a few differ from Prism's.
 const GRAMMARS: ReadonlyMap<string, string> = new Map([

@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { OfferService } from '../../../../src/Modules/LAN/Application/OfferService'
-import type {
-  Connection,
-  ConnectionHandlers
-} from '../../../../src/Modules/LAN/Application/Ports/Connection'
+import type { Connection } from '../../../../src/Modules/LAN/Application/Ports/Connection'
 import { FRAME_LIMITS } from '../../../../src/Modules/LAN/Domain/Frame/frameLimits'
 import { frameCrypto } from '../../../../src/Modules/LAN/Infrastructure/FrameCrypto/frameCrypto'
 import { ANA, BEN, NOW, comparison, inboxOf, newKeys, newWorld, sharingOver, wire } from '../fakes'
+import type { ConnectionHandlers } from '../../../../src/Modules/LAN/Application/Ports/ConnectionHandlers'
 
 const own = newKeys()
 const ana = newKeys()

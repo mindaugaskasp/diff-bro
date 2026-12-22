@@ -1,21 +1,5 @@
-export interface FormatHint {
-  readonly kind: 'json' | 'xml'
-  readonly isValid: boolean
-  readonly line?: number | undefined
-  readonly column?: number | undefined
-  readonly error?: string | undefined
-}
-
-export interface FormatBanner {
-  readonly message: string
-  // Nothing here can be formatted: it is shown as a fault.
-  readonly isInvalid: boolean
-  readonly canFormatBoth: boolean
-  readonly formatSide: 'left' | 'right' | null
-  readonly formatLabel: string
-  readonly dismissSides: ('left' | 'right')[]
-}
-
+import type { FormatBanner } from './FormatBanner'
+import type { FormatHint } from './FormatHint'
 type Translate = (key: string, named?: Readonly<Record<string, unknown>>) => string
 
 interface Shown {

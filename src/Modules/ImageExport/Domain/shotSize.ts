@@ -1,5 +1,4 @@
-import type { Size } from './Rect'
-
+import type { Size } from './Size'
 const BYTES_A_PIXEL = 4
 
 const isSizeOf = (byteLength: number, size: Size): boolean =>

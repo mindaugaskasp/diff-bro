@@ -1,7 +1,7 @@
 import type { LineScan } from './LineScan'
 import { NO_LINE } from './noLine'
 import { type Carried, scanLine } from './scanLine'
-import type { Syntax } from './syntaxOf'
+import type { Syntax } from './Syntax'
 
 function scansOf(text: string, syntax: Syntax): LineScan[] {
   const scans = [NO_LINE]

@@ -1,6 +1,6 @@
-import type { Library } from '../Domain/Progress/OnboardingState'
-import type { DiagramExamples, TourSample } from './OnboardingStore'
-
+import type { Library } from '../Domain/Progress/Library'
+import type { DiagramExamples } from './DiagramExamples'
+import type { TourSample } from './TourSample'
 export interface OnboardingPorts {
   readonly progress: {
     // The progress file, parsed; null where there is none.

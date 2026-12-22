@@ -1,28 +1,6 @@
 import type { ChangeStepRequest } from '../../../../Shared/Ports/ChangeStepRequest'
-import type { LoadedFile } from '../../Domain/Adapter/ComparisonAdapter'
-
-// A side as it was loaded, or what main said in place of one.
-export interface LoadedSide extends LoadedFile {
-  readonly name: string
-  readonly path?: string | null | undefined
-  readonly content?: unknown
-  readonly sheets?: unknown
-  // Why main could not serve the file, and its wording where it has one.
-  readonly error?: string | undefined
-  readonly message?: string | undefined
-  // The snippet a side came from.
-  readonly snippetId?: string | undefined
-  // The app reformatted it: what the file held then is kept beside it, as
-  // what a change on disk is measured against.
-  readonly ['edited']?: boolean | undefined
-  readonly diskContent?: unknown
-}
-
-// A file in a pasted side. One carried over from the comparison is kept
-// whole, so it compares linked to its snippet or its place on disk.
-export interface PasteFile extends LoadedSide {
-  readonly isCarried?: boolean | undefined
-}
+import type { LoadedSide } from './LoadedSide'
+import type { PasteFile } from './PasteFile'
 
 // A path still to be read, or a file main has read already.
 export type SideSource = string | LoadedSide
@@ -32,22 +10,6 @@ export type SideName = 'left' | 'right'
 interface PendingPick {
   readonly side: SideName
   readonly file: LoadedSide
-}
-
-// What a saved diff holds, under the names a saved file keeps them by.
-export interface ComparisonSnapshot {
-  readonly mode?: string | undefined
-  readonly left?: LoadedSide | null | undefined
-  readonly right?: LoadedSide | null | undefined
-  readonly pasteLeft?: string | undefined
-  readonly pasteRight?: string | undefined
-  readonly pasteLeftFile?: LoadedSide | null | undefined
-  readonly pasteRightFile?: LoadedSide | null | undefined
-  readonly pasteLeftName?: string | undefined
-  readonly pasteRightName?: string | undefined
-  readonly ['renderSideBySide']?: boolean | undefined
-  readonly ['ignoreTrimWhitespace']?: boolean | undefined
-  readonly ['semanticView']?: boolean | undefined
 }
 
 // The flags keep the names saved diffs and the views not yet converted

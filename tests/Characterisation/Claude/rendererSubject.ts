@@ -5,11 +5,11 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { firstClaudeUrl as moduleFirstClaudeUrl } from '../../../src/Modules/Claude/Domain/Link/firstClaudeUrl'
 import { isClaudeLink as moduleIsClaudeLink } from '../../../src/Modules/Claude/Domain/Link/isClaudeLink'
-import type { ClaudeStorePorts } from '../../../src/Modules/Claude/Renderer/ClaudeStore'
 import { createClaudeStore } from '../../../src/Modules/Claude/Renderer/createClaudeStore'
 import { UNDO_MS as MODULE_UNDO_MS } from '../../../src/Modules/Claude/Renderer/undoMs'
 import { SCOPES } from '../../../src/Modules/Claude/Domain/Grant/scopes'
 import { useSidebarNavKeys } from '../../../src/Shared/Ui/Keyboard/useSidebarNavKeys'
+import type { ClaudeStorePorts } from '../../../src/Modules/Claude/Renderer/ClaudeStorePorts'
 
 type Fields = Readonly<Record<string, unknown>>
 

@@ -1,6 +1,7 @@
-import type { ParsedLock, YamlParser } from './Lock'
+import type { YamlParser } from './Lock'
 import { recordOf } from '../Record/recordOf'
 import { splitPackageKey } from './splitPackageKey'
+import type { ParsedLock } from './ParsedLock'
 
 // The guard the structure comparison uses too: an alias bomb must not
 // expand.

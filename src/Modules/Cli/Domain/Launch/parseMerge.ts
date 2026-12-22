@@ -1,6 +1,6 @@
-import type { Launch } from './Command'
 import { pathsIn } from './pathsIn'
 import type { Reading } from './Reading'
+import type { Launch } from './Launch'
 
 // git hands a mergetool LOCAL REMOTE MERGED BASE, in that order. MERGED is the
 // file in the repository, the one this run may write back.

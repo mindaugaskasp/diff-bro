@@ -1,8 +1,6 @@
-import type {
-  XmlElement,
-  XmlSink,
-  XmlText
-} from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/XmlSink'
+import type { XmlSink } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/XmlSink'
+import type { XmlElement } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/XmlElement'
+import type { XmlText } from '../../../../../src/Modules/Spreadsheet/Domain/Xlsx/XmlText'
 
 type Attributes = Readonly<Record<string, string>>
 

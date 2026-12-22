@@ -1,5 +1,4 @@
-import type { Chunk } from './Ports/ProgramRunner'
-
+import type { Chunk } from './Ports/Chunk'
 export interface Batch {
   add(chunk: Chunk): void
   flush(): void

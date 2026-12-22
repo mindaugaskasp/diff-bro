@@ -1,5 +1,4 @@
-import type { Size } from './Geometry'
-
+import type { Size } from './Size'
 // The whole card: what a tool, the sheet and the shelf open at.
 const CARD: Size = { width: 760, height: 480 }
 // Air left round the card, so that it never runs edge to edge.

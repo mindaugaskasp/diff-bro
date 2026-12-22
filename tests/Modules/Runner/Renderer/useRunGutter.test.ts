@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import type { LineRange } from '../../../../src/Modules/Runner/Domain/Line/LineRange'
-import type { GutterEditor } from '../../../../src/Modules/Runner/Renderer/gutterSpot'
 import {
   type GutterOptions,
   type RunGutter,
@@ -9,6 +8,7 @@ import {
 } from '../../../../src/Modules/Runner/Renderer/useRunGutter'
 import { mountedIn } from '../../../Shared/Ui/mountedIn'
 import { type FakeEditor, gutterEditor } from './gutterEditor'
+import type { GutterEditor } from '../../../../src/Modules/Runner/Renderer/GutterEditor'
 
 interface Given {
   readonly editor: () => GutterEditor | null

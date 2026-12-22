@@ -1,7 +1,8 @@
-import type { OpenedDraft } from '../../Domain/Opening/openedFileDraft'
-import type { FilePort } from '../ComparisonStore/ComparisonPorts'
 import type { ComparisonStore } from '../ComparisonStore/ComparisonStore'
-import type { OpenChoice, OpenPrompt } from './createOpenPromptStore'
+import type { OpenChoice } from './createOpenPromptStore'
+import type { OpenedDraft } from '../../Domain/Opening/OpenedDraft'
+import type { FilePort } from '../ComparisonStore/FilePort'
+import type { OpenPrompt } from './OpenPrompt'
 
 // The tabs, as the route of opened files reaches them.
 interface OpenTabs {

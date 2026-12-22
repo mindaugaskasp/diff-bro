@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { type Ref, computed, ref } from 'vue'
 import type { ScreenRect } from '../../../../../src/Modules/Onboarding/Domain/CoachMark/ScreenRect'
 import type { Ring } from '../../../../../src/Modules/Onboarding/Domain/CoachMark/placeStep'
-import type { TourStep } from '../../../../../src/Modules/Onboarding/Domain/Tour/Tour'
 import TourLayer from '../../../../../src/Modules/Onboarding/Renderer/Components/TourLayer.vue'
 import type { CoachMarkView } from '../../../../../src/Modules/Onboarding/Renderer/useCoachMark'
 import type { TipRingView } from '../../../../../src/Modules/Onboarding/Renderer/useTipRing'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
 import { storeOf } from '../onboardingStoreOf'
+import type { TourStep } from '../../../../../src/Modules/Onboarding/Domain/Tour/TourStep'
 
 beforeEach(() => {
   setActivePinia(createPinia())

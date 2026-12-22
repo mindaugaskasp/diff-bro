@@ -1,5 +1,4 @@
-import type { SnippetFilePorts } from '../Application/SnippetFileService'
-
+import type { SnippetFilePorts } from '../Application/SnippetFilePorts'
 // What the module is lent: the dialogs, the Sharing module's sealing, and
 // the catalogue.
 export type SnippetPorts = Omit<SnippetFilePorts, 'files'>

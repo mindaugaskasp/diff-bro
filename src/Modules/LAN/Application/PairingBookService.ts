@@ -1,7 +1,8 @@
-import type { PairingRequest, Stage } from './PairingRequest'
+import type { PairingRequest } from './PairingRequest'
 import { pairingViewOf } from './pairingViewOf'
 import type { Connection } from './Ports/Connection'
 import type { PairingPorts } from './Ports/PairingPorts'
+import type { Stage } from './Stage'
 
 type Opening = Pick<PairingRequest, 'role' | 'peerFp' | 'name' | 'nonce' | 'stage'> &
   Partial<Pick<PairingRequest, 'connection' | 'peerKey' | 'commit'>>

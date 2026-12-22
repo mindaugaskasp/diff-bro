@@ -1,8 +1,8 @@
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { shouldRestoreSemantic } from '../../Domain/ViewOption/shouldRestoreSemantic'
-import type { ComparisonSnapshot } from './ComparisonState'
 import type { ComparisonSelf, KeepActions } from './ComparisonStore'
 import { restoredState } from './restoredState'
+import type { ComparisonSnapshot } from './ComparisonSnapshot'
 
 type Marking = Pick<KeepActions, 'markSaved' | 'markUnsaved' | 'swap' | 'clear'>
 type Finishing = Pick<KeepActions, 'finishSave'>

@@ -1,6 +1,6 @@
 import { inject } from 'vue'
-import type { RowReorderPart } from './RowReorder'
 import { ROW_REORDER_KEY } from './rowReorderKey'
+import type { RowReorderPart } from './RowReorderPart'
 
 // A row outside a list that reorders, in a test or the launcher, gets
 // handlers that do nothing.

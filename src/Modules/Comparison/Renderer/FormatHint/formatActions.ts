@@ -1,7 +1,8 @@
-import type { FormatHint } from '../../Domain/FormatHint/mergeFormatBanner'
-import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { LoadedSide, SideName } from '../ComparisonStore/ComparisonState'
+import type { SideName } from '../ComparisonStore/ComparisonState'
 import type { ComparisonSelf, FormatActions } from '../ComparisonStore/ComparisonStore'
+import type { FormatHint } from '../../Domain/FormatHint/FormatHint'
+import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonStorePorts'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
 
 interface Formattable {
   readonly file: LoadedSide

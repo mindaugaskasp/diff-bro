@@ -1,6 +1,5 @@
-import type { ComparisonStorePorts } from './ComparisonPorts'
-import type { LoadedSide } from './ComparisonState'
-
+import type { ComparisonStorePorts } from './ComparisonStorePorts'
+import type { LoadedSide } from './LoadedSide'
 type SideRead<TAnswer> = (side: LoadedSide) => TAnswer
 type PairRead<TSide, TAnswer> = (left: TSide, right: TSide) => TAnswer
 

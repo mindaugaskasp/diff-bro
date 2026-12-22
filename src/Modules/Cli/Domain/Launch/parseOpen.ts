@@ -1,8 +1,8 @@
-import type { Launch } from './Command'
 import { parseCompare } from './parseCompare'
 import { pathsIn } from './pathsIn'
 import type { Reading } from './Reading'
 import { sideOf } from './sideOf'
+import type { Launch } from './Launch'
 
 // No path raises what is already there; one path opens as "Open with" does.
 export function parseOpen(words: readonly string[], reading: Reading): Launch {

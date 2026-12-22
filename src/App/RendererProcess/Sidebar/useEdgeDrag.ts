@@ -1,4 +1,6 @@
 import { type Ref, onBeforeUnmount, ref } from 'vue'
+import type { EdgeDragging } from './EdgeDragging'
+import type { PointerAt } from './PointerAt'
 
 interface EdgeDrag {
   readonly width: Ref<number>
@@ -6,18 +8,6 @@ interface EdgeDrag {
   readonly widthAfter: (from: number, moved: number) => number
   // Written on release, not per frame: a drag is one decision.
   readonly keep: () => void
-}
-
-interface PointerAt {
-  readonly clientX: number
-  readonly preventDefault?: () => void
-}
-
-export interface EdgeDragging {
-  readonly resizing: Ref<boolean>
-  start: (pressed: PointerAt) => void
-  drag: (moved: PointerAt) => void
-  end: () => void
 }
 
 // Drag-to-widen from a grip on a panel's edge. The listeners go on the

@@ -1,4 +1,5 @@
-import type { ComparisonAdapter, LoadedFile } from './ComparisonAdapter'
+import type { ComparisonAdapter } from './ComparisonAdapter'
+import type { LoadedFile } from './LoadedFile'
 
 // The adapter that reads a file: the first to claim it. The order is the
 // registry's, with the one that reads anything last.

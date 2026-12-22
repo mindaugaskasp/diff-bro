@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { type Component, type VNode, h, nextTick, reactive } from 'vue'
 import * as tagSectionModule from '../../../../src/Shared/Ui/Sidebar/TagSection.vue'
-import type { TagEntry, TagNode } from '../../../../src/Shared/Ui/Sidebar/TagNode'
+import type { TagNode } from '../../../../src/Shared/Ui/Sidebar/TagNode'
 import { mountComponent } from '../mountComponent'
+import type { TagEntry } from '../../../../src/Shared/Ui/Sidebar/TagEntry'
 
 // A generic component with a required slot is no Component to the type checker.
 const isComponent = (found: unknown): found is Component =>

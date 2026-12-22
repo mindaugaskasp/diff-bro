@@ -4,10 +4,14 @@ import { columnIndexOf } from '../Formula/columnIndexOf'
 import { FORMULA_CAP } from './formulaCap'
 import { isXmlTrue } from './isXmlTrue'
 import type { PendingCell } from './PendingCell'
-import type { ReaderLimits } from './readerDefaults'
-import type { CellMetaEntry, CellValue, SheetGrid } from '../Sheet/Sheet'
 import { XlsxError } from './XlsxError'
-import type { XmlElement, XmlSink, XmlText } from './XmlSink'
+import type { XmlSink } from './XmlSink'
+import type { ReaderLimits } from './ReaderLimits'
+import type { CellMetaEntry } from '../Sheet/CellMetaEntry'
+import type { CellValue } from '../Sheet/CellValue'
+import type { SheetGrid } from '../Sheet/SheetGrid'
+import type { XmlElement } from './XmlElement'
+import type { XmlText } from './XmlText'
 
 type OpenRow = (CellValue | undefined)[]
 

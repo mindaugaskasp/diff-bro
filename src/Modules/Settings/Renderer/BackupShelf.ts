@@ -1,9 +1,5 @@
 import type { BackupCopy } from '../Domain/Backup/BackupCopy'
-
-export interface RestoredCounts {
-  readonly diffs: number
-  readonly snippets: number
-}
+import type { RestoredCounts } from './RestoredCounts'
 
 // The rolling backups main keeps. One is named by the name the shelf gave, never by a path.
 export interface BackupShelf {

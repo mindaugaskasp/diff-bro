@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import AddCodeDialog from '../../../../src/Modules/LAN/Renderer/AddCodeDialog.vue'
-import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/LanStore'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 import { ANA_FP, type LanWorld, lanWorld } from './lanStoreFake'
+import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/PairingShown'
 
 const adding = (stage: string): PairingShown => ({
   id: 'request-1',

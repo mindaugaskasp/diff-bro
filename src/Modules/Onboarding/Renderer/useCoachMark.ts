@@ -1,9 +1,9 @@
 import { type ComputedRef, computed, ref } from 'vue'
 import { type Placement, type Ring, placeStep } from '../Domain/CoachMark/placeStep'
 import type { ScreenRect } from '../Domain/CoachMark/ScreenRect'
-import type { TourStep } from '../Domain/Tour/Tour'
 import type { OnboardingStore } from './OnboardingStore'
 import { useFrameFollow } from './useFrameFollow'
+import type { TourStep } from '../Domain/Tour/TourStep'
 
 interface CoachWiring {
   readonly measure: (selector: string) => ScreenRect | null

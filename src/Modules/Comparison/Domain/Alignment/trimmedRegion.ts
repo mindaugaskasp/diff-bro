@@ -1,5 +1,5 @@
-import type { Region } from './AlignmentPart'
 import type { LineMatcher } from './lineMatcher'
+import type { Region } from './Region'
 
 export interface Trimmed {
   readonly region: Region

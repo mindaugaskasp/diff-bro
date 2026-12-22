@@ -3,22 +3,9 @@ import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import type { Header } from '../Domain/Frame/Header'
 import { askPeer } from './askPeer'
-import type { Connection, Frame } from './Ports/Connection'
-import type { FrameCrypto } from './Ports/FrameCrypto'
-import type { Network } from './Ports/Network'
-import type { PendingNotices } from './Ports/PendingNotices'
-import type { Sharing } from './Ports/Sharing'
-
-export interface RevokePorts {
-  readonly sharing: Sharing
-  readonly network: Network
-  readonly pending: PendingNotices
-  readonly crypto: FrameCrypto
-  readonly forgetOffersFrom: (fingerprint: string) => void
-  readonly onTrustChanged: () => void
-  readonly tellWindows: (channel: 'lan:itemsChanged' | 'lan:revoked', told: unknown) => void
-  readonly now: () => number
-}
+import type { Connection } from './Ports/Connection'
+import type { Frame } from './Ports/Frame'
+import type { RevokePorts } from './RevokePorts'
 
 type Fields = Readonly<Record<string, unknown>>
 

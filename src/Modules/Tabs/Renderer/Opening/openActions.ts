@@ -7,7 +7,8 @@ import { captureTab } from '../Switching/captureTab'
 import { hostTab } from './hostTab'
 import { showTab } from '../Switching/showTab'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { OpenActions, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { OpenActions } from '../Store/OpenActions'
 
 // A comparison that says nothing of the panes keeps the ones in use. Not
 // the structure view: that belongs to the comparison and is left for

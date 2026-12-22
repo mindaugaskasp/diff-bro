@@ -1,5 +1,6 @@
 import { type ComputedRef, type Ref, type StyleValue, computed, reactive } from 'vue'
-import { type DialogSize, type ResizeGrip, resizeCentered } from './resizeCentered'
+import { type ResizeGrip, resizeCentered } from './resizeCentered'
+import type { DialogSize } from './DialogSize'
 
 export interface DialogResizing {
   readonly panel: Readonly<Ref<HTMLElement | null>>

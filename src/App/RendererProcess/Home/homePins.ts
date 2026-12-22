@@ -1,9 +1,10 @@
 import { hasMatchingTag } from '../../../Modules/Snippets/renderer'
-import { type HomeEntry, homeEntryTile } from './homeEntryTile'
+import { homeEntryTile } from './homeEntryTile'
 import { homeEntryWords } from './homeEntryWords'
 import type { HomeEntryTile, HomeTile } from './HomeTile'
 import { type HomeTool, homeToolTile } from './homeToolTile'
 import { isHomeMatch } from './isHomeMatch'
+import type { HomeEntry } from './HomeEntry'
 
 const MAX_PINS = 6
 

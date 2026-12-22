@@ -4,17 +4,7 @@ import { isNewTour } from './isNewTour'
 import type { OnboardingState } from '../Progress/OnboardingState'
 import type { Tour } from './Tour'
 import { tourStatus } from './tourStatus'
-
-export interface TourRow {
-  readonly id: string
-  readonly nameKey: string
-  readonly summaryKey: string
-  readonly hue: string
-  readonly icon: string
-  readonly steps: number
-  readonly isDone: boolean
-  readonly isNew: boolean
-}
+import type { TourRow } from './TourRow'
 
 type State = Pick<OnboardingState, 'tours' | 'known'>
 

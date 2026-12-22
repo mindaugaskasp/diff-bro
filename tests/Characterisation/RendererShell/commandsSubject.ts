@@ -1,9 +1,3 @@
-// The one file that knows where the renderer's command surface lives: the
-// window's chrome store, the command registry and the launches main forwards,
-// the in-app menus, the palette's flat list and the composable that hands the
-// registry its stores. The suites beside it are frozen through the
-// conversion; only these bindings move.
-import type { AppMenuSection } from '../../../src/App/RendererProcess/AppMenu/AppMenuEntry'
 import { buildMenus as ownMenus } from '../../../src/App/RendererProcess/AppMenu/buildMenus'
 import { commandActions as ownActions } from '../../../src/App/RendererProcess/Command/commandActions'
 import type { CommandStores } from '../../../src/App/RendererProcess/Command/CommandStores'
@@ -14,6 +8,7 @@ import { runCommand as ownRun } from '../../../src/App/RendererProcess/Command/r
 import { SIDEBAR_NOTICE_MS as OWN_NOTICE_MS } from '../../../src/App/RendererProcess/Window/sidebarNoticeMs'
 import { useCommands as ownUseCommands } from '../../../src/App/RendererProcess/Command/useCommands'
 import { useUiStore } from '../../../src/App/RendererProcess/Window/useUiStore'
+import type { AppMenuSection } from '../../../src/App/RendererProcess/AppMenu/AppMenuSection'
 
 export const MOVED_ROW_MS: number = OWN_MOVED_MS
 export const SIDEBAR_NOTICE_MS: number = OWN_NOTICE_MS

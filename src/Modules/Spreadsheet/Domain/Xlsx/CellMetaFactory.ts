@@ -2,9 +2,10 @@ import type { CellDisplayFormatter } from '../NumberFormat/CellDisplayFormatter'
 import { FORMULA_CAP } from './formulaCap'
 import { isTemporalFormat } from '../NumberFormat/isTemporalFormat'
 import type { PendingCell } from './PendingCell'
-import type { CellMeta, CellValue } from '../Sheet/Sheet'
 import { shiftFormula } from '../Formula/shiftFormula'
 import { toR1C1 } from '../Formula/toR1C1'
+import type { CellMeta } from '../Sheet/CellMeta'
+import type { CellValue } from '../Sheet/CellValue'
 
 interface MasterFormula {
   readonly text: string

@@ -2,10 +2,11 @@ import { ConflictAnswerService } from '../../../../src/Modules/Merge/Application
 import { ConflictWalkService } from '../../../../src/Modules/Merge/Application/ConflictWalkService'
 import { MergeLaunchService } from '../../../../src/Modules/Merge/Application/MergeLaunchService'
 import { MergeRunService } from '../../../../src/Modules/Merge/Application/MergeRunService'
-import type { Git, Ran } from '../../../../src/Modules/Merge/Application/Ports/Git'
+import type { Git } from '../../../../src/Modules/Merge/Application/Ports/Git'
 import type { MergeFiles } from '../../../../src/Modules/Merge/Application/Ports/MergeFiles'
 import { StagesService } from '../../../../src/Modules/Merge/Application/StagesService'
 import { HARDENING } from '../../../../src/Modules/Merge/Domain/Git/hardening'
+import type { Ran } from '../../../../src/Modules/Merge/Application/Ports/Ran'
 
 export const ROOT = '/repo'
 export const CONFLICT = 'top\n<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> feature\nbottom\n'

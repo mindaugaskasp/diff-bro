@@ -1,5 +1,5 @@
-import type { Arrival, Fields } from './VaultStore'
-
+import type { Arrival } from './Arrival'
+import type { Fields } from './Fields'
 const fieldsOf = (given: unknown): Fields =>
   typeof given === 'object' && given !== null ? { ...given } : {}
 

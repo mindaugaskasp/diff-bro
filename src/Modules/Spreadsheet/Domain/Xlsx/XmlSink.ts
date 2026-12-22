@@ -1,15 +1,5 @@
-export interface XmlElement {
-  readonly name: string
-  // As written in the file, entities undecoded.
-  attribute(key: string): string | undefined
-  decodedAttribute(key: string): string | undefined
-}
-
-export interface XmlText {
-  readonly raw: string
-  decode(): string
-}
-
+import type { XmlElement } from './XmlElement'
+import type { XmlText } from './XmlText'
 export interface XmlSink {
   open?(element: XmlElement): void
   text?(chunk: XmlText): void

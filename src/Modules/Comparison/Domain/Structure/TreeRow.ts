@@ -16,10 +16,3 @@ export interface TreeRow {
   readonly leftType?: string
   readonly rightType?: string
 }
-
-export interface StructureDiff {
-  readonly rows: TreeRow[]
-  // Rows past the cap: counted, and not handed back.
-  readonly hiddenCount: number
-  readonly stats: { added: number; removed: number; changed: number }
-}

@@ -2,11 +2,7 @@ import { createDecipheriv, createPrivateKey, createPublicKey, diffieHellman } fr
 import type { SealedFile } from '../../Domain/Sealing/SealedFile'
 import type { WrappedKey } from '../../Domain/Sealing/WrappedKey'
 import { sealBindings } from './sealBindings'
-
-export interface Reader {
-  readonly priv: { readonly box: string }
-  readonly pub: { readonly fingerprint: string }
-}
+import type { Reader } from './Reader'
 
 export interface Envelope {
   readonly payload: unknown

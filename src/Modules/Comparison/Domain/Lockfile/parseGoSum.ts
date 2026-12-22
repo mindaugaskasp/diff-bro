@@ -1,5 +1,5 @@
-import type { LockPackage, ParsedLock } from './Lock'
-
+import type { LockPackage } from './LockPackage'
+import type { ParsedLock } from './ParsedLock'
 // go.sum: two lines a module, one for the zip and one for its go.mod. The
 // module is what changed; the pair of hashes is not.
 function moduleOf(line: string): LockPackage | null {

@@ -2,17 +2,7 @@ import { rowTags } from '../../../Modules/Comparison/renderer'
 import { languageOf, ownTags } from '../../../Modules/Snippets/renderer'
 import { rowKind } from '../../../Shared/Ui/Row/rowKind'
 import type { HomeEntryKind, HomeEntryTile } from './HomeTile'
-
-export interface HomeEntry {
-  readonly id?: string
-  readonly name: string
-  readonly format?: string | null
-  readonly language?: string
-  readonly detected?: string
-  readonly tags?: readonly string[]
-  readonly createdAt?: number
-  readonly updatedAt?: number | undefined
-}
+import type { HomeEntry } from './HomeEntry'
 
 const KIND_KEY = {
   diff: 'homePanel.kind.diff',

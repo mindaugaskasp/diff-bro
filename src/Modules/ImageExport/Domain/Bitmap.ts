@@ -1,5 +1,4 @@
-import type { Size } from './Rect'
-
+import type { Size } from './Size'
 // A picture as raw rows of four bytes a pixel, top to bottom, in device
 // pixels.
 export interface Bitmap extends Size {

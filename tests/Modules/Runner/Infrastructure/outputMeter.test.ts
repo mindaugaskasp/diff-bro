@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Chunk } from '../../../../src/Modules/Runner/Application/Ports/ProgramRunner'
 import { outputMeter } from '../../../../src/Modules/Runner/Infrastructure/outputMeter'
+import type { Chunk } from '../../../../src/Modules/Runner/Application/Ports/Chunk'
 
 describe('outputMeter', () => {
   it('passes nothing on once the limit is used up, and says so once', () => {

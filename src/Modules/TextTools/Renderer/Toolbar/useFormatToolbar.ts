@@ -3,8 +3,8 @@ import { applyJiraAction } from '../../Domain/Toolbar/applyJiraAction'
 import { applyMarkdownAction } from '../../Domain/Toolbar/applyMarkdownAction'
 import { JIRA_ACTIONS } from '../../Domain/Toolbar/jiraActions'
 import { MARKDOWN_ACTIONS } from '../../Domain/Toolbar/markdownActions'
-import type { SelectionRange } from '../../Domain/Toolbar/TextSelection'
 import type { ToolbarAction } from '../../Domain/Toolbar/ToolbarAction'
+import type { SelectionRange } from '../../Domain/Toolbar/SelectionRange'
 
 type SourceEdit = (selection: SelectionRange) => SelectionRange | null
 

@@ -10,10 +10,7 @@ import { RateLimit as ModuleRateLimit } from '../../../src/Modules/LAN/Domain/Th
 import { shownPeers as moduleShownPeers } from '../../../src/Modules/LAN/Domain/Peer/shownPeers'
 import { announcementsFrom as moduleAnnouncementsFrom } from '../../../src/Modules/LAN/Infrastructure/Discovery/announcementsFrom'
 import { burstRunner as moduleBurstRunner } from '../../../src/Modules/LAN/Infrastructure/Discovery/burstRunner'
-import {
-  type Packet,
-  decodePacket as moduleDecodePacket
-} from '../../../src/Modules/LAN/Infrastructure/Discovery/decodePacket'
+import { decodePacket as moduleDecodePacket } from '../../../src/Modules/LAN/Infrastructure/Discovery/decodePacket'
 import { encodeAnnouncement as moduleEncodeAnnouncement } from '../../../src/Modules/LAN/Infrastructure/Discovery/encodeAnnouncement'
 import { encodeFrame as moduleEncodeFrame } from '../../../src/Modules/LAN/Infrastructure/Connection/encodeFrame'
 import { encodeQuery as moduleEncodeQuery } from '../../../src/Modules/LAN/Infrastructure/Discovery/encodeQuery'
@@ -27,6 +24,7 @@ import {
 } from '../../../src/Modules/LAN/Infrastructure/PrivateAddress/privateInterfaceAddresses'
 import { reachableAt as moduleReachableAt } from '../../../src/Modules/LAN/Infrastructure/Discovery/reachableAt'
 import { readComputerName } from '../../../src/Modules/LAN/Infrastructure/Runtime/readComputerName'
+import type { Packet } from '../../../src/Modules/LAN/Infrastructure/Discovery/Packet'
 
 type Fields = Readonly<Record<string, unknown>>
 

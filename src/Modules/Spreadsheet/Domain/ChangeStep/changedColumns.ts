@@ -1,5 +1,4 @@
-import type { RowEntry } from '../SheetDiff/SheetDiff'
-
+import type { RowEntry } from '../SheetDiff/RowEntry'
 const ascending = (near: number, far: number): number => near - far
 
 // The display columns of a row's changed cells, each once; null stands for a

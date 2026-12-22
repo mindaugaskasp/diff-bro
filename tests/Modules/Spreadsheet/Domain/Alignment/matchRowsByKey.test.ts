@@ -5,12 +5,10 @@ import {
   matchRowsByKey
 } from '../../../../../src/Modules/Spreadsheet/Domain/Alignment/matchRowsByKey'
 import type { SideRow } from '../../../../../src/Modules/Spreadsheet/Domain/Alignment/SideRow'
-import type { CellValue } from '../../../../../src/Modules/Spreadsheet/Domain/Sheet/Sheet'
-import type {
-  Rows,
-  Tolerance
-} from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiff'
+import type { Rows } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiff'
 import { TolerancePolicy } from '../../../../../src/Modules/Spreadsheet/Domain/Tolerance/TolerancePolicy'
+import type { CellValue } from '../../../../../src/Modules/Spreadsheet/Domain/Sheet/CellValue'
+import type { Tolerance } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/Tolerance'
 
 const keyedByFirstColumn = (rows: Rows): SideRow<CellValue>[] =>
   rows.map((row, index) => ({ index, compared: row, shown: row, key: compositeKey(row, [0]) }))

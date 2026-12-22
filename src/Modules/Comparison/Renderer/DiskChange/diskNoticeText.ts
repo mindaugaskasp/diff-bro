@@ -1,5 +1,5 @@
 import { t } from '../../../../Shared/Ui/Locale/t'
-import type { Moved } from './reloadedSlot'
+import type { Moved } from './Moved'
 
 function partText(names: readonly string[], keys: readonly [one: string, many: string]): string {
   const [only] = names

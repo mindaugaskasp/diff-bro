@@ -1,5 +1,6 @@
-import { type CodeSpan, spansFor } from '../Domain/spansFor'
+import { spansFor } from '../Domain/spansFor'
 import type { Tokenizer } from './Tokenizer'
+import type { CodeSpan } from '../Domain/CodeSpan'
 
 export interface TokenizedLines {
   readonly lines: CodeSpan[][]

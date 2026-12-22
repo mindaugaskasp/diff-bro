@@ -1,5 +1,5 @@
-import type { Region } from './AlignmentPart'
 import type { LineMatcher } from './lineMatcher'
+import type { Region } from './Region'
 
 // The longest common subsequence of a region's two sides, as the table of
 // its suffixes: cell (row, column) holds the length from there to the end.

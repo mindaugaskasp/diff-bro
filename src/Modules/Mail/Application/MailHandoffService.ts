@@ -8,19 +8,8 @@ import { type KeyMessage, keyMessage } from '../Domain/keyMessage'
 import { type MailtoError, buildMailto } from './buildMailto'
 import type { Handoff, HandoffRefusal } from './Handoff'
 import type { Addressee, HandoffPorts } from './Ports/HandoffPorts'
-
-export interface DiffHandoff {
-  readonly entry: Readonly<Record<string, unknown>>
-  readonly recipientFps: readonly string[]
-  readonly subjectTemplate?: string | undefined
-  readonly note?: string | undefined
-  readonly shouldReveal?: boolean | undefined
-}
-
-export interface KeyHandoff {
-  readonly label?: string | undefined
-  readonly shouldReveal?: boolean | undefined
-}
+import type { DiffHandoff } from './DiffHandoff'
+import type { KeyHandoff } from './KeyHandoff'
 
 interface Draft {
   readonly path: string

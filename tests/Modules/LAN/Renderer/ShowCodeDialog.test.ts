@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/LanStore'
 import ShowCodeDialog from '../../../../src/Modules/LAN/Renderer/ShowCodeDialog.vue'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 import { ANA_FP, type LanWorld, lanWorld } from './lanStoreFake'
+import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/PairingShown'
 
 const NOW = 1_700_000_000_000
 const showing = (changes: Partial<PairingShown> = {}): PairingShown => ({

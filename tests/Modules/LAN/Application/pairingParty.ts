@@ -1,13 +1,11 @@
 import { PairingAdderService } from '../../../../src/Modules/LAN/Application/PairingAdderService'
 import { PairingBookService } from '../../../../src/Modules/LAN/Application/PairingBookService'
 import { PairingHolderService } from '../../../../src/Modules/LAN/Application/PairingHolderService'
-import type { PairingView } from '../../../../src/Modules/LAN/Application/PairingRequest'
 import type { Codes } from '../../../../src/Modules/LAN/Application/Ports/Codes'
-import type {
-  Connection,
-  ConnectionHandlers
-} from '../../../../src/Modules/LAN/Application/Ports/Connection'
+import type { Connection } from '../../../../src/Modules/LAN/Application/Ports/Connection'
 import type { PairingPorts } from '../../../../src/Modules/LAN/Application/Ports/PairingPorts'
+import type { PairingView } from '../../../../src/Modules/LAN/Application/PairingView'
+import type { ConnectionHandlers } from '../../../../src/Modules/LAN/Application/Ports/ConnectionHandlers'
 
 // Codes that can be read: a nonce is its own commitment, and the code names both sides.
 const codes: Codes = {

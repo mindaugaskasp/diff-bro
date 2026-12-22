@@ -1,9 +1,10 @@
 import { TOOLS, toolAliases } from '../../../Modules/TextTools/renderer'
 import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import { t } from '../../../Shared/Ui/Locale/t'
-import type { AppMenuEntry, AppMenuSection, Dispatch } from './AppMenuEntry'
+import type { AppMenuEntry, Dispatch } from './AppMenuEntry'
 import { menuEntry } from './menuEntry'
 import { SEPARATOR } from './separator'
+import type { AppMenuSection } from './AppMenuSection'
 
 type Tool = (typeof TOOLS)[number]
 

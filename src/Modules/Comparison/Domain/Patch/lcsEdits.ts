@@ -1,5 +1,5 @@
-import type { DiffEdit, DiffSign } from './DiffLine'
-
+import type { DiffEdit } from './DiffEdit'
+import type { DiffSign } from './DiffSign'
 interface Aligned {
   readonly left: readonly string[]
   readonly right: readonly string[]

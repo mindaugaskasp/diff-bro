@@ -1,6 +1,7 @@
 import { metaKeyOf } from './metaKeyOf'
-import type { CellMeta, Sheet } from './Sheet'
+import type { Sheet } from './Sheet'
 import type { MetaIndex } from '../SheetDiff/SheetDiff'
+import type { CellMeta } from './CellMeta'
 
 const EMPTY: MetaIndex = new Map<number, CellMeta>()
 

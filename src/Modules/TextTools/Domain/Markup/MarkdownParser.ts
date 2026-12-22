@@ -1,8 +1,9 @@
-import type { Align, Block, BulletEntry } from './Block'
+import type { Align, Block } from './Block'
 import { BlockParser } from './BlockParser'
 import type { Inline } from './Inline'
 import { parseMarkdownInline } from './parseMarkdownInline'
 import { groupOf } from '../../../../Shared/Kernel/groupOf'
+import type { BulletEntry } from './BulletEntry'
 
 const HEADING = /^(#{1,6})\s+(.*)$/
 const QUOTE_LINE = /^>\s?(.*)$/

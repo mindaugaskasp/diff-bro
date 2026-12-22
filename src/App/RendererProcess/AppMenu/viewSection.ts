@@ -1,11 +1,12 @@
 import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import { t } from '../../../Shared/Ui/Locale/t'
-import type { AppMenuEntry, AppMenuSection, Dispatch } from './AppMenuEntry'
+import type { AppMenuEntry, Dispatch } from './AppMenuEntry'
 import { displayEntries } from './displayEntries'
 import { menuEntry } from './menuEntry'
 import type { MenuLook } from './MenuLook'
 import { SEPARATOR } from './separator'
 import { zoomEntries } from './zoomEntries'
+import type { AppMenuSection } from './AppMenuSection'
 
 const layoutEntries = (dispatch: Dispatch, look: MenuLook): readonly AppMenuEntry[] => [
   {

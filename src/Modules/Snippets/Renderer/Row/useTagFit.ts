@@ -8,9 +8,10 @@ import {
   ref,
   watch
 } from 'vue'
-import { type TagRoom, fittingTagCount } from '../../Domain/Tag/fittingTagCount'
+import { fittingTagCount } from '../../Domain/Tag/fittingTagCount'
 import { TAGS_BEFORE_MORE } from '../../Domain/Tag/tagsBeforeMore'
 import { tagRoomOf } from './tagRoomOf'
+import type { TagRoom } from '../../Domain/Tag/TagRoom'
 
 interface FittedRow {
   readonly meta: Readonly<Ref<HTMLElement | null>>

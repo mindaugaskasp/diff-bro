@@ -12,13 +12,11 @@ import { lineRangeFor as moduleLineRangeFor } from '../../../src/Modules/Runner/
 import { runButtonLabel as moduleRunButtonLabel } from '../../../src/Modules/Runner/Domain/Report/runButtonLabel'
 import { runDetails as moduleRunDetails } from '../../../src/Modules/Runner/Domain/Report/runDetails'
 import { runnableLines as moduleRunnableLines } from '../../../src/Modules/Runner/Domain/Line/runnableLines'
-import type { LanguageStatus as ModuleStatus } from '../../../src/Modules/Runner/Domain/Program/RunnerStatus'
 import type { RunState } from '../../../src/Modules/Runner/Domain/Report/RunState'
 import { shownVersion as moduleShownVersion } from '../../../src/Modules/Runner/Domain/Program/shownVersion'
 import { stopAfterFrom as moduleStopAfterFrom } from '../../../src/Modules/Runner/Domain/Setting/stopAfterFrom'
 import { typedPathToUse as moduleTypedPathToUse } from '../../../src/Modules/Runner/Domain/Program/typedPathToUse'
 import { createRunnerStore } from '../../../src/Modules/Runner/Renderer/createRunnerStore'
-import type { GutterEditor } from '../../../src/Modules/Runner/Renderer/gutterSpot'
 import type {
   RunnerStore as ModuleStore,
   RunnerStoreDefinition
@@ -27,6 +25,8 @@ import { useProgramField } from '../../../src/Modules/Runner/Renderer/useProgram
 import { useRunGutter } from '../../../src/Modules/Runner/Renderer/useRunGutter'
 import { useSnippetRun } from '../../../src/Modules/Runner/Renderer/useSnippetRun'
 import { useStopAfter } from '../../../src/Modules/Runner/Renderer/useStopAfter'
+import type { LanguageStatus as ModuleStatus } from '../../../src/Modules/Runner/Domain/Program/LanguageStatus'
+import type { GutterEditor } from '../../../src/Modules/Runner/Renderer/GutterEditor'
 
 type Fields = Readonly<Record<string, unknown>>
 

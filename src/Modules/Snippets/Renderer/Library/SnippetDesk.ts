@@ -1,17 +1,3 @@
-import type { Result } from '../../../../Shared/Kernel/Result'
-
-export interface Box {
-  readonly iv: string
-  readonly ['data']: string
-}
-
-// Sealing with the vault key, which is main's: a window never holds it.
-export interface Cipher {
-  readonly seal: (text: string, bound: string) => Promise<Result<Box, string>>
-  // Null is a box that does not open; an error is the key or the request.
-  readonly open: (box: Box, bound: string) => Promise<Result<string | null, string>>
-}
-
 // Saved diffs draw from the same tag registry, so a tag that goes leaves
 // them too.
 interface TaggedDiffs {

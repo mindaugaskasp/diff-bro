@@ -5,11 +5,13 @@ import { pairedColumns } from './pairedColumns'
 import { rowKey } from './rowKey'
 import type { RowSides } from './RowSides'
 import type { SideRow } from './SideRow'
-import type { CellValue, SheetRow } from '../Sheet/Sheet'
-import type { DiffChoices, MetaIndex, PairedColumn } from '../SheetDiff/SheetDiff'
+import type { MetaIndex, PairedColumn } from '../SheetDiff/SheetDiff'
 import type { SheetPair } from '../SheetDiff/SheetPair'
 import { comparableRow } from '../Tolerance/comparableRow'
 import type { TolerancePolicy } from '../Tolerance/TolerancePolicy'
+import type { CellValue } from '../Sheet/CellValue'
+import type { SheetRow } from '../Sheet/SheetRow'
+import type { DiffChoices } from '../SheetDiff/DiffChoices'
 
 type KeyOf = (row: SheetRow) => string
 

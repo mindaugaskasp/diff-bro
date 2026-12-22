@@ -1,5 +1,5 @@
-import type { EdgeRow, GraphDiff } from './Graph'
-
+import type { EdgeRow } from './EdgeRow'
+import type { GraphDiff } from './GraphDiff'
 export interface FocusedDiff extends GraphDiff {
   // Nodes left out of the picture.
   readonly hiddenCount: number

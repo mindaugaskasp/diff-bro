@@ -1,5 +1,4 @@
-import type { TagRoom } from '../../Domain/Tag/fittingTagCount'
-
+import type { TagRoom } from '../../Domain/Tag/TagRoom'
 const widthOf = (element: Element | null): number => element?.getBoundingClientRect().width ?? 0
 
 export function tagRoomOf(meta: HTMLElement): TagRoom {

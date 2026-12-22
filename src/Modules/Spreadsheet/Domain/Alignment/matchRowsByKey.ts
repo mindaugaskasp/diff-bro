@@ -2,8 +2,8 @@ import { oneSidedRow } from './oneSidedRow'
 import { pairedRow } from './pairedRow'
 import type { RowSides } from './RowSides'
 import type { SideRow } from './SideRow'
-import type { AlignedRow } from '../SheetDiff/SheetDiff'
 import type { TolerancePolicy } from '../Tolerance/TolerancePolicy'
+import type { AlignedRow } from '../SheetDiff/AlignedRow'
 
 export interface KeyedRows<TCell> {
   readonly rows: AlignedRow<TCell>[]

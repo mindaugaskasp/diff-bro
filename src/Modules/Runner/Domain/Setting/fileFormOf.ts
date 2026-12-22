@@ -1,4 +1,5 @@
-import type { LanguageSettings, RunnerSettings } from './RunnerSettings'
+import type { RunnerSettings } from './RunnerSettings'
+import type { LanguageSettings } from './LanguageSettings'
 
 function languageForm(kept: LanguageSettings): Readonly<Record<string, unknown>> {
   const { isEnabled, ...others } = kept

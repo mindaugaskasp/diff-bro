@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FrameRouterService } from '../../../../src/Modules/LAN/Application/FrameRouterService'
-import type { Connection, Frame } from '../../../../src/Modules/LAN/Application/Ports/Connection'
+import type { Connection } from '../../../../src/Modules/LAN/Application/Ports/Connection'
+import type { Frame } from '../../../../src/Modules/LAN/Application/Ports/Frame'
 
 function connection(): Connection & { readonly seen: { destroys: number } } {
   const seen = { destroys: 0 }

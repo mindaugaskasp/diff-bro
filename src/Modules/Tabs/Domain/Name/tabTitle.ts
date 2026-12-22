@@ -1,6 +1,7 @@
 import { firstLineOf } from './firstLineOf'
-import type { TabSide, TabSnapshot } from '../Tab/TabSnapshot'
+import type { TabSnapshot } from '../Tab/TabSnapshot'
 import { UNTITLED } from './untitled'
+import type { TabSide } from '../Tab/TabSide'
 
 const PASTED_TEXT = 'Pasted text'
 

@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { hasSplitPanes } from '../../Domain/ViewOption/hasSplitPanes'
 import type { ComparisonStore } from '../ComparisonStore/ComparisonStore'
-import type { LoadedSide, SideName } from '../ComparisonStore/ComparisonState'
+import type { SideName } from '../ComparisonStore/ComparisonState'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
 
 // The name of each side, at the top right of its pane: pressing one
 // replaces that side.

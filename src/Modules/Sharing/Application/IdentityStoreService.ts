@@ -1,18 +1,9 @@
 import { IdentityUnavailableError } from '../Domain/Identity/IdentityUnavailableError'
 import { KEY_FORMAT } from '../Domain/PublicKey/keyFormat'
 import type { KeptIdentity } from '../Domain/Identity/KeptIdentity'
-import type { IdentityCrypto } from './Ports/IdentityCrypto'
-import type { IdentityFiles, Kept } from './Ports/IdentityFiles'
-import type { Keychain } from './Ports/Keychain'
+import type { Kept } from './Ports/IdentityFiles'
 import { secretText } from './secretText'
-
-export interface IdentityPorts {
-  readonly keychain: Keychain
-  readonly files: IdentityFiles
-  readonly crypto: IdentityCrypto
-  // Network sharing holds the key it started with, and restarts on this.
-  readonly announceChange: () => void
-}
+import type { IdentityPorts } from './IdentityPorts'
 
 const isAbsent = (kept: Kept<unknown>): boolean => kept === 'absent'
 

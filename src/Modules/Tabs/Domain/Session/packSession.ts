@@ -1,9 +1,10 @@
 import type { DiffTab } from '../Tab/DiffTab'
 import { MAX_SESSION_BYTES } from './maxSessionBytes'
 import { MAX_TAB_BYTES } from './maxTabBytes'
-import { type LiveDocument, packedTab } from './packedTab'
+import { packedTab } from './packedTab'
 import { SESSION_VERSION } from './sessionVersion'
 import type { StoredTab } from './StoredTab'
+import type { LiveDocument } from './LiveDocument'
 
 export interface PackedSession {
   readonly version: number

@@ -1,5 +1,5 @@
-import type { LineChange } from '../Toolbar/diffLineStats'
 import { changeLine } from './changeLine'
+import type { LineChange } from '../Toolbar/LineChange'
 
 interface Step {
   readonly changes: readonly LineChange[]

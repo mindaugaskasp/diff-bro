@@ -6,7 +6,8 @@ import {
 } from '../../../Modules/Snippets/renderer'
 import { storeText } from '../Persistence/storeText'
 import { storedText } from '../Persistence/storedText'
-import { type EdgeDragging, useEdgeDrag } from '../Sidebar/useEdgeDrag'
+import { useEdgeDrag } from '../Sidebar/useEdgeDrag'
+import type { EdgeDragging } from '../Sidebar/EdgeDragging'
 
 const KEY = 'historyPanel'
 

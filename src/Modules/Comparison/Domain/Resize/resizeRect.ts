@@ -1,4 +1,5 @@
-import type { Rect, Size } from './Rect'
+import type { Rect } from './Rect'
+import type { Size } from './Size'
 
 export interface CornerDrag {
   // The rect as the drag began.

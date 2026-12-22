@@ -1,5 +1,6 @@
 import type { Language } from '../Language/Language'
-import type { LanguageSettings, RunnerSettings } from './RunnerSettings'
+import type { RunnerSettings } from './RunnerSettings'
+import type { LanguageSettings } from './LanguageSettings'
 
 export function withLanguage(
   settings: RunnerSettings,

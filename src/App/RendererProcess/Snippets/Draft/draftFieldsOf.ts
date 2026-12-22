@@ -1,6 +1,7 @@
 import { ownTags } from '../../../../Modules/Snippets/renderer'
-import type { DraftFields, SnippetEditing } from './SnippetEditing'
+import type { SnippetEditing } from './SnippetEditing'
 import type { useSnippetStore } from '../useSnippetStore'
+import type { DraftFields } from './DraftFields'
 
 type Entry = ReturnType<typeof useSnippetStore>['entries'][number]
 

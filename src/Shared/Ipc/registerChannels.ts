@@ -3,10 +3,7 @@ import { err } from '../Kernel/err'
 import { z } from '../Kernel/z'
 import { BadRequestError } from './BadRequestError'
 import type { Route } from './route'
-
-export interface ChannelHost {
-  listen(name: string, listener: (event: unknown, request: unknown) => Promise<unknown>): void
-}
+import type { ChannelHost } from './ChannelHost'
 
 export type ReportFault = (channelName: string, fault: unknown) => void
 

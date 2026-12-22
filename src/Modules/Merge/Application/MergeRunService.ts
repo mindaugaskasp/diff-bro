@@ -2,21 +2,9 @@ import type { Result } from '../../../Shared/Kernel/Result'
 import { ok } from '../../../Shared/Kernel/ok'
 import { hasConflictMarkers } from '../Domain/ConflictEntry/hasConflictMarkers'
 import { isBinary } from '../Domain/ConflictEntry/isBinary'
-import type { ConflictAnswerService } from './ConflictAnswerService'
-import type { ConflictWalkService, Located } from './ConflictWalkService'
 import type { Launched, MergeShown } from './Launched'
-import type { MergeLaunchService } from './MergeLaunchService'
-import type { MergeFiles } from './Ports/MergeFiles'
-import type { StagesService } from './StagesService'
-
-export interface RunPorts {
-  readonly walk: ConflictWalkService
-  readonly answers: ConflictAnswerService
-  readonly launch: MergeLaunchService
-  readonly stages: StagesService
-  readonly files: MergeFiles
-  readonly textOf: (bytes: Uint8Array) => string
-}
+import type { Located } from './Located'
+import type { RunPorts } from './RunPorts'
 
 type Place = Pick<MergeShown, 'conflicts' | 'at' | 'position' | 'total'>
 

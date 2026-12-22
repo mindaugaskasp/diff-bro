@@ -2,17 +2,9 @@ import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
 import { revealableStoreFile } from '../Domain/revealableStoreFile'
-import type { Desktop } from './Ports/Desktop'
-import type { StorageFolder } from './Ports/StorageFolder'
+import type { FolderPorts } from './FolderPorts'
 
-type Translate = (key: string, named?: Readonly<Record<string, string>>) => string
 type Moved = Result<{ dir: string }, 'cancelled'>
-
-export interface FolderPorts {
-  readonly storage: StorageFolder
-  readonly desktop: Desktop
-  readonly translate: Translate
-}
 
 // Where this install's files live, and moving them. A move restarts the app,
 // so it is confirmed between the pick and the move: after it would be too late.

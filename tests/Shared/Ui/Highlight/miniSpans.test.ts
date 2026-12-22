@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { miniLines } from '../../../../src/Shared/Ui/Highlight/miniLines'
-import { type MiniSpan, miniSpans } from '../../../../src/Shared/Ui/Highlight/miniSpans'
+import { miniSpans } from '../../../../src/Shared/Ui/Highlight/miniSpans'
+import type { MiniSpan } from '../../../../src/Shared/Ui/Highlight/MiniSpan'
 
 const rolesOf = (spans: readonly MiniSpan[]): [string, string][] =>
   spans.filter((span) => span.role !== '').map((span) => [span.role, span.text])

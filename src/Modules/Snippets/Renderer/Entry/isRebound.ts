@@ -1,7 +1,8 @@
 import type { SnippetEntry } from '../../Domain/Library/SnippetEntry'
-import type { SnippetSelf, SnippetStorePorts } from '../Library/SnippetStore'
+import type { SnippetSelf } from '../Library/SnippetStore'
 import { entryBinding } from './entryBinding'
 import { resealedEntry } from './resealedEntry'
+import type { SnippetStorePorts } from '../Library/SnippetStorePorts'
 
 // Moves an entry to the binding that holds the secret flag asked for. False,
 // and nothing changed, when the key cannot be had or the box does not open.

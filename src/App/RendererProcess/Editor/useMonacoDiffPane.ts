@@ -1,5 +1,6 @@
 import { type Ref, onBeforeUnmount, onMounted, watch } from 'vue'
-import { DiffPane, type DiffPaneWiring } from './DiffPane'
+import { DiffPane } from './DiffPane'
+import type { DiffPaneWiring } from './DiffPaneWiring'
 
 // A read-only diff of two strings, the history's pane. Its container goes
 // while a secret is masked, and the editor with it: plaintext never sits

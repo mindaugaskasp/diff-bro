@@ -1,5 +1,4 @@
-import type { ArchiveEntry } from '../../Domain/Xlsx/InflationPolicy'
-
+import type { ArchiveEntry } from '../../Domain/Xlsx/ArchiveEntry'
 export interface ArchiveInflater {
   // Inflates the entries the caller admits. Throws an XlsxError when the bytes are not an archive.
   inflate(

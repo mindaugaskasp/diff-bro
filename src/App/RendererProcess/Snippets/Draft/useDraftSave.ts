@@ -2,9 +2,9 @@ import { type Ref, ref, watch } from 'vue'
 import { expandTemplates } from '../../../../Modules/Snippets/renderer'
 import { hasRefusedOversize } from './hasRefusedOversize'
 import type { SnippetEditing } from './SnippetEditing'
-import type { DraftBaseline } from './useDraftBaseline'
 import { useSettingsStore } from '../../Settings/useSettingsStore'
 import { useSnippetStore } from '../useSnippetStore'
+import type { DraftBaseline } from './DraftBaseline'
 
 interface TagValues {
   readonly tags: string[]

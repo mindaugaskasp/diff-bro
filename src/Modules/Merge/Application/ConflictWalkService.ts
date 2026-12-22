@@ -9,16 +9,12 @@ import { unmergedVector } from '../Domain/Git/unmergedVector'
 import type { ConflictRow } from './ConflictRow'
 import type { Git } from './Ports/Git'
 import type { MergeFiles } from './Ports/MergeFiles'
+import type { Located } from './Located'
 
 interface Walk {
   readonly root: string
   readonly resolved: Set<string>
   entries: ConflictEntry[]
-}
-
-export interface Located {
-  readonly root: string
-  readonly rel: string
 }
 
 // Custody of the conflict list for one `git mergetool` run. git walks the

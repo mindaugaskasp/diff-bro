@@ -1,6 +1,6 @@
 import type { StoreDefinition } from 'pinia'
-import type { LoadedSide } from '../ComparisonStore/ComparisonState'
 import type { ComparisonStore } from '../ComparisonStore/ComparisonStore'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
 
 export interface PasteToComparePorts {
   readonly comparison: () => ComparisonStore

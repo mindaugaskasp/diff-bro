@@ -6,21 +6,9 @@ import type { Result } from '../../../Shared/Kernel/Result'
 import { SHIM_MARK } from '../Domain/Shim/shimMark'
 import { shimScript } from '../Domain/Shim/shimScript'
 import { isOnPath } from './isOnPath'
-import { type Place, shimTarget } from './shimTarget'
-
-export interface ShimPlace extends Place {
-  // Absent, nothing is known about what would be written now.
-  readonly exePath?: string | undefined
-  readonly entryPath?: string | null | undefined
-}
-
-export interface ShimStatus {
-  readonly isInstalled: boolean
-  readonly target: string
-  readonly isOnPath: boolean
-  // Installed, but no longer what would be written now.
-  readonly isStale: boolean
-}
+import { shimTarget } from './shimTarget'
+import type { ShimPlace } from './ShimPlace'
+import type { ShimStatus } from './ShimStatus'
 
 export type ShimError = 'foreign-file' | 'write-failed'
 

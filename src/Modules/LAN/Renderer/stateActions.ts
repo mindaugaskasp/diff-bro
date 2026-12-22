@@ -3,7 +3,8 @@ import { LanStateSchema } from '../Contract/LanStateSchema'
 import { isPopupShown } from '../Domain/Notification/isPopupShown'
 import { silenceLabelKey } from '../Domain/Notification/silenceLabelKey'
 import { clockTime } from './clockTime'
-import type { LanStorePorts, Peer, Self, StateActions } from './LanStore'
+import type { Peer, Self, StateActions } from './LanStore'
+import type { LanStorePorts } from './LanStorePorts'
 
 type Readers = Pick<
   StateActions,

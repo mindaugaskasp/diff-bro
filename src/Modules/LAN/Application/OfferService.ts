@@ -6,7 +6,7 @@ import type { Delivery } from '../Domain/Delivery/Delivery'
 import { type DeliveryReport, deliveryReport } from '../Domain/Delivery/deliveryReport'
 import { FRAME_LIMITS } from '../Domain/Frame/frameLimits'
 import { isValidEntry } from '../Domain/Offer/isValidEntry'
-import type { Opened, OfferSummary } from '../Domain/Offer/Offer'
+import type { OfferSummary } from '../Domain/Offer/Offer'
 import { offerSummary } from '../Domain/Offer/offerSummary'
 import { recipientsFor } from '../Domain/Delivery/recipientsFor'
 import type { SharedEntry } from '../Domain/Offer/SharedEntry'
@@ -14,24 +14,9 @@ import { snippetEntry } from '../Domain/Offer/snippetEntry'
 import type { TrustedKey } from '../Domain/Delivery/TrustedKey'
 import { askPeer } from './askPeer'
 import { openedOffer } from './openedOffer'
-import type { FrameCrypto } from './Ports/FrameCrypto'
-import type { Network } from './Ports/Network'
-import type { OfferInbox } from './Ports/OfferInbox'
-import type { Sharing } from './Ports/Sharing'
-
-export interface OfferPorts {
-  readonly sharing: Sharing
-  readonly network: Network
-  readonly inbox: OfferInbox
-  readonly crypto: FrameCrypto
-  readonly now: () => number
-}
-
-export interface SendRequest {
-  readonly fps?: unknown
-  readonly snippet?: unknown
-  readonly diff?: unknown
-}
+import type { Opened } from '../Domain/Offer/Offer'
+import type { OfferPorts } from './OfferPorts'
+import type { SendRequest } from './SendRequest'
 
 export type SendFault = 'secret' | 'bad-request' | 'unknown-recipient' | 'too-large'
 

@@ -1,7 +1,8 @@
-import type { Connection, ConnectionHandlers } from '../../Application/Ports/Connection'
-import type { Endpoint } from '../../Domain/Peer/Peer'
+import type { Connection } from '../../Application/Ports/Connection'
 import { isPeerAddress } from '../PrivateAddress/isPeerAddress'
 import { connectTo } from './connectTo'
+import type { ConnectionHandlers } from '../../Application/Ports/ConnectionHandlers'
+import type { Endpoint } from '../../Domain/Peer/Endpoint'
 
 // A peer is dialled only where another machine can be.
 export function connectToPeer(

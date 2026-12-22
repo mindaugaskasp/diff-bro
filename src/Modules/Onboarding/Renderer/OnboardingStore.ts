@@ -1,46 +1,10 @@
 import type { StoreDefinition } from 'pinia'
-import type { OnboardingState, TourOutcome } from '../Domain/Progress/OnboardingState'
+import type { TourOutcome } from '../Domain/Progress/OnboardingState'
 import type { Tip } from '../Domain/Tip/Tip'
-import type { Tour, TourStep } from '../Domain/Tour/Tour'
-import type { TourRow } from '../Domain/Tour/tourRows'
-
-interface RunningTour {
-  id: string
-  index: number
-  // The tab the later steps happen in.
-  tabId: string | null
-}
-
-export interface TourSample {
-  readonly tabId: string
-  readonly files: readonly { readonly name: string; readonly content: string }[]
-}
-
-export interface DiagramExamples {
-  readonly example: string
-  readonly v2: string
-}
-
-export interface OnboardingStoreState extends OnboardingState {
-  // The progress file is in this build's shape.
-  ['current']: boolean
-  registry: Tour[]
-  // The release tours the card is offering.
-  releaseCard: string[] | null
-  running: RunningTour | null
-  sample: TourSample | null
-  sampleEntryId: string | null
-  examples: DiagramExamples | null
-  snippetId: string | null
-  // The tour whose closing card is up.
-  doneCard: string | null
-  tipRegistry: Tip[]
-  // The day a tip came due, waiting for a quiet moment.
-  tipDue: string | null
-  tipCard: string | null
-  // The tip whose control Show me is lighting.
-  tipShowMe: string | null
-}
+import type { Tour } from '../Domain/Tour/Tour'
+import type { TourStep } from '../Domain/Tour/TourStep'
+import type { TourRow } from '../Domain/Tour/TourRow'
+import type { OnboardingStoreState } from './OnboardingStoreState'
 
 interface OnboardingReaders {
   tourOf: (id: string) => Tour | null

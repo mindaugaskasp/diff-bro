@@ -1,5 +1,6 @@
 import { numberAt } from './numberAt'
-import type { AlignmentPart, Region } from './AlignmentPart'
+import type { AlignmentPart } from './AlignmentPart'
+import type { Region } from './Region'
 
 interface Anchors {
   readonly pairs: readonly number[]

@@ -2,9 +2,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { computed, ref } from 'vue'
 import ReleaseTourCard from '../../../../../src/Modules/Onboarding/Renderer/Components/ReleaseTourCard.vue'
-import type { ReleaseCardView } from '../../../../../src/Modules/Onboarding/Renderer/useReleaseCard'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
 import { storeOf } from '../onboardingStoreOf'
+import type { ReleaseCardView } from '../../../../../src/Modules/Onboarding/Renderer/ReleaseCardView'
 
 beforeEach(() => {
   setActivePinia(createPinia())

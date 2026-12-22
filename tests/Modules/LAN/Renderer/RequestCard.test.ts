@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/LanStore'
 import RequestCard from '../../../../src/Modules/LAN/Renderer/RequestCard.vue'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 import { ANA_FP, type LanWorld, iconShapes, lanWorld, shapesIn } from './lanStoreFake'
+import type { PairingShown } from '../../../../src/Modules/LAN/Renderer/PairingShown'
 
 const NOW = 1_700_000_000_000
 

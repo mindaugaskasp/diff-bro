@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import type { TabMenuItem } from '../../Domain/Menu/tabMenuItems'
+import type { TabMenuItem } from '../../Domain/Menu/TabMenuItem'
 
 // The menu of a tab. It is drawn here and not by the system: a native
 // menu is the one surface the themes could not reach.

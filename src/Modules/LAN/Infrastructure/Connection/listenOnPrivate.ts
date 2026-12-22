@@ -1,13 +1,13 @@
 import { type Server, type Socket, createServer } from 'node:net'
 import { networkInterfaces } from 'node:os'
-import type { ConnectionHandlers } from '../../Application/Ports/Connection'
-import type { Listener } from '../../Application/Ports/Sockets'
 import { Admission } from '../../Domain/Throttle/Admission'
 import { boundPort } from './boundPort'
 import { connectionOver } from './connectionOver'
 import { admitPrivate } from './admitPrivate'
 import { isPrivateAddress } from '../PrivateAddress/isPrivateAddress'
 import { SOCKET_LIMITS } from './socketLimits'
+import type { ConnectionHandlers } from '../../Application/Ports/ConnectionHandlers'
+import type { Listener } from '../../Application/Ports/Listener'
 
 function listenOne(
   address: string,

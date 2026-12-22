@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { nextTick, ref, shallowRef } from 'vue'
-import type { GraphDiff } from '../../../../../src/Modules/Comparison/Domain/Diagram/Graph'
 import {
   type DiagramSteps,
   useDiagramSteps
 } from '../../../../../src/Modules/Comparison/Renderer/Diagram/useDiagramSteps'
 import type { ChangeStepRequest } from '../../../../../src/Shared/Ports/ChangeStepRequest'
+import type { GraphDiff } from '../../../../../src/Modules/Comparison/Domain/Diagram/GraphDiff'
 
 const DIFF: GraphDiff = {
   nodes: [

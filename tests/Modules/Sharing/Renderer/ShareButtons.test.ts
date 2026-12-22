@@ -106,7 +106,7 @@ describe('ShareButtons, on the network', () => {
     expect(reasonIn(mounted)).toBe('')
     press(mounted, 'Send now')
     await mounted.settle()
-    expect(reasonIn(mounted)).toBe('Someone picked is offline.')
+    expect(reasonIn(mounted)).toBe('One of recipients is offline')
     expect(mounted.emissions('send')).toEqual([])
   })
 
@@ -114,7 +114,7 @@ describe('ShareButtons, on the network', () => {
     const mounted = mountButtons({ picks: [ANA, BEN], isNetwork: true })
     press(mounted, 'Email')
     await mounted.settle()
-    expect(reasonIn(mounted)).toBe('Someone picked has no email address.')
+    expect(reasonIn(mounted)).toBe('One of recipients has no email address')
     expect(mounted.emissions('email')).toEqual([])
     await mounted.setProps({ picker: pickerOver([ANA, BEN, CARA], [ANA]) })
     expect(reasonIn(mounted)).toBe('')

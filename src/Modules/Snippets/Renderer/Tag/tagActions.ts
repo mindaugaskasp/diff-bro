@@ -3,7 +3,8 @@ import { MAX_TAGS } from '../../Domain/Tag/maxTags'
 import { nextColor } from '../../Domain/Tag/nextColor'
 import { nextRank } from '../../Domain/Tag/nextRank'
 import { TAG_PALETTE } from '../../Domain/Tag/tagPalette'
-import type { SnippetSelf, SnippetStorePorts, TagActions } from '../Library/SnippetStore'
+import type { SnippetSelf, TagActions } from '../Library/SnippetStore'
+import type { SnippetStorePorts } from '../Library/SnippetStorePorts'
 
 type Registering = Pick<TagActions, 'registerTags' | 'touchTag' | 'recolorTag'>
 type Changing = Pick<TagActions, 'renameTag' | 'deleteTag'>

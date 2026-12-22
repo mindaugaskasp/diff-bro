@@ -3,22 +3,12 @@ import { fileNameOf } from '../../../Shared/Kernel/fileNameOf'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import { fileFlavours } from './fileFlavours'
-import type { FileStage, StageError } from './Ports/FileStage'
-import type { Pasteboard } from './Ports/Pasteboard'
-import type { ProgramRunner } from './Ports/ProgramRunner'
+import type { StageError } from './Ports/FileStage'
 import { WIN_CLIP_PATH_ENV } from './winClipPathEnv'
 import { windowsFileDropListCommand } from './windowsFileDropListCommand'
+import type { FileCopyPorts } from './FileCopyPorts'
 
 export type CopyPathError = 'unsupported' | 'clipboard-failed'
-
-export interface FileCopyPorts {
-  readonly stage: FileStage
-  readonly pasteboard: Pasteboard
-  readonly runProgram: ProgramRunner
-  readonly platform: string
-  // The environment the PowerShell hand-off inherits.
-  readonly environment: () => Readonly<Record<string, string | undefined>>
-}
 
 const POWERSHELL_TIMEOUT_MS = 10_000
 const PROBE_PATH = '/x'

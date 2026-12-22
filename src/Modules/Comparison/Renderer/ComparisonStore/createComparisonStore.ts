@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia'
 import { cachedPorts } from './cachedPorts'
-import type { ComparisonStorePorts } from './ComparisonPorts'
 import type { ComparisonState } from './ComparisonState'
 import type { ComparisonStoreDefinition } from './ComparisonStore'
 import { clipboardActions } from '../Paste/clipboardActions'
@@ -17,6 +16,7 @@ import { patchActions } from '../Outlet/patchActions'
 import { promptActions } from '../Opening/promptActions'
 import { sideReaders } from './sideReaders'
 import { viewReaders } from './viewReaders'
+import type { ComparisonStorePorts } from './ComparisonStorePorts'
 
 // What waits on a prompt or on main.
 const waitingState = (): Pick<

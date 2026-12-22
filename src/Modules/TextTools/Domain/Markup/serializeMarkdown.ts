@@ -1,5 +1,6 @@
-import type { BlockDraft, BlockDrafts, InlineDraft, InlineDrafts, EntryDraft } from './BlockDraft'
+import type { BlockDraft, BlockDrafts, InlineDrafts, EntryDraft } from './BlockDraft'
 import { clampLevel } from './clampLevel'
+import type { InlineDraft } from './InlineDraft'
 
 type InlineWriter = (node: InlineDraft) => string
 type BlockWriter = (block: BlockDraft) => string[]

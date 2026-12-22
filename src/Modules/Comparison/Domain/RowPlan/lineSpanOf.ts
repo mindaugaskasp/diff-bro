@@ -1,5 +1,4 @@
-import type { StreamRow } from './RowPlan'
-
+import type { StreamRow } from './StreamRow'
 // The run of lines one side needs to fill these rows, or null where that
 // side has no line in any of them. Line numbers only rise through the
 // rows, so the first and the last bound the whole run.

@@ -18,11 +18,7 @@ import { diffLines } from '../../../src/Modules/Comparison/Domain/Patch/diffLine
 import { diffToHtml } from '../../../src/Modules/Comparison/Domain/Patch/diffToHtml'
 import { isCopyableSide as moduleIsCopyable } from '../../../src/Modules/Comparison/Domain/Side/isCopyableSide'
 import { MAX_DIFF_LINES as MODULE_MAX_LINES } from '../../../src/Modules/Comparison/Domain/Patch/maxDiffLines'
-import {
-  type FormatBanner,
-  type FormatHint,
-  mergeFormatBanner
-} from '../../../src/Modules/Comparison/Domain/FormatHint/mergeFormatBanner'
+import { mergeFormatBanner } from '../../../src/Modules/Comparison/Domain/FormatHint/mergeFormatBanner'
 import {
   type OpenTarget,
   openWithTarget as moduleTarget
@@ -32,6 +28,8 @@ import {
   shouldOpenDropAsSnippet as moduleShouldOpen
 } from '../../../src/Modules/Comparison/Domain/Opening/shouldOpenDropAsSnippet'
 import { toUnifiedDiff } from '../../../src/Modules/Comparison/Domain/Patch/toUnifiedDiff'
+import type { FormatBanner } from '../../../src/Modules/Comparison/Domain/FormatHint/FormatBanner'
+import type { FormatHint } from '../../../src/Modules/Comparison/Domain/FormatHint/FormatHint'
 
 export type { DiffLine, FormatBanner, FormatHint, OpenTarget, SideFile }
 export type Applied = AppliedPatch

@@ -1,5 +1,5 @@
-import type { GutterEditor, Hover } from '../../../../src/Modules/Runner/Renderer/gutterSpot'
-
+import type { GutterEditor } from '../../../../src/Modules/Runner/Renderer/GutterEditor'
+import type { Hover } from '../../../../src/Modules/Runner/Renderer/Hover'
 type Box = { top: number; left: number } | null
 
 export interface FakeEditor extends GutterEditor {

@@ -1,5 +1,4 @@
-import type { CellValue } from '../Sheet/Sheet'
-
+import type { CellValue } from '../Sheet/CellValue'
 // The value and what stands behind it stay apart, so a tolerance can forgive the one and still catch the other.
 export interface TaggedCell {
   readonly shown: CellValue

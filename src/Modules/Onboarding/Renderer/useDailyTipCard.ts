@@ -1,16 +1,10 @@
-import { type ComputedRef, type Ref, computed, watchEffect } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { isTipQuiet } from '../Domain/Tip/isTipQuiet'
-import type { Tip } from '../Domain/Tip/Tip'
 import type { DialogDesk } from './DialogDesk'
 import { followPaneTop } from './followPaneTop'
 import type { OnboardingStore } from './OnboardingStore'
 import { watchFront } from './watchFront'
-
-export interface DailyTipView {
-  readonly tip: ComputedRef<Tip | null>
-  readonly visible: ComputedRef<boolean>
-  readonly top: Ref<number>
-}
+import type { DailyTipView } from './DailyTipView'
 
 const busyOf = (tour: OnboardingStore, desk: DialogDesk): Parameters<typeof isTipQuiet>[0] => ({
   isRunning: tour.isRunning,

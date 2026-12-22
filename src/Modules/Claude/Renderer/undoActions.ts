@@ -1,5 +1,8 @@
-import type { ClaudeStorePorts, Desk, Self, Settled, SettleActions } from './ClaudeStore'
+import type { Self, SettleActions } from './ClaudeStore'
 import { UNDO_MS } from './undoMs'
+import type { ClaudeStorePorts } from './ClaudeStorePorts'
+import type { Desk } from './Desk'
+import type { Settled } from './Settled'
 
 type UndoActions = Pick<SettleActions, 'settle' | 'finalize' | 'undo'>
 

@@ -1,5 +1,4 @@
-import type { TipState } from './Tip'
-
+import type { TipState } from './TipState'
 type Fields = Readonly<Record<string, unknown>>
 
 const textOf = (held: unknown): string | null => (typeof held === 'string' ? held : null)

@@ -5,10 +5,11 @@ import type {
   KeptOffer,
   OfferInbox
 } from '../../../src/Modules/LAN/Application/Ports/OfferInbox'
-import type { Identity, Sharing } from '../../../src/Modules/LAN/Application/Ports/Sharing'
+import type { Sharing } from '../../../src/Modules/LAN/Application/Ports/Sharing'
 import type { Header } from '../../../src/Modules/LAN/Domain/Frame/Header'
 import type { TrustedKey } from '../../../src/Modules/LAN/Domain/Delivery/TrustedKey'
 import { ttlRefusal } from '../../../src/Modules/Sharing/Domain/Expiry/ttlRefusal'
+import type { Identity } from '../../../src/Modules/LAN/Application/Ports/Identity'
 
 export const ANA = 'aa'.repeat(16)
 export const BEN = 'bb'.repeat(16)

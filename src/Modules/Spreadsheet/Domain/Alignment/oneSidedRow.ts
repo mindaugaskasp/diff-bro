@@ -1,5 +1,4 @@
-import type { AlignedRow } from '../SheetDiff/SheetDiff'
-
+import type { AlignedRow } from '../SheetDiff/AlignedRow'
 export function oneSidedRow<TCell>(
   status: 'added' | 'removed',
   row: readonly TCell[],

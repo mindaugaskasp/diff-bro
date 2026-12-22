@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
-import type { SnippetRun } from './useSnippetRun'
+import type { SnippetRun } from './SnippetRun'
 
 defineProps<{ snippetRun: SnippetRun }>()
 </script>

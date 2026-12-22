@@ -2,8 +2,8 @@ import { mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { ToolPorts } from '../../../../src/Modules/Merge/Application/GitToolService'
 import { toolPorts } from '../../../../src/Modules/Merge/Infrastructure/toolPorts'
+import type { ToolPorts } from '../../../../src/Modules/Merge/Application/ToolPorts'
 
 const world = { folder: '' }
 const EXECUTABLE_BITS = 0o111

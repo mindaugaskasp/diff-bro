@@ -1,7 +1,8 @@
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { KEPT_AS } from './keptAs'
 import { keptLibrary } from './keptLibrary'
-import type { DeskActions, SnippetSelf, SnippetStorePorts } from './SnippetStore'
+import type { DeskActions, SnippetSelf } from './SnippetStore'
+import type { SnippetStorePorts } from './SnippetStorePorts'
 
 type Keeping = Pick<DeskActions, 'persist' | 'reload' | 'openFromLauncher' | 'startNewSnippetFrom'>
 type Confirming = Pick<DeskActions, 'requestDelete' | 'confirmDelete' | 'cancelDelete'> &

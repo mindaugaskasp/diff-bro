@@ -1,12 +1,13 @@
 import { type ComputedRef, type Ref, computed, ref, watch } from 'vue'
 import { type Popover, usePopover } from '../../../Shared/Ui/Menu/usePopover'
-import { type FoundProgram, foundPrograms } from '../Domain/Program/foundPrograms'
+import { foundPrograms } from '../Domain/Program/foundPrograms'
 import { hasProgramMenu } from '../Domain/Program/hasProgramMenu'
 import type { Language } from '../Domain/Language/Language'
-import type { LanguageStatus } from '../Domain/Program/RunnerStatus'
 import { shownVersion } from '../Domain/Program/shownVersion'
 import { typedPathToUse } from '../Domain/Program/typedPathToUse'
 import type { RunnerStore } from './RunnerStore'
+import type { FoundProgram } from '../Domain/Program/FoundProgram'
+import type { LanguageStatus } from '../Domain/Program/LanguageStatus'
 
 interface Asks {
   readonly choose: (index: number) => void

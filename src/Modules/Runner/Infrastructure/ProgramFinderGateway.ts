@@ -3,16 +3,8 @@ import { isTrap } from '../Domain/Program/isTrap'
 import type { Language } from '../Domain/Language/Language'
 import type { Program } from '../Domain/Program/Program'
 import { candidatePaths } from './candidatePaths'
-import type { Files } from './Files'
-import type { Machine } from './Machine'
 import { typedPathRefusal } from './typedPathRefusal'
-
-export interface Finding {
-  // Asked each time: the environment and the home folder can change.
-  readonly machine: () => Omit<Machine, 'language'>
-  readonly files: Files
-  readonly versionOf: (exe: string, language: Language) => Promise<string | null>
-}
+import type { Finding } from './Finding'
 
 // Finds installed interpreters without a shell: PATH plus fixed folders, read
 // from the disk, and each one found asked for its version. They stay in PATH

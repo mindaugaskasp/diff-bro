@@ -1,6 +1,7 @@
 import type { Asking } from './Asking'
 import type { LibraryService } from './LibraryService'
 import type { Differ } from './Ports/Differ'
+import type { ResourceRead } from './ResourceRead'
 
 const URI = /^diffbro:\/\/(snippet|diff)\/([^/?#]{1,100})$/
 
@@ -8,12 +9,6 @@ interface Offered {
   readonly uri: string
   readonly name: unknown
   readonly mimeType: string
-}
-
-export interface ResourceRead {
-  // Null when there is no such resource, or it is not shared.
-  readonly contents: { readonly uri: string; readonly text: string }[] | null
-  readonly touched: string | null
 }
 
 const NOT_FOUND: ResourceRead = { contents: null, touched: null }

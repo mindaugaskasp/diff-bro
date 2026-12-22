@@ -2,8 +2,6 @@
 import { computed } from 'vue'
 import type { OnboardingStore } from '../OnboardingStore'
 import type { CoachMarkView } from '../useCoachMark'
-import type { DailyTipView } from '../useDailyTipCard'
-import type { ReleaseCardView } from '../useReleaseCard'
 import type { TipRingView } from '../useTipRing'
 import CoachMark from './CoachMark.vue'
 import DailyTipCard from './DailyTipCard.vue'
@@ -11,6 +9,8 @@ import ReleaseTourCard from './ReleaseTourCard.vue'
 import TargetRing from './TargetRing.vue'
 import TipShowMe from './TipShowMe.vue'
 import TourDoneCard from './TourDoneCard.vue'
+import type { DailyTipView } from '../DailyTipView'
+import type { ReleaseCardView } from '../ReleaseCardView'
 
 // Everything the tours and tips draw over the window.
 const props = defineProps<{

@@ -1,16 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { diffSheets } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/diffSheets'
 import { oneSidedDiff } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/oneSidedDiff'
-import type {
-  CellMetaEntry,
-  Sheet
-} from '../../../../../src/Modules/Spreadsheet/Domain/Sheet/Sheet'
-import type {
-  RowEntry,
-  Rows
-} from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiff'
+import type { Sheet } from '../../../../../src/Modules/Spreadsheet/Domain/Sheet/Sheet'
+import type { Rows } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiff'
 import { SheetDiffFactory } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiffFactory'
 import { totalsOf } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/totalsOf'
+import type { CellMetaEntry } from '../../../../../src/Modules/Spreadsheet/Domain/Sheet/CellMetaEntry'
+import type { RowEntry } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/RowEntry'
 
 type RowStatusName = RowEntry['status']
 

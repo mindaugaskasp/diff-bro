@@ -1,3 +1,4 @@
+export type { RestoredCounts } from './Renderer/RestoredCounts'
 export { BACKUP_HOURS } from './Domain/Backup/backupHours'
 export { editorThemeOf } from './Domain/Theme/editorThemeOf'
 export { EDITOR_THEME_TOKENS } from './Domain/Theme/editorThemeTokens'
@@ -44,7 +45,7 @@ export { default as GitToolSettings } from './Renderer/Components/GitToolSetting
 export { default as LogSettings } from './Renderer/Components/LogSettings.vue'
 export { default as SettingsNav } from './Renderer/Components/SettingsNav.vue'
 export { default as StorageSettings } from './Renderer/Components/StorageSettings.vue'
-export type { BackupShelf, RestoredCounts } from './Renderer/BackupShelf'
+export type { BackupShelf } from './Renderer/BackupShelf'
 export type { FolderPlace } from './Renderer/FolderPlace'
 export type { GitTool } from './Renderer/GitTool'
 export type { LogFolder } from './Renderer/LogFolder'

@@ -1,5 +1,4 @@
-import type { Library } from './OnboardingState'
-
+import type { Library } from './Library'
 // A fresh install has no progress file and nothing in its library past
 // the seeded examples.
 export function isFreshProfile(stored: unknown, library: Library): boolean {

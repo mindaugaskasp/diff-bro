@@ -1,67 +1,17 @@
 import type { StoreDefinition } from 'pinia'
-import type { Persistence } from '../../../Shared/Ports/Persistence'
-import type { VaultClient } from '../Contract/VaultClient'
 import type { DIFF_GROUPS } from '../Domain/diffGroups'
 import type { SavedDiff } from '../Domain/SavedDiff'
+import type { Arrival } from './Arrival'
+import type { Fields } from './Fields'
+import type { Draft } from './Draft'
 
-export type Fields = Readonly<Record<string, unknown>>
 export type Group = (typeof DIFF_GROUPS)[number]
-
-// The app around the store: the tag registry, the tabs and the new-row mark.
-export interface VaultDesk {
-  // What the registry gives back is what a diff is tagged with.
-  registerTags(tags: readonly unknown[], colors?: object): string[]
-  forgetEntry(id: string): void
-  markNewRow(id: string): void
-  // What is stored is there but no vault: a write would replace it.
-  isVaultUnreadable(): boolean
-  notify(text: string): void
-}
-
-// What the current diff is shared as, before it is saved.
-interface Draft {
-  readonly name: string
-  // Null keeps the diff until it is deleted.
-  readonly ttlHours: number | null
-  readonly snapshot: unknown
-  readonly tags?: readonly string[] | undefined
-}
-
-// Sharing's: the sealable shape, the keep ceiling and its file dialogs.
-export interface VaultSharing {
-  ttlSpan(hours: number): number
-  sealableFromEntry(entry: SavedDiff, payload: unknown): Fields
-  sealableFromDraft(draft: Draft): Fields
-  // Each answers in Sharing's own shape: ok when a file was written or read.
-  exportSealed(sealable: Fields, fingerprints: readonly string[]): Promise<Fields>
-  importSealed(): Promise<Fields>
-  importSealedFrom(path: string): Promise<Fields>
-}
-
-export interface VaultStorePorts {
-  readonly client: VaultClient
-  readonly persistence: Persistence
-  readonly desk: VaultDesk
-  readonly sharing: VaultSharing
-}
 
 interface Revision {
   readonly name: string
   readonly ttlHours: number | null
   readonly payload: unknown
   readonly tags?: readonly string[] | undefined
-}
-
-// A diff to be kept, with the times it is bound to.
-export interface Arrival {
-  readonly name: string
-  readonly payload: unknown
-  readonly createdAt: number
-  readonly expiresAt: number | null
-  readonly from: string | null
-  readonly tags?: readonly unknown[] | undefined
-  // A restore is not something the person just made.
-  readonly isMarked?: boolean | undefined
 }
 
 // An arrival as it is kept: every way in names its tags, if only as none.

@@ -1,5 +1,5 @@
-import type { Revision } from './Command'
 import type { Translate } from './Translate'
+import type { Revision } from './Revision'
 
 // What reading a launch needs from outside it.
 export interface Reading {

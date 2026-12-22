@@ -1,5 +1,5 @@
-import type { CellMeta, CellValue } from './Sheet'
-
+import type { CellMeta } from './CellMeta'
+import type { CellValue } from './CellValue'
 function plainText(cell: CellValue | undefined): string {
   if (cell === null || cell === undefined) return ''
   if (typeof cell === 'boolean') return cell ? 'TRUE' : 'FALSE'

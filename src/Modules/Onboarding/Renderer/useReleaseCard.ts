@@ -1,18 +1,9 @@
-import { type ComputedRef, computed, watchEffect } from 'vue'
+import { computed, watchEffect } from 'vue'
 import { compareVersions } from '../Domain/Release/compareVersions'
 import { releaseOffer } from '../Domain/Release/releaseOffer'
-import type { Tour } from '../Domain/Tour/Tour'
 import type { DialogDesk } from './DialogDesk'
 import type { OnboardingStore } from './OnboardingStore'
-
-export interface ReleaseCardView {
-  readonly cardTours: ComputedRef<Tour[]>
-  // The tour of a card offering one.
-  readonly single: ComputedRef<Tour | null>
-  // The newest release the card speaks for.
-  readonly version: ComputedRef<string>
-  readonly visible: ComputedRef<boolean>
-}
+import type { ReleaseCardView } from './ReleaseCardView'
 
 // The card after an update: it waits for a quiet moment, then shows once.
 export function useReleaseCard(tour: OnboardingStore, desk: DialogDesk): ReleaseCardView {

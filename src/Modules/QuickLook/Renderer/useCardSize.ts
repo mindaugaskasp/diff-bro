@@ -2,7 +2,8 @@ import { type ComputedRef, type Ref, computed, ref, watch } from 'vue'
 import type { CardSize } from '../Domain/CardSize'
 import { cardPixels } from '../Domain/cardPixels'
 import { cardSizeForQuery } from '../Domain/cardSizeForQuery'
-import type { Size } from '../Domain/Geometry'
+import type { Size } from '../Domain/Size'
+import type { CardSizeState } from './CardSizeState'
 
 export interface CardSizing {
   readonly isCompact: () => boolean
@@ -14,15 +15,6 @@ interface Watched {
   readonly query: Ref<string>
   readonly rowCount: ComputedRef<number>
   readonly isAway: ComputedRef<boolean>
-}
-
-export interface CardSizeState {
-  readonly size: Ref<CardSize>
-  readonly isCompact: Ref<boolean>
-  readonly pixels: ComputedRef<Size>
-  readonly start: (hasWork: boolean) => void
-  readonly showFull: () => void
-  readonly collapse: () => void
 }
 
 // Only an emptying field collapses: a fold opening on the shelf changes the rows too.

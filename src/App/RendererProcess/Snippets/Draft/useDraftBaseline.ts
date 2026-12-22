@@ -1,13 +1,7 @@
-import { type ComputedRef, type Ref, computed, reactive, ref } from 'vue'
+import { type Ref, computed, reactive, ref } from 'vue'
 import { isSameTagSet } from '../../../../Modules/Snippets/renderer'
-import type { DraftFields } from './SnippetEditing'
-
-export interface DraftBaseline {
-  readonly baseline: { name: string; content: string; tags: string[] }
-  readonly tags: Ref<string[]>
-  setTags: (next: string[]) => void
-  readonly isDirty: ComputedRef<boolean>
-}
+import type { DraftFields } from './DraftFields'
+import type { DraftBaseline } from './DraftBaseline'
 
 // What the draft is measured against. A snippet's content joins it when it
 // lands, so an untouched snippet is never dirty.

@@ -13,10 +13,4 @@ export interface AppMenuEntry {
   readonly ['info']?: boolean
 }
 
-export interface AppMenuSection {
-  readonly id: string
-  readonly label: string
-  readonly items: readonly AppMenuEntry[]
-}
-
 export type Dispatch = (action: string) => void

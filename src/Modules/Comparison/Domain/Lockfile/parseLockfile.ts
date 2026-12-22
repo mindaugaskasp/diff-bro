@@ -1,6 +1,7 @@
-import type { Lock, ParsedLock, YamlParser } from './Lock'
+import type { Lock, YamlParser } from './Lock'
 import { lockfileKind } from './lockfileKind'
 import type { LockfileKind } from './lockfileKinds'
+import type { ParsedLock } from './ParsedLock'
 
 // A lockfile is untrusted input. Past this many entries it is not being
 // read as a dependency list, and a window should not try to lay one out.

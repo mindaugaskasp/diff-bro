@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { gridChanges } from '../../../../../src/Modules/Spreadsheet/Domain/ChangeStep/gridChanges'
-import type { RowEntry } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/SheetDiff'
+import type { RowEntry } from '../../../../../src/Modules/Spreadsheet/Domain/SheetDiff/RowEntry'
 
 const SAME: RowEntry = {
   status: 'same',

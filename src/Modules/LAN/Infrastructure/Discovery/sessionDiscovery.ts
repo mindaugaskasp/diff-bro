@@ -1,6 +1,7 @@
-import type { Presence, Sockets } from '../../Application/Ports/Sockets'
+import type { Sockets } from '../../Application/Ports/Sockets'
 import { encodeAnnouncement } from './encodeAnnouncement'
 import { openDiscovery } from './openDiscovery'
+import type { Presence } from '../../Application/Ports/Presence'
 
 // Discovery as the session asks for it: what it says of itself is a name and
 // a port, written here as packets under this computer's fingerprint.

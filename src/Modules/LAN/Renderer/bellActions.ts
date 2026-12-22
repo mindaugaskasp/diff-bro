@@ -1,5 +1,6 @@
 import { t } from '../../../Shared/Ui/Locale/t'
-import type { BellActions, LanStorePorts, Self } from './LanStore'
+import type { BellActions, Self } from './LanStore'
+import type { LanStorePorts } from './LanStorePorts'
 
 type Bell = Pick<BellActions, 'isBellShown' | 'toggleBell' | 'closeBell'>
 type Stops = Pick<BellActions, 'askToStop' | 'cancelStop' | 'stopSharing' | 'dismissRevoked'>

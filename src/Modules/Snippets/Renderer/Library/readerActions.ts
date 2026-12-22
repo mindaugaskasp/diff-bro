@@ -2,7 +2,8 @@ import { orderedRows } from '../../../../Shared/Ui/Row/orderedRows'
 import { cleanTag } from '../../Domain/Tag/cleanTag'
 import { languageOf } from '../../Domain/Language/languageOf'
 import type { SnippetEntry } from '../../Domain/Library/SnippetEntry'
-import type { ReaderActions, SnippetSelf, SnippetStorePorts, TagRow } from './SnippetStore'
+import type { ReaderActions, SnippetSelf, TagRow } from './SnippetStore'
+import type { SnippetStorePorts } from './SnippetStorePorts'
 
 const byRecency = (first: SnippetEntry, second: SnippetEntry): number =>
   (second.createdAt ?? 0) - (first.createdAt ?? 0)

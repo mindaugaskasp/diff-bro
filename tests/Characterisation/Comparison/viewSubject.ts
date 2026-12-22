@@ -9,22 +9,19 @@ import { centeredRect as moduleCentered } from '../../../src/Modules/Comparison/
 import { changeRows as moduleChangeRows } from '../../../src/Modules/Comparison/Domain/RowPlan/changeRows'
 import { clampPreviewHeight as moduleClamp } from '../../../src/Modules/Comparison/Domain/Resize/clampPreviewHeight'
 import { contentStats as moduleStats } from '../../../src/Modules/Comparison/Domain/Toolbar/contentStats'
-import {
-  type LineChange,
-  diffLineStats as moduleLineStats
-} from '../../../src/Modules/Comparison/Domain/Toolbar/diffLineStats'
+import { diffLineStats as moduleLineStats } from '../../../src/Modules/Comparison/Domain/Toolbar/diffLineStats'
 import { GRID_ROW_HEIGHT } from '../../../src/Modules/Spreadsheet/Domain/Sheet/gridRowHeight'
 import { lineSpanOf as moduleSpan } from '../../../src/Modules/Comparison/Domain/RowPlan/lineSpanOf'
 import { naturalWidthOf as moduleWidth } from '../../../src/Modules/Comparison/Domain/Diagram/naturalWidthOf'
 import { PREVIEW_HEIGHT } from '../../../src/Modules/Comparison/Domain/Resize/previewHeight'
 import { PREVIEW_MIN_HEIGHT } from '../../../src/Modules/Comparison/Domain/Resize/previewMinHeight'
-import type { Rect, Size } from '../../../src/Modules/Comparison/Domain/Resize/Rect'
+import type { Rect } from '../../../src/Modules/Comparison/Domain/Resize/Rect'
 import {
   type CornerDrag,
   resizeRect as moduleResize
 } from '../../../src/Modules/Comparison/Domain/Resize/resizeRect'
 import { ROW_OVERSCAN } from '../../../src/Shared/Kernel/rowOverscan'
-import type { RowPlan, StreamRow } from '../../../src/Modules/Comparison/Domain/RowPlan/RowPlan'
+import type { RowPlan } from '../../../src/Modules/Comparison/Domain/RowPlan/RowPlan'
 import { rowsIn as moduleRowsIn } from '../../../src/Modules/Comparison/Domain/RowPlan/rowsIn'
 import {
   type Measured,
@@ -42,6 +39,9 @@ import { ZOOM_DEFAULT as MODULE_ZOOM_DEFAULT } from '../../../src/Modules/Compar
 import { zoomedPx as moduleZoomedPx } from '../../../src/Shared/Kernel/zoomedPx'
 import { zoomLabel as moduleZoomLabel } from '../../../src/Modules/Comparison/Domain/Zoom/zoomLabel'
 import { ZOOM_STEPS as MODULE_ZOOM_STEPS } from '../../../src/Modules/Comparison/Domain/Zoom/zoomSteps'
+import type { LineChange } from '../../../src/Modules/Comparison/Domain/Toolbar/LineChange'
+import type { Size } from '../../../src/Modules/Comparison/Domain/Resize/Size'
+import type { StreamRow } from '../../../src/Modules/Comparison/Domain/RowPlan/StreamRow'
 
 export type { LineChange, Measured, Rect, RowPlan, RowWindow, StreamRow }
 export type Drag = CornerDrag

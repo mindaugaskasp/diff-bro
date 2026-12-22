@@ -12,13 +12,11 @@ import { structuredKind as moduleKind } from '../../../src/Modules/Comparison/Do
 import { structurePairDiff } from '../../../src/Modules/Comparison/Domain/Structure/structurePairDiff'
 import type { StructureReaders } from '../../../src/Modules/Comparison/Domain/Structure/StructureReaders'
 import { treeComparable as moduleComparable } from '../../../src/Modules/Comparison/Domain/Structure/treeComparable'
-import type {
-  StructureDiff,
-  TreeRow
-} from '../../../src/Modules/Comparison/Domain/Structure/TreeRow'
+import type { TreeRow } from '../../../src/Modules/Comparison/Domain/Structure/TreeRow'
 import { visibleStructureRows } from '../../../src/Modules/Comparison/Domain/Structure/visibleStructureRows'
 import { detectTextFormat } from '../../../src/Modules/TextTools/Domain/TextFormat/detectTextFormat'
 import { parseXml } from '../../../src/Modules/TextTools/Renderer/Xml/parseXml'
+import type { StructureDiff } from '../../../src/Modules/Comparison/Domain/Structure/StructureDiff'
 
 export type { StructureDiff, TreeRow }
 

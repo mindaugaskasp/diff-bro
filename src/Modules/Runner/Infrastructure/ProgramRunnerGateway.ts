@@ -1,12 +1,11 @@
-import type { ProgramRunner, RunControl, Spawning } from '../Application/Ports/ProgramRunner'
+import type { ProgramRunner } from '../Application/Ports/ProgramRunner'
 import { childPlacement } from './childPlacement'
-import type { Child, ChildProcesses } from './ChildProcesses'
 import { ChildRunAdapter } from './ChildRunAdapter'
 import { killTree } from './killTree'
-
-export interface RunnerHost extends ChildProcesses {
-  readonly platform: string
-}
+import type { RunControl } from '../Application/Ports/RunControl'
+import type { Spawning } from '../Application/Ports/Spawning'
+import type { Child } from './Child'
+import type { RunnerHost } from './RunnerHost'
 
 const VERSION_TIMEOUT_MS = 5000
 const INERT_PIPE = { setEncoding: (): void => undefined, on: (): void => undefined }

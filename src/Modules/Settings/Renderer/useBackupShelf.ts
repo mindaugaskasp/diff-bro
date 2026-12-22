@@ -1,6 +1,7 @@
 import { type Ref, onMounted, ref } from 'vue'
 import type { BackupCopy } from '../Domain/Backup/BackupCopy'
-import type { BackupShelf, RestoredCounts } from './BackupShelf'
+import type { BackupShelf } from './BackupShelf'
+import type { RestoredCounts } from './RestoredCounts'
 
 export interface BackupShelfShown {
   readonly backups: Ref<readonly BackupCopy[]>

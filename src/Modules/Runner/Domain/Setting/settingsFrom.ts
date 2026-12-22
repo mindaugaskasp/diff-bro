@@ -1,6 +1,7 @@
 import { isStopAfterMinutes } from './isStopAfterMinutes'
-import type { LanguageSettings, RunnerSettings } from './RunnerSettings'
+import type { RunnerSettings } from './RunnerSettings'
 import { STOP_AFTER_MINUTES } from './stopAfterMinutes'
+import type { LanguageSettings } from './LanguageSettings'
 
 type Fields = Readonly<Record<string, unknown>>
 

@@ -3,12 +3,7 @@ import { err } from '../../../Shared/Kernel/err'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { FileDesk } from './Ports/FileDesk'
 import type { FileStore } from './Ports/FileStore'
-
-export interface ExportAsked {
-  readonly text?: unknown
-  readonly name?: unknown
-  readonly format?: unknown
-}
+import type { ExportAsked } from './ExportAsked'
 
 // The one place the app writes text a window supplied, so there is a single
 // write to audit. A window names a format and a display name, never a path

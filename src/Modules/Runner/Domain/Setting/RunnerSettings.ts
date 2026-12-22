@@ -1,11 +1,5 @@
 import type { Language } from '../Language/Language'
-
-export interface LanguageSettings {
-  readonly isEnabled: boolean
-  readonly path: string | null
-  readonly version: string | null
-  readonly stopAfterMinutes: number
-}
+import type { LanguageSettings } from './LanguageSettings'
 
 // Which interpreters the user enabled. Only main holds it.
 export interface RunnerSettings {

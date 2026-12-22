@@ -1,5 +1,8 @@
 import { bareDiagramId } from './bareDiagramId'
-import type { EdgeRow, GraphDiff, GraphStatus, NodeRow } from './Graph'
+import type { EdgeRow } from './EdgeRow'
+import type { GraphDiff } from './GraphDiff'
+import type { GraphStatus } from './GraphStatus'
+import type { NodeRow } from './NodeRow'
 
 // Hostile file text: structure is stripped, not escaped, which cannot be half right.
 const safeLabel = (raw: string): string =>

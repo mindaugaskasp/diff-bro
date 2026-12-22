@@ -1,4 +1,5 @@
-import type { Rect, Size } from './Rect'
+import type { Rect } from './Rect'
+import type { Size } from './Size'
 
 // A rect of one size centred in a viewport, on whole pixels.
 export function centeredRect(size: Size, viewport: Size): Rect {

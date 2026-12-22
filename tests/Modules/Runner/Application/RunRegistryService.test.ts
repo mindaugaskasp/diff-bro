@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Spawning } from '../../../../src/Modules/Runner/Application/Ports/ProgramRunner'
 import { RunRegistryService } from '../../../../src/Modules/Runner/Application/RunRegistryService'
+import type { Spawning } from '../../../../src/Modules/Runner/Application/Ports/Spawning'
 
 const spawning = { exe: '/bin/x', args: ['-u'], stdin: 'code', timeoutMs: 7 }
 const quiet = { onOutput: (): void => undefined, onExit: (): void => undefined }

@@ -1,12 +1,6 @@
-import type { ReaderLimits } from './readerDefaults'
 import { XlsxError } from './XlsxError'
-
-export interface ArchiveEntry {
-  readonly name: string
-  readonly packedSize: number
-  // What the archive's own header claims the entry inflates to.
-  readonly size: number
-}
+import type { ReaderLimits } from './ReaderLimits'
+import type { ArchiveEntry } from './ArchiveEntry'
 
 const TOO_MUCH = 'the archive inflates to too much data'
 

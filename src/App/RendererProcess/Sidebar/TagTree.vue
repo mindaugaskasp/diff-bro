@@ -2,11 +2,12 @@
 import { computed, toRef } from 'vue'
 import { buildTagTree, foldedSections } from '../../../Modules/Snippets/renderer'
 import type { TagManaging } from '../../../Shared/Ui/Sidebar/TagManaging'
-import type { TagEntry, TagNode } from '../../../Shared/Ui/Sidebar/TagNode'
+import type { TagNode } from '../../../Shared/Ui/Sidebar/TagNode'
 import TagSection from '../../../Shared/Ui/Sidebar/TagSection.vue'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useTagSections } from './useTagSections'
+import type { TagEntry } from '../../../Shared/Ui/Sidebar/TagEntry'
 
 // Snippets or diffs as sections by tag (#121): Favourites, the tag tree, then
 // Untagged. Rows come from the panel that owns them, through the row slot.

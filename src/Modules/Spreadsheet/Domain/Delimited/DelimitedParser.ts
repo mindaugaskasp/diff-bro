@@ -1,10 +1,5 @@
-export type DelimitedRow = (string | number)[]
-
-export interface DelimitedGrid {
-  readonly rows: DelimitedRow[]
-  readonly isTruncated: boolean
-}
-
+import type { DelimitedGrid } from './DelimitedGrid'
+import type { DelimitedRow } from './DelimitedRow'
 const MAX_ROWS = 200_000
 const MAX_COLUMNS = 16_384
 const BYTE_ORDER_MARK = 0xfe_ff

@@ -1,12 +1,11 @@
 import { type Pinia, createPinia } from 'pinia'
 import type { RunnerClient } from '../../../../src/Modules/Runner/Contract/RunnerClient'
-import type {
-  LanguageStatus,
-  RunnerStatus
-} from '../../../../src/Modules/Runner/Domain/Program/RunnerStatus'
+import type { RunnerStatus } from '../../../../src/Modules/Runner/Domain/Program/RunnerStatus'
 import { createRunnerStore } from '../../../../src/Modules/Runner/Renderer/createRunnerStore'
-import type { ExitReport, OutputReport } from '../../../../src/Modules/Runner/Renderer/RunReports'
+import type { OutputReport } from '../../../../src/Modules/Runner/Renderer/RunReports'
 import type { RunnerStore } from '../../../../src/Modules/Runner/Renderer/RunnerStore'
+import type { LanguageStatus } from '../../../../src/Modules/Runner/Domain/Program/LanguageStatus'
+import type { ExitReport } from '../../../../src/Modules/Runner/Renderer/ExitReport'
 
 export const OFF: LanguageStatus = {
   isEnabled: false,

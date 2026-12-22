@@ -14,7 +14,7 @@ import { relativeAge as moduleRelativeAge } from '../../../src/Modules/LAN/Domai
 import { silenceLabelKey as moduleSilenceLabelKey } from '../../../src/Modules/LAN/Domain/Notification/silenceLabelKey'
 import { SILENCE_ROWS } from '../../../src/Modules/LAN/Domain/Notification/silenceRows'
 import { createLanStore } from '../../../src/Modules/LAN/Renderer/createLanStore'
-import type { LanStorePorts } from '../../../src/Modules/LAN/Renderer/LanStore'
+import type { LanStorePorts } from '../../../src/Modules/LAN/Renderer/LanStorePorts'
 
 type Fields = Readonly<Record<string, unknown>>
 

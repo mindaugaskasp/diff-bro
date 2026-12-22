@@ -1,8 +1,9 @@
 import { alignSides } from './alignSides'
 import { rowKey } from './rowKey'
 import type { SideRow } from './SideRow'
-import type { AlignChoices, AlignedRow } from '../SheetDiff/SheetDiff'
 import type { ComparableCell, ComparableRow } from '../Tolerance/TaggedCell'
+import type { AlignChoices } from '../SheetDiff/AlignChoices'
+import type { AlignedRow } from '../SheetDiff/AlignedRow'
 
 function sideRowsOf(rows: readonly ComparableRow[], keyColumn: number): SideRow<ComparableCell>[] {
   return rows.map((row, index) => ({

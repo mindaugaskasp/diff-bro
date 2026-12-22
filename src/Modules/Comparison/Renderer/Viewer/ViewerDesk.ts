@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 import type { StreamClient } from '../../Contract/StreamClient'
 import type { ComparisonStore } from '../ComparisonStore/ComparisonStore'
 import type { DiagramDesk } from '../Diagram/DiagramDesk'
-import type { DiffWorkbench } from './DiffEditor'
+import type { DiffWorkbench } from './DiffWorkbench'
 
 // What a viewer of a comparison reaches outside itself.
 export interface ViewerDesk {

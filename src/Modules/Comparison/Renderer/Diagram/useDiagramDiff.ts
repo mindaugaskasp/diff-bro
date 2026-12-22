@@ -1,11 +1,14 @@
 import { type Ref, type ShallowRef, ref, shallowRef, watch } from 'vue'
 import { t } from '../../../../Shared/Ui/Locale/t'
-import { type DiagramDiff, diffDiagrams } from '../../Domain/Diagram/diffDiagrams'
+import { diffDiagrams } from '../../Domain/Diagram/diffDiagrams'
 import { focusDiff } from '../../Domain/Diagram/focusDiff'
-import type { Graph, GraphDiff, GraphStatus } from '../../Domain/Diagram/Graph'
+import type { Graph } from '../../Domain/Diagram/Graph'
 import { unionSource } from '../../Domain/Diagram/unionSource'
 import type { ComparisonStore } from '../ComparisonStore/ComparisonStore'
 import type { DiagramDesk } from './DiagramDesk'
+import type { DiagramDiff } from '../../Domain/Diagram/DiagramDiff'
+import type { GraphDiff } from '../../Domain/Diagram/GraphDiff'
+import type { GraphStatus } from '../../Domain/Diagram/GraphStatus'
 
 export interface DiagramDiffView {
   // One source that draws both revisions, and each revision on its own.

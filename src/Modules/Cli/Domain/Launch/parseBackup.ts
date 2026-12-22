@@ -1,6 +1,6 @@
-import type { Launch } from './Command'
 import { pathsIn } from './pathsIn'
 import type { Reading } from './Reading'
+import type { Launch } from './Launch'
 
 // A backup nowhere is not a default: the destination is always named.
 export function parseBackup(words: readonly string[], reading: Reading): Launch {

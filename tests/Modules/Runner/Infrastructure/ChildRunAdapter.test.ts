@@ -1,7 +1,8 @@
 import { EventEmitter } from 'node:events'
 import { describe, expect, it } from 'vitest'
-import type { Chunk, Exit } from '../../../../src/Modules/Runner/Application/Ports/ProgramRunner'
 import { ChildRunAdapter } from '../../../../src/Modules/Runner/Infrastructure/ChildRunAdapter'
+import type { Chunk } from '../../../../src/Modules/Runner/Application/Ports/Chunk'
+import type { Exit } from '../../../../src/Modules/Runner/Application/Ports/Exit'
 
 type Pipe = EventEmitter & { setEncoding: () => void }
 

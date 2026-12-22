@@ -12,10 +12,7 @@ import { formatTagFor as moduleFormatTag } from '../../../src/Modules/Snippets/D
 import { languageOf as moduleLanguageOf } from '../../../src/Modules/Snippets/Domain/Language/languageOf'
 import { URL_LANGUAGE as MODULE_URL_LANGUAGE } from '../../../src/Modules/Snippets/Domain/Language/urlLanguage'
 import { createSnippetStore } from '../../../src/Modules/Snippets/Renderer/Library/createSnippetStore'
-import type {
-  SnippetStore,
-  SnippetStorePorts
-} from '../../../src/Modules/Snippets/Renderer/Library/SnippetStore'
+import type { SnippetStore } from '../../../src/Modules/Snippets/Renderer/Library/SnippetStore'
 import { snippetBinding } from '../../../src/Modules/Vault/Domain/snippetBinding'
 import { snippetBindingV2 } from '../../../src/Modules/Vault/Domain/snippetBindingV2'
 import { openText } from '../../../src/Modules/Vault/Infrastructure/openText'
@@ -23,6 +20,7 @@ import { sealText } from '../../../src/Modules/Vault/Infrastructure/sealText'
 import { detectSnippetLanguage } from '../../../src/App/RendererProcess/Snippets/detectSnippetLanguage'
 import { err } from '../../../src/Shared/Kernel/err'
 import { ok } from '../../../src/Shared/Kernel/ok'
+import type { SnippetStorePorts } from '../../../src/Modules/Snippets/Renderer/Library/SnippetStorePorts'
 
 type Bound = Parameters<SnippetStorePorts['desk']['bindingOf']>[0]
 

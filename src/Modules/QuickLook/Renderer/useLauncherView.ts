@@ -1,8 +1,8 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
 import type { FooterLine } from '../Domain/FooterLine'
 import { footerFor } from '../Domain/footerFor'
-import type { Size } from '../Domain/Geometry'
 import type { Launcher } from './Launcher'
+import type { Size } from '../Domain/Size'
 
 export interface ViewPorts {
   readonly isOverlay: boolean

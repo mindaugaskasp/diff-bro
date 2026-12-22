@@ -1,5 +1,4 @@
-import type { DragTarget } from './DragPayload'
-
+import type { DragTarget } from './DragTarget'
 // A row's drag is two gestures at once, dropped in the pane to compare or on
 // a sibling to reorder, so it allows both effects. One writer: with two,
 // Chromium forced the drop effect to none and the drop never fired.

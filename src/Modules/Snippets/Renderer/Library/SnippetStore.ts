@@ -1,30 +1,9 @@
 import type { StoreDefinition } from 'pinia'
 import type { Result } from '../../../../Shared/Kernel/Result'
-import type { Persistence } from '../../../../Shared/Ports/Persistence'
-import type { SnippetsClient } from '../../Contract/SnippetsClient'
 import type { SnippetBundle } from '../../Domain/SnippetFile/SnippetBundle'
 import type { SnippetEntry } from '../../Domain/Library/SnippetEntry'
 import type { TagRegistry } from '../../Domain/Tag/TagRegistry'
-import type { Cipher, SnippetDesk } from './SnippetDesk'
-
-// A snippet as it is typed, before it is sealed.
-export interface NewSnippet {
-  readonly name?: string | null | undefined
-  readonly content: string
-  readonly language?: string | undefined
-  readonly tags?: readonly string[] | undefined
-  // Colours picked for tags the registry does not know yet.
-  readonly tagColors?: Readonly<Record<string, string>> | undefined
-  readonly isSecret?: boolean | undefined
-  // The new-row highlight means "a person made this", so seeding, importing
-  // and restoring pass false.
-  readonly shouldMark?: boolean | undefined
-}
-
-export interface SnippetEdit extends Omit<NewSnippet, 'shouldMark'> {
-  // The superseded box goes into the history.
-  readonly isContentChanged?: boolean | undefined
-}
+import type { EntryActions } from './EntryActions'
 
 // The editor's subject: a saved snippet by its id, or a new one prefilled.
 interface Editing {
@@ -100,25 +79,6 @@ export interface ReaderActions {
   taggedCount: (name: string) => { snippets: number; diffs: number }
 }
 
-export interface EntryActions {
-  // The new snippet's id, or null when the key cannot be had.
-  create: (draft: NewSnippet) => Promise<string | null>
-  // An edit re-keys only to bind a changed secret flag.
-  update: (id: string | null, change: SnippetEdit) => Promise<void>
-  // The content, or null when it cannot be had. One that does not open
-  // under a key that works is dropped; a key that cannot be had drops none.
-  load: (id: string | null) => Promise<string | null>
-  // A tampered version answers null and keeps the entry.
-  loadVersion: (id: string | null, index: number) => Promise<string | null>
-  remove: (id: string) => void
-  toggleFavorite: (id: string | null) => void
-  // The id of the row that moved.
-  reorder: (group: string, fromIndex: number, toIndex: number) => string | null
-  setSnippetColor: (id: string | null, color: string | null) => void
-  // Seals the content and every version again, under a binding that holds the flag.
-  setSnippetSecret: (id: string | null, isSecret: boolean) => Promise<void>
-}
-
 export interface TagActions {
   // Registers missing tags and touches known ones; answers the cleaned,
   // capped names.
@@ -161,13 +121,6 @@ export interface FileActions {
 }
 
 type SnippetActions = ReaderActions & EntryActions & TagActions & DeskActions & FileActions
-
-export interface SnippetStorePorts {
-  readonly client: SnippetsClient
-  readonly cipher: Cipher
-  readonly persistence: Persistence
-  readonly desk: SnippetDesk
-}
 
 type NoGetters = Record<string, never>
 

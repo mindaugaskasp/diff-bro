@@ -1,5 +1,4 @@
-import type { Size } from './Rect'
-
+import type { Size } from './Size'
 // Every PNG starts with eight bytes of signature and a first chunk: four
 // bytes of length, the letters IHDR, then width and height as 32 bits
 // each, the high byte first.

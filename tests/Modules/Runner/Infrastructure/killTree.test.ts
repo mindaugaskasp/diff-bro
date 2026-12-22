@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Child } from '../../../../src/Modules/Runner/Infrastructure/ChildProcesses'
 import { killTree } from '../../../../src/Modules/Runner/Infrastructure/killTree'
+import type { Child } from '../../../../src/Modules/Runner/Infrastructure/Child'
 
 function childWith(pid: number | undefined): Child & { kills: string[] } {
   const kills: string[] = []

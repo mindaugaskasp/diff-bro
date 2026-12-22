@@ -2,8 +2,9 @@ import { branchNameVector } from '../Domain/Git/branchNameVector'
 import { isBinary } from '../Domain/ConflictEntry/isBinary'
 import { MAX_MERGE_BYTES } from '../Domain/ConflictEntry/maxMergeBytes'
 import { stageVector } from '../Domain/Git/stageVector'
-import type { Git, Ran } from './Ports/Git'
+import type { Git } from './Ports/Git'
 import type { Stages } from './Stages'
+import type { Ran } from './Ports/Ran'
 
 interface Encoding {
   readonly bytesOf: (text: string) => Uint8Array

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  type Finding,
-  ProgramFinderGateway
-} from '../../../../src/Modules/Runner/Infrastructure/ProgramFinderGateway'
+import { ProgramFinderGateway } from '../../../../src/Modules/Runner/Infrastructure/ProgramFinderGateway'
+import type { Finding } from '../../../../src/Modules/Runner/Infrastructure/Finding'
 
 type Place = ReturnType<Finding['machine']>
 

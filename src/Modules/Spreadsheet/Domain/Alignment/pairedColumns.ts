@@ -1,4 +1,5 @@
-import type { AlignedColumn, PairedColumn } from '../SheetDiff/SheetDiff'
+import type { PairedColumn } from '../SheetDiff/SheetDiff'
+import type { AlignedColumn } from '../SheetDiff/AlignedColumn'
 
 export function pairedColumns(columns: readonly AlignedColumn[]): PairedColumn[] {
   return columns.filter(

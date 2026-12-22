@@ -1,4 +1,5 @@
-import type { PairingRequest, PairingView } from './PairingRequest'
+import type { PairingRequest } from './PairingRequest'
+import type { PairingView } from './PairingView'
 
 const CONFIRMING = new Set(['confirming', 'confirm'])
 

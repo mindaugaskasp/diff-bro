@@ -1,4 +1,5 @@
-import type { ChangeStats, RowEntry } from './SheetDiff'
+import type { ChangeStats } from './SheetDiff'
+import type { RowEntry } from './RowEntry'
 
 export function totalsOf(rows: readonly RowEntry[]): { stats: ChangeStats; changes: number } {
   const count = (status: RowEntry['status']): number =>

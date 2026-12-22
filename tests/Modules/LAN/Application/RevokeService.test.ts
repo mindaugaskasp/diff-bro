@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type {
-  Connection,
-  ConnectionHandlers
-} from '../../../../src/Modules/LAN/Application/Ports/Connection'
+import type { Connection } from '../../../../src/Modules/LAN/Application/Ports/Connection'
 import { RevokeService } from '../../../../src/Modules/LAN/Application/RevokeService'
 import type { Header } from '../../../../src/Modules/LAN/Domain/Frame/Header'
 import { frameCrypto } from '../../../../src/Modules/LAN/Infrastructure/FrameCrypto/frameCrypto'
 import { ANA, NOW, SELF, newKeys, newWorld, sharingOver, wire } from '../fakes'
+import type { ConnectionHandlers } from '../../../../src/Modules/LAN/Application/Ports/ConnectionHandlers'
 
 const own = newKeys()
 const ana = newKeys()

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { ComposeLibrary } from '../../../../src/Modules/QuickLook/Renderer/ComposePorts'
 import { saveDraft } from '../../../../src/Modules/QuickLook/Renderer/saveDraft'
+import type { ComposeLibrary } from '../../../../src/Modules/QuickLook/Renderer/ComposeLibrary'
 
 const DRAFT = { name: 'n', content: 'c', language: 'auto', tags: [], isContentChanged: true }
 

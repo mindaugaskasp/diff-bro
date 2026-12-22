@@ -1,4 +1,5 @@
-import type { BundleActions, Fields, Kept, Self } from './VaultStore'
+import type { BundleActions, Kept, Self } from './VaultStore'
+import type { Fields } from './Fields'
 
 type KeptDiff = Awaited<ReturnType<BundleActions['fullBundle']>>['diffs'][number]
 

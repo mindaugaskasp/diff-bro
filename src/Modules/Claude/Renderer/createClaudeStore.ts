@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia'
-import type { ClaudeState, ClaudeStoreDefinition, ClaudeStorePorts } from './ClaudeStore'
+import type { ClaudeState, ClaudeStoreDefinition } from './ClaudeStore'
 import { connectionActions } from './connectionActions'
 import { inboxActions } from './inboxActions'
 import { settleActions } from './settleActions'
+import type { ClaudeStorePorts } from './ClaudeStorePorts'
 
 // What the window knows of the connection and of the proposals that wait.
 // Main holds the truth; this shows what main answered.

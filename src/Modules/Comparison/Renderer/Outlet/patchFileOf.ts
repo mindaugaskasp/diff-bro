@@ -4,9 +4,9 @@ import type { Result } from '../../../../Shared/Kernel/Result'
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { STREAMED_LIMITS } from '../../Domain/Toolbar/streamedLimits'
 import { toUnifiedDiff } from '../../Domain/Patch/toUnifiedDiff'
-import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { LoadedSide } from '../ComparisonStore/ComparisonState'
 import type { ComparisonSelf } from '../ComparisonStore/ComparisonStore'
+import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonStorePorts'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
 
 export interface PatchFile {
   readonly name: string

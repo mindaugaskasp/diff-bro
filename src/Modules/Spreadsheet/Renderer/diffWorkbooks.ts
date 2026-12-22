@@ -1,7 +1,9 @@
 import { sheetOf } from '../Contract/sheetOf'
 import type { WireSheet } from '../Contract/WireSheetSchema'
 import { diffSheets } from '../Domain/SheetDiff/diffSheets'
-import type { DiffChoices, SheetDiff, Tolerance } from '../Domain/SheetDiff/SheetDiff'
+import type { SheetDiff } from '../Domain/SheetDiff/SheetDiff'
+import type { DiffChoices } from '../Domain/SheetDiff/DiffChoices'
+import type { Tolerance } from '../Domain/SheetDiff/Tolerance'
 
 type KeyColumns = ReadonlyMap<string, readonly number[]>
 

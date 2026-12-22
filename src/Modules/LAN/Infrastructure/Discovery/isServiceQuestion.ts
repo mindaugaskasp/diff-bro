@@ -1,5 +1,5 @@
-import type { Packet } from './decodePacket'
 import { MDNS } from './mdns'
+import type { Packet } from './Packet'
 
 export function isServiceQuestion(packet: Packet | null): boolean {
   if (!packet || packet.isResponse) return false

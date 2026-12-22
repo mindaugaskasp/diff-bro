@@ -5,30 +5,15 @@ import { isAcceptedKeyFormat } from '../Domain/PublicKey/isAcceptedKeyFormat'
 import { keyReadRefusal } from '../Domain/PublicKey/keyReadRefusal'
 import type { PublicKey } from '../Domain/PublicKey/PublicKey'
 import type { TrustedKey } from '../Domain/Trust/TrustedKey'
-import type { IdentityStoreService } from './IdentityStoreService'
-import type { Desktop } from './Ports/Desktop'
-import type { KeyReader, ReadKey } from './Ports/KeyReader'
-import type { TrustStoreService } from './TrustStoreService'
+import type { ReadKey } from './Ports/ReadKey'
+import type { OfferPorts } from './OfferPorts'
+import type { Trusted } from './Trusted'
 
 interface Offer {
   readonly key: ReadKey['key']
   readonly fingerprint: string
   readonly defaultLabel: string
   readonly vouchedBy: string | null
-}
-
-export interface Trusted {
-  readonly label: string
-  readonly fingerprint: string
-  readonly vouchedBy: string | null
-}
-
-export interface OfferPorts {
-  readonly identity: IdentityStoreService
-  readonly trust: TrustStoreService
-  readonly reader: KeyReader
-  readonly desktop: Desktop
-  readonly translate: (key: string) => string
 }
 
 type Offered = Result<Offer, string>

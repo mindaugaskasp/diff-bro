@@ -3,9 +3,10 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { useTabRun } from '../../../../src/App/RendererProcess/Runner/useTabRun'
 import { useSnippetStore } from '../../../../src/App/RendererProcess/Snippets/useSnippetStore'
-import type { GutterEditor, Hover } from '../../../../src/Modules/Runner/Renderer/gutterSpot'
 import { mountedIn } from '../../../Shared/Ui/mountedIn'
 import { recordingApi } from '../recordingApi'
+import type { GutterEditor } from '../../../../src/Modules/Runner/Renderer/GutterEditor'
+import type { Hover } from '../../../../src/Modules/Runner/Renderer/Hover'
 
 const LINE_HEIGHT = 19
 const ENABLED = { ok: true, value: { python: { isEnabled: true } } }

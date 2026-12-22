@@ -4,6 +4,7 @@ import { diffEditorOptions, diffLineStats } from '../../../Modules/Comparison/re
 import { followEditorText } from './followEditorText'
 import { followEditorTheme } from './followEditorTheme'
 import { MONACO_THEME } from './monacoTheme'
+import type { DiffPaneWiring } from './DiffPaneWiring'
 
 // Side by side only where the panel is wide enough for two readable panes.
 const PANE_VIEW = {
@@ -11,14 +12,6 @@ const PANE_VIEW = {
   shouldIgnoreTrimWhitespace: false,
   shouldWrap: true,
   inlineBelow: 640
-}
-
-export interface DiffPaneWiring {
-  readonly container: Readonly<Ref<HTMLElement | null>>
-  readonly original: Readonly<Ref<string>>
-  readonly modified: Readonly<Ref<string>>
-  // Monaco's language id.
-  readonly language?: Readonly<Ref<string>>
 }
 
 type Stats = { additions: number; deletions: number } | null

@@ -1,6 +1,7 @@
 import { tabsFullRefusal } from './tabsFullRefusal'
 import type { TabsPorts } from '../Store/TabsPorts'
-import type { CloseActions, TabsSelf } from '../Store/TabsStore'
+import type { TabsSelf } from '../Store/TabsStore'
+import type { CloseActions } from '../Store/CloseActions'
 
 type Room = Pick<CloseActions, 'confirmEvict' | 'cancelEvict'>
 

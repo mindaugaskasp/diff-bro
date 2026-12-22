@@ -1,5 +1,4 @@
-import type { Size } from './Rect'
-
+import type { Size } from './Size'
 // The size a preview is shown at, in the picture's own proportions, or
 // null where the picture is small enough to show as it is.
 export function previewSize({ width, height }: Size, most: Size): Size | null {

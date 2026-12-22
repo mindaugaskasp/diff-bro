@@ -1,17 +1,15 @@
 import { t } from '../../../../Shared/Ui/Locale/t'
-import type { Comparable } from '../../Domain/Adapter/ComparisonAdapter'
 import type { ComparisonView } from '../../Domain/ViewOption/ComparisonView'
 import { isMermaid } from '../../Domain/Diagram/isMermaid'
 import type { Lock } from '../../Domain/Lockfile/Lock'
-import {
-  type FormatBanner,
-  type FormatHint,
-  mergeFormatBanner
-} from '../../Domain/FormatHint/mergeFormatBanner'
-import type { StructureDiff } from '../../Domain/Structure/TreeRow'
-import type { ComparisonStorePorts } from './ComparisonPorts'
-import type { LoadedSide } from './ComparisonState'
+import { mergeFormatBanner } from '../../Domain/FormatHint/mergeFormatBanner'
 import type { ComparisonSelf, ViewReaders } from './ComparisonStore'
+import type { Comparable } from '../../Domain/Adapter/Comparable'
+import type { FormatBanner } from '../../Domain/FormatHint/FormatBanner'
+import type { FormatHint } from '../../Domain/FormatHint/FormatHint'
+import type { StructureDiff } from '../../Domain/Structure/StructureDiff'
+import type { ComparisonStorePorts } from './ComparisonStorePorts'
+import type { LoadedSide } from './LoadedSide'
 
 type Offers = Pick<ViewReaders, 'structuredFormat' | 'delimitedFormat' | 'canCompareStructure'> &
   Pick<ViewReaders, 'canCompareDiagram' | 'canCompareDeps' | 'lockPair'>

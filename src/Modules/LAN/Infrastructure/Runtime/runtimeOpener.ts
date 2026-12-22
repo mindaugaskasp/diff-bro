@@ -1,13 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { OfferReceiverService } from '../../Application/OfferReceiverService'
 import { OfferService } from '../../Application/OfferService'
-import type { PairingView } from '../../Application/PairingRequest'
 import type { PairingPorts } from '../../Application/Ports/PairingPorts'
 import type { FrameCrypto } from '../../Application/Ports/FrameCrypto'
 import type { Network } from '../../Application/Ports/Network'
 import type { OfferInbox } from '../../Application/Ports/OfferInbox'
 import type { PendingNotices } from '../../Application/Ports/PendingNotices'
-import type { Identity, Sharing } from '../../Application/Ports/Sharing'
+import type { Sharing } from '../../Application/Ports/Sharing'
 import type { Sockets } from '../../Application/Ports/Sockets'
 import { RevokeService } from '../../Application/RevokeService'
 import type { Runtime } from '../../Application/Runtime'
@@ -19,6 +18,8 @@ import { type LanSession, lanSession } from './lanSession'
 import { newPairing } from '../Pairing/newPairing'
 import { pairingCodes } from '../Pairing/pairingCodes'
 import { platformTimers } from '../Pairing/platformTimers'
+import type { PairingView } from '../../Application/PairingView'
+import type { Identity } from '../../Application/Ports/Identity'
 
 export interface RuntimeDeps {
   readonly sharing: Sharing

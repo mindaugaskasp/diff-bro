@@ -1,13 +1,4 @@
-import type { TreeRow } from './TreeRow'
-
-// Where one row goes: the rows so far, and its place among them.
-export interface Slot {
-  readonly rows: TreeRow[]
-  readonly label: string
-  readonly path: string | null
-  readonly parent: string | null
-  readonly depth: number
-}
+import type { Slot } from './Slot'
 
 // A label may hold the separator, in a Helm data block or a flattened
 // property file, so it is escapeLabel and not joined raw: two rows sharing a

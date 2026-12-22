@@ -1,7 +1,8 @@
 import { exitState } from '../Domain/Report/exitState'
 import type { RunState } from '../Domain/Report/RunState'
-import type { ExitReport, RunReports } from './RunReports'
+import type { RunReports } from './RunReports'
 import type { RunActions, Self } from './RunnerStore'
+import type { ExitReport } from './ExitReport'
 
 type Reports = Pick<RunActions, 'listen' | 'appendOutput' | 'markExited' | 'runFor' | 'outputText'>
 

@@ -1,5 +1,4 @@
-import type { PeerRow } from './Peer'
-
+import type { PeerRow } from './PeerRow'
 export interface Trusted {
   readonly fingerprint: string
   readonly label: string

@@ -1,6 +1,7 @@
 import { onboardingOf } from './onboardingOf'
-import type { Library, OnboardingState } from './OnboardingState'
+import type { OnboardingState } from './OnboardingState'
 import { tipsOf } from '../Tip/tipsOf'
+import type { Library } from './Library'
 
 type Progress = OnboardingState & { ['current']: boolean }
 

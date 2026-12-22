@@ -1,5 +1,5 @@
 import type { PendingCell } from './PendingCell'
-import type { CellValue } from '../Sheet/Sheet'
+import type { CellValue } from '../Sheet/CellValue'
 
 function sharedStringAt(raw: string, sharedStrings: readonly string[]): string {
   return sharedStrings[Number.parseInt(raw, 10)] ?? ''

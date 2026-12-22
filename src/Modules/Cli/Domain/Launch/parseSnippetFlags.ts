@@ -1,5 +1,6 @@
-import type { Launch, SnippetFlags } from './Command'
 import type { Translate } from './Translate'
+import type { Launch } from './Launch'
+import type { SnippetFlags } from './SnippetFlags'
 
 const FLAGS = new Set(['--name', '--syntax', '--tag'])
 const REPEATABLE = '--tag'

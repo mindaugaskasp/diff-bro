@@ -1,8 +1,8 @@
 import type {
   CbcInput,
-  SealedText,
   TextCipher
 } from '../../../src/Modules/TextTools/Application/Ports/TextCipher'
+import type { SealedText } from '../../../src/Modules/TextTools/Application/Ports/SealedText'
 
 const utf8 = (text: string): Uint8Array => new TextEncoder().encode(text)
 const textOf = (bytes: Uint8Array): string => new TextDecoder().decode(bytes)

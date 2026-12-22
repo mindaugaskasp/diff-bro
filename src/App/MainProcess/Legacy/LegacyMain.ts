@@ -1,9 +1,9 @@
 import type { MessageBoxOptions, OpenDialogOptions } from 'electron'
 import type { VaultModule } from '../../../Modules/Vault/index'
-import type { ChannelHost } from '../../../Shared/Ipc/registerChannels'
 import type { Route } from '../../../Shared/Ipc/route'
 import type { LegacyClaude } from '../Claude/LegacyClaude'
 import type { LegacyLan } from '../LAN/LegacyLan'
+import type { ChannelHost } from '../../../Shared/Ipc/ChannelHost'
 
 interface LogRecord {
   readonly source: string

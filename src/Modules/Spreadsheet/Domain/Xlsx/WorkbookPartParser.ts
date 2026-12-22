@@ -1,6 +1,7 @@
 import { isXmlTrue } from './isXmlTrue'
 import type { SheetReference } from './SheetReference'
-import type { XmlElement, XmlSink } from './XmlSink'
+import type { XmlSink } from './XmlSink'
+import type { XmlElement } from './XmlElement'
 
 const HIDDEN_STATES: readonly string[] = ['hidden', 'veryHidden']
 

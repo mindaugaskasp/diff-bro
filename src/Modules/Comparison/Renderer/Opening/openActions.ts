@@ -1,8 +1,9 @@
-import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { LoadedSide, SideName, SideSource } from '../ComparisonStore/ComparisonState'
+import type { SideName, SideSource } from '../ComparisonStore/ComparisonState'
 import type { ComparisonSelf, LoadActions } from '../ComparisonStore/ComparisonStore'
 import { isSemanticPair } from './isSemanticPair'
 import { refusalText } from './refusalText'
+import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonStorePorts'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
 
 type Reading = Pick<LoadActions, 'pick' | 'drop' | 'place'>
 type Receiving = Pick<LoadActions, 'receive' | 'markReading'>

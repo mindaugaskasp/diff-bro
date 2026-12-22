@@ -1,11 +1,4 @@
-export interface TagRoom {
-  readonly available: number
-  readonly start: number
-  readonly gap: number
-  readonly more: number
-  readonly widths: readonly number[]
-}
-
+import type { TagRoom } from './TagRoom'
 const ROUNDING = 0.5
 
 function widthUsed(room: TagRoom, count: number, uncounted: number): number {

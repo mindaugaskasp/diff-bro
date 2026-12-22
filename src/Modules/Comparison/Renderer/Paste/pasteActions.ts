@@ -1,9 +1,11 @@
 import { t } from '../../../../Shared/Ui/Locale/t'
 import { sideName } from '../../Domain/Side/sideName'
-import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonPorts'
-import type { LoadedSide, PasteFile, SideName } from '../ComparisonStore/ComparisonState'
+import type { SideName } from '../ComparisonStore/ComparisonState'
 import type { ComparisonSelf, PasteActions } from '../ComparisonStore/ComparisonStore'
 import { isSemanticPair } from '../Opening/isSemanticPair'
+import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonStorePorts'
+import type { LoadedSide } from '../ComparisonStore/LoadedSide'
+import type { PasteFile } from '../ComparisonStore/PasteFile'
 
 const slotOf = (side: SideName): 'pasteLeftFile' | 'pasteRightFile' =>
   side === 'left' ? 'pasteLeftFile' : 'pasteRightFile'

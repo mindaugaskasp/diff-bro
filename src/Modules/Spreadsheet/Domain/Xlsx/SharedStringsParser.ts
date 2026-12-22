@@ -1,4 +1,6 @@
-import type { XmlElement, XmlSink, XmlText } from './XmlSink'
+import type { XmlSink } from './XmlSink'
+import type { XmlElement } from './XmlElement'
+import type { XmlText } from './XmlText'
 
 // Rich-text runs join into one string; phonetic runs are left out.
 export class SharedStringsParser implements XmlSink {

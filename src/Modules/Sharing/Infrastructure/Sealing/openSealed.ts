@@ -5,8 +5,9 @@ import { ttlRefusal } from '../../Domain/Expiry/ttlRefusal'
 import { fingerprintOf } from '../PublicKey/fingerprintOf'
 import { audienceOf } from './audienceOf'
 import type { Opened } from './Opened'
-import { type Envelope, type Reader, openedEnvelope } from './openedEnvelope'
+import { type Envelope, openedEnvelope } from './openedEnvelope'
 import { sealBindings } from './sealBindings'
+import type { Reader } from './Reader'
 
 export interface TrustedSigner {
   readonly fingerprint?: unknown

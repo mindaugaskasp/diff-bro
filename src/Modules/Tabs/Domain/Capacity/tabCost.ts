@@ -1,5 +1,5 @@
 import type { TabLike } from '../Tab/DiffTab'
-import type { TabSide } from '../Tab/TabSnapshot'
+import type { TabSide } from '../Tab/TabSide'
 
 const lengthOf = (held: unknown): number => (typeof held === 'string' ? held.length : 0)
 

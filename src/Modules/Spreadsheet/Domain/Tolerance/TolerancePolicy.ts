@@ -1,6 +1,6 @@
 import type { ComparableCell, TaggedCell } from './TaggedCell'
-import type { CellValue } from '../Sheet/Sheet'
-import type { Tolerance } from '../SheetDiff/SheetDiff'
+import type { CellValue } from '../Sheet/CellValue'
+import type { Tolerance } from '../SheetDiff/Tolerance'
 
 const PERCENT = 100
 

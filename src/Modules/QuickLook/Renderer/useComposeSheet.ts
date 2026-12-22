@@ -1,11 +1,12 @@
 import { type ComputedRef, type Ref, computed, ref } from 'vue'
 import type { QuickLookRow } from '../Domain/QuickLookRow'
-import type { ComposeLanguages, ComposeLibrary } from './ComposePorts'
 import { draftSaver } from './draftSaver'
 import type { SnippetSeed } from './SnippetSeed'
 import { useDraftFields } from './useDraftFields'
 import { useDraftLanguage } from './useDraftLanguage'
 import { useEditCurrent } from './useEditCurrent'
+import type { ComposeLanguages } from './ComposeLanguages'
+import type { ComposeLibrary } from './ComposeLibrary'
 
 interface ComposeWiring {
   readonly library: ComposeLibrary

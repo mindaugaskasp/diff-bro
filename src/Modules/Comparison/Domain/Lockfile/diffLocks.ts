@@ -1,7 +1,8 @@
-import type { LockPackage, ParsedLock } from './Lock'
 import type { LockDiff, LockMove, LockRow } from './LockDiff'
 import { lockRow } from './lockRow'
 import { versionOrder } from './versionOrder'
+import type { LockPackage } from './LockPackage'
+import type { ParsedLock } from './ParsedLock'
 
 type Versions = ReadonlyMap<string, LockPackage>
 

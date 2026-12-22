@@ -5,8 +5,3 @@ export interface SpreadsheetFile {
   readonly sheets?: WireSheet[] | undefined
   readonly content?: string | undefined
 }
-
-export interface SpreadsheetComparable {
-  readonly kind: 'spreadsheet'
-  readonly sheets: WireSheet[]
-}

@@ -1,7 +1,8 @@
 import { cleanPeerName } from '../../Domain/Peer/cleanPeerName'
-import type { DnsRecord, Packet } from './decodePacket'
 import { IPV4 } from './ipv4'
 import { MDNS } from './mdns'
+import type { DnsRecord } from './DnsRecord'
+import type { Packet } from './Packet'
 
 export interface Announced {
   readonly fp: string

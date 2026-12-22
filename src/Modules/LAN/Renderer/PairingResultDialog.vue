@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
 import { pairingEndText } from '../Domain/Pairing/pairingEndText'
-import type { LanStore, PairingShown } from './LanStore'
+import type { LanStore } from './LanStore'
+import type { PairingShown } from './PairingShown'
 
 const props = defineProps<{ store: LanStore; pairing: PairingShown }>()
 

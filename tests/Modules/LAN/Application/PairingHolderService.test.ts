@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Frame } from '../../../../src/Modules/LAN/Application/Ports/Connection'
 import { ANA, BEN, wire } from '../fakes'
 import { partyOf } from './pairingParty'
+import type { Frame } from '../../../../src/Modules/LAN/Application/Ports/Frame'
 
 const frame = (header: Frame['header']): Frame => ({ header, body: null })
 const request = frame({

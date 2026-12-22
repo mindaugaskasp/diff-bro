@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { steppedChangeLine } from '../../../../../src/Modules/Comparison/Domain/ChangeStep/steppedChangeLine'
-import type { LineChange } from '../../../../../src/Modules/Comparison/Domain/Toolbar/diffLineStats'
+import type { LineChange } from '../../../../../src/Modules/Comparison/Domain/Toolbar/LineChange'
 
 const changeAt = (start: number, end: number = start): LineChange => ({
   originalStartLineNumber: start,

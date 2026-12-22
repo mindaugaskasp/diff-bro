@@ -1,9 +1,10 @@
-import type { ParsedLock, YamlParser } from './Lock'
+import type { YamlParser } from './Lock'
 import { parseComposerLock } from './parseComposerLock'
 import { parseGoSum } from './parseGoSum'
 import { parseNpmLock } from './parseNpmLock'
 import { parsePnpmLock } from './parsePnpmLock'
 import { parseYarnLock } from './parseYarnLock'
+import type { ParsedLock } from './ParsedLock'
 
 export interface LockfileKind {
   readonly name: string

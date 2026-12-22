@@ -1,5 +1,4 @@
-import type { CardSizeState } from './useCardSize'
-
+import type { CardSizeState } from './CardSizeState'
 type KeyHandler = (pressed: KeyboardEvent) => void
 
 export function shelfKey(

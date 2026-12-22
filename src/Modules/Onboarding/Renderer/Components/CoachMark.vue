@@ -3,9 +3,9 @@ import { computed, ref } from 'vue'
 import { coachPlacement } from '../../Domain/CoachMark/coachPlacement'
 import { COACH_WIDTH } from '../../Domain/CoachMark/coachWidth'
 import type { ScreenRect } from '../../Domain/CoachMark/ScreenRect'
-import type { TourStep } from '../../Domain/Tour/Tour'
 import { heightOf } from '../heightOf'
 import { pixels } from '../pixels'
+import type { TourStep } from '../../Domain/Tour/TourStep'
 
 const props = defineProps<{
   step: TourStep

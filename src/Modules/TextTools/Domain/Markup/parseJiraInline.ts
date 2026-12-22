@@ -1,6 +1,7 @@
 import type { Emphasis, Inline } from './Inline'
-import { type InlineToken, scanInline } from './scanInline'
+import { scanInline } from './scanInline'
 import { groupOf } from '../../../../Shared/Kernel/groupOf'
+import type { InlineToken } from './InlineToken'
 
 const EMPHASIS: ReadonlyMap<string, Emphasis> = new Map<string, Emphasis>([
   ['*', 'strong'],
