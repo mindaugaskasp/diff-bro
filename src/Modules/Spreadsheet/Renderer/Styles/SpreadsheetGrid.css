@@ -55,6 +55,11 @@
   outline: 1px dashed var(--accent);
   outline-offset: -2px;
 }
+/* The change stood on, ringed inside the cell so the grid keeps its lines. */
+.grid td.cell-current {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 /* A cell that holds a formula, marked at the corner so the Formulas toggle is
    discoverable from the grid itself. */
 .grid td.has-f {
@@ -93,7 +98,8 @@
 }
 
 /* Both grids mark the row with an outline, which leaves its background and height alone. */
-.grid tr.hover {
+.grid tr.hover,
+.grid tr.current {
   outline: 2px solid var(--accent);
   /* Fully INSIDE the row, so the mark sits beside the cell keyline rather than
      on top of it — beacon and contrast carry a hard --border by contract, and a

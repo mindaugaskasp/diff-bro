@@ -1,0 +1,13 @@
+.change-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+.change-place {
+  padding: 0 var(--space-2);
+}
+.status-band .btn.change-step {
+  width: calc(var(--chip-h) + var(--space-1));
+  height: var(--chip-h);
+}

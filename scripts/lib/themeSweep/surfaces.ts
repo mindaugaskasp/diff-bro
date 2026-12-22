@@ -1,4 +1,5 @@
 import { CLAUDE_SURFACES } from './claudeSurfaces.ts'
+import { COMPARISON_SURFACES } from './comparisonSurfaces.ts'
 import { DIALOG_SURFACES } from './dialogSurfaces.ts'
 import { EDITOR_SURFACES } from './editorSurfaces.ts'
 import { KEY_SURFACES } from './keySurfaces.ts'
@@ -27,6 +28,7 @@ const SURFACES: readonly Surface[] = [
   ...ROW_MENU_SURFACES,
   ...KEY_SURFACES,
   ...CLAUDE_SURFACES,
+  ...COMPARISON_SURFACES,
   ...TOOLBAR_SURFACES,
   ...SETTINGS_SURFACES,
   ...DIALOG_SURFACES,

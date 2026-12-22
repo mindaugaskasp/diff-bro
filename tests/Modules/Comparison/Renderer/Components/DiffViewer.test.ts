@@ -36,7 +36,7 @@ async function comparedViewer(): Promise<
 const ORIGIN = { slots: { origin: (): VNode => h('i', { class: 'origin' }, 'from Ana') } }
 
 describe('DiffViewer', () => {
-  it('seats what the shell says of where the diff came from in its band, ahead of the band’s end', async () => {
+  it('seats what the shell says of where the diff came from in its band, ahead of the stepper that ends it', async () => {
     const { desk, store, editors } = openDesk()
     store.receive('left', fileAt('a.txt', 'one'))
     store.receive('right', fileAt('b.txt', 'two'))
@@ -44,7 +44,7 @@ describe('DiffViewer', () => {
     editors.report([CHANGE])
     await viewer.settle()
     expect(viewer.find('.status-band > .origin').nextElementSibling?.className).toContain(
-      'band-end'
+      'change-steps'
     )
   })
 

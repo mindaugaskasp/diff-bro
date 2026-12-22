@@ -68,6 +68,11 @@
   background: var(--bg-elevated);
   border-left-color: var(--accent);
 }
+/* Drawn inside the row, so it adds no height to a list measured by row. */
+.sd-row.current {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 .sd-mark {
   width: 10px;
   flex: none;

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { presentOf } from '../../../../Shared/Kernel/presentOf'
+import ChangeStepper from '../../../../Shared/Ui/ChangeStep/ChangeStepper.vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import type { Comparable } from '../../Domain/Adapter/ComparisonAdapter'
 import { diffLineStats } from '../../Domain/Toolbar/diffLineStats'
@@ -84,27 +85,7 @@ onBeforeUnmount(() => editor?.dispose())
         <span class="del">{{ $t('count.removed', store.stats.deletions) }}</span>
       </span>
       <slot name="origin" />
-      <span v-if="changeCount > 0" class="band-end change-steps">
-        <button
-          class="btn btn-square change-step"
-          :data-tip="$t('diffViewer.previousChange')"
-          :aria-label="$t('diffViewer.previousChange')"
-          @click="steps.step(-1)"
-        >
-          <AppIcon name="chevron-up" />
-        </button>
-        <span class="change-place">{{
-          $t('diffViewer.changePlace', { n: changePlace, total: changeCount })
-        }}</span>
-        <button
-          class="btn btn-square change-step"
-          :data-tip="$t('diffViewer.nextChange')"
-          :aria-label="$t('diffViewer.nextChange')"
-          @click="steps.step(1)"
-        >
-          <AppIcon name="chevron-down" />
-        </button>
-      </span>
+      <ChangeStepper :place="changePlace" :total="changeCount" @step="steps.step" />
     </div>
   </div>
 </template>
