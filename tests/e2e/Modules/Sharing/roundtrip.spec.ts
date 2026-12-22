@@ -15,6 +15,7 @@ import {
   test,
   withoutLan
 } from '../../Support/fixtures.ts'
+import { boxOf } from '../../Support/boxOf.ts'
 
 // The crypto core is unit-tested; these guard the UX wiring across two real identities.
 
@@ -115,6 +116,18 @@ test('two peers exchange keys, share a sealed diff, and import it', async () => 
     await expect(pageB.getByText(/Opened "Shared work" from Alice/)).toBeVisible()
     await expect(external.getByText('Shared work')).toBeVisible()
     await expect(externalHelp).toBeHidden()
+
+    // Open, it still says whose it is and how long it has; your own says neither.
+    const sender = pageB.locator('.status-band [data-testid="received-sender"]')
+    await expect(sender).toHaveText(/^from Alice\s*·\s*\d+[hm] left$/)
+    await expect(sender.locator('.trust-mark')).toHaveAttribute('data-tip', /^Verified/)
+    await expect(pageA.locator('.status-band')).toBeVisible()
+    await expect(pageA.getByTestId('received-sender')).toHaveCount(0)
+    const [ownSteps, receivedSteps] = await Promise.all([
+      boxOf(pageA.locator('.status-band .change-steps')),
+      boxOf(pageB.locator('.status-band .change-steps'))
+    ])
+    expect(receivedSteps).toEqual(ownSteps)
 
     await showPanel(pageA, 'keys')
     const keysPanel = pageA.locator('.keys-panel')

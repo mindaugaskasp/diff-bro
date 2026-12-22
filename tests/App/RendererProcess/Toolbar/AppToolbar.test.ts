@@ -71,13 +71,23 @@ describe('AppToolbar', () => {
       (): void => {
         useDiffStore().togglePasteMode()
       }
-    ],
-    ['a merge is open', (): void => void Object.assign(useMergeStore(), { isOpen: true })]
+    ]
   ])('offers the document actions once %s', async (_case, begin) => {
     const mounted = mountToolbar()
     begin()
     await mounted.settle()
     expect(actionIds()).toContain('save')
+  })
+
+  it('keeps the view controls and draws no document action while a merge is open', async () => {
+    const mounted = mountToolbar()
+    placeBothSides()
+    Object.assign(useMergeStore(), { isOpen: true })
+    await mounted.settle()
+    expect(actionIds()).toEqual(['toggle-paste'])
+    expect(mounted.findAll('.group.actions')).toEqual([])
+    expect(mounted.findAll('.btn-primary')).toEqual([])
+    expect(mounted.findAll('[aria-haspopup]')).toHaveLength(1)
   })
 
   it('stands paste mode with the view controls, lit while it is on, and none on a saved diff', async () => {

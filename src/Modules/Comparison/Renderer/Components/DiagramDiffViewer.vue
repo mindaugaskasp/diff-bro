@@ -166,6 +166,7 @@ const registerLabelKey = computed(() =>
         <span class="add">{{ $t('count.added', tally(full.edges, 'added')) }}</span> ·
         <span class="del">{{ $t('count.removed', tally(full.edges, 'removed')) }}</span>
       </span>
+      <slot name="origin" />
       <span class="band-end">
         <span
           v-if="store.renderSideBySide && error === ''"

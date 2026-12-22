@@ -99,6 +99,7 @@ const isRetyped = (row: TreeRow): boolean =>
         $t('structureDiffViewer.firstRowsShown', { n: cappedAt })
       }}</span>
       <span>{{ $t('count.rows', shown.length) }}</span>
+      <slot name="origin" />
       <span class="band-end">
         <label class="sd-all">
           <input

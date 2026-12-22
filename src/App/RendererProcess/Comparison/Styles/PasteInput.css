@@ -63,18 +63,6 @@
   white-space: nowrap;
   color: var(--text);
 }
-.link {
-  margin-left: auto;
-  background: none;
-  border: none;
-  color: var(--accent-ink);
-  cursor: pointer;
-  font-size: var(--font-sm);
-  padding: 0;
-}
-.link:hover {
-  text-decoration: underline;
-}
 .pane {
   flex: 1;
   min-height: 0;

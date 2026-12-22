@@ -23,12 +23,25 @@ describe('MergeActions', () => {
     expect(mounted.findAll('button').map((button) => button.textContent.trim())).toEqual([
       '',
       '',
-      'Ours',
+      'Yours',
       'Theirs',
       'Both',
       'Neither',
-      'All ours',
+      'All yours',
       'All theirs'
+    ])
+  })
+
+  it('sets the takes for every conflict apart from the takes for this one', () => {
+    const mounted = mountComponent(MergeActions, { remaining: 2 })
+    const order = [...mounted.find('.merge-actions').children].map(
+      (child) => child.getAttribute('data-testid') ?? child.className
+    )
+    expect(order.slice(-4)).toEqual([
+      'merge-take-neither',
+      'divider',
+      'merge-all-ours',
+      'merge-all-theirs'
     ])
   })
 

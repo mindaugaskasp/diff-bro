@@ -97,7 +97,9 @@ props.desk.captureRegion(box)
       </div>
     </div>
 
-    <DepsStatusBand :moved="shown.moved" />
+    <DepsStatusBand :moved="shown.moved">
+      <template #origin><slot name="origin" /></template>
+    </DepsStatusBand>
   </div>
 </template>
 

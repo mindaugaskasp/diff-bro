@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { type VNode, h } from 'vue'
 import DiffViewer from '../../../../../src/Modules/Comparison/Renderer/Components/DiffViewer.vue'
 import { fileAt } from '../../../../Characterisation/Comparison/storeSubject'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
@@ -32,7 +33,21 @@ async function comparedViewer(): Promise<
   return { viewer, store, editors }
 }
 
+const ORIGIN = { slots: { origin: (): VNode => h('i', { class: 'origin' }, 'from Ana') } }
+
 describe('DiffViewer', () => {
+  it('seats what the shell says of where the diff came from in its band, ahead of the band’s end', async () => {
+    const { desk, store, editors } = openDesk()
+    store.receive('left', fileAt('a.txt', 'one'))
+    store.receive('right', fileAt('b.txt', 'two'))
+    const viewer = mountComponent(DiffViewer, { desk }, ORIGIN)
+    editors.report([CHANGE])
+    await viewer.settle()
+    expect(viewer.find('.status-band > .origin').nextElementSibling?.className).toContain(
+      'band-end'
+    )
+  })
+
   it('opens the editor on both texts, in the view the comparison asks for', () => {
     const { desk, store, editors } = openDesk()
     store.receive('left', fileAt('a.txt', 'one'))

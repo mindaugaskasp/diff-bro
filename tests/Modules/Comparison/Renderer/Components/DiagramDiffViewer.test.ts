@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { type VNode, h } from 'vue'
 import type { Graph } from '../../../../../src/Modules/Comparison/Domain/Diagram/Graph'
 import DiagramDiffViewer from '../../../../../src/Modules/Comparison/Renderer/Components/DiagramDiffViewer.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
@@ -46,7 +47,17 @@ const drawingWithNoWidth = async (): Promise<string> => Promise.resolve('<svg><g
 
 const textOf = (element: Element): string => element.textContent.replaceAll(/\s+/g, ' ').trim()
 
+const ORIGIN = { slots: { origin: (): VNode => h('i', { class: 'origin' }, 'from Ana') } }
+
 describe('DiagramDiffViewer', () => {
+  it('seats what the shell says of where the diff came from in its band, ahead of the band’s end', () => {
+    const { desk } = diagramDesk(modelOf(GRAPHS))
+    const viewer = mountComponent(DiagramDiffViewer, { desk }, ORIGIN)
+    expect(viewer.find('.status-band > .origin').nextElementSibling?.className).toContain(
+      'band-end'
+    )
+  })
+
   it('draws both revisions side by side, each at the width it was laid out for', async () => {
     const { desk } = diagramDesk(modelOf(GRAPHS))
     const viewer = mountComponent(DiagramDiffViewer, { desk })

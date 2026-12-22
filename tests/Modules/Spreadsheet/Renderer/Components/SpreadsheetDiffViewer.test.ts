@@ -68,7 +68,12 @@ async function viewerOf(desk: Desk): Promise<Viewer> {
   const mounted = mountComponent(
     SpreadsheetDiffViewer,
     { desk },
-    { slots: { labels: () => h('span', { class: 'names' }, 'left ↔ right') } }
+    {
+      slots: {
+        labels: () => h('span', { class: 'names' }, 'left ↔ right'),
+        origin: () => h('i', { class: 'origin' }, 'from Ana')
+      }
+    }
   )
   await mounted.settle()
   return mounted
@@ -97,6 +102,7 @@ describe('SpreadsheetDiffViewer', () => {
     expect(box?.getAttribute('style')).toContain('--grid-row-h: 36px')
     expect(root.querySelectorAll('table.grid')).toHaveLength(2)
     expect(root.querySelector('.names')?.textContent).toBe('left ↔ right')
+    expect(root.querySelector('.status-band > .origin + .band-end')).not.toBeNull()
     expect(cellsShown(root, 1)).toContain('500.004')
   })
 

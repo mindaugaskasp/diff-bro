@@ -1,0 +1,5 @@
+.divider {
+  align-self: center;
+  height: var(--chip-h);
+  margin: 0 var(--space-2);
+}
