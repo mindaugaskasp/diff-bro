@@ -27,6 +27,8 @@ export interface ImageExportPorts {
   readonly comparison: () => PhotographedComparison
   readonly savedDiffs: {
     readonly nameOf: (id: string) => string | null
+    // Known from its row, with nothing read.
+    readonly isExpired: (id: string) => boolean
     // Null for one that has expired or no longer opens.
     readonly load: (id: string) => Promise<unknown>
   }

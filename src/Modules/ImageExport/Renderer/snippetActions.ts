@@ -43,14 +43,19 @@ function stagedSitting(
   ...[self, ports, staged]: [ImageExportSelf, ImageExportPorts, Staged]
 ): Sitting {
   const { id, name, language } = staged
+  const read: string[] = []
   return {
     label: { id, name, subject: language === 'mermaid' ? 'diagram' : 'snippet' },
     band: null,
     failure: t('imageExportNotices.couldNotTakeAPicture2'),
-    pose: async (): Promise<string | null> => {
+    read: async (): Promise<string | null> => {
       const code = await ports.snippets.load(id)
       if (code === null) return t('imageExportNotices.thatSnippetCouldNotBe')
-      const snippetStage = { name, language, code, isReady: false, hasFailed: false }
+      read.push(code)
+      return null
+    },
+    pose: async (): Promise<string | null> => {
+      const snippetStage = { name, language, code: read.join(''), isReady: false, hasFailed: false }
       Object.assign(self, { snippetStage })
       const isPainted = await isStagePainted(self, ports)
       return isPainted ? null : t('imageExportNotices.thatDiagramCouldNotBe')

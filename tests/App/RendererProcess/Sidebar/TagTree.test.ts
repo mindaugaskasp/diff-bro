@@ -30,8 +30,8 @@ const listedTree = defineComponent({
           items: [],
           panel: 'snippets',
           ...attrs,
-          onManage: (path: string): void => {
-            emit('manage', path)
+          onManage: (managing: unknown): void => {
+            emit('manage', managing)
           }
         },
         { row: rowOf }
@@ -138,7 +138,10 @@ describe('TagTree managing', () => {
     const head = mounted.find('[data-path="work"]')
     head.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
     mounted.find('[data-path="★"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
-    expect(mounted.emissions('manage')).toEqual([['work']])
+    mounted.find('[data-path="∅"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))
+    expect(mounted.emissions('manage')).toEqual([
+      [{ path: 'work', anchor: { left: 0, top: 0, bottom: 0 } }]
+    ])
   })
 
   it('opens every section while searching', async () => {

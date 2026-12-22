@@ -170,7 +170,7 @@ const imageExportPending: Surface = {
     await imageDialog(page).waitFor({ state: 'detached' })
   },
   probes: {
-    'pending line': ['.shot-frame .dialog-note', TEXT],
+    'pending line': ['.shot-frame .shot-status', TEXT],
     'well keyline': ['.shot', SEPARATOR, 'border']
   }
 }

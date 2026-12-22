@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { onMounted, ref, useTemplateRef, watch } from 'vue'
+import { presentOf } from '../../../../Shared/Kernel/presentOf'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import type { AnchorBox } from '../../../../Shared/Ui/Menu/AnchorBox'
+import { placeByAnchor } from '../../../../Shared/Ui/Menu/placeByAnchor'
 import { TAG_PALETTE } from '../../Domain/Tag/tagPalette'
 import type { SnippetStore } from '../Library/SnippetStore'
 
-// Rename, recolour, export or delete one tag.
-const props = defineProps<{ store: SnippetStore; name: string }>()
+// Rename, recolour, export or delete one tag, beside the header it was asked from.
+const props = defineProps<{ store: SnippetStore; name: string; anchor: AnchorBox }>()
 const emit = defineEmits<{ close: [] }>()
 
 const renameValue = ref(props.name)
@@ -17,6 +20,24 @@ watch(
     color.value = props.store.colorOf(name)
   }
 )
+
+const panel = useTemplateRef<HTMLElement>('panel')
+const field = useTemplateRef<HTMLElement>('field')
+const where = ref({ left: '0px', top: '0px' })
+function place(): void {
+  const box = presentOf(panel.value, 'the tag popover').getBoundingClientRect()
+  const spot = placeByAnchor({
+    anchor: props.anchor,
+    panel: { w: box.width, h: box.height },
+    view: { w: window.innerWidth, h: window.innerHeight }
+  })
+  where.value = { left: `${spot.x.toString()}px`, top: `${spot.y.toString()}px` }
+}
+onMounted(() => {
+  place()
+  presentOf(field.value, 'the tag name field').focus()
+})
+watch(() => props.anchor, place, { flush: 'post' })
 
 function applyRename(): void {
   const renamed = renameValue.value.trim().toLowerCase()
@@ -39,9 +60,16 @@ function exportTag(): void {
 
 <template>
   <div class="manage-backdrop" @click="emit('close')">
-    <div class="manage" role="dialog" :aria-label="$t('tagManagePopover.manageTag')" @click.stop>
+    <div
+      ref="panel"
+      class="manage"
+      role="dialog"
+      :aria-label="$t('tagManagePopover.manageTag')"
+      :style="where"
+      @click.stop
+    >
       <div class="manage-head">
-        <span>{{ $t('tagManagePopover.manageTag') }}</span>
+        <span class="manage-title">{{ $t('tagManagePopover.manageTag') }}</span>
         <button
           class="dialog-close"
           :data-tip="$t('common.close')"
@@ -52,6 +80,7 @@ function exportTag(): void {
         </button>
       </div>
       <input
+        ref="field"
         v-model="renameValue"
         class="rename"
         type="text"

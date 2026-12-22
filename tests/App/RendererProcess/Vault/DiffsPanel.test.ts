@@ -74,6 +74,8 @@ describe('DiffsPanel', () => {
   it('asks to manage a tag from its section', () => {
     const mounted = mountPanel()
     mounted.find('.ts-head[data-path="work"]').dispatchEvent(new MouseEvent('contextmenu'))
-    expect(mounted.emissions('manageTag')).toEqual([['work']])
+    expect(mounted.emissions('manageTag')).toEqual([
+      [{ path: 'work', anchor: { left: 0, top: 0, bottom: 0 } }]
+    ])
   })
 })

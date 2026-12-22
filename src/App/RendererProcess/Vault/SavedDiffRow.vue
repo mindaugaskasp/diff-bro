@@ -142,6 +142,7 @@ function openMenu(pressed: MouseEvent): void {
           :store="snippetStore"
           :kind-key="kind.labelKey"
           :note="isUrgent ? '' : lifeText"
+          :added="`${entry.from ?? ''} ${isUrgent ? lifeText : ''}`"
           :tags="shownTags"
         >
           <span v-if="isUrgent" class="state-chip" :class="lifetime.state">{{ lifeText }}</span>

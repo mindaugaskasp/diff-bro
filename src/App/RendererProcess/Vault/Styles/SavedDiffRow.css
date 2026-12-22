@@ -47,13 +47,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Rigid while a tag is drawn, so the fit counts the whole sender and tags give way first. */
 .from {
-  flex: 0 1 auto;
+  flex: none;
   min-width: 0;
   color: var(--text-hint);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.lines:not(:has(.tag-word)) .from {
+  flex: 0 1 auto;
 }
 .star {
   order: 2;

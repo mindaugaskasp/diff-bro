@@ -1,6 +1,8 @@
 import type { ElectronApplication, Locator, Page } from '@playwright/test'
 import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 import { type Box, boxOf } from '../../Support/boxOf.ts'
+import { inStores } from '../../Support/dialogOpeners.ts'
+import { afterTwoFrames } from '../../Support/frames.ts'
 
 // Only a real launch has a compositor to photograph, a native still frame and a
 // dialog laid out over the region being taken.
@@ -86,7 +88,7 @@ async function layoutOf(dialog: Locator): Promise<Box[]> {
   const parts = [
     dialog,
     dialog.locator('.shot'),
-    dialog.locator('.shot-frame > .dialog-note').first(),
+    dialog.locator('.shot-status'),
     dialog.locator('.dialog-actions'),
     ...[0, 1, 2].map((place) => dialog.locator('.dialog-actions button').nth(place))
   ]
@@ -319,4 +321,56 @@ test('Close while the picture is taken leaves no dialog, no picture and no notic
   await expect(page.locator('.notice')).toHaveCount(0)
   const answer = await page.evaluate(() => window.api.copyImage({}))
   expect(answer).toEqual({ ok: false, error: 'nothing-captured' })
+})
+
+// A warning takes its room from the well: the line the eye waits on fills in where it stands.
+test('a picture that comes with warnings leaves the status line where the pending line was', async ({
+  app,
+  page
+}) => {
+  const name = 'E2E warned export'
+  await saveDiff(page, name)
+  await holdCamera(app)
+  const dialog = await exportSaved(page, name)
+  const status = dialog.locator('.shot-status')
+  await expect(status).toHaveText(PENDING)
+  const waiting = await boxOf(status)
+
+  await releaseCamera(app)
+  await expect(dialog.locator('.shot img')).toBeVisible()
+  await inStores(
+    page,
+    `const e = st('imageExport'); e.picture = { ...e.picture, isTruncated: true, hiddenColumns: 2 }`
+  )
+  await expect(dialog.locator('.dialog-note.warn')).toHaveCount(2)
+  await afterTwoFrames(page)
+  expectSameLayout([await boxOf(status)], [waiting])
+  const warned = await boxOf(dialog.locator('.dialog-note.warn').last())
+  expect(warned.y + warned.height).toBeLessThanOrEqual(waiting.y)
+  await expect(dialog.locator('.dialog-note.warn').first()).toContainText('off the right edge')
+  await expect(dialog.locator('.dialog-note.warn').last()).toContainText('Settings ▸ Limits')
+})
+
+// Its row is still listed until the vault's clock next ticks: nothing needs reading to refuse it.
+test('exporting a saved diff past its expiry shows the notice and never the dialog', async ({
+  page
+}) => {
+  const name = 'E2E expired export'
+  await saveDiff(page, name)
+  await inStores(
+    page,
+    `st('vault').entries.find((e) => e.name === a).expiresAt = Date.now() - 1`,
+    name
+  )
+  await watchFrames(page, 'no such marker')
+
+  const row = page.locator('li.diff', { hasText: name })
+  await row.hover()
+  await row.getByRole('button', { name: 'Export as image' }).click()
+  await expect(page.locator('.notice')).toContainText('expired or could not be decrypted')
+  await afterTwoFrames(page)
+  await afterTwoFrames(page)
+  const [firstWithDialog] = await framesSeen(page)
+  expect(firstWithDialog).toBe(-1)
+  await expect(imageDialog(page)).toHaveCount(0)
 })

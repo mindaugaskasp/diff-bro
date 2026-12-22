@@ -89,7 +89,9 @@ describe('SnippetsPanel listing', () => {
     mounted
       .find('[data-path="work"]')
       .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
-    expect(mounted.emissions('manageTag')).toEqual([['work']])
+    expect(mounted.emissions('manageTag')).toEqual([
+      [{ path: 'work', anchor: { left: 0, top: 0, bottom: 0 } }]
+    ])
   })
 
   it('keeps clicks on its header actions from reaching the page', async () => {

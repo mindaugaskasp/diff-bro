@@ -79,7 +79,11 @@ export function openStudio(script: CameraScript = {}): Studio {
   const camera = new ScriptedCamera(script)
   const store = createImageExportStore({
     comparison: NOTHING_ON_SCREEN,
-    savedDiffs: { nameOf: () => null, load: async () => Promise.resolve(null) },
+    savedDiffs: {
+      nameOf: () => null,
+      isExpired: () => false,
+      load: async () => Promise.resolve(null)
+    },
     snippets: { entryOf: () => null, load: async () => Promise.resolve(null) },
     settings: { isShutterOn: () => false, maxHeight: () => 4000 },
     camera: camera.client(),

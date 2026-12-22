@@ -28,6 +28,7 @@ function currentActions(
         label: { id: null, name: `${left} ↔ ${right}`, subject: 'diff' },
         band: cameraScroller.current()?.selection() ?? null,
         failure: t('imageExportNotices.couldNotTakeAPicture'),
+        read: async () => Promise.resolve(null),
         pose: async () => Promise.resolve(null),
         strike: (): void => undefined
       })
@@ -43,16 +44,21 @@ interface Saved {
 // No frame count is safe for a comparison just put on screen: it says when it is drawn afresh.
 function savedSitting(ports: ImageExportPorts, { id, name }: Saved): Sitting {
   const undone: (() => void)[] = []
+  const opened: unknown[] = []
   return {
     label: { id, name, subject: 'diff' },
     band: null,
     failure: t('imageExportNotices.couldNotTakeAPicture'),
-    pose: async (): Promise<string | null> => {
+    read: async (): Promise<string | null> => {
       const payload = await ports.savedDiffs.load(id)
       if (payload === null || payload === undefined) {
         return t('imageExportNotices.thisSavedDiffHasExpired')
       }
-      undone.push(ports.comparison().showSaved(payload))
+      opened.push(payload)
+      return null
+    },
+    pose: async (): Promise<string | null> => {
+      for (const payload of opened) undone.push(ports.comparison().showSaved(payload))
       await hasChangedWithin(ports.comparison().revision, { frameSource: ports.frames() })
       return null
     },
@@ -70,7 +76,13 @@ export function exportActions(ports: ImageExportPorts): Exporting & ThisType<Ima
     // would stand in for the person's live work and call it saved.
     async exportSaved(id): Promise<void> {
       const name = ports.savedDiffs.nameOf(id)
-      if (name !== null) await takePicture(this, ports, savedSitting(ports, { id, name }))
+      if (name === null) return
+      // Its row already says so: no preview opens only to close.
+      if (ports.savedDiffs.isExpired(id)) {
+        ports.notify(t('imageExportNotices.thisSavedDiffHasExpired'))
+        return
+      }
+      await takePicture(this, ports, savedSitting(ports, { id, name }))
     }
   }
 }
