@@ -64,7 +64,7 @@
   top: 0;
   bottom: 0;
   left: -4px;
-  z-index: 2;
+  z-index: var(--z-local-top);
   width: 8px;
   padding: 0;
   border: 0;

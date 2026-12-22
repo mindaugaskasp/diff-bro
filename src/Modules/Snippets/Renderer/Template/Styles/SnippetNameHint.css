@@ -15,7 +15,7 @@
 .preview {
   font-size: var(--font-sm);
   font-weight: 400;
-  color: var(--text-dim);
+  color: var(--text-meta);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

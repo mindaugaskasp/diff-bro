@@ -10,21 +10,7 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--font-sm);
-  color: var(--text-dim);
-}
-.th-in {
-  background: var(--field-face);
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  color: var(--text);
-  padding: var(--space-2) var(--space-3);
-  font-family: var(--font-mono);
-  font-size: var(--font-sm);
-}
-.th-in:focus,
-.th-field:focus {
-  outline: none;
-  border-color: var(--accent);
+  color: var(--text-meta);
 }
 .th-fname {
   overflow: hidden;
@@ -32,22 +18,15 @@
   white-space: nowrap;
 }
 .th-fname.bad {
-  color: var(--danger-border);
+  color: var(--danger-ink);
 }
 .th-compare {
   display: flex;
   align-items: center;
   gap: var(--space-3);
 }
-.th-field {
+.tool-field.th-field {
   flex: 1;
-  min-width: 0;
-  background: var(--field-face);
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  color: var(--text);
-  padding: var(--space-2) var(--space-3);
-  font-family: var(--font-mono);
   font-size: var(--font-sm);
 }
 .th-verdict {
@@ -56,10 +35,10 @@
   gap: 4px;
   flex: none;
   font-size: var(--font-sm);
-  color: var(--danger-border);
+  color: var(--danger-ink);
 }
 .th-verdict.ok {
-  color: var(--success-text);
+  color: var(--success-ink);
 }
 .th-rows {
   display: flex;
@@ -84,7 +63,7 @@
   width: 64px;
   font-size: var(--font-sm);
   font-weight: 600;
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .th-row.hit .th-algo {
   color: var(--text);
@@ -95,16 +74,5 @@
   overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: var(--font-xs);
-  color: var(--text);
-}
-.th-copy {
-  flex: none;
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  cursor: pointer;
-  padding: 2px;
-}
-.th-copy:hover {
   color: var(--text);
 }

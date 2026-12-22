@@ -47,9 +47,6 @@
 .doc-name :deep(.ghost-field.ro:hover) {
   border-color: var(--btn-edge);
 }
-.doc-name :deep(.ghost-field:focus-within) {
-  border-color: var(--accent);
-}
 .doc-name :deep(.ghost-field.invalid) {
   border-color: var(--danger-border);
 }

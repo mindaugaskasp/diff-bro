@@ -766,9 +766,14 @@ a directory move passes CI while silently removing enforcement.
   keyline to 3:1. `--btn-face` and `--btn-edge` themselves are unchanged: other
   surfaces (segmented controls, theme tiles, callouts) use them as a selected
   face and a visible keyline.
-- **Type is one stack and three weights.** `-apple-system, 'Segoe UI',
-system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
-  `--font-xs` 11px; a snippet's title alone is `--font-xl` 16px. Weights are 600 for titles, headings and the primary
+- **Type is one stack, seven sizes and three weights.** `-apple-system, 'Segoe UI',
+system-ui, sans-serif`. Text is `--font-md` 13px, `--font-sm` 12px and
+  `--font-xs` 11px. The other four each have one job: `--font-2xs` 9px is an
+  uppercase micro label or a chip (a tool's box head, a key chip), never a
+  sentence; `--font-lg` 14px is the page's base, a dialog's title and the glyph
+  in an icon button; `--font-xl` 16px is a snippet's title; `--font-2xl` 20px is
+  the launcher's search line and a dialog's ×. No stylesheet writes a pixel
+  size, the global ones included. Weights are 600 for titles, headings and the primary
   button, 500 for button, tool and tab labels, and 400 for rows and body text.
   Never a fourth weight: 640, 650 and 700 had crept in until every label was
   bold and nothing stood out.
@@ -820,9 +825,40 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   `--btn-face` wash; the accent never goes on a hovered label. The theme sweep's
   `hover` channel holds the face step to 1.15 (`.btn`'s own hover bar) and the
   hovered label and edge to their usual floors on all 20.
-- **Secondary text is `--text-meta`, not `--text-dim`.** Ages, counts and tag
-  words in a row are 10.5–11.5px and answer to 4.5:1; `--text-dim` misses that
-  on solar, sepia, nord and bloom. `--text-dim` stays for what it was tuned for.
+- **Secondary text is `--text-meta`, not `--text-dim`.** Ages, counts, tag
+  words and an uppercase box head are 9–12px and answer to 4.5:1; `--text-dim`
+  misses that on solar, sepia, nord and bloom, and on ten themes on
+  `--bg-elevated`. `--text-dim` stays for what it was tuned for: an icon, a
+  resting glyph button, a label at 13px on the panel. `check:themes` holds
+  `--text-meta` to 4.5 on the panel, `--bg-elevated` and `--field-face`.
+- **Status text on a plain surface is an ink, never a fill colour.**
+  `--danger-bg`, `--danger-border`, `--success-text`, `--warning-bg` and
+  `--favorite` are fills, edges and glyph hues: as text they fall to 1.5–3:1 on
+  the light grounds, and `--danger-text` is the ink ON a danger fill, about 1:1
+  anywhere else. An error, a removal, a verdict or a cap reads
+  `--danger-ink`, `--success-ink` or `--warning-ink` (the token mixed toward
+  `--text`), a star `--pin-ink`, and a value in a JSON or XML tree the `--syn-*`
+  it would have in the editor. `check:themes` holds the three inks to 4.5 on
+  `--bg`, `--bg-panel`, `--bg-raised`, `--bg-elevated` and `--field-face`, and
+  `--accent-ink` to 4.5 on `--bg-elevated`, `--row-hover` and `--field-face`.
+- **Keyboard focus is one ring and one field edge, both global** (`ui.css`).
+  Every control takes `2px solid var(--focus-ring)` at a 2px offset from one
+  `:focus-visible` rule; a control clipped by its container moves only
+  `outline-offset`, never the colour or the width. Every `input`, `textarea`
+  and `select` swaps the ring for a 1px `--focus-ring` edge and the
+  `--field-focus` halo, which neon, nyan and matrix switch off with
+  `--tour-halo`. The edge is an outline over the border, so no component's
+  `border` rule can outrank it. A wrapper that draws the field for a bare input
+  is `.field-shell` and the input `.field-bare`; `.focus-ring` gives a
+  field-shaped control the ring. A component never writes its own focus colour,
+  and an `outline: none` sits only where a shell, or the caret of the one line a
+  window types into, is the mark. Monaco keeps its own.
+- **Off and layers are tokens.** A disabled control is `--opacity-off-soft`
+  (0.7, where the ink dims too) or `--opacity-off` (0.5, a fill that keeps its
+  colour); a `z-index` is a `--z-*` layer from `tokens.css`, `--z-local` and
+  `--z-local-top` for a component's own stacking. `check:styles` fails a
+  literal of either, in the global sheets too
+  (`scripts/lib/stateLiterals.ts`).
 - **A select in a toolbar is `.btn-select`** (`ui.css`): a native `<select>` drawn
   as a resting `.btn-sm`, with its chevron from `<AppIcon>`. Settings and the
   status bar keep their own selects; a second toolbar select uses this class.
@@ -832,7 +868,11 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   and `ui.css` already ships `.btn`, `.btn-sm`, `.btn-icon` and `.ql-kbd` for
   them. Never let a control's height fall out of padding + font-size: that is how
   the Esc chip drifted to 19px beside a 26px button, and it silently re-breaks on
-  any type change. Reach for the existing class before writing CSS — three
+  any type change. The smallest button is `.btn-icon-xs`, a `--control-h-xs`
+  (24px) box round a glyph that may be smaller: WCAG 2.5.8's floor. A glyph
+  button drawn smaller than that to keep a row's height (`.row-btn`, or
+  `.hit-xs` on a bespoke one) keeps its drawn box and reaches 24px through an
+  `::after` hit area, so no row moves. Reach for the existing class before writing CSS — three
   separate bespoke copies of `.btn-icon` had accumulated before anyone noticed. A
   class two components need lives in `ui.css`; a scoped copy in the second one
   will drift.
@@ -920,7 +960,12 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   boxes share the free height equally and grow with the window, down to
   `--tool-box-min`, below which the host scrolls. Option rows keep their size,
   and a filling box has no resize handle. A box under a title row adds
-  `.tool-box--titled`. `tests/e2e/Modules/TextTools/dialogFill.spec.ts` holds every tool to it.
+  `.tool-box--titled`. What every tool repeats is a class under `.tool-panel`:
+  `.tool-field` (`--line` for a single-line value, `--prose` off the mono face),
+  `.tool-block`, `.tool-head`, `.tool-label`, `.tool-count`, `.tool-text`,
+  `.tool-out` with `.tool-out-value`, `.tool-error` and `.tool-check`; a copy
+  button is `.btn.btn-icon.btn-icon-xs`. A tool's stylesheet holds only what
+  differs, written `.tool-field.its-name` so it outranks the shared rule. `tests/e2e/Modules/TextTools/dialogFill.spec.ts` holds every tool to it.
 - **Never re-sell the offline guarantee in the UI.** It is stated in the README
   and `docs/security.md`; repeating "stored encrypted on this machine only",
   "stays on this machine", "goes nowhere", "encrypted on save" or a padlock chip

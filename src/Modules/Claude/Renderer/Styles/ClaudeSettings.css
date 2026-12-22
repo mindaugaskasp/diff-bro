@@ -33,5 +33,5 @@
 .claude-error {
   margin: 0;
   font-size: var(--font-sm);
-  color: var(--danger-text);
+  color: var(--danger-ink);
 }

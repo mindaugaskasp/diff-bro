@@ -24,7 +24,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .jt-tw .app-icon {
   width: 12px;
@@ -34,11 +34,11 @@
   color: var(--accent-ink);
 }
 .jt-colon {
-  color: var(--text-dim);
+  color: var(--text-meta);
   margin-right: var(--space-1);
 }
 .jt-punct {
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .jt-val {
   min-width: 0;
@@ -46,13 +46,11 @@
   text-overflow: ellipsis;
 }
 .jt-val.str {
-  color: var(--success-text);
+  color: var(--syn-string);
 }
-/* --favorite, not --warning-text: that one is ink for a warning FILL, so it is
-   near-black on every dark theme. */
 .jt-val.num,
 .jt-val.bool {
-  color: var(--favorite);
+  color: var(--syn-number);
 }
 .jt-val.nul {
   color: var(--text-hint);

@@ -7,7 +7,7 @@
   font-size: var(--font-2xs);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--text-meta);
   font-weight: 600;
 }
 .seg {

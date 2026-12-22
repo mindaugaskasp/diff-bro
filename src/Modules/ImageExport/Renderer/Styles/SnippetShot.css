@@ -3,7 +3,7 @@
 .snippet-shot {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: var(--z-notice-top);
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -27,7 +27,7 @@
 }
 .shot-lang {
   flex: none;
-  color: var(--text-dim);
+  color: var(--text-meta);
   font-size: var(--font-2xs);
   font-weight: 600;
   text-transform: uppercase;

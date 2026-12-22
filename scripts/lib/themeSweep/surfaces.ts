@@ -14,6 +14,7 @@ import { SNIPPET_SURFACES } from './snippetSurfaces.ts'
 import type { Surface } from './Surface.ts'
 import { TIP_SURFACES } from './tipSurfaces.ts'
 import { TOOLBAR_SURFACES } from './toolbarSurfaces.ts'
+import { TOOL_SURFACES } from './toolSurfaces.ts'
 import { TOUR_SURFACES } from './tourSurfaces.ts'
 
 // Walk order matters: a surface's close leaves the app the way the next one expects it.
@@ -32,6 +33,7 @@ const SURFACES: readonly Surface[] = [
   ...TOOLBAR_SURFACES,
   ...SETTINGS_SURFACES,
   ...DIALOG_SURFACES,
+  ...TOOL_SURFACES,
   ...TOUR_SURFACES,
   ...TIP_SURFACES
 ]

@@ -139,7 +139,7 @@ function onTabKey(pressed: KeyboardEvent, tabId: string): void {
           />
         </span>
         <button
-          class="tab-close"
+          class="tab-close row-btn"
           :class="{ unsaved: store.isUnsaved(tab) }"
           :aria-label="$t('diffTabBar.closeTab', { name: tabLabel(tab) })"
           @click="store.requestClose(tab.id)"

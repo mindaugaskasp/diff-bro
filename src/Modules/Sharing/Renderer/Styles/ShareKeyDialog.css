@@ -4,13 +4,13 @@
 .hint {
   margin: 0;
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
   line-height: 1.4;
 }
 .fp {
   margin: 0;
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .fp code {
   color: var(--text);

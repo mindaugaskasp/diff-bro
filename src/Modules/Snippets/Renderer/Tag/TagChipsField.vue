@@ -28,7 +28,7 @@ defineExpose(field)
   <div class="tag-section">
     <div class="field-label">{{ $t('tagChipsField.tags') }}</div>
     <div
-      class="tagfield"
+      class="tagfield field-shell"
       :class="{ ro: isReadOnly }"
       @click="!isReadOnly && field.inputEl?.focus()"
     >
@@ -57,7 +57,7 @@ defineExpose(field)
         v-if="!isReadOnly"
         :ref="keepInput"
         v-model="field.input"
-        class="taginput"
+        class="taginput field-bare"
         :placeholder="field.canAddMore ? $t('tagChipsField.addPlaceholder') : ''"
         :aria-label="$t('tagChipsField.addTag')"
         :disabled="!field.canAddMore"

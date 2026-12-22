@@ -1,6 +1,6 @@
 .coach-mark {
   position: fixed;
-  z-index: 25;
+  z-index: var(--z-coach);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);

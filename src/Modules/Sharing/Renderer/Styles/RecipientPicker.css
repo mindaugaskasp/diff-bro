@@ -110,7 +110,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .rc-mail.none {
   flex: none;
@@ -124,21 +124,21 @@
   padding: var(--space-3);
   text-align: center;
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .listfoot {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .spacer {
   flex: 1;
 }
 
 .recipient.off {
-  opacity: 0.5;
+  opacity: var(--opacity-off);
   cursor: not-allowed;
 }
 .rc-net {

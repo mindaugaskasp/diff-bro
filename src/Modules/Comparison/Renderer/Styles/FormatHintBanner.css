@@ -47,6 +47,6 @@
   color: var(--text-dim);
 }
 .dismiss:hover {
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--btn-face-hover);
+  color: var(--text);
 }

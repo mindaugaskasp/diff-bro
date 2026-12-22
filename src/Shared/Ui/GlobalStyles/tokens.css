@@ -19,6 +19,8 @@
   --font-mono: ui-monospace, 'SF Mono', Menlo, 'Cascadia Code', Consolas, monospace;
   /* Control heights: sidebar/toolbar controls, then dialog buttons. */
   --control-h-sm: 26px;
+  /* The smallest hit box a button may have (WCAG 2.5.8); its glyph may be smaller. */
+  --control-h-xs: 24px;
   /* Hint chips (kbd glyphs). Predefined so a font-size change can never
      silently resize them the way padding-derived boxes did. */
   --chip-h: 20px;
@@ -39,6 +41,8 @@
   --dialog-medium: 460px;
   --dialog-large: 720px;
   --dialog-huge: 1131px;
+  /* An onboarding card: the daily tip, a release tour step, a tour's last card. */
+  --coach-card: 390px;
   /* Spacing rhythm. Prefer these over ad-hoc pixel padding so panels and
      buttons share one rhythm and never drift apart. */
   --space-1: 4px;
@@ -101,8 +105,10 @@
   --btn-primary-edge-press: color-mix(in srgb, var(--accent) 40%, var(--bg));
   /* Accent as ink, mixed toward the text to clear 4.5:1; never a keyline or fill. */
   --accent-ink: color-mix(in srgb, var(--accent) 80%, var(--text));
-  /* --danger-text is the ink ON a danger fill; this is danger ink on a surface. */
+  /* --danger-text is the ink ON a danger fill; these are status inks on a plain surface. */
   --danger-ink: color-mix(in srgb, var(--danger-bg) 50%, var(--text));
+  --success-ink: color-mix(in srgb, var(--success-text) 50%, var(--text));
+  --warning-ink: color-mix(in srgb, var(--warning-border) 45%, var(--text));
   --text-on-danger: var(--danger-text);
   --hairline: color-mix(in srgb, var(--text) 14%, transparent);
   --hairline-soft: color-mix(in srgb, var(--text) 9%, transparent);
@@ -116,6 +122,25 @@
      the ink lifts the worst case to 3.34 and keeps the hue. Same trick as
      --btn-edge and --pin-ink. */
   --focus-ring: color-mix(in srgb, var(--accent) 80%, var(--text));
+  /* A focused field's halo, around a --focus-ring edge; off wherever --tour-halo is. */
+  --field-focus: 0 0 0 3px var(--tour-halo);
+  /* Off: one step for a control whose ink also dims, one for a fill that keeps its colour. */
+  --opacity-off-soft: 0.7;
+  --opacity-off: 0.5;
+  /* Layers, lowest first. A component's own stacking uses the first three. */
+  --z-under: -1;
+  --z-local: 1;
+  --z-local-top: 2;
+  --z-notice: 5;
+  --z-notice-top: 6;
+  --z-popover: 20;
+  --z-popover-top: 21;
+  --z-coach: 25;
+  --z-dialog: 30;
+  --z-dialog-top: 40;
+  --z-overlay: 50;
+  --z-menu: 60;
+  --z-palette: 70;
   /* Raw --favorite misses 3:1 on the light grounds; mixed toward the ink it clears. */
   --pin-ink: color-mix(in srgb, var(--favorite) 70%, var(--text));
 
@@ -131,7 +156,7 @@
   --dg-chg: var(--warning-border);
 
   /* Status words, so each is mixed toward the ink to clear 4.5:1. */
-  --mg-open: color-mix(in srgb, var(--warning-border) 45%, var(--text));
+  --mg-open: var(--warning-ink);
   --mg-done: color-mix(in srgb, var(--success-text) 55%, var(--text));
   --mg-blocked: color-mix(in srgb, var(--danger-border) 35%, var(--text));
 

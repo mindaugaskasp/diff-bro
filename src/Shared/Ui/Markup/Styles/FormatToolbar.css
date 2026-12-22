@@ -25,13 +25,12 @@
   transition-timing-function: var(--ease-standard);
 }
 .fmt-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  background: var(--bg-hover);
+  background: var(--btn-face-hover);
+  color: var(--text);
 }
 /* In view mode the row holds its place, so editing does not shift the document. */
 .fmt-btn:disabled {
-  opacity: 0.7;
+  opacity: var(--opacity-off-soft);
   pointer-events: none;
 }
 /* Heading buttons carry a short label (H1/H2/H3) instead of an icon. */

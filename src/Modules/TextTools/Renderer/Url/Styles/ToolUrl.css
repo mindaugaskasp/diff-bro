@@ -3,38 +3,8 @@
   flex-wrap: wrap;
   gap: var(--space-3);
 }
-.tur-in {
-  width: 100%;
-  font-family: var(--font-mono);
+.tool-field.tur-in {
   font-size: var(--font-md);
-  color: var(--text);
-  background: var(--field-face);
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-}
-.tur-in:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-.tur-out {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-.tur-out-v {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--font-mono);
-  font-size: var(--font-md);
-  color: var(--text);
-  overflow-x: auto;
-  white-space: nowrap;
 }
 .tur-out.tool-box {
   align-items: flex-start;
@@ -45,24 +15,6 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.tur-copy {
-  border: 0;
-  background: transparent;
-  color: var(--text-dim);
-  cursor: pointer;
-  padding: var(--space-1);
-  border-radius: var(--radius-sm);
-  display: grid;
-  place-items: center;
-}
-.tur-copy:hover {
-  color: var(--accent-ink);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-}
-.tur-copy .app-icon {
-  width: 15px;
-  height: 15px;
-}
 .tur-params {
   display: flex;
   flex-direction: column;
@@ -72,11 +24,7 @@
   background: var(--bg-elevated);
   border-radius: var(--radius-lg);
 }
-.tur-k {
-  font-size: var(--font-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-weight: 600;
+.tool-label.tur-k {
   color: var(--accent-ink);
 }
 .tur-row {
@@ -85,37 +33,9 @@
   align-items: center;
   gap: var(--space-2);
 }
-.tur-cell {
-  min-width: 0;
-  height: var(--control-h);
-  font-family: var(--font-mono);
-  font-size: var(--font-sm);
-  color: var(--text);
-  background: var(--field-face);
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
+.tool-field.tur-cell {
   padding: var(--space-1) var(--space-2);
-}
-.tur-cell:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-}
-.tur-x {
-  border: 0;
-  background: transparent;
-  color: var(--text-dim);
-  cursor: pointer;
-  padding: var(--space-1);
-  border-radius: var(--radius-sm);
-  display: grid;
-  place-items: center;
-}
-.tur-x:hover {
-  color: var(--danger-border);
-}
-.tur-x .app-icon {
-  width: 15px;
-  height: 15px;
+  font-size: var(--font-sm);
 }
 .tur-add {
   align-self: flex-start;

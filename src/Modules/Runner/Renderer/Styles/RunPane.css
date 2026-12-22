@@ -57,7 +57,6 @@
   font-variant-numeric: tabular-nums;
 }
 .run-out:focus-visible {
-  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 .run-out {

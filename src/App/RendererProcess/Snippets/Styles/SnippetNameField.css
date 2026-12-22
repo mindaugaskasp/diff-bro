@@ -10,9 +10,6 @@
   background: var(--bg);
   font-size: var(--font-md);
 }
-.ghost-field:focus-within {
-  border-color: var(--accent);
-}
 .ghost-field.invalid {
   border-color: var(--danger-border);
 }
@@ -36,7 +33,6 @@
 .ghost-field > input {
   border: 0;
   background: none;
-  outline: none;
   color: var(--text);
 }
 .ghost-field.ro > input {

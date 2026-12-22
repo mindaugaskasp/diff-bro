@@ -4,7 +4,7 @@
   position: relative;
   flex: none;
   height: 0;
-  z-index: 5;
+  z-index: var(--z-notice);
   align-items: start;
   pointer-events: none;
 }

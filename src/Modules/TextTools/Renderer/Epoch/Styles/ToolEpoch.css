@@ -68,15 +68,8 @@
   background: var(--bg-elevated);
   border-radius: var(--radius-lg);
 }
-.te-lane-k {
-  display: inline-flex;
-  align-items: center;
+.tool-label.te-lane-k {
   gap: var(--space-1);
-  font-size: var(--font-2xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-weight: 600;
-  color: var(--text-meta);
 }
 .te-lane-k .app-icon {
   width: 13px;
@@ -94,24 +87,10 @@
 }
 .te-input {
   flex: 1;
-  min-width: 0;
-  height: var(--control-h);
-  font-family: var(--font-mono);
-  font-size: var(--font-md);
-  color: var(--text);
-  background: var(--field-face);
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
 }
 /* In a lane's column, flex: 1 would grow the field down the free height. */
 .te-lane > .te-input {
   flex: none;
-}
-.te-input:focus-visible {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 /* Calendar button: the app's own calendar icon (aligned, modern) with a
    transparent native datetime-local laid over it — clicking anywhere opens the
@@ -131,8 +110,8 @@
   cursor: pointer;
 }
 .te-cal:hover {
-  color: var(--accent-ink);
-  border-color: var(--accent);
+  background: var(--btn-face-hover-floating);
+  color: var(--text);
 }
 .te-cal-ico {
   width: 16px;
@@ -159,24 +138,8 @@
   padding: 0;
   cursor: pointer;
 }
-.te-out {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--bg-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
 .te-out-v {
-  flex: 1;
-  min-width: 0;
-  font-family: var(--font-mono);
-  font-size: var(--font-md);
   font-variant-numeric: tabular-nums;
-  color: var(--text);
-  overflow-x: auto;
-  white-space: nowrap;
 }
 .te-rows {
   display: grid;
@@ -196,7 +159,7 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   font-weight: 600;
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .te-res-v {
   min-width: 0;
@@ -206,22 +169,8 @@
   overflow-x: auto;
   white-space: nowrap;
 }
-.te-copy {
-  border: 0;
-  background: transparent;
-  color: var(--text-dim);
-  cursor: pointer;
-  padding: var(--space-1);
-  border-radius: var(--radius-sm);
-  display: grid;
-  place-items: center;
-}
-.te-copy:hover {
-  color: var(--accent-ink);
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-}
 .te-hint {
   margin: 0;
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }

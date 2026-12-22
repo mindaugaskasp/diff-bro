@@ -74,6 +74,7 @@
 
 /* Dark — low-glare GitHub-night. */
 :root[data-theme='dark'] {
+  --accent-ink: color-mix(in srgb, var(--accent) 70%, var(--text));
   --tag-l: 0.8;
   --bg: #0d1117;
   --bg-panel: #161b22;
@@ -104,6 +105,7 @@
 
 /* Solar — warm, high-key light; vivid orange accent, amber favourites. */
 :root[data-theme='solar'] {
+  --accent-ink: color-mix(in srgb, var(--accent) 70%, var(--text));
   --bg-card: var(--bg);
   --bg: #fffdf6;
   --bg-panel: #fbf2dd;
@@ -164,6 +166,9 @@
 /* Nord — the low-saturation arctic palette; calm frost-blue accent on slate,
    soft green/red for add/remove. Easy on the eyes for long sessions. */
 :root[data-theme='nord'] {
+  --accent-ink: color-mix(in srgb, var(--accent) 60%, var(--text));
+  --text-meta: color-mix(in srgb, var(--text-dim) 45%, var(--text));
+  --danger-ink: color-mix(in srgb, var(--danger-bg) 40%, var(--text));
   /* Sage --success-text and gold --warning-border are OKLab 0.081 apart on this
      card — under the 0.10 floor, so added and changed read alike. Warmer. */
   --dg-chg: #e09a6b;
@@ -199,6 +204,9 @@
    walnut ink on aged tan, burnt-sienna accent, moss-green additions. A vintage
    low-glare pick for long reading. */
 :root[data-theme='sepia'] {
+  --warning-ink: color-mix(in srgb, var(--warning-border) 40%, var(--text));
+  --accent-ink: color-mix(in srgb, var(--accent) 55%, var(--text));
+  --text-meta: color-mix(in srgb, var(--text-dim) 45%, var(--text));
   --bg-card: var(--bg);
   --bg: #e9dcbe;
   --bg-panel: #dfcea6;
@@ -301,6 +309,7 @@
    soft blue-grey off-white instead of pure white, teal ink, muted cyan accent.
    Calmer than the crisp Light for hours of reading. */
 :root[data-theme='meridian'] {
+  --accent-ink: color-mix(in srgb, var(--accent) 60%, var(--text));
   --bg-card: var(--bg);
   --bg: #f5f7f4;
   --bg-panel: #eef2ee;
@@ -364,6 +373,7 @@
 /* Bloom — the only rose/plum accent in the set, kept low-saturation and
    high-clarity so it stays a serious reading light, not a novelty theme. */
 :root[data-theme='bloom'] {
+  --accent-ink: color-mix(in srgb, var(--accent) 70%, var(--text));
   --bg-card: var(--bg);
   --bg: #f9f4f5;
   --bg-panel: #efe4e7;

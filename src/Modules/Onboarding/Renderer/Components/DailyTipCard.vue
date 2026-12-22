@@ -17,7 +17,7 @@ const tip = computed(() => (props.card.visible.value ? props.card.tip.value : nu
 <template>
   <div
     v-if="tip"
-    class="daily-tip"
+    class="daily-tip coach-card"
     role="status"
     :style="{ top: `${card.top.value}px` }"
     :data-daily-tip="tip.id"

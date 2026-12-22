@@ -67,7 +67,7 @@
   position: absolute;
   top: calc(100% + var(--space-1));
   left: 0;
-  z-index: 20;
+  z-index: var(--z-popover);
   width: 20rem;
   max-width: 100%;
   display: flex;

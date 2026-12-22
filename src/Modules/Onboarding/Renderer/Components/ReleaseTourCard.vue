@@ -18,7 +18,7 @@ const names = computed(() =>
 </script>
 
 <template>
-  <div v-if="card.visible.value" class="release-card" role="status" data-release-card>
+  <div v-if="card.visible.value" class="release-card coach-card" role="status" data-release-card>
     <div class="rc-head">
       <span class="rc-kicker">
         <AppIcon name="sparkle" />{{

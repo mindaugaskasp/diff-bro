@@ -19,7 +19,7 @@
   padding: 9px var(--space-4);
   border-bottom: 1px solid var(--border);
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .lg {
   display: inline-flex;
@@ -79,7 +79,7 @@
   padding: var(--space-4);
 }
 .dg-error {
-  color: var(--danger-text);
+  color: var(--danger-ink);
   font-size: var(--font-sm);
 }
 /* !important: mermaid's own `#<svgId> .node rect` rule outranks any class chain. */
@@ -159,7 +159,7 @@
   font-size: var(--font-xs);
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 /* Zoom controls sit with the diagram type, at the quiet end of the legend. */
 .lg-right {
@@ -188,7 +188,7 @@
 .dg-type {
   font-family: var(--font-mono);
   font-size: var(--font-xs);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 /* Panning is a drag, so the cursor says so before it is tried. */
 .dg-stage {

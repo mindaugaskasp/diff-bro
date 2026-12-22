@@ -61,7 +61,7 @@ offerToolOutput(
     <SegmentedControl v-model:picked="mode" :options="modes" />
     <textarea
       v-model="input"
-      class="tb-in tool-box"
+      class="tb-in tool-field tool-box"
       :placeholder="
         mode === 'encode' ? $t('toolBase64.textToEncode') : $t('toolBase64.base64ToDecode')
       "
@@ -70,23 +70,23 @@ offerToolOutput(
     ></textarea>
 
     <div v-if="mode === 'encode'" class="tb-opts">
-      <label class="tb-chk"
+      <label class="tb-chk tool-check"
         ><input v-model="isUrlSafe" type="checkbox" /> {{ $t('toolBase64.uRLSafe') }}</label
       >
-      <label class="tb-chk"
+      <label class="tb-chk tool-check"
         ><input v-model="shouldWrap" type="checkbox" /> {{ $t('toolBase64.wrap76Cols') }}</label
       >
     </div>
 
-    <p v-if="converted.error" class="tb-err">{{ converted.error }}</p>
-    <div v-else class="tb-block tool-box tool-box--titled">
-      <div class="tb-bh">
+    <p v-if="converted.error" class="tb-err tool-error">{{ converted.error }}</p>
+    <div v-else class="tb-block tool-block tool-box tool-box--titled">
+      <div class="tb-bh tool-head">
         <span
           >{{ $t('toolBase64.result') }}
-          <span v-if="input" class="tb-count">· {{ summary }}</span></span
+          <span v-if="input" class="tb-count tool-count">· {{ summary }}</span></span
         >
         <button
-          class="tb-copy"
+          class="btn btn-icon btn-icon-xs tb-copy"
           :aria-label="$t('common.copy')"
           :data-tip="$t('common.copy')"
           @click="copy(converted.output)"
@@ -94,7 +94,7 @@ offerToolOutput(
           <AppIcon :name="copied ? 'check' : 'copy'" />
         </button>
       </div>
-      <pre class="tb-text">{{ converted.output }}</pre>
+      <pre class="tb-text tool-text">{{ converted.output }}</pre>
     </div>
   </div>
 </template>

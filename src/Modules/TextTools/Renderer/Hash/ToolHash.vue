@@ -102,7 +102,7 @@ const { copied: copiedAlgo, copy } = useCopy((text) => props.copyText(text))
     <textarea
       v-if="source === 'text'"
       v-model="input"
-      class="th-in tool-box"
+      class="th-in tool-field tool-box"
       :placeholder="$t('toolHash.pasteText')"
       spellcheck="false"
       :aria-label="$t('toolHash.textToHash')"
@@ -120,7 +120,7 @@ const { copied: copiedAlgo, copy } = useCopy((text) => props.copyText(text))
     <div class="th-compare">
       <input
         v-model="expected"
-        class="th-field"
+        class="th-field tool-field tool-field--line"
         spellcheck="false"
         :placeholder="$t('toolHash.pasteTheDigestYouWere')"
         :aria-label="$t('toolHash.expectedDigest')"
@@ -141,7 +141,7 @@ const { copied: copiedAlgo, copy } = useCopy((text) => props.copyText(text))
         <span class="th-algo">{{ row.label }}</span>
         <span class="th-digest">{{ row.digest }}</span>
         <button
-          class="th-copy"
+          class="btn btn-icon btn-icon-xs th-copy"
           :aria-label="$t('toolHash.copyValue', { value: row.label })"
           :data-tip="$t('common.copy')"
           @click="copy(row.digest, row.algo)"

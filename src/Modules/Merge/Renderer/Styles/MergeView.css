@@ -46,7 +46,6 @@
   background: var(--btn-face-press);
 }
 .merge-walk:focus-visible {
-  outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
 /* No live walk to go back to — flat, not the same control at a lower opacity. */
@@ -101,7 +100,7 @@
 .merge-grip {
   position: relative;
   width: 0;
-  z-index: 2;
+  z-index: var(--z-local-top);
   cursor: col-resize;
 }
 .merge-grip::after {

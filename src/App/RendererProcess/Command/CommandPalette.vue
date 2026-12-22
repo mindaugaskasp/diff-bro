@@ -94,7 +94,7 @@ onMounted(() => {
         <input
           ref="input"
           v-model="query"
-          class="cp-input"
+          class="cp-input field-bare"
           type="text"
           :placeholder="searchLabel"
           :aria-label="searchLabel"

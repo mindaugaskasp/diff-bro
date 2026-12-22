@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { motionLiterals } from './motionLiterals.ts'
+import { type StateLiteral, stateLiterals } from './stateLiterals.ts'
 
 interface StyleRule {
   readonly name: string
@@ -45,6 +46,14 @@ const MOTION_RULE: StyleRule = {
   hint: 'use a duration or curve token from tokens.css (var(--motion-…), var(--ease-…))'
 }
 
+const STATE_RULES: Readonly<Record<StateLiteral['kind'], StyleRule>> = {
+  'z-index': { name: 'z-index', hint: 'use a layer from tokens.css (var(--z-…))' },
+  'disabled-opacity': {
+    name: 'disabled-opacity',
+    hint: 'use var(--opacity-off) or var(--opacity-off-soft)'
+  }
+}
+
 // Shadows, scrims and gradients are effects, not palette colours.
 const ALLOWED_LINE = /box-shadow|text-shadow|backdrop-filter|color-mix|linear-gradient/
 const EXEMPT = 'token-exempt'
@@ -80,6 +89,15 @@ export function tokenViolations(root: string, file: string): StyleViolation[] {
     const isExempt = allowed.has(i) || (lines[i - 1] ?? '').includes(EXEMPT)
     return rule === undefined || isExempt ? [] : [{ file, line: i + 1, text: line.trim(), rule }]
   })
+}
+
+export function stateViolations(root: string, file: string): StyleViolation[] {
+  return stateLiterals(sheetLines(root, file).join('\n')).map(({ line, text, kind }) => ({
+    file,
+    line,
+    text,
+    rule: STATE_RULES[kind]
+  }))
 }
 
 export function motionViolations(root: string, file: string): StyleViolation[] {

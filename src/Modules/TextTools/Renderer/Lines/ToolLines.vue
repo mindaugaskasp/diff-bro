@@ -81,20 +81,20 @@ offerToolOutput(
   <div class="tln tool-panel" :class="{ compact: isCompact }">
     <textarea
       v-model="input"
-      class="tln-in tool-box"
+      class="tln-in tool-field tool-box"
       :placeholder="$t('toolLines.pasteLines')"
       spellcheck="false"
       :aria-label="$t('toolLines.lines')"
     ></textarea>
 
     <div class="tln-row tln-checks">
-      <label class="tln-chk"
+      <label class="tln-chk tool-check"
         ><input v-model="shouldTrim" type="checkbox" /> {{ $t('toolLines.trim') }}</label
       >
-      <label class="tln-chk"
+      <label class="tln-chk tool-check"
         ><input v-model="shouldDropBlank" type="checkbox" /> {{ $t('toolLines.dropBlanks') }}</label
       >
-      <label class="tln-chk"
+      <label class="tln-chk tool-check"
         ><input v-model="shouldDedupe" type="checkbox" /> {{ $t('toolLines.dedupe') }}</label
       >
       <SegmentedControl v-model:picked="sort" :label="$t('toolLines.sort')" :options="SORT_OPTS" />
@@ -103,58 +103,58 @@ offerToolOutput(
     <div class="tln-build">
       <input
         v-model="splitBy"
-        class="tln-field tln-split"
+        class="tln-field tool-field tool-field--line tln-split"
         :placeholder="$t('toolLines.splitByEG')"
         :aria-label="$t('toolLines.splitBy')"
       />
       <input
         v-model="find"
-        class="tln-field"
+        class="tln-field tool-field tool-field--line"
         :placeholder="$t('toolLines.find')"
         :aria-label="$t('toolLines.find')"
       />
       <input
         v-model="replace"
-        class="tln-field"
+        class="tln-field tool-field tool-field--line"
         :placeholder="$t('toolLines.replaceWith')"
         :aria-label="$t('toolLines.replace')"
       />
       <SegmentedControl v-model:picked="mode" class="tln-modes" :options="MODES" />
-      <label class="tln-chk">
+      <label class="tln-chk tool-check">
         <input v-model="isCaseInsensitive" type="checkbox" /> {{ $t('toolLines.ignoreCase') }}
       </label>
       <input
         v-model="prefix"
-        class="tln-field"
+        class="tln-field tool-field tool-field--line"
         :placeholder="$t('toolLines.prefix')"
         :aria-label="$t('toolLines.prefix')"
       />
       <input
         v-model="suffix"
-        class="tln-field"
+        class="tln-field tool-field tool-field--line"
         :placeholder="$t('toolLines.suffix')"
         :aria-label="$t('toolLines.suffix')"
       />
       <input
         v-model="joiner"
-        class="tln-field"
+        class="tln-field tool-field tool-field--line"
         :placeholder="$t('toolLines.joinWithEG')"
         :aria-label="$t('toolLines.separator')"
       />
-      <label class="tln-chk"
+      <label class="tln-chk tool-check"
         ><input v-model="isPerLine" type="checkbox" /> {{ $t('toolLines.onePerLine') }}</label
       >
     </div>
 
-    <p v-if="'error' in transformed" class="tln-err">{{ transformed.error }}</p>
-    <div v-else class="tln-block tool-box tool-box--titled">
-      <div class="tln-bh">
+    <p v-if="'error' in transformed" class="tln-err tool-error">{{ transformed.error }}</p>
+    <div v-else class="tln-block tool-block tool-box tool-box--titled">
+      <div class="tln-bh tool-head">
         <span
           >{{ $t('toolLines.result') }}
-          <span class="tln-count">· {{ summaryOf(transformed.count) }}</span></span
+          <span class="tln-count tool-count">· {{ summaryOf(transformed.count) }}</span></span
         >
         <button
-          class="tln-copy"
+          class="btn btn-icon btn-icon-xs tln-copy"
           :aria-label="$t('common.copy')"
           :data-tip="$t('common.copy')"
           @click="copy(output)"
@@ -162,7 +162,7 @@ offerToolOutput(
           <AppIcon :name="copied ? 'check' : 'copy'" />
         </button>
       </div>
-      <pre class="tln-text">{{ output }}</pre>
+      <pre class="tln-text tool-text">{{ output }}</pre>
     </div>
   </div>
 </template>

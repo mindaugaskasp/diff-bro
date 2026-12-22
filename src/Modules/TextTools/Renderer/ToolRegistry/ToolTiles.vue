@@ -39,7 +39,7 @@ const groups = computed(() => toolTileGroups(props.tools, props.store.pinned))
           </button>
           <button
             type="button"
-            class="tt-pin"
+            class="tt-pin row-btn"
             :class="{ on: tool.isPinned }"
             :aria-pressed="tool.isPinned"
             :aria-label="

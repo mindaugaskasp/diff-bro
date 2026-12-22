@@ -6,7 +6,7 @@
   inset-block: 0;
   width: 0;
   pointer-events: none;
-  z-index: 2;
+  z-index: var(--z-local-top);
 }
 .merge-takes.ours {
   inset-inline-end: 0;
@@ -44,7 +44,6 @@
   background: var(--bg-hover);
 }
 .merge-take-btn:focus-visible {
-  outline: 2px solid var(--focus-ring);
   outline-offset: 1px;
 }
 /* A region the reader is not on stays drawn but recedes, so the file's shape is

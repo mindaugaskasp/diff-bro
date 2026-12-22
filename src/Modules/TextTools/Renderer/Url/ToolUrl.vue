@@ -69,15 +69,15 @@ offerToolOutput(
 
     <textarea
       v-model="input"
-      class="tur-in tool-box"
+      class="tur-in tool-field tool-box"
       :placeholder="$t('toolUrl.uRLOrTextToEncode')"
       spellcheck="false"
       :aria-label="$t('toolUrl.uRLOrText')"
     ></textarea>
-    <div class="tur-out tool-box">
-      <span class="tur-out-v">{{ output || '—' }}</span>
+    <div class="tur-out tool-out tool-box">
+      <span class="tur-out-v tool-out-value">{{ output || '—' }}</span>
       <button
-        class="tur-copy"
+        class="btn btn-icon btn-icon-xs tur-copy"
         :class="{ waiting: !output }"
         :aria-label="$t('toolUrl.copyResult')"
         :data-tip="$t('common.copy')"
@@ -88,22 +88,22 @@ offerToolOutput(
     </div>
 
     <div v-if="hasQuery" class="tur-params">
-      <span class="tur-k">{{ $t('toolUrl.queryParameters') }}</span>
+      <span class="tur-k tool-label">{{ $t('toolUrl.queryParameters') }}</span>
       <div v-for="(p, i) in params" :key="i" class="tur-row">
         <input
           v-model="p.key"
-          class="tur-cell"
+          class="tur-cell tool-field tool-field--line"
           spellcheck="false"
           :aria-label="$t('toolUrl.parameterKey')"
         />
         <input
           v-model="p.text"
-          class="tur-cell"
+          class="tur-cell tool-field tool-field--line"
           spellcheck="false"
           :aria-label="$t('toolUrl.parameterValue')"
         />
         <button
-          class="tur-x"
+          class="btn btn-icon btn-icon-xs btn-danger tur-x"
           :aria-label="$t('toolUrl.removeParameter')"
           :data-tip="$t('common.remove')"
           @click="params.splice(i, 1)"
@@ -114,10 +114,10 @@ offerToolOutput(
       <button class="btn btn-sm tur-add" @click="params.push({ key: '', text: '' })">
         <AppIcon name="plus" /> {{ $t('toolUrl.parameter') }}
       </button>
-      <div class="tur-out">
-        <span class="tur-out-v">{{ rebuilt }}</span>
+      <div class="tur-out tool-out">
+        <span class="tur-out-v tool-out-value">{{ rebuilt }}</span>
         <button
-          class="tur-copy"
+          class="btn btn-icon btn-icon-xs tur-copy"
           :aria-label="$t('toolUrl.copyURL')"
           :data-tip="$t('common.copy')"
           @click="copyMarked(rebuilt)"

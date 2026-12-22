@@ -31,7 +31,7 @@ function keepOverlay(element: unknown): void {
 </script>
 
 <template>
-  <div class="ghost-field" :class="{ ro: isReadOnly, invalid: isInvalid }">
+  <div class="ghost-field field-shell" :class="{ ro: isReadOnly, invalid: isInvalid }">
     <!-- prettier-ignore — whitespace between these tags RENDERS, shifting the
          ghost off the caret. e2e asserts the overlay reads exactly typed+ghost. -->
     <span :ref="keepOverlay" class="ghost-layer" aria-hidden="true"
@@ -41,6 +41,7 @@ function keepOverlay(element: unknown): void {
     <input
       :ref="keepInput"
       v-model="name"
+      class="field-bare"
       :class="inputClass"
       type="text"
       autocomplete="off"

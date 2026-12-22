@@ -89,12 +89,14 @@ const { copied, copyMarked } = useCopy((text) => props.copyText(text))
 
     <div class="te-lanes tool-box">
       <section class="te-lane">
-        <span class="te-lane-k"><AppIcon name="calendar" /> {{ $t('toolEpoch.dateEpoch') }}</span>
+        <span class="te-lane-k tool-label"
+          ><AppIcon name="calendar" /> {{ $t('toolEpoch.dateEpoch') }}</span
+        >
         <div class="te-in-row">
           <input
             v-model="picked"
             type="text"
-            class="te-input"
+            class="te-input tool-field tool-field--line"
             :placeholder="$t('toolEpoch.yYYYMMDDHHMM')"
             spellcheck="false"
             :aria-label="$t('toolEpoch.dateAndTimeAsYYYY')"
@@ -111,11 +113,11 @@ const { copied, copyMarked } = useCopy((text) => props.copyText(text))
           </span>
           <button class="btn btn-sm" @click="pickNow">{{ $t('toolEpoch.now') }}</button>
         </div>
-        <div class="te-out">
-          <span class="te-out-v">{{ pickedEpoch || '—' }}</span>
+        <div class="te-out tool-out">
+          <span class="te-out-v tool-out-value">{{ pickedEpoch || '—' }}</span>
           <button
             v-if="pickedEpoch"
-            class="te-copy"
+            class="btn btn-icon btn-icon-xs te-copy"
             :aria-label="$t('toolEpoch.copyEpoch')"
             :data-tip="$t('common.copy')"
             @click="copyMarked(pickedEpoch)"
@@ -126,12 +128,12 @@ const { copied, copyMarked } = useCopy((text) => props.copyText(text))
       </section>
 
       <section class="te-lane">
-        <span class="te-lane-k">{{ $t('toolEpoch.epochDate') }}</span>
+        <span class="te-lane-k tool-label">{{ $t('toolEpoch.epochDate') }}</span>
         <input
           v-model="epochInput"
           type="text"
           inputmode="numeric"
-          class="te-input"
+          class="te-input tool-field tool-field--line"
           placeholder="1753905600"
           :aria-label="$t('toolEpoch.unixTimestamp')"
         />
@@ -139,7 +141,11 @@ const { copied, copyMarked } = useCopy((text) => props.copyText(text))
           <div v-for="r in rows" :key="r.key" class="te-res">
             <span class="te-res-k">{{ r.key }}</span>
             <span class="te-res-v">{{ r.text }}</span>
-            <button class="te-copy" :aria-label="$t('common.copy')" @click="copyMarked(r.text)">
+            <button
+              class="btn btn-icon btn-icon-xs te-copy"
+              :aria-label="$t('common.copy')"
+              @click="copyMarked(r.text)"
+            >
               <AppIcon :name="copied === r.text ? 'check' : 'copy'" />
             </button>
           </div>

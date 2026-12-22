@@ -99,7 +99,7 @@
 .diff-tabs .tab-rename {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: var(--z-local-top);
   width: 100%;
   min-width: calc(20ch + var(--space-3) + var(--space-2));
   height: 100%;
@@ -109,9 +109,10 @@
   color: var(--text);
   font-size: var(--font-md);
 }
-.diff-tabs .tab-rename:focus {
-  outline: none;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+.diff-tabs .tab-rename:focus-visible {
+  outline-width: 2px;
+  outline-offset: -2px;
+  box-shadow: none;
 }
 .diff-tabs .name {
   min-width: 0;
@@ -128,22 +129,10 @@
   background: var(--accent);
 }
 .diff-tabs .tab-close {
-  /* Always laid out, only revealed — hidden with visibility rather than
-     display, so showing it costs no width and cannot shift the tabs. It stays
-     un-clickable while hidden, which display:none also gave us. */
   visibility: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--chip-h);
-  height: var(--chip-h);
   flex: none;
   margin-right: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
   color: var(--text-dim);
-  cursor: pointer;
 }
 /* Mouse affordance only: a hidden button cannot take focus, so keyboard users
    close the active comparison with the accelerator instead of tabbing to an ×
@@ -188,7 +177,7 @@
   background: var(--bg-hover);
 }
 .diff-tabs .scroll:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-off);
   cursor: default;
 }
 
@@ -210,7 +199,7 @@
   background: var(--btn-face-hover);
 }
 .diff-tabs .add:disabled {
-  opacity: 0.4;
+  opacity: var(--opacity-off);
   cursor: default;
 }
 .diff-tabs .kind {
@@ -225,6 +214,5 @@
 .diff-tabs .tab-close:focus-visible,
 .diff-tabs .scroll:focus-visible,
 .diff-tabs .add:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: -2px;
 }

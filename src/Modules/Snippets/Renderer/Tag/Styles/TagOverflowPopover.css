@@ -20,7 +20,7 @@
   color: var(--text);
 }
 .more-anchor:has(> .popover) .more-chip {
-  z-index: 21;
+  z-index: var(--z-popover-top);
 }
 .tag-more-pop {
   left: 0;

@@ -112,7 +112,6 @@
   resize: none;
   border-color: var(--field-edge);
   background: none;
-  outline: none;
   /* The caret and the selection stay visible; the glyphs come from the layer
      behind. `.plain` hands the text back when the overlay stands down — an IME
      composition would otherwise be invisible while it is being typed. */

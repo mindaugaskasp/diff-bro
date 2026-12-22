@@ -38,7 +38,7 @@ describe('the palette and focus', () => {
     const opener = document.body.appendChild(document.createElement('button'))
     opener.focus()
     const mounted = await mountPalette('all')
-    expect(document.activeElement?.className).toBe('cp-input')
+    expect(document.activeElement?.classList.contains('cp-input')).toBe(true)
     mounted.unmount()
     expect(document.activeElement).toBe(opener)
     opener.remove()

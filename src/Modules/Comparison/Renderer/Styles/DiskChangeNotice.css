@@ -5,7 +5,7 @@
   position: absolute;
   top: calc(var(--band-row) + var(--space-3));
   right: var(--space-3);
-  z-index: 6;
+  z-index: var(--z-notice-top);
   display: flex;
   align-items: center;
   gap: 8px;

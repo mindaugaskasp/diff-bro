@@ -37,7 +37,7 @@ defineExpose({
     <input
       ref="input"
       v-model="query"
-      class="ql-input"
+      class="ql-input field-bare"
       type="text"
       :placeholder="$t('quickLookSearch.searchSnippetsTools')"
       :aria-label="$t('quickLookSearch.searchSnippetsTools')"

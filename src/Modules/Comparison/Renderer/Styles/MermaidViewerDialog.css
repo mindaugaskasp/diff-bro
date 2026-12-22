@@ -9,7 +9,7 @@
   justify-content: center;
   /* Above every dialog (30) and the drop overlay (50): the diagram viewer is a
      standalone window that should cover the diff panes and any dialog. */
-  z-index: 60;
+  z-index: var(--z-menu);
 }
 /* JS-positioned (useResizable): the panel carries an inline left/top/width/height
    so it can be dragged bigger from any corner and moved to fill the window. The
@@ -32,7 +32,7 @@
   position: absolute;
   width: 16px;
   height: 16px;
-  z-index: 1;
+  z-index: var(--z-local);
   touch-action: none;
 }
 .resize-handle.nw {
@@ -91,8 +91,8 @@
   line-height: 1;
 }
 .tbtn:hover {
-  border-color: var(--accent);
-  color: var(--accent-ink);
+  background: var(--btn-face-hover);
+  color: var(--text);
 }
 .tbtn.wide {
   font-size: var(--font-sm);
@@ -108,7 +108,7 @@
   text-align: center;
   font-size: var(--font-sm);
   font-variant-numeric: tabular-nums;
-  color: var(--text-dim);
+  color: var(--text-meta);
   cursor: pointer;
   user-select: none;
 }

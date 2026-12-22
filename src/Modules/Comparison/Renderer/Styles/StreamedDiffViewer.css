@@ -80,7 +80,7 @@
   padding: var(--space-2) var(--space-3);
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
-  color: var(--success-text);
+  color: var(--success-ink);
   font-size: var(--font-md);
 }
 .identical-row .ok {
