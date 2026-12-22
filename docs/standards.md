@@ -61,8 +61,6 @@ regression test from decoration.
   `scripts/hooks/prePush.ts`): a later edit, an uncommitted file or another
   commit misses the stamp and the steps run. `npm install` points git at them.
   They find Node through nvm when `PATH` has none, and refuse rather than skip.
-  `.githooks/post-commit` and `post-merge` are the optional hooks: where a
-  graphify graph exists, they rebuild it in the background, and do nothing else.
 - `npm test` / `npm run test:coverage` / any `check:*` above /
   `npm run format` — individually. `npm run mutate -- <glob>` runs StrykerJS on
   one module by hand; it is never part of `check`.

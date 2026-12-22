@@ -1,3 +1,6 @@
 
 # Files a released version wrote: they stay byte for byte as they are.
 tests/data/golden
+
+# Written by graphify, rebuilt whole by CI.
+graphify-out

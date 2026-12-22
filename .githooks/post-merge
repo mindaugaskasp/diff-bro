@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-# The logic is .githooks/update-graph.sh.
-. "$(git rev-parse --show-toplevel)/.githooks/update-graph.sh"
