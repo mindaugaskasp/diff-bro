@@ -1,8 +1,10 @@
 import { unwrap } from '../../../Shared/Kernel/unwrap'
+import { t } from '../../../Shared/Ui/Locale/t'
 import type { Self, SharingStorePorts, TrustActions } from './SharingStore'
 
 type Listing = Pick<TrustActions, 'refreshTrusted' | 'openKeysPanel' | 'renameTrusted'> &
   Pick<TrustActions, 'keepEmail' | 'removePending'>
+type Copying = Pick<TrustActions, 'copyFingerprint'>
 type OwnKey = Pick<TrustActions, 'ownKey' | 'retiredCount' | 'rotateKey' | 'destroyRetired'>
 
 function listing({ client, desk }: SharingStorePorts): Listing & ThisType<Self> {
@@ -36,6 +38,15 @@ function listing({ client, desk }: SharingStorePorts): Listing & ThisType<Self> 
   }
 }
 
+function copying({ desk }: SharingStorePorts): Copying {
+  return {
+    copyFingerprint: async (fingerprint): Promise<void> => {
+      const answer = await desk.copyText(fingerprint)
+      if (answer.ok) desk.showNotice(t('shareNotices.fingerprintCopied'))
+    }
+  }
+}
+
 function ownKey({ client }: SharingStorePorts): OwnKey {
   return {
     // Asking for the fingerprint makes this machine's keypairs on first use.
@@ -57,6 +68,8 @@ function ownKey({ client }: SharingStorePorts): OwnKey {
   }
 }
 
-export function trustActions(ports: SharingStorePorts): Listing & OwnKey & ThisType<Self> {
-  return { ...listing(ports), ...ownKey(ports) }
+export function trustActions(
+  ports: SharingStorePorts
+): Listing & Copying & OwnKey & ThisType<Self> {
+  return { ...listing(ports), ...copying(ports), ...ownKey(ports) }
 }

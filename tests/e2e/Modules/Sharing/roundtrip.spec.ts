@@ -16,6 +16,7 @@ import {
   withoutLan
 } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
+import { pickKeyAction } from '../../Support/keyRows.ts'
 
 // The crypto core is unit-tested; these guard the UX wiring across two real identities.
 
@@ -132,11 +133,11 @@ test('two peers exchange keys, share a sealed diff, and import it', async () => 
     await showPanel(pageA, 'keys')
     const keysPanel = pageA.locator('.keys-panel')
     await expect(keysPanel.getByText('Bob', { exact: true })).toBeVisible()
-    await keysPanel.getByRole('button', { name: 'Rename' }).click()
+    await pickKeyAction(pageA, keysPanel.locator('li.key'), 'Rename')
     await keysPanel.locator('input.inline-edit').fill('Bob — laptop')
     await keysPanel.locator('input.inline-edit').press('Enter')
     await expect(keysPanel.getByText('Bob — laptop')).toBeVisible()
-    await keysPanel.getByRole('button', { name: 'Remove' }).click()
+    await pickKeyAction(pageA, keysPanel.locator('li.key'), 'Remove…')
     const confirm = pageA.getByRole('dialog', { name: 'Remove trusted key?' })
     await expect(confirm).toBeVisible()
     await confirm.getByRole('button', { name: 'Remove' }).click()

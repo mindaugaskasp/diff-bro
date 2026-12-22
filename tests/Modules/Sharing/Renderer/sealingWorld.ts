@@ -111,7 +111,8 @@ function portsOver(main: Main, notices: string[]): Parameters<typeof createShari
       openSaveDialog: refuseCall,
       markSaved: refuseCall,
       restore: refuseCall,
-      openKeysPanel: refuseCall
+      openKeysPanel: refuseCall,
+      copyText: refuseCall
     }
   }
 }

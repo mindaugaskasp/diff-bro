@@ -74,6 +74,17 @@ describe('the trusted keys, kept from the window', () => {
     expect(store.lastAdded).toBeNull()
   })
 
+  it('copies a fingerprint as it is and says so, and says nothing when the copy failed', async () => {
+    const { store, notices, clipboard } = openWorld()
+    await store.copyFingerprint('fp-ana')
+    expect(clipboard.copied).toEqual(['fp-ana'])
+    expect(notices).toEqual([t('shareNotices.fingerprintCopied')])
+    clipboard.isRefusing = true
+    await store.copyFingerprint('fp-ben')
+    expect(clipboard.copied).toEqual(['fp-ana'])
+    expect(notices).toHaveLength(1)
+  })
+
   it('asks main for nothing when no key is waiting to be let go', async () => {
     const { store, main } = openWorld()
     await store.removePending()

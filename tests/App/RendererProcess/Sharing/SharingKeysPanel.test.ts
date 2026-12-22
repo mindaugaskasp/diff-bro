@@ -1,5 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 import SharingKeysPanel from '../../../../src/App/RendererProcess/Sharing/SharingKeysPanel.vue'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
@@ -41,5 +42,24 @@ describe('SharingKeysPanel', () => {
     await mounted.settle()
     mounted.find('.no-matches button').click()
     expect(useUiStore().sidebarQuery).toBe('')
+  })
+
+  it('copies a trusted key’s fingerprint through main, from the row’s menu', async () => {
+    const copied: string[] = []
+    const api = {
+      ...sharingApi([ANA, BORIS]),
+      copyText: (text: string): Promise<{ ok: boolean }> => {
+        copied.push(text)
+        return Promise.resolve({ ok: true })
+      }
+    }
+    const mounted = mountComponent(SharingKeysPanel, {}, { api })
+    await mounted.settle()
+    const pressed = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 9 })
+    mounted.findAll('li.key')[1]?.dispatchEvent(pressed)
+    await nextTick()
+    document.body.querySelector<HTMLElement>('.rcm [data-action="copy"]')?.click()
+    await mounted.settle()
+    expect(copied).toEqual([BORIS.fingerprint])
   })
 })

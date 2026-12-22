@@ -90,6 +90,7 @@ export interface TrustActions {
   openKeysPanel: () => void
   renameTrusted: (fingerprint: string, label: string) => Promise<void>
   keepEmail: (fingerprint: string, email: string) => Promise<void>
+  copyFingerprint: (fingerprint: string) => Promise<void>
   // Stops trusting the key waiting in the confirm dialog.
   removePending: () => Promise<void>
   // This machine's own key, as it shows it: made on first ask.

@@ -13,5 +13,15 @@ describe('KeyNameHint', () => {
     const mounted = mountComponent(KeyNameHint, { count: '0 / 40', message: 'Add a name first' })
     expect(mounted.find('[role="alert"]').textContent).toBe('Add a name first')
     expect(mounted.find('.count').textContent).toBe('0 / 40')
+    expect(mounted.find('.problem').classList.contains('invalid')).toBe(false)
+  })
+
+  it('marks what is wrong as an error once it stopped an act', () => {
+    const mounted = mountComponent(KeyNameHint, {
+      count: '0 / 40',
+      message: 'Add a name first',
+      isInvalid: true
+    })
+    expect(mounted.find('.problem').classList.contains('invalid')).toBe(true)
   })
 })

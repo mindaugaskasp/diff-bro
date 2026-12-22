@@ -87,7 +87,8 @@ export function openFlowWorld(): FlowWorld {
       restore: (payload): void => {
         note('restore', payload)
       },
-      openKeysPanel: refuseCall
+      openKeysPanel: refuseCall,
+      copyText: refuseCall
     }
   })()
   return Object.assign(recorded, { store })

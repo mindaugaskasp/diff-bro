@@ -11,11 +11,11 @@ const props = defineProps<{ store: SharingStore }>()
 const label = ref('')
 const fingerprint = ref('')
 const isBusy = ref(false)
-// An empty name is pointed out once it was typed into, not on opening.
+// An empty name is pointed out once it was typed into or stopped a hand-out, not on opening.
 const isNameTouched = ref(false)
+const isRefused = ref(false)
 const nameInput = ref<HTMLInputElement | null>(null)
 const { problem, count, message } = useKeyName(label)
-const isBlocked = computed(() => isBusy.value || problem.value !== null)
 const contact = computed(() => nameHolder(props.store.trusted, label.value, null))
 
 onMounted(async () => {
@@ -28,8 +28,22 @@ onMounted(async () => {
   nameInput.value?.select()
 })
 
+function refuse(): void {
+  isNameTouched.value = true
+  isRefused.value = true
+  nameInput.value?.focus()
+}
+function onInput(): void {
+  isNameTouched.value = true
+  isRefused.value = false
+}
+
 async function handOut(send: (name: string) => Promise<void>): Promise<void> {
   if (isBusy.value) return
+  if (problem.value !== null) {
+    refuse()
+    return
+  }
   isBusy.value = true
   try {
     await send(label.value)
@@ -57,12 +71,18 @@ const close = (): void => {
         v-model="label"
         type="text"
         spellcheck="false"
+        :class="{ invalid: isRefused }"
+        :aria-invalid="isRefused"
         :placeholder="$t('share.keyDialog.eGAliceLaptop')"
-        @input="isNameTouched = true"
+        @input="onInput"
         @keydown.enter="isNameTouched = true"
       />
     </label>
-    <KeyNameHint :count="count" :message="isNameTouched || problem !== 'empty' ? message : ''" />
+    <KeyNameHint
+      :count="count"
+      :message="isNameTouched || problem !== 'empty' ? message : ''"
+      :is-invalid="isRefused"
+    />
     <p v-if="contact" class="hint">{{ $t('keyName.alsoAContact', { name: contact.label }) }}</p>
 
     <i18n-t v-if="fingerprint" keypath="share.keyDialog.fingerprint" tag="p" class="fp">
@@ -72,18 +92,18 @@ const close = (): void => {
     </i18n-t>
 
     <template #actions>
-      <button class="btn" :disabled="isBlocked" @click="handOut(store.copyKey)">
-        {{ $t('common.copy') }}
-      </button>
       <button
         class="btn"
-        :disabled="isBlocked"
+        :disabled="isBusy"
         :data-tip="$t('share.keyDialog.emailItTip')"
         @click="handOut(store.emailKey)"
       >
         {{ $t('keysPanel.email') }}
       </button>
-      <button class="btn btn-primary" :disabled="isBlocked" @click="handOut(store.exportKey)">
+      <button class="btn" :disabled="isBusy" @click="handOut(store.copyKey)">
+        {{ $t('common.copy') }}
+      </button>
+      <button class="btn btn-primary" :disabled="isBusy" @click="handOut(store.exportKey)">
         {{ $t('keysPanel.export') }}
       </button>
     </template>

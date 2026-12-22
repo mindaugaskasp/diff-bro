@@ -37,6 +37,19 @@ async function search(table: Table, text: string): Promise<void> {
   await nextTick()
 }
 
+async function pickFromMenu(table: Table, place: number, action: string): Promise<void> {
+  const pressed = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 9 })
+  table.findAll('li.key')[place]?.dispatchEvent(pressed)
+  await nextTick()
+  document.body.querySelector<HTMLElement>(`.rcm [data-action="${action}"]`)?.click()
+  await table.settle()
+}
+
+const pictures = (table: Table): string[] =>
+  table
+    .findAll('li.key .key-mark')
+    .map((mark) => [...mark.children].map((cell) => (cell.className === 'on' ? '#' : '.')).join(''))
+
 describe('TrustedKeyList', () => {
   it('reads the keys when it opens and lists them by name, with no search for a few', async () => {
     const [table] = await openList([BEN, ANA])
@@ -91,6 +104,26 @@ describe('TrustedKeyList', () => {
   })
 })
 
+describe('TrustedKeyList, telling keys apart', () => {
+  it('draws each key its own picture', async () => {
+    const [table] = await openList([
+      { fingerprint: 'a1b2c3d4e5f60718', label: 'Ana', email: null },
+      { fingerprint: '0f1e2d3c4b5a6978', label: 'Ana', email: null }
+    ])
+    const [first, second] = pictures(table)
+    expect(first).toHaveLength(25)
+    expect(second).not.toBe(first)
+  })
+
+  it('copies a key’s fingerprint as it is, and says so', async () => {
+    const [table, world] = await openList(FEW)
+    await pickFromMenu(table, 1, 'copy')
+    expect(world.copied).toEqual(['fp-ben'])
+    expect(world.notices).toEqual([t('shareNotices.fingerprintCopied')])
+    expect(world.main.asked).toEqual([])
+  })
+})
+
 describe('TrustedKeyList, changing a key', () => {
   it('passes a rename and an address on to main, and says a row is being edited', async () => {
     const [table, world] = await openList(FEW)
@@ -116,7 +149,7 @@ describe('TrustedKeyList, changing a key', () => {
 
   it('asks before letting a key go, and reads the table again once it is gone', async () => {
     const [table, world] = await openList(FEW)
-    table.findAll('li.key button.delete')[1]?.click()
+    await pickFromMenu(table, 1, 'remove')
     expect(world.store.pendingRemoval).toEqual(BEN)
     await world.store.removePending()
     await table.settle()
