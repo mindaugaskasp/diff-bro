@@ -11,6 +11,7 @@ import { homeRecent } from './homeRecent'
 import HomeRow from './HomeRow.vue'
 import { useHomeActions } from './useHomeActions'
 import { useSnippetStore } from '../Snippets/useSnippetStore'
+import { useTabsStore } from '../Tabs/useTabsStore'
 import { useToolsStore } from '../TextTools/useToolsStore'
 import { useVaultStore } from '../Vault/useVaultStore'
 import { useUiStore } from '../Window/useUiStore'
@@ -24,7 +25,9 @@ const vault = useVaultStore()
 const snippets = useSnippetStore()
 const toolsStore = useToolsStore()
 const shell = useUiStore()
+const tabs = useTabsStore()
 const { openItem } = useHomeActions()
+const newComparison = (): void => void tabs.newTab({ paste: true })
 
 const translate = (key: string): string => t(key)
 const query = computed(() => props.search.trim().toLowerCase())
@@ -82,7 +85,14 @@ const isEmpty = computed(() => !hasPins.value && recent.value.length === 0)
 
     <template v-if="isEmpty">
       <SidebarNoMatches v-if="query" @clear="shell.sidebarQuery = ''" />
-      <p v-else class="empty-note"><AppIcon name="inbox" /> {{ $t('homePanel.empty') }}</p>
+      <template v-else>
+        <p class="empty-note"><AppIcon name="inbox" /> {{ $t('homePanel.empty') }}</p>
+        <div class="empty-cta">
+          <button class="btn btn-primary btn-sm" :disabled="!tabs.canAdd" @click="newComparison">
+            <AppIcon name="plus" /> {{ $t('savedDiffsSection.newComparisonCta') }}
+          </button>
+        </div>
+      </template>
     </template>
   </div>
 </template>

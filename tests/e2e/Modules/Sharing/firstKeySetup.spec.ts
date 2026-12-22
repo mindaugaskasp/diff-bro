@@ -17,7 +17,7 @@ test('sharing with no trusted keys walks through first-time key setup', async ({
 
   const setup = page.getByRole('dialog', { name: 'Share diff — one-time setup' })
   await expect(setup).toBeVisible()
-  // Exact: each heading is a substring of its button's label ("Add their key…").
-  await expect(setup.getByText('Give them your key', { exact: true })).toBeVisible()
-  await expect(setup.getByText('Add their key', { exact: true })).toBeVisible()
+  // Exact: the first heading is a substring of its button's label ("Share my public key…").
+  await expect(setup.getByText('Share my public key', { exact: true })).toBeVisible()
+  await expect(setup.getByText('Add trusted key', { exact: true })).toBeVisible()
 })

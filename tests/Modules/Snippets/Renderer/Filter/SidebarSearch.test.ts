@@ -53,6 +53,7 @@ describe('SidebarSearch', () => {
   it('is a combobox with its placeholder, offering a tag scope when the list has tags', () => {
     const shown = showSearch({ tags: TAGS })
     expect(box(shown).placeholder).toBe('Search snippets')
+    expect(box(shown).getAttribute('aria-label')).toBe('Search snippets')
     expect(box(shown).getAttribute('aria-expanded')).toBe('false')
     expect(shown.find('.hash-btn').getAttribute('aria-label')).toBe('Search inside a tag')
     expect(shown.find('.hash-btn').dataset['tip']).toBe('Search inside a tag (#)')

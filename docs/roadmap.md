@@ -304,7 +304,8 @@ Done. Diff Bro is in the OS "Open with" list for text and data files.
   a counter desyncs the moment a tab is closed between two opens
 - Finder sends one event per file, so the placements are serialised — otherwise
   two files that should compare land in two tabs
-- `role: Viewer` / `rank: Alternate`: offered, never the default handler
+- `role: Viewer` / `rank: Alternate`: offered, never the default handler.
+  `.diffbro` and `.diffbrokey` are the app's own and are `rank: Owner`
 - Open: Linux `.desktop` MIME registration is emitted but unverified
 - Open: `.xlsx` is deliberately not associated
 

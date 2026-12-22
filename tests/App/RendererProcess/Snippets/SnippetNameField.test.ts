@@ -41,6 +41,14 @@ describe('SnippetNameField', () => {
     expect(mounted.find('.ghost-field').classList.contains('invalid')).toBe(true)
     const input = mounted.find('input.doc-name-input', HTMLInputElement)
     expect(input.placeholder).toBe('Snippet name')
+    expect(input.hasAttribute('aria-label')).toBe(false)
+  })
+
+  it('takes a name of its own where no label wraps it', () => {
+    const mounted = mountComponent(SnippetNameField, { modelValue: '', label: 'Name (optional)' })
+    expect(mounted.find('input', HTMLInputElement).getAttribute('aria-label')).toBe(
+      'Name (optional)'
+    )
   })
 
   it('takes the completion on Tab', async () => {

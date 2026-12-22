@@ -10,7 +10,7 @@ import {
 } from '../../Support/fixtures.ts'
 
 const fileMenuLabels = async (page: Page): Promise<string[]> => {
-  await page.locator('.menubar').getByRole('button', { name: 'File', exact: true }).click()
+  await page.locator('.menubar').getByRole('menuitem', { name: 'File', exact: true }).click()
   const labels = await page.locator('.menubar .menu > .dropdown > .item').allTextContents()
   await page.keyboard.press('Escape')
   return labels.map((label) => label.trim())

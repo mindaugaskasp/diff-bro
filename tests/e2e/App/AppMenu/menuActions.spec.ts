@@ -41,7 +41,7 @@ test('View names the sidebar row by what choosing it will do, in both menus', as
   page
 }) => {
   test.skip(process.platform === 'darwin', 'macOS draws no in-window menu bar')
-  const view = page.locator('.menubar').getByRole('button', { name: 'View', exact: true })
+  const view = page.locator('.menubar').getByRole('menuitem', { name: 'View', exact: true })
   await view.click()
   await expect(viewRow(page, 'Show Sidebar')).toHaveCount(0)
   await expect.poll(() => nativeViewLabels(app)).toContain('Hide Sidebar')
@@ -59,7 +59,7 @@ test('View names the sidebar row by what choosing it will do, in both menus', as
 
 test('View shows the Quick Look-up keys beside its row', async ({ page }) => {
   test.skip(process.platform === 'darwin', 'macOS draws no in-window menu bar')
-  await page.locator('.menubar').getByRole('button', { name: 'View', exact: true }).click()
+  await page.locator('.menubar').getByRole('menuitem', { name: 'View', exact: true }).click()
   await expect(viewRow(page, 'Quick Look-up').locator('kbd')).toHaveText('Ctrl+Alt+Space')
 })
 

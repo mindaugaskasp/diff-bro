@@ -15,5 +15,6 @@ export const backupShelf: BackupShelf = {
   prune: async (days) => {
     await window.api.pruneBackups(days)
   },
-  restore: async (name) => restoredOf(await window.api.restoreBackup(name))
+  restore: async (name) => restoredOf(await window.api.restoreBackup(name)),
+  restart: async () => window.api.relaunch()
 }

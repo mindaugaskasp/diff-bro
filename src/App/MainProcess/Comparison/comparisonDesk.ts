@@ -1,4 +1,4 @@
-import { BrowserWindow, type FileFilter, dialog } from 'electron'
+import { BrowserWindow, type FileFilter, type OpenDialogOptions, dialog } from 'electron'
 import { clipboardFilePaths } from '../../../Modules/Clipboard/index'
 import type { ComparisonPorts } from '../../../Modules/Comparison/index'
 import { SYSTEM_CLIPBOARD } from '../Clipboard/systemClipboard'
@@ -13,14 +13,30 @@ type Desk = ComparisonPorts['desk']
 
 const CANCEL = 1
 
-async function pickFile(side: unknown, caller: unknown): Promise<string | null> {
-  const options = { title: `Select ${String(side)} file`, properties: ['openFile' as const] }
+const SIDE_TITLE_KEYS: ReadonlyMap<unknown, string> = new Map([
+  ['left', 'dialog.pickFile.left'],
+  ['right', 'dialog.pickFile.right']
+])
+
+async function pickedPaths(options: OpenDialogOptions, caller: unknown): Promise<string[]> {
   const asking = BrowserWindow.getAllWindows().find(pageMatcherOf(caller))
   const picked = await (asking
     ? dialog.showOpenDialog(asking, options)
     : dialog.showOpenDialog(options))
-  return picked.canceled ? null : (picked.filePaths[0] ?? null)
+  return picked.canceled ? [] : picked.filePaths
 }
+
+async function pickFile(side: unknown, caller: unknown): Promise<string | null> {
+  const title = t(SIDE_TITLE_KEYS.get(side) ?? 'dialog.pickFile.other')
+  const [path] = await pickedPaths({ title, properties: ['openFile'] }, caller)
+  return path ?? null
+}
+
+const pickFiles = async (caller: unknown): Promise<string[]> =>
+  pickedPaths(
+    { title: t('dialog.pickFile.pair'), properties: ['openFile', 'multiSelections'] },
+    caller
+  )
 
 const filtersOf = (target: Parameters<Desk['saveFile']>[0]): FileFilter[] =>
   target.filters.map(({ name, extensions }) => ({ name, extensions: [...extensions] }))
@@ -65,6 +81,7 @@ function announceReading(caller: unknown): void {
 // the person's size limits and the export target.
 export const COMPARISON_DESK: Desk = {
   pickFile,
+  pickFiles,
   saveFile,
   isLargeLoadConfirmed,
   announceReading,

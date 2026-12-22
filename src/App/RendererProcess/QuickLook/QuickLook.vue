@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Root of the quick look-up window (src/App/MainProcess/QuickLook/buildLauncher.ts); its logic is the QuickLook module's.
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import {
   LauncherFooter,
   LauncherResults,
@@ -29,6 +29,7 @@ const { isComposing, name: composeName, body: composeBody, language: composeLang
 const isOverlay = pageRoute() === 'overlay'
 const view = useLauncherView(launcher, { isOverlay, toolOutput })
 const newKey = isMac ? '⌘N' : 'Ctrl+N'
+const activeRow = computed(() => (card.size.value.kind === 'bare' ? null : selected.value))
 const paint = rowPaintOf((tag) => snippets.colorOf(tag))
 const input = useTemplateRef('input')
 const composeEl = useTemplateRef('composeEl')
@@ -126,6 +127,7 @@ onBeforeUnmount(() => {
             :new-key="newKey"
             :shelf="view.shelf.value"
             :can-add="!launcher.isLibraryUnreadable.value"
+            :active-row="activeRow"
             @keydown="onKeydown"
             @add="launcher.startCompose"
             @shelf="view.toggleShelf"

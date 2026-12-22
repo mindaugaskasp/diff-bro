@@ -7,6 +7,8 @@ import { t } from '../../../Shared/Ui/Locale/t'
 import { useBackdropClose } from '../../../Shared/Ui/Dialog/useBackdropClose'
 import { useModalLayer } from '../../../Shared/Ui/Dialog/useModalLayer'
 import { useRowKeys } from '../../../Shared/Ui/Keyboard/useRowKeys'
+import { comboboxLinks } from '../../../Shared/Ui/Search/comboboxLinks'
+import { optionId } from '../../../Shared/Ui/Search/optionId'
 import { buildMenus } from '../AppMenu/buildMenus'
 import { useMenuLook } from '../AppMenu/useMenuLook'
 import { flattenCommands } from './flattenCommands'
@@ -25,8 +27,12 @@ const input = useTemplateRef<HTMLInputElement>('input')
 const rowList = useTemplateRef<HTMLElement>('rowList')
 const panel = useTemplateRef<HTMLElement>('panel')
 
+const ROWS_ID = 'cp-list'
 const isTools = computed(() => shell.paletteScope === 'tools')
 const isFiltered = computed(() => query.value.trim() !== '')
+const searchLabel = computed(() =>
+  t(isTools.value ? 'palette.searchTools' : 'palette.searchCommands')
+)
 const rows = computed(() =>
   paletteRows(query.value, {
     isTools: isTools.value,
@@ -36,6 +42,7 @@ const rows = computed(() =>
     dispatch: runFromMenu
   })
 )
+const links = computed(() => comboboxLinks(ROWS_ID, rows.value.length > 0 ? selected.value : null))
 watch(rows, () => {
   selected.value = 0
 })
@@ -89,21 +96,26 @@ onMounted(() => {
           v-model="query"
           class="cp-input"
           type="text"
-          :placeholder="isTools ? $t('palette.searchTools') : $t('palette.searchCommands')"
+          :placeholder="searchLabel"
+          :aria-label="searchLabel"
           autocomplete="off"
           spellcheck="false"
+          v-bind="links"
           @keydown="onKeydown"
         />
         <span class="cp-kbd">{{ $t('commandPalette.esc') }}</span>
       </div>
-      <ul ref="rowList" class="cp-list" @mousedown.prevent>
-        <li v-if="!rows.length" class="cp-empty">
+      <ul :id="ROWS_ID" ref="rowList" class="cp-list" role="listbox" @mousedown.prevent>
+        <li v-if="!rows.length" class="cp-empty" role="presentation">
           {{ isTools ? $t('palette.noTool') : $t('palette.noCommand') }}
         </li>
         <li
           v-for="(row, place) in rows"
+          :id="optionId(ROWS_ID, place)"
           :key="row.key"
           class="cp-row"
+          role="option"
+          :aria-selected="place === selected"
           :class="{ sel: place === selected, tool: isTools }"
           :data-section="row.section || undefined"
           @mouseenter="selected = place"

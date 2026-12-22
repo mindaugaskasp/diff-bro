@@ -32,6 +32,14 @@ describe('legacyComparisonApi', () => {
     expect(sent).toEqual([['clipboard:readFiles', {}]])
   })
 
+  it('answers the paths of a two-file pick, and none when main refuses', async () => {
+    const picked = apiAnswering({ ok: true, value: ['/a.txt', '/b.txt'] })
+    await expect(picked.api.openFilePair()).resolves.toEqual(['/a.txt', '/b.txt'])
+    expect(picked.sent).toEqual([['file:openPair', {}]])
+    const refused = apiAnswering({ ok: false, error: 'internal-error' })
+    await expect(refused.api.openFilePair()).resolves.toEqual([])
+  })
+
   it('answers no copied files when the clipboard cannot be read', async () => {
     const { api } = apiAnswering({ ok: false, error: 'unreadable' })
     await expect(api.readClipboardFiles()).resolves.toEqual([])

@@ -78,6 +78,19 @@ fileAssociations:
     description: Compare in Diff Bro
     role: Viewer
     rank: Alternate
+  # The app's own two formats are the exception: nothing else opens them, so
+  # Diff Bro owns them. A double-clicked one takes the flow a dropped one does
+  # (ownFileOf.ts): the same caps, checks and confirmation, never a silent import.
+  - ext: diffbro
+    name: Diff Bro sealed diff
+    description: Diff Bro sealed diff
+    role: Viewer
+    rank: Owner
+  - ext: diffbrokey
+    name: Diff Bro public key
+    description: Diff Bro public key
+    role: Viewer
+    rank: Owner
 win:
   target:
     - nsis

@@ -140,7 +140,7 @@ describe('restoring the configuration', () => {
     await backupStore().restore('correct horse')
     expect(passphrases).toEqual(['correct horse'])
     expect(settings().theme).toBe('neon')
-    expect(notice()).toBe('Configuration restored — identity keys and trusted hosts are updated.')
+    expect(notice()).toBe('Configuration restored — identity keys and trusted keys are updated.')
   })
 
   it('puts every setting back on a machine that has never seen them', async () => {

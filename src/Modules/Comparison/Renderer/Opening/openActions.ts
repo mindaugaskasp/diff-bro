@@ -5,7 +5,7 @@ import { refusalText } from './refusalText'
 import type { ComparisonStorePorts } from '../ComparisonStore/ComparisonStorePorts'
 import type { LoadedSide } from '../ComparisonStore/LoadedSide'
 
-type Reading = Pick<LoadActions, 'pick' | 'drop' | 'place'>
+type Reading = Pick<LoadActions, 'pick' | 'pickPair' | 'drop' | 'place'>
 type Receiving = Pick<LoadActions, 'receive' | 'markReading'>
 type Several = Pick<LoadActions, 'dropFiles' | 'loadReplacement'>
 
@@ -33,6 +33,9 @@ function reading(ports: ComparisonStorePorts): Reading & ThisType<ComparisonSelf
       const isLosing = this.isReady() && !this.diffSaved && file.error === undefined
       if (isLosing) this.pendingPick = { side, file }
       else this.receive(side, file)
+    },
+    async pickPair(): Promise<void> {
+      await this.dropFiles(await ports.files.pickPair())
     },
     async drop(side, path): Promise<void> {
       this.receive(side, await opening.call(this, side, async () => ports.files.read(path, false)))

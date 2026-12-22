@@ -629,7 +629,7 @@ export const mailHandoffChannel = defineChannel({
 - `defineChannel` (`src/Shared/Ipc`) is the only way to get a channel. A channel
   takes one request object. A string, array or byte field that carries what a
   file or another machine supplied gets a `.max()`; review holds that, no gate
-  does. Of the 134 channels, 14 requests carry an uncapped `z.string()` (16
+  does. Of the 135 channels, 14 requests carry an uncapped `z.string()` (16
   fields) and 40 take `z.unknown()` fields the schema does not check at all
   (56 fields), so 52 leave a size to the handler. Counted 2026-12-22. A field
   that must stay `z.unknown()`, because what is no text is the handler's to

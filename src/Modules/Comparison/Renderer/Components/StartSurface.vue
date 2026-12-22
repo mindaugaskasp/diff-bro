@@ -7,7 +7,7 @@ const props = defineProps<{ store: ComparisonStore }>()
 const emit = defineEmits<{ newSnippet: [] }>()
 defineSlots<{ default?: () => unknown }>()
 
-const pickLeft = (): void => void props.store.pick('left')
+const pickPair = (): void => void props.store.pickPair()
 </script>
 
 <template>
@@ -17,7 +17,7 @@ const pickLeft = (): void => void props.store.pick('left')
       <p class="meta">{{ $t('startSurface.subtitle') }}</p>
     </div>
     <div class="start-tiles" data-tour="start">
-      <button type="button" class="tile" @click="pickLeft">
+      <button type="button" class="tile" @click="pickPair">
         <span class="glyph-well" data-hue="diff"><AppIcon name="diff" /></span>
         <span class="row-2-name">{{ $t('startSurface.twoFiles') }}</span>
       </button>

@@ -100,6 +100,7 @@ export const CHANNEL_NAMES: readonly ChannelName[] = [
   { method: 'exportText', name: 'diff:exportFile' },
   { method: 'openStream', name: 'stream:open' },
   { method: 'pickComparedFile', name: 'file:open' },
+  { method: 'pickComparedPair', name: 'file:openPair' },
   { method: 'readComparedFile', name: 'file:read' },
   { method: 'streamedLines', name: 'stream:lines' },
   { method: 'captureImage', name: 'image:capture' },

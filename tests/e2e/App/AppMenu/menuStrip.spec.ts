@@ -4,13 +4,13 @@ import { boxOf } from '../../Support/boxOf.ts'
 
 const strip = (page: Page): Locator => page.locator('.menubar')
 const top = (page: Page, name: string): Locator =>
-  strip(page).getByRole('button', { name, exact: true })
+  strip(page).getByRole('menuitem', { name, exact: true })
 
 test.skip(process.platform === 'darwin', 'macOS keeps the native menu bar')
 
 test('the menus are named in a strip across the whole window', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
-  await expect(strip(page).getByRole('button')).toHaveText([
+  await expect(strip(page).getByRole('menuitem')).toHaveText([
     'File',
     'Edit',
     'View',

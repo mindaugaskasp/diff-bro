@@ -18,7 +18,7 @@ interface FilePair {
 
 // Through the ≡ menu, the only in-window menu since #144.
 async function pickMenuItem(page: Page, top: string, label: string): Promise<void> {
-  await page.locator('.menubar').getByRole('button', { name: top, exact: true }).click()
+  await page.locator('.menubar').getByRole('menuitem', { name: top, exact: true }).click()
   await page.locator('.menubar .menu > .dropdown').getByText(label, { exact: true }).click()
 }
 

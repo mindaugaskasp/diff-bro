@@ -132,6 +132,8 @@ interface WindowApi
   // A file the person picks, read by legacy main: its name and text, or null
   // when the picker was closed.
   readonly openFile: (kind: string) => Promise<LegacyAnswer | null>
+  // One dialog for both sides: the paths picked, two at most, now readable.
+  readonly openFilePair: () => Promise<readonly string[]>
   // A path main has vouched for, read: quietly, it asks nothing of the person.
   readonly readFile: (
     path: string,

@@ -40,6 +40,9 @@ async function dropOn(mounted: Shown, place: number): Promise<void> {
   await mounted.settle()
 }
 
+const compareChord = (): KeyboardEvent =>
+  new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true })
+
 describe('PasteInput', () => {
   it('puts the caret in the first text box', async () => {
     const mounted = await mountPaste()
@@ -95,6 +98,28 @@ describe('PasteInput', () => {
     await mounted.settle()
     expect(store.left?.content).toBe('one')
     expect(store.right?.content).toBe('two')
+  })
+
+  it('compares on Ctrl or Cmd with Enter from either box, and says so on the button', async () => {
+    const mounted = await mountPaste()
+    const store = useDiffStore()
+    const box = column(mounted, RIGHT).querySelector('textarea')
+    box?.dispatchEvent(compareChord())
+    expect(store.mode).toBe('paste')
+    Object.assign(store, { pasteLeft: 'one', pasteRight: 'two' })
+    await mounted.settle()
+    expect(mounted.find('.actions .btn-primary').dataset['tip']).toBe('Compare (Ctrl+Enter)')
+    box?.dispatchEvent(compareChord())
+    await mounted.settle()
+    expect([store.left?.content, store.right?.content]).toEqual(['one', 'two'])
+  })
+
+  it('names each text box for a screen reader by the side it fills', async () => {
+    const mounted = await mountPaste()
+    expect(mounted.findAll('textarea').map((box) => box.getAttribute('aria-label'))).toEqual([
+      'Original',
+      'Changed'
+    ])
   })
 
   it('waits for text on both sides before Compare can be pressed', async () => {

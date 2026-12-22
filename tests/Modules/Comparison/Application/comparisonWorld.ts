@@ -13,6 +13,7 @@ export interface World {
   readonly folders: Set<string>
   readonly stamps: Map<string, string>
   pickedPath: string | null
+  pickedPaths: string[]
   savePath: string | null
   isLargeLoadConfirmed: boolean
   clipboardPaths: string[]
@@ -39,6 +40,7 @@ export const newWorld = (): World => ({
   folders: new Set(),
   stamps: new Map(),
   pickedPath: null,
+  pickedPaths: [],
   savePath: null,
   isLargeLoadConfirmed: true,
   clipboardPaths: [],
@@ -80,6 +82,10 @@ export const deskOver = (world: World): FileDesk => ({
   pickFile: (side, caller): Promise<string | null> => {
     world.asked.push(['pick', side, caller])
     return Promise.resolve(world.pickedPath)
+  },
+  pickFiles: (caller): Promise<string[]> => {
+    world.asked.push(['pick-files', caller])
+    return Promise.resolve(world.pickedPaths)
   },
   saveFile: (target, caller): Promise<string | null> => {
     world.asked.push(['save', target, caller])

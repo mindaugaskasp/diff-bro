@@ -24,7 +24,7 @@ const chooseLocale = async (page: Page, id: string): Promise<void> => {
 
 const closeDialog = (page: Page): Promise<void> => saveSettings(page)
 
-const firstTopMenu = (page: Page): Locator => page.locator('.menubar').getByRole('button').first()
+const firstTopMenu = (page: Page): Locator => page.locator('.menubar').getByRole('menuitem').first()
 
 const nativeMenuLabels = (app: Awaited<ReturnType<typeof launchApp>>): Promise<readonly string[]> =>
   app.evaluate(({ Menu }) => (Menu.getApplicationMenu()?.items ?? []).map((entry) => entry.label))

@@ -56,13 +56,18 @@ onMounted(async () => {
         <h3>
           {{ $t('keysPanel.trusted') }} <span class="count-chip">{{ store.trusted.length }}</span>
         </h3>
-        <button type="button" class="btn btn-sm" @click="store.addKey()">
+        <button
+          type="button"
+          class="btn btn-sm"
+          :aria-label="$t('keysPanel.addLabel')"
+          @click="store.addKey()"
+        >
           <AppIcon name="plus" />{{ $t('keysPanel.add') }}
         </button>
         <button
           type="button"
           class="btn btn-sm btn-square"
-          :aria-label="$t('keysPanel.addFromClipboardLabel')"
+          :aria-label="$t('keysPanel.addFromClipboard')"
           :data-tip="$t('keysPanel.addFromClipboardTip')"
           @click="store.pasteKey()"
         >
@@ -88,7 +93,6 @@ onMounted(async () => {
         <button
           type="button"
           class="btn btn-sm"
-          :aria-label="$t('keysPanel.addFromClipboardLabel')"
           :data-tip="$t('keysPanel.addFromClipboardTip')"
           @click="store.pasteKey()"
         >

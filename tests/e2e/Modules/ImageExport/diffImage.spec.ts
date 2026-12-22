@@ -120,7 +120,7 @@ test('the three actions keep their own widths, right-aligned, the primary last',
 
   const row = dialog.locator('.dialog-actions')
   const buttons = row.locator('button')
-  await expect(buttons).toHaveText(['Close', 'Save PNG…', 'Copy image'])
+  await expect(buttons).toHaveText(['Close', 'Export PNG…', 'Copy image'])
   await expect(buttons.last()).toHaveClass(/btn-primary/)
 
   const rowBox = await boxOf(row)
@@ -208,7 +208,7 @@ test('copy puts a bitmap on the OS clipboard, and save writes a PNG', async ({ a
 
   const out = join(tmpdir(), `diffbro-e2e-${String(Date.now())}.png`)
   await stubSaveDialog(app, out)
-  await dialog.getByRole('button', { name: 'Save PNG…' }).click()
+  await dialog.getByRole('button', { name: 'Export PNG…' }).click()
   await expect(page.getByText(out)).toBeVisible()
   try {
     const written = readFileSync(out)

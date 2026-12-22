@@ -115,6 +115,7 @@ vi.mock('../../../src/App/MainProcess/Locale/t', () => ({
 
 export interface Desk {
   pick(side: string, from: object): Promise<unknown>
+  pickPair(from: object): Promise<unknown>
   exportText(asked: Fields, from: object): Promise<unknown>
   allowDrop(path: string): Promise<void>
   read(path: string, from: object): Promise<unknown>
@@ -147,6 +148,7 @@ export async function openDesk(profile: string): Promise<Desk> {
     )
   return {
     pick: async (side, from) => apiFrom(from).openFile(side),
+    pickPair: async (from) => apiFrom(from).openFilePair(),
     exportText: async (asked, from) => apiFrom(from).exportDiffFile(asked),
     allowDrop: async (path): Promise<void> => {
       await world.handlers.get('file:allowDropPath')?.({ sender: {} }, { path })

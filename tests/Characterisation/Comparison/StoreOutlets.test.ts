@@ -64,7 +64,7 @@ describe('copying the diff', () => {
 
   it('says why there is nothing to copy', async () => {
     expect(await copyRefusal(openComparison())).toEqual([
-      'Load two files (or compare pasted text) before copying.',
+      'Load two files (or use Paste mode) before copying.',
       [],
       []
     ])

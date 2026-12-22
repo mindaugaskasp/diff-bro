@@ -103,6 +103,13 @@ describe('the backup shelf, bound to main', () => {
     expect(restore).toHaveBeenCalledWith('a.json')
   })
 
+  it('restarts the app through the relaunch a folder move ends in', async () => {
+    const relaunch = vi.fn(async () => Promise.resolve({ ok: true }))
+    withMain({ relaunch })
+    await backupShelf.restart()
+    expect(relaunch).toHaveBeenCalledOnce()
+  })
+
   it('answers null for a restore main refused or answered oddly', async () => {
     withMain({ restoreBackup: async () => Promise.resolve({ ok: false, error: 'unreadable' }) })
     await expect(backupShelf.restore('a.json')).resolves.toBeNull()

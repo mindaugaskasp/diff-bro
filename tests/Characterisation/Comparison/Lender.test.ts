@@ -36,10 +36,41 @@ describe('what the Comparison module is lent: the open dialog', () => {
       {
         dialog: 'open',
         parent: asking,
-        options: { title: 'Select left file', properties: ['openFile'] }
+        options: { title: 'dialog.pickFile.left', properties: ['openFile'] }
       }
     ])
     expect(world.told).toEqual(['asking file:reading'])
+  })
+
+  it('titles the dialog by the side, and plainly for anything else', async () => {
+    await desk.pick('right', {})
+    await desk.pick('snippet', {})
+    expect(world.asked.map((asked) => asked.options['title'])).toEqual([
+      'dialog.pickFile.right',
+      'dialog.pickFile.other'
+    ])
+  })
+
+  it('takes two files from one dialog over the asking window, and vouches for both', async () => {
+    const asking = openWindow('asking')
+    const paths = [fileOf('a.txt', 'A'), fileOf('b.txt', 'B'), fileOf('c.txt', 'C')]
+    world.picked = { canceled: false, filePaths: paths }
+    expect(await desk.pickPair(asking.webContents)).toEqual(paths.slice(0, 2))
+    expect(world.asked).toEqual([
+      {
+        dialog: 'open',
+        parent: asking,
+        options: { title: 'dialog.pickFile.pair', properties: ['openFile', 'multiSelections'] }
+      }
+    ])
+    expect(await desk.read(paths[1] ?? '', {})).toMatchObject({ name: 'b.txt' })
+    expect(await desk.read(paths[2] ?? '', {})).toMatchObject({ error: 'not-permitted' })
+  })
+
+  it('takes none from a cancelled two-file dialog, asked over no window', async () => {
+    world.picked = { canceled: true, filePaths: [fileOf('a.txt', 'A')] }
+    expect(await desk.pickPair({ page: 'gone' })).toEqual([])
+    expect(world.asked.map((asked) => asked.parent)).toEqual([null])
   })
 
   it('asks over no window when the page has none', async () => {

@@ -168,6 +168,37 @@ describe('CommandPalette', () => {
     expect(mounted.find('.cp-empty').textContent.trim()).toBe('No matching tool.')
   })
 
+  it('is a combobox over a listbox, naming the option the keys are on', async () => {
+    const mounted = await mountPalette('all')
+    const input = mounted.find('input.cp-input')
+    const listbox = mounted.find('.cp-list')
+    expect(input.getAttribute('role')).toBe('combobox')
+    expect(input.getAttribute('aria-label')).toBe('Search commands…')
+    expect(input.getAttribute('aria-expanded')).toBe('true')
+    expect(input.getAttribute('aria-controls')).toBe(listbox.id)
+    expect(listbox.getAttribute('role')).toBe('listbox')
+    const rows = mounted.findAll('.cp-row')
+    expect(rows.every((row) => row.getAttribute('role') === 'option')).toBe(true)
+    expect(input.getAttribute('aria-activedescendant')).toBe(rows[0]?.id)
+    press(mounted, 'ArrowDown')
+    await mounted.settle()
+    expect(input.getAttribute('aria-activedescendant')).toBe(rows[1]?.id)
+    expect(rows.map((row) => row.getAttribute('aria-selected')).slice(0, 3)).toEqual([
+      'false',
+      'true',
+      'false'
+    ])
+  })
+
+  it('names no option when nothing matches', async () => {
+    const mounted = await mountPalette('all')
+    await search(mounted, 'zzzz no such command')
+    const input = mounted.find('input.cp-input')
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+    expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+    expect(mounted.find('.cp-empty').getAttribute('role')).toBe('presentation')
+  })
+
   it('closes on Escape and on a click outside it', async () => {
     const mounted = await mountPalette('all')
     press(mounted, 'Escape')

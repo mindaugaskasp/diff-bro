@@ -42,7 +42,7 @@ const sidebarNotice: Surface = {
 const menuStrip: Surface = {
   name: 'menu-strip',
   open: async (page) => {
-    await page.locator('.menubar').getByRole('button', { name: 'File', exact: true }).click()
+    await page.locator('.menubar').getByRole('menuitem', { name: 'File', exact: true }).click()
     await page.locator('.menubar .dropdown').waitFor()
   },
   close: async (page) => {

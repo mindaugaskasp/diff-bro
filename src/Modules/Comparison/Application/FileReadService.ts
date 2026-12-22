@@ -14,6 +14,7 @@ export type Served = Result<ServedFile | null, ReadRefusal>
 
 const MEGABYTE = 1024 * 1024
 const MOST_CLIPBOARD_FILES = 2
+const MOST_PICKED_FILES = 2
 
 // Reads the files a comparison is made of. Reading lives in main alone, and
 // serves only paths the gate was told the person chose.
@@ -27,6 +28,14 @@ export class FileReadService {
     if (path === null) return ok(null)
     this.ports.gate.allow(path)
     return this.serve(path, { caller, isQuiet: false })
+  }
+
+  // One dialog for both sides: the paths are vouched for here and read one by
+  // one afterwards, each through the same gate and prompts as a dropped file.
+  public async pickPair(caller: unknown): Promise<string[]> {
+    const paths = (await this.ports.desk.pickFiles(caller)).slice(0, MOST_PICKED_FILES)
+    for (const path of paths) this.ports.gate.allow(path)
+    return paths
   }
 
   // A path can be a folder, gone or unreadable, from a drop as easily as

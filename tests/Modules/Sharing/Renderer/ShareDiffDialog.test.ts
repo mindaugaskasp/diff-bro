@@ -75,17 +75,17 @@ describe('ShareDiffDialog, before any key is trusted', () => {
       '.diffbrokey'
     ])
     expect(mounted.find('.dialog-note').textContent).toBe(
-      'Shared diffs are sealed for one recipient, using your public key (fp-o wn).'
+      'A shared diff is sealed for the people you pick and signed with your key (fp-o wn).'
     )
   })
 
   it('opens the key dialog, and reads a key from the clipboard or a file', async () => {
     const { world, mounted } = await openDialog([])
-    await click(mounted, 'Share my key…')
+    await click(mounted, 'Share my public key…')
     expect(world.store.isKeyDialogOpen).toBe(true)
-    mounted.find('[aria-label="Add their key from clipboard"]').click()
+    mounted.find('[aria-label="Add trusted key from clipboard"]').click()
     await mounted.settle()
-    await click(mounted, 'Add their key…')
+    await click(mounted, 'From file…')
     expect(world.main.asked).toEqual([['peek'], ['peek'], ['pick']])
   })
 
@@ -149,7 +149,7 @@ describe('ShareDiffDialog, picking', () => {
     await click(mounted, 'Create file…')
     await pick(mounted, 'Ben')
     await click(mounted, 'Add an address…')
-    await click(mounted, 'Add person…')
+    await click(mounted, 'Add trusted key…')
     expect(world.store.isTrustedOpen).toBe(true)
     expect(world.main.asked).toEqual([
       ['mail', ['fp-ana']],

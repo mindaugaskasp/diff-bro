@@ -188,6 +188,15 @@ describe('QuickLook', () => {
     expect(rowNames(mounted)[0]).toBe('Zebra')
   })
 
+  it('names the selected row from the search box, and none while it is compact', async () => {
+    const mounted = await mountLauncher()
+    const input = mounted.find('.ql-input')
+    expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+    search(mounted, 'zeb')
+    await mounted.settle()
+    expect(input.getAttribute('aria-activedescendant')).toBe(mounted.find('.ql-res.sel').id)
+  })
+
   it('names the selected row in the footer, with only the keys that work on it', async () => {
     const mounted = await mountLauncher()
     search(mounted, 'chart')

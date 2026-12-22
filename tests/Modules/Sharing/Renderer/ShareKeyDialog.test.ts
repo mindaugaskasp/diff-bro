@@ -81,6 +81,8 @@ describe('ShareKeyDialog', () => {
       expect(dialog.find('[role="alert"]').classList.contains('invalid')).toBe(true)
       expect(nameField(dialog).classList.contains('invalid')).toBe(true)
       expect(nameField(dialog).getAttribute('aria-invalid')).toBe('true')
+      const hintId = nameField(dialog).getAttribute('aria-describedby') ?? ''
+      expect(document.getElementById(hintId)?.textContent).toContain(t('keyName.empty'))
       expect(document.activeElement).toBe(nameField(dialog))
     }
   )
@@ -156,11 +158,23 @@ describe('ShareKeyDialog, while main is at work', () => {
     expect(handouts(dialog).every((shown) => !shown.disabled)).toBe(true)
   })
 
+  it('closes from Cancel, the first and dismissive button of its row', async () => {
+    const [dialog, world] = await openDialog()
+    const cancel = dialog.find('.dialog-actions button', HTMLButtonElement)
+    expect([cancel.textContent.trim(), cancel.classList.contains('btn-ghost')]).toEqual([
+      'Cancel',
+      true
+    ])
+    cancel.click()
+    expect(world.store.isKeyDialogOpen).toBe(false)
+    expect(world.main.asked).toEqual([])
+  })
+
   it('closes from its ×, and keeps the panel’s order with the one primary last', async () => {
     const [dialog, world] = await openDialog()
     expect(
       dialog.findAll('.dialog-actions button').map((shown) => shown.textContent.trim())
-    ).toEqual(['Email', 'Copy', 'Export…'])
+    ).toEqual(['Cancel', 'Email', 'Copy', 'Export…'])
     const primaries = dialog.findAll('.dialog-actions .btn-primary')
     expect(primaries.map((shown) => shown.textContent.trim())).toEqual(['Export…'])
     dialog.find('.dialog-close').click()

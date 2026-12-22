@@ -49,6 +49,26 @@ describe('FileReadService.pick', () => {
   })
 })
 
+describe('FileReadService.pickPair', () => {
+  it('asks over the caller, and makes the first two files picked readable', async () => {
+    const world = newWorld()
+    world.pickedPaths = ['/a.txt', '/b.txt', '/c.txt']
+    const { reads, gate } = serviceOver(world)
+    expect(await reads.pickPair(CALLER)).toEqual(['/a.txt', '/b.txt'])
+    expect(world.asked).toEqual([['pick-files', CALLER]])
+    expect(['/a.txt', '/b.txt', '/c.txt'].map((path) => gate.mayRead(path))).toEqual([
+      true,
+      true,
+      false
+    ])
+  })
+
+  it('answers none when the dialog is closed', async () => {
+    const { reads } = serviceOver(newWorld())
+    expect(await reads.pickPair(CALLER)).toEqual([])
+  })
+})
+
 describe('FileReadService.read', () => {
   it('refuses a path the gate was not told of, without touching the disk', async () => {
     const world = newWorld()

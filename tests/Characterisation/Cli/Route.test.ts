@@ -142,6 +142,30 @@ describe('the paths a command carries', () => {
     ])
   })
 
+  it.each([
+    ['/in/from-ana.diffbro', 'import-shared-diff'],
+    ['/in/ana.diffbrokey', 'add-trusted-key']
+  ])('hands %s to its own flow, vouched for like any other path', async (path, name) => {
+    const routing = await startRouting()
+    routing.registerCliIpc()
+    const page = newPage()
+    rendererReady(page)
+    routing.routeOpenWith([path])
+    expect(eventsOf('allow')).toEqual([path])
+    expect(commandsSent(page)).toEqual([{ name, path }])
+  })
+
+  it('reads a double-clicked sealed diff out of a second launch’s argv', async () => {
+    const routing = await startRouting()
+    routing.registerCliIpc()
+    const page = newPage()
+    rendererReady(page)
+    routing.routeCliArgv([EXE, './from-ana.diffbro'], '/work')
+    expect(commandsSent(page)).toEqual([
+      { name: 'import-shared-diff', path: atWork('from-ana.diffbro') }
+    ])
+  })
+
   it('reads a path-only launch as an Open With, resolved against the shell’s folder', async () => {
     const routing = await startRouting()
     routing.registerCliIpc()

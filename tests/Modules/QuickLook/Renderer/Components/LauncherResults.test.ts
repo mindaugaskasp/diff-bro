@@ -106,6 +106,21 @@ afterEach(() => {
 })
 
 describe('LauncherResults', () => {
+  it('is a listbox whose rows are options, a label and a notice left out', async () => {
+    const rows = mountRows({ results: [LABEL, SNIPPET, NOTICE, PLAIN], selected: 1 })
+    const listbox = rows.find('.ql-results')
+    expect([listbox.id, listbox.getAttribute('role')]).toEqual(['ql-results', 'listbox'])
+    expect(rows.findAll('.ql-label, .ql-notice').map((row) => row.getAttribute('role'))).toEqual([
+      'presentation',
+      'presentation'
+    ])
+    const options = rows.findAll('[role="option"]')
+    expect(options.map((row) => row.id)).toEqual(['ql-results-option-1', 'ql-results-option-3'])
+    expect(options.map((row) => row.getAttribute('aria-selected'))).toEqual(['true', 'false'])
+    await rows.select(3)
+    expect(options.map((row) => row.getAttribute('aria-selected'))).toEqual(['false', 'true'])
+  })
+
   it('says nothing matches when there are no rows', () => {
     expect(textOf(mountRows({ results: [] }).find('.ql-empty'))).toBe('No snippet or tool matches.')
   })

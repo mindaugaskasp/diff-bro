@@ -81,13 +81,15 @@ function chooseFileInstead(): void {
           v-focus
           type="text"
           spellcheck="false"
+          :aria-invalid="problem !== null"
+          aria-describedby="trusted-key-name-hint"
           :placeholder="$t('share.addTrustedKeyDialog.eGAliceLaptop')"
         />
       </label>
       <p v-if="renamedFrom" class="dialog-note">
         {{ $t('keyName.renamedOnImport', { name: renamedFrom, suggested: renamedTo }) }}
       </p>
-      <KeyNameHint :count="count" :message="message" />
+      <KeyNameHint hint-id="trusted-key-name-hint" :count="count" :message="message" />
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" @click="store.cancelKey()">
           {{ $t('common.cancel') }}

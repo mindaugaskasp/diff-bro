@@ -62,7 +62,7 @@ describe('WaitingForSecond', () => {
     const actions = mounted.findAll('.wait-actions > button.btn')
     expect(actions.map((action) => action.textContent.trim())).toEqual([
       'Choose file',
-      'Compare with text'
+      'Paste mode'
     ])
     expect(mounted.findAll('.wait-hint')).toEqual([])
   })
@@ -73,7 +73,7 @@ describe('WaitingForSecond', () => {
     expect(mounted.emissions('pick')).toEqual([['left']])
   })
 
-  it('opens the inputs with the loaded side kept from Compare with text', async () => {
+  it('opens the inputs with the loaded side kept from Paste mode', async () => {
     const mounted = await waitFor('right')
     const store = useDiffStore()
     store.receive('left', { path: '/tmp/a.txt', name: 'a.txt', content: 'A' })

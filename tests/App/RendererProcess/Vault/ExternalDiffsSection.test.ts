@@ -67,6 +67,16 @@ describe('ExternalDiffsSection', () => {
     expect(mounted.find('.count-chip').textContent).toBe('0')
   })
 
+  it('offers the import while nothing has been received', async () => {
+    const bridge = sectionBridge()
+    const mounted = mountSection([], {}, { api: bridge.api })
+    const offer = mounted.find('.empty-cta button', HTMLButtonElement)
+    expect(offer.textContent.trim()).toBe('Import shared diff…')
+    offer.click()
+    await mounted.settle()
+    expect(bridge.imports).toEqual([0])
+  })
+
   it('lists the diffs others sent', () => {
     expect(namesIn(mountSection(RECEIVED))).toEqual(['first', 'second', 'third'])
   })

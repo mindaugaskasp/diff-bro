@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { hasAppeared } from './hasAppeared.ts'
 
 export async function pickMenuItem(page: Page, top: string, label: string): Promise<void> {
-  await page.locator('.menubar').getByRole('button', { name: top, exact: true }).click()
+  await page.locator('.menubar').getByRole('menuitem', { name: top, exact: true }).click()
   await page.locator('.menubar .menu > .dropdown').getByText(label, { exact: true }).click()
 }
 
@@ -36,9 +36,9 @@ export async function setTheme(page: Page, label: string): Promise<void> {
   await closeSettingsDialog(page)
 }
 
-// The start surface offers Pasted text; once a comparison is up, the toolbar's Paste mode does.
+// The start surface offers Paste mode; once a comparison is up, the toolbar's own does.
 export async function enterPasteMode(page: Page): Promise<void> {
-  const start = page.locator('.start-surface').getByRole('button', { name: 'Pasted text' })
+  const start = page.locator('.start-surface').getByRole('button', { name: 'Paste mode' })
   const toggle = page.locator('.toolbar').getByRole('button', { name: 'Paste mode' })
   await start.or(toggle).first().waitFor()
   await ((await start.isVisible()) ? start : toggle).click()

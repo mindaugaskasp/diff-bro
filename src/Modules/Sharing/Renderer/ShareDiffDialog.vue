@@ -164,12 +164,17 @@ function submit(): void {
       <button
         type="button"
         class="btn btn-sm"
-        :aria-label="$t('keysPanel.addFromClipboardLabel')"
+        :aria-label="$t('keysPanel.addFromClipboard')"
         @click="store.pasteKey()"
       >
-        {{ $t('keysPanel.addFromClipboard') }}
+        {{ $t('share.diffDialog.addFromClipboard') }}
       </button>
-      <button type="button" class="btn btn-sm btn-primary" @click="store.addKey()">
+      <button
+        type="button"
+        class="btn btn-sm btn-primary"
+        :aria-label="$t('share.diffDialog.addFromFileLabel')"
+        @click="store.addKey()"
+      >
         {{ $t('share.diffDialog.addTheirKey2') }}
       </button>
     </div>

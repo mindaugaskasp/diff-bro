@@ -121,7 +121,14 @@ onBeforeUnmount(() => {
           >
             <AppIcon name="minus" />
           </button>
-          <span class="pct" @click="fit">{{ percent }}%</span>
+          <button
+            type="button"
+            class="pct"
+            :aria-label="$t('mermaidViewerDialog.percentFit', { percent })"
+            @click="fit"
+          >
+            {{ percent }}%
+          </button>
           <button
             class="tbtn"
             :data-tip="$t('mermaidViewerDialog.zoomIn')"

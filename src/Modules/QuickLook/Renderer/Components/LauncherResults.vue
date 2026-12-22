@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import { optionId } from '../../../../Shared/Ui/Search/optionId'
 import { dotTags } from '../../Domain/dotTags'
 import type { QuickLookRow } from '../../Domain/QuickLookRow'
 import { rowMark } from '../../Domain/rowMark'
+import { LAUNCHER_ROWS_ID } from '../launcherRowsId'
 import type { RowPaint } from '../RowPaint'
 
 // The launcher's rows. It scrolls its own selection into view, so the
@@ -68,13 +70,20 @@ const rowClass = (row: QuickLookRow, place: number): Record<string, boolean> => 
 </script>
 
 <template>
-  <ul ref="rowsEl" class="ql-results">
-    <li v-if="!results.length" class="ql-empty">
+  <ul :id="LAUNCHER_ROWS_ID" ref="rowsEl" class="ql-results" role="listbox">
+    <li v-if="!results.length" class="ql-empty" role="presentation">
       {{ $t('quickLookResults.noSnippetOrToolMatches') }}
     </li>
     <template v-for="(row, place) in results" :key="rowKey(row)">
-      <li v-if="row.kind === 'label'" class="ql-label">{{ $t(row.nameKey ?? '') }}</li>
-      <li v-else-if="row.kind === 'notice'" class="ql-notice" :data-notice="row.id">
+      <li v-if="row.kind === 'label'" class="ql-label" role="presentation">
+        {{ $t(row.nameKey ?? '') }}
+      </li>
+      <li
+        v-else-if="row.kind === 'notice'"
+        class="ql-notice"
+        role="presentation"
+        :data-notice="row.id"
+      >
         {{ $t(row.nameKey ?? '') }}
       </li>
       <li v-else-if="row.kind === 'more'" class="ql-label ql-more">
@@ -82,7 +91,10 @@ const rowClass = (row: QuickLookRow, place: number): Record<string, boolean> => 
       </li>
       <li
         v-else
+        :id="optionId(LAUNCHER_ROWS_ID, place)"
         class="ql-res"
+        role="option"
+        :aria-selected="place === selected"
         :class="rowClass(row, place)"
         :data-color="paint.rowColorId(row.color)"
         :style="colorStyle(row)"

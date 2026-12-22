@@ -329,10 +329,7 @@ test('the picker holds thirty keys and a filter cannot hide a selection', async 
 
 async function addTrustedKeyFromPanel(page: Page): Promise<void> {
   await showPanel(page, 'keys')
-  await page
-    .locator('.keys-panel')
-    .getByRole('button', { name: /^Add( their key)?$/ })
-    .click()
+  await page.locator('.keys-panel').getByRole('button', { name: 'Add trusted key…' }).click()
 }
 
 async function countPickers(app: ElectronApplication): Promise<void> {
@@ -367,7 +364,7 @@ test('Email opens an UNADDRESSED draft carrying the fingerprint, key staged for 
   try {
     await captureOsCalls(app)
     await showPanel(page, 'keys')
-    await page.locator('.keys-panel').getByRole('button', { name: 'Share my key' }).click()
+    await page.locator('.keys-panel').getByRole('button', { name: 'Share my public key…' }).click()
     const dialog = page.getByRole('dialog', { name: 'Share my public key' })
     await dialog.getByPlaceholder('e.g. Alice — laptop').fill('E2E mailer')
     const shownFingerprint = (await dialog.locator('.fp code').innerText()).replaceAll(' ', '')
@@ -467,8 +464,8 @@ test('sealing the current diff for a person writes the file', async () => {
   }
 })
 
-// "+ Add" peeks the clipboard silently; Add from clipboard asks outright and says when it holds no key.
-test('Add from clipboard offers the clipboard key, and says when there is none', async () => {
+// "+ Add" peeks the clipboard silently; Add trusted key from clipboard asks outright and says when it holds no key.
+test('Add trusted key from clipboard offers the clipboard key, and says when there is none', async () => {
   test.setTimeout(90_000)
   const dir = freshProfileDir()
   const app = await launchApp(dir)
@@ -477,8 +474,8 @@ test('Add from clipboard offers the clipboard key, and says when there is none',
   try {
     await countPickers(app)
     await showPanel(page, 'keys')
-    const paste = page.getByRole('button', { name: 'Add their key from clipboard' })
-    await expect(paste).toHaveText('Add from clipboard')
+    const paste = page.getByRole('button', { name: 'Add trusted key from clipboard' })
+    await expect(paste).toHaveText('Add trusted key from clipboard')
 
     await copyToClipboard(app, 'not a key at all')
     await paste.click()

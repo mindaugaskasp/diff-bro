@@ -230,6 +230,16 @@ The associations are declared `role: Viewer` / `rank: Alternate`, which puts the
 app in the Open-with LIST without making it the default handler for any
 extension.
 
+The app's own two formats, `.diffbro` and `.diffbrokey`, are declared
+`rank: Owner`: nothing else opens them. A double-clicked one arrives on the same
+queue and is vouched for the same way, then `ownFileOf`
+(`src/Modules/Cli/Domain/Launch/`) names its flow instead of a comparison:
+`import-shared-diff` or `add-trusted-key`. The renderer runs each through the
+handler a DROPPED file of that kind already uses, so the size caps, the shape
+validation and the recomputed fingerprint are the ones the menu import applies.
+A key is still only offered: nothing is trusted until the person confirms its
+name and fingerprint in the Add trusted key dialog.
+
 ## Saved diffs (vault)
 
 Saved comparisons are AES-256-GCM encrypted at rest with an install-specific key
@@ -638,7 +648,7 @@ snippet refuses it, for the same reason it refuses Copy as file.
 
 ## Replacing your key (rotation)
 
-**Security → Replace My Key** generates a new identity and keeps the previous
+**Security ▸ My Key ▸ Replace My Key…** generates a new identity and keeps the previous
 one as **decrypt-only**. What it buys is narrow and worth stating exactly:
 
 - A leaked private key stops being able to **sign new files in your name**, once
@@ -679,9 +689,9 @@ import dialog names which key vouched and still says to verify.
 
 ## Configuration backup
 
-**Security → Back Up / Restore Configuration**, and `diffbro backup <path>`,
+**Security ▸ Configuration ▸ Back Up… / Restore…**, and `diffbro backup <path>`,
 write a single passphrase-encrypted (`scrypt` + AES-256-GCM) file containing your
-identity keypair, trusted hosts, snippet library, kept saved diffs, and settings.
+identity keypair, trusted keys, snippet library, kept saved diffs, and settings.
 The private identity key is read and written only in the main process and only
 leaves it inside the encrypted blob.
 

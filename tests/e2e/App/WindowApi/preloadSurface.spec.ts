@@ -89,6 +89,7 @@ const FUNCTIONS = [
   'openClaudeLink',
   'openConflict',
   'openFile',
+  'openFilePair',
   'openLink',
   'openOffer',
   'openStream',

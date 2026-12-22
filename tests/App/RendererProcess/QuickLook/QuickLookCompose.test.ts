@@ -47,6 +47,8 @@ function typeInto(field: HTMLElement, text: string): void {
 describe('QuickLookCompose', () => {
   it('passes on what is typed as the body, the name and the language', () => {
     const sheet = mountSheet()
+    expect(sheet.find('.ql-compose-text').getAttribute('aria-label')).toBe('Snippet text')
+    expect(sheet.find('.ql-compose-name').getAttribute('aria-label')).toBe('Name (optional)')
     typeInto(sheet.find('.ql-compose-text'), 'hi there')
     typeInto(sheet.find('.ql-compose-name'), 'Hi')
     const select = sheet.find('select.ql-compose-lang')

@@ -75,6 +75,7 @@ function hash(): void {
         aria-autocomplete="list"
         :aria-expanded="options.length > 0"
         :placeholder="placeholder"
+        :aria-label="placeholder"
         spellcheck="false"
         @keydown="onKeydown"
       />

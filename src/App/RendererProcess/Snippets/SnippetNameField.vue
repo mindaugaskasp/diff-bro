@@ -11,8 +11,9 @@ const props = withDefaults(
     isInvalid?: boolean
     // A selector hook for the surface; styling belongs to this component.
     inputClass?: string
+    label?: string
   }>(),
-  { placeholder: '', isReadOnly: false, isInvalid: false, inputClass: '' }
+  { placeholder: '', isReadOnly: false, isInvalid: false, inputClass: '', label: '' }
 )
 const name = defineModel<string>({ required: true })
 defineSlots<{ default?: () => unknown }>()
@@ -45,6 +46,7 @@ function keepOverlay(element: unknown): void {
       autocomplete="off"
       spellcheck="false"
       :placeholder="placeholder"
+      :aria-label="label || undefined"
       :readonly="isReadOnly"
       @keydown="onKeydown"
       @scroll="onScroll"

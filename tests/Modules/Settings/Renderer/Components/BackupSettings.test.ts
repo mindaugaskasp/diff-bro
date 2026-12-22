@@ -99,6 +99,8 @@ describe('BackupSettings', () => {
     await shown.settle()
     expect(main.asked).toEqual(['restore only'])
     expect(hints(shown)).toContain('Restored 2 diffs and 3 snippets. Restart Diff Bro to see them.')
+    buttonNamed(shown, 'Restart now').click()
+    expect(main.asked).toEqual(['restore only', 'restart'])
   })
 
   it('says nothing came back where main refused the restore', async () => {

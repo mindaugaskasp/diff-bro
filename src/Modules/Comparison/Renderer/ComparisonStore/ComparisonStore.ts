@@ -54,6 +54,8 @@ export interface ViewReaders {
 
 export interface LoadActions {
   pick: (side: SideName) => Promise<void>
+  // One dialog for both sides: the first file is the left, the second the right.
+  pickPair: () => Promise<void>
   drop: (side: SideName, path: string) => Promise<void>
   receive: (side: SideName, file: LoadedSide | null | undefined) => void
   // Main has begun to read the file a side asked for.

@@ -21,7 +21,7 @@ test('the Tools menu opens with Search Tools…, which raises the palette on the
   page
 }) => {
   test.skip(process.platform === 'darwin', 'macOS draws no in-window menu bar')
-  await page.locator('.menubar').getByRole('button', { name: 'Tools', exact: true }).click()
+  await page.locator('.menubar').getByRole('menuitem', { name: 'Tools', exact: true }).click()
   const first = dropdown(page).locator(':scope > *').first()
   await expect(first).toHaveText('Search Tools…')
   await expect(dropdown(page).locator(':scope > *').nth(1)).toHaveClass(/sep/)
@@ -39,7 +39,7 @@ test('the Tools menu names each tool and each group as the Tools panel does', as
   const tileNames = await page.locator('.tool-tiles .tt-name').allTextContents()
   const panelGroups = await page.locator('.tool-tiles .tt-head').allTextContents()
 
-  await page.locator('.menubar').getByRole('button', { name: 'Tools', exact: true }).click()
+  await page.locator('.menubar').getByRole('menuitem', { name: 'Tools', exact: true }).click()
   const menuGroups = await labelsOf(groupRows(page))
   const menuNames = await menuToolNames(page)
   await page.keyboard.press('Escape')

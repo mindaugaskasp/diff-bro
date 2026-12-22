@@ -11,6 +11,8 @@ export interface ExportTarget {
 export interface FileDesk {
   // A path, or null when the dialog was closed.
   readonly pickFile: (side: unknown, caller: unknown) => Promise<string | null>
+  // Every path of a dialog that takes several, none when it was closed.
+  readonly pickFiles: (caller: unknown) => Promise<string[]>
   readonly saveFile: (target: ExportTarget, caller: unknown) => Promise<string | null>
   readonly isLargeLoadConfirmed: (
     large: { readonly name: string; readonly megabytes: string },

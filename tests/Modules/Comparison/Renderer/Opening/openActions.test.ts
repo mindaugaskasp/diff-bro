@@ -1,6 +1,28 @@
 import { describe, expect, it } from 'vitest'
 import { fileAt, openComparison } from '../../../../Characterisation/Comparison/storeSubject'
 
+describe('two files picked at once', () => {
+  const disk = { '/a.txt': fileAt('a.txt'), '/b.txt': fileAt('b.txt') }
+
+  it('fills the left with the first and the right with the second', async () => {
+    const { typed: store } = openComparison({ disk, pairPaths: ['/a.txt', '/b.txt'] })
+    await store.pickPair()
+    expect([store.left?.name, store.right?.name]).toEqual(['a.txt', 'b.txt'])
+  })
+
+  it('puts a single file on the left, as picking one side does', async () => {
+    const { typed: store } = openComparison({ disk, pairPaths: ['/b.txt'] })
+    await store.pickPair()
+    expect([store.left?.name, store.right]).toEqual(['b.txt', null])
+  })
+
+  it('reads nothing when the picker is closed', async () => {
+    const { typed: store, world } = openComparison({ disk })
+    await store.pickPair()
+    expect([store.left, world.reads]).toEqual([null, []])
+  })
+})
+
 describe('the side a file is being read for', () => {
   it('is the side picked, once main says it is reading, and none when the file is in', async () => {
     const { typed: store, world } = openComparison({ picks: [fileAt('a.txt')] })

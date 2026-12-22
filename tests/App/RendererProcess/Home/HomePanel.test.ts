@@ -51,6 +51,14 @@ describe('HomePanel, an empty library', () => {
     expect(mounted.findAll('.no-matches')).toEqual([])
   })
 
+  it('offers a new comparison, which opens in paste mode', () => {
+    const mounted = mountHome([])
+    const offer = mounted.find('.empty-cta button', HTMLButtonElement)
+    expect(offer.textContent.trim()).toBe('New comparison')
+    offer.click()
+    expect(useDiffStore().mode).toBe('paste')
+  })
+
   it('says a search matched nothing as every panel does, and clears it', () => {
     const mounted = mountHome([savedDiffOf('Release')], 'nothing like it')
     useUiStore().sidebarQuery = 'nothing like it'

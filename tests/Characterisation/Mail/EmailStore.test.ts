@@ -126,7 +126,7 @@ describe('composing a message', () => {
     )
     expect(store.draft).toBeNull()
     expect(mailbox.notices()).toEqual([
-      'No email address for Tomas, Ieva — add one under Security → Trusted keys.'
+      'No email address for Tomas, Ieva — add one in the sidebar under Keys.'
     ])
   })
 
@@ -261,7 +261,7 @@ describe('sending', () => {
   })
 
   it.each([
-    ['bad-address', 'That address could not be used — check it under Security → Trusted keys.'],
+    ['bad-address', 'That address could not be used — check it in the sidebar under Keys.'],
     ['note-too-long', 'That note is too long for a mail link — shorten it and try again.'],
     ['no-mail-app', 'No mail app is set up to handle links on this machine.'],
     ['invalid-ttl', 'Rejected: shared diffs cannot live longer than a week.'],

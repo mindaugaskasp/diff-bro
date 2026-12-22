@@ -16,7 +16,7 @@ function countingPorts(): { ports: ComparisonStorePorts; reads: Record<string, n
       return answer(...given)
     }
   const ports: ComparisonStorePorts = {
-    files: { pick: refuse, read: refuse },
+    files: { pick: refuse, pickPair: refuse, read: refuse },
     outlet: { copyText: refuse, copyFile: refuse, exportText: refuse, patchFileName: refuse },
     adapters: {
       kindOf: counting('kindOf', () => 'text'),

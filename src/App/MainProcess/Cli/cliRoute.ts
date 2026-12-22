@@ -35,7 +35,7 @@ function routeOpenWith(files: unknown): void {
   )
   if (named.length === 0) return
   vouchFor(named)
-  CLI_DELIVERY.deliver({ name: 'open-with', files: named })
+  CLI_DELIVERY.deliver(CLI.ownFile(named) ?? { name: 'open-with', files: named })
 }
 
 // Unpackaged, argv[1] is the entry script: read as a document it opened the

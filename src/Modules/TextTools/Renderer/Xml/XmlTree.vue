@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import { useFold } from '../ToolPanel/useFold'
 import type { XmlNode } from '../../Domain/Xml/XmlNode'
 
 const props = withDefaults(defineProps<{ node: XmlNode; depth?: number }>(), { depth: 0 })
@@ -10,7 +11,10 @@ const STEP_PX = 14
 const GUTTER_PX = 8
 
 const hasChildren = computed(() => props.node.children.length > 0)
-const isOpen = ref(props.depth < OPEN_DEPTH)
+const { isOpen, rowAttrs, toggle, onKeydown } = useFold({
+  isFoldable: () => hasChildren.value,
+  isOpen: props.depth < OPEN_DEPTH
+})
 const pad = computed(() => ({ paddingLeft: `${String(props.depth * STEP_PX + GUTTER_PX)}px` }))
 </script>
 
@@ -20,7 +24,9 @@ const pad = computed(() => ({ paddingLeft: `${String(props.depth * STEP_PX + GUT
       class="xt-row"
       :class="{ clickable: hasChildren }"
       :style="pad"
-      @click="hasChildren && (isOpen = !isOpen)"
+      v-bind="rowAttrs"
+      @click="toggle"
+      @keydown="onKeydown"
     >
       <span class="xt-tw">
         <AppIcon v-if="hasChildren" :name="isOpen ? 'chevron-down' : 'chevron-right'" />

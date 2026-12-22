@@ -18,6 +18,7 @@ withDefaults(
 )
 
 const fieldId = useId()
+const issueId = useId()
 const field = ref<HTMLInputElement | null>(null)
 const toggleReveal = useRevealToggle(field, () => {
   isRevealed.value = !isRevealed.value
@@ -37,6 +38,8 @@ const toggleReveal = useRevealToggle(field, () => {
         :type="isRevealed ? 'text' : 'password'"
         autocomplete="off"
         spellcheck="false"
+        :aria-invalid="issue !== ''"
+        :aria-describedby="issue ? issueId : undefined"
       />
       <button
         v-if="!isEyeless"
@@ -50,7 +53,7 @@ const toggleReveal = useRevealToggle(field, () => {
         <AppIcon :name="isRevealed ? 'eye-off' : 'eye'" />
       </button>
     </span>
-    <p v-if="hasIssueLine || issue" class="issue" role="alert">{{ issue }}</p>
+    <p v-if="hasIssueLine || issue" :id="issueId" class="issue" role="alert">{{ issue }}</p>
   </div>
 </template>
 

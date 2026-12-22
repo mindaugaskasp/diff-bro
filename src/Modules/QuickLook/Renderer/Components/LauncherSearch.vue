@@ -1,12 +1,21 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import { comboboxLinks } from '../../../../Shared/Ui/Search/comboboxLinks'
+import { LAUNCHER_ROWS_ID } from '../launcherRowsId'
 
 // The tip names the key, so reaching for the mouse teaches the shortcut.
-withDefaults(
-  defineProps<{ newKey: string; shelf?: 'hidden' | 'shown' | null; canAdd?: boolean }>(),
-  { shelf: null, canAdd: true }
+const props = withDefaults(
+  defineProps<{
+    newKey: string
+    shelf?: 'hidden' | 'shown' | null
+    canAdd?: boolean
+    // The result the keys are on, or null while none is drawn.
+    activeRow?: number | null
+  }>(),
+  { shelf: null, canAdd: true, activeRow: null }
 )
+const links = computed(() => comboboxLinks(LAUNCHER_ROWS_ID, props.activeRow))
 const query = defineModel<string>('query', { required: true })
 defineEmits<{ keydown: [pressed: KeyboardEvent]; add: []; shelf: [] }>()
 
@@ -31,8 +40,10 @@ defineExpose({
       class="ql-input"
       type="text"
       :placeholder="$t('quickLookSearch.searchSnippetsTools')"
+      :aria-label="$t('quickLookSearch.searchSnippetsTools')"
       autocomplete="off"
       spellcheck="false"
+      v-bind="links"
       @keydown="$emit('keydown', $event)"
     />
     <button

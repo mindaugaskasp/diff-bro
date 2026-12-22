@@ -282,7 +282,7 @@ export async function openMenu(
     await expect(() => clickAppMenuItem(electronAppOf(page), leaf ?? sub)).toPass({ timeout: 5000 })
     return
   }
-  await page.locator('.menubar').getByRole('button', { name: top, exact: true }).click()
+  await page.locator('.menubar').getByRole('menuitem', { name: top, exact: true }).click()
   const menu = page.locator('.menubar .menu > .dropdown')
   if (leaf === undefined) {
     await menu.locator(':scope > .item', { hasText: sub }).click()
@@ -357,9 +357,9 @@ export async function openSide(
 
 export { expect }
 
-// The start surface offers Pasted text; once a comparison is up, the toolbar's Paste mode does.
+// The start surface offers Paste mode; once a comparison is up, the toolbar's own does.
 export async function enterPasteMode(page: Page): Promise<void> {
-  const start = page.locator('.start-surface').getByRole('button', { name: 'Pasted text' })
+  const start = page.locator('.start-surface').getByRole('button', { name: 'Paste mode' })
   const toggle = page.locator('.toolbar').getByRole('button', { name: 'Paste mode' })
   await start.or(toggle).first().waitFor()
   await ((await start.isVisible()) ? start : toggle).click()

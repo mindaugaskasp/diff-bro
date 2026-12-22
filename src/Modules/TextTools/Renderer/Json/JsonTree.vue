@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
+import { useFold } from '../ToolPanel/useFold'
 
 const props = withDefaults(
   defineProps<{ tree: unknown; name?: string | number | null; depth?: number }>(),
@@ -37,7 +38,10 @@ const container = computed(() =>
 )
 const isContainer = computed(() => container.value !== null)
 const braces = computed(() => (Array.isArray(props.tree) ? '[]' : '{}'))
-const isOpen = ref(props.depth < OPEN_DEPTH)
+const { isOpen, rowAttrs, toggle, onKeydown } = useFold({
+  isFoldable: () => isContainer.value,
+  isOpen: props.depth < OPEN_DEPTH
+})
 const kind = computed(() => kindOf(props.tree))
 const leafText = computed(() => shownText(props.tree))
 const pad = computed(() => ({ paddingLeft: `${String(props.depth * STEP_PX + GUTTER_PX)}px` }))
@@ -49,7 +53,9 @@ const pad = computed(() => ({ paddingLeft: `${String(props.depth * STEP_PX + GUT
       class="jt-row"
       :class="{ clickable: isContainer }"
       :style="pad"
-      @click="isContainer && (isOpen = !isOpen)"
+      v-bind="rowAttrs"
+      @click="toggle"
+      @keydown="onKeydown"
     >
       <span class="jt-tw">
         <AppIcon v-if="isContainer" :name="isOpen ? 'chevron-down' : 'chevron-right'" />
