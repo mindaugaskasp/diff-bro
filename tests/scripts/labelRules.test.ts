@@ -4,7 +4,7 @@ import { labelProblems } from '../../scripts/lib/labelRules.ts'
 describe('labelProblems', () => {
   it('passes Title Case menu items, small words lower', () => {
     const tree = {
-      menu: { edit: { copyPatch: 'Diff as Patch', toggle: 'Toggle Light/Dark Theme' } }
+      menu: { edit: { copyPatch: 'Diff as Patch', theme: 'Switch to Light Theme' } }
     }
     expect(labelProblems(tree)).toEqual([])
   })
@@ -18,6 +18,17 @@ describe('labelProblems', () => {
 
   it('leaves labels outside menu.* to sentence case', () => {
     expect(labelProblems({ toolbar: { copy: 'Copy diff' } })).toEqual([])
+  })
+
+  it('flags the word a starred item used to go by', () => {
+    const tree = { rowMenu: { star: 'Unfavorite' }, tagTree: { starred: 'Favorites' } }
+    expect(labelProblems(tree)).toEqual([
+      'rowMenu.star: retired wording "Unfavorite" (a starred item is Pinned: Pin, Unpin)',
+      'tagTree.starred: retired wording "Favorites" (a starred item is Pinned: Pin, Unpin)'
+    ])
+    expect(labelProblems({ rowMenu: { star: 'Unpin' }, tagTree: { starred: 'Pinned' } })).toEqual(
+      []
+    )
   })
 
   it('flags a retired synonym anywhere in the catalogue', () => {

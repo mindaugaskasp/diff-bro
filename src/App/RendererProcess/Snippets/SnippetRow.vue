@@ -119,8 +119,8 @@ function onDragStart(dragged: DragEvent): void {
       class="star"
       draggable="false"
       :class="{ on: isFavorite }"
-      :data-tip="isFavorite ? $t('snippetRow.unfavorite') : $t('snippetRow.favorite')"
-      :aria-label="isFavorite ? $t('snippetRow.unfavorite') : $t('snippetRow.favoritePinToTop')"
+      :data-tip="isFavorite ? $t('snippetRow.unpin') : $t('snippetRow.pin')"
+      :aria-label="isFavorite ? $t('snippetRow.unpin') : $t('snippetRow.pin')"
       @click="store.toggleFavorite(entry.id ?? null)"
     >
       <AppIcon :name="isFavorite ? 'star-filled' : 'star'" />

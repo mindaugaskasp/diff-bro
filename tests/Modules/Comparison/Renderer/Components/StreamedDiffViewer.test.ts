@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { type VNode, h } from 'vue'
 import StreamedDiffViewer from '../../../../../src/Modules/Comparison/Renderer/Components/StreamedDiffViewer.vue'
 import StreamedMarker from '../../../../../src/Modules/Comparison/Renderer/Components/StreamedMarker.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
@@ -53,7 +54,17 @@ describe('StreamedMarker', () => {
   })
 })
 
+const ORIGIN = { slots: { origin: (): VNode => h('i', { class: 'origin' }, 'from Ana') } }
+
 describe('StreamedDiffViewer', () => {
+  it('seats what the shell says of where the diff came from in its band, ahead of the band’s end', async () => {
+    const viewer = mountComponent(StreamedDiffViewer, { desk: streamedDesk(OPENED).desk }, ORIGIN)
+    await viewer.settle()
+    expect(viewer.find('.status-band > .origin').nextElementSibling?.className).toContain(
+      'band-end'
+    )
+  })
+
   it('draws the rows read from disk, marking what went and what came', async () => {
     const { desk, captured } = streamedDesk(OPENED)
     const viewer = mountComponent(StreamedDiffViewer, { desk })

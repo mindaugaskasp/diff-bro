@@ -26,14 +26,6 @@
 }
 /* The clusters themselves are `.toolbar .group` in ui.css — one of them is a
    child component's root, which scoped CSS here cannot reach. */
-/* Spans the control row, not the band. */
-.divider {
-  width: 1px;
-  flex: none;
-  align-self: stretch;
-  margin: 0 2px;
-  background: var(--border);
-}
 /* The comparison's zoom, shown only while it is off 100% — pressing it returns
    the diff to its resting size. Tabular figures so 90% and 125% do not shift the
    controls beside them as the level steps. */

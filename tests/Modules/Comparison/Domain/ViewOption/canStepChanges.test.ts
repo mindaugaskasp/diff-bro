@@ -8,14 +8,19 @@ describe('canStepChanges', () => {
     expect(canStepChanges(TEXT)).toBe(true)
   })
 
+  it('is for a tree, a diagram and a grid, which list their changes too', () => {
+    for (const comparableKind of ['tree', 'diagram', 'spreadsheet'])
+      expect(canStepChanges({ ...TEXT, comparableKind })).toBe(true)
+  })
+
   it('is not for a comparison still loading, or its pasted inputs', () => {
     expect(canStepChanges({ ...TEXT, isReady: false })).toBe(false)
     expect(canStepChanges({ ...TEXT, mode: 'paste' })).toBe(false)
     expect(canStepChanges(null)).toBe(false)
   })
 
-  it('is not for a tree, a grid, a diagram or a streamed comparison', () => {
-    for (const comparableKind of ['tree', 'grid', 'diagram', 'deps', 'streamed'])
+  it('is not for a dependency or a streamed comparison', () => {
+    for (const comparableKind of ['deps', 'streamed'])
       expect(canStepChanges({ ...TEXT, comparableKind })).toBe(false)
   })
 })

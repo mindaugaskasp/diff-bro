@@ -61,14 +61,16 @@ test('arrow keys move between the segments', async ({ page }) => {
   await expect(segment(page, 'snippets')).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('Trusted keys is a segment, and no longer a menu item', async ({ page }) => {
+test('Trusted keys is a segment, and Security lists Add Trusted Key… behind no submenu', async ({
+  page
+}) => {
   await segment(page, 'keys').click()
   await expect(page.locator('.usb-panel[data-panel="keys"]')).toBeVisible()
   await page.locator('.menubar').getByRole('button', { name: 'Security', exact: true }).click()
   const menu = page.locator('.menubar .menu > .dropdown')
-  await menu.locator(':scope > .submenu > .item', { hasText: 'Trusted Keys' }).hover()
-  await expect(menu.locator('.flyout .item', { hasText: 'Add Trusted Key' })).toBeVisible()
-  await expect(menu.locator('.flyout .item', { hasText: 'Manage Trusted Keys' })).toHaveCount(0)
+  await expect(menu.locator(':scope > .item')).toHaveText(['Add Trusted Key…'])
+  await expect(menu.locator(':scope > .submenu > .item')).toHaveText(['My Key', 'Configuration'])
+  await expect(menu.locator('.item', { hasText: 'Manage Trusted Keys' })).toHaveCount(0)
 })
 
 test('the edge handle hides the sidebar, and the left strip brings it back', async ({ page }) => {

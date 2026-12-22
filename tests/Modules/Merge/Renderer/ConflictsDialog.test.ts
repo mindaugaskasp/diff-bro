@@ -94,7 +94,7 @@ describe('ConflictsDialog', () => {
     await mounted.settle()
     expect(main.asked).toEqual(['open 0'])
     expect(mounted.find('[data-testid="conflicts-error"]').textContent).toBe(
-      'That file cannot be opened as text. Answer it with Ours or Theirs.'
+      'That file cannot be opened as text. Answer it with Yours or Theirs.'
     )
     expect(merge.fileName).toBe('')
   })

@@ -15,6 +15,8 @@ import {
   test,
   withoutLan
 } from '../../Support/fixtures.ts'
+import { boxOf } from '../../Support/boxOf.ts'
+import { pickKeyAction } from '../../Support/keyRows.ts'
 
 // The crypto core is unit-tested; these guard the UX wiring across two real identities.
 
@@ -43,7 +45,7 @@ async function addTrusted(app: ElectronApplication, page: Page, keyPath: string)
     clipboard.clear()
   })
   await stubOpenDialog(app, keyPath)
-  await openMenu(page, 'Security', 'Trusted Keys', 'Add Trusted Key')
+  await openMenu(page, 'Security', 'Add Trusted Key')
   const add = page.getByRole('dialog', { name: 'Add trusted key' })
   await expect(add).toBeVisible()
   await add.getByRole('button', { name: 'Add', exact: true }).click()
@@ -116,14 +118,26 @@ test('two peers exchange keys, share a sealed diff, and import it', async () => 
     await expect(external.getByText('Shared work')).toBeVisible()
     await expect(externalHelp).toBeHidden()
 
+    // Open, it still says whose it is and how long it has; your own says neither.
+    const sender = pageB.locator('.status-band [data-testid="received-sender"]')
+    await expect(sender).toHaveText(/^from Alice\s*·\s*\d+[hm] left$/)
+    await expect(sender.locator('.trust-mark')).toHaveAttribute('data-tip', /^Verified/)
+    await expect(pageA.locator('.status-band')).toBeVisible()
+    await expect(pageA.getByTestId('received-sender')).toHaveCount(0)
+    const [ownSteps, receivedSteps] = await Promise.all([
+      boxOf(pageA.locator('.status-band .change-steps')),
+      boxOf(pageB.locator('.status-band .change-steps'))
+    ])
+    expect(receivedSteps).toEqual(ownSteps)
+
     await showPanel(pageA, 'keys')
     const keysPanel = pageA.locator('.keys-panel')
     await expect(keysPanel.getByText('Bob', { exact: true })).toBeVisible()
-    await keysPanel.getByRole('button', { name: 'Rename' }).click()
+    await pickKeyAction(pageA, keysPanel.locator('li.key'), 'Rename')
     await keysPanel.locator('input.inline-edit').fill('Bob — laptop')
     await keysPanel.locator('input.inline-edit').press('Enter')
     await expect(keysPanel.getByText('Bob — laptop')).toBeVisible()
-    await keysPanel.getByRole('button', { name: 'Remove' }).click()
+    await pickKeyAction(pageA, keysPanel.locator('li.key'), 'Remove…')
     const confirm = pageA.getByRole('dialog', { name: 'Remove trusted key?' })
     await expect(confirm).toBeVisible()
     await confirm.getByRole('button', { name: 'Remove' }).click()
@@ -152,7 +166,7 @@ test('adding your own key is refused', async ({ app, page }) => {
       clipboard.clear()
     })
     await stubOpenDialog(app, keyPath)
-    await openMenu(page, 'Security', 'Trusted Keys', 'Add Trusted Key')
+    await openMenu(page, 'Security', 'Add Trusted Key')
     await expect(page.getByText(/your own public key/i)).toBeVisible()
     await expect(page.getByRole('dialog', { name: 'Add trusted key' })).toBeHidden()
   } finally {
@@ -169,7 +183,7 @@ test('a file that is not a public key is rejected', async ({ app, page }) => {
       clipboard.clear()
     })
     await stubOpenDialog(app, bad)
-    await openMenu(page, 'Security', 'Trusted Keys', 'Add Trusted Key')
+    await openMenu(page, 'Security', 'Add Trusted Key')
     await expect(page.getByText(/not a valid public key/i)).toBeVisible()
   } finally {
     rmSync(dir, { recursive: true, force: true })

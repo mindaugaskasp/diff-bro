@@ -60,7 +60,7 @@ describe('StorageSettings', () => {
     await shown.settle()
     buttonNamed(shown, 'Change folder…').click()
     await shown.settle()
-    buttonNamed(shown, 'Reveal').click()
+    buttonNamed(shown, 'Show in folder').click()
     expect(main.asked).toEqual(['reset', 'choose', 'reveal'])
   })
 

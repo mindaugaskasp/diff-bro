@@ -78,8 +78,8 @@ test('backing up then restoring recovers the saved settings', async ({ app, page
   await backup.getByRole('button', { name: 'Back up' }).click()
   await expect(page.getByText(/backed up/i)).toBeVisible()
 
-  // Neon is dark-ground, so the toggle lands on light.
-  await openMenu(page, 'View', 'Toggle Light/Dark Theme')
+  // Neon is dark-ground, so the row offers light.
+  await openMenu(page, 'View', 'Switch to Light Theme')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
   await stubOpenDialog(app, backupPath)
@@ -226,7 +226,7 @@ test('a restored theme is the one the next launch opens with', async () => {
     await saveSettings(page)
     await stubSaveDialog(app, backupPath)
     await backUp(page)
-    await openMenu(page, 'View', 'Toggle Light/Dark Theme')
+    await openMenu(page, 'View', 'Switch to Light Theme')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
     await stubOpenDialog(app, backupPath)

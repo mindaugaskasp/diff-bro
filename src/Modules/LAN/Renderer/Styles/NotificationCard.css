@@ -54,11 +54,7 @@
   white-space: nowrap;
 }
 .actions {
-  display: none;
+  display: flex;
   justify-content: flex-end;
   gap: var(--space-1);
-}
-.card:hover .actions,
-.card:focus-within .actions {
-  display: flex;
 }

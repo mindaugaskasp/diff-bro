@@ -57,7 +57,7 @@ describe('LogSettings', () => {
     )
     expect(
       shown.findAll('.folder-actions button').map((button) => button.textContent.trim())
-    ).toEqual(['Change folder…', 'Reveal', 'Use default', 'Delete logs'])
+    ).toEqual(['Change folder…', 'Show in folder', 'Use default', 'Delete logs'])
     expect(shown.findAll('.btn-primary, .dialog-actions')).toEqual([])
   })
 
@@ -95,7 +95,7 @@ describe('LogSettings', () => {
   it('reveals the folder', () => {
     const main = logMain('kept')
     const shown = mountComponent(LogSettings, { folder: main.folder })
-    buttonNamed(shown, 'Reveal').click()
+    buttonNamed(shown, 'Show in folder').click()
     expect(main.asked).toEqual(['reveal'])
   })
 

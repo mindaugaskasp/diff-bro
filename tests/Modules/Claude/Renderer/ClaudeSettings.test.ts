@@ -50,7 +50,7 @@ describe('ClaudeSettings', () => {
       'Let Claude apps on this computer use Diff Bro'
     )
     expect(mounted.find('.setting-toggle + .setting-note').textContent.trim()).toBe(
-      'Claude can read the snippets and saved diffs you allow below. Your Claude app sends what it reads to Anthropic.'
+      'Once on, you choose which snippets and saved diffs Claude can read. Your Claude app sends what it reads to Anthropic.'
     )
     expect(mounted.findAll('.claude-warning')).toEqual([])
     expect(mounted.findAll('.claude-error')).toEqual([])
@@ -61,6 +61,12 @@ describe('ClaudeSettings', () => {
     await flip(mounted, master(mounted))
     expect(master(mounted).checked).toBe(true)
     expect(mounted.find('#claude-warning-title').textContent.trim()).toBe('Before you turn this on')
+    expect(mounted.find('.claude-warning li').textContent.trim()).toBe(
+      'Claude can read the snippets and saved diffs you allow below. Your Claude app sends what it reads to Anthropic.'
+    )
+    expect(mounted.find('.setting-toggle + .setting-note').textContent.trim()).toBe(
+      'Once on, you choose which snippets and saved diffs Claude can read. Your Claude app sends what it reads to Anthropic.'
+    )
     mounted.find('.claude-warning .btn-ghost').click()
     await mounted.settle()
     expect(mounted.findAll('.claude-warning')).toEqual([])
@@ -75,6 +81,9 @@ describe('ClaudeSettings', () => {
     expect(app.main.asked).toEqual(['set true'])
     expect(mounted.findAll('h4').map((heading) => heading.textContent)).toContain(
       'What Claude may do'
+    )
+    expect(mounted.find('.setting-toggle + .setting-note').textContent.trim()).toBe(
+      'Claude can read the snippets and saved diffs you allow below. Your Claude app sends what it reads to Anthropic.'
     )
     expect(scopeToggles(mounted).map((toggle) => toggle.checked)).toEqual([
       false,

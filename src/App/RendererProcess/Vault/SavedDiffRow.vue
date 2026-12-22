@@ -105,12 +105,8 @@ function openMenu(pressed: MouseEvent): void {
     <button
       class="star"
       :class="{ on: entry.favorite }"
-      :data-tip="
-        entry.favorite ? $t('savedDiffRow.removeFromFavorites') : $t('savedDiffRow.pinToTheTop')
-      "
-      :aria-label="
-        entry.favorite ? $t('savedDiffRow.unfavorite') : $t('savedDiffRow.favoritePinToTop')
-      "
+      :data-tip="entry.favorite ? $t('savedDiffRow.unpin') : $t('savedDiffRow.pin')"
+      :aria-label="entry.favorite ? $t('savedDiffRow.unpin') : $t('savedDiffRow.pin')"
       @click="vault.toggleFavorite(entry.id)"
     >
       <AppIcon :name="entry.favorite ? 'star-filled' : 'star'" />
@@ -142,6 +138,7 @@ function openMenu(pressed: MouseEvent): void {
           :store="snippetStore"
           :kind-key="kind.labelKey"
           :note="isUrgent ? '' : lifeText"
+          :added="`${entry.from ?? ''} ${isUrgent ? lifeText : ''}`"
           :tags="shownTags"
         >
           <span v-if="isUrgent" class="state-chip" :class="lifetime.state">{{ lifeText }}</span>

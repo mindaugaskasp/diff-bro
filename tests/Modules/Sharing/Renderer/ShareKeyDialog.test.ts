@@ -51,20 +51,50 @@ describe('ShareKeyDialog', () => {
     expect(dialog.findAll('p.fp')).toEqual([])
   })
 
-  it('blocks every hand-out while the name is empty, and says why once it was typed', async () => {
+  it('says in passing that a name typed and deleted is missing, with every hand-out live', async () => {
     const [dialog] = await openDialog()
     await rename(dialog, '  ')
-    expect(handouts(dialog).map((shown) => shown.disabled)).toEqual([true, true, true])
+    expect(handouts(dialog).map((shown) => shown.disabled)).toEqual([false, false, false])
     expect(dialog.find('[role="alert"]').textContent).toBe(t('keyName.empty'))
+    expect(dialog.find('[role="alert"]').classList.contains('invalid')).toBe(false)
   })
 
-  it('says nothing about a name it opened without until one is typed or Enter pressed', async () => {
+  it('opens without a name with every hand-out live and nothing said', async () => {
     const [dialog] = await openDialog({ ownLabel: '' })
-    expect(handouts(dialog).every((shown) => shown.disabled)).toBe(true)
+    expect(handouts(dialog).map((shown) => shown.disabled)).toEqual([false, false, false])
     expect(dialog.findAll('[role="alert"]')).toEqual([])
     nameField(dialog).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))
     await nextTick()
     expect(dialog.find('[role="alert"]').textContent).toBe(t('keyName.empty'))
+  })
+
+  it.each([['keysPanel.email'], ['common.copy'], ['keysPanel.export']])(
+    'answers a press with no name as an error on the field, and hands nothing out: %s',
+    async (label) => {
+      const [dialog, world] = await openDialog({ ownLabel: '' })
+      button(dialog, t(label)).focus()
+      button(dialog, t(label)).click()
+      await dialog.settle()
+      expect(world.main.asked).toEqual([])
+      expect(world.store.isKeyDialogOpen).toBe(true)
+      expect(dialog.find('[role="alert"]').textContent).toBe(t('keyName.empty'))
+      expect(dialog.find('[role="alert"]').classList.contains('invalid')).toBe(true)
+      expect(nameField(dialog).classList.contains('invalid')).toBe(true)
+      expect(nameField(dialog).getAttribute('aria-invalid')).toBe('true')
+      expect(document.activeElement).toBe(nameField(dialog))
+    }
+  )
+
+  it('drops the error as soon as the name is typed into', async () => {
+    const [dialog, world] = await openDialog({ ownLabel: 'x'.repeat(45) })
+    button(dialog, t('common.copy')).click()
+    await dialog.settle()
+    expect(world.main.asked).toEqual([])
+    expect(dialog.find('[role="alert"]').classList.contains('invalid')).toBe(true)
+    await rename(dialog, 'x'.repeat(41))
+    expect(dialog.find('[role="alert"]').classList.contains('invalid')).toBe(false)
+    expect(nameField(dialog).classList.contains('invalid')).toBe(false)
+    expect(nameField(dialog).getAttribute('aria-invalid')).toBe('false')
   })
 
   it('says straight away when the name it opened with is too long', async () => {
@@ -126,11 +156,13 @@ describe('ShareKeyDialog, while main is at work', () => {
     expect(handouts(dialog).every((shown) => !shown.disabled)).toBe(true)
   })
 
-  it('closes from its ×, and ends its row on Export', async () => {
+  it('closes from its ×, and keeps the panel’s order with the one primary last', async () => {
     const [dialog, world] = await openDialog()
     expect(
       dialog.findAll('.dialog-actions button').map((shown) => shown.textContent.trim())
-    ).toEqual(['Copy', 'Email', 'Export…'])
+    ).toEqual(['Email', 'Copy', 'Export…'])
+    const primaries = dialog.findAll('.dialog-actions .btn-primary')
+    expect(primaries.map((shown) => shown.textContent.trim())).toEqual(['Export…'])
     dialog.find('.dialog-close').click()
     expect(world.store.isKeyDialogOpen).toBe(false)
     expect(world.main.asked).toEqual([])

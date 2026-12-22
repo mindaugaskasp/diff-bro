@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import TagManagePopover from '../../../../../src/Modules/Snippets/Renderer/Tag/TagManagePopover.vue'
 import { type Mounted, type PropsOf, mountComponent } from '../../../../Shared/Ui/mountComponent'
@@ -13,16 +13,37 @@ const KEPT = {
   entries: [{ id: 's1', name: 'Notes', tags: ['work'] }]
 }
 
+const UNDER_HEADER = { left: 14, top: 220, bottom: 246 }
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+// jsdom lays nothing out: the popover is given a size, the window its own.
+function layOut(width: number, height: number): void {
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+    () => new DOMRect(0, 0, width, height)
+  )
+  vi.stubGlobal('innerWidth', 1000)
+  vi.stubGlobal('innerHeight', 700)
+}
+
+const placeOf = (popover: Mounted<Props>): [string, string] => {
+  const { left, top } = popover.find('.manage').style
+  return [left, top]
+}
+
 interface Managing {
   readonly world: TagWorld
   readonly popover: Mounted<Props>
 }
 
-function manage(name = 'work'): Managing {
+function manage(name = 'work', anchor = UNDER_HEADER): Managing {
   const world = openTagWorld(KEPT)
   const popover = mountComponent(
     TagManagePopover,
-    { store: world.store, name },
+    { store: world.store, name, anchor },
     { pinia: world.pinia }
   )
   return { world, popover }
@@ -49,6 +70,26 @@ describe('TagManagePopover', () => {
     expect(renameField(popover).value).toBe('work')
     expect(pressedSwatches(popover)).toEqual([ROSE])
     expect(popover.find('[role="dialog"]').getAttribute('aria-label')).toBe('Manage tag')
+  })
+
+  it('opens under the header it was asked from, with the name ready to type over', async () => {
+    layOut(270, 160)
+    const { popover } = manage()
+    await popover.settle()
+    expect(placeOf(popover)).toEqual(['14px', '250px'])
+    expect(document.activeElement).toBe(renameField(popover))
+  })
+
+  it('opens above a header with no room under it, and inside the window', async () => {
+    layOut(270, 160)
+    const { popover } = manage('work', { left: 900, top: 600, bottom: 626 })
+    await popover.settle()
+    expect(placeOf(popover)).toEqual(['726px', '436px'])
+  })
+
+  it('has an ordinary heading, not small capitals', () => {
+    const { popover } = manage()
+    expect(popover.find('.manage-head .manage-title').textContent).toBe('Manage tag')
   })
 
   it('renames on Enter to the trimmed, lower-cased name, and closes', () => {
@@ -106,8 +147,10 @@ describe('TagManagePopover', () => {
   it('follows another tag when it is opened on one', async () => {
     const { popover } = manage()
     typeName(popover, 'half typed')
-    await popover.setProps({ name: 'home' })
+    layOut(270, 160)
+    await popover.setProps({ name: 'home', anchor: { left: 14, top: 300, bottom: 326 } })
     expect(renameField(popover).value).toBe('home')
     expect(pressedSwatches(popover)).toEqual([OCHRE])
+    expect(placeOf(popover)).toEqual(['14px', '330px'])
   })
 })

@@ -83,6 +83,20 @@ describe('QuickLookCompose', () => {
     expect(sheet.find('.ql-compose-head .ql-compose-draft').textContent).toBe('Draft')
   })
 
+  it('draws Save with the app’s save icon, never a tick', () => {
+    const sheet = mountSheet({ canSave: true })
+    const save = sheet.find('.ql-compose-head .btn-primary')
+    const drawn = [...save.querySelectorAll('svg.app-icon path')].map((path) =>
+      path.getAttribute('d')
+    )
+    expect(drawn).toEqual([
+      'M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z',
+      'M17 21v-8H7v8',
+      'M7 3v5h8'
+    ])
+    expect(save.textContent.trim()).toBe('Save')
+  })
+
   it('steps back and saves from its buttons', () => {
     const sheet = mountSheet({ canSave: true })
     sheet.find('.ql-compose-back').click()

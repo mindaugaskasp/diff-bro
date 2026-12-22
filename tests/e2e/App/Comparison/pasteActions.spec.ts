@@ -1,4 +1,5 @@
 import { boxOf } from '../../Support/boxOf.ts'
+import type { Locator } from '@playwright/test'
 import { enterPasteMode, expect, test } from '../../Support/fixtures.ts'
 
 // Alignment is layout: jsdom has no boxes to measure.
@@ -44,4 +45,28 @@ test('Compare still compares and Cancel still leaves paste mode', async ({ page 
   await page.locator('.paste .actions').getByRole('button', { name: 'Compare' }).click()
   await expect(page.locator('.paste')).toHaveCount(0)
   await expect(page.getByText('bravo').first()).toBeVisible()
+})
+
+const inkOf = (control: Locator): Promise<string> =>
+  control.evaluate((shown) => getComputedStyle(shown).color)
+
+test('Load file… is a plain small button in full ink, at the right of each pane head', async ({
+  page
+}) => {
+  await enterPasteMode(page)
+  const loads = page.locator('.paste .pane-head').getByRole('button', { name: 'Load file…' })
+  await expect(loads).toHaveCount(2)
+  await expect(page.locator('.paste .pane-head .link')).toHaveCount(0)
+  const fullInk = await inkOf(page.getByPlaceholder('Paste or type the original text'))
+  const cancel = page.locator('.paste .actions').getByRole('button', { name: 'Cancel' })
+  await cancel.hover()
+  await expect.poll(() => inkOf(cancel)).toBe(fullInk)
+  for (const load of await loads.all()) {
+    await expect(load).toHaveClass(/\bbtn\b.*\bbtn-sm\b/)
+    expect(await inkOf(load)).toBe(fullInk)
+    const head = await boxOf(load.locator('xpath=..'))
+    const box = await boxOf(load)
+    expect(Math.abs(box.x + box.width - (head.x + head.width))).toBeLessThanOrEqual(0.5)
+    expect(box.height).toBe(26)
+  }
 })

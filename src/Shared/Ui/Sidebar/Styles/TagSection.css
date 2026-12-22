@@ -1,5 +1,6 @@
 /* Nesting reads by indent alone: each level steps in by one spacing unit. */
 .tag-section {
+  position: relative;
   list-style: none;
 }
 .ts-head {
@@ -19,7 +20,8 @@
 }
 /* A control's face, not the row wash: --row-hover steps only 1.14 on sepia. */
 /* --text on that face: --text-meta is 4.18 on nord. */
-.ts-head:hover {
+.ts-head:hover,
+.ts-more:hover + .ts-head {
   background: var(--btn-face);
   color: var(--text);
 }
@@ -34,6 +36,7 @@
   color: var(--text-meta);
 }
 .ts-head:hover .ts-chev,
+.ts-more:hover + .ts-head .ts-chev,
 .ts-head:focus-visible .ts-chev,
 .ts-head[aria-expanded='false'] .ts-chev {
   opacity: 1;
@@ -65,6 +68,33 @@
   flex: none;
   color: var(--text-meta);
   font-weight: 400;
+}
+/* Room kept on every header, so a count and a chevron stand still when the button shows. */
+.ts-more-room {
+  flex: none;
+  width: var(--chip-h);
+}
+/* Over that room: a button cannot sit inside the header, which is one itself. */
+.ts-more {
+  position: absolute;
+  top: calc((var(--control-h-sm) - var(--chip-h)) / 2);
+  right: calc(var(--list-inset) + var(--font-xs) + var(--space-2));
+  background: var(--btn-face-hover);
+  color: var(--text);
+  opacity: 0;
+}
+.ts-more:hover,
+.ts-more:focus-visible,
+.tag-section:has(> .ts-head:hover) > .ts-more,
+.tag-section:has(> .ts-head:focus-visible) > .ts-more {
+  opacity: 1;
+}
+.ts-more:hover {
+  background: var(--btn-face-press);
+  color: var(--text);
+}
+.ts-more:focus-visible {
+  outline: 2px solid var(--focus-ring);
 }
 .ts-rows,
 .ts-children {

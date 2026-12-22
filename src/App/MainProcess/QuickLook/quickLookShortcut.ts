@@ -6,6 +6,8 @@ import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import { storedQuickLookShortcut } from '../../../Shared/Kernel/storedQuickLookShortcut'
 import { ensureLauncher } from './ensureLauncher'
+import { installMenu } from '../AppMenu/installMenu'
+import { MENU_LOOK } from '../AppMenu/menuLook'
 import { toggleQuickLook } from './toggleQuickLook'
 
 const held: { accelerator: string | null } = { accelerator: null }
@@ -15,6 +17,14 @@ const held: { accelerator: string | null } = { accelerator: null }
 function onShortcut(): void {
   if (!ensureLauncher().isVisible() && launcherFocus.isCapturing()) return
   toggleQuickLook()
+}
+
+// The View menu's Quick Look-up row shows the binding in force.
+function showInMenu(accelerator: string | null): void {
+  if (accelerator === held.accelerator) return
+  held.accelerator = accelerator
+  MENU_LOOK.noteQuickLookKeys(accelerator)
+  installMenu()
 }
 
 // Invalid is not a binding at all; unavailable is one another app holds. On
@@ -28,7 +38,7 @@ function bind(accelerator: unknown): Result<null, 'invalid' | 'unavailable'> {
       globalShortcut.unregister(binding)
     }
   })
-  held.accelerator = swapped.current
+  showInMenu(swapped.current)
   return swapped.ok ? ok(null) : err(swapped.error)
 }
 

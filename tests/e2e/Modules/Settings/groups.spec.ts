@@ -75,7 +75,13 @@ test('every former tab is reachable as a page', async ({ page }) => {
 test('the Behaviour page holds the sound and window switches', async ({ page }) => {
   const dialog = await openSettingsPage(page, 'Behaviour')
   await expect(dialog.getByText('Play a shutter sound when a diff image is captured')).toBeVisible()
-  await expect(dialog.getByText(/^Maximize tool & snippet windows/)).toBeVisible()
+  const windows = dialog.locator('.setting-toggle', {
+    hasText: /^\s*Maximize tool and snippet windows\s*$/
+  })
+  await expect(windows).toBeVisible()
+  await expect(windows.locator('+ .setting-note')).toHaveText(
+    'Off: each window opens at the size you left it.'
+  )
 })
 
 test("Fun's switch lives in Appearance and the Fun page is gone", async ({ page }) => {

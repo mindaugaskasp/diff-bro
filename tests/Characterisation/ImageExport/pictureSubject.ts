@@ -108,8 +108,10 @@ export interface Studio {
   // where one is given.
   stageColumn: (column?: Box, pane?: Box) => HTMLElement
   keepDiff: (name: string, payload: object) => string
-  // A saved comparison that no longer opens.
+  // A saved comparison past its expiry, as its row already says.
   expireDiff: (id: string) => void
+  // A saved comparison that looks kept and will not open.
+  breakDiff: (id: string) => void
   addSnippet: (seed: SnippetSeed) => string
   // How many times a snippet's text was read out of the library.
   snippetReads: () => number
@@ -200,16 +202,17 @@ function boxElement(box: Box, className: string): HTMLElement {
 
 const COLUMN: Box = { left: 260, top: 88, width: 900, height: 640 }
 
-type Seeds = Pick<Studio, 'keepDiff' | 'expireDiff' | 'addSnippet' | 'snippetReads'>
+type Seeds = Pick<Studio, 'keepDiff' | 'expireDiff' | 'breakDiff' | 'addSnippet' | 'snippetReads'>
 
 // The library and the vault, scripted: what they hold is put in by hand.
 function seedsOver(): Seeds & Pick<ImageExportPorts, 'savedDiffs' | 'snippets'> {
-  const diffs = new Map<string, { name: string; payload: object | null }>()
+  const diffs = new Map<string, { name: string; payload: object | null; isExpired: boolean }>()
   const kept = new Map<string, SnippetSeed>()
   let reads = 0
   return {
     savedDiffs: {
       nameOf: (id) => diffs.get(id)?.name ?? null,
+      isExpired: (id) => diffs.get(id)?.isExpired === true,
       load: async (id) => Promise.resolve(diffs.get(id)?.payload ?? null)
     },
     snippets: {
@@ -226,10 +229,14 @@ function seedsOver(): Seeds & Pick<ImageExportPorts, 'savedDiffs' | 'snippets'> 
     },
     keepDiff: (name, payload): string => {
       const id = `diff-${(diffs.size + 1).toString()}`
-      diffs.set(id, { name, payload })
+      diffs.set(id, { name, payload, isExpired: false })
       return id
     },
     expireDiff: (id): void => {
+      const held = diffs.get(id)
+      if (held) diffs.set(id, { ...held, payload: null, isExpired: true })
+    },
+    breakDiff: (id): void => {
       const held = diffs.get(id)
       if (held) diffs.set(id, { ...held, payload: null })
     },

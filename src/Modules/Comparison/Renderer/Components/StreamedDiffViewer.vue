@@ -77,6 +77,7 @@ const paneClass = (line: number | null, row: StreamRow, changed: 'del' | 'add'):
         <span v-if="summary.isApproximate" class="capped">
           {{ $t('streamedDiffViewer.bestFit') }}
         </span>
+        <slot name="origin" />
         <span class="band-end">
           {{
             $t('streamedDiffViewer.lineCounts', {

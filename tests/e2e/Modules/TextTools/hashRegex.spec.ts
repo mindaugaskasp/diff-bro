@@ -84,12 +84,12 @@ test('each flag chip names its letter, at chip height, inside the panel', async 
   const dialog = page.getByRole('dialog', { name: 'Regex' })
   const chips = dialog.locator('.tre-flag')
   await expect(chips).toHaveText([
-    /^g\s*global$/,
-    /^i\s*ignore case$/,
-    /^m\s*multiline$/,
-    /^s\s*dot matches newline$/,
-    /^u\s*unicode$/,
-    /^y\s*sticky$/
+    /^g\s*Global$/,
+    /^i\s*Ignore case$/,
+    /^m\s*Multiline$/,
+    /^s\s*Dot matches newline$/,
+    /^u\s*Unicode$/,
+    /^y\s*Sticky$/
   ])
   await expect(chips.first()).toHaveAttribute('data-tip', 'Global — find every match')
   const heights = await chips.evaluateAll((all) =>

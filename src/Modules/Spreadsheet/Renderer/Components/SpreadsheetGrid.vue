@@ -16,8 +16,10 @@ const props = withDefaults(
     hoveredRow?: number
     padTop?: number
     padBottom?: number
+    // The change stood on, its row counted among the rows handed over.
+    current?: { readonly row: number; readonly column: number | null } | null
   }>(),
-  { isShowingFormulas: false, hoveredRow: -1, padTop: 0, padBottom: 0 }
+  { isShowingFormulas: false, hoveredRow: -1, padTop: 0, padBottom: 0, current: null }
 )
 const emit = defineEmits<{ hover: [row: number] }>()
 
@@ -66,6 +68,11 @@ function cellClass(entry: RowEntry, column: AlignedColumn, display: number): str
   return [...set, columnClass(column)].filter(Boolean)
 }
 
+const isCurrentRow = (row: number): boolean =>
+  props.current?.row === row && props.current.column === null
+const isCurrentCell = (row: number, display: number): boolean =>
+  props.current?.row === row && props.current.column === display
+
 function textOf(entry: RowEntry, column: AlignedColumn): string {
   const index = columnIndex(column)
   if (index === null) return ''
@@ -103,7 +110,7 @@ function columnLabel(column: AlignedColumn): string {
       <tr
         v-for="(entry, row) in rows"
         :key="row"
-        :class="[rowClass(entry), { hover: row === hoveredRow }]"
+        :class="[rowClass(entry), { hover: row === hoveredRow, current: isCurrentRow(row) }]"
         @mouseenter="emit('hover', row)"
       >
         <th
@@ -115,7 +122,10 @@ function columnLabel(column: AlignedColumn): string {
         <td
           v-for="(column, display) in columns"
           :key="display"
-          :class="cellClass(entry, column, display)"
+          :class="[
+            cellClass(entry, column, display),
+            { 'cell-current': isCurrentCell(row, display) }
+          ]"
         >
           {{ textOf(entry, column) }}
         </td>

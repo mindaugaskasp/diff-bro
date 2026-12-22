@@ -35,8 +35,9 @@ const press = (capture: Capture, init: KeyboardEventInit): void => {
   capture.find('.capture-field').dispatchEvent(new KeyboardEvent('keydown', init))
 }
 
-const message = (capture: Capture): string | null =>
-  capture.root.querySelector('.capture-msg')?.textContent ?? null
+const HOW = 'Click the field, then press the keys.'
+
+const message = (capture: Capture): string => capture.find('.capture-note').textContent.trim()
 
 describe('ShortcutCapture', () => {
   it('shows the binding in force, and no reset while it is the default', () => {
@@ -47,7 +48,21 @@ describe('ShortcutCapture', () => {
     })
     expect(capture.find('kbd').textContent).toBe('Ctrl+Shift+Space')
     expect(capture.findAll('button')).toHaveLength(1)
-    expect(message(capture)).toBeNull()
+    expect(message(capture)).toBe(HOW)
+    expect(capture.find('.capture-note').className).toBe('setting-note capture-note')
+  })
+
+  it('names the field, and reads the name with the binding', () => {
+    const { store } = settingsStoreOver()
+    const capture = mountComponent(ShortcutCapture, {
+      store,
+      desk: mainAnswering({ ok: true }).desk
+    })
+    const label = capture.find('.capture-label')
+    expect(label.textContent.trim()).toBe('Shortcut')
+    expect(capture.find('.capture-field').getAttribute('aria-labelledby')).toBe(
+      `${label.id} ${capture.find('.capture-value').id}`
+    )
   })
 
   it('takes a combination main accepts, and silences the binding only while capturing', async () => {
@@ -65,7 +80,7 @@ describe('ShortcutCapture', () => {
     expect(store.quickLookShortcut).toBe('CommandOrControl+Alt+K')
     expect(capture.find('kbd').textContent).toBe('Ctrl+Alt+K')
     expect(message(capture)).toBe('Shortcut updated.')
-    expect(capture.find('.capture-msg').classList.contains('ok')).toBe(true)
+    expect(capture.find('.capture-note').classList.contains('ok')).toBe(true)
   })
 
   it('asks for a modifier where a bare key is pressed, and gives up on Escape', async () => {
@@ -73,7 +88,7 @@ describe('ShortcutCapture', () => {
     const main = mainAnswering({ ok: true })
     const capture = mountComponent(ShortcutCapture, { store, desk: main.desk })
     press(capture, { code: 'KeyK' })
-    expect(message(capture)).toBeNull()
+    expect(message(capture)).toBe(HOW)
     capture.find('.capture-field').click()
     press(capture, { code: 'KeyK' })
     await capture.settle()
@@ -108,7 +123,7 @@ describe('ShortcutCapture', () => {
     expect(message(capture)).toBe(
       'That combination is already in use by another app — try another.'
     )
-    expect(capture.find('.capture-msg').classList.contains('error')).toBe(true)
+    expect(capture.find('.capture-note').classList.contains('error')).toBe(true)
     expect(store.quickLookShortcut).toBe(DEFAULT)
   })
 

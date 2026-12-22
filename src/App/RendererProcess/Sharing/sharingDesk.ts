@@ -1,7 +1,10 @@
 import type { ComparisonStore } from '../../../Modules/Comparison/renderer'
 import type { SharingDesk } from '../../../Modules/Sharing/renderer'
+import { copyText } from '../Clipboard/copyText'
 import { useDiffStore } from '../Comparison/useDiffStore'
 import { useSettingsStore } from '../Settings/useSettingsStore'
+import { useTabsStore } from '../Tabs/useTabsStore'
+import { useVaultStore } from '../Vault/useVaultStore'
 
 // The settings store, by what sharing reaches.
 interface Sidebar {
@@ -24,11 +27,13 @@ export const sharingDesk: SharingDesk = {
   markSaved: (): void => {
     comparison().markSaved()
   },
-  restore: (payload): void => {
-    comparison().restore(payload)
+  restore: (payload, entryId): void => {
+    const name = useVaultStore().entries.find((saved) => saved.id === entryId)?.name ?? ''
+    useTabsStore().open(payload, { diffSaved: true, entryId, name })
   },
   openKeysPanel: (): void => {
     sidebar().setSidebarPanel('keys')
     sidebar().setSidebarCollapsed(false)
-  }
+  },
+  copyText
 }

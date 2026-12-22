@@ -18,20 +18,20 @@
   },
   "merge": {
     "remaining": "Nothing left to resolve | {n} conflict left | {n} conflicts left",
-    "takeOurs": "Ours",
+    "takeOurs": "Yours",
     "takeTheirs": "Theirs",
     "takeBoth": "Both",
     "takeNeither": "Neither",
     "save": "Save the merge",
     "unreadable": "That file’s conflict markers do not close, so there is nothing safe to resolve. Finish it by hand.",
-    "ours": "Ours",
+    "ours": "Yours",
     "theirs": "Theirs",
     "result": "Result",
-    "editable": "yours to edit",
-    "allOurs": "All ours",
+    "editable": "edit here",
+    "allOurs": "All yours",
     "allTheirs": "All theirs",
     "fileOf": "{n} of {total}",
-    "takeOursTip": "Take ours",
+    "takeOursTip": "Take yours",
     "takeTheirsTip": "Take theirs",
     "prevTip": "Previous conflict · Shift+F7",
     "nextTip": "Next conflict · F7",
@@ -51,7 +51,7 @@
     "error": {
       "gone": "git no longer calls that file conflicted, so nothing was written.",
       "take-failed": "That side could not be read out of the index.",
-      "blocked": "That file cannot be opened as text. Answer it with Ours or Theirs."
+      "blocked": "That file cannot be opened as text. Answer it with Yours or Theirs."
     }
   },
   "menu": {
@@ -92,13 +92,15 @@
     "view": {
       "title": "View",
       "commandPalette": "Command Palette…",
-      "toggleSidebar": "Toggle Sidebar",
+      "hideSidebar": "Hide Sidebar",
+      "showSidebar": "Show Sidebar",
       "display": "Display",
       "toggleStructure": "Structure View",
       "toggleSplit": "Split View",
       "toggleWhitespace": "Ignore Whitespace",
       "toggleFocus": "Focus on Changes",
-      "toggleTheme": "Toggle Light/Dark Theme",
+      "switchToLight": "Switch to Light Theme",
+      "switchToDark": "Switch to Dark Theme",
       "presentation": "Presentation Mode",
       "quickLook": "Quick Look-up",
       "mergeConflicts": "Merge Conflicts…",
@@ -114,7 +116,6 @@
       "myKey": "My Key",
       "sharePublicKey": "Share My Public Key…",
       "replaceKey": "Replace My Key…",
-      "trustedKeys": "Trusted Keys",
       "addTrustedKey": "Add Trusted Key…",
       "configuration": "Configuration",
       "backUp": "Back Up…",
@@ -122,6 +123,7 @@
     },
     "tools": {
       "title": "Tools",
+      "search": "Search Tools…",
       "encode": "Encode",
       "format": "Format",
       "generate": "Generate",
@@ -231,10 +233,10 @@
     "pasteToCompare": "Paste to compare",
     "commandPalette": "Command palette",
     "toggleSplit": "Toggle split view",
-    "toggleSidebar": "Toggle sidebar",
+    "toggleSidebar": "Hide or show the sidebar",
     "toggleStructure": "Toggle structure view",
     "mergeConflicts": "Merge conflicts",
-    "toggleTheme": "Toggle light/dark theme",
+    "toggleTheme": "Switch between light and dark theme",
     "zoomIn": "Zoom the diff in",
     "zoomOut": "Zoom the diff out",
     "resetZoom": "Reset the diff zoom",
@@ -628,7 +630,7 @@
   },
   "errorReportDialog": {
     "somethingWentWrong": "Something went wrong",
-    "revealLog": "Reveal log",
+    "revealLog": "Show log in folder",
     "reportOnGitHub": "Report on GitHub",
     "intro": "The error is in the log.",
     "copyLog": "Copy log",
@@ -665,7 +667,7 @@
   },
   "logSettings": {
     "logs": "Logs",
-    "reveal": "Reveal",
+    "reveal": "Show in folder",
     "useDefault": "Use default",
     "changeFolder": "Change folder…",
     "intro": "Unexpected errors are written to this folder.",
@@ -816,10 +818,8 @@
     "exportThisDiffAsA": "Export this diff as a picture (PNG)",
     "editThisDiffSTags": "Edit this diff's tags",
     "sealThisDiffForThe": "Seal this diff for the trusted people you pick",
-    "removeFromFavorites": "Remove from favorites",
-    "pinToTheTop": "Pin to the top of the list",
-    "unfavorite": "Unfavorite",
-    "favoritePinToTop": "Favorite (pin to top)",
+    "pin": "Pin",
+    "unpin": "Unpin",
     "from": "from {who}",
     "expiredOrUndecryptable": "This saved diff has expired or could not be decrypted.",
     "formatTip": "Format: {format}",
@@ -862,12 +862,14 @@
     "nestMultiTag": "List an item with several tags once, nested by its tags",
     "playAShutterSoundWhen": "Play a shutter sound when a diff image is captured",
     "quickLookUp": "Quick look-up",
-    "aFloatingSearchThatFinds": "A floating search that finds any snippet or saved diff without raising the main window — it works even when Diff Bro is minimized. Click the field, then press the key combination you want.",
+    "aFloatingSearchThatFinds": "A floating search for any snippet or saved diff. It works while Diff Bro is minimized.",
     "startCompact": "Start compact",
+    "startCompactNote": "Opens as the search field alone. ↓ shows the list.",
     "randomThemeEachDay": "Use a random theme each day",
     "changesAtMidnight": "Changes at midnight.",
     "useTheme": "Use the {name} theme",
-    "maximizeToolSnippet": "Maximize tool & snippet windows (turn off to restore each one's size)",
+    "maximizeToolSnippet": "Maximize tool and snippet windows",
+    "maximizeNote": "Off: each window opens at the size you left it.",
     "desktop": "Desktop",
     "keepRunningInTheTray": "Keep running in the notification area when the window is closed",
     "keepRunningHint": "Diff Bro stays in the notification area, so the quick look-up shortcut keeps working. Right-click its icon to exit.",
@@ -910,6 +912,8 @@
     "higherLimitsLetYouDiff": "Higher limits cost speed. A diff taller than the image height is cut short."
   },
   "shortcutCapture": {
+    "label": "Shortcut",
+    "how": "Click the field, then press the keys.",
     "pressAKeyCombination": "Press a key combination…",
     "escToCancel": "Esc to cancel",
     "reset": "Reset",
@@ -919,7 +923,7 @@
     "holdAModifier": "Hold a modifier (Ctrl/Cmd, Alt, or Shift) and press a key."
   },
   "tagTree": {
-    "favorites": "Favorites",
+    "favorites": "Pinned",
     "untagged": "Untagged"
   },
   "sidebarNav": {
@@ -1028,9 +1032,8 @@
     "copyToClipboard": "Copy to clipboard",
     "diagram": "Diagram",
     "open": "Open",
-    "unfavorite": "Unfavorite",
-    "favorite": "Favorite",
-    "favoritePinToTop": "Favorite (pin to top)",
+    "unpin": "Unpin",
+    "pin": "Pin",
     "copyFailed": "Could not copy that snippet to the clipboard.",
     "noOpenableLink": "That snippet has no link Diff Bro can open.",
     "noClaudeLink": "No Claude link in this snippet.",
@@ -1078,7 +1081,7 @@
   },
   "storageSettings": {
     "dataFolder": "Data folder",
-    "reveal": "Reveal",
+    "reveal": "Show in folder",
     "useDefault": "Use default",
     "changeFolder": "Change folder…",
     "restartTitle": "App will restart to change file location",
@@ -1165,6 +1168,8 @@
     "copyEpoch": "Copy epoch",
     "unixTimestamp": "Unix timestamp",
     "unit": "Unit",
+    "seconds": "Seconds",
+    "milliseconds": "Milliseconds",
     "pickedTime": "Picked time",
     "now": "Now",
     "dateEpoch": "Date → epoch",
@@ -1209,17 +1214,15 @@
   },
   "toolLines": {
     "pasteLines": "Paste or type lines…",
-    "find": "Find…",
-    "replace": "Replace…",
-    "prefixEachLine": "Prefix each line…",
-    "suffix": "…suffix",
+    "find": "Find",
+    "replaceWith": "Replace with",
+    "prefix": "Prefix",
+    "suffix": "Suffix",
     "joinWithEG": "Join with, e.g. ,",
     "lines": "Lines",
     "splitBy": "Split by",
-    "find2": "Find",
-    "replace2": "Replace",
-    "prefix": "Prefix",
-    "suffix2": "Suffix",
+    "splitByEG": "Split by, e.g. \", \" (blank = lines)",
+    "replace": "Replace",
     "separator": "Separator",
     "sort": "Sort",
     "trim": "Trim",
@@ -1237,12 +1240,12 @@
     "firstMatchesOnly": "first matches only",
     "tooSlow": "this pattern is too slow on this input — stopped early",
     "flag": {
-      "global": "global",
-      "ignoreCase": "ignore case",
-      "multiline": "multiline",
-      "dotAll": "dot matches newline",
-      "unicode": "unicode",
-      "sticky": "sticky"
+      "global": "Global",
+      "ignoreCase": "Ignore case",
+      "multiline": "Multiline",
+      "dotAll": "Dot matches newline",
+      "unicode": "Unicode",
+      "sticky": "Sticky"
     },
     "flagTip": {
       "global": "Global — find every match",
@@ -1252,7 +1255,8 @@
       "unicode": "Unicode — match whole code points",
       "sticky": "Sticky — match only where the last match ended"
     },
-    "replacePlaceholder": "Replace with… ($1, $<name>)"
+    "pattern": "Pattern",
+    "replacePlaceholder": "Replace with ($1, $<name>)"
   },
   "toolUrl": {
     "uRLOrTextToEncode": "Paste or type a URL or text to encode or decode…",
@@ -1267,9 +1271,13 @@
     "fullUri": "Full URI"
   },
   "toolUuid": {
-    "nameEGExampleCom": "name — e.g. example.com",
-    "verifyAUUIDAgainstThis": "verify a UUID against this namespace + name",
-    "pasteOrGenerate": "paste or generate",
+    "nameEGExampleCom": "Name — e.g. example.com",
+    "verifyAUUIDAgainstThis": "Verify a UUID against this namespace + name",
+    "pasteOrGenerate": "Paste or generate a UUID",
+    "lower": "Lower",
+    "upper": "Upper",
+    "canonical": "Canonical",
+    "urn": "URN",
     "namespaceUUID": "Namespace UUID",
     "name": "Name",
     "verifyUUID": "Verify UUID",
@@ -1348,9 +1356,9 @@
       "shotOfDiff": "A {w} × {h} screenshot of the diff view as it is right now.",
       "shotOfSnippet": "A {w} × {h} screenshot of this snippet.",
       "shotOfDiagram": "A {w} × {h} screenshot of this diagram.",
-      "truncatedDiff": "This diff was longer than the export height — the picture stops partway down. Raise {setting} in Settings → Limits to capture more.",
-      "truncatedSnippet": "This snippet was longer than the export height — the picture stops partway down. Raise {setting} in Settings → Limits to capture more.",
-      "truncatedDiagram": "This diagram was longer than the export height — the picture stops partway down. Raise {setting} in Settings → Limits to capture more.",
+      "truncatedDiff": "This diff was longer than the export height — the picture stops partway down. Raise {setting} in Settings ▸ Limits to capture more.",
+      "truncatedSnippet": "This snippet was longer than the export height — the picture stops partway down. Raise {setting} in Settings ▸ Limits to capture more.",
+      "truncatedDiagram": "This diagram was longer than the export height — the picture stops partway down. Raise {setting} in Settings ▸ Limits to capture more.",
       "altSnippet": "Snippet: {name}",
       "altDiagram": "Diagram: {name}"
     }
@@ -1509,9 +1517,6 @@
       "nameExampleCom": "name{'@'}example.com",
       "nameForThisKey": "Name for this key",
       "emailAddressForThisKey": "Email address for this key",
-      "rename": "Rename",
-      "renameThisKey": "Rename this key",
-      "stopTrustingThisKey": "Stop trusting this key",
       "added": "Added"
     },
     "trustedKeysDialog": {
@@ -1649,6 +1654,7 @@
     "importedKept": "Imported \"{name}\" from {from} into External diffs — kept your current diff open; select it there to view.",
     "importedOpened": "Opened \"{name}\" from {from} — same expiry as on the sender.",
     "importedDropped": "Imported \"{name}\" from {from} — same expiry as on the sender.",
+    "fingerprintCopied": "Fingerprint copied.",
     "keySaved": "Your public key was saved. Send this file to the other person — they import it. To receive their diffs, import THEIR key (Security → Add Trusted Key).",
     "keyCopied": "Your public key was copied. Send it to the other person — they import it. To receive their diffs, import THEIR key.",
     "nowTrusting": "Now trusting \"{label}\" ({fingerprint})."
@@ -1775,6 +1781,12 @@
   "trustedKeyRow": {
     "addEmail": "Add email"
   },
+  "keyRowMenu": {
+    "rename": "Rename",
+    "editEmail": "Edit Email",
+    "copyFingerprint": "Copy Fingerprint",
+    "remove": "Remove…"
+  },
   "trustedKeysDialog": {
     "searchKeys": "Search {count} keys…"
   },
@@ -1878,8 +1890,8 @@
   },
   "rowMenu": {
     "label": "Row actions",
-    "favorite": "Favorite",
-    "unfavorite": "Unfavorite",
+    "favorite": "Pin",
+    "unfavorite": "Unpin",
     "viewDiagram": "View Diagram",
     "share": "Share…",
     "exportAsFile": "Export as File…",
@@ -1925,6 +1937,7 @@
       "enable": "Let Claude apps on this computer use Diff Bro",
       "warningTitle": "Before you turn this on",
       "warningRead": "Claude can read the snippets and saved diffs you allow below. Your Claude app sends what it reads to Anthropic.",
+      "offNote": "Once on, you choose which snippets and saved diffs Claude can read. Your Claude app sends what it reads to Anthropic.",
       "warningNever": "Secret snippets and diffs you received are never shared.",
       "warningReview": "Anything Claude offers waits on Home until you accept it.",
       "warningRevoke": "Unticking this stops access at Claude’s next request.",

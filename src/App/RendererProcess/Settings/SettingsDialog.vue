@@ -98,6 +98,7 @@ const isCapturing = ref(false)
           >
             {{ $t('settingsDialog.startCompact') }}
           </SettingToggle>
+          <p class="setting-note">{{ $t('settingsDialog.startCompactNote') }}</p>
         </section>
 
         <DesktopSettings v-else-if="page === 'desktop'" :store="settings" :login="loginItem" />
@@ -131,7 +132,7 @@ const isCapturing = ref(false)
 
     <template #actions>
       <button class="btn btn-ghost" @click="draft.leave()">
-        {{ $t('common.close') }}
+        {{ $t('common.cancel') }}
       </button>
       <button class="btn btn-primary" :disabled="!isDirty" @click="draft.save()">
         {{ $t('settingsDialog.save') }}

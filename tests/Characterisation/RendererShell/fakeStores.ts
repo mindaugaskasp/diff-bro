@@ -119,6 +119,7 @@ export function fakeStores(): FakeStores {
       paletteScope: 'tools',
       presenting: false,
       zoomDiff: vi.fn(),
+      openToolsPalette: vi.fn(),
       openSettings: vi.fn(),
       togglePresenting: vi.fn(),
       requestSnippetSave: vi.fn()

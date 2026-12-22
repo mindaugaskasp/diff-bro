@@ -24,4 +24,10 @@ describe('gridViewerDesk', () => {
     await gridViewerDesk.exportRegister({ count: 1, text: 'a,b\n' })
     expect(exported).toHaveBeenCalledWith({ count: 1, text: 'a,b\n' })
   })
+
+  it('hands the grid the step a command asked of the comparison', () => {
+    expect(gridViewerDesk.stepRequest()).toBeNull()
+    useDiffStore().stepChange(-1)
+    expect(gridViewerDesk.stepRequest()).toEqual({ delta: -1 })
+  })
 })

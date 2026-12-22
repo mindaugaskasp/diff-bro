@@ -26,6 +26,14 @@
 .toolbar .group.actions {
   gap: 6px;
 }
+/* A rule between two clusters of controls: the toolbar's, and the merge bar's. */
+.divider {
+  width: 1px;
+  flex: none;
+  align-self: stretch;
+  margin: 0 2px;
+  background: var(--border);
+}
 /* A toolbar glyph at the sidebar nav's size, in the same 26px box. */
 .toolbar .btn .app-icon {
   width: var(--font-xl);
@@ -611,6 +619,10 @@
 .dialog textarea:focus {
   outline: none;
   border-color: var(--accent);
+}
+.dialog input.invalid,
+.dialog input.invalid:focus {
+  border-color: var(--danger-border);
 }
 /* A tool panel fills its host: its boxes share the free height, its option rows
    keep their size. */

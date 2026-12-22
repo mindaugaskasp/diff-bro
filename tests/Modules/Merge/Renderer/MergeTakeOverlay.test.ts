@@ -23,8 +23,8 @@ describe('MergeTakeOverlay', () => {
   it('puts a button beside each region our side holds, pointing into the result', () => {
     const mounted = mountComponent(MergeTakeOverlay, { side: 'ours', buttons: BUTTONS })
     expect(mounted.findAll('button').map(shapeOf)).toEqual([
-      { label: 'Take ours', top: '20px', isDim: false },
-      { label: 'Take ours', top: '140px', isDim: true }
+      { label: 'Take yours', top: '20px', isDim: false },
+      { label: 'Take yours', top: '140px', isDim: true }
     ])
   })
 

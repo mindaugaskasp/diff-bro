@@ -14,6 +14,7 @@ import ComparisonOutlet from './Comparison/ComparisonOutlet.vue'
 import { ReceivedBar } from './LAN/lanViews'
 import { listenToMain } from './WindowApi/listenToMain'
 import MenuBar from './AppMenu/MenuBar.vue'
+import { useNativeMenuView } from './AppMenu/useNativeMenuView'
 import TourLayer from './Onboarding/OnboardingTourLayer.vue'
 import SavedDiffs from './Sidebar/SavedDiffs.vue'
 import { seedFirstRunExamples } from './Onboarding/seedFirstRunExamples'
@@ -44,6 +45,7 @@ const { runFromMenu, runCli } = useCommands()
 useTabCycleKeys(runFromMenu)
 
 settings.initTheme()
+useNativeMenuView()
 listenToMain({ comparison: store, runFromMenu, runCli })
 usePasteShortcut(() => {
   void usePasteToCompareStore().request()

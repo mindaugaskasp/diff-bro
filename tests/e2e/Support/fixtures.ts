@@ -211,7 +211,7 @@ export async function openSettingsPage(page: Page, name: string): Promise<Locato
   return dialog
 }
 
-// Settings edits are a draft: Save writes them, and Close alone would drop them.
+// Settings edits are a draft: Save writes them, and Cancel alone would drop them.
 export async function saveSettings(page: Page): Promise<void> {
   const panel = page.locator('[data-tour="settings"]')
   const save = panel.locator(':scope > .dialog-actions .btn-primary')
@@ -259,7 +259,8 @@ export async function openMenu(
   ...[page, top, sub, leaf]: [Page, string, string, string?]
 ): Promise<void> {
   if (isNativeMenu()) {
-    await clickAppMenuItem(electronAppOf(page), leaf ?? sub)
+    // A View row is renamed by main a moment after the window changes.
+    await expect(() => clickAppMenuItem(electronAppOf(page), leaf ?? sub)).toPass({ timeout: 5000 })
     return
   }
   await page.locator('.menubar').getByRole('button', { name: top, exact: true }).click()

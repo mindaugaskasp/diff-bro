@@ -72,7 +72,7 @@ test('the toggle takes the tag word off both kinds of row, and puts it back', as
   test.setTimeout(120_000)
   await seedSnippet(page, 'Rollback runbook', ['ops'])
   await seedDiff(page, 'E2E tagged diff', ['ops'])
-  // Starred, so each row sits under Favorites: under its own tag's header a row leaves the tag out.
+  // Starred, so each row sits under Pinned: under its own tag's header a row leaves the tag out.
   const diffRow = page.locator('li.diff', { hasText: 'E2E tagged diff' })
   await diffRow.hover()
   await diffRow.locator('.star').click()

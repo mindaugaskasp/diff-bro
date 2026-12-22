@@ -257,6 +257,7 @@ describe('a sealed file that arrives', () => {
     await store.importShared()
     expect(vault.asked).toEqual([['importShared'], ['load', 'in-1']])
     expect(desk.restored).toEqual([{ left: 'l' }])
+    expect(desk.openedAs).toEqual([{ diffSaved: true, entryId: 'in-1', name: 'notes' }])
     expect(desk.notices).toEqual(['Opened "notes" from Ana — same expiry as on the sender.'])
   })
 

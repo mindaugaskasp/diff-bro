@@ -2,12 +2,20 @@ import type { MenuItemConstructorOptions } from 'electron'
 import { t } from '../Locale/t'
 import { MENU_ROWS } from './menuRows'
 
+type Send = (action: string) => void
+
+const searchRows = (send: Send): MenuItemConstructorOptions[] => [
+  MENU_ROWS.row(send, 'tools.search', null, 'tools-palette'),
+  { type: 'separator' }
+]
+
 // The Tools panel's groups and each tile's own name, so the menu and the panel agree.
-export function toolsMenu(send: (action: string) => void): MenuItemConstructorOptions {
+export function toolsMenu(send: Send): MenuItemConstructorOptions {
   const { labelledRow, group } = MENU_ROWS
   return {
     label: t('menu.tools.title'),
     submenu: [
+      ...searchRows(send),
       group('tools.encode', [
         labelledRow(send, t('tools.base64.name'), 'CmdOrCtrl+Shift+B', 'tools-base64'),
         labelledRow(send, t('tools.url.name'), null, 'tools-url')

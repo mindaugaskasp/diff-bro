@@ -15,6 +15,8 @@ export interface DiagramDiffView {
   readonly error: Ref<string>
   // Everything that differs, whatever part of it is drawn.
   readonly full: ShallowRef<DiagramDiff | null>
+  // The part of it the picture holds.
+  readonly drawn: ShallowRef<GraphDiff | null>
   readonly hiddenCount: Ref<number>
   readonly type: Ref<string>
 }
@@ -47,6 +49,7 @@ function drawInto(view: DiagramDiffView, graphs: [Graph, Graph], isFocused: bool
   const shown = isFocused ? focusDiff(full, 1) : { ...full, hiddenCount: 0 }
   const { source, beforeSource, afterSource, hiddenCount, type } = view
   Object.assign(view.full, { value: full })
+  Object.assign(view.drawn, { value: shown })
   hiddenCount.value = shown.hiddenCount
   type.value = after.type ?? ''
   source.value = unionSource(shown)
@@ -72,6 +75,7 @@ export function useDiagramDiff(store: Compared, readModel: DiagramDesk['model'])
     afterSource: ref(''),
     error: ref(''),
     full: shallowRef(null),
+    drawn: shallowRef(null),
     hiddenCount: ref(0),
     type: ref('')
   }

@@ -6,7 +6,8 @@
 .shot-dialog.out-of-shot {
   opacity: 0;
 }
-/* One height from the moment the dialog opens: the well gives room to a warning, the sheet never grows. */
+/* One height from the moment the dialog opens: the well gives room to a warning above the
+   status line, and the sheet never grows. */
 .shot-frame {
   flex: none;
   display: flex;

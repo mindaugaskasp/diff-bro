@@ -13,6 +13,7 @@ import {
   test,
   turnLanOff
 } from '../../Support/fixtures.ts'
+import { pickKeyAction } from '../../Support/keyRows.ts'
 
 // The record is written only once a sealed file is on disk, and must reach the store file.
 
@@ -85,7 +86,7 @@ test('removing a trusted key shows what has already been sealed for it', async (
 
     await showPanel(page, 'keys')
     const keysPanel = page.locator('.keys-panel')
-    await keysPanel.locator('li', { hasText: PEER }).getByRole('button', { name: 'Remove' }).click()
+    await pickKeyAction(page, keysPanel.locator('li', { hasText: PEER }), 'Remove…')
 
     const confirm = page.getByRole('dialog', { name: 'Remove trusted key?' })
     await expect(confirm).toBeVisible()
@@ -107,7 +108,7 @@ test('a cancelled seal leaves no record behind', async ({ app, page }) => {
 
   await showPanel(page, 'keys')
   const keysPanel = page.locator('.keys-panel')
-  await keysPanel.locator('li', { hasText: PEER }).getByRole('button', { name: 'Remove' }).click()
+  await pickKeyAction(page, keysPanel.locator('li', { hasText: PEER }), 'Remove…')
 
   const confirm = page.getByRole('dialog', { name: 'Remove trusted key?' })
   await expect(confirm).toBeVisible()

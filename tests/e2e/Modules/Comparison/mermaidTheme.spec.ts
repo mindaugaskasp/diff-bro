@@ -294,7 +294,7 @@ test('an Auto diagram redraws when the app theme flips', async ({ app, page }) =
   expect(darkInk).toBeGreaterThan(128)
 
   // CmdOrCtrl+D is a main-process accelerator a DOM key press never reaches.
-  await clickAppMenuItem(app, 'Toggle Light/Dark Theme')
+  await expect(() => clickAppMenuItem(app, 'Switch to Light Theme')).toPass()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
   await expectInkToSettle(viewer, (ink) => ink < 128)

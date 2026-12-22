@@ -47,6 +47,18 @@ function sectionsOf(...open: string[]): {
   }
 }
 
+interface Edges {
+  readonly left: number
+  readonly top: number
+  readonly bottom: number
+}
+
+function placeAt(element: HTMLElement, { left, top, bottom }: Edges): void {
+  Object.assign(element, {
+    ['getBoundingClientRect']: (): DOMRect => new DOMRect(left, top, 0, bottom - top)
+  })
+}
+
 const rowSlot = (scope: Readonly<Record<string, unknown>>): VNode =>
   h(
     'li',
@@ -103,12 +115,45 @@ describe('TagSection', () => {
     expect(mounted.findAll('.ts-children')).toEqual([])
   })
 
-  it('asks to manage a tag on a right click, from a nested one too', () => {
+  it('asks to manage a tag on a right click, from a nested one too, under its header', () => {
     const mounted = mountComponent(TAG_SECTION, { node: TREE, sections: sectionsOf('work') })
+    placeAt(mounted.find('button.ts-head'), { left: 0, top: 100, bottom: 126 })
+    placeAt(mounted.find('.ts-label'), { left: 14, top: 106, bottom: 120 })
     for (const head of mounted.findAll('button.ts-head')) {
       head.dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }))
     }
-    expect(mounted.emissions('manage')).toEqual([['work'], ['work/api']])
+    expect(mounted.emissions('manage')).toEqual([
+      [{ path: 'work', anchor: { left: 14, top: 100, bottom: 126 } }],
+      [{ path: 'work/api', anchor: { left: 0, top: 0, bottom: 0 } }]
+    ])
+  })
+
+  it('offers the same from a button on the header, opened under that button', () => {
+    const mounted = mountComponent(TAG_SECTION, { node: NESTED, sections: sectionsOf() })
+    const more = mounted.find('button.ts-more')
+    expect([more.className, more.getAttribute('aria-label'), more.dataset['tip']]).toEqual([
+      'row-btn ts-more',
+      'Manage tag',
+      'Manage tag'
+    ])
+    placeAt(mounted.find('button.ts-head'), { left: 0, top: 100, bottom: 126 })
+    placeAt(more, { left: 250, top: 103, bottom: 123 })
+    more.click()
+    expect(mounted.emissions('manage')).toEqual([
+      [{ path: 'work/api', anchor: { left: 250, top: 100, bottom: 126 } }]
+    ])
+    expect(mounted.find('button.ts-head').getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('keeps the button’s room on every header, so a count sits in one column', () => {
+    const plain = mountComponent(TAG_SECTION, { node: NESTED, sections: sectionsOf() })
+    const starred = mountComponent(TAG_SECTION, {
+      node: NESTED,
+      sections: sectionsOf(),
+      isStarred: true
+    })
+    for (const mounted of [plain, starred])
+      expect(mounted.root.querySelectorAll('.ts-head > .ts-more-room')).toHaveLength(1)
   })
 
   it('marks the starred section with a star, and offers it no managing', () => {
@@ -122,7 +167,20 @@ describe('TagSection', () => {
     mounted.find('button.ts-head').dispatchEvent(press)
     expect(press.defaultPrevented).toBe(true)
     expect(mounted.root.querySelectorAll('.ts-star')).toHaveLength(1)
-    expect(mounted.findAll('.ts-dot')).toEqual([])
+    expect(mounted.findAll('.ts-dot, .ts-more')).toEqual([])
+    expect(mounted.emissions('manage')).toEqual([])
+  })
+
+  it('offers the untagged section no managing either', () => {
+    const mounted = mountComponent(TAG_SECTION, {
+      node: NESTED,
+      sections: sectionsOf(),
+      isUntagged: true
+    })
+    mounted
+      .find('button.ts-head')
+      .dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }))
+    expect(mounted.findAll('.ts-more')).toEqual([])
     expect(mounted.emissions('manage')).toEqual([])
   })
 })

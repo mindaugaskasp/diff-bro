@@ -57,6 +57,9 @@ where the concept lives in this repo.
   (`src/Shared/Ui/Row/rowKind.ts`).
 - **Kind** — the short word on a row's second line naming its language or
   format ("Claude prompt", "Spreadsheet").
+- **Pinned** — a saved diff or snippet the reader starred: it leads its list, on
+  Home, in the Diffs and Snippets panels and on the Quick Look shelf. The act is
+  Pin and Unpin; the star is its mark, and the stored field is still `favorite`.
 - **Shelf** — Quick Look with nothing typed: Pinned, the three edited last, the
   tools used last, then the rest of the library and every tool, each folded
   (`src/Modules/QuickLook/Domain/shelfRows.ts`).

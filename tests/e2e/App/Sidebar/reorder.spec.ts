@@ -97,10 +97,7 @@ test('a plain snippet cannot be dropped among the favorites', async ({ page }) =
   const favorites = '.snippets-section .ts-head[data-path="★"] + .ts-rows > .row'
   const rows = page.locator(SNIPPETS)
   await rows.last().hover()
-  await rows
-    .last()
-    .getByRole('button', { name: /pin to top/i })
-    .click()
+  await rows.last().getByRole('button', { name: 'Pin', exact: true }).click()
   await expect(page.locator(favorites)).toHaveCount(1)
 
   const before = await names(page)

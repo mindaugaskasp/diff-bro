@@ -56,4 +56,11 @@ describe('SampleFileChips', () => {
     expect([tour.isRunning, tour.offer]).toEqual([false, false])
     expect(mounted.findAll('.sample-offer')).toEqual([])
   })
+
+  it('offers both as buttons, Skip the dismissive one, and no link', () => {
+    const mounted = mountComponent(SampleFileChips, { tour: offering() })
+    const classes = mounted.findAll('.so-actions button').map((button) => button.className)
+    expect(classes).toEqual(['btn btn-sm', 'btn btn-sm btn-ghost'])
+    expect(mounted.findAll('.link-btn')).toEqual([])
+  })
 })

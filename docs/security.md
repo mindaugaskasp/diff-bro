@@ -203,6 +203,9 @@ allows `vault` and `snippets` only, joins it to the data directory and calls
 `shell.showItemInFolder`. Any other name returns `unknown-store` and reveals
 nothing. What is selected is the encrypted store file, never a decrypted copy.
 
+Settings ▸ Storage and ▸ Logs, and the error report, carry the same name on a button. Each sends
+no path either: main opens the data folder or the log it already knows.
+
 ### Files the OS hands over
 
 An "Open with" launch is a second instance carrying paths and no verb. The paths

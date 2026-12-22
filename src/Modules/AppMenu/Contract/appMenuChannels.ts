@@ -1,4 +1,5 @@
 import { isPackagedChannel } from './IsPackagedChannel'
+import { noteMenuViewChannel } from './NoteMenuViewChannel'
 import { quitAppChannel } from './QuitAppChannel'
 import { reportIssueChannel } from './ReportIssueChannel'
 import { setLocaleChannel } from './SetLocaleChannel'
@@ -11,5 +12,6 @@ export const APP_MENU_CHANNELS = [
   isPackagedChannel,
   quitAppChannel,
   reportIssueChannel,
-  setLocaleChannel
+  setLocaleChannel,
+  noteMenuViewChannel
 ] as const

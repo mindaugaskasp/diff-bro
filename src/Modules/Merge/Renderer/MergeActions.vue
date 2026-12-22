@@ -45,6 +45,7 @@ const TAKES = [
     >
       {{ $t(taking.labelKey) }}
     </button>
+    <span class="divider" />
     <button
       class="btn btn-sm"
       :disabled="isDisabled"
@@ -63,3 +64,5 @@ const TAKES = [
     </button>
   </span>
 </template>
+
+<style scoped src="./Styles/MergeActions.css"></style>

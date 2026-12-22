@@ -81,7 +81,7 @@ describe('SavedDiffRow, a diff of your own', () => {
     expect(mounted.find('li.diff').className).toBe('diff')
     expect(mounted.find('.row-well').dataset['hue']).toBe('diff')
     expect(tipOf(mounted, '.row-well')).toBe('Plain text comparison')
-    expect(tipOf(mounted, '.star')).toBe('Pin to the top of the list')
+    expect(tipOf(mounted, '.star')).toBe('Pin')
     expect(mounted.findAll('.state-chip, .new-badge, .from')).toEqual([])
     expect(mounted.find('[aria-label="Share as sealed file"]')).not.toBeNull()
   })
@@ -113,11 +113,12 @@ describe('SavedDiffRow, a diff of your own', () => {
   it('stars and unstars itself', async () => {
     const mounted = mountRow({ favorite: true })
     expect(mounted.find('li.diff').classList.contains('favorite')).toBe(true)
-    expect(tipOf(mounted, '.star')).toBe('Remove from favorites')
+    expect(tipOf(mounted, '.star')).toBe('Unpin')
+    expect(mounted.find('.star').getAttribute('aria-label')).toBe('Unpin')
     mounted.find('.star').click()
     await mounted.settle()
     expect(useVaultStore().entries[0]?.favorite).toBe(false)
-    expect(mounted.find('.star').getAttribute('aria-label')).toBe('Favorite (pin to top)')
+    expect(mounted.find('.star').getAttribute('aria-label')).toBe('Pin')
   })
 
   it('asks to retag and share itself, and keeps Delete and the folder off the row', () => {

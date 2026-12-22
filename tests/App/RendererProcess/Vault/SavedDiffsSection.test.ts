@@ -119,7 +119,9 @@ describe('SavedDiffsSection', () => {
   it('asks to manage a tag from its branch', () => {
     const mounted = mountSection([savedDiffOf('work one', { tags: ['work'] })])
     mounted.find('.ts-head[data-path="work"]').dispatchEvent(new MouseEvent('contextmenu'))
-    expect(mounted.emissions('manageTag')).toEqual([['work']])
+    expect(mounted.emissions('manageTag')).toEqual([
+      [{ path: 'work', anchor: { left: 0, top: 0, bottom: 0 } }]
+    ])
   })
 
   it('puts the switch the panel hands it in place of its title, and leads with its own', () => {

@@ -46,7 +46,7 @@ export async function setTheme(page: Page, label: string): Promise<void> {
   const save = dialog.locator(':scope > .dialog-actions .btn-primary')
   if (await save.isEnabled()) await save.click()
   // Settings holds unsaved input, so Escape does not close it.
-  await dialog.locator(':scope > .dialog-actions').getByRole('button', { name: 'Close' }).click()
+  await dialog.locator(':scope > .dialog-actions').getByRole('button', { name: 'Cancel' }).click()
   await dialog.waitFor({ state: 'hidden' })
   // The toolbar eases back from its dialog-open state; a shot taken at once looks disabled.
   await page.waitForTimeout(400)

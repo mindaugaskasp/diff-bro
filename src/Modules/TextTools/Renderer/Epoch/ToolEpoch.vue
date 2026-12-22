@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { CopyText } from '../../../../Shared/Ports/CopyText'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
+import { t } from '../../../../Shared/Ui/Locale/t'
 import { epochRows } from '../../Domain/Epoch/epochRows'
 import type { EpochUnit } from '../../Domain/Epoch/EpochUnit'
 import { nowEpoch } from '../../Domain/Epoch/nowEpoch'
@@ -19,8 +20,8 @@ const props = withDefaults(defineProps<{ isCompact?: boolean; copyText: CopyText
 
 const TICK_MS = 1000
 const UNITS: { id: EpochUnit; label: string }[] = [
-  { id: 'seconds', label: 'seconds' },
-  { id: 'millis', label: 'millis' }
+  { id: 'seconds', label: t('toolEpoch.seconds') },
+  { id: 'millis', label: t('toolEpoch.milliseconds') }
 ]
 const ZONES: { id: TimeZone; label: string }[] = [
   { id: 'UTC', label: 'UTC' },

@@ -100,6 +100,16 @@ describe('SettingsDialog', () => {
     expect(useSettingsStore().quickLookCompact).toBe(false)
   })
 
+  it('says what Quick look-up is in one line, and what compact means under its switch', async () => {
+    const mounted = await mountOn('shortcuts')
+    expect(mounted.find('.settings-pane .dialog-note').textContent.trim()).toBe(
+      'A floating search for any snippet or saved diff. It works while Diff Bro is minimized.'
+    )
+    expect(mounted.find('.settings-pane .setting-toggle + .setting-note').textContent.trim()).toBe(
+      'Opens as the search field alone. ↓ shows the list.'
+    )
+  })
+
   it('moves to a page of another group from its own navigation', async () => {
     const mounted = await mountOn('appearance')
     buttonNamed('Email').click()
@@ -123,7 +133,7 @@ describe('SettingsDialog', () => {
     expect(useOnboardingStore().running?.id).toBe('core')
   })
 
-  it('saves a change, and closes from Close with nothing to ask', async () => {
+  it('saves a change, and closes from Cancel with nothing to ask', async () => {
     const mounted = await mountOn('storage')
     expect(buttonNamed('Save').disabled).toBe(true)
     await keepSessionOff(mounted)
@@ -131,15 +141,15 @@ describe('SettingsDialog', () => {
     buttonNamed('Save').click()
     await mounted.settle()
     expect(buttonNamed('Save').disabled).toBe(true)
-    buttonNamed('Close').click()
+    buttonNamed('Cancel').click()
     expect(useUiStore().showSettingsDialog).toBe(false)
   })
 
   it.each([
     [
-      'Close',
+      'Cancel',
       (): void => {
-        buttonNamed('Close').click()
+        buttonNamed('Cancel').click()
       }
     ],
     [

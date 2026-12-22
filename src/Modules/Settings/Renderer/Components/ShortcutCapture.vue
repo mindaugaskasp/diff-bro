@@ -19,26 +19,30 @@ const isDefault = computed(() => props.store.quickLookShortcut === props.desk.de
 </script>
 
 <template>
+  <span id="shortcut-capture-label" class="capture-label">{{ $t('shortcutCapture.label') }}</span>
   <div class="shortcut-capture">
     <button
       type="button"
       class="capture-field"
+      aria-labelledby="shortcut-capture-label shortcut-capture-value"
       :class="{ capturing: isCapturing }"
       @click="start"
       @keydown="onKeydown"
       @blur="stop"
     >
-      <span v-if="isCapturing" class="prompt">
+      <span v-if="isCapturing" id="shortcut-capture-value" class="capture-value prompt">
         {{ $t('shortcutCapture.pressAKeyCombination') }}
         <span class="esc">{{ $t('shortcutCapture.escToCancel') }}</span>
       </span>
-      <kbd v-else>{{ label }}</kbd>
+      <kbd v-else id="shortcut-capture-value" class="capture-value">{{ label }}</kbd>
     </button>
     <button v-if="!isDefault" type="button" class="btn btn-sm" @click="apply(desk.defaultShortcut)">
       {{ $t('shortcutCapture.reset') }}
     </button>
   </div>
-  <p v-if="verdict" class="capture-msg" :class="verdict.type">{{ $t(verdict.textKey) }}</p>
+  <p class="setting-note capture-note" :class="verdict?.type">
+    {{ $t(verdict ? verdict.textKey : 'shortcutCapture.how') }}
+  </p>
 </template>
 
 <style scoped src="../Styles/ShortcutCapture.css"></style>

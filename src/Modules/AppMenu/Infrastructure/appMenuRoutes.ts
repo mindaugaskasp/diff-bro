@@ -2,6 +2,7 @@ import { type Route, route } from '../../../Shared/Ipc/route'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { AppMenuPorts } from '../Application/AppMenuPorts'
 import { isPackagedChannel } from '../Contract/IsPackagedChannel'
+import { noteMenuViewChannel } from '../Contract/NoteMenuViewChannel'
 import { quitAppChannel } from '../Contract/QuitAppChannel'
 import { reportIssueChannel } from '../Contract/ReportIssueChannel'
 import { setLocaleChannel } from '../Contract/SetLocaleChannel'
@@ -26,6 +27,10 @@ export function appMenuRoutes(ports: AppMenuPorts): Route[] {
     route(isPackagedChannel, () => ok(ports.isPackaged())),
     route(setLocaleChannel, (locale) => {
       ports.setLocale(locale)
+      return ok(null)
+    }),
+    route(noteMenuViewChannel, (view) => {
+      ports.noteView(view)
       return ok(null)
     })
   ]

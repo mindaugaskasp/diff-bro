@@ -35,7 +35,7 @@ const rightDrop = useFileTextDrop((content, name, path) => {
             <span class="file-name" :title="store.pasteLeftFile.name"
               ><AppIcon name="file" /> {{ store.pasteLeftFile.name }}</span
             >
-            <button class="link" @click="store.clearPasteFile('left')">
+            <button class="btn btn-sm" @click="store.clearPasteFile('left')">
               {{ $t('pasteInput.useText') }}
             </button>
           </template>
@@ -50,7 +50,7 @@ const rightDrop = useFileTextDrop((content, name, path) => {
               :data-tip="$t('pasteInput.sideNameTipLeft')"
               :aria-label="$t('pasteInput.nameLeftSide')"
             />
-            <button class="link" @click="store.pastePickFile('left')">
+            <button class="btn btn-sm" @click="store.pastePickFile('left')">
               {{ $t('pasteInput.loadFile') }}
             </button>
           </template>
@@ -76,7 +76,7 @@ const rightDrop = useFileTextDrop((content, name, path) => {
             <span class="file-name" :title="store.pasteRightFile.name"
               ><AppIcon name="file" /> {{ store.pasteRightFile.name }}</span
             >
-            <button class="link" @click="store.clearPasteFile('right')">
+            <button class="btn btn-sm" @click="store.clearPasteFile('right')">
               {{ $t('pasteInput.useText') }}
             </button>
           </template>
@@ -91,7 +91,7 @@ const rightDrop = useFileTextDrop((content, name, path) => {
               :data-tip="$t('pasteInput.sideNameTipRight')"
               :aria-label="$t('pasteInput.nameRightSide')"
             />
-            <button class="link" @click="store.pastePickFile('right')">
+            <button class="btn btn-sm" @click="store.pastePickFile('right')">
               {{ $t('pasteInput.loadFile') }}
             </button>
           </template>

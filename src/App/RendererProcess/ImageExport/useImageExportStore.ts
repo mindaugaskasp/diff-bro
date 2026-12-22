@@ -10,6 +10,10 @@ export const useImageExportStore = createImageExportStore({
   comparison: () => photographedComparison(useDiffStore()),
   savedDiffs: {
     nameOf: (id) => useVaultStore().entries.find((entry) => entry.id === id)?.name ?? null,
+    isExpired: (id) =>
+      useVaultStore().entries.some(
+        (entry) => entry.id === id && entry.expiresAt !== null && entry.expiresAt <= Date.now()
+      ),
     load: async (id) => useVaultStore().load(id)
   },
   snippets: {

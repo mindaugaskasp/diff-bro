@@ -19,6 +19,7 @@ defineProps<{ moved: LockDiff }>()
       {{ $t('depsDiffViewer.askedFor') }}
       <span class="chg">{{ moved.directCount }}</span>
     </span>
+    <slot name="origin" />
     <span class="band-end">
       <span>{{ $t('count.packages', moved.rows.length) }}</span>
     </span>

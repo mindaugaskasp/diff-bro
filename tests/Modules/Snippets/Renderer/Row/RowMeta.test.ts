@@ -93,4 +93,18 @@ describe('RowMeta', () => {
     expect(texts(meta.findAll('.tag-word'))).toEqual(['work'])
     expect(meta.find('.tw-more').textContent).toBe('+1')
   })
+
+  it('fits its tags again when what the row adds changes', async () => {
+    const { store, pinia } = openTagWorld()
+    const props = { store, kindKey: 'snippetRow.diagram', tags: ['work', 'home'], added: 'Ana' }
+    const meta = mountComponent(RowMeta, props, { pinia })
+    layoutOf({
+      available: 100,
+      boxes: { '.tag-word': { left: 90, width: 30 }, '.tw-size': { left: 0, width: 14 } }
+    })
+    await meta.setProps({ added: 'Anastasia of the long name' })
+    await meta.settle()
+    expect(meta.findAll('.tag-word')).toEqual([])
+    expect(meta.find('.tw-more').textContent).toBe('+2')
+  })
 })

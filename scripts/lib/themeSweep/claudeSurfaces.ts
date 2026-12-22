@@ -70,6 +70,7 @@ const tagTree: Surface = {
     'section, hovered': ['.ts-head', HOVER_STEP, 'step', 'hover'],
     'section label, hovered': ['.ts-head', TEXT, 'text', 'hover'],
     'section count, hovered': ['.ts-head[aria-expanded="false"] .ts-count', TEXT, 'text', 'hover'],
+    'manage button, hovered': ['.ts-more', DIM, 'text', 'hover'],
     '# button': ['.hash-btn', DIM]
   }
 }

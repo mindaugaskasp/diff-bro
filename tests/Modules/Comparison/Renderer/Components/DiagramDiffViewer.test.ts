@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { type VNode, h } from 'vue'
 import type { Graph } from '../../../../../src/Modules/Comparison/Domain/Diagram/Graph'
 import DiagramDiffViewer from '../../../../../src/Modules/Comparison/Renderer/Components/DiagramDiffViewer.vue'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
@@ -46,7 +47,17 @@ const drawingWithNoWidth = async (): Promise<string> => Promise.resolve('<svg><g
 
 const textOf = (element: Element): string => element.textContent.replaceAll(/\s+/g, ' ').trim()
 
+const ORIGIN = { slots: { origin: (): VNode => h('i', { class: 'origin' }, 'from Ana') } }
+
 describe('DiagramDiffViewer', () => {
+  it('seats what the shell says of where the diff came from in its band, ahead of the band’s end', () => {
+    const { desk } = diagramDesk(modelOf(GRAPHS))
+    const viewer = mountComponent(DiagramDiffViewer, { desk }, ORIGIN)
+    expect(viewer.find('.status-band > .origin').nextElementSibling?.className).toContain(
+      'band-end'
+    )
+  })
+
   it('draws both revisions side by side, each at the width it was laid out for', async () => {
     const { desk } = diagramDesk(modelOf(GRAPHS))
     const viewer = mountComponent(DiagramDiffViewer, { desk })
@@ -167,5 +178,30 @@ describe('DiagramDiffViewer', () => {
     const viewer = mountComponent(DiagramDiffViewer, { desk: diagramDesk(modelOf(graphs)).desk })
     await viewer.settle()
     expect(viewer.find('.dg-hidden').textContent).toMatch(/unchanged hidden/)
+  })
+
+  it('rings the change stood on in the picture, and steps when a command asks', async () => {
+    const drawn =
+      '<svg viewBox="0 0 320 100"><g class="node" id="flowchart-a-0"></g>' +
+      '<g class="node" id="flowchart-b-1"></g><g class="node" id="flowchart-c-2"></g>' +
+      '<path data-edge="true" data-id="L_a_b_0"></path></svg>'
+    const opened = openDesk({ model: modelOf(GRAPHS), draw: async () => Promise.resolve(drawn) })
+    opened.store.receive('left', { name: 'a.mmd', path: '/a.mmd', content: 'before' })
+    opened.store.receive('right', { name: 'b.mmd', path: '/b.mmd', content: 'after' })
+    opened.store.setViewOption('renderSideBySide', false)
+    const viewer = mountComponent(DiagramDiffViewer, { desk: opened.desk })
+    const ringedIds = (): string[] =>
+      [...viewer.root.querySelectorAll('.dg-current')].map((part) => part.id)
+    await vi.waitFor(() => {
+      expect(ringedIds()).toEqual(['flowchart-c-2'])
+    })
+    expect(textOf(viewer.find('.status-band .change-place'))).toBe('Change 1 of 4')
+    opened.store.stepChange(1)
+    await viewer.settle()
+    expect(ringedIds()).toEqual(['flowchart-b-1'])
+    viewer.find('button[aria-label="Previous change (Shift+F7)"]').click()
+    viewer.find('button[aria-label="Previous change (Shift+F7)"]').click()
+    await viewer.settle()
+    expect(textOf(viewer.find('.status-band .change-place'))).toBe('Change 4 of 4')
   })
 })

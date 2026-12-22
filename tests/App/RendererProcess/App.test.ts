@@ -6,9 +6,11 @@ import { useImageExportStore } from '../../../src/App/RendererProcess/ImageExpor
 import { useMergeStore } from '../../../src/App/RendererProcess/Merge/useMergeStore'
 import { useSettingsStore } from '../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useTabsStore } from '../../../src/App/RendererProcess/Tabs/useTabsStore'
+import { useVaultStore } from '../../../src/App/RendererProcess/Vault/useVaultStore'
 import { useUiStore } from '../../../src/App/RendererProcess/Window/useUiStore'
 import { monaco } from '../../Characterisation/Editor/fakeMonaco'
 import { mountComponent } from '../../Shared/Ui/mountComponent'
+import { savedDiffOf } from './Vault/savedDiffOf'
 import { scrollingRows, stopScrollingRows } from './Vault/sectionHarness'
 import { answeringApi } from './Window/answeringApi'
 
@@ -98,6 +100,24 @@ const streamedSide = (name: string): Side => ({
   path: `/${name}`,
   size: 1
 })
+const STREAM = {
+  token: 'one',
+  runs: Int32Array.from([1, 0, 1, 0, 1, 0, 1, 1, 1, 1]),
+  additions: 1,
+  deletions: 1,
+  isApproximate: false,
+  leftLines: 2,
+  rightLines: 2,
+  isTruncated: false,
+  maxLines: 2_000_000
+}
+
+// The tab in front becomes a saved diff that Ana sent.
+function receiveOpenDiff(): void {
+  useVaultStore().entries = [savedDiffOf('r1', { from: 'Ana' })]
+  Object.assign(useTabsStore().activeTab ?? {}, { entryId: 'r1' })
+}
+
 const workbook = (name: string): Side => ({ kind: 'spreadsheet', name, sheets: [] })
 const lockfile = (version: string): Side => text('package-lock.json', LOCK(version))
 
@@ -209,6 +229,30 @@ describe('App, the comparison', () => {
     const mounted = await mountApp()
     await compare(mounted, streamedSide('a.log'), streamedSide('b.log'))
     expect(hasShown(mounted, '.stream-viewer')).toBe(true)
+  })
+
+  it('names who sent a received diff in the band under it, and no one under your own', async () => {
+    const mounted = await mountApp()
+    await compare(mounted, text('a.txt', 'a'), text('b.txt', 'b'))
+    useDiffStore().showStats({ additions: 1, deletions: 1 })
+    await mounted.settle()
+    expect(hasShown(mounted, '.status-band')).toBe(true)
+    expect(hasShown(mounted, '.received-sender')).toBe(false)
+    receiveOpenDiff()
+    await mounted.settle()
+    expect(mounted.find('.status-band .received-sender').textContent).toBe('from Ana')
+  })
+
+  it('names the sender under a received diff that is streamed too', async () => {
+    const mounted = await mountApp({
+      openStream: async () => Promise.resolve({ ok: true, value: STREAM }),
+      streamedLines: async () => Promise.resolve({ ok: true, value: [] }),
+      closeStream: async () => Promise.resolve({ ok: true, value: null })
+    })
+    receiveOpenDiff()
+    await compare(mounted, streamedSide('a.log'), streamedSide('b.log'))
+    await mounted.settle()
+    expect(mounted.find('.status-band .received-sender').textContent).toBe('from Ana')
   })
 
   it('compares two workbooks as grids, with the panes named over the grid', async () => {

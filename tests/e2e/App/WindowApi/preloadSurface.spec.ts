@@ -68,6 +68,7 @@ const FUNCTIONS = [
   'logDirGet',
   'logDirReset',
   'logError',
+  'noteMenuView',
   'mailHandoff',
   'onAppUpdated',
   'onCliCommand',

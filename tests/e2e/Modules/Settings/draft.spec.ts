@@ -22,7 +22,7 @@ const actionNamed = (page: Page, name: string): Locator =>
 
 const WAYS_OUT: readonly (readonly [string, (page: Page) => Promise<void>])[] = [
   ['Escape', (page): Promise<void> => page.keyboard.press('Escape')],
-  ['Close', (page): Promise<void> => actionNamed(page, 'Close').click()],
+  ['Cancel', (page): Promise<void> => actionNamed(page, 'Cancel').click()],
   [
     'the X',
     (page): Promise<void> =>
@@ -44,6 +44,17 @@ for (const [way, leave] of WAYS_OUT) {
     await expect(actionNamed(page, 'Save')).toBeDisabled()
   })
 }
+
+test('the footer says Cancel beside Save, and the X still says Close', async ({ page }) => {
+  await openSettingsPage(page, 'Behaviour')
+  await rowTags(page).uncheck()
+  const dialog = settingsDialog(page)
+  await expect(dialog.locator(':scope > .dialog-actions button')).toHaveText(['Cancel', 'Save'])
+  await expect(dialog.locator(':scope > .dialog-header .dialog-close')).toHaveAttribute(
+    'aria-label',
+    'Close'
+  )
+})
 
 test('a theme previews live, and Escape puts the saved one back', async ({ page }) => {
   await openSettings(page)

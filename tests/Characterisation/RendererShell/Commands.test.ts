@@ -57,7 +57,7 @@ describe('the registry covers every surface that dispatches into it', () => {
   it('names its actions for a caller to check against', () => {
     expect(commandActions()).toContain('open-left')
     expect(new Set(commandActions()).size).toBe(commandActions().length)
-    expect(commandActions()).toHaveLength(61)
+    expect(commandActions()).toHaveLength(62)
   })
 
   it('runs every action without reaching for a store it was not given', async () => {
@@ -155,6 +155,13 @@ describe('an action that opens something', () => {
     runCommand('command-palette', stores)
     expect(fieldOf('ui', 'paletteScope')).toBe('all')
     expect(fieldOf('ui', 'showCommandPalette')).toBe(true)
+  })
+
+  it('opens the palette on its tools alone, counting no tool as used', () => {
+    const shell = uiShelf()
+    runCommand('tools-palette', { ...stores, ui: shell })
+    expect([shell.paletteScope, shell.showCommandPalette]).toEqual(['tools', true])
+    expect(fieldOf('settings', 'noteToolUsed')).not.toHaveBeenCalled()
   })
 
   it('reopens the real palette at full scope after a tools-scoped one', () => {
@@ -330,8 +337,16 @@ describe('guards a hidden control would not enforce', () => {
     expect(fieldOf('diff', 'stepChange')).toHaveBeenNthCalledWith(2, -1)
   })
 
-  it('steps through no changes of another viewer, or under the merge view', () => {
-    Reflect.set(stores['diff'] ?? {}, 'kind', 'tree')
+  it('steps through the changes of a tree, a diagram and a grid alike', () => {
+    for (const kind of ['tree', 'diagram', 'spreadsheet']) {
+      Reflect.set(stores['diff'] ?? {}, 'kind', kind)
+      runCommand('next-change', stores)
+    }
+    expect(fieldOf('diff', 'stepChange')).toHaveBeenCalledTimes(3)
+  })
+
+  it('steps through no changes of a streamed comparison, or under the merge view', () => {
+    Reflect.set(stores['diff'] ?? {}, 'kind', 'streamed')
     runCommand('next-change', stores)
     Reflect.set(stores['diff'] ?? {}, 'kind', 'text')
     Reflect.set(stores['merge'] ?? {}, 'isOpen', true)

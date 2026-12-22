@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
-import { type Ref, h } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { type Ref, h, ref } from 'vue'
 import type { WireSheet } from '../../../../../src/Modules/Spreadsheet/Contract/WireSheetSchema'
 import SpreadsheetDiffViewer from '../../../../../src/Modules/Spreadsheet/Renderer/Components/SpreadsheetDiffViewer.vue'
 import type { GridViewerDesk } from '../../../../../src/Modules/Spreadsheet/Renderer/GridViewerDesk'
+import type { ChangeStepRequest } from '../../../../../src/Shared/Ports/ChangeStepRequest'
 import { mountComponent } from '../../../../Shared/Ui/mountComponent'
 
 interface Grids {
@@ -15,6 +16,7 @@ interface Desk extends GridViewerDesk {
   readonly captured: Ref<Element | null>[]
   readonly cleared: number[]
   readonly exported: { count: number; text: string }[]
+  readonly asked: Ref<ChangeStepRequest | null>
 }
 
 function deskShowing(left: readonly unknown[], right: readonly unknown[]): Desk {
@@ -22,6 +24,8 @@ function deskShowing(left: readonly unknown[], right: readonly unknown[]): Desk 
     captured: [],
     cleared: [],
     exported: [],
+    asked: ref(null),
+    stepRequest: () => desk.asked.value,
     grids: () => ({ left, right }),
     zoom: () => 1.5,
     captureRegion: (box) => {
@@ -62,13 +66,44 @@ const NOTES: WireSheet = { name: 'Notes', rows: [['hello']] }
 const PRICE: WireSheet = { name: 'Price', rows: [['Tea', 1]] }
 const PRICE_DRIFTED: WireSheet = { name: 'Price', rows: [['Tea', 1.004]] }
 
+const STOCK: WireSheet = {
+  name: 'Stock',
+  rows: [
+    ['id', 'qty', 'bin'],
+    ['a', 1, 'x'],
+    ['b', 2, 'y']
+  ]
+}
+const STOCK_EDITED: WireSheet = {
+  name: 'Stock',
+  rows: [
+    ['id', 'qty', 'bin'],
+    ['a', 1, 'x'],
+    ['b', 5, 'q'],
+    ['c', 9, 'r']
+  ]
+}
+
+const tallSheet = (drift: number): WireSheet => ({
+  name: 'Tall',
+  rows: Array.from({ length: 500 }, (_unused, row) => [
+    `id-${String(row)}`,
+    row === 3 || row === 450 ? row + drift : row
+  ])
+})
+
 type Viewer = ReturnType<typeof mountComponent<typeof SpreadsheetDiffViewer>>
 
 async function viewerOf(desk: Desk): Promise<Viewer> {
   const mounted = mountComponent(
     SpreadsheetDiffViewer,
     { desk },
-    { slots: { labels: () => h('span', { class: 'names' }, 'left ↔ right') } }
+    {
+      slots: {
+        labels: () => h('span', { class: 'names' }, 'left ↔ right'),
+        origin: () => h('i', { class: 'origin' }, 'from Ana')
+      }
+    }
   )
   await mounted.settle()
   return mounted
@@ -87,6 +122,20 @@ const cellsShown = (root: HTMLElement, side: number): string[] =>
     cell.textContent.trim()
   )
 
+const shownCells = vi.fn()
+
+beforeEach(() => {
+  shownCells.mockClear()
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    value: shownCells
+  })
+})
+
+afterEach(() => {
+  Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+})
+
 describe('SpreadsheetDiffViewer', () => {
   it('draws both grids of the first sheet in one box, offered for the picture', async () => {
     const desk = deskShowing([LEDGER], [LEDGER_EDITED])
@@ -97,6 +146,7 @@ describe('SpreadsheetDiffViewer', () => {
     expect(box?.getAttribute('style')).toContain('--grid-row-h: 36px')
     expect(root.querySelectorAll('table.grid')).toHaveLength(2)
     expect(root.querySelector('.names')?.textContent).toBe('left ↔ right')
+    expect(root.querySelector('.status-band > .origin + .band-end')).not.toBeNull()
     expect(cellsShown(root, 1)).toContain('500.004')
   })
 
@@ -208,5 +258,52 @@ describe('SpreadsheetDiffViewer', () => {
     expect(root.querySelector('.grids')).toBeNull()
     expect(root.querySelectorAll('[role="tab"]')).toHaveLength(0)
     expect(root.querySelector('.status-band')?.textContent).toContain('0 rows')
+  })
+
+  it('stands on the first change, ringed in both grids, and steps on by the arrows', async () => {
+    const viewer = await viewerOf(deskShowing([STOCK], [STOCK_EDITED]))
+    const ringedTexts = (): string[] =>
+      [...viewer.root.querySelectorAll('td.cell-current')].map((cell) => cell.textContent.trim())
+    expect(viewer.find('.change-place').textContent).toBe('Change 1 of 3')
+    expect(ringedTexts()).toEqual(['2', '5'])
+    viewer.find('button[aria-label="Next change (F7)"]').click()
+    await viewer.settle()
+    expect(viewer.find('.change-place').textContent).toBe('Change 2 of 3')
+    expect(ringedTexts()).toEqual(['y', 'q'])
+    viewer.find('button[aria-label="Next change (F7)"]').click()
+    await viewer.settle()
+    expect(ringedTexts()).toEqual([])
+    expect(viewer.findAll('tr.current')).toHaveLength(2)
+    viewer.find('button[aria-label="Next change (F7)"]').click()
+    await viewer.settle()
+    expect(viewer.find('.change-place').textContent).toBe('Change 1 of 3')
+  })
+
+  it('steps when a command asks, scrolling to the row and then to the cell', async () => {
+    const desk = deskShowing([tallSheet(0)], [tallSheet(1)])
+    const viewer = await viewerOf(desk)
+    Object.defineProperty(viewer.find('.grids'), 'clientHeight', { value: 360 })
+    desk.asked.value = { delta: -1 }
+    await viewer.settle()
+    expect(viewer.find('.change-place').textContent).toBe('Change 2 of 2')
+    expect(viewer.find('.grids').scrollTop).toBeGreaterThan(400 * 36)
+    const rightCell = [...viewer.root.querySelectorAll('td.cell-current')].at(-1)
+    expect(rightCell?.textContent.trim()).toBe('451')
+    expect(shownCells.mock.contexts).toEqual([rightCell])
+    expect(shownCells).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' })
+  })
+
+  it('starts from the first change of another sheet', async () => {
+    const viewer = await viewerOf(deskShowing([STOCK, PRICE], [STOCK_EDITED, PRICE_DRIFTED]))
+    viewer.find('button[aria-label="Next change (F7)"]').click()
+    await viewer.settle()
+    viewer.findAll('.sheet-tabs .tab')[1]?.click()
+    await viewer.settle()
+    expect(viewer.find('.change-place').textContent).toBe('Change 1 of 1')
+  })
+
+  it('shows no arrows when nothing differs', async () => {
+    const { root } = await viewerOf(deskShowing([NOTES], [NOTES]))
+    expect(root.querySelector('.change-steps')).toBeNull()
   })
 })

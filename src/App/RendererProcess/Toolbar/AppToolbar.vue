@@ -121,7 +121,7 @@ const paste = computed(() => (isComparing.value ? pasteAction(actionState.value)
       </div>
       <span class="divider" />
       <div id="toolbar-doc-actions" class="group doc-actions" />
-      <ToolbarOverflow v-if="isComparing" :state="actionState" />
+      <ToolbarOverflow v-if="isComparing && !merge.isOpen" :state="actionState" />
       <NotificationBell />
       <button
         v-if="isMac"

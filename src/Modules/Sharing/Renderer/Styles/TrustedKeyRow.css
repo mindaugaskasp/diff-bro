@@ -1,8 +1,7 @@
 .key {
-  position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   padding: 6px 8px;
   border-bottom: 1px solid var(--border);
 }
@@ -10,19 +9,9 @@
 .key:focus-within {
   background: var(--row-hover);
 }
-/* Overlaid, not reflowed: the fingerprint keeps the row's whole width. */
-.key-acts {
-  position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
-  display: inline-flex;
-  align-items: center;
-  background: var(--row-hover);
-  opacity: 0;
-}
-.key:hover .key-acts,
-.key:focus-within .key-acts {
-  opacity: 1;
+.key-mark {
+  width: 34px;
+  height: 34px;
 }
 .key:last-child {
   border-bottom: none;
@@ -120,8 +109,10 @@
   text-decoration: underline dotted;
   text-underline-offset: 3px;
 }
-/* Wrapped, never cut: the fingerprint is what a reader checks a key against. */
+/* Wrapped, never cut: two lines of four groups, as on the card above. */
 .fp {
+  max-width: 19ch;
+  line-height: 1.5;
   font-family: var(--font-mono);
   font-size: var(--font-xs);
   color: var(--text-hint);
@@ -138,18 +129,4 @@
 }
 .inline-edit:focus {
   outline: none;
-}
-.icon {
-  background: none;
-  border: none;
-  color: var(--text-dim);
-  cursor: pointer;
-  font-size: var(--font-lg);
-  padding: 2px 6px;
-}
-.icon:hover {
-  color: var(--text);
-}
-.icon.delete:hover {
-  color: var(--danger-bg);
 }
