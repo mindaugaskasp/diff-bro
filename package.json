@@ -1,6 +1,6 @@
 {
   "name": "diffbro",
-  "version": "0.28.2",
+  "version": "0.29.0",
   "description": "Desktop file diff viewer with GitHub-style rendering",
   "main": "./build/main/index.js",
   "author": "Mindaugas",
