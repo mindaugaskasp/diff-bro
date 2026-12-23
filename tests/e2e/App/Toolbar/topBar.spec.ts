@@ -7,7 +7,7 @@ async function newComparison(page: Page): Promise<void> {
     .locator('.diff-tabs')
     .getByRole('button', { name: 'New comparison', exact: true })
     .click()
-  await page.locator('.start-surface').getByRole('button', { name: 'Pasted text' }).click()
+  await page.locator('.start-surface').getByRole('button', { name: 'Paste mode' }).click()
 }
 
 test('the start screen draws no comparison controls, and the band keeps its height', async ({
@@ -17,7 +17,7 @@ test('the start screen draws no comparison controls, and the band keeps its heig
   await expect(page.locator('.start-surface')).toBeVisible()
   await expect(page.locator('.toolbar [data-action]')).toHaveCount(0)
   await expect(page.locator('.toolbar').getByRole('button', { name: 'View' })).toHaveCount(0)
-  await page.locator('.start-surface').getByRole('button', { name: 'Pasted text' }).click()
+  await page.locator('.start-surface').getByRole('button', { name: 'Paste mode' }).click()
   await expect(page.locator('.toolbar [data-action="save"]')).toBeVisible()
   expect((await boxOf(page.locator('.topbar'))).height).toBe(before.height)
 })

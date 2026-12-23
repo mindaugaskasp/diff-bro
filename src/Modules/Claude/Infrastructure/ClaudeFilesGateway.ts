@@ -51,18 +51,17 @@ export class ClaudeFilesGateway implements ClaudeFiles {
 
   public logActivity({ when, tool, touched }: Logged): void {
     const line = JSON.stringify({ at: when, tool, item: touched })
-    appendFileSync(this.paths().activity, `${line}\n`, { mode: OWNER_ONLY })
+    const path = this.paths().activity
+    appendFileSync(path, `${line}\n`, { mode: OWNER_ONLY })
+    if (statSync(path).size > ACTIVITY_TRIM_BYTES) this.keepOnly(path, this.latest(path))
   }
 
   // The last two hundred, newest first. A log that has grown long is trimmed
-  // down to them on the way.
+  // down to them on the way, as it is on every append.
   public activity(): Logged[] {
     const path = this.paths().activity
-    const kept = this.entries(path).slice(-ACTIVITY_SHOWN)
-    if (kept.length > 0 && statSync(path).size > ACTIVITY_TRIM_BYTES) {
-      const text = kept.map((entry) => `${JSON.stringify(entry)}\n`).join('')
-      writeFileSync(path, text, { mode: OWNER_ONLY })
-    }
+    const kept = this.latest(path)
+    if (kept.length > 0 && statSync(path).size > ACTIVITY_TRIM_BYTES) this.keepOnly(path, kept)
     return kept.map(loggedOf).toReversed()
   }
 
@@ -70,10 +69,18 @@ export class ClaudeFilesGateway implements ClaudeFiles {
     rmSync(this.paths().activity, { force: true })
   }
 
-  private entries(path: string): Fields[] {
+  private keepOnly(path: string, kept: readonly Fields[]): void {
+    const text = kept.map((entry) => `${JSON.stringify(entry)}\n`).join('')
+    writeFileSync(path, text, { mode: OWNER_ONLY })
+  }
+
+  private latest(path: string): Fields[] {
     try {
       const lines = readFileSync(path, 'utf8').split('\n')
-      return lines.filter((line) => line !== '').flatMap(parsedLine)
+      return lines
+        .filter((line) => line !== '')
+        .flatMap(parsedLine)
+        .slice(-ACTIVITY_SHOWN)
     } catch {
       return []
     }

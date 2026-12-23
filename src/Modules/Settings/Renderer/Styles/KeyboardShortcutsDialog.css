@@ -3,9 +3,6 @@
   background: var(--field-face);
   border-color: var(--field-edge);
 }
-.field-search:focus-within {
-  border-color: var(--accent);
-}
 /* Two columns while each has 240px: one below a 560px dialog. */
 .groups {
   columns: 2 240px;
@@ -28,7 +25,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .group ul {
   list-style: none;

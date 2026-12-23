@@ -63,5 +63,5 @@ h4:not(:first-child) {
 .cli-list dd {
   margin: 0;
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }

@@ -101,6 +101,7 @@ describe('composePreload', () => {
       'exportText',
       'openStream',
       'pickComparedFile',
+      'pickComparedPair',
       'readComparedFile',
       'streamedLines',
       'captureImage',

@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -42,6 +42,18 @@ describe('ClaudeFilesGateway', () => {
     ])
     files.clearActivity()
     expect(files.activity()).toEqual([])
+  })
+
+  it('trims a long log as it is appended to, with nobody reading it', () => {
+    const path = join(root, 'claude-activity.jsonl')
+    const line = `${JSON.stringify({ at: 1, tool: 'list_snippets'.repeat(40), item: null })}\n`
+    writeFileSync(path, line.repeat(600))
+    files.logActivity({ when: 2, tool: 'get_snippet', touched: 'Fix' })
+    const lines = readFileSync(path, 'utf8').trimEnd().split('\n')
+    expect([lines.length, lines.at(-1)]).toEqual([
+      200,
+      JSON.stringify({ at: 2, tool: 'get_snippet', item: 'Fix' })
+    ])
   })
 
   it('skips a logged line that is not an entry', () => {

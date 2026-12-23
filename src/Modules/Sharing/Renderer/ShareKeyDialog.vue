@@ -73,12 +73,14 @@ const close = (): void => {
         spellcheck="false"
         :class="{ invalid: isRefused }"
         :aria-invalid="isRefused"
+        aria-describedby="share-key-name-hint"
         :placeholder="$t('share.keyDialog.eGAliceLaptop')"
         @input="onInput"
         @keydown.enter="isNameTouched = true"
       />
     </label>
     <KeyNameHint
+      hint-id="share-key-name-hint"
       :count="count"
       :message="isNameTouched || problem !== 'empty' ? message : ''"
       :is-invalid="isRefused"
@@ -92,6 +94,9 @@ const close = (): void => {
     </i18n-t>
 
     <template #actions>
+      <button type="button" class="btn btn-ghost" @click="close">
+        {{ $t('common.cancel') }}
+      </button>
       <button
         class="btn"
         :disabled="isBusy"

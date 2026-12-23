@@ -2,6 +2,7 @@ import { FRAME_LIMITS } from '../../Domain/Frame/frameLimits'
 import type { Header } from '../../Domain/Frame/Header'
 import { isValidHeader } from '../../Domain/Frame/isValidHeader'
 import type { Frame } from '../../Application/Ports/Frame'
+import type { BufferBudget } from './bufferBudget'
 
 interface Pending {
   readonly header: Header
@@ -19,7 +20,16 @@ export interface FrameReader {
   // The frames a chunk completed. Throws for bytes that are not a frame it takes.
   readonly push: (chunk: Buffer) => Frame[]
   readonly isMidFrame: () => boolean
+  // Gives back what a frame cut short was holding of the budget.
+  readonly release: () => void
 }
+
+interface Gate {
+  readonly isAccepted: (header: Header) => boolean
+  readonly budget: BufferBudget
+}
+
+const UNMETERED: BufferBudget = { isGranted: () => true, release: () => undefined }
 
 const LENGTH_BYTES = 4
 const LENGTHS_BYTES = LENGTH_BYTES * 2
@@ -56,9 +66,9 @@ function headerBytes(state: State): Buffer | null {
   return joinedTo(state, LENGTHS_BYTES + headerLength)
 }
 
-// The sender is asked about, and the body's length checked against the cap,
-// before a byte of the body is kept.
-function headOf(state: State, isAccepted: (header: Header) => boolean): Pending | null {
+// The sender is asked about, the body's length checked against the cap and
+// its bytes taken from the budget, before a byte of the body is kept.
+function headOf(state: State, { isAccepted, budget }: Gate): Pending | null {
   const head = headerBytes(state)
   if (!head) return null
   const bodyStart = LENGTHS_BYTES + head.readUInt32BE(0)
@@ -66,6 +76,7 @@ function headOf(state: State, isAccepted: (header: Header) => boolean): Pending 
   if (!isAccepted(header)) throw new Error('not-accepted')
   const bodyLength = head.readUInt32BE(bodyStart - LENGTH_BYTES)
   if (bodyLength > bodyLimitOf(header)) throw new Error('frame-too-large')
+  if (!budget.isGranted(bodyLength)) throw new Error('buffer-full')
   return { header, bodyStart, end: bodyStart + bodyLength }
 }
 
@@ -74,32 +85,39 @@ function frameFrom(bytes: Buffer, { header, bodyStart, end }: Pending): Frame {
   return { header, body: end > bodyStart ? Buffer.from(bytes.subarray(bodyStart, end)) : null }
 }
 
-function takenFrame(state: State, isAccepted: (header: Header) => boolean): Frame | null {
-  const pending = state.pending ?? headOf(state, isAccepted)
+const heldBy = (pending: Pending): number => pending.end - pending.bodyStart
+
+function takenFrame(state: State, gate: Gate): Frame | null {
+  const pending = state.pending ?? headOf(state, gate)
   Object.assign(state, { pending })
   const bytes = pending && joinedTo(state, pending.end)
   if (!bytes) return null
   const rest = bytes.subarray(pending.end)
   Object.assign(state, { chunks: rest.length > 0 ? [rest] : [], size: rest.length, pending: null })
+  gate.budget.release(heldBy(pending))
   return frameFrom(bytes, pending)
 }
 
-export function frameReader(isAccepted: (header: Header) => boolean = () => true): FrameReader {
+export function frameReader(
+  isAccepted: Gate['isAccepted'] = () => true,
+  budget: BufferBudget = UNMETERED
+): FrameReader {
   const state: State = { chunks: [], size: 0, pending: null }
+  const gate = { isAccepted, budget }
   return {
     push: (chunk): Frame[] => {
       state.chunks.push(chunk)
       state.size += chunk.length
       const frames: Frame[] = []
-      for (
-        let frame = takenFrame(state, isAccepted);
-        frame;
-        frame = takenFrame(state, isAccepted)
-      ) {
+      for (let frame = takenFrame(state, gate); frame; frame = takenFrame(state, gate)) {
         frames.push(frame)
       }
       return frames
     },
-    isMidFrame: () => state.size > 0
+    isMidFrame: () => state.size > 0,
+    release: (): void => {
+      if (state.pending) budget.release(heldBy(state.pending))
+      state.pending = null
+    }
   }
 }

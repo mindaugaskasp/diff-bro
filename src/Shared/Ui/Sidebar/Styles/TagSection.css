@@ -26,7 +26,6 @@
   color: var(--text);
 }
 .ts-head:focus-visible {
-  outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
 }
 .ts-chev {
@@ -49,7 +48,7 @@
 }
 .ts-star {
   flex: none;
-  color: var(--favorite);
+  color: var(--pin-ink);
 }
 .ts-dot {
   flex: none;
@@ -94,7 +93,7 @@
   color: var(--text);
 }
 .ts-more:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
 }
 .ts-rows,
 .ts-children {
@@ -107,4 +106,9 @@
 .ts-rows > :deep(.row),
 .ts-rows > :deep(.diff) {
   padding-left: calc((var(--depth) - 1) * var(--space-4));
+}
+/* One height for every row, so a gap can stand in for the rows not drawn. */
+.ts-rows > :deep(.row),
+.ts-rows > :deep(.diff) {
+  height: var(--row-h-2);
 }

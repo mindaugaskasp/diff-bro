@@ -33,11 +33,6 @@ h4:not(:first-child) {
   height: var(--control-h);
   padding-block: 0;
 }
-.field input:focus,
-.field textarea:focus {
-  outline: none;
-  border-color: var(--accent);
-}
 .field textarea {
   resize: vertical;
   min-height: 44px;

@@ -13,7 +13,7 @@ const nextTours = computed(() =>
 </script>
 
 <template>
-  <div v-if="card" class="tour-done" role="status" :data-tour-done="tourId">
+  <div v-if="card" class="tour-done coach-card" role="status" :data-tour-done="tourId">
     <div class="td-head">
       <p class="td-title">{{ $t(card.titleKey) }}</p>
       <button

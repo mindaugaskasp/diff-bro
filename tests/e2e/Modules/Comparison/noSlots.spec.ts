@@ -106,12 +106,12 @@ test('the start is a prompt and three tiles; the waiting pane labels the loaded 
   page
 }) => {
   const start = page.locator('.start-surface')
-  await expect(start.getByRole('button')).toHaveText(['Two files', 'Pasted text', 'New snippet'])
+  await expect(start.getByRole('button')).toHaveText(['Two files', 'Paste mode', 'New snippet'])
   await expect(start.locator('.tile .glyph-well')).toHaveCount(3)
   await expect(start.locator('kbd, .start-formats')).toHaveCount(0)
 
   await openSide(app, page, 'left', file('alpha.txt', 'one\n'))
-  await expect(page.locator('.wait-actions .btn')).toHaveText(['Choose file', 'Compare with text'])
+  await expect(page.locator('.wait-actions .btn')).toHaveText(['Choose file', 'Paste mode'])
   await expect(paneLabel(page, 'left')).toHaveText('alpha.txt')
   await expect(paneLabel(page, 'right')).toHaveCount(0)
   expect(await halfOf(page, paneLabel(page, 'left'))).toBe('left')

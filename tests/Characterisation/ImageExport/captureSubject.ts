@@ -189,12 +189,26 @@ function stripsOf(rows: Uint8Array, { width, height }: Size): number[] {
   return strips
 }
 
-const keptOf = ({ width, height, scaleFactor, strips }: Kept): Kept => ({
-  width,
-  height,
-  scaleFactor,
-  strips
-})
+// The clipboard takes a picture as its PNG, so what was copied is read back off it.
+interface Copied {
+  readonly held: Readonly<Record<string, Blob>>
+}
+
+// Called with `new`, as Electron's ClipboardItem is.
+function copiedPicture(held: Copied['held']): Copied {
+  return { held }
+}
+
+function keptFromPng(png = ''): Kept {
+  const [, width, height, scaleFactor, strips = ''] =
+    /^PNG (\d+)x(\d+)@(\d+) strips (.*)$/.exec(png) ?? []
+  return {
+    width: Number(width),
+    height: Number(height),
+    scaleFactor: Number(scaleFactor),
+    strips: strips.split(',').map(Number)
+  }
+}
 
 const pageWindow = {
   ['getContentSize']: (): [number, number] => world.studio.contentSize,
@@ -242,9 +256,10 @@ vi.mock('electron', () => ({
     // Main now finds the asking window among those open, by its page.
     ['getAllWindows']: (): object[] => (world.studio.hasWindow ? [pageWindow] : [])
   },
+  ['ClipboardItem']: copiedPicture,
   clipboard: {
-    ['writeImage']: (picture: Kept): void => {
-      world.studio.copied.push(keptOf(picture))
+    write: async ([copied]: Copied[]): Promise<void> => {
+      world.studio.copied.push(keptFromPng(await copied?.held['image/png']?.text()))
     }
   },
   dialog: {

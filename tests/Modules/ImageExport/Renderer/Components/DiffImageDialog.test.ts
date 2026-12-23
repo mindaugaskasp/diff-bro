@@ -66,7 +66,7 @@ describe('DiffImageDialog, while its picture is taken', () => {
     expect(dialog.find('.shot').getAttribute('aria-busy')).toBe('true')
     expect(dialog.findAll('.shot img')).toEqual([])
     expect(
-      ['Close', 'Save PNG…', 'Copy image'].map((label) => button(dialog, label).disabled)
+      ['Close', 'Export PNG…', 'Copy image'].map((label) => button(dialog, label).disabled)
     ).toEqual([false, true, true])
   })
 
@@ -78,7 +78,7 @@ describe('DiffImageDialog, while its picture is taken', () => {
     expect(dialog.find('.shot').getAttribute('aria-busy')).toBe('false')
     expect(dialog.find('.shot img', HTMLImageElement).getAttribute('src')).toBe('blob:preview')
     expect(notes(dialog)).toEqual(['A 800 × 600 screenshot of the diff view as it is right now.'])
-    expect(['Save PNG…', 'Copy image'].map((label) => button(dialog, label).disabled)).toEqual([
+    expect(['Export PNG…', 'Copy image'].map((label) => button(dialog, label).disabled)).toEqual([
       false,
       false
     ])
@@ -113,12 +113,12 @@ describe('DiffImageDialog, while its picture is taken', () => {
 })
 
 describe('DiffImageDialog', () => {
-  it('keeps its actions in the ordinary row: Close, Save PNG…, then the primary Copy image', () => {
+  it('keeps its actions in the ordinary row: Close, Export PNG…, then the primary Copy image', () => {
     const [dialog] = openDialog()
     const actions = dialog.findAll('.dialog-actions > button')
     expect(actions.map((action) => action.textContent.trim())).toEqual([
       'Close',
-      'Save PNG…',
+      'Export PNG…',
       'Copy image'
     ])
     expect(actions.map((action) => action.className)).toEqual([
@@ -173,7 +173,7 @@ describe('DiffImageDialog', () => {
     button(dialog, 'Copy image').click()
     await nextTick()
     expect(button(dialog, 'Copy image').disabled).toBe(true)
-    expect(button(dialog, 'Save PNG…').disabled).toBe(true)
+    expect(button(dialog, 'Export PNG…').disabled).toBe(true)
     studio.settleCopy()
     await dialog.settle()
     expect(button(dialog, 'Copied').disabled).toBe(false)
@@ -191,10 +191,10 @@ describe('DiffImageDialog', () => {
 
   it('saves the picture under its name', async () => {
     const [dialog, studio] = openDialog()
-    button(dialog, 'Save PNG…').click()
+    button(dialog, 'Export PNG…').click()
     await dialog.settle()
     expect(studio.savedAs).toEqual(['left.txt ↔ right.txt'])
-    expect(button(dialog, 'Save PNG…').disabled).toBe(false)
+    expect(button(dialog, 'Export PNG…').disabled).toBe(false)
   })
 
   it('closes from its own Close and from the header, letting main forget the picture', async () => {

@@ -19,11 +19,11 @@ const messageOf = (fault: unknown): string =>
 
 // A bomb, a doctype, a bad archive or anything unexpected: not a loadable
 // comparison, and a polite reason for it.
-function workbook(
+async function workbook(
   ...[file, bytes, readers]: [Named, Uint8Array, Readers]
-): Result<ServedFile, ReadRefusal> {
+): Promise<Result<ServedFile, ReadRefusal>> {
   try {
-    const sheets = readers.workbookSheets(bytes, SPREADSHEET_CAP_BYTES)
+    const sheets = await readers.workbookSheets(bytes, SPREADSHEET_CAP_BYTES)
     return ok({ ...file, kind: 'spreadsheet', sheets })
   } catch (fault) {
     return err({ code: 'xlsx', name: file.name, path: file.path, message: messageOf(fault) })
@@ -32,9 +32,9 @@ function workbook(
 
 // A file's bytes as what a window is handed: a workbook's sheets, text in
 // the encoding it looks to be, or a refusal for what is not text.
-export function servedBytes(
+export async function servedBytes(
   ...[file, bytes, readers]: [Named, Uint8Array, Readers]
-): Result<ServedFile, ReadRefusal> {
+): Promise<Result<ServedFile, ReadRefusal>> {
   if (isXlsxArchive(file.name, bytes)) return workbook(file, bytes, readers)
   if (isBinaryHead(bytes)) return err({ code: 'binary', name: file.name, path: file.path })
   const { path, name, size } = file

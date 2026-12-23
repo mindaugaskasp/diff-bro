@@ -16,16 +16,10 @@ label:has(> textarea) {
 .row .grow {
   flex: 1;
 }
-textarea:focus,
-input:focus,
-select:focus {
-  outline: none;
-  border-color: var(--accent);
-}
 .error {
   margin: 0;
   font-size: var(--font-md);
-  color: var(--danger-bg);
+  color: var(--danger-ink);
 }
 .warn {
   margin: 0;

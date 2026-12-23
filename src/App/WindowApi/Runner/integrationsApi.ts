@@ -20,16 +20,12 @@ type Calls = Pick<
   | 'stopRun'
 >
 
-type Events = Record<'onRunOutput' | 'onRunExit', (listener: Told) => void>
+type Events = Record<'onRunOutput' | 'onRunExit', (listener: Told) => () => void>
 
 function runnerEvents(listen: PreloadPorts['listen']): Events {
   return {
-    onRunOutput: (listener): void => {
-      listen('run:output', listener)
-    },
-    onRunExit: (listener): void => {
-      listen('run:exit', listener)
-    }
+    onRunOutput: (listener) => listen('run:output', listener),
+    onRunExit: (listener) => listen('run:exit', listener)
   }
 }
 

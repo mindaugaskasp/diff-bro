@@ -80,10 +80,11 @@ describe('SnippetFileService.exportBundle', () => {
   it.each([
     [{ bundle: BUNDLE, passphrase: '' }],
     [{ bundle: BUNDLE, passphrase: 42 }],
+    [{ bundle: BUNDLE, passphrase: 'seven77' }],
     [{ bundle: BUNDLE }],
-    [{ bundle: null, passphrase: 'pw' }],
-    [{ bundle: 'text', passphrase: 'pw' }],
-    [{ passphrase: 'pw' }]
+    [{ bundle: null, passphrase: 'eight888' }],
+    [{ bundle: 'text', passphrase: 'eight888' }],
+    [{ passphrase: 'eight888' }]
   ])('refuses %j before the signer or a dialog is asked', async (asked) => {
     const world = newWorld()
     world.isSignerReady = false
@@ -94,7 +95,7 @@ describe('SnippetFileService.exportBundle', () => {
   it('says the identity is unavailable before any dialog', async () => {
     const world = newWorld()
     world.isSignerReady = false
-    const answer = await serviceOver(world).exportBundle({ bundle: BUNDLE, passphrase: 'pw' })
+    const answer = await serviceOver(world).exportBundle({ bundle: BUNDLE, passphrase: 'eight888' })
     expect(answer).toEqual(err('identity-unavailable'))
     expect(world.dialogs).toEqual([])
   })
@@ -102,7 +103,7 @@ describe('SnippetFileService.exportBundle', () => {
   it('asks where to save under a safe name, and seals nothing when the dialog is closed', async () => {
     const world = newWorld()
     world.savePath = null
-    const asked = { bundle: BUNDLE, passphrase: 'pw', defaultName: 'my tag' }
+    const asked = { bundle: BUNDLE, passphrase: 'eight888', defaultName: 'my tag' }
     expect(await serviceOver(world).exportBundle(asked)).toEqual(err('cancelled'))
     expect(world.dialogs).toEqual([
       {
@@ -118,11 +119,11 @@ describe('SnippetFileService.exportBundle', () => {
 
   it('seals the bundle under the passphrase and keeps it as indented JSON at the path picked', async () => {
     const world = newWorld()
-    const answer = await serviceOver(world).exportBundle({ bundle: BUNDLE, passphrase: 'pw' })
+    const answer = await serviceOver(world).exportBundle({ bundle: BUNDLE, passphrase: 'eight888' })
     expect(answer).toEqual(ok({ path: '/out/file.diffbrosnip' }))
-    expect(world.sealed).toEqual([[BUNDLE, 'pw']])
+    expect(world.sealed).toEqual([[BUNDLE, 'eight888']])
     expect(world.disk.get('/out/file.diffbrosnip')).toBe(
-      '{\n  "format": "sealed",\n  "of": "pw"\n}'
+      '{\n  "format": "sealed",\n  "of": "eight888"\n}'
     )
   })
 })

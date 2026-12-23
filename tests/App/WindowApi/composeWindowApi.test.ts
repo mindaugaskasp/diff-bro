@@ -30,8 +30,9 @@ function wiredPorts(): { wire: Wire; ports: PreloadPorts } {
     send: (name, message): void => {
       wire.sent.push([name, message])
     },
-    listen: (name, listener): void => {
+    listen: (name, listener) => {
       wire.listeners.set(name, listener)
+      return (): void => void wire.listeners.delete(name)
     },
     pathForFile: () => wire.droppedPath
   }
@@ -43,6 +44,8 @@ function tell(wire: Wire, name: string, told?: unknown): void {
   if (listener === undefined) throw new Error(`nothing listens on ${name}`)
   listener(told)
 }
+
+const unheard = (): void => undefined
 
 describe('composeWindowApi', () => {
   it('asks the version once, while the window waits', () => {
@@ -141,6 +144,32 @@ describe('composeWindowApi', () => {
     tell(wire, 'quicklook:dismiss', 'ignored')
     tell(wire, 'inbox:changed', 'ignored')
     expect(heard).toEqual([['show'], ['dismiss'], ['inbox']])
+  })
+
+  it('hands back, for every event, the way to stop hearing it', () => {
+    const { wire, ports } = wiredPorts()
+    const api = composeWindowApi(ports)
+    const stops = [
+      api.onRunOutput(unheard),
+      api.onRunExit(unheard),
+      api.onMenuAction(unheard),
+      api.onFullScreenChange(unheard),
+      api.onQuickLookOpen(unheard),
+      api.onCliCommand(unheard),
+      api.onFileReading(unheard),
+      api.onQuickLookShow(unheard),
+      api.onQuickLookDismiss(unheard),
+      api.onInboxChanged(unheard),
+      api.onAppUpdated(unheard),
+      api.onLanChanged(unheard),
+      api.onLanPairing(unheard),
+      api.onLanItemArrived(unheard),
+      api.onLanItemsChanged(unheard),
+      api.onLanRevoked(unheard)
+    ]
+    expect(wire.listeners.size).toBe(stops.length)
+    for (const stop of stops) stop()
+    expect(wire.listeners.size).toBe(0)
   })
 
   it('reads a newer bundle as its version text', () => {

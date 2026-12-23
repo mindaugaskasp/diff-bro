@@ -205,7 +205,7 @@ describe('RecipientPicker, keys and its footer', () => {
   it('counts one person in the singular and asks for another from its button', () => {
     const mounted = mountPicker({ picker: pickerOver([ANA]) })
     expect(textsOf(mounted, '.listfoot span')[0]).toBe('1 person')
-    expect(mounted.find('.listfoot button').textContent.trim()).toBe('Add person…')
+    expect(mounted.find('.listfoot button').textContent.trim()).toBe('Add trusted key…')
     mounted.find('.listfoot button').click()
     expect(mounted.emissions('add')).toEqual([[]])
   })

@@ -17,7 +17,7 @@ test('with a snippet in front, the toolbar holds its actions and none of a compa
 })
 
 test('a snippet’s Save is its icon and its word, as a comparison’s is', async ({ page }) => {
-  await page.locator('.start-surface').getByRole('button', { name: 'Pasted text' }).click()
+  await page.locator('.start-surface').getByRole('button', { name: 'Paste mode' }).click()
   const comparisonSave = page.locator('.toolbar [data-action="save"]')
   await expect(comparisonSave.locator('svg')).toHaveCount(1)
   const drawn = await comparisonSave.locator('svg').innerHTML()
@@ -34,7 +34,7 @@ test('back on a comparison, the controls come back', async ({ page }) => {
   await showPanel(page, 'snippets')
   await page.locator('li.row', { hasText: 'Example — Claude review' }).first().click()
   await page.getByRole('button', { name: 'New comparison' }).click()
-  await page.locator('.start-surface').getByRole('button', { name: 'Pasted text' }).click()
+  await page.locator('.start-surface').getByRole('button', { name: 'Paste mode' }).click()
   await expect(
     page.locator('.toolbar').getByRole('button', { name: 'File mode', exact: true })
   ).toBeEnabled()

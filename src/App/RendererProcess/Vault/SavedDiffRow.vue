@@ -28,11 +28,17 @@ import { useVaultStore } from './useVaultStore'
 
 type SavedDiff = ReturnType<ReturnType<typeof useVaultStore>['ownActive']>[number]
 
-// Which reorderable list the row is in, where in the whole group, and the tag
-// section it is listed under.
+// Which reorderable list the row is in, where in the whole group, the tag
+// section it is listed under, and the width that list measured for its rows.
 const props = withDefaults(
-  defineProps<{ entry: SavedDiff; group?: string; index?: number | undefined; section?: string }>(),
-  { group: '', index: -1, section: '' }
+  defineProps<{
+    entry: SavedDiff
+    group?: string
+    index?: number | undefined
+    section?: string
+    fitWidth?: number | undefined
+  }>(),
+  { group: '', index: -1, section: '', fitWidth: undefined }
 )
 
 const vault = useVaultStore()
@@ -140,6 +146,7 @@ function openMenu(pressed: MouseEvent): void {
           :note="isUrgent ? '' : lifeText"
           :added="`${entry.from ?? ''} ${isUrgent ? lifeText : ''}`"
           :tags="shownTags"
+          :fit-width="fitWidth"
         >
           <span v-if="isUrgent" class="state-chip" :class="lifetime.state">{{ lifeText }}</span>
           <template v-if="entry.from">

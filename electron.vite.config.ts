@@ -5,11 +5,17 @@ import { resolve } from 'node:path'
 // Bundles land in build/ (electron-vite's default would be out/).
 export default defineConfig({
   // Each entry is still bundled as index.js: package.json's main and the
-  // window's preload path name it.
+  // window's preload path name it. xlsxWorker.js is the worker thread main
+  // starts to read a workbook (src/App/MainProcess/Spreadsheet/workbookSheets.ts).
   main: {
     build: {
       outDir: 'build/main',
-      rollupOptions: { input: { index: resolve('src/App/MainProcess/main.ts') } }
+      rollupOptions: {
+        input: {
+          index: resolve('src/App/MainProcess/main.ts'),
+          xlsxWorker: resolve('src/App/MainProcess/Spreadsheet/xlsxWorker.ts')
+        }
+      }
     }
   },
   preload: {

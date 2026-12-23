@@ -58,7 +58,7 @@ const fills = computed(() => fillVars(props.language, props.content))
         :aria-label="$t('snippetEditorDialog.viewMode')"
       >
         <button
-          class="es-btn"
+          class="es-btn hit-xs"
           :class="{ on: !isPlain }"
           :aria-pressed="!isPlain"
           @click="isPlain = false"
@@ -67,7 +67,7 @@ const fills = computed(() => fillVars(props.language, props.content))
         </button>
         <span aria-hidden="true">/</span>
         <button
-          class="es-btn"
+          class="es-btn hit-xs"
           :class="{ on: isPlain }"
           :aria-pressed="isPlain"
           @click="isPlain = true"
@@ -75,18 +75,26 @@ const fills = computed(() => fillVars(props.language, props.content))
           {{ $t('snippetEditorDialog.plain') }}
         </button>
       </span>
-      <button class="es-btn" :aria-label="$t('editorText.zoomOut')" @click="shell.zoomDiff(-1)">
+      <button
+        class="es-btn hit-xs"
+        :aria-label="$t('editorText.zoomOut')"
+        @click="shell.zoomDiff(-1)"
+      >
         <AppIcon name="minus" />
       </button>
       <button
-        class="es-btn es-level"
+        class="es-btn es-level hit-xs"
         :aria-label="$t('statusBar.resetZoom', { mod: MOD })"
         :data-tip="$t('statusBar.resetZoom', { mod: MOD })"
         @click="shell.zoomDiff(0)"
       >
         {{ zoomLabel(shell.diffZoom) }}
       </button>
-      <button class="es-btn" :aria-label="$t('editorText.zoomIn')" @click="shell.zoomDiff(1)">
+      <button
+        class="es-btn hit-xs"
+        :aria-label="$t('editorText.zoomIn')"
+        @click="shell.zoomDiff(1)"
+      >
         <AppIcon name="plus" />
       </button>
       <LanguageSelect

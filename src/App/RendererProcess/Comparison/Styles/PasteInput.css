@@ -24,7 +24,7 @@
   align-items: center;
   gap: 8px;
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 .pane-label {
   font-weight: 600;
@@ -51,8 +51,6 @@
   border-color: var(--border);
 }
 .side-name:focus {
-  outline: none;
-  border-color: var(--accent);
   background: var(--bg);
 }
 .file-name {
@@ -75,10 +73,6 @@
   font-family: var(--font-mono);
   font-size: calc(var(--font-md) * var(--diff-zoom, 1));
   line-height: 1.5;
-}
-.pane:focus {
-  outline: none;
-  border-color: var(--accent);
 }
 /* A loaded file is shown read-only in place of the textarea. */
 .file-view {

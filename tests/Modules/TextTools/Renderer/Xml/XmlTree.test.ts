@@ -34,6 +34,24 @@ describe('XmlTree', () => {
     expect(rowsOf(tree)).toHaveLength(3)
   })
 
+  it('folds from the keyboard: its row is a button that says whether it is open', async () => {
+    const tree = mountPart(XmlTree, { node: DEEP })
+    const row = tree.find('.xt-row')
+    expect([row.getAttribute('role'), row.tabIndex, row.getAttribute('aria-expanded')]).toEqual([
+      'button',
+      0,
+      'true'
+    ])
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', cancelable: true }))
+    await tree.settle()
+    expect(rowsOf(tree)).toEqual(['<aid="1">1'])
+    expect(row.getAttribute('aria-expanded')).toBe('false')
+    const childless = mountPart(XmlTree, { node: leaf('name', 'Ada') }).root.querySelector(
+      '.xt-row'
+    )
+    expect(childless?.hasAttribute('role')).toBe(false)
+  })
+
   it('shows the text of an element with none, and does nothing on its click', async () => {
     const tree = mountPart(XmlTree, { node: leaf('name', 'Ada') })
     const row = tree.find('.xt-row')

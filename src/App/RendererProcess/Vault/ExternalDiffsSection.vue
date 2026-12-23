@@ -70,9 +70,14 @@ const startImport = (): void => void share.importShared()
       </template>
     </SectionHeader>
     <div class="section-body">
-      <p v-if="!hasImported" class="empty-note">
-        <AppIcon name="inbox" /> {{ $t('externalDiffsSection.empty') }}
-      </p>
+      <template v-if="!hasImported">
+        <p class="empty-note"><AppIcon name="inbox" /> {{ $t('externalDiffsSection.empty') }}</p>
+        <div class="empty-cta">
+          <button class="btn btn-primary btn-sm" @click.stop="startImport">
+            <AppIcon name="plus" /> {{ $t('externalDiffsSection.importCta') }}
+          </button>
+        </div>
+      </template>
 
       <ul v-else class="rows" :class="{ reordering: reorder.isReordering.value }">
         <!-- Filtered to nothing has to say so; a blank box reads as broken. -->

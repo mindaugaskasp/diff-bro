@@ -23,7 +23,7 @@
   color: var(--text-dim);
 }
 .identical-row .ok {
-  color: var(--success-text);
+  color: var(--success-ink);
 }
 .sd-empty {
   padding: var(--space-4);
@@ -79,10 +79,10 @@
   color: var(--text-hint);
 }
 .sd-row.added .sd-mark {
-  color: var(--success-text);
+  color: var(--success-ink);
 }
 .sd-row.removed .sd-mark {
-  color: var(--danger-border);
+  color: var(--danger-ink);
 }
 .sd-row.changed .sd-mark {
   color: var(--accent-ink);
@@ -98,10 +98,10 @@
   color: var(--text-dim);
 }
 .sd-row.changed .sd-val.old {
-  color: var(--danger-border);
+  color: var(--danger-ink);
 }
 .sd-row.changed .sd-val.new {
-  color: var(--success-text);
+  color: var(--success-ink);
 }
 .sd-arrow {
   color: var(--text-hint);

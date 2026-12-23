@@ -53,7 +53,7 @@
   font-size: var(--font-sm);
 }
 .app-status.ok {
-  color: var(--success-text);
+  color: var(--success-ink);
 }
 .app-result {
   margin: 0;

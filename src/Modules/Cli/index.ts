@@ -6,6 +6,7 @@ import { handoffText } from './Domain/Draft/handoffText'
 import { type Help, helpText } from './Domain/Help/helpText'
 import { namesFrom } from './Domain/Completion/namesFrom'
 import { openWithOf } from './Domain/Launch/openWithOf'
+import { ownFileOf } from './Domain/Launch/ownFileOf'
 import { parseLaunch } from './Domain/Launch/parseLaunch'
 import { shQuote } from '../../Shared/Kernel/shQuote'
 import { termOf } from './Domain/Terminal/termOf'
@@ -43,6 +44,8 @@ export interface CliModule {
   readonly routes: Route[]
   readonly parse: (argv: unknown, resolve?: (path: string) => string) => Launch
   readonly openWith: (argv: unknown, entryPath?: string | null) => Command | null
+  // A sealed diff or a public key among opened files, which has a flow of its own.
+  readonly ownFile: (files: readonly string[]) => Command | null
   readonly usage: () => string
   readonly help: (topic?: string | null) => Help
   // Asks in this process's terminal. The store text is asked for late: only
@@ -84,6 +87,7 @@ export function startCli(ports: CliPorts): CliModule {
     ],
     parse: (argv, resolve = asGiven) => parseLaunch(argv, { resolve, splitRevision, translate }),
     openWith: openWithOf,
+    ownFile: ownFileOf,
     usage: () => usageText(translate),
     help: (topic) => helpText(topic, translate),
     askForDraft: (flags, storeText) => promptService(ports, storeText).draft(flags),

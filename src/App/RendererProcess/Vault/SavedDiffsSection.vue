@@ -116,15 +116,17 @@ const newComparison = (): void => void tabs.newTab({ paste: true })
         :is-searching="filtering"
         :scope="tags[0] ?? ''"
         :color-of="snippets.colorOf"
+        :kept="shell.lastCreatedRowId"
         :class="{ reordering: reorder.isReordering.value }"
         @manage="$emit('manageTag', $event)"
       >
-        <template #row="{ item: entry, section }">
+        <template #row="{ item: entry, section, width }">
           <SavedDiffRow
             :entry="entry"
             :group="groupOf(entry, section)"
             :index="places.get(entry.id)"
             :section="section"
+            :fit-width="width"
           />
         </template>
       </TagTree>

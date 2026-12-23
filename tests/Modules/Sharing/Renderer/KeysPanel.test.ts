@@ -109,7 +109,7 @@ describe('KeysPanel, with trusted keys', () => {
     button(panel.find('.trusted-head'), t('keysPanel.add')).click()
     await panel.settle()
     world.main.clipboard = ANA_OFFER
-    panel.find(`.trusted-head [aria-label="${t('keysPanel.addFromClipboardLabel')}"]`).click()
+    panel.find(`.trusted-head [aria-label="${t('keysPanel.addFromClipboard')}"]`).click()
     await panel.settle()
     expect(world.main.asked).toEqual([['peek'], ['pick'], ['peek']])
     expect(world.store.pendingKey?.source).toBe('clipboard')

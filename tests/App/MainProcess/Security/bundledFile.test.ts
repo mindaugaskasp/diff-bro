@@ -27,6 +27,8 @@ describe('bundledFile', () => {
     'diffbro://bundle/%2e%2e/%2e%2e/etc/hosts',
     'diffbro://bundle/assets/..%2f..%2f..%2fetc%2fhosts.js',
     'diffbro://bundle/',
+    'diffbro://bundle/%E0',
+    'diffbro://bundle/assets/%ff.js',
     'diffbro://other/index.html',
     'file:///etc/hosts',
     'diffbro://bundle/notes.txt'

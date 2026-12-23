@@ -52,9 +52,9 @@ export class ImageCaptureService {
     return page ? this.finish(page.scaleFactor()) : err('no-window')
   }
 
-  public copy(): Result<null, 'nothing-captured'> {
+  public async copy(): Promise<Result<null, 'nothing-captured'>> {
     if (!this.last) return err('nothing-captured')
-    this.last.picture.copy()
+    await this.last.picture.copy()
     return ok(null)
   }
 

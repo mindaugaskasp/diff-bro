@@ -10,6 +10,7 @@ import {
   test
 } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
+import { clipboardBitmap } from '../../Support/clipboard.ts'
 
 // capturePage runs in MAIN and a copy puts a bitmap on the OS clipboard; jsdom has
 // neither a compositor nor a clipboard.
@@ -119,7 +120,7 @@ test('the three actions keep their own widths, right-aligned, the primary last',
 
   const row = dialog.locator('.dialog-actions')
   const buttons = row.locator('button')
-  await expect(buttons).toHaveText(['Close', 'Save PNG…', 'Copy image'])
+  await expect(buttons).toHaveText(['Close', 'Export PNG…', 'Copy image'])
   await expect(buttons.last()).toHaveClass(/btn-primary/)
 
   const rowBox = await boxOf(row)
@@ -201,16 +202,13 @@ test('copy puts a bitmap on the OS clipboard, and save writes a PNG', async ({ a
   })
   await dialog.getByRole('button', { name: 'Copy image' }).click()
   await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible()
-  const clipped = await app.evaluate(({ clipboard }) => {
-    const image = clipboard.readImage()
-    return { isEmpty: image.isEmpty(), size: image.getSize() }
-  })
-  expect(clipped.isEmpty).toBe(false)
-  expect(clipped.size.width).toBeGreaterThan(100)
+  const clipped = await clipboardBitmap(app)
+  expect(clipped.rows.length).toBeGreaterThan(0)
+  expect(clipped.width).toBeGreaterThan(100)
 
   const out = join(tmpdir(), `diffbro-e2e-${String(Date.now())}.png`)
   await stubSaveDialog(app, out)
-  await dialog.getByRole('button', { name: 'Save PNG…' }).click()
+  await dialog.getByRole('button', { name: 'Export PNG…' }).click()
   await expect(page.getByText(out)).toBeVisible()
   try {
     const written = readFileSync(out)
@@ -267,17 +265,14 @@ test('the exported picture actually carries the diff highlighting', async ({ app
 
   // Shot before Monaco's diff worker returned, the picture had no tints at all;
   // they are the only strongly coloured pixels in the frame.
-  const colouredPixels = await app.evaluate(({ clipboard }) => {
-    const bitmap = clipboard.readImage().toBitmap()
-    let count = 0
-    for (let i = 0; i + 2 < bitmap.length; i += 4) {
-      const blue = bitmap.readUInt8(i)
-      const green = bitmap.readUInt8(i + 1)
-      const red = bitmap.readUInt8(i + 2)
-      if (Math.max(red, green, blue) - Math.min(red, green, blue) > 24) count++
-    }
-    return count
-  })
+  const { rows: bitmap } = await clipboardBitmap(app)
+  let colouredPixels = 0
+  for (let i = 0; i + 2 < bitmap.length; i += 4) {
+    const blue = bitmap.readUInt8(i)
+    const green = bitmap.readUInt8(i + 1)
+    const red = bitmap.readUInt8(i + 2)
+    if (Math.max(red, green, blue) - Math.min(red, green, blue) > 24) colouredPixels++
+  }
   expect(colouredPixels).toBeGreaterThan(500)
 })
 

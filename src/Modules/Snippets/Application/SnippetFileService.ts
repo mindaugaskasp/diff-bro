@@ -1,5 +1,6 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
+import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
 import { ok } from '../../../Shared/Kernel/ok'
 import { MAX_SNIPPET_FILE_BYTES } from '../Domain/SnippetFile/maxSnippetFileBytes'
 import { SNIPPET_FILE_EXTENSION } from '../Domain/SnippetFile/snippetFileExtension'
@@ -10,6 +11,9 @@ import type { Imported } from './Imported'
 import type { SnippetFilePorts } from './SnippetFilePorts'
 
 const isPassphrase = (given: unknown): given is string => typeof given === 'string' && given !== ''
+// Held on the sealing side only: a file sealed under a shorter one still opens.
+const isSealingPassphrase = (given: unknown): given is string =>
+  isPassphrase(given) && !isPassphraseTooShort(given)
 const isBundle = (given: unknown): given is object => typeof given === 'object' && given !== null
 
 // Snippets as a file under a passphrase: sealed into one the person names,
@@ -21,7 +25,7 @@ export class SnippetFileService {
   public async exportBundle(asked: ExportAsked): Promise<Result<{ path: string }, string>> {
     const { desk, files, sealing } = this.ports
     const { bundle, passphrase } = asked
-    if (!isPassphrase(passphrase) || !isBundle(bundle)) return err('bad-request')
+    if (!isSealingPassphrase(passphrase) || !isBundle(bundle)) return err('bad-request')
     if (!(await sealing.isSignerReady())) return err('identity-unavailable')
     const defaultName = snippetFileName(asked.defaultName)
     const path = await desk.saveFile({ ...this.kind('dialog.exportSnippets'), defaultName })

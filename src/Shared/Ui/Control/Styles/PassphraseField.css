@@ -27,10 +27,6 @@
 .box.has-eye input {
   padding-right: var(--control-h);
 }
-.box input:focus {
-  outline: none;
-  border-color: var(--accent);
-}
 .eye {
   position: absolute;
   inset-block: 0;
@@ -51,9 +47,6 @@
 .eye:hover {
   background: var(--btn-face-hover);
   color: var(--text);
-}
-.eye:focus-visible {
-  outline: 1px solid var(--accent);
 }
 .issue {
   margin: 0;

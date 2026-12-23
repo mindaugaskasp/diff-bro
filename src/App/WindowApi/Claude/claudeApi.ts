@@ -15,7 +15,7 @@ type Calls = Pick<
 >
 
 interface Events {
-  readonly onInboxChanged: (listener: () => void) => void
+  readonly onInboxChanged: (listener: () => void) => () => void
 }
 
 // The Claude connection: booleans in, summaries and one proposal by id out.
@@ -30,10 +30,9 @@ export function claudeApi(modules: ModuleApi, listen: PreloadPorts['listen']): C
     inboxList: modules.inboxList,
     inboxRead: modules.inboxRead,
     inboxDiscard: modules.inboxDiscard,
-    onInboxChanged: (listener): void => {
+    onInboxChanged: (listener) =>
       listen('inbox:changed', () => {
         listener()
       })
-    }
   }
 }

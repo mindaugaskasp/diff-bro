@@ -23,7 +23,7 @@ export interface LegacyLan {
   readonly env: Readonly<Record<string, string | undefined>>
   readonly hostname: () => string
   readonly run: (file: string, args: string[]) => Promise<string>
-  readonly clipboardText: () => string
+  readonly clipboardText: () => Promise<string>
   readonly tellWindows: (channel: string, told: unknown) => void
   readonly appendLog: (entry: { source: string; level?: string; message: string }) => void
   readonly onIdentityPersisted: (listener: () => void) => void

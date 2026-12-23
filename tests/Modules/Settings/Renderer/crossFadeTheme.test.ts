@@ -19,8 +19,9 @@ function stubFades(): Started[] {
           reject(new Error('skipped'))
         }
       })
+      const ready = finished.then(() => undefined)
       started.push({ update, ...ending })
-      return { finished }
+      return { finished, ready }
     }
   })
   return started

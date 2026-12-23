@@ -26,7 +26,8 @@ function shelfOf(
     restore: async (name) => {
       asked.push(`restore ${name}`)
       return Promise.resolve(restored)
-    }
+    },
+    restart: async () => Promise.resolve()
   }
   return { shelf, asked }
 }

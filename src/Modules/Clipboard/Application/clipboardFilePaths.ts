@@ -5,61 +5,54 @@ import { pathsFromPlist } from './pathsFromPlist'
 import { pathsFromUriList } from './pathsFromUriList'
 import { plistStrings } from './plistStrings'
 
-// A clipboard read one flavour at a time. Either read may throw for a flavour
-// the platform does not have.
+// A clipboard read one flavour at a time. A read may reject for a flavour the
+// platform does not have.
 export interface FlavourSource {
-  readonly textOf: (format: string) => string
-  readonly bytesOf: (format: string) => Buffer
+  readonly bytesOf: (format: string) => Promise<Buffer>
 }
 
-type PathSource = (source: FlavourSource) => string[]
+type Read = (format: string) => Promise<Buffer>
+type PathSource = (bytesOf: Read) => Promise<string[]>
 
 const NOTHING = Buffer.alloc(0)
 const FILENAMES = 'NSFilenamesPboardType'
 
 const SOURCES: readonly PathSource[] = [
-  ({ bytesOf }): string[] => pathsFromUriList(bytesOf('text/uri-list').toString('utf8')),
-  ({ textOf }): string[] => pathsFromUriList(textOf('text/uri-list')),
-  ({ bytesOf }): string[] => pathsFromBinaryPlist(bytesOf(FILENAMES)),
-  ({ bytesOf }): string[] => pathsFromPlist(bytesOf(FILENAMES).toString('utf8')),
+  async (bytesOf): Promise<string[]> =>
+    pathsFromUriList((await bytesOf('text/uri-list')).toString('utf8')),
+  async (bytesOf): Promise<string[]> => pathsFromBinaryPlist(await bytesOf(FILENAMES)),
+  async (bytesOf): Promise<string[]> => pathsFromPlist((await bytesOf(FILENAMES)).toString('utf8')),
   // An XML plist of file URLs, and only ever the first copied file.
-  ({ bytesOf }): string[] =>
-    plistStrings(bytesOf('Apple URL pasteboard type').toString('utf8')).flatMap(
+  async (bytesOf): Promise<string[]> =>
+    plistStrings((await bytesOf('Apple URL pasteboard type')).toString('utf8')).flatMap(
       (uri) => fileUrlToPath(uri) ?? []
     ),
-  ({ textOf }): string[] =>
-    [fileUrlToPath(textOf('public.file-url'))].flatMap((path) => path ?? []),
-  ({ bytesOf }): string[] => pathsFromHdrop(bytesOf('CF_HDROP')),
-  ({ bytesOf }): string[] =>
-    [bytesOf('FileNameW').toString('utf16le').replace(/\0+$/, '').trim()].filter(
+  async (bytesOf): Promise<string[]> =>
+    [fileUrlToPath((await bytesOf('public.file-url')).toString('utf8'))].flatMap(
+      (path) => path ?? []
+    ),
+  async (bytesOf): Promise<string[]> => pathsFromHdrop(await bytesOf('CF_HDROP')),
+  async (bytesOf): Promise<string[]> =>
+    [(await bytesOf('FileNameW')).toString('utf16le').replace(/\0+$/, '').trim()].filter(
       (path) => path !== ''
     )
 ]
 
-function guardedSource(source: FlavourSource): FlavourSource {
-  return {
-    textOf: (format): string => {
-      try {
-        return source.textOf(format)
-      } catch {
-        return ''
-      }
-    },
-    bytesOf: (format): Buffer => {
-      try {
-        return source.bytesOf(format)
-      } catch {
-        return NOTHING
-      }
+const guardedRead =
+  (source: FlavourSource): Read =>
+  async (format) => {
+    try {
+      return await source.bytesOf(format)
+    } catch {
+      return NOTHING
     }
   }
-}
 
 // By content, not the format list, which macOS misreports. Untrusted: the caller gates each.
-export function clipboardFilePaths(source: FlavourSource): string[] {
-  const flavours = guardedSource(source)
+export async function clipboardFilePaths(source: FlavourSource): Promise<string[]> {
+  const bytesOf = guardedRead(source)
   for (const read of SOURCES) {
-    const paths = read(flavours)
+    const paths = await read(bytesOf)
     if (paths.length > 0) return paths
   }
   return []

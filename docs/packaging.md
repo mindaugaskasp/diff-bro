@@ -16,6 +16,23 @@ out to wine). A DMG needs macOS's `hdiutil`, so `make package-mac` runs on the
 host. The DMG window size, icon positions and backdrop live in
 `electron-builder.yml` (backdrop rendered from `resources/dmg-background.svg`).
 
+## File associations
+
+`fileAssociations` in `electron-builder.yml` registers two kinds of file:
+
+- **Text and data files** (`.txt`, `.json`, `.diff` and the rest) as
+  `role: Viewer` / `rank: Alternate`: Diff Bro joins the Open-with list and
+  never becomes the default handler.
+- **Its own formats**, `.diffbro` (a sealed diff) and `.diffbrokey` (a public
+  key), as `rank: Owner`: double-clicking one opens Diff Bro. A sealed diff is
+  imported like one dropped on the window; a key opens the Add trusted key
+  dialog and is trusted only once confirmed there.
+
+Both arrive through `open-file` (macOS) or a second launch's argv (Windows,
+Linux) and the queue in `src/App/MainProcess/Cli/openWithQueue.ts`; see
+docs/security.md, "Files the OS hands over". An association is written by the
+installer, so it is checked on a packaged build (the release checklist).
+
 ## Binary hardening (fuses + ASAR)
 
 `electron-builder.yml` sets `asar: true` and flips the Electron fuses that harden
@@ -161,7 +178,7 @@ has no callers), so every cask install is quarantined. That makes the ad-hoc
 signature from `resetAdHocDarwinSignature` load-bearing: without it, clearing
 quarantine does not rescue the app.
 
-The cask declares `depends_on arch: :arm64` and `depends_on macos: :monterey`
+The cask declares `depends_on arch: :arm64` and `depends_on macos: :ventura`
 (a bare symbol is Homebrew's ">=" form) to match the arm64-only DMG and the
 app's `LSMinimumSystemVersion`, so `brew install` fails fast on an unsupported
 Mac. Without the `macos` stanza `brew audit` crashes outright. Validate a

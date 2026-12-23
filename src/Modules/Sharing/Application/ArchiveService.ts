@@ -1,6 +1,8 @@
 import type { Result } from '../../../Shared/Kernel/Result'
 import { err } from '../../../Shared/Kernel/err'
+import { isJsonWithin } from '../../../Shared/Kernel/isJsonWithin'
 import { isPassphraseTooShort } from '../../../Shared/Kernel/isPassphraseTooShort'
+import { MAX_REQUEST_TEXT_CHARS } from '../../../Shared/Kernel/maxRequestTextChars'
 import { ok } from '../../../Shared/Kernel/ok'
 import type { Desktop } from './Ports/Desktop'
 import type { ArchivePorts } from './ArchivePorts'
@@ -16,6 +18,8 @@ function restoredOf(parts: Fields, vault: unknown): Restored {
 
 const isPassphrase = (given: unknown): given is string =>
   typeof given === 'string' && !isPassphraseTooShort(given)
+// The bundle is sealed in one piece, so it is measured before anything is asked.
+const isSealable = (bundle: unknown): boolean => isJsonWithin(bundle, MAX_REQUEST_TEXT_CHARS)
 const fieldsOf = (given: unknown): Fields =>
   typeof given === 'object' && given !== null ? { ...given } : {}
 
@@ -29,7 +33,7 @@ export class ArchiveService {
     bundle: unknown,
     passphrase: unknown
   ): Promise<Result<{ path: string }, string>> {
-    if (!isPassphrase(passphrase)) return err('bad-request')
+    if (!isPassphrase(passphrase) || !isSealable(bundle)) return err('bad-request')
     const path = await this.ports.desktop.saveFile(this.fileKind('dialog.backupConfig'))
     if (path === null) return err('cancelled')
     await this.ports.files.keepText(path, await this.sealedBlob(bundle, passphrase))
@@ -41,7 +45,7 @@ export class ArchiveService {
     bundle: unknown,
     passphrase: unknown
   ): Promise<Result<{ path: string }, string>> {
-    if (!isPassphrase(passphrase)) return err('bad-request')
+    if (!isPassphrase(passphrase) || !isSealable(bundle)) return err('bad-request')
     const zipped = this.ports.archive.zipArchive(await this.sealedBlob(bundle, passphrase))
     return zipped.ok ? ok({ path: zipped.value }) : zipped
   }

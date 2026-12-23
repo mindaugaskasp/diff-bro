@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import MenuList from '../../../Shared/Ui/Menu/MenuList.vue'
 import type { MenuRow } from '../../../Shared/Ui/Menu/MenuRow'
+import { useMenubarKeys } from '../../../Shared/Ui/Menu/useMenubarKeys'
 import { buildMenus } from './buildMenus'
 import { useCommands } from '../Command/useCommands'
 import { useMenuLook } from './useMenuLook'
@@ -34,24 +35,45 @@ function follow(id: string): void {
   if (openId.value !== null) openId.value = id
 }
 
-function onKeydown(event: Pick<KeyboardEvent, 'key'>): void {
-  if (event.key === 'Escape') close()
-}
+const bar = useTemplateRef<HTMLElement>('bar')
+const { onKeydown, windowListeners } = useMenubarKeys({
+  bar: () => bar.value,
+  openId: () => openId.value,
+  open: (id) => {
+    openId.value = id
+  }
+})
 onMounted(async () => {
-  window.addEventListener('keydown', onKeydown)
+  window.addEventListener('keydown', windowListeners.keydown)
+  window.addEventListener('keyup', windowListeners.keyup)
+  window.addEventListener('pointerdown', windowListeners.pointerdown)
+  window.addEventListener('blur', windowListeners.blur)
   isPackaged.value = await window.api.isPackaged()
 })
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('keydown', windowListeners.keydown)
+  window.removeEventListener('keyup', windowListeners.keyup)
+  window.removeEventListener('pointerdown', windowListeners.pointerdown)
+  window.removeEventListener('blur', windowListeners.blur)
 })
 </script>
 
 <template>
-  <nav class="menubar band" data-tour="menubar">
-    <div v-for="menu in menus" :key="menu.id" class="menu">
+  <nav
+    ref="bar"
+    class="menubar band"
+    role="menubar"
+    :aria-label="$t('menuBar.label')"
+    data-tour="menubar"
+    @keydown="onKeydown"
+  >
+    <div v-for="(menu, place) in menus" :key="menu.id" class="menu" role="none">
       <button
         class="btn btn-sm"
         :class="{ active: openId === menu.id }"
+        role="menuitem"
+        :data-menu="menu.id"
+        :tabindex="place === 0 ? 0 : -1"
         aria-haspopup="menu"
         :aria-expanded="openId === menu.id"
         @click="toggle(menu.id)"

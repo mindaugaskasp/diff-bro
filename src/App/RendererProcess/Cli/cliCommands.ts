@@ -63,6 +63,21 @@ const LAUNCHES: readonly CliRow[] = [
     run: ({ diff, tabs, openWith }: CommandStores, launch: object): unknown =>
       openRouteFor({ diff, tabs, openWith }).openFromCli(pathsOf(fieldOf(launch, 'files')))
   },
+  // A double-clicked key or sealed diff takes the flow a dropped one does.
+  {
+    name: 'add-trusted-key',
+    run: ({ share }: CommandStores, launch: object): unknown => {
+      const path = fieldOf(launch, 'path')
+      return typeof path === 'string' ? share.receiveDroppedKey(path) : undefined
+    }
+  },
+  {
+    name: 'import-shared-diff',
+    run: ({ share }: CommandStores, launch: object): unknown => {
+      const path = fieldOf(launch, 'path')
+      return typeof path === 'string' ? share.receiveDroppedDiff(path) : undefined
+    }
+  },
   // The passphrase is asked here: the bundle is assembled in the renderer.
   {
     name: 'backup',

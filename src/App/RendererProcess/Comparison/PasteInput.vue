@@ -4,6 +4,8 @@
 import { onMounted, ref } from 'vue'
 import { MAX_SIDE_NAME } from '../../../Modules/Comparison/renderer'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { MOD } from '../../../Shared/Ui/Keyboard/mod'
+import { useSubmitChord } from '../../../Shared/Ui/Keyboard/useSubmitChord'
 import { useDiffStore } from './useDiffStore'
 import { useFileTextDrop } from '../Drop/useFileTextDrop'
 
@@ -11,6 +13,13 @@ const store = useDiffStore()
 const root = ref<HTMLElement | null>(null)
 onMounted(() => {
   root.value?.querySelector('textarea')?.focus()
+})
+
+const { onKeydown } = useSubmitChord({
+  submit: () => {
+    store.comparePasted()
+  },
+  canSubmit: () => store.canComparePasted()
 })
 
 const leftDrop = useFileTextDrop((content, name, path) => {
@@ -22,7 +31,7 @@ const rightDrop = useFileTextDrop((content, name, path) => {
 </script>
 
 <template>
-  <div ref="root" class="paste">
+  <div ref="root" class="paste" @keydown="onKeydown">
     <div class="panes">
       <div
         class="pane-col"
@@ -60,6 +69,7 @@ const rightDrop = useFileTextDrop((content, name, path) => {
           v-model="store.pasteLeft"
           class="pane"
           :placeholder="$t('pasteInput.pasteOriginalTextHereOr')"
+          :aria-label="$t('pasteInput.original')"
           spellcheck="false"
         ></textarea>
         <pre v-else class="pane file-view">{{ store.pasteLeftFile.content }}</pre>
@@ -101,6 +111,7 @@ const rightDrop = useFileTextDrop((content, name, path) => {
           v-model="store.pasteRight"
           class="pane"
           :placeholder="$t('pasteInput.pasteChangedTextHereOr')"
+          :aria-label="$t('pasteInput.changed')"
           spellcheck="false"
         ></textarea>
         <pre v-else class="pane file-view">{{ store.pasteRightFile.content }}</pre>
@@ -113,6 +124,7 @@ const rightDrop = useFileTextDrop((content, name, path) => {
       <button
         class="btn btn-primary"
         :disabled="!store.canComparePasted()"
+        :data-tip="$t('pasteInput.compareTip', { mod: MOD })"
         @click="store.comparePasted"
       >
         {{ $t('pasteInput.compare') }}

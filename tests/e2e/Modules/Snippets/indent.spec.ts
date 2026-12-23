@@ -48,9 +48,7 @@ test('pasted code indented by two keeps its own width when its language is set',
 }) => {
   await openNewSnippet(page)
   await focusEditor(page.getByRole('region', { name: 'New snippet' }))
-  await app.evaluate(({ clipboard }) => {
-    clipboard.writeText('if a:\n  b = 1\n  c = 2\nif d:')
-  })
+  await app.evaluate(({ clipboard }) => clipboard.writeText('if a:\n  b = 1\n  c = 2\nif d:'))
   await page.keyboard.press('ControlOrMeta+v')
   await page.locator('.snippet-doc:visible select.lang-select').selectOption('python')
   await focusEditor(page.getByRole('region', { name: 'New snippet' }))

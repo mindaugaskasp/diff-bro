@@ -1,7 +1,7 @@
 /* Fixed, so no overflow:hidden ancestor can clip it; centred on its anchor. */
 .tip-bubble {
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-menu);
   transform: translateX(-50%);
   padding: 2px var(--space-2);
   border: 1px solid var(--border);

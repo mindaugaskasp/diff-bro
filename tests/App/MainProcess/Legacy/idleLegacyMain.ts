@@ -6,6 +6,7 @@ import type { LegacyMain } from '../../../../src/App/MainProcess/startModules'
 export function idleLegacyMain(): LegacyMain {
   return {
     ipcMain: { handle: (): void => undefined },
+    isOwnFrame: () => true,
     appendLog: (): void => undefined,
     hashBuffer: () => ({}),
     hashFile: () => Promise.resolve({}),
@@ -13,10 +14,9 @@ export function idleLegacyMain(): LegacyMain {
     dialog: { showOpenDialog: () => Promise.resolve({ canceled: true, filePaths: [] }) },
     translate: (key) => key,
     clipboard: {
-      ['readText']: () => '',
-      ['writeText']: (): void => undefined,
-      clear: (): void => undefined,
-      ['writeBuffer']: (): void => undefined
+      text: () => Promise.resolve(''),
+      putText: () => Promise.resolve(),
+      putFlavours: () => Promise.resolve()
     },
     app: { ['getPath']: () => '', on: (): void => undefined },
     mail: {
@@ -89,7 +89,7 @@ export function idleLegacyMain(): LegacyMain {
       env: {},
       hostname: () => 'idle',
       run: () => Promise.resolve(''),
-      clipboardText: () => '',
+      clipboardText: () => Promise.resolve(''),
       tellWindows: (): void => undefined,
       appendLog: (): void => undefined,
       onIdentityPersisted: (): void => undefined,

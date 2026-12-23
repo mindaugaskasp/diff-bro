@@ -7,6 +7,7 @@ import { useConflictsStore } from '../../../../src/App/RendererProcess/Merge/use
 import { useDiffStore } from '../../../../src/App/RendererProcess/Comparison/useDiffStore'
 import { useMergeStore } from '../../../../src/App/RendererProcess/Merge/useMergeStore'
 import { useOpenWithStore } from '../../../../src/App/RendererProcess/Comparison/useOpenWithStore'
+import { useShareStore } from '../../../../src/App/RendererProcess/Sharing/useShareStore'
 import { useSnippetStore } from '../../../../src/App/RendererProcess/Snippets/useSnippetStore'
 import { useTabsStore } from '../../../../src/App/RendererProcess/Tabs/useTabsStore'
 
@@ -25,6 +26,29 @@ beforeEach(() => {
     }
   )
   Reflect.set(window, 'api', bridge)
+})
+
+describe('a file of the app’s own, opened from the file manager', () => {
+  it('offers an opened public key the way a dropped one is offered', () => {
+    const offer = vi.spyOn(useShareStore(), 'receiveDroppedKey').mockResolvedValue()
+    useCommands().runCli({ name: 'add-trusted-key', path: '/in/ana.diffbrokey' })
+    expect(offer).toHaveBeenCalledWith('/in/ana.diffbrokey')
+  })
+
+  it('imports an opened sealed diff the way a dropped one is imported', () => {
+    const arrive = vi.spyOn(useShareStore(), 'receiveDroppedDiff').mockResolvedValue()
+    useCommands().runCli({ name: 'import-shared-diff', path: '/in/from-ana.diffbro' })
+    expect(arrive).toHaveBeenCalledWith('/in/from-ana.diffbro')
+  })
+
+  it('does neither when the path is not text', () => {
+    const offer = vi.spyOn(useShareStore(), 'receiveDroppedKey').mockResolvedValue()
+    const arrive = vi.spyOn(useShareStore(), 'receiveDroppedDiff').mockResolvedValue()
+    useCommands().runCli({ name: 'add-trusted-key', path: 7 })
+    useCommands().runCli({ name: 'import-shared-diff' })
+    expect(offer).not.toHaveBeenCalled()
+    expect(arrive).not.toHaveBeenCalled()
+  })
 })
 
 describe('a launch main forwarded in a shape it never sends', () => {

@@ -22,10 +22,11 @@ afterEach(() => {
 })
 
 function fitOver(
-  ...[tags, meta = document.createElement('span'), hasObserver = true]: [
+  ...[tags, meta = document.createElement('span'), hasObserver = true, width]: [
     string[],
     (HTMLElement | null)?,
-    boolean?
+    boolean?,
+    Ref<number>?
   ]
 ): Fitted {
   const observed: unknown[] = []
@@ -49,7 +50,12 @@ function fitOver(
   const app = createApp({
     setup(): () => unknown {
       seen.fit = useTagFit(
-        { meta: ref(meta), tags: () => shownTags.value, signature: () => shownTags.value.join() },
+        {
+          meta: ref(meta),
+          tags: () => shownTags.value,
+          signature: () => shownTags.value.join(),
+          ...(width ? { width: (): number => width.value } : {})
+        },
         () => ({ ...room.value, widths: shownTags.value.slice(0, 3).map(() => 20) })
       )
       return () => h('div')
@@ -123,6 +129,20 @@ describe('a row that cannot be measured', () => {
   it('draws by the three-tag rule where nothing reports a resize', () => {
     const fitted = fitOver(['a', 'b', 'c', 'd'], null, false)
     expect([drawn(fitted.fit), fitted.observed]).toEqual([[['a', 'b', 'c'], 1], []])
+    fitted.unmount()
+  })
+})
+
+describe('a row whose list measures it', () => {
+  it('watches nothing itself, and fits its tags again when the list’s width changes', async () => {
+    const width = ref(240)
+    const fitted = fitOver(['a', 'b', 'c', 'd'], undefined, true, width)
+    expect([drawn(fitted.fit), fitted.observed]).toEqual([[['a', 'b'], 2], []])
+    fitted.room.value = { ...ROOM, available: 70 }
+    width.value = 200
+    await nextTick()
+    await nextTick()
+    expect(drawn(fitted.fit)).toEqual([['a'], 3])
     fitted.unmount()
   })
 })

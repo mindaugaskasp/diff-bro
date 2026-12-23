@@ -62,8 +62,12 @@ With it **off**:
 
 ## Packaged app
 
-- [ ] Open a `.diffbro` by double-click: it opens in the running app (single
-      instance), not a second window.
+- [ ] Open a `.diffbro` by double-click: it is imported in the running app
+      (single instance), not a second window, and is refused the way the menu
+      import refuses it when it is expired or from an unknown sender.
+- [ ] Open a `.diffbrokey` by double-click, with the app closed and again with
+      it running: the Add trusted key dialog shows its name and fingerprint, and
+      nothing is trusted until it is confirmed.
 - [ ] Drag two files onto the window: they compare.
 - [ ] `diffbro compare a.txt b.txt` from a terminal (once Settings ▸ Terminal has
       installed the command) opens the comparison in the running app.

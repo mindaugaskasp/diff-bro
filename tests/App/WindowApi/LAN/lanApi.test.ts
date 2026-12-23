@@ -18,6 +18,7 @@ function lanApiOver(sent: string[], heard: string[]): ReturnType<typeof lanApi> 
   return lanApi(modules, (channel, listener) => {
     heard.push(channel)
     listener(`told on ${channel}`)
+    return (): void => undefined
   })
 }
 

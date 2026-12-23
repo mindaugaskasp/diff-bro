@@ -47,7 +47,7 @@
   overflow-y: auto;
 }
 .ql-empty {
-  color: var(--text-dim);
+  color: var(--text-meta);
   font-size: var(--font-sm);
   padding: var(--space-4);
   text-align: center;
@@ -160,7 +160,7 @@
   color: var(--text);
 }
 .ql-res.copied .ql-mark {
-  color: var(--success-text);
+  color: var(--success-ink);
 }
 
 .ql-panel-enter-active,
@@ -174,7 +174,7 @@
 .ql-panel-leave-active {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: var(--z-local-top);
   background: var(--bg-raised);
 }
 .ql-panel-enter-from,

@@ -1,10 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import {
-  TOOL_DIALOG_KEY,
-  TOOL_DIALOG_SIZE,
-  useToolDraft
-} from '../../../Modules/TextTools/renderer'
+import { computed, ref } from 'vue'
+import { TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE } from '../../../Modules/TextTools/renderer'
 import PassphraseField from '../../../Shared/Ui/Control/PassphraseField.vue'
 import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
 import DialogShell from '../../../Shared/Ui/Dialog/DialogShell.vue'
@@ -18,7 +14,7 @@ import { useUiStore } from '../Window/useUiStore'
 const store = useDiffStore()
 const shell = useUiStore()
 const settings = useSettingsStore()
-const input = useToolDraft('crypt.input')
+const input = ref('')
 const { onDropFile } = useFileTextDrop((text) => {
   input.value = text
 })

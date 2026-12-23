@@ -37,10 +37,6 @@ h4:not(:first-child) {
   color: var(--text);
   font: inherit;
 }
-.name-row input:focus {
-  outline: none;
-  border-color: var(--accent);
-}
 .person {
   padding: 0 var(--space-2);
   border-bottom: 1px solid var(--hairline-soft);

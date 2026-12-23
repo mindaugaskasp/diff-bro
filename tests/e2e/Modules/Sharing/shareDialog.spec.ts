@@ -51,7 +51,7 @@ test('the share dialog speaks of people and email', async () => {
     await expect(search).toHaveAttribute('placeholder', 'Search people…')
     await expect(search).toBeFocused()
     await expect(share.locator('.listfoot span').first()).toHaveText('5 people')
-    await expect(share.getByRole('button', { name: 'Add person…' })).toBeVisible()
+    await expect(share.getByRole('button', { name: 'Add trusted key…' })).toBeVisible()
     await expect(share.locator('.rc-mail.none')).toHaveText(['No email'])
     await expect(share).not.toContainText(/Seal for|recipient|no address|\d keys?\b/i)
 

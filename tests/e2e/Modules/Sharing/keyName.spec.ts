@@ -18,7 +18,7 @@ test('sharing my key needs a name of at most 40 characters, typed straight away'
   page
 }) => {
   await openKeys(page)
-  await page.locator('.keys-panel').getByRole('button', { name: 'Share my key' }).click()
+  await page.locator('.keys-panel').getByRole('button', { name: 'Share my public key…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Share my public key' })
   const name = dialog.getByPlaceholder('e.g. Alice — laptop')
   await expect(name).toBeFocused()
@@ -69,17 +69,15 @@ test('Copy pressed with no name says so in red, copies nothing and moves nothing
   app,
   page
 }) => {
-  await app.evaluate(({ clipboard }) => {
-    clipboard.writeText('untouched')
-  })
+  await app.evaluate(({ clipboard }) => clipboard.writeText('untouched'))
   await openKeys(page)
-  await page.locator('.keys-panel').getByRole('button', { name: 'Share my key' }).click()
+  await page.locator('.keys-panel').getByRole('button', { name: 'Share my public key…' }).click()
   const dialog = page.getByRole('dialog', { name: 'Share my public key' })
   const name = dialog.getByPlaceholder('e.g. Alice — laptop')
   await expect(name).toHaveValue('')
   await expect(dialog.getByText('Add a name first')).toHaveCount(0)
   const order = await dialog.locator('.dialog-actions .btn').allTextContents()
-  expect(order.map((label) => label.trim())).toEqual(['Email', 'Copy', 'Export…'])
+  expect(order.map((label) => label.trim())).toEqual(['Cancel', 'Email', 'Copy', 'Export…'])
   await expect(dialog.locator('.dialog-actions .btn').last()).toHaveClass(/btn-primary/)
   await dialog.evaluate((panel) =>
     Promise.all(panel.getAnimations().map((running) => running.finished))
@@ -113,13 +111,11 @@ test('Copy pressed with no name says so in red, copies nothing and moves nothing
 
 test('a second key with a name already in use is offered a distinct one', async ({ app, page }) => {
   await openKeys(page)
-  const paste = page.getByRole('button', { name: 'Add their key from clipboard' })
+  const paste = page.getByRole('button', { name: 'Add trusted key from clipboard' })
   const confirmDialog = page.getByRole('dialog', { name: 'Add Trusted Key' })
   const add = async (): Promise<void> => {
     const text = encodePublicKey({ ...realKey(), format: KEY_FORMAT, label: 'Alex' })
-    await app.evaluate(({ clipboard }, copied) => {
-      clipboard.writeText(copied)
-    }, text)
+    await app.evaluate(({ clipboard }, copied) => clipboard.writeText(copied), text)
     await paste.click()
     await expect(confirmDialog).toBeVisible()
   }

@@ -28,6 +28,9 @@ export interface World {
   saved: string | null
   readonly shown: object[]
   clipboard: string
+  // What the person answers when asked to confirm, and what they were asked.
+  isConfirming: boolean
+  readonly confirmed: object[]
   readonly readable: Set<string>
   // Files by path.
   readonly texts: Map<string, string>
@@ -47,6 +50,8 @@ export function newWorld(): World {
     saved: null,
     shown: [],
     clipboard: '',
+    isConfirming: true,
+    confirmed: [],
     readable: new Set(),
     texts: new Map()
   }
@@ -141,11 +146,16 @@ export function desktopOver(world: World): Desktop {
       world.shown.push(kind)
       return Promise.resolve(world.saved)
     },
-    clipboardText: () => world.clipboard,
-    copyText: (text): void => {
+    clipboardText: () => Promise.resolve(world.clipboard),
+    copyText: (text): Promise<void> => {
       Object.assign(world, { clipboard: text })
+      return Promise.resolve()
     },
-    canRead: (path) => typeof path === 'string' && world.readable.has(path)
+    canRead: (path) => typeof path === 'string' && world.readable.has(path),
+    isConfirmed: (question): Promise<boolean> => {
+      world.confirmed.push(question)
+      return Promise.resolve(world.isConfirming)
+    }
   }
 }
 

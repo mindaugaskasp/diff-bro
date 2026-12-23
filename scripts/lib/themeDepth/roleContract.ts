@@ -18,6 +18,21 @@ const GLYPH_HUES = [
   'secure'
 ]
 
+const PLAIN_GROUNDS = ['bg', 'bg-panel', 'bg-raised', 'bg-elevated', 'field-face']
+const KEYLINE_THEMES = ['contrast', 'beacon', 'volcano']
+
+const inkPairs = (ink: string, grounds: readonly string[]): RolePair[] =>
+  grounds.map((ground) => ({ key: `${ink}/${ground}`, a: ink, b: ground, min: 4.5, kind: 'text' }))
+
+const ringPairs = (grounds: readonly string[]): RolePair[] =>
+  grounds.map((ground) => ({
+    key: `focus-ring/${ground}`,
+    a: 'focus-ring',
+    b: ground,
+    min: 3.0,
+    kind: 'control'
+  }))
+
 // Floors are calibrated to the shipping themes: raise them, never lower one to pass a flat theme.
 export const ROLE_CONTRACT: readonly RolePair[] = [
   { key: 'text/bg', a: 'text', b: 'bg', min: 4.5, kind: 'text' },
@@ -52,6 +67,20 @@ export const ROLE_CONTRACT: readonly RolePair[] = [
   { key: 'meta/panel', a: 'text-meta', b: 'bg-panel', min: 4.5, kind: 'text' },
   { key: 'card/panel', a: 'bg-card', b: 'bg-panel', min: 1.04, kind: 'surface' },
   { key: 'text/select', a: 'text', b: 'select-wash', min: 4.5, kind: 'text' },
+  ...inkPairs('danger-ink', PLAIN_GROUNDS),
+  ...inkPairs('success-ink', PLAIN_GROUNDS),
+  ...inkPairs('warning-ink', PLAIN_GROUNDS),
+  ...inkPairs('text-meta', ['bg-elevated', 'field-face']),
+  ...inkPairs('accent-ink', ['bg-elevated', 'row-hover', 'field-face']),
+  ...ringPairs(PLAIN_GROUNDS),
+  {
+    key: 'btn-edge/bg-elevated',
+    a: 'btn-edge',
+    b: 'bg-elevated',
+    min: 3.0,
+    kind: 'control',
+    themes: KEYLINE_THEMES
+  },
   ...GLYPH_HUES.map((hue): RolePair => ({
     key: `glyph/${hue}`,
     a: `glyph-${hue}`,

@@ -95,16 +95,16 @@ function legacyMain(): LegacyMain {
       }
     },
     clipboard: {
-      ['readText']: () => app.text,
-      ['writeText']: (text): void => {
+      text: () => Promise.resolve(app.text),
+      putText: (text): Promise<void> => {
         app.text = text
+        return Promise.resolve()
       },
-      clear: (): void => {
+      // One write replaces whatever was held.
+      putFlavours: (flavours): Promise<void> => {
         app.clears += 1
-        app.flavours.length = 0
-      },
-      ['writeBuffer']: (format, buffer): void => {
-        app.flavours.push({ format, buffer })
+        app.flavours.splice(0, app.flavours.length, ...flavours)
+        return Promise.resolve()
       }
     },
     app: {
@@ -160,8 +160,7 @@ export function patchFileName(leftName: unknown): string {
 // ── file flavours, read and written ──────────────────────────────────────────
 
 export interface FlavourSource {
-  readonly textOf: (format: string) => string
-  readonly bytesOf: (format: string) => Buffer
+  readonly bytesOf: (format: string) => Promise<Buffer>
 }
 
 export function pathsFromUriList(text: unknown): string[] {
@@ -180,7 +179,7 @@ export function pathsFromHdrop(bytes: Buffer | null): string[] {
   return moduleFromHdrop(bytes ?? NOTHING)
 }
 
-export function clipboardFilePaths(source: FlavourSource): string[] {
+export function clipboardFilePaths(source: FlavourSource): Promise<string[]> {
   return moduleFilePaths(source)
 }
 

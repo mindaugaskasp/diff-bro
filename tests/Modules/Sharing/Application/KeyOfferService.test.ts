@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { groupedFingerprint } from '../../../../src/Modules/Sharing/Domain/PublicKey/groupedFingerprint'
 import { KeyOfferService } from '../../../../src/Modules/Sharing/Application/KeyOfferService'
 import type { KeptIdentity } from '../../../../src/Modules/Sharing/Domain/Identity/KeptIdentity'
 import { KEY_FORMAT } from '../../../../src/Modules/Sharing/Domain/PublicKey/keyFormat'
@@ -148,6 +149,38 @@ describe('KeyOfferService', () => {
     expect(world.trusted).toMatchObject([
       { fingerprint: peer.pub.fingerprint, label: 'Ben', sign: peer.pub.sign, box: peer.pub.box }
     ])
+  })
+
+  it('asks the person, in main, under the name and the fingerprint it recomputed', async () => {
+    const peer = newIdentityKeys()
+    const world = newWorld()
+    const key = { format: KEY_FORMAT, sign: peer.pub.sign, box: peer.pub.box, fingerprint: 'lie' }
+    await offersOver(world).trust(key, ' Ben ')
+    expect(world.confirmed).toEqual([
+      {
+        message: 't:dialog.trustKey.message',
+        detail: `Ben\n${groupedFingerprint(peer.pub.fingerprint)}`,
+        confirmLabel: 't:dialog.trustKey.confirm'
+      }
+    ])
+  })
+
+  it('stores nothing when the person says no', async () => {
+    const peer = newIdentityKeys()
+    const world = { ...newWorld(), isConfirming: false }
+    const key = { format: KEY_FORMAT, sign: peer.pub.sign, box: peer.pub.box }
+    expect(await offersOver(world).trust(key, 'Ben')).toEqual({ ok: false, error: 'cancelled' })
+    expect(world.trusted).toEqual([])
+  })
+
+  it('asks nothing about a key it would refuse anyway', async () => {
+    const world = newWorld()
+    world.trusted = [trustedPeer('Ana').entry]
+    const { pub } = newIdentityKeys()
+    const offers = offersOver(world)
+    await offers.trust({ format: KEY_FORMAT, sign: pub.sign, box: pub.box }, 'ana')
+    await offers.trust({ format: 'other/9', sign: 's', box: 'b' }, 'Ben')
+    expect(world.confirmed).toEqual([])
   })
 
   it.each([

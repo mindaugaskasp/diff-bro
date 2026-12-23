@@ -19,9 +19,6 @@
   border: 1px solid var(--field-edge);
   border-radius: var(--radius);
 }
-.lang-field:focus-within {
-  border-color: var(--accent);
-}
 .lang-field .lang-path {
   flex: 1;
   min-width: 0;
@@ -34,9 +31,6 @@
   color: var(--text);
   text-overflow: ellipsis;
 }
-.lang-field .lang-path:focus {
-  outline: none;
-}
 .lang-version {
   color: var(--text-meta);
 }
@@ -46,9 +40,6 @@
   font-size: var(--font-sm);
 }
 .lang-chevron {
-  flex: none;
-  width: var(--chip-h);
-  height: var(--chip-h);
   font-size: var(--font-md);
   color: var(--text-meta);
 }

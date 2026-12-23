@@ -20,7 +20,7 @@
 .grid thead th {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: var(--z-local);
   background: var(--bg-panel);
   color: var(--text-dim);
   text-align: center;
@@ -35,7 +35,7 @@
   font-size: calc(var(--font-sm) * var(--diff-zoom, 1));
   position: sticky;
   left: 0;
-  z-index: 1;
+  z-index: var(--z-local);
 }
 .grid td.num {
   text-align: right;
@@ -82,12 +82,12 @@
 .grid tr.added td,
 .grid tr.added .rownum {
   background: color-mix(in srgb, var(--success-text) 16%, transparent);
-  color: var(--success-text);
+  color: var(--success-ink);
 }
 .grid tr.removed td,
 .grid tr.removed .rownum {
   background: color-mix(in srgb, var(--danger-border) 16%, transparent);
-  color: var(--danger-border);
+  color: var(--danger-ink);
 }
 /* Hidden in the source sheet: still compared, and the gutter says so. Marked
    with a bar rather than lowered opacity — --text-dim on --bg-panel only just

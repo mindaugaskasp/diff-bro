@@ -2,7 +2,7 @@
    Clear logs: turns danger-coloured while it waits for the confirming click. */
 .btn.armed {
   border-color: var(--danger-border);
-  color: var(--danger-bg);
+  color: var(--danger-ink);
   font-weight: 600;
 }
 
@@ -141,7 +141,7 @@ h4:not(:first-child) {
 .group-label {
   margin: var(--space-2) 0 var(--space-1);
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }
 /* The tips toggle and its replay button share a row, so the way out and the way
    back in sit together — the tour's last step rings this row. */
@@ -163,5 +163,5 @@ h4:not(:first-child) {
 .cli-list dd {
   margin: 0;
   font-size: var(--font-sm);
-  color: var(--text-dim);
+  color: var(--text-meta);
 }

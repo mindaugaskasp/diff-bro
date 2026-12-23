@@ -31,9 +31,10 @@ async function runScript(app: ElectronApplication, page: Page): Promise<Locator>
   await newSnippetButton(page).click()
   const doc = page.getByRole('region', { name: 'New snippet' })
   await focusEditor(doc)
-  await app.evaluate(({ clipboard }, text) => {
-    clipboard.writeText(text)
-  }, '#!/usr/bin/env python3\nprint("hello")')
+  await app.evaluate(
+    ({ clipboard }, text) => clipboard.writeText(text),
+    '#!/usr/bin/env python3\nprint("hello")'
+  )
   await page.keyboard.press('ControlOrMeta+v')
   await expect(doc.locator('.view-lines')).toContainText('python3')
   await docActions(page).getByRole('button', { name: 'Run', exact: true }).click()

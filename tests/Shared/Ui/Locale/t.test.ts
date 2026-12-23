@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { activeLocale } from '../../../../src/Shared/Ui/Locale/activeLocale'
 import { setLocale } from '../../../../src/Shared/Ui/Locale/setLocale'
 import { t } from '../../../../src/Shared/Ui/Locale/t'
@@ -28,11 +28,13 @@ describe('the renderer’s translator', () => {
     expect(many).not.toBe(one.replace('1', '3'))
   })
 
-  it('follows a change of locale, and names the document after it', () => {
+  it('follows a change of locale, and names the document after it', async () => {
     setLocale('en-XA')
     expect(activeLocale()).toBe('en-XA')
     expect(document.documentElement.lang).toBe('en-XA')
-    expect(t('common.cancel')).not.toBe('Cancel')
+    await vi.waitFor(() => {
+      expect(t('common.cancel')).not.toBe('Cancel')
+    })
   })
 
   it('falls back to English for a locale that does not ship', () => {

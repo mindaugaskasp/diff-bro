@@ -1,4 +1,6 @@
-import type { TabsStore } from '../Store/TabsStore'
+import { sessionPause } from '../../Domain/Session/sessionPause'
+import { sessionWeight } from '../../Domain/Session/sessionWeight'
+import type { SessionSource } from './SessionSource'
 
 interface SessionWriter {
   // Writes once nothing more has been asked for the length of the delay.
@@ -8,8 +10,9 @@ interface SessionWriter {
   hasWaiting: () => boolean
 }
 
-// Writes of the session, held back so that a burst of edits is one.
-export function sessionWriter(store: TabsStore, delay: number): SessionWriter {
+// Writes of the session, held back so that a burst of edits is one, and held
+// back longer the more there is to write.
+export function sessionWriter(store: SessionSource, delay: number): SessionWriter {
   const waiting: { timer: ReturnType<typeof setTimeout> | null } = { timer: null }
   const cancel = (): void => {
     if (waiting.timer !== null) clearTimeout(waiting.timer)
@@ -25,7 +28,8 @@ export function sessionWriter(store: TabsStore, delay: number): SessionWriter {
     hasWaiting: () => waiting.timer !== null,
     schedule: (): void => {
       cancel()
-      waiting.timer = setTimeout(() => void flush(), delay)
+      const wait = sessionPause(sessionWeight(store.tabs, store.liveDocument), delay)
+      waiting.timer = setTimeout(() => void flush(), wait)
     }
   }
 }

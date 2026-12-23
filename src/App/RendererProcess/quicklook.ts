@@ -2,6 +2,7 @@ import { createPinia } from 'pinia'
 import { type VNode, createApp, h } from 'vue'
 import { osTheme } from '../../Modules/Settings/renderer'
 import { appI18n } from './Locale/appI18n'
+import { startInLocale } from './Locale/startInLocale'
 import { installUpdateRecovery } from './BundleUpdate/installUpdateRecovery'
 import { installWindowErrorHandlers } from './ErrorLog/installWindowErrorHandlers'
 import { launcherTheme } from './QuickLook/launcherTheme'
@@ -34,5 +35,7 @@ app.use(appI18n)
 // Set before the mount, so even a startup failure logs.
 app.config.errorHandler = vueErrorHandler(pinia)
 installWindowErrorHandlers(pinia)
-app.mount('#app')
+startInLocale(() => {
+  app.mount('#app')
+})
 installUpdateRecovery()

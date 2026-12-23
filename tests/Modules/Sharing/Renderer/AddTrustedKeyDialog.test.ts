@@ -111,6 +111,11 @@ describe('AddTrustedKeyDialog, the name', () => {
     expect(nameField(dialog).value).toBe('')
     expect(addButton(dialog).disabled).toBe(true)
     expect(dialog.find('[role="alert"]').textContent).toBe(t('keyName.empty'))
+    expect(nameField(dialog).getAttribute('aria-invalid')).toBe('true')
+    const hintId = nameField(dialog).getAttribute('aria-describedby') ?? ''
+    expect(document.getElementById(hintId)?.textContent).toContain(t('keyName.empty'))
+    await rename(dialog, 'Ana')
+    expect(nameField(dialog).getAttribute('aria-invalid')).toBe('false')
   })
 
   it('will not add under a name another key wears', async () => {

@@ -66,7 +66,7 @@
       ]
     },
     {
-      "description": "Minor and patch merge themselves once every check is green: Renovate merges, not GitHub auto-merge, because main has no required checks. minimumReleaseAge and strict internal checks hold each one back three days.",
+      "description": "Minor and patch of lint, test and type tooling merge themselves once every check is green: Renovate merges, not GitHub auto-merge, because main has no required checks. minimumReleaseAge and strict internal checks hold each one back three days. The rules below take out everything that ships or builds what ships.",
       "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
       "automerge": true
     },
@@ -85,14 +85,44 @@
       ]
     },
     {
-      "description": ".nvmrc, engines, the Dockerfile base image and CI's node-version move together.",
-      "matchDepNames": ["node"],
-      "groupName": "Node.js",
-      "addLabels": ["node"]
+      "description": "Builds, transforms or packages what ships, or is bundled into it from devDependencies: never merges itself. A compromised minor of one of these is a compromised release, and main has no required checks to stop it.",
+      "matchPackageNames": [
+        "electron-builder",
+        "electron-vite",
+        "vite",
+        "rollup",
+        "vue-tsc",
+        "typescript",
+        "monaco-editor",
+        "@vitejs/**",
+        "@electron/**",
+        "@rollup/**",
+        "@esbuild/**",
+        "/^esbuild/",
+        "/(^|[/-])(vite|rollup|esbuild)-plugin/"
+      ],
+      "addLabels": ["build-chain"],
+      "automerge": false
     },
     {
+      "description": ".nvmrc, engines, the Dockerfile base image and CI's node-version move together. Node runs the build, so it never merges itself.",
+      "matchDepNames": ["node"],
+      "groupName": "Node.js",
+      "addLabels": ["node"],
+      "automerge": false
+    },
+    {
+      "description": "The exact npm every workflow and the Dockerfile install: one PR, never merged by itself (docs/standards.md, Workflow).",
+      "matchDepNames": ["npm"],
+      "groupName": "npm",
+      "addLabels": ["build-chain"],
+      "automerge": false
+    },
+    {
+      "description": "The actions build, sign and publish the release: a new digest is read before it is merged.",
       "matchManagers": ["github-actions"],
-      "groupName": "GitHub Actions"
+      "groupName": "GitHub Actions",
+      "automerge": false
     }
   ],
   "customManagers": [
@@ -103,6 +133,18 @@
       "matchStrings": ["node-version: (?<currentValue>\\d+\\.\\d+\\.\\d+)"],
       "depNameTemplate": "node",
       "datasourceTemplate": "node-version"
+    },
+    {
+      "description": "The npm CI and the Dockerfile install is pinned exactly, and moves in both at once.",
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/.+\\.ya?ml$/",
+        "/^docker/Dockerfile$/",
+        "/^Makefile$/"
+      ],
+      "matchStrings": ["npm install -g npm@(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "npm",
+      "datasourceTemplate": "npm"
     }
   ]
 }

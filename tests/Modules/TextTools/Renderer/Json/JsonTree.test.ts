@@ -29,6 +29,25 @@ describe('JsonTree', () => {
     expect(rowsOf(tree)).toEqual(['[', '0:"a"', '1:"b"', ']'])
   })
 
+  it('folds from the keyboard: its row is a button that says whether it is open', async () => {
+    const tree = mountPart(JsonTree, { tree: ['a'] })
+    const row = tree.find('.jt-row')
+    expect([row.getAttribute('role'), row.tabIndex, row.getAttribute('aria-expanded')]).toEqual([
+      'button',
+      0,
+      'true'
+    ])
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }))
+    await tree.settle()
+    expect(rowsOf(tree)).toEqual(['[1]'])
+    expect(row.getAttribute('aria-expanded')).toBe('false')
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true }))
+    await tree.settle()
+    expect(rowsOf(tree)).toEqual(['[', '0:"a"', ']'])
+    const leaf = tree.findAll('.jt-row')[1]
+    expect([leaf?.hasAttribute('role'), leaf?.hasAttribute('tabindex')]).toEqual([false, false])
+  })
+
   it('does nothing when a leaf is clicked', async () => {
     const tree = mountPart(JsonTree, { tree: 7 })
     const row = tree.find('.jt-row')

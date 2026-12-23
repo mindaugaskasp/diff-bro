@@ -13,7 +13,11 @@ interface Opened {
 function portsOver(store: Store, opened: Opened, file: ReturnType<typeof fileAt>): OpenRoutePorts {
   return {
     comparison: () => store,
-    files: { pick: async () => Promise.resolve(file), read: async () => Promise.resolve(file) },
+    files: {
+      pick: async () => Promise.resolve(file),
+      pickPair: async () => Promise.resolve([]),
+      read: async () => Promise.resolve(file)
+    },
     tabs: {
       canHost: () => true,
       newTab: (): void => undefined,

@@ -10,6 +10,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { clipboardBitmap } from '../../Support/clipboard.ts'
 import { afterTwoFrames } from '../../Support/frames.ts'
 import { focusEditor, typeInEditor } from '../../Support/monaco.ts'
 
@@ -68,9 +69,7 @@ async function createSnippet(
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
   await editor.getByPlaceholder('Snippet name…').fill(name)
-  await app.evaluate(({ clipboard }, text) => {
-    clipboard.writeText(text)
-  }, body)
+  await app.evaluate(({ clipboard }, text) => clipboard.writeText(text), body)
   // A paste fired before Monaco holds focus lands nowhere, so retry it while the editor is empty.
   await expect(async () => {
     await focusEditor(editor)
@@ -143,13 +142,10 @@ test('the diagram picture is drawn, not an empty frame', async ({ app, page }) =
   await dialog.getByRole('button', { name: 'Copy image' }).click()
   await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible()
 
-  const painted = await app.evaluate(({ clipboard }) => {
-    const bitmap = clipboard.readImage().toBitmap()
-    const seen = new Set<string>()
-    for (let i = 0; i < bitmap.length; i += 4) seen.add(bitmap.subarray(i, i + 3).join(','))
-    return seen.size
-  })
-  expect(painted).toBeGreaterThan(20)
+  const { rows: bitmap } = await clipboardBitmap(app)
+  const seen = new Set<string>()
+  for (let i = 0; i < bitmap.length; i += 4) seen.add(bitmap.subarray(i, i + 3).join(','))
+  expect(seen.size).toBeGreaterThan(20)
 })
 
 // A SHORT diagram: the seeded one nearly fills the pane, so "cropped" and "run to the bottom" blur.

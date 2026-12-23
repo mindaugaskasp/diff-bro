@@ -178,6 +178,12 @@ not the whole disk: `fetch('file:///…')` is refused (it is cross-origin, and t
 kill switch cancels `file://` outright), and the `grantFileProtocolExtraPrivileges`
 fuse is off in packaged builds (`tests/e2e/App/Security/fileProtocol.spec.ts`).
 
+Main answers `window.api` only for the top frame of one of its own windows
+while that frame shows a page of the bundle (`isOwnFrame`, checked for every
+channel before the request is parsed). A frame embedded in the page, or a page
+of any other origin, is refused as a malformed request is; see
+[IPC & security architecture](ipc-security.md).
+
 All filesystem access lives in the main process; the renderer only asks. Because
 the threat model assumes the renderer can be compromised, `file:read` will not
 serve an arbitrary path: a path is readable only after it was returned by the
@@ -223,6 +229,16 @@ touches the filesystem, so existence and permission stay the fence's business.
 The associations are declared `role: Viewer` / `rank: Alternate`, which puts the
 app in the Open-with LIST without making it the default handler for any
 extension.
+
+The app's own two formats, `.diffbro` and `.diffbrokey`, are declared
+`rank: Owner`: nothing else opens them. A double-clicked one arrives on the same
+queue and is vouched for the same way, then `ownFileOf`
+(`src/Modules/Cli/Domain/Launch/`) names its flow instead of a comparison:
+`import-shared-diff` or `add-trusted-key`. The renderer runs each through the
+handler a DROPPED file of that kind already uses, so the size caps, the shape
+validation and the recomputed fingerprint are the ones the menu import applies.
+A key is still only offered: nothing is trusted until the person confirms its
+name and fingerprint in the Add trusted key dialog.
 
 ## Saved diffs (vault)
 
@@ -313,8 +329,11 @@ sees the fingerprints (not the names) it was sealed for.
 **Filename integrity.** The on-disk name is a hash of the (authenticated)
 ciphertext, so it leaks nothing about the diff and a **renamed file is refused**
 on import. **Trusted keys must be named**: importing or dropping a `.diffbrokey`
-prompts for a label, and adding your own key is rejected. Manage names in the
-**Keys** segment at the top of the sidebar.
+prompts for a label, and adding your own key is rejected. Before the key is
+stored the main process asks once more, in a dialog of its own that shows the
+name and the fingerprint it recomputed, with Cancel as the default: the
+window's naming dialog alone would let a compromised window trust a key
+nobody saw. Manage names in the **Keys** segment at the top of the sidebar.
 
 **No replay protection (by design).** Within its TTL a `.diffbro` file can be
 imported repeatedly, and a re-delivered old share is indistinguishable from a
@@ -357,8 +376,8 @@ key staged on the clipboard as a file — the `attach` parameter stays refused,
 and the draft's body carries the fingerprint for out-of-band verification.
 Adding a key **from the clipboard** reads and validates it in the main process
 (size-capped, shape-checked, fingerprint recomputed from the material) and
-always lands in the same confirm dialog a picked file does — there is no
-silent-trust path.
+always lands in the same naming dialog a picked file does, and then in main's
+own confirmation — there is no silent-trust path.
 
 - **The recipient must still be a trusted key.** There is no route that mails a
   diff to an address you have not tied to one.
@@ -531,6 +550,9 @@ and snippets directly. The sockets, and what fences them, are in the
   - their screen shows a one-time pairing code, and you type or paste it;
   - the code is derived from both keys and two nonces, the adder committing
     to its nonce first, so someone in the middle gets one guess per request;
+  - a request that never keeps its commitment has still been handed a nonce.
+    After five of those in ten minutes, from all addresses together, no
+    request is answered until the ten minutes have passed;
   - a wrong code cancels the request;
   - a correct code stores nothing yet. Both screens show a four-character
     confirm code derived from the pairing code, and they press Add only if
@@ -547,7 +569,8 @@ and snippets directly. The sockets, and what fences them, are in the
   file gets (signature, audience, expiry). Secret snippets are never sent.
 - **Receiving** accepts items only from keys you trust, rate-limited per
   sender, capped in size before they are read. Anything waiting is kept as the
-  sealed bytes, no new encryption, until the sender's expiry.
+  sealed bytes, no new encryption, until the sender's expiry. One sender may
+  keep ten items waiting, and no more than 64 MiB of them.
 - **Stop sharing** removes the other person's key and tells them with a
   notice signed by your key, so nobody else on the network can forge it.
 
@@ -571,10 +594,21 @@ kind travel inside the sealed envelope.
 - **Silence someone.** A sender's allowance is charged only after their
   signature checks out. Frames that fail are charged to the address they came
   from.
-- **Exhaust the app.** A frame has 60 seconds to arrive, an address may hold four
-  connections, one sender may keep ten items waiting, and the peer table caps
-  each address at sixteen entries and every entry at two minutes without a fresh
-  announcement.
+- **Exhaust the app.** The listener holds 32 connections, four to an address.
+  An accepted connection has five seconds to say something and each frame 60
+  seconds to arrive whole. The fingerprint an item's frame names is a claim
+  nobody has proved yet, and trusted fingerprints are announced on the
+  network, so the size of one frame (25 MiB) is not the bound: every
+  connection together may buffer 64 MiB of item bodies, counted when a frame
+  announces its length and before a byte of the body is kept. A connection
+  whose item does not fit is dropped; the room comes back when an item arrives
+  whole, faults or its connection closes. One sender may keep ten items and
+  64 MiB waiting, a dialled address has five seconds to answer, and the peer
+  table caps each address at sixteen entries and every entry at two minutes
+  without a fresh announcement. What this does not stop: whoever can reach the
+  listener and names a trusted fingerprint can announce two full-size items
+  and hold that room for a minute at a time, so receiving can be delayed by
+  someone on the network. It cannot be made to cost more memory than that.
 - **Rename someone you added.** Anyone you added is shown by your own label,
   never by the name they announce. A key you add is saved under the name you
   clicked. Direction overrides and invisible characters are removed from every
@@ -614,7 +648,7 @@ snippet refuses it, for the same reason it refuses Copy as file.
 
 ## Replacing your key (rotation)
 
-**Security → Replace My Key** generates a new identity and keeps the previous
+**Security ▸ My Key ▸ Replace My Key…** generates a new identity and keeps the previous
 one as **decrypt-only**. What it buys is narrow and worth stating exactly:
 
 - A leaked private key stops being able to **sign new files in your name**, once
@@ -655,9 +689,9 @@ import dialog names which key vouched and still says to verify.
 
 ## Configuration backup
 
-**Security → Back Up / Restore Configuration**, and `diffbro backup <path>`,
+**Security ▸ Configuration ▸ Back Up… / Restore…**, and `diffbro backup <path>`,
 write a single passphrase-encrypted (`scrypt` + AES-256-GCM) file containing your
-identity keypair, trusted hosts, snippet library, kept saved diffs, and settings.
+identity keypair, trusted keys, snippet library, kept saved diffs, and settings.
 The private identity key is read and written only in the main process and only
 leaves it inside the encrypted blob.
 

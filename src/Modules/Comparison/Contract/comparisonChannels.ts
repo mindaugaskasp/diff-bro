@@ -4,6 +4,7 @@ import { closeStreamChannel } from './CloseStreamChannel'
 import { exportTextChannel } from './ExportTextChannel'
 import { openStreamChannel } from './OpenStreamChannel'
 import { pickFileChannel } from './PickFileChannel'
+import { pickPairChannel } from './PickPairChannel'
 import { readFileChannel } from './ReadFileChannel'
 import { streamLinesChannel } from './StreamLinesChannel'
 
@@ -15,6 +16,7 @@ export const COMPARISON_CHANNELS = [
   exportTextChannel,
   openStreamChannel,
   pickFileChannel,
+  pickPairChannel,
   readFileChannel,
   streamLinesChannel
 ] as const

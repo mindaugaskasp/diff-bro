@@ -51,6 +51,14 @@ describe('HomePanel, an empty library', () => {
     expect(mounted.findAll('.no-matches')).toEqual([])
   })
 
+  it('offers a new comparison, which opens in paste mode', () => {
+    const mounted = mountHome([])
+    const offer = mounted.find('.empty-cta button', HTMLButtonElement)
+    expect(offer.textContent.trim()).toBe('New comparison')
+    offer.click()
+    expect(useDiffStore().mode).toBe('paste')
+  })
+
   it('says a search matched nothing as every panel does, and clears it', () => {
     const mounted = mountHome([savedDiffOf('Release')], 'nothing like it')
     useUiStore().sidebarQuery = 'nothing like it'
@@ -139,6 +147,21 @@ describe('HomePanel, the library', () => {
     mounted.find('.home-row').click()
     await mounted.settle()
     expect(useDiffStore().notice).toBe(EXPIRED_NOTICE)
+  })
+
+  it('draws fifty of a search’s matches and counts the rest, in a library of a thousand', () => {
+    const entries = Array.from({ length: 1000 }, (_entry, place) =>
+      savedDiffOf(`Release ${String(place)}`, { createdAt: 1000 - place })
+    )
+    const mounted = mountHome(entries, 'release')
+    expect(mounted.findAll('.home-row')).toHaveLength(50)
+    expect(namesIn(mounted, '.home-row')[0]).toBe('Release 0')
+    expect(mounted.find('.home-more').textContent.trim()).toBe('950 more')
+  })
+
+  it('counts nothing when every match is drawn', () => {
+    const mounted = mountHome([savedDiffOf('Release')], 'release')
+    expect(mounted.findAll('.home-more')).toEqual([])
   })
 
   it('finds by search, trimmed and in any case', () => {

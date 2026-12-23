@@ -86,6 +86,23 @@ describe('LauncherSearch', () => {
     expect(chevron.getAttribute('aria-expanded')).toBe('true')
   })
 
+  it('is a combobox over the results, naming the row the keys are on', () => {
+    const search = mountComponent(LauncherSearch, { newKey: '⌘N', query: '', activeRow: 2 })
+    const input = search.find('input.ql-input')
+    expect(input.getAttribute('role')).toBe('combobox')
+    expect(input.getAttribute('aria-label')).toBe('Search snippets & tools…')
+    expect(input.getAttribute('aria-expanded')).toBe('true')
+    expect(input.getAttribute('aria-controls')).toBe('ql-results')
+    expect(input.getAttribute('aria-activedescendant')).toBe('ql-results-option-2')
+  })
+
+  it('names no row while no results are drawn', () => {
+    const search = mountComponent(LauncherSearch, { newKey: '⌘N', query: '' })
+    const input = search.find('input.ql-input')
+    expect(input.getAttribute('aria-expanded')).toBe('false')
+    expect(input.hasAttribute('aria-activedescendant')).toBe(false)
+  })
+
   it('focuses and selects the query, or only takes focus back', () => {
     const search = mountComponent(searchHost, {})
     const input = search.find('input.ql-input', HTMLInputElement)

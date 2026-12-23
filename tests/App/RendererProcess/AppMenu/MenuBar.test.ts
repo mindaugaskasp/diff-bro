@@ -55,6 +55,66 @@ function pressKey(key: string): void {
   window.dispatchEvent(new KeyboardEvent('keydown', { key }))
 }
 
+function pressOn(target: Element | null, key: string): void {
+  target?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+}
+
+describe('MenuBar, by keyboard', () => {
+  it('is a menubar of menu items with one tab stop', async () => {
+    const { mounted } = mountBar(true)
+    await mounted.settle()
+    const bar = mounted.find('.menubar')
+    expect([bar.getAttribute('role'), bar.getAttribute('aria-label')]).toEqual([
+      'menubar',
+      'Menu bar'
+    ])
+    const tops = mounted.findAll('.menubar > .menu > button')
+    expect(tops.every((top) => top.getAttribute('role') === 'menuitem')).toBe(true)
+    expect(tops.map((top) => top.tabIndex).slice(0, 3)).toEqual([0, -1, -1])
+    expect(mounted.findAll('.menubar > .menu').every((wrap) => wrap.role === 'none')).toBe(true)
+  })
+
+  it('opens a menu onto its first row, walks to the next menu, and closes back on its button', async () => {
+    const { mounted } = mountBar(true)
+    topButton('File').focus()
+    pressOn(document.activeElement, 'ArrowDown')
+    await mounted.settle()
+    expect(openMenus()).toEqual(['File'])
+    expect(document.activeElement?.textContent).toContain('Open Left…')
+    pressOn(document.activeElement, 'ArrowRight')
+    await mounted.settle()
+    expect(openMenus()).toEqual(['Edit'])
+    expect(document.activeElement?.textContent).toContain('Swap Sides')
+    pressKey('Escape')
+    await mounted.settle()
+    expect(openMenus()).toEqual([])
+    expect(document.activeElement).toBe(topButton('Edit'))
+  })
+
+  it('takes focus on F10 and on Alt alone, until it is taken down', async () => {
+    const { mounted } = mountBar(true)
+    await mounted.settle()
+    pressKey('F10')
+    expect(document.activeElement).toBe(topButton('File'))
+    pressKey('F10')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Alt' }))
+    window.dispatchEvent(new Event('pointerdown'))
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Alt' }))
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Alt' }))
+    window.dispatchEvent(new Event('blur'))
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Alt' }))
+    expect(document.activeElement).toBe(document.body)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Alt' }))
+    window.dispatchEvent(new KeyboardEvent('keyup', { key: 'Alt' }))
+    expect(document.activeElement).toBe(topButton('File'))
+    const file = topButton('File')
+    file.blur()
+    mounted.unmount()
+    pressKey('F10')
+    expect(document.activeElement).not.toBe(file)
+  })
+})
+
 describe('MenuBar', () => {
   it('opens a menu on click and closes it on a second click', async () => {
     const { mounted } = mountBar(true)

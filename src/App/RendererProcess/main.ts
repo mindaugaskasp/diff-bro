@@ -2,6 +2,7 @@ import { createPinia } from 'pinia'
 import { type VNode, createApp, h } from 'vue'
 import App from './App.vue'
 import { appI18n } from './Locale/appI18n'
+import { startInLocale } from './Locale/startInLocale'
 import { installUpdateRecovery } from './BundleUpdate/installUpdateRecovery'
 import { installWindowErrorHandlers } from './ErrorLog/installWindowErrorHandlers'
 import { vueErrorHandler } from './ErrorLog/vueErrorHandler'
@@ -23,6 +24,8 @@ app.use(appI18n)
 app.config.errorHandler = vueErrorHandler(pinia)
 installWindowErrorHandlers(pinia)
 installStoreFailureNotice(pinia)
-app.mount('#app')
+startInLocale(() => {
+  app.mount('#app')
+})
 warmMonaco()
 installUpdateRecovery()

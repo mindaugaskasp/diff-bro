@@ -183,7 +183,7 @@ package-mac: ## Build the macOS DMG -> dist/ (must run natively on macOS)
 	@# container, so refuse before the damage rather than after.
 	@[ "$$(npm -v | cut -d. -f1)" = "11" ] || { \
 		echo "error: host npm is $$(npm -v), but package-lock.json is npm 11's."; \
-		echo "       run 'npm install -g npm@11' first."; \
+		echo "       run 'npm install -g npm@11.19.1' first."; \
 		exit 1; }
 	@[ -x node_modules/.bin/electron-vite ] || { \
 		echo "error: host dependencies are not installed (node_modules is empty)."; \

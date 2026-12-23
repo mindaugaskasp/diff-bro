@@ -159,6 +159,8 @@ export type ComparisonStore = State & Readers & Actions
 export interface World {
   // What the file picker answers, one a pick.
   picks: (Side | null)[]
+  // The paths the two-file picker answers.
+  pairPaths: string[]
   // What each path reads as; a path that is not here cannot be read.
   disk: Record<string, Side | null>
   readonly reads: { path: string; isQuiet: boolean }[]
@@ -182,6 +184,7 @@ export interface World {
 function filesOf(world: World): FilePort {
   return {
     pick: async () => Promise.resolve(world.picks.shift() ?? null),
+    pickPair: async () => Promise.resolve(world.pairPaths),
     read: async (path, isQuiet): Promise<Side | null> => {
       world.reads.push({ path, isQuiet })
       if (!(path in world.disk)) throw new Error(`cannot read ${path}`)
@@ -266,6 +269,7 @@ export function openComparison(given: Partial<World> = {}): {
   localStorage.clear()
   const world: World = {
     picks: [],
+    pairPaths: [],
     disk: {},
     reads: [],
     exports: [],

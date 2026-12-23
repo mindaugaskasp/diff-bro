@@ -126,7 +126,12 @@ describe('MermaidViewerDialog', () => {
     const viewer = await openViewer({ code: 'graph TD' })
     viewer.find('[aria-label="Zoom in"]').click()
     await viewer.settle()
-    expect(viewer.find('.pct').textContent).toBe('120%')
+    expect(viewer.find('.pct').textContent.trim()).toBe('120%')
+    const percent = viewer.find('.pct', HTMLButtonElement)
+    expect([percent.type, percent.getAttribute('aria-label')]).toEqual([
+      'button',
+      '120% — scale the diagram to fit the window'
+    ])
     viewer.find('[aria-label="Zoom out"]').click()
     viewer.find('.pct').click()
     viewer.find('.tbtn.wide').click()

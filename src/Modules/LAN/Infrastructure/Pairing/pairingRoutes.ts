@@ -16,7 +16,10 @@ function listedName({ session }: Runtime, fingerprint: string): string {
   return session.peers().find((peer) => peer.fp === fingerprint)?.name ?? fingerprint
 }
 
-export function pairingRoutes(current: () => Runtime | null, clipboardText: () => string): Route[] {
+export function pairingRoutes(
+  current: () => Runtime | null,
+  clipboardText: () => Promise<string>
+): Route[] {
   return [
     route(addPeerChannel, ({ fingerprint }) => {
       const runtime = current()
@@ -31,8 +34,8 @@ export function pairingRoutes(current: () => Runtime | null, clipboardText: () =
     route(confirmPairingChannel, ({ id, isAccepted }) => {
       return current()?.pairing.confirm(id, isAccepted === true) ?? err('no-request')
     }),
-    route(pastePairingCodeChannel, () => {
-      const code = normalizeCode(clipboardText())
+    route(pastePairingCodeChannel, async () => {
+      const code = normalizeCode(await clipboardText())
       return code === null ? err('no-code') : ok({ code })
     })
   ]

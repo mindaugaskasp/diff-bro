@@ -1,6 +1,7 @@
-import { type LocaleId, allMessages } from './allMessages.ts'
-import { hasLocale } from './hasLocale.ts'
+import type { LocaleId } from './allMessages.ts'
+import { LOCALES } from './locales.ts'
 
+// By the list, not the messages: a window holds only the locale it speaks.
 export function isLocale(id: unknown): id is LocaleId {
-  return hasLocale(allMessages(), id)
+  return LOCALES.some((locale) => locale.id === id)
 }

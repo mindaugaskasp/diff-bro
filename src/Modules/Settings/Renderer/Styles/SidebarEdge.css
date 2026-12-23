@@ -39,14 +39,12 @@
 }
 .edge-pill:focus-visible {
   opacity: 1;
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 /* Revealed by the seam it sits on, and kept while the pointer is on it. */
 .sidebar-handle {
   right: 2px;
-  z-index: 2;
+  z-index: var(--z-local-top);
   border-radius: var(--radius-lg);
 }
 .usb-grip:hover + .sidebar-handle,
@@ -61,7 +59,7 @@
   top: 0;
   bottom: 0;
   left: 0;
-  z-index: 40;
+  z-index: var(--z-dialog-top);
   width: 10px;
 }
 .strip-pill {

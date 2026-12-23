@@ -11,8 +11,9 @@ const props = withDefaults(
     isInvalid?: boolean
     // A selector hook for the surface; styling belongs to this component.
     inputClass?: string
+    label?: string
   }>(),
-  { placeholder: '', isReadOnly: false, isInvalid: false, inputClass: '' }
+  { placeholder: '', isReadOnly: false, isInvalid: false, inputClass: '', label: '' }
 )
 const name = defineModel<string>({ required: true })
 defineSlots<{ default?: () => unknown }>()
@@ -30,7 +31,7 @@ function keepOverlay(element: unknown): void {
 </script>
 
 <template>
-  <div class="ghost-field" :class="{ ro: isReadOnly, invalid: isInvalid }">
+  <div class="ghost-field field-shell" :class="{ ro: isReadOnly, invalid: isInvalid }">
     <!-- prettier-ignore — whitespace between these tags RENDERS, shifting the
          ghost off the caret. e2e asserts the overlay reads exactly typed+ghost. -->
     <span :ref="keepOverlay" class="ghost-layer" aria-hidden="true"
@@ -40,11 +41,13 @@ function keepOverlay(element: unknown): void {
     <input
       :ref="keepInput"
       v-model="name"
+      class="field-bare"
       :class="inputClass"
       type="text"
       autocomplete="off"
       spellcheck="false"
       :placeholder="placeholder"
+      :aria-label="label || undefined"
       :readonly="isReadOnly"
       @keydown="onKeydown"
       @scroll="onScroll"

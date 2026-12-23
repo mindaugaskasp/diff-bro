@@ -10,10 +10,14 @@ contextBridge.exposeInMainWorld(
     send: (name, message): void => {
       ipcRenderer.send(name, message)
     },
-    listen: (name, listener): void => {
-      ipcRenderer.on(name, (...[, told]: readonly unknown[]) => {
+    listen: (name, listener) => {
+      const hear = (...[, told]: readonly unknown[]): void => {
         listener(told)
-      })
+      }
+      ipcRenderer.on(name, hear)
+      return (): void => {
+        ipcRenderer.removeListener(name, hear)
+      }
     },
     pathForFile: (file) => webUtils.getPathForFile(file)
   })

@@ -49,8 +49,8 @@
   text-transform: uppercase;
 }
 .code-boxes:focus-within .code-cell.is-next {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+  border-color: var(--focus-ring);
+  box-shadow: var(--field-focus);
 }
 /* The one real field lies unseen over the boxes, so a click anywhere on them types into it. */
 .code-input {

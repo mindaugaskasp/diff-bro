@@ -7,4 +7,6 @@ export interface BackupShelf {
   prune: (days: number) => Promise<void>
   // Null where main refused it.
   restore: (name: string) => Promise<RestoredCounts | null>
+  // What was restored is read at launch, so the app starts again to show it.
+  restart: () => Promise<unknown>
 }

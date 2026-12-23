@@ -20,6 +20,14 @@ describe('comparisonFiles', () => {
   })
 })
 
+describe('comparisonFiles.pickPair', () => {
+  it('asks main for both files in one dialog', async () => {
+    const api = recordingApi({ openFilePair: answering(['/a.txt', '/b.txt']) })
+    await expect(comparisonFiles.pickPair()).resolves.toEqual(['/a.txt', '/b.txt'])
+    expect(api.callsTo('openFilePair')).toEqual([[]])
+  })
+})
+
 describe('comparisonOutlet', () => {
   it('copies text through main', async () => {
     const api = recordingApi({ copyText: answering({ ok: true }) })

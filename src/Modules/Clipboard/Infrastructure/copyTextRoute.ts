@@ -7,9 +7,9 @@ import { COPY_LIMITS } from '../Domain/copyLimits'
 
 // Capped in bytes, so an unbounded renderer string never reaches the OS.
 export function copyTextRoute(pasteboard: Pasteboard): Route {
-  return route(copyTextChannel, ({ text }) => {
+  return route(copyTextChannel, async ({ text }) => {
     if (Buffer.byteLength(text, 'utf8') > COPY_LIMITS.textBytes) return err('too-large')
-    pasteboard.putText(text)
+    await pasteboard.putText(text)
     return ok(null)
   })
 }

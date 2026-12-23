@@ -3,6 +3,8 @@ export interface Arrival {
   readonly fromFp: string
   readonly now: number
   readonly expiresAt?: number | undefined
+  // How large it arrived, counted against what its sender may keep waiting.
+  readonly bytes?: number | undefined
 }
 
 export interface KeptOffer {

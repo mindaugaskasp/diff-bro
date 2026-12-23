@@ -3,6 +3,7 @@ import { ok } from '../../../Shared/Kernel/ok'
 import type { Result } from '../../../Shared/Kernel/Result'
 import { cleanPeerName } from '../Domain/Peer/cleanPeerName'
 import type { Header } from '../Domain/Frame/Header'
+import { RateLimit } from '../Domain/Throttle/RateLimit'
 import type { PairingBookService } from './PairingBookService'
 import type { PairingRequest } from './PairingRequest'
 import { pairingViewOf } from './pairingViewOf'
@@ -16,6 +17,9 @@ type Parsed = ReturnType<PairingPorts['parseKey']>
 // A request that never reveals must not hold the one holder slot for two minutes.
 const REVEAL_MS = 10_000
 const NAME_CHARS = 64
+// Each request that never keeps its commitment has still been handed a nonce
+// to try a code against: a few, from all addresses together, and no more.
+const ABANDONED = { most: 5, windowMs: 600_000, key: '' }
 const ENDED_AS: ReadonlyMap<unknown, Stage> = new Map([
   ['mismatched', 'mismatch'],
   ['cancelled', 'cancelled'],
@@ -26,6 +30,8 @@ const ENDED_AS: ReadonlyMap<unknown, Stage> = new Map([
 // The side that is asked. It shows the code, and adds the other side only
 // once the user has seen the two confirm codes match and said so.
 export class PairingHolderService {
+  private readonly abandoned = new RateLimit(ABANDONED.most, ABANDONED.windowMs)
+
   public constructor(
     private readonly ports: PairingPorts,
     private readonly book: PairingBookService
@@ -49,7 +55,13 @@ export class PairingHolderService {
 
   public hangUp(connection: Connection): void {
     const request = this.book.byConnection(connection)
-    if (request) this.book.finish(request, 'connection-lost')
+    if (!request) return
+    if (request.stage === 'waiting') this.noteAbandoned()
+    this.book.finish(request, 'connection-lost')
+  }
+
+  private noteAbandoned(): void {
+    this.abandoned.isAllowed(ABANDONED.key, this.ports.now())
   }
 
   private confirming(id: string): PairingRequest | null {
@@ -57,9 +69,17 @@ export class PairingHolderService {
     return request?.role === 'holder' && request.stage === 'confirm' ? request : null
   }
 
+  // Why no request at all is taken just now.
+  private closedBecause(): string | null {
+    if (!this.ports.isVisible()) return 'not visible'
+    const isSpent = this.abandoned.isSpent(ABANDONED.key, this.ports.now())
+    return isSpent ? 'too many abandoned requests' : null
+  }
+
   // Why a request is turned away, or the key it came with.
   private keyOrRefusal(header: Header, remote: string): Parsed | string {
-    if (!this.ports.isVisible()) return 'not visible'
+    const closed = this.closedBecause()
+    if (closed !== null) return closed
     if (this.book.isBusy('holder')) return 'busy with another request'
     if (!this.ports.isRequestAllowed(remote)) return 'rate-limited'
     const parsed = this.parsedOrNull(header['key'])
@@ -86,7 +106,9 @@ export class PairingHolderService {
       stage: 'waiting'
     })
     request.revealTimer = timers.set(() => {
-      if (request.stage === 'waiting') this.book.finish(request, 'connection-lost', true)
+      if (request.stage !== 'waiting') return
+      this.noteAbandoned()
+      this.book.finish(request, 'connection-lost', true)
     }, REVEAL_MS)
     connection.send({
       type: 'add-reply',
@@ -102,6 +124,7 @@ export class PairingHolderService {
     const request = this.waitingOn(connection)
     if (!request) return
     if (!codes.isRevealValid(request.commit, header['nonce'])) {
+      this.noteAbandoned()
       this.book.finish(request, 'connection-lost')
       return
     }

@@ -12,6 +12,11 @@ const STAGE_PREFIX = 'diffbro-clipboard-'
 const SLOT_PREFIX = 'c-'
 const OWNER_ONLY = 0o600
 
+interface Slot {
+  readonly path: string
+  readonly bytes: number
+}
+
 async function isDirectory(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isDirectory()
@@ -44,8 +49,12 @@ async function removeQuietly(remove: () => Promise<void>): Promise<void> {
 export class StageDirectoryGateway implements FileStage {
   // One per process, so a second copy lands beside the first.
   private directory: string | null = null
+  private slots: Slot[] = []
 
-  public constructor(private readonly temporaryRoot: () => string) {}
+  public constructor(
+    private readonly temporaryRoot: () => string,
+    private readonly stagedBytes: number = COPY_LIMITS.stagedBytes
+  ) {}
 
   // Each copy gets a slot of its own, so two files with one title cannot
   // collide and the name seen on paste is the name it was given.
@@ -54,7 +63,9 @@ export class StageDirectoryGateway implements FileStage {
     if (bytes.length > COPY_LIMITS.fileBytes) return err('too-large')
     const directory = await this.ownDirectory()
     await this.prune(directory)
+    await this.makeRoomFor(bytes.length)
     const slot = await mkdtemp(join(directory, SLOT_PREFIX))
+    this.slots.push({ path: slot, bytes: bytes.length })
     const path = join(slot, safeName(name))
     await writeFile(path, bytes, { mode: OWNER_ONLY })
     return ok(path)
@@ -74,6 +85,19 @@ export class StageDirectoryGateway implements FileStage {
       )
     )
     this.directory = null
+    this.slots = []
+  }
+
+  // Oldest first; a slot its half hour already removed costs nothing to drop.
+  private async makeRoomFor(incoming: number): Promise<void> {
+    let held = this.slots.reduce((total, slot) => total + slot.bytes, incoming)
+    while (held > this.stagedBytes) {
+      const [oldest, ...newer] = this.slots
+      if (!oldest) return
+      this.slots = newer
+      held -= oldest.bytes
+      await rm(oldest.path, { force: true, recursive: true })
+    }
   }
 
   // Made again when it has gone: a temp cleaner can remove it while the app

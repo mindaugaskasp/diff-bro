@@ -29,7 +29,7 @@ export class KeyHandoutService {
   // The same envelope as the file, on the clipboard.
   public async copyKey(label: unknown): Promise<{ fingerprint: string }> {
     const key = await namedPublicKey(this.ports.identity, label)
-    this.ports.desktop.copyText(this.ports.encodeKey(key))
+    await this.ports.desktop.copyText(this.ports.encodeKey(key))
     return { fingerprint: key.fingerprint }
   }
 }

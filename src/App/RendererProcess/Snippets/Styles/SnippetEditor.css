@@ -25,7 +25,7 @@
   position: absolute;
   top: var(--space-2);
   right: var(--space-3);
-  z-index: 2;
+  z-index: var(--z-local-top);
   display: none;
   align-items: center;
   height: var(--chip-h);
@@ -90,7 +90,7 @@
 }
 /* Copy acknowledgement: a brief success tint so the click clearly landed. */
 .btn.copied {
-  color: var(--success-text);
+  color: var(--success-ink);
   border-color: color-mix(in srgb, var(--success-text) 45%, var(--border));
 }
 /* Required-field hints (name + content) — explain why Save is disabled. */
@@ -99,6 +99,6 @@
   /* Line the hint up with the field's TEXT column (input border 1px + its 8px
      inner padding), not the field's border, so it reads as part of the field. */
   padding-left: 9px;
-  color: var(--danger-bg);
+  color: var(--danger-ink);
   font-size: var(--font-sm);
 }

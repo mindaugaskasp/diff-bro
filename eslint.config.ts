@@ -18,12 +18,23 @@ const NO_JAVASCRIPT: TSESLint.FlatConfig.Config = {
   }
 }
 
+// Synchronous safeStorage: deprecated in Electron 45, removed in 46; migration needs a verified read of profiles written by earlier versions.
+const SYNC_SAFE_STORAGE: TSESLint.FlatConfig.Config = {
+  files: [
+    'src/App/MainProcess/Security/isKeychainProtecting.ts',
+    'src/App/MainProcess/Sharing/sharing.ts',
+    'src/App/MainProcess/Vault/vault.ts'
+  ],
+  rules: { '@typescript-eslint/no-deprecated': 'off' }
+}
+
 // TypeScript comes last, so a block above cannot loosen a TypeScript file.
 const CONFIG: TSESLint.FlatConfig.Config[] = [
   ...javascriptConfig,
   ...componentConfig,
   ...environmentConfig,
   ...typescriptConfig,
+  SYNC_SAFE_STORAGE,
   NO_JAVASCRIPT
 ]
 

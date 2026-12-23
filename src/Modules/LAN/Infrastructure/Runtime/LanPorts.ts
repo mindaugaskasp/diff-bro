@@ -9,7 +9,7 @@ export interface LanPorts {
   // Where each of the module's own files is kept.
   readonly profileFile: (name: 'lan.json' | 'lan-notices.json' | 'lan-inbox') => string
   readonly computer: Computer
-  readonly clipboardText: () => string
+  readonly clipboardText: () => Promise<string>
   readonly tellWindows: (channel: string, told: unknown) => void
   readonly log: (message: string) => void
   readonly reportFault: (message: string) => void

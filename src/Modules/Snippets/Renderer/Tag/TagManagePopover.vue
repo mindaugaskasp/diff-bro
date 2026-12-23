@@ -93,7 +93,7 @@ function exportTag(): void {
         <button
           v-for="swatch in TAG_PALETTE"
           :key="swatch"
-          class="swatch"
+          class="swatch hit-xs"
           :style="{ background: swatch }"
           :aria-pressed="color === swatch"
           :data-tip="swatch"

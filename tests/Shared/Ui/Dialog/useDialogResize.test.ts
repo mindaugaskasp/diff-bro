@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { ref } from 'vue'
+import { effectScope, ref } from 'vue'
 import {
   type DialogResizing,
   useDialogResize
@@ -111,5 +111,25 @@ describe('useDialogResize', () => {
     release()
     expect(pressed.defaultPrevented).toBe(false)
     expect(reported).toEqual([])
+  })
+
+  it('stops following a drag its dialog closed under, and reports no size', () => {
+    const scope = effectScope()
+    const held = scope.run(() => resizing())
+    held?.resize.beginResize('se', pressAt(600, 400))
+    scope.stop()
+    moveTo(700, 500)
+    release()
+    expect([held?.resize.style.value, held?.reported]).toEqual([
+      { width: '600px', height: undefined },
+      []
+    ])
+  })
+
+  it('has nothing to stop when its dialog closes with no drag begun', () => {
+    const scope = effectScope()
+    const held = scope.run(() => resizing())
+    scope.stop()
+    expect(held?.reported).toEqual([])
   })
 })

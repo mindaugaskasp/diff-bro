@@ -21,10 +21,10 @@
   font-weight: 600;
 }
 .status.valid {
-  color: var(--success-text);
+  color: var(--success-ink);
 }
 .status.invalid {
-  color: var(--danger-bg);
+  color: var(--danger-ink);
 }
 /* No layout box: the panel keeps the dialog body's own flow. */
 .tt-body {

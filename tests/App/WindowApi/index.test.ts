@@ -35,6 +35,9 @@ vi.mock('electron', () => ({
     },
     on: (name: string, listener: Listener): void => {
       electron.listeners.set(name, listener)
+    },
+    removeListener: (name: string, listener: Listener): void => {
+      if (electron.listeners.get(name) === listener) electron.listeners.delete(name)
     }
   },
   webUtils: { ['getPathForFile']: (): string => '/drops/a.txt' }
@@ -69,6 +72,14 @@ describe('the preload', () => {
     })
     electron.listeners.get('menu:action')?.({ sender: 'main' }, 'swap')
     expect(heard).toEqual([['swap']])
+  })
+
+  it('stops telling a listener that was taken off', () => {
+    const heard: unknown[] = []
+    const stop = exposedApi().onFullScreenChange((isFullScreen) => heard.push(isFullScreen))
+    electron.listeners.get('window:fullscreen')?.({ sender: 'main' }, true)
+    stop()
+    expect([heard, electron.listeners.has('window:fullscreen')]).toEqual([[true], false])
   })
 
   it("reads a dropped file's path through webUtils", () => {

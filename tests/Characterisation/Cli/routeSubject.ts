@@ -78,7 +78,7 @@ vi.mock('electron', () => ({
       listen(channel, listener)
     }
   },
-  clipboard: { ['readText']: (): string => world.clipboardText },
+  clipboard: { ['readText']: (): Promise<string> => Promise.resolve(world.clipboardText) },
   dialog: {
     showMessageBox: async (options: Fields): Promise<Fields> => {
       world.confirmations.push(options)

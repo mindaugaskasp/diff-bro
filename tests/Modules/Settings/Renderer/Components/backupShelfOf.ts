@@ -24,6 +24,10 @@ export function backupShelfOf(
     restore: async (name) => {
       asked.push(`restore ${name}`)
       return Promise.resolve(counts)
+    },
+    restart: async () => {
+      asked.push('restart')
+      return Promise.resolve()
     }
   }
   return { shelf, asked }

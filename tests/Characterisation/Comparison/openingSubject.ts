@@ -113,6 +113,7 @@ function portsOf(desk: Desk, store: ComparisonStore): OpenRoutePorts {
     comparison: () => store,
     files: {
       pick: async () => Promise.resolve(desk.picked),
+      pickPair: async () => Promise.resolve([]),
       read: async (path): Promise<Served | null> => {
         if (!(path in desk.disk)) throw new Error(`cannot read ${path}`)
         return Promise.resolve(desk.disk[path] ?? null)

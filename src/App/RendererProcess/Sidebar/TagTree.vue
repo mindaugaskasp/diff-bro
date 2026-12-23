@@ -1,9 +1,10 @@
 <script setup lang="ts" generic="TEntry extends TagEntry">
-import { computed, toRef } from 'vue'
+import { computed, toRef, useTemplateRef } from 'vue'
 import { buildTagTree, foldedSections } from '../../../Modules/Snippets/renderer'
 import type { TagManaging } from '../../../Shared/Ui/Sidebar/TagManaging'
 import type { TagNode } from '../../../Shared/Ui/Sidebar/TagNode'
 import TagSection from '../../../Shared/Ui/Sidebar/TagSection.vue'
+import { useRowViewport } from '../../../Shared/Ui/Row/useRowViewport'
 import { t } from '../../../Shared/Ui/Locale/t'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useTagSections } from './useTagSections'
@@ -21,8 +22,11 @@ const props = withDefaults(
     colorOf?: (path: string) => string | null | undefined
     // Which of an entry's tags place it in the tree.
     tagsOf?: (entry: TEntry) => readonly string[]
+    // The id of a row to draw wherever the list is scrolled to.
+    kept?: string | null
   }>(),
   {
+    kept: null,
     isSearching: false,
     scope: '',
     colorOf: () => '',
@@ -30,10 +34,13 @@ const props = withDefaults(
   }
 )
 defineEmits<{ manage: [managing: TagManaging] }>()
-defineSlots<{ row: (scope: { ['item']: TEntry; section: string }) => unknown }>()
+defineSlots<{
+  row: (scope: { ['item']: TEntry; section: string; width: number }) => unknown
+}>()
 
 const settings = useSettingsStore()
 const sections = useTagSections(props.panel, toRef(props, 'isSearching'))
+const viewport = useRowViewport(useTemplateRef<HTMLElement>('tree'))
 const tree = computed(() =>
   buildTagTree(props.items, {
     within: props.scope,
@@ -68,8 +75,15 @@ function branchColor(node: Branch): string {
 </script>
 
 <template>
-  <ul class="tag-tree">
-    <TagSection v-if="favorites.count" :node="favorites" :sections="sections" is-starred>
+  <ul ref="tree" class="tag-tree">
+    <TagSection
+      v-if="favorites.count"
+      :node="favorites"
+      :sections="sections"
+      :viewport="viewport"
+      :kept="kept"
+      is-starred
+    >
       <template #row="slotProps"><slot name="row" v-bind="slotProps" /></template>
     </TagSection>
     <TagSection
@@ -77,12 +91,21 @@ function branchColor(node: Branch): string {
       :key="node.path"
       :node="node"
       :sections="sections"
+      :viewport="viewport"
+      :kept="kept"
       :inherited="branchColor(node.foldedFrom ?? node)"
       @manage="$emit('manage', $event)"
     >
       <template #row="slotProps"><slot name="row" v-bind="slotProps" /></template>
     </TagSection>
-    <TagSection v-if="untagged.count" :node="untagged" :sections="sections" is-untagged>
+    <TagSection
+      v-if="untagged.count"
+      :node="untagged"
+      :sections="sections"
+      :viewport="viewport"
+      :kept="kept"
+      is-untagged
+    >
       <template #row="slotProps"><slot name="row" v-bind="slotProps" /></template>
     </TagSection>
   </ul>

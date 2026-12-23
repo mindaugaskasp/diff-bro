@@ -11,6 +11,8 @@ export interface ExportTarget {
 export interface FileDesk {
   // A path, or null when the dialog was closed.
   readonly pickFile: (side: unknown, caller: unknown) => Promise<string | null>
+  // Every path of a dialog that takes several, none when it was closed.
+  readonly pickFiles: (caller: unknown) => Promise<string[]>
   readonly saveFile: (target: ExportTarget, caller: unknown) => Promise<string | null>
   readonly isLargeLoadConfirmed: (
     large: { readonly name: string; readonly megabytes: string },
@@ -19,7 +21,7 @@ export interface FileDesk {
   // Tells the asking window its file is being read, so the pane can say so.
   readonly announceReading: (caller: unknown) => void
   // The files a file manager put on the clipboard.
-  readonly clipboardPaths: () => string[]
+  readonly clipboardPaths: () => Promise<string[]>
   // Whether the asking window's page just had the person's own paste key
   // press, seen by main as input, never as a request. Spent once asked.
   readonly isPasteGesture: (caller: unknown) => boolean

@@ -66,7 +66,7 @@ test('Trusted keys is a segment, and Security lists Add Trusted Key… behind no
 }) => {
   await segment(page, 'keys').click()
   await expect(page.locator('.usb-panel[data-panel="keys"]')).toBeVisible()
-  await page.locator('.menubar').getByRole('button', { name: 'Security', exact: true }).click()
+  await page.locator('.menubar').getByRole('menuitem', { name: 'Security', exact: true }).click()
   const menu = page.locator('.menubar .menu > .dropdown')
   await expect(menu.locator(':scope > .item')).toHaveText(['Add Trusted Key…'])
   await expect(menu.locator(':scope > .submenu > .item')).toHaveText(['My Key', 'Configuration'])

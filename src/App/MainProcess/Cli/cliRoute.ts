@@ -35,7 +35,7 @@ function routeOpenWith(files: unknown): void {
   )
   if (named.length === 0) return
   vouchFor(named)
-  CLI_DELIVERY.deliver({ name: 'open-with', files: named })
+  CLI_DELIVERY.deliver(CLI.ownFile(named) ?? { name: 'open-with', files: named })
 }
 
 // Unpackaged, argv[1] is the entry script: read as a document it opened the
@@ -124,7 +124,9 @@ const ROUTED_HERE: ReadonlyMap<string, (command: Command) => void> = new Map([
   [
     'clipboard-save',
     (command: Command): void => {
-      CLI_DELIVERY.deliver({ ...command, text: clipboard.readText() })
+      void clipboard.readText().then((text) => {
+        CLI_DELIVERY.deliver({ ...command, text })
+      })
     }
   ]
 ])

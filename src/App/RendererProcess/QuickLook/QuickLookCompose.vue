@@ -104,6 +104,7 @@ defineExpose({ focus: () => nextTick(() => textareaEl.value?.focus()) })
         class="ql-compose-namefield"
         input-class="ql-compose-name"
         :placeholder="$t('quickLookCompose.nameOptional')"
+        :label="$t('quickLookCompose.nameOptional')"
       />
       <span v-if="isDraftKept" class="ql-compose-draft">{{ $t('quickLookCompose.draft') }}</span>
       <template v-if="isAskingDiscard">
@@ -138,6 +139,7 @@ defineExpose({ focus: () => nextTick(() => textareaEl.value?.focus()) })
             class="ql-compose-text"
             :class="{ plain: isPlain }"
             :placeholder="$t('quickLookCompose.pasteOrTypeTheSnippet')"
+            :aria-label="$t('quickLookCompose.snippetText')"
             spellcheck="false"
             @scroll="onScroll"
             @compositionstart="onCompositionStart"

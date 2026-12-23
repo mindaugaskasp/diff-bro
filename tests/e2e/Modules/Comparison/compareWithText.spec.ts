@@ -66,7 +66,7 @@ async function toMinimumSize(app: ElectronApplication, page: Page): Promise<void
 test('the two actions sit side by side, whole, at the default size', async ({ app, page }) => {
   await showPanel(page, 'snippets')
   await openSide(app, page, 'left', file('alpha.txt', 'one\n'))
-  await expect(actions(page)).toHaveText(['Choose file', 'Compare with text'])
+  await expect(actions(page)).toHaveText(['Choose file', 'Paste mode'])
   const [choose, compare] = await fitOf(page)
   if (!choose || !compare) throw new Error('expected two actions')
   expect([choose.isWhole, choose.isInside, compare.isWhole, compare.isInside]).toEqual([
@@ -91,12 +91,9 @@ test('no label is cut at the minimum window size in the longest locale', async (
     .toBe(true)
 })
 
-test('Compare with text keeps the loaded side and waits for text on the other', async ({
-  app,
-  page
-}) => {
+test('Paste mode keeps the loaded side and waits for text on the other', async ({ app, page }) => {
   await openSide(app, page, 'right', file('beta.txt', 'one\ntwo\n'))
-  await page.getByRole('button', { name: 'Compare with text' }).click()
+  await page.locator('.wait-actions').getByRole('button', { name: 'Paste mode' }).click()
 
   const columns = page.locator('.paste .pane-col')
   await expect(columns.nth(1).locator('.file-name')).toHaveText('beta.txt')
@@ -114,7 +111,7 @@ test('Compare with text keeps the loaded side and waits for text on the other', 
 })
 
 async function compareAgainst(page: Page, text: string): Promise<void> {
-  await page.getByRole('button', { name: 'Compare with text' }).click()
+  await page.locator('.wait-actions').getByRole('button', { name: 'Paste mode' }).click()
   await page.keyboard.type(text)
   await page.locator('.paste .actions .btn-primary').click()
   await expect(page.locator('.monaco-diff-editor')).toBeVisible({ timeout: 15000 })
@@ -178,7 +175,7 @@ test('a file compared with text is still followed on disk', async ({ app, page }
 
 test('Cancel goes back to the side that was waiting', async ({ app, page }) => {
   await openSide(app, page, 'left', file('alpha.txt', 'one\n'))
-  await page.getByRole('button', { name: 'Compare with text' }).click()
+  await page.locator('.wait-actions').getByRole('button', { name: 'Paste mode' }).click()
   await page.locator('.paste .actions .btn-ghost').click()
   await expect(page.locator('.waiting')).toBeVisible()
   await expect(paneLabel(page, 'left')).toHaveText('alpha.txt')

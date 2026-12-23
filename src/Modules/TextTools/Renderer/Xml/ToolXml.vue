@@ -71,38 +71,38 @@ offerToolOutput(
   <div class="txm tool-panel" :class="{ compact: isCompact }">
     <textarea
       v-model="input"
-      class="txm-in tool-box"
+      class="txm-in tool-field tool-box"
       :placeholder="$t('toolXml.pasteXML')"
       spellcheck="false"
       :aria-label="$t('toolXml.xML')"
     ></textarea>
 
-    <p v-if="errorText" class="txm-err">{{ errorText }}</p>
+    <p v-if="errorText" class="txm-err tool-error">{{ errorText }}</p>
 
     <template v-else-if="root">
       <div class="txm-ctrls">
         <SegmentedControl v-model:picked="mode" :options="MODES" />
         <input
           v-model="filter"
-          class="txm-filter"
+          class="txm-filter tool-field tool-field--line"
           :placeholder="$t('toolXml.tagAttrXPath')"
           spellcheck="false"
           :aria-label="$t('toolXml.xPathFilter')"
         />
       </div>
 
-      <p v-if="filtered.filterError" class="txm-err">{{ filtered.filterError }}</p>
+      <p v-if="filtered.filterError" class="txm-err tool-error">{{ filtered.filterError }}</p>
       <template v-else>
-        <div class="txm-block tool-box tool-box--titled">
-          <div class="txm-bh">
+        <div class="txm-block tool-block tool-box tool-box--titled">
+          <div class="txm-bh tool-head">
             <span>
               {{ $t('toolXml.result') }}
-              <span v-if="filtered.count !== undefined" class="txm-count">
+              <span v-if="filtered.count !== undefined" class="txm-count tool-count">
                 · {{ $t('count.matches', filtered.count) }}
               </span>
             </span>
             <button
-              class="txm-copy"
+              class="btn btn-icon btn-icon-xs txm-copy"
               :aria-label="$t('common.copy')"
               :data-tip="$t('common.copy')"
               @click="copy(shaped)"
@@ -110,7 +110,7 @@ offerToolOutput(
               <AppIcon :name="copied ? 'check' : 'copy'" />
             </button>
           </div>
-          <pre class="txm-text">{{ shaped }}</pre>
+          <pre class="txm-text tool-text">{{ shaped }}</pre>
         </div>
         <ul v-if="matchTexts.length" class="txm-values">
           <li v-for="(v, i) in matchTexts" :key="i">{{ v }}</li>

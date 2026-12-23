@@ -38,11 +38,13 @@ jobs:
           - { name: lan fence, glob: 'src/Modules/LAN/Infrastructure/**/*.ts' }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.24.0
           cache: npm
-      - run: npm install -g npm@11 --no-fund --no-audit
+      - run: npm install -g npm@11.19.1 --no-fund --no-audit
       - run: npm ci --no-fund
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'

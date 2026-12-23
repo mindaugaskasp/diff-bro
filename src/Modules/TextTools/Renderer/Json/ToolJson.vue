@@ -108,22 +108,22 @@ offerToolOutput(
       <SegmentedControl v-model:picked="mode" :options="modes" />
       <input
         v-model="filter"
-        class="tjs-filter"
+        class="tjs-filter tool-field tool-field--line"
         :placeholder="$t('toolJson.pathJSONPath')"
         spellcheck="false"
         :aria-label="$t('toolJson.jSONPathFilter')"
       />
     </div>
 
-    <div class="tjs-block tool-box tool-box--titled">
-      <div class="tjs-bh">
+    <div class="tjs-block tool-block tool-box tool-box--titled">
+      <div class="tjs-bh tool-head">
         <span class="tjs-title">{{ $t('toolJson.result') }}</span>
         <SegmentedControl v-model:picked="view" :options="views" is-compact />
-        <span class="tjs-count">{{
+        <span class="tjs-count tool-count">{{
           filtered.count === undefined ? '' : $t('count.matches', filtered.count)
         }}</span>
         <button
-          class="tjs-copy"
+          class="btn btn-icon btn-icon-xs tjs-copy"
           :disabled="shaped === ''"
           :aria-label="$t('common.copy')"
           :data-tip="$t('common.copy')"
@@ -132,11 +132,11 @@ offerToolOutput(
           <AppIcon :name="copied ? 'check' : 'copy'" />
         </button>
       </div>
-      <p v-if="fault" class="tjs-err">{{ fault }}</p>
+      <p v-if="fault" class="tjs-err tool-error">{{ fault }}</p>
       <div v-else-if="isTreeShown" class="tjs-tree"><JsonTree :tree="shownTree" /></div>
-      <pre v-else-if="isShapedPlain" class="tjs-text">{{ shaped }}</pre>
+      <pre v-else-if="isShapedPlain" class="tjs-text tool-text">{{ shaped }}</pre>
       <!-- prettier-ignore — whitespace between these tags renders. -->
-      <pre v-else class="tjs-text"><div
+      <pre v-else class="tjs-text tool-text"><div
         v-for="(spans, i) in shapedLines"
         :key="i"
       ><span

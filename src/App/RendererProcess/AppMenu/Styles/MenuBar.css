@@ -1,6 +1,6 @@
 .menubar {
   position: relative;
-  z-index: 30;
+  z-index: var(--z-dialog);
   flex: none;
   gap: 2px;
   padding: 1px var(--space-1);
@@ -13,5 +13,5 @@
 .menu-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 20;
+  z-index: var(--z-popover);
 }

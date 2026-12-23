@@ -79,7 +79,10 @@ describe('FormatHintBanner', () => {
 
 describe('StartSurface', () => {
   it('starts a comparison of two files, of pasted text, or a new snippet', async () => {
-    const { typed: store } = openComparison({ picks: [fileAt('a.txt')] })
+    const { typed: store } = openComparison({
+      disk: { '/a.txt': fileAt('a.txt'), '/b.txt': fileAt('b.txt') },
+      pairPaths: ['/a.txt', '/b.txt']
+    })
     const surface = mountComponent(
       StartSurface,
       { store },
@@ -89,8 +92,8 @@ describe('StartSurface', () => {
     expect(textOf(surface.find('.start-surface'))).toContain('tour')
     buttonNamed('Two files').click()
     await surface.settle()
-    expect(store.left?.name).toBe('a.txt')
-    buttonNamed('Pasted text').click()
+    expect([store.left?.name, store.right?.name]).toEqual(['a.txt', 'b.txt'])
+    buttonNamed('Paste mode').click()
     expect(store.mode).toBe('paste')
     buttonNamed('New snippet').click()
     expect(surface.emissions('newSnippet')).toEqual([[]])

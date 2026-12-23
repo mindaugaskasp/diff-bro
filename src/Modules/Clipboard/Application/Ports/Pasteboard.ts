@@ -1,8 +1,9 @@
+import type { Flavour } from '../Flavour'
+
 // The system clipboard, by what this module does with it.
 export interface Pasteboard {
-  text(): string
-  putText(text: string): void
-  clear(): void
-  // One flavour of what is on it. A second one adds to the first.
-  putFlavour(format: string, bytes: Buffer): void
+  text(): Promise<string>
+  putText(text: string): Promise<void>
+  // Replaces what is on it with every flavour at once.
+  putFlavours(flavours: readonly Flavour[]): Promise<void>
 }

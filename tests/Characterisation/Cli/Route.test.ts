@@ -1,6 +1,6 @@
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   HOME,
   closeRouting,
@@ -139,6 +139,30 @@ describe('the paths a command carries', () => {
     ])
     expect(commandsSent(page)).toEqual([
       { name: 'open-with', files: ['/work/a.txt', '/work/b.txt'] }
+    ])
+  })
+
+  it.each([
+    ['/in/from-ana.diffbro', 'import-shared-diff'],
+    ['/in/ana.diffbrokey', 'add-trusted-key']
+  ])('hands %s to its own flow, vouched for like any other path', async (path, name) => {
+    const routing = await startRouting()
+    routing.registerCliIpc()
+    const page = newPage()
+    rendererReady(page)
+    routing.routeOpenWith([path])
+    expect(eventsOf('allow')).toEqual([path])
+    expect(commandsSent(page)).toEqual([{ name, path }])
+  })
+
+  it('reads a double-clicked sealed diff out of a second launch’s argv', async () => {
+    const routing = await startRouting()
+    routing.registerCliIpc()
+    const page = newPage()
+    rendererReady(page)
+    routing.routeCliArgv([EXE, './from-ana.diffbro'], '/work')
+    expect(commandsSent(page)).toEqual([
+      { name: 'import-shared-diff', path: atWork('from-ana.diffbro') }
     ])
   })
 
@@ -301,7 +325,9 @@ describe('the verbs main answers itself', () => {
     rendererReady(page)
     world.clipboardText = 'copied text'
     routing.routeCliArgv([EXE, 'clipboard', 'save'], '/work')
-    expect(commandsSent(page)).toEqual([{ name: 'clipboard-save', text: 'copied text' }])
+    await vi.waitFor(() => {
+      expect(commandsSent(page)).toEqual([{ name: 'clipboard-save', text: 'copied text' }])
+    })
   })
 
   it('holds `backup`’s destination in main, where the zip alone reads it', async () => {

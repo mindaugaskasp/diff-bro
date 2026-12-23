@@ -44,10 +44,10 @@ async function toggle(isTurningOn: boolean): Promise<void> {
       {{ $t(labelKey) }}
     </SettingToggle>
     <template v-if="isOn">
-      <div class="lang-field anchor" @keydown="onMenuKeydown">
+      <div class="lang-field field-shell anchor" @keydown="onMenuKeydown">
         <input
           v-model="draft"
-          class="lang-path"
+          class="lang-path field-bare"
           type="text"
           spellcheck="false"
           :aria-label="$t('runner.settings.typedPath')"
@@ -56,7 +56,7 @@ async function toggle(isTurningOn: boolean): Promise<void> {
         <span v-if="version" class="lang-version">{{ version }}</span>
         <button
           type="button"
-          class="btn btn-icon lang-chevron"
+          class="btn btn-icon btn-icon-xs lang-chevron"
           aria-haspopup="menu"
           :aria-expanded="isMenuOpen"
           :aria-label="$t('runner.settings.found')"

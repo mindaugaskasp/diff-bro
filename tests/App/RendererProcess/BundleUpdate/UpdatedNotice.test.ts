@@ -18,8 +18,9 @@ describe('UpdatedNotice', () => {
       {},
       {
         api: {
-          onAppUpdated: (listener): void => {
+          onAppUpdated: (listener) => {
             listeners.push(listener)
+            return (): void => undefined
           },
           relaunch: (): Promise<unknown> => {
             relaunches += 1

@@ -1,13 +1,7 @@
-import {
-  BrowserWindow,
-  type NativeImage,
-  type Rectangle,
-  clipboard,
-  nativeImage,
-  screen
-} from 'electron'
+import { BrowserWindow, type NativeImage, type Rectangle, nativeImage, screen } from 'electron'
 import { writeFile } from 'node:fs/promises'
 import { startImageExport } from '../../../Modules/ImageExport/index'
+import { SYSTEM_CLIPBOARD } from '../Clipboard/systemClipboard'
 import { pageMatcherOf } from '../Window/pageMatcherOf'
 import { type CoveredWindow, freezeFrame, thawFrame } from './frozenFrame'
 import { pickImageTarget } from './pickImageTarget'
@@ -58,16 +52,14 @@ function pageOf(shown: PhotographedWindow): Page {
   }
 }
 
-function pictureOf(image: NativeImage): Picture {
+function pictureOf(image: NativeImage, shotScale: number): Picture {
   return {
     previewUrl: (size, scaleFactor) =>
       size
         ? image.resize({ ...size, quality: 'good' }).toDataURL({})
         : image.toDataURL({ scaleFactor }),
     png: (scaleFactor) => image.toPNG({ scaleFactor }),
-    copy: (): void => {
-      clipboard.writeImage(image)
-    }
+    copy: async () => SYSTEM_CLIPBOARD.putPng(image.toPNG({ scaleFactor: shotScale }))
   }
 }
 
@@ -80,7 +72,8 @@ export const IMAGE_EXPORT = startImageExport({
   },
   pictureOf: ({ rows, width, height }, scaleFactor) => {
     const bitmap = Buffer.from(rows.buffer, rows.byteOffset, rows.byteLength)
-    return pictureOf(nativeImage.createFromBitmap(bitmap, { width, height, scaleFactor }))
+    const image = nativeImage.createFromBitmap(bitmap, { width, height, scaleFactor })
+    return pictureOf(image, scaleFactor)
   },
   saveTarget: pickImageTarget,
   keepBytes: async (path, bytes) => writeFile(path, bytes)

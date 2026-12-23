@@ -18,11 +18,13 @@ function twoFiles(): { readonly left: string; readonly right: string } {
 // text/uri-list is the flavour X11 uses.
 const copyFiles = (app: ElectronApplication, paths: readonly string[]): Promise<void> =>
   app.evaluate(
-    ({ clipboard }, uris) => {
-      clipboard.clear()
-      clipboard.write({ text: uris.map((uri) => uri.split('/').pop()).join('\n') })
-      clipboard.writeBuffer('text/uri-list', Buffer.from(`${uris.join('\r\n')}\r\n`))
-    },
+    ({ clipboard, ClipboardItem }, uris) =>
+      clipboard.write([
+        new ClipboardItem({
+          'text/plain': uris.map((uri) => uri.split('/').pop()).join('\n'),
+          'text/uri-list': `${uris.join('\r\n')}\r\n`
+        })
+      ]),
     paths.map((path) => `file://${path}`)
   )
 
@@ -75,10 +77,7 @@ test('pasting one copied file fills the first free side', async ({ app, page }) 
 })
 
 test('pasting plain text still enters paste mode', async ({ app, page }) => {
-  await app.evaluate(({ clipboard }) => {
-    clipboard.clear()
-    clipboard.writeText('just some text')
-  })
+  await app.evaluate(({ clipboard }) => clipboard.writeText('just some text'))
   await page.keyboard.press('ControlOrMeta+v')
   const confirm = page.getByRole('dialog', { name: 'Paste detected' })
   if (await confirm.isVisible().catch(() => false)) {

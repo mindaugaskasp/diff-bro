@@ -144,7 +144,9 @@ interface ViewApi {
   readonly focus: () => void
   readonly layout: () => void
   readonly ['getAction']: (id: string) => { run: () => void }
-  readonly addCommand: (keys: number, run: () => void) => void
+  readonly addAction: (action: { keybindings: number[]; run: () => void }) => {
+    dispose: () => void
+  }
   readonly updateOptions: (options: Options) => void
   readonly ['getOption']: (id: unknown) => { fontSize: number }
   readonly dispose: () => void
@@ -211,8 +213,9 @@ function viewApi(state: EditorState): ViewApi {
       counts.layout += 1
     },
     ['getAction']: (id) => ({ run: (): number => state.actionsRun.push(id) }),
-    addCommand: (keys, run): void => {
-      state.bindings.push({ keys, run })
+    addAction: ({ keybindings, run }): { dispose: () => void } => {
+      for (const keys of keybindings) state.bindings.push({ keys, run })
+      return { dispose: (): void => undefined }
     },
     updateOptions: (options): void => {
       state.updates.push(options)

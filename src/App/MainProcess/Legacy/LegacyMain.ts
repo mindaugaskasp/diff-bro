@@ -1,4 +1,5 @@
 import type { MessageBoxOptions, OpenDialogOptions } from 'electron'
+import type { ClipboardPorts } from '../../../Modules/Clipboard/index'
 import type { VaultModule } from '../../../Modules/Vault/index'
 import type { Route } from '../../../Shared/Ipc/route'
 import type { LegacyClaude } from '../Claude/LegacyClaude'
@@ -16,14 +17,6 @@ type PickAnswer = Readonly<Record<'canceled', boolean>> & { readonly filePaths: 
 
 interface LegacyDialog {
   showOpenDialog(options: OpenDialogOptions): Promise<PickAnswer>
-}
-
-// Electron's clipboard, by the methods used and under Electron's own names.
-interface LegacyClipboard {
-  readonly ['readText']: () => string
-  readonly ['writeText']: (text: string) => void
-  readonly clear: () => void
-  readonly ['writeBuffer']: (format: string, bytes: Buffer) => void
 }
 
 // Electron's app, by the two methods used.
@@ -89,13 +82,15 @@ export interface LegacyMain {
   readonly ipcMain: Readonly<Record<'handle', ChannelHost['listen']>> &
     Partial<Record<'on', SyncListen>> &
     Partial<Record<'once', ListenOnce>>
+  // Whether an IPC event came from the top frame of one of the app's own windows.
+  readonly isOwnFrame: (event: unknown) => boolean
   readonly appendLog: (entry: LogRecord) => void
   readonly hashBuffer: (bytes: Uint8Array) => Record<string, string>
   readonly hashFile: (path: string) => Promise<Record<string, string>>
   readonly stat: (path: string) => Promise<{ readonly size: number }>
   readonly dialog: LegacyDialog
   readonly translate: (key: string, named?: Readonly<Record<string, string>>) => string
-  readonly clipboard: LegacyClipboard
+  readonly clipboard: ClipboardPorts['pasteboard']
   readonly app: LegacyApp
   readonly mail: LegacyMail
   // Started by src/main/vault.js, which both processes load: it arrives here

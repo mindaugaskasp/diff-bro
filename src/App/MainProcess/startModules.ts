@@ -17,6 +17,7 @@ import { presentationPortsOf } from './Presentation/presentationPortsOf'
 import { invokeHandlerNames } from './Boot/invokeHandlerNames'
 import { reportWhenSmokeTested } from './Boot/reportWhenSmokeTested'
 import { fieldOf } from './Legacy/fieldOf'
+import { BadRequestError } from '../../Shared/Ipc/BadRequestError'
 
 export type { LegacyMain } from './Legacy/LegacyMain'
 
@@ -52,18 +53,7 @@ function textToolsPortsOf(legacy: LegacyMain): TextToolsPorts {
 
 function clipboardPortsOf(legacy: LegacyMain): ClipboardPorts {
   return {
-    pasteboard: {
-      text: () => legacy.clipboard.readText(),
-      putText: (text): void => {
-        legacy.clipboard.writeText(text)
-      },
-      clear: (): void => {
-        legacy.clipboard.clear()
-      },
-      putFlavour: (format, bytes): void => {
-        legacy.clipboard.writeBuffer(format, bytes)
-      }
-    },
+    pasteboard: legacy.clipboard,
     platform: process.platform,
     temporaryRoot: () => legacy.app.getPath('temp'),
     environment: () => process.env,
@@ -73,15 +63,21 @@ function clipboardPortsOf(legacy: LegacyMain): ClipboardPorts {
   }
 }
 
+// Only a window of the app is answered: a stranger is refused the way a bad
+// request is, before the channel's schema reads a byte of it.
 function hostOf(legacy: LegacyMain): MainPorts['host'] {
   return {
     listen: (name, listener): void => {
-      legacy.ipcMain.handle(name, listener)
+      legacy.ipcMain.handle(name, async (event, request) => {
+        if (!legacy.isOwnFrame(event)) throw new BadRequestError(name)
+        return listener(event, request)
+      })
     },
     // The window is blocked until returnValue is set.
     listenSync: (name, listener): void => {
       legacy.ipcMain.on?.(name, (event, request) => {
-        Object.assign(event, { returnValue: listener(request) })
+        const answer = legacy.isOwnFrame(event) ? listener(request) : null
+        Object.assign(event, { returnValue: answer })
       })
     }
   }
@@ -104,7 +100,9 @@ function shellPortsOf(
 // The one message main takes and never answers: Shared/Ipc has no form for
 // it, so it is wired here, in the adapter, and nowhere else.
 function listenShortcutCapture(legacy: LegacyMain): void {
-  legacy.ipcMain.on?.('quicklook:capturing-shortcut', armShortcutCapture)
+  legacy.ipcMain.on?.('quicklook:capturing-shortcut', (event, isCapturing) => {
+    if (legacy.isOwnFrame(event)) armShortcutCapture(event, isCapturing)
+  })
 }
 
 // The packaged smoke script's report waits on the renderer's first word.
@@ -119,7 +117,7 @@ function listenOneWay(legacy: LegacyMain): void {
   listenSmokeTest(legacy)
   listenShortcutCapture(legacy)
   legacy.ipcMain.on?.('cli:ready', (event) => {
-    legacy.cliReady?.(fieldOf(event, 'sender'))
+    if (legacy.isOwnFrame(event)) legacy.cliReady?.(fieldOf(event, 'sender'))
   })
 }
 

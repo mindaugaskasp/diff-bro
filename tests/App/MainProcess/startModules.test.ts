@@ -203,6 +203,50 @@ describe('startModules', () => {
     expect(logged).toEqual([])
   })
 
+  it('refuses a request no window of the app sent, before its schema reads it', async () => {
+    const { legacy, listeners, logged } = legacyMain(sha256Only)
+    const refused: unknown[] = []
+    startModules({ ...legacy, isOwnFrame: (event) => refused.push(event) < 0 })
+    const stranger = { senderFrame: null }
+    await expect(listeners.get('hash:text')?.(stranger, { text: 'abc' })).rejects.toThrow(
+      'bad-request: hash:text'
+    )
+    await expect(listeners.get('hash:text')?.(stranger, { text: 7 })).rejects.toThrow('bad-request')
+    expect(refused).toEqual([stranger, stranger])
+    expect(logged).toEqual([])
+  })
+
+  it('answers a stranger’s waited-on channel with nothing, and hears none of its messages', () => {
+    const { legacy } = legacyMain(sha256Only)
+    const listeners = new Map<string, (event: object, request: unknown) => void>()
+    const waited = defineChannel({
+      name: 'test:waited',
+      method: 'waited',
+      request: z.string(),
+      response: resultSchema(z.string(), z.never())
+    })
+    const ready: unknown[] = []
+    startModules({
+      ...legacy,
+      isOwnFrame: () => false,
+      cliReady: (sender) => ready.push(sender),
+      ipcMain: {
+        ...legacy.ipcMain,
+        on: (name, listener): void => {
+          listeners.set(name, listener)
+        }
+      },
+      vault: { ...legacy.vault, syncRoutes: [syncRoute(waited, (asked) => ok(`${asked}!`))] }
+    })
+    const event: { returnValue?: unknown } = {}
+    listeners.get('test:waited')?.(event, 'hi')
+    expect(event.returnValue).toBeNull()
+    listeners.get('quicklook:capturing-shortcut')?.({ sender: {} }, true)
+    expect(launcherFocus.isCapturing()).toBe(false)
+    listeners.get('cli:ready')?.({ sender: {} }, null)
+    expect(ready).toEqual([])
+  })
+
   // Shared/Ipc has no form for a message main never answers; the one there is
   // is wired in this adapter.
   it('listens for the settings saying a new shortcut is being captured', () => {

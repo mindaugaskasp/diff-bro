@@ -60,7 +60,7 @@
 }
 .err-title {
   font-weight: 600;
-  color: var(--danger-bg);
+  color: var(--danger-ink);
   font-size: var(--font-sm);
   text-transform: uppercase;
   letter-spacing: 0.5px;

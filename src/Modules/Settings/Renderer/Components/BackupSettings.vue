@@ -102,9 +102,16 @@ const everyHours = computed({
       </div>
     </template>
 
-    <p v-if="restored" class="setting-note">
-      {{ $t('backupSettings.restored', { diffs: restored.diffs, snippets: restored.snippets }) }}
-    </p>
+    <template v-if="restored">
+      <p class="setting-note">
+        {{ $t('backupSettings.restored', { diffs: restored.diffs, snippets: restored.snippets }) }}
+      </p>
+      <div class="restore">
+        <button type="button" class="btn btn-sm btn-primary" @click="shelf.restart()">
+          {{ $t('backupSettings.restartNow') }}
+        </button>
+      </div>
+    </template>
   </section>
 </template>
 

@@ -19,9 +19,9 @@ const openSub = ref<number | null>(null)
   <div class="dropdown" :class="{ flyout: isFlyout }" role="menu">
     <template v-for="(row, place) in items" :key="place">
       <template v-if="!(row.devOnly && isPackaged)">
-        <div v-if="row.sep" class="sep" />
-        <div v-else-if="row.info" class="item info">{{ row.label }}</div>
-        <div v-else-if="row.items" class="submenu" @mouseenter="openSub = place">
+        <div v-if="row.sep" class="sep" role="separator" />
+        <div v-else-if="row.info" class="item info" role="presentation">{{ row.label }}</div>
+        <div v-else-if="row.items" class="submenu" role="none" @mouseenter="openSub = place">
           <button
             class="item"
             role="menuitem"

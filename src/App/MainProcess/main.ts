@@ -8,6 +8,7 @@ import { separateDevProfile } from './Boot/separateDevProfile'
 import { CLI } from './Cli/cli'
 import { installCrashHooks } from './ErrorLog/installCrashHooks'
 import { OPEN_WITH_QUEUE } from './Cli/openWithQueue'
+import { holdQuitForStores } from './Vault/holdQuitForStores'
 
 // Before app ready, while the command line is mutable.
 applyHeadlessSwitches()
@@ -22,6 +23,7 @@ chooseLaunch(cold)
 // Every route out of the app passes here first, so the tray's close handler
 // knows a real quit and lets the window go.
 app.on('before-quit', APP_TRAY.markQuitting)
+app.on('will-quit', holdQuitForStores)
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })

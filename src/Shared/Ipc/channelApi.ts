@@ -1,5 +1,6 @@
 import type { z } from '../Kernel/z'
 import type { Channel } from './defineChannel'
+import type { ChannelName } from './ChannelName'
 
 export type Invoke = (name: string, request: unknown) => Promise<unknown>
 
@@ -10,14 +11,15 @@ export type ChannelApi<TChannels extends readonly Channel[]> = {
 }
 
 // What the preload exposes: one method per channel, each a bare invoke. Main
-// validates; the preload only forwards.
+// validates; the preload only forwards, so it may hand in the channels' names
+// alone and build no schema.
 export function channelApi<const TChannels extends readonly Channel[]>(
-  channels: TChannels,
+  channels: TChannels | readonly ChannelName[],
   invoke: Invoke
 ): ChannelApi<TChannels> {
-  const methods = channels.map((channel) => [
-    channel.method,
-    async (request: unknown): Promise<unknown> => invoke(channel.name, request)
+  const methods = channels.map(({ method, name }) => [
+    method,
+    async (request: unknown): Promise<unknown> => invoke(name, request)
   ])
   return Object.fromEntries(methods) as ChannelApi<TChannels>
 }

@@ -26,4 +26,14 @@ describe('the vault main starts', () => {
     await expect(choose?.answer({})).resolves.toEqual({ ok: false, error: 'cancelled' })
     expect(VAULT.folder()).toBe(profile)
   })
+
+  it('knows a save that has not landed, and waits for it', async () => {
+    const save = VAULT.routes.find((candidate) => candidate.channel.name === 'store:save')
+    expect(VAULT.hasUnwrittenStores()).toBe(false)
+    const saving = save?.answer({ name: 'settings', contents: '{"theme":"nord"}' })
+    expect([VAULT.hasUnwrittenStores(), VAULT.settings()]).toEqual([true, { theme: 'nord' }])
+    await VAULT.settleStores()
+    expect(VAULT.hasUnwrittenStores()).toBe(false)
+    await expect(saving).resolves.toEqual({ ok: true, value: null })
+  })
 })

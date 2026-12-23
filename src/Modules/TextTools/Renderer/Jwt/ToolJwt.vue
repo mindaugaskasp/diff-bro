@@ -43,7 +43,7 @@ offerToolOutput(
   <div class="tj tool-panel" :class="{ compact: isCompact }">
     <textarea
       v-model="input"
-      class="tj-in tool-box"
+      class="tj-in tool-field tool-box"
       :placeholder="$t('toolJwt.pasteAJWTHeaderPayload')"
       spellcheck="false"
       :aria-label="$t('toolJwt.jWT')"
@@ -69,11 +69,11 @@ offerToolOutput(
         </div>
       </div>
 
-      <div class="tj-block tool-box tool-box--titled">
-        <div class="tj-bh">
+      <div class="tj-block tool-block tool-box tool-box--titled">
+        <div class="tj-bh tool-head">
           {{ $t('toolJwt.header') }}
           <button
-            class="tj-copy"
+            class="btn btn-icon btn-icon-xs tj-copy"
             :aria-label="$t('toolJwt.copyHeader')"
             :data-tip="$t('common.copy')"
             @click="copyMarked(headerJson)"
@@ -81,14 +81,14 @@ offerToolOutput(
             <AppIcon :name="copied === headerJson ? 'check' : 'copy'" />
           </button>
         </div>
-        <pre class="tj-json">{{ headerJson }}</pre>
+        <pre class="tj-json tool-text">{{ headerJson }}</pre>
       </div>
 
-      <div class="tj-block tool-box tool-box--titled">
-        <div class="tj-bh">
+      <div class="tj-block tool-block tool-box tool-box--titled">
+        <div class="tj-bh tool-head">
           {{ $t('toolJwt.payload') }}
           <button
-            class="tj-copy"
+            class="btn btn-icon btn-icon-xs tj-copy"
             :aria-label="$t('toolJwt.copyPayload')"
             :data-tip="$t('common.copy')"
             @click="copyMarked(payloadJson)"
@@ -96,7 +96,7 @@ offerToolOutput(
             <AppIcon :name="copied === payloadJson ? 'check' : 'copy'" />
           </button>
         </div>
-        <pre class="tj-json">{{ payloadJson }}</pre>
+        <pre class="tj-json tool-text">{{ payloadJson }}</pre>
       </div>
 
       <p class="tj-note"><AppIcon name="unlock" /> {{ $t('toolJwt.theSignatureIsnTVerified') }}</p>

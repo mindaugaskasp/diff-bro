@@ -1,6 +1,6 @@
 /* Opens on top of the trusted-keys manager, which is itself a dialog. */
 .dialog-backdrop {
-  z-index: 40;
+  z-index: var(--z-dialog-top);
 }
 code {
   color: var(--text);

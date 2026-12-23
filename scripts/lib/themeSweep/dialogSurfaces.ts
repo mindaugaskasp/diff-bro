@@ -11,7 +11,7 @@ import type { Surface } from './Surface.ts'
 const toolDialog: Surface = {
   name: 'tool-dialog',
   open: async (page) => {
-    await page.locator('.menubar').getByRole('button', { name: 'Tools', exact: true }).click()
+    await page.locator('.menubar').getByRole('menuitem', { name: 'Tools', exact: true }).click()
     await page.locator('.menubar .dropdown > .submenu', { hasText: 'Format' }).hover()
     // Scoped to the flyout: the loaded diff can also say "JSON".
     await page.locator('.dropdown .flyout').getByText('JSON', { exact: true }).click()

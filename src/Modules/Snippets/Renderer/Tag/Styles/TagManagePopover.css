@@ -2,7 +2,7 @@
 .manage-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: var(--z-dialog-top);
 }
 /* As wide as its action row: max-content, because a fixed box near the window's edge
    would otherwise shrink to the room left of it. Placed by its anchor in script. */
@@ -40,10 +40,6 @@
   color: var(--text);
   padding: var(--space-2);
   font-size: var(--font-md);
-}
-.rename:focus {
-  outline: none;
-  border-color: var(--accent);
 }
 /* Gives the popover no width of its own: the rows fill whatever the actions made. */
 .swatches {

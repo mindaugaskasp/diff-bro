@@ -20,7 +20,7 @@ export function imageRoutes(pictures: ImageCaptureService, still: ViewFreezeServ
     route(stitchImageChannel, (_asked, caller) => pictures.stitch(caller)),
     route(freezeViewChannel, async (_asked, caller) => still.freeze(caller)),
     route(thawViewChannel, (_asked, caller) => still.thaw(caller)),
-    route(copyImageChannel, () => pictures.copy()),
+    route(copyImageChannel, async () => pictures.copy()),
     route(saveImageChannel, async ({ name }, caller) => pictures.save(name, caller)),
     route(forgetImageChannel, () => {
       pictures.forget()

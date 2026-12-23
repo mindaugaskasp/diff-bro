@@ -20,6 +20,23 @@ describe('PassphraseField', () => {
     expect(label.contains(mounted.find('button.eye'))).toBe(false)
   })
 
+  it('ties the line that says what is wrong to the input, and only while it says something', async () => {
+    const mounted = mountComponent(PassphraseField, {
+      modelValue: '',
+      label: 'Passphrase',
+      hasIssueLine: true
+    })
+    const input = inputOf(mounted)
+    expect([input.getAttribute('aria-invalid'), input.hasAttribute('aria-describedby')]).toEqual([
+      'false',
+      false
+    ])
+    await mounted.setProps({ issue: 'Too short' })
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    const issueId = input.getAttribute('aria-describedby') ?? ''
+    expect(document.getElementById(issueId)?.textContent).toBe('Too short')
+  })
+
   it('tells what was typed', () => {
     const mounted = mountComponent(PassphraseField, { modelValue: '', label: 'Passphrase' })
     const input = inputOf(mounted)

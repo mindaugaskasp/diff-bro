@@ -78,7 +78,7 @@ defineExpose({
       <input
         :ref="keepInput"
         v-model="field.input"
-        class="taginput"
+        class="taginput field-bare"
         :placeholder="field.canAddMore ? $t('tagChipsField.addPlaceholder') : ''"
         :readonly="!field.canAddMore"
         :aria-label="$t('tagChipsField.addTag')"

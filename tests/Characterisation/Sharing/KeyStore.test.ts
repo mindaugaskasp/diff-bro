@@ -25,7 +25,7 @@ describe("handing out this machine's key", () => {
     expect(main.asked).toEqual([['exportKey', 'Ana laptop']])
     expect(store.state().isKeyDialogOpen).toBe(false)
     expect(desk.notices).toEqual([
-      'Your public key was saved. Send this file to the other person — they import it. To receive their diffs, import THEIR key (Security → Add Trusted Key).'
+      'Your public key was saved. Send this file to the other person — they import it. To receive their diffs, import THEIR key (Security ▸ Add Trusted Key).'
     ])
   })
 

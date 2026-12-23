@@ -20,13 +20,11 @@ function deskOn(platform: string, stage: FileStage['stage'], runProgram?: Progra
     platform,
     stage: { stage, sweep: (): Promise<void> => Promise.resolve() },
     pasteboard: {
-      text: (): string => '',
-      putText: (): void => undefined,
-      clear: (): void => {
-        written.push('clear')
-      },
-      putFlavour: (format): void => {
-        written.push(format)
+      text: (): Promise<string> => Promise.resolve(''),
+      putText: (): Promise<void> => Promise.resolve(),
+      putFlavours: (flavours): Promise<void> => {
+        written.push(flavours.map(({ format }) => format).join(' + '))
+        return Promise.resolve()
       }
     },
     runProgram:
@@ -59,12 +57,12 @@ describe('FileCopyService', () => {
     expect(desk.service.canCopy()).toBe(false)
   })
 
-  it('stages, clears the pasteboard, writes each flavour and answers with the staged name', async () => {
+  it('stages, writes every flavour at once and answers with the staged name', async () => {
     const desk = deskOn('darwin', staging)
     await expect(desk.service.copyBytes('report.md', new Uint8Array(1))).resolves.toEqual(
       ok('report.md')
     )
-    expect(desk.written).toEqual(['clear', 'NSFilenamesPboardType', 'public.file-url'])
+    expect(desk.written).toEqual(['NSFilenamesPboardType + public.file-url'])
     expect(desk.service.canCopy()).toBe(true)
   })
 

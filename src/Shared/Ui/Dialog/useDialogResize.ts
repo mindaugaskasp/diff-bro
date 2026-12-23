@@ -1,4 +1,11 @@
-import { type ComputedRef, type Ref, type StyleValue, computed, reactive } from 'vue'
+import {
+  type ComputedRef,
+  type Ref,
+  type StyleValue,
+  computed,
+  onScopeDispose,
+  reactive
+} from 'vue'
 import { type ResizeGrip, resizeCentered } from './resizeCentered'
 import type { DialogSize } from './DialogSize'
 
@@ -38,20 +45,26 @@ function largestSize(): DialogSize {
   }
 }
 
-// Follows the pointer until it is released, then reports the size once.
+const NO_DRAG = (): void => undefined
+
+// Follows the pointer until it is released, then reports the size once. What
+// it returns lets go early, reporting nothing.
 function followDrag(
   held: Held,
   drag: Omit<Parameters<typeof resizeCentered>[0], 'moved'> & { readonly from: PointerEvent },
   onResize: DialogResizing['onResize']
-): void {
+): () => void {
   const { from, ...fixed } = drag
   const onMove = (moved: PointerEvent): void => {
     const offset = { x: moved.clientX - from.clientX, y: moved.clientY - from.clientY }
     Object.assign(held, resizeCentered({ ...fixed, moved: offset }))
   }
-  const onUp = (): void => {
+  const letGo = (): void => {
     window.removeEventListener('pointermove', onMove)
     window.removeEventListener('pointerup', onUp)
+  }
+  function onUp(): void {
+    letGo()
     onResize({
       width: held.width ?? drag.start.width,
       height: held.height ?? drag.start.height
@@ -59,6 +72,7 @@ function followDrag(
   }
   window.addEventListener('pointermove', onMove)
   window.addEventListener('pointerup', onUp)
+  return letGo
 }
 
 // Drives a centred dialog's edge and corner resize. With no size yet, the CSS
@@ -70,6 +84,10 @@ export function useDialogResize(resizing: DialogResizing): DialogResize {
       ? MAXIMIZED
       : { width: pixels(held.width) ?? resizing.width ?? undefined, height: pixels(held.height) }
   )
+  let letGo = NO_DRAG
+  onScopeDispose(() => {
+    letGo()
+  }, true)
   const beginResize = (grip: ResizeGrip, pressed: PointerEvent): void => {
     const panel = resizing.panel.value
     if (!panel) return
@@ -77,7 +95,7 @@ export function useDialogResize(resizing: DialogResizing): DialogResize {
     pressed.stopPropagation()
     const start = { width: panel.offsetWidth, height: panel.offsetHeight }
     const limits = { min: resizing.min ?? DEFAULT_MIN, max: largestSize() }
-    followDrag(held, { grip, start, from: pressed, ...limits }, resizing.onResize)
+    letGo = followDrag(held, { grip, start, from: pressed, ...limits }, resizing.onResize)
   }
   return { style, beginResize }
 }

@@ -42,7 +42,7 @@ const { copied, copy } = useCopy((text) => props.copyText(text))
       <span class="tre-slash">/</span>
       <input
         v-model="pattern"
-        class="tre-field mono"
+        class="tre-field tool-field tool-field--line mono"
         spellcheck="false"
         :placeholder="$t('toolRegex.pattern')"
         :aria-label="$t('toolRegex.regularExpression')"
@@ -67,7 +67,7 @@ const { copied, copy } = useCopy((text) => props.copyText(text))
 
     <textarea
       v-model="subject"
-      class="tre-in tool-box"
+      class="tre-in tool-field tool-box"
       :placeholder="$t('toolRegex.pasteTheTextToTest')"
       spellcheck="false"
       :aria-label="$t('toolRegex.subjectText')"
@@ -101,14 +101,14 @@ const { copied, copy } = useCopy((text) => props.copyText(text))
       <div class="tre-replace">
         <input
           v-model="replacement"
-          class="tre-field"
+          class="tre-field tool-field tool-field--line tool-field--prose"
           spellcheck="false"
           :placeholder="$t('toolRegex.replacePlaceholder')"
           :aria-label="$t('toolRegex.replacement')"
         />
         <button
           v-if="replacedText"
-          class="tre-copy"
+          class="btn btn-icon btn-icon-xs tre-copy"
           :aria-label="$t('common.copy')"
           :data-tip="$t('common.copy')"
           @click="copy(replacedText)"

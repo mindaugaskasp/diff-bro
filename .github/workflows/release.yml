@@ -26,6 +26,8 @@ jobs:
       verified: ${{ steps.ci.outputs.verified }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.24.0
@@ -70,11 +72,13 @@ jobs:
       DIFFBRO_DOCKER: '1'
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.24.0
           cache: npm
-      - run: npm install -g npm@11 --no-fund --no-audit
+      - run: npm install -g npm@11.19.1 --no-fund --no-audit
       - run: npm ci --no-fund
       # Electron 42 dropped the postinstall that used to fetch the binary: it now
       # downloads on the first `require('electron')`. Doing it HERE keeps that
@@ -118,12 +122,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.24.0
           cache: npm
 
-      - run: npm install -g npm@11 --no-fund --no-audit
+      - run: npm install -g npm@11.19.1 --no-fund --no-audit
       - run: npm ci --no-fund
       - run: npm run check
 
@@ -163,6 +169,8 @@ jobs:
       ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
       # electron-builder re-downloaded the ~100MB Electron zip (plus winCodeSign
       # and nsis) on every single run. Keyed on the lockfile, so an Electron bump
@@ -182,7 +190,7 @@ jobs:
       # target / docker/Dockerfile) — Node's bundled npm 10 resolves
       # optional platform packages differently and `npm ci` then rejects the
       # lock as out of sync. One resolver everywhere.
-      - run: npm install -g npm@11 --no-fund --no-audit
+      - run: npm install -g npm@11.19.1 --no-fund --no-audit
 
       # Install with the output captured so the guard below can flag any
       # NEW deprecation / engine warnings (see scripts/checkInstallWarnings.ts).
@@ -293,7 +301,7 @@ jobs:
         with:
           node-version: 22.24.0
 
-      - run: npm install -g npm@11 --no-fund --no-audit
+      - run: npm install -g npm@11.19.1 --no-fund --no-audit
 
       # Only touches package.json + package-lock.json (no node_modules needed);
       # --allow-same-version makes a re-run a clean no-op.
@@ -324,6 +332,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
         with:
           node-version: 22.24.0

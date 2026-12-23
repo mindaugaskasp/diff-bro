@@ -6,5 +6,7 @@ import { COPY_LIMITS } from '../Domain/copyLimits'
 
 // What another program put on the clipboard is cut to the cap, never refused.
 export function readTextRoute(pasteboard: Pasteboard): Route {
-  return route(readTextChannel, () => ok(pasteboard.text().slice(0, COPY_LIMITS.textBytes)))
+  return route(readTextChannel, async () =>
+    ok((await pasteboard.text()).slice(0, COPY_LIMITS.textBytes))
+  )
 }

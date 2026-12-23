@@ -111,13 +111,13 @@ offerToolOutput(
       </div>
       <input
         v-model="namespace"
-        class="tu-in tu-mono"
+        class="tu-in tool-field tool-field--line tu-mono"
         spellcheck="false"
         :aria-label="$t('toolUuid.namespaceUUID')"
       />
       <input
         v-model="name"
-        class="tu-in"
+        class="tu-in tool-field tool-field--line tool-field--prose"
         :placeholder="$t('toolUuid.nameEGExampleCom')"
         spellcheck="false"
         :aria-label="$t('toolUuid.name')"
@@ -125,7 +125,7 @@ offerToolOutput(
       <div class="tu-verify">
         <input
           v-model="verify"
-          class="tu-in tu-mono"
+          class="tu-in tool-field tool-field--line tu-mono"
           spellcheck="false"
           :placeholder="$t('toolUuid.verifyAUUIDAgainstThis')"
           :aria-label="$t('toolUuid.verifyUUID')"
@@ -138,7 +138,7 @@ offerToolOutput(
     </div>
 
     <div class="tu-lane">
-      <span class="tu-k">
+      <span class="tu-k tool-label">
         {{ $t('toolUuid.uUID') }}
         <span v-if="traits" class="tu-badge">{{
           $t('toolUuid.versionVariant', { version: traits.version, variant: traits.variant })
@@ -146,7 +146,7 @@ offerToolOutput(
       </span>
       <input
         v-model="uuid"
-        class="tu-in tu-mono"
+        class="tu-in tool-field tool-field--line tu-mono"
         spellcheck="false"
         :placeholder="$t('toolUuid.pasteOrGenerate')"
         :aria-label="$t('toolUuid.uUID')"
@@ -158,11 +158,11 @@ offerToolOutput(
       <SegmentedControl v-model:picked="form" :label="$t('toolUuid.form')" :options="FORMS" />
     </div>
 
-    <div class="tu-out tool-box">
-      <span class="tu-mono tu-out-v">{{ display || '—' }}</span>
+    <div class="tu-out tool-out tool-box">
+      <span class="tu-mono tu-out-v tool-out-value">{{ display || '—' }}</span>
       <button
         v-if="display"
-        class="tu-copy"
+        class="btn btn-icon btn-icon-xs tu-copy"
         :aria-label="$t('common.copy')"
         :data-tip="$t('common.copy')"
         @click="copy(display)"

@@ -10,6 +10,7 @@ import type { Cursor } from './Cursor'
 type Editor = monaco.editor.IStandaloneCodeEditor
 
 const FONT_PX = 12.5
+const FIND_ACTION = 'diffbro.find'
 const EDITOR_OPTIONS: monaco.editor.IStandaloneEditorConstructionOptions = {
   // Monaco 0.55 types through EditContext; paste, focus and the input
   // tests need the textarea.
@@ -44,6 +45,8 @@ export class MonacoInput {
   public readonly cursor = ref<Cursor | null>(null)
   private editor: Editor | null = null
   private stopText: (() => void) | null = null
+  private findBinding: monaco.IDisposable | null = null
+  private shown: string | null = null
 
   public constructor(private readonly wiring: InputWiring) {}
 
@@ -68,17 +71,30 @@ export class MonacoInput {
     })
     this.editor = editor
     this.attach(editor)
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyF, () => {
-      this.openFind(!this.isReadOnly())
+    // addCommand hands back no disposable: its binding outlives the editor.
+    this.findBinding = editor.addAction({
+      id: FIND_ACTION,
+      label: FIND_ACTION,
+      keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyF],
+      run: () => {
+        this.openFind(!this.isReadOnly())
+      }
     })
     this.ready.value = true
   }
 
   public destroy(): void {
     this.stopText?.()
+    this.findBinding?.dispose()
+    this.findBinding = null
     this.editor?.dispose()
     this.editor = null
+    this.shown = null
     this.ready.value = false
+  }
+
+  public isShowing(text: string): boolean {
+    return text === this.shown || this.editor?.getValue() === text
   }
 
   public openFind(shouldReplace: boolean): void {
@@ -97,7 +113,8 @@ export class MonacoInput {
       this.cursor.value = { line: position.lineNumber, column: position.column }
     })
     editor.onDidChangeModelContent(({ isFlush }) => {
-      content.value = editor.getValue()
+      this.shown = editor.getValue()
+      content.value = this.shown
       if (isFlush) detectIndent(editor, language.value)
     })
     // Text can land after the language was picked: the menu's paste is

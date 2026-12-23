@@ -40,6 +40,14 @@ describe('MenuList', () => {
     expect(menu.classList.contains('flyout')).toBe(false)
   })
 
+  it('names each part for assistive tech', () => {
+    const mounted = mountComponent(MenuList, { items: ROWS })
+    const menu = mounted.find('.dropdown')
+    expect(menu.getAttribute('role')).toBe('menu')
+    expect(menu.querySelector(':scope > .sep')?.getAttribute('role')).toBe('separator')
+    expect(menu.querySelector(':scope > .submenu')?.getAttribute('role')).toBe('none')
+  })
+
   it('shows the rows for development in an unpackaged app', () => {
     const mounted = mountComponent(MenuList, { items: ROWS, isPackaged: false })
     expect(labelsOf(mounted.find('.dropdown'))).toContain('Dev tools')

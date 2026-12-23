@@ -231,6 +231,15 @@ describe('EncryptDecryptDialog', () => {
     expect(shell.showCryptDialog).toBe(false)
   })
 
+  it('keeps none of its plaintext once it has closed', async () => {
+    const first = mountDialog(() => Promise.resolve(''))
+    await fill(first.mounted, 'label > textarea', 'secret words')
+    first.mounted.unmount()
+    const again = mountDialog(() => Promise.resolve(''))
+    await again.mounted.settle()
+    expect(inputText(again.mounted)).toBe('')
+  })
+
   it('closes from its Close button', async () => {
     const { mounted } = mountDialog(() => Promise.resolve(''))
     const shell = useUiStore()

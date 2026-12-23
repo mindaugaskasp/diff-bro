@@ -147,6 +147,32 @@ regression test from decoration.
    diagram desk sanitises every Mermaid drawing with it before
    `MermaidDiagram.vue`, the one file ESLint lets parse markup, adopts it.
 
+   **Electron 45.8.2, audited 2026-12-22** (from 42.11.18). The lockfile
+   changed in the `electron` entry alone: its dependencies (`@electron/get` 5,
+   `@electron-internal/extract-zip`, `@types/node`) were already 42's, both are
+   install-time only and neither is in `build/`, and no `hasInstallScript`
+   entry was added. `tests/e2e/App/Security/` passes on it, the offline launch
+   among them. What the three majors changed here:
+   - `clipboard` is the W3C API (44): every read and write is a promise, so
+     the ports that reach it are async, and all of it goes through
+     `src/App/MainProcess/Clipboard/systemClipboard.ts` or a plain
+     `readText`/`writeText`.
+   - The synchronous `safeStorage` calls are deprecated (45, removed in 46)
+     and are kept: the keychain ports wrap and unwrap exactly as on 42.
+     `eslint.config.ts` switches `no-deprecated` off for the three files that
+     call them. **46 needs the async API** (`isAsyncEncryptionAvailable`,
+     `encryptStringAsync`, `decryptStringAsync`) through async ports, here and
+     in `scripts/lib/seed/`, and that migration needs a verified read of
+     profiles written by earlier versions on macOS, Windows and a Linux
+     keyring. Two things measured on 45 in the container to start it from:
+     under Linux's `basic_text` the synchronous calls answer unavailable and
+     `encryptString` throws, and the async calls answer available with no
+     secret service at all, wrapping under Chromium's built-in key (a `v10`
+     tag).
+   - `setVisualZoomLevelLimits` rejects before the page has a frame (45), so
+     the main window pins it on `dom-ready`.
+   - macOS 13 is the minimum (44); the Homebrew cask says `:ventura`.
+
    **The TypeScript migration's tooling, audited 2026-12-10** (#291,
    `specs/2026-12-10-typescript-migration/plan.md`). "Clean audit" here means
    _adds no advisory_: the tree already carried 19 before these, and carries 19
@@ -177,6 +203,19 @@ regression test from decoration.
    used (`stryker.config.ts` names its reporters); and every run opens a TCP
    log server with no bind address for as long as it lasts. Dev-only, run by
    hand per module, never in `npm run check`.
+
+   **Three of the advisories are in the shipped tree, not in dev tooling**
+   (`npm audit --omit=dev`, read 2026-12-22). All three arrive through
+   `mermaid`, and none is overridden:
+
+   | package             | advisory                                                                                                    | reachable in the app                                                                                                                                                                                                                                                                                                                                              |
+   | ------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `es-toolkit` 1.53.0 | high, GHSA-mc5p-3gj7-h877: `compat`'s `template` compiles its options into source                           | No. Mermaid is its only dependent, and its `dist` imports `clone`, `isEmpty`, `memoize` and `merge` from `es-toolkit/compat` and nothing else (`grep -rhoE "from ['\"]es-toolkit[^'\"]*['\"]" node_modules/mermaid/dist`). `template` is never bundled into a path that runs. Fixed in 1.53.1, inside Mermaid's own range: it goes with the next lockfile update. |
+   | `katex` 0.16.x      | low, GHSA-238p-pmpm-9mq7: a prototype that is already polluted lets input past KaTeX's `trust` restrictions | Yes, narrowly. Mermaid loads KaTeX when a diagram's label holds `$$` maths. The advisory needs a pollution that already happened, and what it then allows is markup the diagram desk's DOMPurify pass, the navigation block and the kill switch each stop on their own.                                                                                           |
+   | `mermaid` 11.x      | low: only because it depends on that `katex`                                                                | As above. The fix is Mermaid 13, a major, which waits for its own network audit.                                                                                                                                                                                                                                                                                  |
+
+   Re-read this table whenever `mermaid` moves: a new import of
+   `es-toolkit/compat` is what would make the first row a real finding.
 
 3. **Renderer never touches Node or Electron.** All fs, dialog, and crypto
    work lives in the main process behind small, validated IPC channels.
@@ -265,22 +304,29 @@ regression test from decoration.
    **Copy as file** (`src/Modules/Clipboard`) stages bytes and puts the staged path on
    the clipboard; `clipboard:writeFile` takes **bytes and a display name, never a
    path**, so the renderer cannot name a file to stage, read one back, or learn
-   the staging directory. Windows cannot use `writeBuffer` at all: it is not
-   additive (each call REPLACES the clipboard, so the descriptor pair
-   `FileGroupDescriptorW` + `FileContents` can never coexist — verified, only the
-   last format survives), and the predefined `CF_HDROP` has no name to register,
-   so writing under that name mints a private format nothing outside the app can
-   paste. The `FileGroupDescriptorW`/`FileContents` route was tried and shipped
-   before this was understood; it does not work — do not restore it. Instead
-   Windows shells out to `powershell.exe … SetFileDropList`
+   the staging directory. Windows could not use Electron 43's `writeBuffer` at
+   all: it was not additive (each call REPLACED the clipboard, so the descriptor
+   pair `FileGroupDescriptorW` + `FileContents` could never coexist — verified,
+   only the last format survived), and the predefined `CF_HDROP` has no name to
+   register, so writing under that name minted a private format nothing outside
+   the app could paste. The `FileGroupDescriptorW`/`FileContents` route was tried
+   and shipped before this was understood; it does not work — do not restore it.
+   Instead Windows shells out to `powershell.exe … SetFileDropList`
    (`windowsFileDropListCommand`), which writes the genuine `CF_HDROP` the shell
    reads. That subprocess is fenced like any other sandbox exit: the path is
    computed in MAIN and passed by ENV (`DIFFBRO_CLIP_PATH`), NEVER interpolated
    into the constant `-EncodedCommand` script, so no renderer-supplied string
    reaches a command line; it opens no socket. It fails closed under Constrained
-   Language Mode (returns an error, never a half-written clipboard). The macOS and
-   freedesktop flavours still use `writeBuffer` because their format names ARE
-   registered and their last-written format is the one the file manager reads.
+   Language Mode (returns an error, never a half-written clipboard). Electron 44
+   rebuilt `clipboard` on the W3C API, where `text/uri-list` maps to `CF_HDROP`;
+   nobody has proven that on Windows, so the PowerShell route stays until
+   someone does. The macOS and freedesktop flavours go in ONE `ClipboardItem`,
+   each under `electron application/osclipboard;format="<native name>"`
+   (`src/App/MainProcess/Clipboard/systemClipboard.ts`): one `write` commits
+   every flavour together, and a second would replace the first. Read back on
+   Linux, the clipboard holds both `text/uri-list` and
+   `x-special/gnome-copied-files` (`tests/e2e/Modules/Clipboard/copyAsFile.spec.ts`);
+   the macOS pair is proven only by running that spec on a Mac.
    Staged copies live in a `0o700` directory under the OS
    temp dir, are pruned after 30 minutes, and are swept both on `will-quit` and
    on next launch — the second sweep because a crash skips the first, and a
@@ -583,9 +629,19 @@ export const mailHandoffChannel = defineChannel({
 - `defineChannel` (`src/Shared/Ipc`) is the only way to get a channel. A channel
   takes one request object. A string, array or byte field that carries what a
   file or another machine supplied gets a `.max()`; review holds that, no gate
-  does. Of the 134 channels, 16 requests carry an uncapped `z.string()` (21
-  fields) and 42 take `z.unknown()` fields the schema does not check at all
-  (64 fields), so 56 leave a size to the handler. Counted 2026-12-16.
+  does. Of the 135 channels, 14 requests carry an uncapped `z.string()` (16
+  fields) and 40 take `z.unknown()` fields the schema does not check at all
+  (56 fields), so 52 leave a size to the handler. Counted 2026-12-22. A field
+  that must stay `z.unknown()`, because what is no text is the handler's to
+  answer, is still capped with a `.refine()` (`isTextWithin`, `isJsonWithin`
+  in `Shared/Kernel`), and `MAX_REQUEST_TEXT_CHARS` is the most text one
+  request carries.
+- A request is answered only for the top frame of one of the app's own
+  windows, on one of the app's own pages (`isOwnFrame`, in
+  `src/App/MainProcess/Security/`). `startModules.ts` asks it for every
+  channel before the schema reads the request, for the channels a window
+  waits on and for the two one-way messages. A stranger is refused as a bad
+  request is.
 - Main answers it with `route(channel, answer)` in the module's
   `Infrastructure/`. `registerChannels` parses the request with the channel's
   schema before `answer` runs: a request that fails it is rejected with
@@ -602,7 +658,10 @@ export const mailHandoffChannel = defineChannel({
 - The preload forwards and does not validate; main validates. `WindowApi`
   exposes every channel in `Channel/channels.ts` as a `window.api` method
   (`channelApi`), plus a `legacy*Api` adapter per module where the renderer
-  still reads an older shape.
+  still reads an older shape. It builds them from `Channel/channelNames.ts`,
+  the same list by method and name alone, so the preload constructs no
+  schema; a channel goes in both files, and
+  `tests/App/WindowApi/Channel/channelNames.test.ts` fails when they differ.
 - A module's renderer never names `window.api`. Its store or component is
   handed a typed client (`ChannelApi` over its own channels, such as
   `MailClient`) and any port it needs, by `App/RendererProcess`.
@@ -707,9 +766,14 @@ a directory move passes CI while silently removing enforcement.
   keyline to 3:1. `--btn-face` and `--btn-edge` themselves are unchanged: other
   surfaces (segmented controls, theme tiles, callouts) use them as a selected
   face and a visible keyline.
-- **Type is one stack and three weights.** `-apple-system, 'Segoe UI',
-system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
-  `--font-xs` 11px; a snippet's title alone is `--font-xl` 16px. Weights are 600 for titles, headings and the primary
+- **Type is one stack, seven sizes and three weights.** `-apple-system, 'Segoe UI',
+system-ui, sans-serif`. Text is `--font-md` 13px, `--font-sm` 12px and
+  `--font-xs` 11px. The other four each have one job: `--font-2xs` 9px is an
+  uppercase micro label or a chip (a tool's box head, a key chip), never a
+  sentence; `--font-lg` 14px is the page's base, a dialog's title and the glyph
+  in an icon button; `--font-xl` 16px is a snippet's title; `--font-2xl` 20px is
+  the launcher's search line and a dialog's ×. No stylesheet writes a pixel
+  size, the global ones included. Weights are 600 for titles, headings and the primary
   button, 500 for button, tool and tab labels, and 400 for rows and body text.
   Never a fourth weight: 640, 650 and 700 had crept in until every label was
   bold and nothing stood out.
@@ -761,9 +825,40 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   `--btn-face` wash; the accent never goes on a hovered label. The theme sweep's
   `hover` channel holds the face step to 1.15 (`.btn`'s own hover bar) and the
   hovered label and edge to their usual floors on all 20.
-- **Secondary text is `--text-meta`, not `--text-dim`.** Ages, counts and tag
-  words in a row are 10.5–11.5px and answer to 4.5:1; `--text-dim` misses that
-  on solar, sepia, nord and bloom. `--text-dim` stays for what it was tuned for.
+- **Secondary text is `--text-meta`, not `--text-dim`.** Ages, counts, tag
+  words and an uppercase box head are 9–12px and answer to 4.5:1; `--text-dim`
+  misses that on solar, sepia, nord and bloom, and on ten themes on
+  `--bg-elevated`. `--text-dim` stays for what it was tuned for: an icon, a
+  resting glyph button, a label at 13px on the panel. `check:themes` holds
+  `--text-meta` to 4.5 on the panel, `--bg-elevated` and `--field-face`.
+- **Status text on a plain surface is an ink, never a fill colour.**
+  `--danger-bg`, `--danger-border`, `--success-text`, `--warning-bg` and
+  `--favorite` are fills, edges and glyph hues: as text they fall to 1.5–3:1 on
+  the light grounds, and `--danger-text` is the ink ON a danger fill, about 1:1
+  anywhere else. An error, a removal, a verdict or a cap reads
+  `--danger-ink`, `--success-ink` or `--warning-ink` (the token mixed toward
+  `--text`), a star `--pin-ink`, and a value in a JSON or XML tree the `--syn-*`
+  it would have in the editor. `check:themes` holds the three inks to 4.5 on
+  `--bg`, `--bg-panel`, `--bg-raised`, `--bg-elevated` and `--field-face`, and
+  `--accent-ink` to 4.5 on `--bg-elevated`, `--row-hover` and `--field-face`.
+- **Keyboard focus is one ring and one field edge, both global** (`ui.css`).
+  Every control takes `2px solid var(--focus-ring)` at a 2px offset from one
+  `:focus-visible` rule; a control clipped by its container moves only
+  `outline-offset`, never the colour or the width. Every `input`, `textarea`
+  and `select` swaps the ring for a 1px `--focus-ring` edge and the
+  `--field-focus` halo, which neon, nyan and matrix switch off with
+  `--tour-halo`. The edge is an outline over the border, so no component's
+  `border` rule can outrank it. A wrapper that draws the field for a bare input
+  is `.field-shell` and the input `.field-bare`; `.focus-ring` gives a
+  field-shaped control the ring. A component never writes its own focus colour,
+  and an `outline: none` sits only where a shell, or the caret of the one line a
+  window types into, is the mark. Monaco keeps its own.
+- **Off and layers are tokens.** A disabled control is `--opacity-off-soft`
+  (0.7, where the ink dims too) or `--opacity-off` (0.5, a fill that keeps its
+  colour); a `z-index` is a `--z-*` layer from `tokens.css`, `--z-local` and
+  `--z-local-top` for a component's own stacking. `check:styles` fails a
+  literal of either, in the global sheets too
+  (`scripts/lib/stateLiterals.ts`).
 - **A select in a toolbar is `.btn-select`** (`ui.css`): a native `<select>` drawn
   as a resting `.btn-sm`, with its chevron from `<AppIcon>`. Settings and the
   status bar keep their own selects; a second toolbar select uses this class.
@@ -773,7 +868,11 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   and `ui.css` already ships `.btn`, `.btn-sm`, `.btn-icon` and `.ql-kbd` for
   them. Never let a control's height fall out of padding + font-size: that is how
   the Esc chip drifted to 19px beside a 26px button, and it silently re-breaks on
-  any type change. Reach for the existing class before writing CSS — three
+  any type change. The smallest button is `.btn-icon-xs`, a `--control-h-xs`
+  (24px) box round a glyph that may be smaller: WCAG 2.5.8's floor. A glyph
+  button drawn smaller than that to keep a row's height (`.row-btn`, or
+  `.hit-xs` on a bespoke one) keeps its drawn box and reaches 24px through an
+  `::after` hit area, so no row moves. Reach for the existing class before writing CSS — three
   separate bespoke copies of `.btn-icon` had accumulated before anyone noticed. A
   class two components need lives in `ui.css`; a scoped copy in the second one
   will drift.
@@ -861,7 +960,12 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   boxes share the free height equally and grow with the window, down to
   `--tool-box-min`, below which the host scrolls. Option rows keep their size,
   and a filling box has no resize handle. A box under a title row adds
-  `.tool-box--titled`. `tests/e2e/Modules/TextTools/dialogFill.spec.ts` holds every tool to it.
+  `.tool-box--titled`. What every tool repeats is a class under `.tool-panel`:
+  `.tool-field` (`--line` for a single-line value, `--prose` off the mono face),
+  `.tool-block`, `.tool-head`, `.tool-label`, `.tool-count`, `.tool-text`,
+  `.tool-out` with `.tool-out-value`, `.tool-error` and `.tool-check`; a copy
+  button is `.btn.btn-icon.btn-icon-xs`. A tool's stylesheet holds only what
+  differs, written `.tool-field.its-name` so it outranks the shared rule. `tests/e2e/Modules/TextTools/dialogFill.spec.ts` holds every tool to it.
 - **Never re-sell the offline guarantee in the UI.** It is stated in the README
   and `docs/security.md`; repeating "stored encrypted on this machine only",
   "stays on this machine", "goes nowhere", "encrypted on save" or a padlock chip
@@ -1136,7 +1240,21 @@ system-ui, sans-serif`, at `--font-md` 13px, `--font-sm` 12px and
   container's npm, which is pinned to the same major as the host's
   (npm 11). npm majors disagree about optional/platform packages in the
   lock, and a lock written by one fails `npm ci` under the other; keep
-  host npm and the Dockerfile's `npm install -g npm@11` in step.
+  host npm and the Dockerfile's in step on the major. The Dockerfile and every
+  workflow install one exact version, `npm install -g npm@11.19.1`, never the
+  floating `npm@11`: the release is built by whatever that line installs.
+  Renovate moves all of them in one PR (the `npm` group) and never merges it
+  by itself.
+- **Renovate merges only lint, test and type tooling by itself.** Anything that
+  ships, and anything that builds, transforms or packages what ships
+  (`electron-builder`, `electron-vite`, `vite`, `rollup`, `esbuild` and their
+  plugins, `@vitejs/*`, `@electron/*`, `vue-tsc`, `typescript`,
+  `monaco-editor`, Node, npm and the GitHub Actions), waits for a person:
+  `main` has no required checks, so an automerged build tool would be an
+  unreviewed release. Every `actions/checkout` sets
+  `persist-credentials: false` except the two jobs that push (`graph.yml`'s
+  commit and `release.yml`'s version sync), which check out with their own
+  app token.
 - **Install scripts are gated** (npm 11): a package may only run one if it is
   listed in `allowScripts` in `package.json`. The approved six are all build
   toolchain (`electron`, `esbuild`, `fsevents`, `electron-winstaller`,

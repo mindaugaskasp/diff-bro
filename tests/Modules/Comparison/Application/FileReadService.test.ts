@@ -49,6 +49,26 @@ describe('FileReadService.pick', () => {
   })
 })
 
+describe('FileReadService.pickPair', () => {
+  it('asks over the caller, and makes the first two files picked readable', async () => {
+    const world = newWorld()
+    world.pickedPaths = ['/a.txt', '/b.txt', '/c.txt']
+    const { reads, gate } = serviceOver(world)
+    expect(await reads.pickPair(CALLER)).toEqual(['/a.txt', '/b.txt'])
+    expect(world.asked).toEqual([['pick-files', CALLER]])
+    expect(['/a.txt', '/b.txt', '/c.txt'].map((path) => gate.mayRead(path))).toEqual([
+      true,
+      true,
+      false
+    ])
+  })
+
+  it('answers none when the dialog is closed', async () => {
+    const { reads } = serviceOver(newWorld())
+    expect(await reads.pickPair(CALLER)).toEqual([])
+  })
+})
+
 describe('FileReadService.read', () => {
   it('refuses a path the gate was not told of, without touching the disk', async () => {
     const world = newWorld()
@@ -209,6 +229,26 @@ describe('a read that fails with something that is no error', () => {
     gate.allow('/a.txt')
     expect(await reads.read('/a.txt', LOUD)).toEqual(
       err({ code: 'unreadable', name: 'a.txt', path: '/a.txt', message: 'gone as text' })
+    )
+  })
+
+  it('refuses a workbook whose reader, on another thread, rejects', async () => {
+    const world = newWorld()
+    world.disk.set('/book.xlsx', XLSX)
+    const gate = new ReadGateService(paths)
+    const reads = new FileReadService({
+      gate,
+      paths,
+      files: filesOver(world),
+      desk: deskOver(world),
+      readers: {
+        ...readersOver(world),
+        workbookSheets: async (): Promise<never> => Promise.reject(new Error('took too long'))
+      }
+    })
+    gate.allow('/book.xlsx')
+    expect(await reads.read('/book.xlsx', LOUD)).toEqual(
+      err({ code: 'xlsx', name: 'book.xlsx', path: '/book.xlsx', message: 'took too long' })
     )
   })
 

@@ -70,7 +70,7 @@ vi.mock('electron', () => ({
     // Main now finds the asking window among those open, by its page.
     ['getAllWindows']: (): object[] => [{ id: 1, webContents: ASKING_PAGE }]
   },
-  clipboard: {},
+  clipboard: { read: (): Promise<object[]> => Promise.resolve([]) },
   ipcMain: {
     handle: (channel: string, listener: Listener): void => {
       world.handlers.set(channel, listener)

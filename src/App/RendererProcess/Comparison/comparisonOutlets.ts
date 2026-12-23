@@ -4,6 +4,7 @@ import { sideOf } from './sideOf'
 
 export const comparisonFiles: FilePort = {
   pick: async (kind) => sideOf(await window.api.openFile(kind)),
+  pickPair: async () => window.api.openFilePair(),
   read: async (path, isQuiet) => sideOf(await window.api.readFile(path, { quiet: isQuiet }))
 }
 
