@@ -9,6 +9,7 @@ import {
   showPanel,
   test
 } from '../../Support/fixtures.ts'
+import { boxOf } from '../../Support/boxOf.ts'
 import { inStores } from '../../Support/dialogOpeners.ts'
 import { keyRowMenu, pickKeyAction } from '../../Support/keyRows.ts'
 
@@ -86,6 +87,29 @@ test('Rename and Edit Email start the edit in place, with the field focused', as
     rmSync(dir, { force: true, recursive: true })
   }
 })
+
+for (const opener of ['.label', '.mail']) {
+  test(`editing through ${opener} moves nothing in the row or under it`, async () => {
+    const dir = seededProfile()
+    const app = await launchApp(dir)
+    try {
+      const page = await firstReadyPage(app)
+      await showPanel(page, 'keys')
+      const panel = page.locator('.keys-panel')
+      const row = panel.locator('li.key').first()
+      const still = [row, row.locator('.fp'), panel.locator('li.key').last()]
+      const boxes = (): Promise<unknown> => Promise.all(still.map((shown) => boxOf(shown)))
+      const atRest = await boxes()
+
+      await row.locator(opener).click()
+      await expect(row.locator('input.inline-edit')).toBeFocused()
+      expect(await boxes()).toEqual(atRest)
+    } finally {
+      await app.close()
+      rmSync(dir, { force: true, recursive: true })
+    }
+  })
+}
 
 // Shift+F10 is the platform's "open the context menu here".
 test('the menu opens from the keyboard under its row, and Escape closes only the menu', async () => {
