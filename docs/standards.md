@@ -204,18 +204,20 @@ regression test from decoration.
    log server with no bind address for as long as it lasts. Dev-only, run by
    hand per module, never in `npm run check`.
 
-   **Three of the advisories are in the shipped tree, not in dev tooling**
-   (`npm audit --omit=dev`, read 2026-12-22). All three arrive through
-   `mermaid`, and none is overridden:
+   **Two of the advisories are in the shipped tree, not in dev tooling**
+   (`npm audit --omit=dev`, read 2026-12-23). Both arrive through
+   `mermaid`, and neither is overridden:
 
-   | package             | advisory                                                                                                    | reachable in the app                                                                                                                                                                                                                                                                                                                                              |
-   | ------------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | `es-toolkit` 1.53.0 | high, GHSA-mc5p-3gj7-h877: `compat`'s `template` compiles its options into source                           | No. Mermaid is its only dependent, and its `dist` imports `clone`, `isEmpty`, `memoize` and `merge` from `es-toolkit/compat` and nothing else (`grep -rhoE "from ['\"]es-toolkit[^'\"]*['\"]" node_modules/mermaid/dist`). `template` is never bundled into a path that runs. Fixed in 1.53.1, inside Mermaid's own range: it goes with the next lockfile update. |
-   | `katex` 0.16.x      | low, GHSA-238p-pmpm-9mq7: a prototype that is already polluted lets input past KaTeX's `trust` restrictions | Yes, narrowly. Mermaid loads KaTeX when a diagram's label holds `$$` maths. The advisory needs a pollution that already happened, and what it then allows is markup the diagram desk's DOMPurify pass, the navigation block and the kill switch each stop on their own.                                                                                           |
-   | `mermaid` 11.x      | low: only because it depends on that `katex`                                                                | As above. The fix is Mermaid 13, a major, which waits for its own network audit.                                                                                                                                                                                                                                                                                  |
+   | package        | advisory                                                                                                    | reachable in the app                                                                                                                                                                                                                                                    |
+   | -------------- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `katex` 0.16.x | low, GHSA-238p-pmpm-9mq7: a prototype that is already polluted lets input past KaTeX's `trust` restrictions | Yes, narrowly. Mermaid loads KaTeX when a diagram's label holds `$$` maths. The advisory needs a pollution that already happened, and what it then allows is markup the diagram desk's DOMPurify pass, the navigation block and the kill switch each stop on their own. |
+   | `mermaid` 11.x | low: only because it depends on that `katex`                                                                | As above. The fix is Mermaid 13, a major, which waits for its own network audit.                                                                                                                                                                                        |
 
-   Re-read this table whenever `mermaid` moves: a new import of
-   `es-toolkit/compat` is what would make the first row a real finding.
+   A third, high, in `es-toolkit` 1.53.0 (GHSA-mc5p-3gj7-h877) blocked the
+   v0.30.0 release at its audit gate; the lock moved to 1.54.0, inside
+   Mermaid's own range. Mermaid never imported the affected `template`. 1.54.0 also ships a
+   `server/exec` entry that uses `child_process`; Mermaid imports only
+   `es-toolkit/compat`, and nothing of it reaches the bundle.
 
 3. **Renderer never touches Node or Electron.** All fs, dialog, and crypto
    work lives in the main process behind small, validated IPC channels.

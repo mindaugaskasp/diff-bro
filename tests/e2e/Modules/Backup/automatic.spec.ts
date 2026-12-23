@@ -21,8 +21,11 @@ async function saveKeptDiff(page: Page, name: string): Promise<void> {
 
 // The first-launch examples are a snippet save, so protection starts before the reader acts.
 test('a store save takes a backup', async ({ page }) => {
+  // The write lands off main's thread, and the backup follows it.
+  await expect
+    .poll(async () => (await page.evaluate(() => window.api.listBackups())).length)
+    .toBeGreaterThan(0)
   const backups = await page.evaluate(() => window.api.listBackups())
-  expect(backups.length).toBeGreaterThan(0)
   expect(backups[0]?.bytes).toBeGreaterThan(0)
   expect(backups[0]?.name).toMatch(/^diffbro-backup-\d{8}T\d{6}\.json$/)
 })
