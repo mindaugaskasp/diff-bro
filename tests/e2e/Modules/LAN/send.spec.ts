@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test'
 import { test, expect, snippetMoreMenu } from '../../Support/fixtures.ts'
 import { pairBoth, saveSnippet, shareDiff, stop } from '../../Support/lanPeers.ts'
 
@@ -87,6 +88,14 @@ test('silencing keeps the next item from popping up', async () => {
   }
 })
 
+// Parallel workers share the network: another test's Ana and Ben are strangers here, each
+// a row under Nearby that comes and goes with that test, so the list is left out of the measure.
+const heightWithoutStrangers = (dialog: Locator): Promise<number> =>
+  dialog.evaluate((shown) => {
+    const strangers = shown.querySelector('.nearby')?.getBoundingClientRect().height ?? 0
+    return shown.getBoundingClientRect().height - strangers
+  })
+
 test('a picked person who leaves the network stays picked, and a file becomes the way out', async () => {
   const { ana, ben } = await pairBoth()
   try {
@@ -99,10 +108,10 @@ test('a picked person who leaves the network stays picked, and a file becomes th
     await expect(benRow.getByRole('checkbox')).toBeChecked()
     await expect(dialog.locator('.dialog-actions .btn-primary')).toHaveText('Create file…')
     await expect(dialog.locator('.share-reason')).toHaveText('')
-    const before = await dialog.boundingBox()
+    const before = await heightWithoutStrangers(dialog)
     await dialog.getByRole('button', { name: 'Send now' }).click()
     await expect(dialog.locator('.share-reason')).toHaveText('One of recipients is offline')
-    expect(await dialog.boundingBox()).toEqual(before)
+    expect(await heightWithoutStrangers(dialog)).toBe(before)
     const heights = await dialog
       .locator('.dialog-actions .btn')
       .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height))
