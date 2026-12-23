@@ -140,13 +140,13 @@ test('a sidebar toggled straight back snaps rather than animating twice', async 
           resolve()
         })
       })
-      const show = document.querySelector<HTMLElement>('.sidebar-strip button')
+      const show = document.querySelector<HTMLElement>('button[aria-label="Show the sidebar"]')
       if (show !== null) {
         show.click()
         return
       }
     }
-    throw new Error('the strip has no button')
+    throw new Error('no Show button')
   })
   await expect(aside(page)).not.toHaveClass(/collapsed/)
   const after = await aside(page).evaluate((element) => ({

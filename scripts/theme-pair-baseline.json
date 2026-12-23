@@ -58,15 +58,5 @@
     "theme": "solar",
     "where": "StreamedDiffViewer.css .srow .ln",
     "ratio": 3.99
-  },
-  {
-    "theme": "sepia",
-    "where": "ui.css .sidebar-toggle",
-    "ratio": 3.93
-  },
-  {
-    "theme": "solar",
-    "where": "ui.css .sidebar-toggle",
-    "ratio": 4.36
   }
 ]
