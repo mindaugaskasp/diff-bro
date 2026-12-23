@@ -133,15 +133,17 @@ describe('SettingsDialog', () => {
     expect(useOnboardingStore().running?.id).toBe('core')
   })
 
-  it('saves a change, and closes from Cancel with nothing to ask', async () => {
+  it('says Close with nothing to drop, Cancel over a change, and Close again once saved', async () => {
     const mounted = await mountOn('behaviour')
     expect(buttonNamed('Save').disabled).toBe(true)
+    expect(buttonNamed('Close').classList.contains('btn-ghost')).toBe(true)
     await keepSessionOff(mounted)
     expect(useSettingsStore().restoreSession).toBe(false)
+    expect(buttonNamed('Cancel').classList.contains('btn-ghost')).toBe(true)
     buttonNamed('Save').click()
     await mounted.settle()
     expect(buttonNamed('Save').disabled).toBe(true)
-    buttonNamed('Cancel').click()
+    buttonNamed('Close').click()
     expect(useUiStore().showSettingsDialog).toBe(false)
   })
 
