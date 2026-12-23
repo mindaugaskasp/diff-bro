@@ -1,6 +1,9 @@
-/* Tabs and actions share one keyline, so the strip reads as a single band. */
+/* Tabs and actions share one keyline, so the strip reads as a single band; with the
+   tabs in a column it keeps the sidebar nav's height, not its tallest button's. */
 .topbar {
   flex: none;
+  box-sizing: border-box;
+  min-height: calc(var(--control-h) + 1px);
   min-width: 0;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
