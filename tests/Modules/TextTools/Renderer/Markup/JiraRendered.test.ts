@@ -40,6 +40,13 @@ describe('JiraRendered', () => {
     expect(rendered.find('ul.ji-list').classList.contains('ji-tasks')).toBe(false)
   })
 
+  it('numbers on past a bullet nested under the last item', () => {
+    const rendered = jira('# one\n# two\n** under two\n# three')
+    expect(
+      rendered.findAll('ol.ji-list').map((numbered) => numbered.getAttribute('start'))
+    ).toEqual(['1', '3'])
+  })
+
   it('draws a quote, a code block and a table', () => {
     const rendered = jira('bq. quoted\n\n{code}x = 1{code}\n\n||a||b||\n|1|2|')
     expect(textOf(rendered.find('blockquote.ji-quote .ji-p'))).toBe('quoted')

@@ -48,7 +48,7 @@ const regexFlags: Surface = {
 }
 
 const cryptDialog = (page: Page): Locator =>
-  page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
+  page.getByRole('dialog', { name: 'Encrypt', exact: true })
 
 const cryptSwitch: Surface = {
   name: 'crypt-switch',

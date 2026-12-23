@@ -82,7 +82,7 @@ const renderedEditor: Surface = {
     await editor.locator('.editor').click()
     // Both box states: accent-color only paints once a box is ticked.
     await page.keyboard.type(
-      '# Heading\n\nBody with **bold**.\n\n- [x] done\n- [ ] a task\n\n> quoted'
+      '# Heading\n\nBody with **bold**, `mono` and [a link](https://example.com).\n\n| What | Notes |\n| --- | --- |\n| one | two |\n\n- [x] done\n- [ ] a task\n\n> quoted'
     )
     await page.getByRole('button', { name: 'Rendered', exact: true }).click()
     await page.locator('.rendered-editor').waitFor()
@@ -93,6 +93,10 @@ const renderedEditor: Surface = {
     heading: ['.rendered-editor .ji-h', TEXT],
     quoted: ['.rendered-editor .ji-quote', DIM],
     'task label': ['.rendered-editor .ji-task', TEXT],
+    'inline code': ['.rendered-editor .ji-mono', TEXT],
+    link: ['.rendered-editor .ji-link', TEXT],
+    'table head': ['.rendered-editor .ji-table th', TEXT],
+    'table cell': ['.rendered-editor .ji-table td', TEXT],
     'view switch (on)': ['.es-view .es-btn.on', TEXT],
     'view switch (off)': ['.es-view .es-btn:not(.on)', TEXT]
   }
