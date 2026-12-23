@@ -1,53 +1,53 @@
 # Graph Report - diff-bro  (2026-12-23)
 
 ## Corpus Check
-- 5313 files · ~1,596,735 words
+- 5315 files · ~1,597,208 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 204 file(s) not represented in the graph (top: .css 184, (none) 9, .ttf 4)
 
 ## Summary
-- 26508 nodes · 70744 edges · 609 communities (581 shown, 28 thin omitted)
+- 26514 nodes · 70766 edges · 607 communities (576 shown, 31 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 1634 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3b2e1133`
+- Built from commit: `a4059247`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- LAN/rendererSubject.ts
+- useUiStore
 - fixtures.ts
-- mainModules.ts
-- useSnippetStore
+- storageSubject.ts
+- pinia
 - vitest
 - SettingsDialog.vue
 - ok
 - Comparison Viewers
 - E2E: Snippets and Sidebar
 - settingsProgram.spec.ts
-- useVaultStore
-- appMonaco.ts
+- useTabsStore
+- WorkbookReaderService.ts
 - t
 - E2E: Comparison and Spreadsheet
 - Runner/subject.ts
 - Comparison/viewSubject.ts
-- WorkbookWorkerGateway.ts
+- Spreadsheet/index.ts
 - launchApp
 - vue
-- sharingWorld.ts
+- sharingServices.ts
 - useSettingsStore
-- SnippetRow.vue
+- Mounted
 - LAN/rulesSubject.ts
-- lanStoreFake.ts
+- AppIcon.vue
 - SnippetDocument.vue
-- QuickLook/index.ts
-- Spreadsheet/index.ts
+- electron
+- Spreadsheet/renderer.ts
 - shellSubject.ts
 - alignSheetRows.ts
 - useDiffStore
 - languageSubject.ts
-- Editor/fakeMonaco.ts
+- useSnippetStore.ts
 - Main Process Characterisation
 - Backup and Restore
 - handoff.spec.ts
@@ -57,12 +57,12 @@
 - viewerDesk.ts
 - TextTools/subject.ts
 - Claude Connection UI
-- SnippetHistoryPanel.vue
+- TextToolDialog.vue
 - reorderDrops.ts
 - LAN/fakes.ts
 - Text Tools Renderer Tests
-- sealingSubject.ts
-- diagramSubject.ts
+- sharingWorld.ts
+- useDiagramDiff.ts
 - createWindow.ts
 - formatSql.ts
 - DelimitedParser
@@ -73,10 +73,10 @@
 - keysSubject.ts
 - Runner Renderer
 - useContentEditable.ts
-- Claude/fakes.ts
+- ConnectionService.test.ts
 - DiffTab.ts
-- routeDrop.ts
-- QuickLookCompose.vue
+- Snippets/renderer.ts
+- useLauncher.ts
 - Language
 - Comparison Domain
 - fieldOf
@@ -105,19 +105,19 @@
 - Tests Characterisation Comparison
 - useMergePanes.ts
 - TabBar.test.ts
-- stateActions.ts
-- ToolJson.vue
+- LAN/rendererSubject.ts
+- miniSpans.ts
 - bundleSubject.ts
-- QuickLook.test.ts
+- useSnippetStore
 - ref_node_fs
 - Settings/renderer.ts
-- captureSubject.ts
+- ImageCaptureService.ts
 - Tests Renderer
 - SharingStore.ts
 - Tests Characterisation Sharing
 - menubarMoves.ts
-- LanStore.ts
-- ConnectionService.test.ts
+- TagChipRow.test.ts
+- SavedDiffs.vue
 - Tests Characterisation Comparison
 - Tests Characterisation Runner
 - Tests Characterisation Spreadsheet
@@ -126,45 +126,45 @@
 - appendLog.ts
 - Tests Characterisation Cli
 - Tests Characterisation ImageExport
-- TextTools Domain
+- ToolJwt.vue
 - Tests Characterisation Settings
-- sealActions.ts
-- resultSchema.ts
-- RowMenu.vue
-- Design render
-- SnippetStore
+- groupActions.ts
+- IdentityCrypto
+- isSecret
+- resolve.spec.ts
+- compareTrees.ts
 - createEmailStore.ts
-- ResultSchema
+- drawSubject.ts
 - Tests Characterisation Claude
-- Tour
+- Onboarding/renderer.ts
 - SnippetStore.ts
 - onboardingOf.ts
-- quicklook.render.mjs
+- ToolEpoch.vue
 - ImageExport Renderer
-- RunnerClient.ts
+- onboardingStoreOf.ts
 - Scripts lib
 - Tests Characterisation Shell
 - Tests Characterisation Shell
 - buildIssueUrl.ts
 - serializeMarkdown.ts
-- channelApi.ts
-- claudeWorld.ts
+- retagBlock.ts
+- ClaudeSettings.test.ts
 - LAN Application
-- useRunGutter.ts
+- RunPane.vue
 - TextTools Domain
 - Tests Characterisation TextTools
 - ioVerbIsAsync.ts
 - Tabs Renderer
-- src_shared_kernel_z_z
-- useDiagramSteps.ts
+- RowMatchMenu.vue
+- WindowFake
 - runSubject.ts
 - Tests Characterisation Merge
 - Tests Characterisation Onboarding
 - TabCloseDialog.vue
 - audit-1223-proposals.render.mjs
-- PairingDialogs.vue
-- isRotationValid.ts
-- cliRoute.ts
+- captureSubject.ts
+- fingerprintOf
+- audit-1217d-proposals.render.mjs
 - SpreadsheetDiffViewer.test.ts
 - Claude Domain
 - Shared Ui
@@ -172,13 +172,13 @@
 - Scripts lib
 - Comparison/renderer.ts
 - Tests Characterisation Comparison
-- CellMetaFactory.ts
+- SheetParser.ts
 - QuickLook Domain
 - QuickLook Domain
 - useTagInput.ts
 - TextTools Domain
 - Tests Characterisation Vault
-- readerDoesNotMutate.ts
+- bannedVocabulary.ts
 - .github
 - Specs 2026-08-04-onboarding-tour
 - Tests Characterisation Snippets
@@ -188,21 +188,21 @@
 - startupSubject.ts
 - Tests Characterisation Cli
 - ImageExport Renderer
-- useRecipientPicker.ts
+- parseJiraInline.ts
 - vettedConfig.ts
 - Tests Characterisation ImageExport
 - TourLayer.vue
 - TabBar.vue
-- Sharing/renderer.ts
+- settingsStoreOver.ts
 - App MainProcess
 - SnippetPromptService.ts
-- SpreadsheetDiffViewer.vue
+- MermaidDiagram.vue
 - Tests Characterisation Runner
 - Tests Characterisation Shell
 - Tests Characterisation Snippets
 - Tests Characterisation Spreadsheet
 - paletteRows.ts
-- pinia
+- quicklook.ts
 - Tests Characterisation Sharing
 - Claude/index.ts
 - TextTools Renderer
@@ -215,20 +215,20 @@
 - Merge Domain
 - Tests Characterisation Comparison
 - Scripts lib
-- AddTrustedKeyDialog.vue
+- StoreFilesGateway
 - with
 - Vault/rendererSubject.ts
-- exampleSnippets.ts
+- captureRegionOf.ts
 - Shared Ui
 - Docs ipc-security
 - Comparison Domain
-- LauncherResults.test.ts
+- LauncherResults.vue
 - TextTools Renderer
 - .github
 - CoachMark.vue
 - Snippets Application
-- Shared Ui
-- perfBudget.ts
+- QuickLookConvert.vue
+- clickAppMenuItem
 - Docs roadmap
 - Scripts lib
 - TextCryptService.ts
@@ -238,51 +238,51 @@
 - shootRegion.ts
 - Tests Characterisation Clipboard
 - Comparison Domain
-- resultSchema
-- AppIcon.vue
-- defineChannel.ts
+- filesSubject.ts
+- Tabs/storeSubject.ts
+- useModalLayer.ts
 - Cli/index.ts
 - TabSnapshot
-- cliCommands.ts
+- openRouteFor.ts
 - pageSteps.ts
 - Docs security
 - .github
-- plannedMiddle.ts
+- diffDigests.ts
 - Tests Characterisation Settings
 - editedFields.ts
-- electron
-- useShortcutFilter.test.ts
-- Spreadsheet/renderer.ts
-- Mail/lenderSubject.ts
+- mainModules.ts
+- SettingToggle.vue
+- SpreadsheetGrid.vue
+- DomainError
 - Tests Characterisation Comparison
-- Tests Characterisation Sharing
-- Tests rules
+- Claude/lenderSubject.ts
+- ruleTesters.ts
 - rolePairs.ts
 - curlArgs.ts
 - OnboardingStore.ts
 - package.json
 - Scripts lib
 - isBlank
-- tipActions.ts
+- Language/detectSnippetLanguage.ts
 - Tabs Renderer
-- TagSection.test.ts
+- TagTree.vue
 - Tests Characterisation Tabs
 - Tests Characterisation TextTools
 - mcpSmoke.ts
 - Design render
 - Scripts lib
 - Scripts lib
-- EditorTextSetting.vue
-- TrustKeyChannel.ts
+- editActions.ts
+- Runner/lenderSubject.ts
 - EncryptDecryptDialog.vue
 - Eslint-rules config
 - Cli Infrastructure
 - makeXlsx.ts
 - seedWorker.test.ts
 - Cli Domain
-- frameReader.ts
+- Sockets.test.ts
 - useComposeSheet.ts
-- RotateKeyDialog.vue
+- useShareStore.ts
 - Draft
 - appTray.ts
 - Specs 2026-12-10-typescript-migration
@@ -301,30 +301,30 @@
 - Specs 2026-12-10-typescript-migration
 - Specs 2026-12-10-typescript-migration
 - Specs 2026-12-10-typescript-migration
-- singleExport.ts
+- sealedEntries.ts
 - routeSubject.ts
 - Tests Characterisation Comparison
 - componentPairs.ts
 - palette.ts
 - Snippets Domain
-- ConflictsStore.ts
-- Snippets/renderer.ts
+- createOpenRoute.ts
+- useSnippetDiffSync.ts
 - connectSubject.ts
 - ShortcutCapture.vue
 - Launcher.test.ts
-- diffLines.ts
+- patchSubject.ts
 - DiagramDiffViewer.vue
-- channels.ts
+- z.ts
 - Tests Characterisation Tabs
-- sealingWorld.ts
+- ShareDiffDialog.vue
 - renovate.json
 - Scripts lib
 - Specs 2026-12-10-typescript-migration
 - diffWorkbench.ts
 - Clipboard Application
-- useNameComplete.ts
+- toolPorts.ts
 - StorageSettings.vue
-- keptEntry.ts
+- libraryFrom.ts
 - workerContract.ts
 - route
 - Tests Characterisation SharedUi
@@ -333,8 +333,8 @@
 - Findings log (per-iteration verification and surprises)
 - Specs 2026-12-09-library-rows-redesign
 - DiffImageDialog.vue
-- LanguageRow.vue
-- VaultStore.ts
+- Language.ts
+- sealActions.ts
 - launcherPorts.ts
 - checkFolders.ts
 - Scripts lib
@@ -353,19 +353,19 @@
 - Specs 2026-12-10-typescript-migration
 - sidebar-handle.render.mjs
 - Tests Characterisation SharedUi
-- bannedVocabulary.ts
-- Scroller.ts
+- libraryEntries.ts
+- ImageExport/renderer.ts
 - Scripts lib
 - useSessionPersistence.ts
 - fileSubject.ts
 - Clipboard Application
 - Tests Characterisation Clipboard
-- useLauncher.ts
+- launcherActions.ts
 - SheetDiff.ts
 - useTagScopeSearch.ts
 - tsconfig.base.json
 - Scripts renderBrandAssets
-- diffDigests.ts
+- absorbRun.ts
 - Scripts lib
 - Scripts lib
 - Specs 2026-08-05-tools-section
@@ -375,8 +375,8 @@
 - Specs 2026-12-16-security-audit-fixes
 - legacyClipboardApi.test.ts
 - useSectionRows.ts
-- SnippetNameHint.vue
-- patchSubject.ts
+- useSnippetRowActions.ts
+- viewReaders.ts
 - useTagFit.ts
 - Shared Ui
 - Tests Characterisation RendererShell
@@ -386,17 +386,17 @@
 - startVault
 - keyWorld.ts
 - useMergePaneSizes.ts
-- Sharing/Renderer/offerActions.ts
+- LauncherFilesGateway
 - quickLookRoutes.ts
 - Sharing/glueSubject.ts
 - Vault Domain
 - Spec: Mermaid visual diff
 - Specs 2026-12-17-design-audit
 - Specs 2026-12-10-typescript-migration
-- Desktop
+- FolderPorts.ts
 - parseSnippetFlags.ts
 - monacoSubject.ts
-- useDiagramDiff.ts
+- GitToolService.test.ts
 - Shared Ui
 - KeyboardShortcutsDialog.vue
 - package.json
@@ -407,15 +407,15 @@
 - Specs 2026-10-23-snippet-inline-edit
 - Specs 2026-08-10-three-way-merge-view
 - Specs 2026-10-24-pins-hover-reveal
-- useRowViewport.test.ts
-- presentOf
-- QuickLookConvert.vue
-- clampMenu
-- vertical-tabs.render.mjs
+- Onboarding/composablesSubject.ts
+- TrustedKeyRow.vue
+- jsonPath.ts
+- TagManagePopover.vue
+- parseMarkdown.ts
 - useResizable.ts
 - checkInterfaces.ts
 - Sharing/index.ts
-- useMonacoInput.ts
+- MonacoInput.ts
 - Tests Characterisation SharedUi
 - Tests Characterisation SharedUi
 - CliSettings.test.ts
@@ -427,10 +427,10 @@
 - Specs 2026-10-28-minimalist-redesign
 - Specs 2026-12-17-design-audit-4
 - Specs 2026-12-17-design-audit-2
-- MonacoInput.ts
-- sessionSubject.ts
+- Desktop
+- Packets.test.ts
 - Tests Characterisation Merge
-- RestoredConfig.test.ts
+- sharingLent.ts
 - Tests Characterisation Tabs
 - Tests e2e toolFill.ts
 - Design README
@@ -443,47 +443,47 @@
 - Specs 2026-10-23-start-surface-snippet-tabs-keys
 - edgeDiffs.ts
 - ActionMenu.vue
-- LAN/renderer.ts
-- HomePanel.vue
-- errorLogRoutes.ts
-- Tests Characterisation Clipboard
+- SnippetEditorActions.vue
+- homeRecent.ts
+- MarkdownParser
+- idleLegacyMain
 - Tests diffStress.test.ts
-- bundleRefusal.ts
+- matchingNames
 - Specs 2026-10-23-sidebar-workspace
 - Conflicts
 - legacyAppMenuApi.ts
 - Scrollers.test.ts
-- libraryWorld.ts
+- CliSettings.vue
 - structureSubject.ts
-- Tests Characterisation Sharing
+- Rects.test.ts
 - .github
 - .github
 - Scripts lib
 - Specs 2026-10-27-remove-compat-code
 - useSidebarResize.ts
-- SnippetPassphraseDialog.test.ts
+- sweptLeftovers.ts
 - Tests Characterisation SharedUi
 - Tests Characterisation Snippets
 - Design render
 - registerMermaidLanguage.ts
 - Specs 2026-10-23-claude-mcp
 - settingsGroups.ts
-- Argv.test.ts
+- openWithOf.ts
 - sealText
 - RunBuilder
 - ConflictsDialog.vue
-- Vault/index.ts
-- ShareKeyDialog.vue
+- cryptSubject.ts
+- diffBinding
 - oklab.ts
-- decodeText.ts
-- TagManagePopover.vue
+- readersOver.ts
+- captureArea.ts
 - Tests Characterisation SharedUi
 - tsconfig.renderer.json
 - tsconfig.tests.json
 - tsconfig.tooling.json
-- reviewToken.ts
+- SidebarSearch.test.ts
 - Docs release-checklist
-- affordances.spec.ts
+- detectSnippetLanguage
 - comparisonSurfaces.ts
 - Interfaces in files of their own
 - Scripts prReview
@@ -491,33 +491,33 @@
 - Specs 2026-08-08-appearance-pane
 - Specs 2026-08-08-auto-close-oldest
 - Specs 2026-11-03-onboarding-by-doing
-- MonacoSetupApi.ts
+- ClaudeAppRow.vue
 - Clipboard Application
-- 276-library-rows-redesign.render.mjs
+- MenuList.test.ts
 - checkUnused.ts
-- domainTermInGlossary.ts
+- stitchBitmaps.ts
 - installNetworkKillSwitch.test.ts
 - Tests fixtures
-- ToursSettings.vue
+- OnboardingStore
 - tsconfig.e2e.json
 - tsconfig.main.json
 - tsconfig.sweep.json
 - electron-builder.yml
-- Tabs/width.spec.ts
+- gitConfig.ts
 - roleContract.ts
 - Specs 2026-08-17-editable-rendered-views
 - Specs 2026-12-16-scripts-e2e-typescript
 - legacyTrayApi.test.ts
 - startMcp.ts
-- Onboarding/renderer.ts
+- useDailyTipCard.ts
 - legacyErrorLogApi.ts
-- defineChannel
+- OnboardingPorts.ts
 - Documents.test.ts
-- unionSource.ts
+- BlockParser
 - Tests monacoEditor.ts
 - tsconfig.domain.json
 - tsconfig.preload.json
-- WindowApi/LAN/lanApi.ts
+- editorThemeOf.ts
 - Specs 2026-08-02-compare-snippets
 - electron-builder.yml
 - Specs 2026-08-05-windows-desktop-polish
@@ -528,42 +528,42 @@
 - App WindowApi
 - lib/releaseVerified.ts
 - installVertical
-- registerJiraLanguage.ts
+- StorageFolderGateway.ts
 - dialogSurfaces.ts
-- TagSection.vue
+- PasteInput.test.ts
 - themeSweep/launcher.ts
-- TagTree.vue
+- ScopeSearch
 - electron-builder.yml
 - .github
 - .github
 - Specs 2026-08-09-developer-workflow
 - Specs 2026-08-09-spreadsheet-row-identity
 - Specs 2026-12-16-frontend-audit-fixes
-- RunRegistryService
+- RunService.ts
 - playShutter.ts
-- legacyApis
+- legacyOnboardingApi.test.ts
 - RowReorder.test.ts
 - NyanLane.test.ts
 - Spreadsheet Infrastructure
 - Shared Ui
 - .dependency-cruiser.ts
-- PasteStore
+- AppDialogs.vue
 - tests
-- ArmedAction.test.ts
+- KeyboardShortcutsDialog.test.ts
 - electron-builder.yml
 - toolsMenu.spec.ts
 - Specs 2026-08-07-new-row-highlight
 - Specs 2026-08-09-email-my-key
 - Specs 2026-12-10-snippet-format-and-discard-all
-- Filters
-- filenamesPlist
+- ToolBase64.test.ts
+- registerVectors.ts
 - ModuleApi
-- DiagramDiffViewer.test.ts
+- openCamera
 - eslintFence.test.ts
 - check
 - checkMirror.ts
 - tests
-- InstallShimChannel.ts
+- LauncherFooter.test.ts
 - .github
 - .github
 - .github
@@ -573,12 +573,12 @@
 - crossFadeTheme.test.ts
 - Tabs/composablesSubject.ts
 - Clipboard/renderer.ts
-- HISTORY_WIDTH
+- OutletPort.ts
 - workspace.spec.ts
 - electron-builder.yml
 - electron-builder.yml
 - Specs 2026-10-24-sidebar-edge-switch
-- SpreadsheetGrid.test.ts
+- SnippetFindKeys.test.ts
 - TagTree.test.ts
 - Tests Kernel
 - Shared Ui
@@ -588,19 +588,19 @@
 - .prettierrc.json
 - Shared Ui
 - isAbstractRootIn.ts
-- backupArchive.ts
-- CopyAsFileChannel.ts
+- largeLibrary.spec.ts
+- ref_node_module
 - electron-builder.yml
 - .github
-- DiagramChangeRegister.vue
+- plannedCopies.ts
 - CommandPalette.vue
 - Scripts e2e-displays
-- mermaidPreviewGrip.spec.ts
-- vsCodeDrafts.ts
+- Adapter
+- fileActions.ts
 - electron-builder.yml
 - Scripts e2e-runtime-libs
 - VersionPair.test.ts
-- Cli/index.test.ts
+- StillView
 - Tests fixtures
 - Tests fixtures
 - tests
@@ -614,17 +614,15 @@
 - tests
 - App RendererProcess
 - App RendererProcess
-- allowScripts
+- isSampleFound.ts
 - Alignment.test.ts
-- pathsFromHdrop
-- stryker.config.ts
-- segmentedNav.spec.ts
-- z.ts
+- Page
+- joinedStrips
 - Ratchets (shrink-only baselines)
 - labelSteady.spec.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `vitest` - 1240 edges
+1. `vitest` - 1241 edges
 2. `vue` - 573 edges
 3. `mountComponent()` - 383 edges
 4. `t()` - 321 edges
@@ -638,10 +636,10 @@
 ## Surprising Connections (you probably didn't know these)
 - `Problem` --references--> `SessionPorts`  [INFERRED]
   specs/2026-12-22-shared-interfaces/plan.md → src/Modules/LAN/Application/SessionPorts.ts
-- `Decisions` --references--> `InputWiring`  [INFERRED]
-  specs/2026-12-22-shared-interfaces/plan.md → src/App/RendererProcess/Editor/MonacoInput.ts
 - `Decisions` --references--> `OfferSummary`  [INFERRED]
   specs/2026-12-22-shared-interfaces/plan.md → src/Modules/LAN/Domain/Offer/Offer.ts
+- `Decisions` --references--> `InputWiring`  [INFERRED]
+  specs/2026-12-22-shared-interfaces/plan.md → src/App/RendererProcess/Editor/MonacoInput.ts
 - `Build rules (failing test first, module layers, channels, caps)` --semantically_similar_to--> `A bug gets a failing test first (red to green)`  [INFERRED] [semantically similar]
   .claude/skills/implement/SKILL.md → CLAUDE.md
 - `pruneOlderThan handler takes an age, never a filename` --semantically_similar_to--> `merge:write (writing a merged file)`  [INFERRED] [semantically similar]
@@ -676,152 +674,152 @@
 - **How typed modules coexisted with legacy JavaScript mid-migration** — specs_2026_12_10_typescript_migration_plan_legacy_lender_pattern, specs_2026_12_10_typescript_migration_plan_legacy_api_adapters, specs_2026_12_10_typescript_migration_plan_d40_outcomes_not_shapes, specs_2026_12_10_typescript_migration_plan_d44_ports_with_consumer, specs_2026_12_10_typescript_migration_plan_d59_renderer_composition_root [INFERRED 0.85]
 - **Design review and audit series (review, I–IV), each sheet built as the approved design** — specs_2026_12_16_design_review_plan, specs_2026_12_17_design_audit_plan, specs_2026_12_17_design_audit_2_plan, specs_2026_12_17_design_audit_3_plan, specs_2026_12_17_design_audit_4_plan [INFERRED 0.95]
 
-## Communities (609 total, 28 thin omitted)
+## Communities (607 total, 31 thin omitted)
 
-### Community 0 - "LAN/rendererSubject.ts"
-Cohesion: 0.06
-Nodes (42): silenceLabelKey(), SILENCE_ROWS, receivedTag(), EndText, noteOf(), pairingEndText(), RETRIED, TITLES (+34 more)
+### Community 0 - "useUiStore"
+Cohesion: 0.03
+Nodes (51): comparisonLibrary, EscapeKey, isClaimedElsewhere(), presentationKeydown(), Presenting, presentingShell(), usePresentationKeys(), Rows (+43 more)
 
 ### Community 1 - "fixtures.ts"
-Cohesion: 0.02
-Nodes (120): openTool(), useTheme(), VARIANTS, pasteCompare(), pickFirstInstalledFont(), snippetLines(), chooseLocale(), closeDialog() (+112 more)
-
-### Community 2 - "mainModules.ts"
-Cohesion: 0.03
-Nodes (82): BACKUP_OFFER, held, claudeLent, runFile, showMessageBox(), LegacyRunner, LegacySender, held (+74 more)
-
-### Community 3 - "useSnippetStore"
 Cohesion: 0.01
-Nodes (233): collect(), RestoredAnswer, restoredOf(), useConfigBackupStore, WrittenAnswer, writtenOf(), runCliCommand(), exportSnippetFile() (+225 more)
+Nodes (139): openTool(), useTheme(), VARIANTS, @playwright/test, CommandEntry, COMMANDS, pasteCompare(), expectLabelInsideDivider() (+131 more)
+
+### Community 2 - "storageSubject.ts"
+Cohesion: 0.13
+Nodes (18): BAD_REQUEST, fresh(), TRAVERSING, withSavedItems(), world, Fields, Listener, newRoot() (+10 more)
+
+### Community 3 - "pinia"
+Cohesion: 0.02
+Nodes (120): pinia, CLI_COMMANDS, CliCommand, CliRow, filesOf(), LAUNCHES, pathsOf(), runCliCommand() (+112 more)
 
 ### Community 4 - "vitest"
 Cohesion: 0.01
-Nodes (286): vitest, activeTabId, store, tabs, store, client, useClaudeStore, isInRunPane() (+278 more)
+Nodes (137): vitest, useSettledText(), whose, Asked, mountBar(), Told, mountGroup(), proposal() (+129 more)
 
 ### Community 5 - "SettingsDialog.vue"
 Cohesion: 0.02
-Nodes (104): backupShelf, restoredOf(), shimClient, showNotice(), carriedReason(), ErrorRecord, errorRecordOf(), messageOf() (+96 more)
+Nodes (95): backupShelf, restoredOf(), showNotice(), ErrorRecord, logFolder, logQuietly(), useEmailStore, gitTool (+87 more)
 
 ### Community 6 - "ok"
 Cohesion: 0.02
-Nodes (143): RFC-6068, Archive, ConfigArchive, configArchiveOf(), fieldsOf(), Opened, bind(), held (+135 more)
+Nodes (138): RFC-6068, Archive, ConfigArchive, configArchiveOf(), fieldsOf(), Opened, bind(), held (+130 more)
 
 ### Community 7 - "Comparison Viewers"
-Cohesion: 0.02
-Nodes (141): adapters, Workbook, workbookAdapter, Comparable, ComparisonAdapter, LoadedFile, resolveAdapter(), StreamedAdapter (+133 more)
+Cohesion: 0.03
+Nodes (128): FormatHint, StructureDiff, cachedPorts(), lastPair(), PairRead, perSide(), SideRead, ComparisonSnapshot (+120 more)
 
 ### Community 8 - "E2E: Snippets and Sidebar"
 Cohesion: 0.02
-Nodes (131): openJsonSnippet(), PROPOSALS, openSnippets(), openSnippet(), markdownSnippet(), createSnippet(), NAMES, createSnippet() (+123 more)
+Nodes (129): createSnippet(), prepare(), openJsonSnippet(), PROPOSALS, markdownSnippet(), OPTIONS, createSnippet(), NAMES (+121 more)
 
 ### Community 9 - "settingsProgram.spec.ts"
 Cohesion: 0.09
 Nodes (26): CollectedRun, enablePython(), fieldOf(), OutputChunk, RunExit, secretSnippetId(), StartReply, FakeProgram (+18 more)
 
-### Community 10 - "useVaultStore"
-Cohesion: 0.01
-Nodes (204): claudeDesk, Sides, Vault, vault(), HomeRow, useHomeActions(), snippets, vault (+196 more)
+### Community 10 - "useTabsStore"
+Cohesion: 0.02
+Nodes (185): claudeDesk, Sides, Vault, vault(), saveTabAsFile(), HomeRow, useHomeActions(), Draft (+177 more)
 
-### Community 11 - "appMonaco.ts"
-Cohesion: 0.29
-Nodes (10): appMonacoModule(), Extend, extendedMaker(), ignore(), isRecord(), Made, MODEL_EXTRAS, PANE_EXTRAS (+2 more)
+### Community 11 - "WorkbookReaderService.ts"
+Cohesion: 0.08
+Nodes (25): fflate, ArchiveInflater, EMPTY_GRID, Parts, SheetRecipe, textOf(), UTF8, WorkbookReaderService (+17 more)
 
 ### Community 12 - "t"
 Cohesion: 0.02
-Nodes (155): AppMenuEntry, Dispatch, AppMenuSection, buildMenus(), displayEntries(), copyEntries(), editSection(), fileSection() (+147 more)
+Nodes (136): AppMenuEntry, Dispatch, AppMenuSection, buildMenus(), displayEntries(), copyEntries(), editSection(), fileSection() (+128 more)
 
 ### Community 13 - "E2E: Comparison and Spreadsheet"
 Cohesion: 0.02
-Nodes (183): capture(), FINDINGS, openDialog(), render(), scaled(), setTheme(), SHOWN, test (+175 more)
+Nodes (200): capture(), FINDINGS, openDialog(), render(), scaled(), setTheme(), SHOWN, test (+192 more)
 
 ### Community 14 - "Runner/subject.ts"
 Cohesion: 0.03
-Nodes (73): isTrap(), TOOLS_PYTHONS, TrapRules, candidatePaths(), expandedFolder(), POSIX_NAMES, WINDOWS_NAMES, DISK_FILES (+65 more)
+Nodes (83): outputBatch(), childEnvironment(), Environment, isTrap(), TOOLS_PYTHONS, TrapRules, versionIn(), VERSIONS (+75 more)
 
 ### Community 15 - "Comparison/viewSubject.ts"
 Cohesion: 0.03
-Nodes (111): usePreviewResize(), stats, StreamClient, naturalWidthOf(), clampPreviewHeight(), PREVIEW_HEIGHT, PREVIEW_MIN_HEIGHT, storedPreviewHeight() (+103 more)
+Nodes (101): stats, StreamClient, naturalWidthOf(), PREVIEW_MIN_HEIGHT, buildRowPlan(), packedOf(), rowsOf(), changeRows() (+93 more)
 
-### Community 16 - "WorkbookWorkerGateway.ts"
-Cohesion: 0.07
-Nodes (29): WorkbookThread, XlsxErrorCode, startWorkbookThreads(), serveWorkbooks(), ThreadPort, WORKBOOK_READY, Parse, refusalOf() (+21 more)
+### Community 16 - "Spreadsheet/index.ts"
+Cohesion: 0.06
+Nodes (35): WorkbookThread, toWireSheet(), WireCells, WireMeta, wireMetaOf(), answerWorkbooks(), parseXlsx(), reader (+27 more)
 
 ### Community 17 - "launchApp"
 Cohesion: 0.03
-Nodes (83): LaunchedEnv, launchedEnv(), FixtureFiles, fixtureFiles(), LaunchedWithFiles, launchWithFiles(), enableWith(), ErrorCodeSchema (+75 more)
+Nodes (81): LaunchedEnv, launchedEnv(), FixtureFiles, fixtureFiles(), LaunchedWithFiles, launchWithFiles(), enableWith(), ErrorCodeSchema (+73 more)
 
 ### Community 18 - "vue"
-Cohesion: 0.02
-Nodes (86): vue, useRunnerStore, Options, Tab, useTabRun(), claude, store, waiting (+78 more)
+Cohesion: 0.03
+Nodes (60): vue, { openItem }, openMenu(), props, row, settings, shell, snippets (+52 more)
 
-### Community 19 - "sharingWorld.ts"
-Cohesion: 0.02
-Nodes (143): AddressService, Reachable, wantedKeys(), withoutEmail(), ArchivePorts, ArchiveService, DiffShareService, wantedKeys() (+135 more)
+### Community 19 - "sharingServices.ts"
+Cohesion: 0.03
+Nodes (69): AddressService, Reachable, wantedKeys(), withoutEmail(), ArchivePorts, DiffShareService, wantedKeys(), Written (+61 more)
 
 ### Community 20 - "useSettingsStore"
 Cohesion: 0.02
-Nodes (146): apply(), diagramExamples(), exampleId(), tour, OnboardingShell, onboardingShell(), coach, dailyTip (+138 more)
-
-### Community 21 - "SnippetRow.vue"
-Cohesion: 0.03
-Nodes (66): { copySnippet, viewDiagram, openUrl, openLink }, isClaude, isDiagram, isNew, isUrl, lang, props, reorder (+58 more)
-
-### Community 22 - "LAN/rulesSubject.ts"
-Cohesion: 0.03
-Nodes (116): cleanFingerprints(), deliveryReport(), recipientsFor(), isPopupShown(), SILENCE_CHOICES, silencedBy(), ENTRY_LIMITS, Fields (+108 more)
-
-### Community 23 - "lanStoreFake.ts"
-Cohesion: 0.05
-Nodes (56): adding(), Shown, shown(), ANA, ANA_FP, Answer, answerOf(), ANSWERS (+48 more)
-
-### Community 24 - "SnippetDocument.vue"
-Cohesion: 0.03
-Nodes (67): vue-i18n@^11.4.27, vue-i18n, shell, actions, { actions: toolbarActions, applyAction }, { applySelectionEdit, layout, openFind, cursor, ready, editorInstance }, { canCompare, compareWith }, canvasClass (+59 more)
-
-### Community 25 - "QuickLook/index.ts"
-Cohesion: 0.03
-Nodes (79): documentWindow(), focusedWindow(), sendMenuAction(), listenActivate(), StartupStep, installTray(), openFirstWindow(), startLauncher() (+71 more)
-
-### Community 26 - "Spreadsheet/index.ts"
-Cohesion: 0.09
-Nodes (25): toWireSheet(), WireCells, WireMeta, wireMetaOf(), CellValueSchema, WireCellMetaSchema, WireSheet, WireSheetSchema (+17 more)
-
-### Community 27 - "shellSubject.ts"
-Cohesion: 0.03
-Nodes (119): dayLog(), logging(), askChannel(), displayAt(), TrayFake, Bounds, constructWindow(), emit() (+111 more)
-
-### Community 28 - "alignSheetRows.ts"
-Cohesion: 0.05
-Nodes (77): alignRows(), sideRowsOf(), alignSheetRows(), contentRows(), keyColumnsOf(), KeyOf, sideRowsOf(), sidesOf() (+69 more)
-
-### Community 29 - "useDiffStore"
-Cohesion: 0.01
-Nodes (196): {
+Nodes (155): {
   active: isDragActive,
   needsDiffRegion: isDiffRegionNeeded,
   dragKind,
   handlers: dropHandlers
-}, { activeSnippetTab, snippetTabs }, imageExport, isDropSuppressed, { runFromMenu, runCli }, session, settings, shell (+188 more)
+}, { activeSnippetTab, snippetTabs }, imageExport, isDropSuppressed, { runFromMenu, runCli }, session, settings, shell (+147 more)
+
+### Community 21 - "Mounted"
+Cohesion: 0.03
+Nodes (71): DIFF_GROUPS, props, shell, vault, whose, hasImported, props, reorder (+63 more)
+
+### Community 22 - "LAN/rulesSubject.ts"
+Cohesion: 0.02
+Nodes (127): AccessTokenSchema, appJwt(), base64Url(), currentRepo(), ErrorBodySchema, fetchGitHub(), InstallationSchema, main() (+119 more)
+
+### Community 23 - "AppIcon.vue"
+Cohesion: 0.02
+Nodes (123): countdownText(), code, GROUPS, hasPasteFailed, isReady, props, isHolder, props (+115 more)
+
+### Community 24 - "SnippetDocument.vue"
+Cohesion: 0.02
+Nodes (82): { actions: markupActions, applyAction }, { applySelectionEdit }, body, emit, EMITTED, hasMarkup, isMarkdown, language (+74 more)
+
+### Community 25 - "electron"
+Cohesion: 0.05
+Nodes (50): electron, documentWindow(), focusedWindow(), sendMenuAction(), StartupStep, installTray(), openFirstWindow(), startLauncher() (+42 more)
+
+### Community 26 - "Spreadsheet/renderer.ts"
+Cohesion: 0.12
+Nodes (20): CellValueSchema, WireCellMetaSchema, WireSheet, WireSheetSchema, delimitedComparable(), isDelimitedFile(), gridOf(), isSameWorkbook() (+12 more)
+
+### Community 27 - "shellSubject.ts"
+Cohesion: 0.03
+Nodes (117): dayLog(), logging(), askChannel(), displayAt(), TrayFake, answerOnPage(), Bounds, constructWindow() (+109 more)
+
+### Community 28 - "alignSheetRows.ts"
+Cohesion: 0.05
+Nodes (80): alignRows(), sideRowsOf(), alignSheetRows(), contentRows(), keyColumnsOf(), KeyOf, sideRowsOf(), sidesOf() (+72 more)
+
+### Community 29 - "useDiffStore"
+Cohesion: 0.02
+Nodes (101): comparisonFiles, comparisonOutlet, snippets, store, comparisonViewerDesk, store, diagramDesk, useDiffStore (+93 more)
 
 ### Community 30 - "languageSubject.ts"
-Cohesion: 0.03
-Nodes (86): mermaid@^11.17.2, mermaid, adapterFor(), loadMermaid(), Mermaid, measuringHolder(), renderMermaid(), warmMermaid() (+78 more)
+Cohesion: 0.08
+Nodes (35): adapterFor(), bodyLines(), isMermaid(), KEYWORD, MERMAID_KEYWORDS, mermaidThemeFor(), repairMermaid(), REPAIRS (+27 more)
 
-### Community 31 - "Editor/fakeMonaco.ts"
+### Community 31 - "useSnippetStore.ts"
 Cohesion: 0.03
-Nodes (82): Shown, Side, waitFor(), actionNamed(), Api, buttonReading(), DocumentDesk, DocumentOpening (+74 more)
+Nodes (98): cipher, client, appMonacoModule(), Extend, extendedMaker(), ignore(), isRecord(), Made (+90 more)
 
 ### Community 32 - "Main Process Characterisation"
 Cohesion: 0.02
 Nodes (93): bundlePlistPath(), bundleVersionAt(), bundleVersionOf(), createUpdateCheck(), MAX_PLIST_BYTES, watchForBundleUpdate(), LEFT, RIGHT (+85 more)
 
 ### Community 33 - "Backup and Restore"
-Cohesion: 0.04
-Nodes (84): Listed, OpenError, RestoreError, RollingBackupService, BackupContents, BACKUP_ENTRY, backupName(), pad() (+76 more)
+Cohesion: 0.03
+Nodes (89): BackupSettings, Listed, StoreFiles, StoreName, OpenError, RestoreError, RollingBackupService, RollingPorts (+81 more)
 
 ### Community 34 - "handoff.spec.ts"
-Cohesion: 0.03
-Nodes (49): decodePublicKey(), Fields, encodePublicKey(), KEY_ENVELOPE_PREFIX, dimensionsIn(), PaneGeometry, pasteCompare(), PNG_MAGIC (+41 more)
+Cohesion: 0.04
+Nodes (40): decodePublicKey(), Fields, encodePublicKey(), KEY_ENVELOPE_PREFIX, addTrustedKeyFromPanel(), compareAndShare(), launchApp(), osCalls() (+32 more)
 
 ### Community 35 - "launcher.spec.ts"
 Cohesion: 0.03
@@ -829,27 +827,27 @@ Nodes (29): EXPECTED, FUNCTIONS, summonLauncher(), Bounds, boundsOf(), isVisible
 
 ### Community 36 - "Comparison Services"
 Cohesion: 0.04
-Nodes (59): ExportService, FileReadService, Served, ExportTarget, FileDesk, FileStore, PathRules, Readers (+51 more)
+Nodes (75): ExportService, FileReadService, Served, ExportTarget, FileDesk, FileStore, PathRules, Readers (+67 more)
 
 ### Community 37 - "Mail Hand-off"
-Cohesion: 0.03
-Nodes (85): RFC-5321, MailtoError, queryOf(), DiffHandoff, Handoff, HandoffRefusal, KeyHandoff, DIFF_QUESTION (+77 more)
+Cohesion: 0.06
+Nodes (57): StagedKey, bodyText(), fillTemplate(), TemplateParts, headerText(), KeyMessage, keyMessage(), MAX_MAILTO_LENGTH (+49 more)
 
 ### Community 38 - "viewerDesk.ts"
-Cohesion: 0.06
-Nodes (46): changeLine(), changePlace(), Step, steppedChangeLine(), diffLineStats(), linesOf(), LineChange, host (+38 more)
+Cohesion: 0.04
+Nodes (59): SVG(), changeLine(), changePlace(), Step, steppedChangeLine(), diffLineStats(), linesOf(), LineChange (+51 more)
 
 ### Community 39 - "TextTools/subject.ts"
-Cohesion: 0.02
-Nodes (102): TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, jsonOf(), JwtParts, parseJwt(), parsed, ICONS, translate (+94 more)
+Cohesion: 0.03
+Nodes (89): isRecord(), sortDeep(), JsonMode, stringifyJson(), TOOL_DIALOG_KEY, TOOL_DIALOG_SIZE, toolRows(), shaped (+81 more)
 
 ### Community 40 - "Claude Connection UI"
-Cohesion: 0.05
-Nodes (67): ClaudeClient, isScope(), Fields, ProposedSides, proposedSides(), textOf(), Fields, ProposedSnippet (+59 more)
+Cohesion: 0.02
+Nodes (108): ClaudeClient, Scope, isScope(), Fields, ProposedSides, proposedSides(), textOf(), Fields (+100 more)
 
-### Community 41 - "SnippetHistoryPanel.vue"
-Cohesion: 0.03
-Nodes (56): store, copyText(), { openItem }, props, row, settings, shell, snippets (+48 more)
+### Community 41 - "TextToolDialog.vue"
+Cohesion: 0.02
+Nodes (75): useMenuLook(), useNativeMenuView(), shimClient, copyText(), store, activeRow, cardEl, composeEl (+67 more)
 
 ### Community 42 - "reorderDrops.ts"
 Cohesion: 0.13
@@ -857,27 +855,27 @@ Nodes (23): DragPress, DropHalf, INERT, provideRowReorder(), REORDER_DRAG_TYPE, 
 
 ### Community 43 - "LAN/fakes.ts"
 Cohesion: 0.05
-Nodes (70): defaultSettings(), boundPort(), frameCrypto, addressless(), header, own, receiverWith(), ana (+62 more)
+Nodes (74): TrustedSendersService, defaultSettings(), messageOf(), startLan(), frameCrypto, LanPorts, newSharingService(), Wiring (+66 more)
 
 ### Community 44 - "Text Tools Renderer Tests"
-Cohesion: 0.04
-Nodes (70): clearToolOutput(), offerToolOutput(), ToolOutput, toolOutput(), OutputOffer, TOOL_OUTPUT_OFFER, ToolsStore, NOW (+62 more)
-
-### Community 45 - "sealingSubject.ts"
 Cohesion: 0.05
-Nodes (56): MAX_KEEP_HOURS, MAX_TTL_MS, Refusal, timesOf(), ttlRefusal(), isAcceptedKeyFormat(), KEY_FORMAT, openSealedWith() (+48 more)
+Nodes (64): TOOL_OUTPUT_OFFER, createToolsStore(), ToolsStore, NOW, pickedEpoch(), pickOption(), digestsOf(), FileAnswer (+56 more)
 
-### Community 46 - "diagramSubject.ts"
-Cohesion: 0.16
-Nodes (18): Classified, Sides, DiagramDiff, EdgeRow, focusDiff(), FocusedDiff, grownIds(), Graph (+10 more)
+### Community 45 - "sharingWorld.ts"
+Cohesion: 0.11
+Nodes (37): KEY_FORMAT, newIdentityKeys(), ANA, BEN, archiveOver(), Fields, newVault(), restoring() (+29 more)
+
+### Community 46 - "useDiagramDiff.ts"
+Cohesion: 0.08
+Nodes (43): diagramChanges(), edgeChange(), isChanged(), nodeChange(), bareDiagramId(), Classified, Sides, DiagramDiff (+35 more)
 
 ### Community 47 - "createWindow.ts"
-Cohesion: 0.09
-Nodes (24): InputSource, PASTE_GESTURES, pressedAt, hardenedPreferences(), bundleUrl(), contextMenuRows(), editRows(), Pointed (+16 more)
+Cohesion: 0.05
+Nodes (43): DEV_PROFILE_NAME, separateDevProfile(), InputSource, PASTE_GESTURES, pressedAt, buildLauncher(), newLauncher(), denyNavigation() (+35 more)
 
 ### Community 48 - "formatSql.ts"
 Cohesion: 0.06
-Nodes (42): formatHintOf(), offeredText(), Side, formatJson(), positionIn(), validateJson(), CLAUSE, CLAUSES (+34 more)
+Nodes (44): formatHintOf(), offeredText(), Side, formatJson(), positionIn(), validateJson(), CLAUSE, CLAUSES (+36 more)
 
 ### Community 49 - "DelimitedParser"
 Cohesion: 0.14
@@ -885,375 +883,384 @@ Nodes (12): DelimitedGrid, delimitedKind(), delimiterFor(), NamedText, Delimited
 
 ### Community 50 - "TextTools Renderer"
 Cohesion: 0.04
-Nodes (58): buildQuery(), decodeUrl(), encodeUrl(), decodedOrAsTyped(), paramOf(), parseQuery(), Query, withoutFragment() (+50 more)
+Nodes (65): buildQuery(), decodeUrl(), encodeUrl(), decodedOrAsTyped(), paramOf(), parseQuery(), Query, withoutFragment() (+57 more)
 
 ### Community 51 - "Block"
-Cohesion: 0.05
-Nodes (52): Align, Block, BlockParser, BulletEntry, Emphasis, Inline, InlineToken, cellsOf() (+44 more)
+Cohesion: 0.07
+Nodes (42): Align, Block, BulletEntry, Emphasis, Inline, cellsOf(), isFenceOpen(), isNumbered() (+34 more)
 
 ### Community 52 - "runtimeOpener.ts"
-Cohesion: 0.03
-Nodes (56): LegacyAnswer, LegacyLan, Answer, Asked, askPeer(), OfferPorts, OfferReceiverService, Fields (+48 more)
+Cohesion: 0.04
+Nodes (50): OfferPorts, OfferReceiverService, Fields, fieldsOf(), OfferService, SendFault, openedOffer(), Acked (+42 more)
 
 ### Community 53 - "boxOf"
 Cohesion: 0.02
-Nodes (88): strip(), top(), BrightestRow, brightestRow(), editorPainted(), editorRect(), expectNoPaleSliver(), aside() (+80 more)
+Nodes (86): strip(), top(), BrightestRow, brightestRow(), editorPainted(), editorRect(), expectNoPaleSliver(), aside() (+78 more)
 
 ### Community 54 - "keysSubject.ts"
-Cohesion: 0.07
-Nodes (47): KEY_LABELS, KeyLabel, PEM, sweepProfile(), trustedKey(), distinctKeyName(), Named, numberedName() (+39 more)
+Cohesion: 0.05
+Nodes (67): Named, namedOf(), NameRefusal, distinctKeyName(), Named, numberedName(), importedKeyName(), isSameKeyName() (+59 more)
 
 ### Community 55 - "Runner Renderer"
-Cohesion: 0.06
-Nodes (49): client, reports, RunnerClient, LANGUAGE_ROWS, RunnerStatus, exitState(), RunState, createRunnerStore() (+41 more)
+Cohesion: 0.04
+Nodes (76): client, reports, RunnerClient, RunnerStatus, exitState(), RunState, createRunnerStore(), ExitReport (+68 more)
 
 ### Community 56 - "useContentEditable.ts"
-Cohesion: 0.04
-Nodes (71): blockAtCaret(), looseRunAround(), topLevelNode(), wrapLooseRun(), caretOffset(), ALIGNMENTS, alignOf(), blockOf() (+63 more)
+Cohesion: 0.07
+Nodes (34): caretOffset(), entryAtCaret(), DomEdit, EDITS, formatDom(), nest(), STEPS, FormatOutcome (+26 more)
 
-### Community 57 - "Claude/fakes.ts"
-Cohesion: 0.06
-Nodes (45): Grant, Scope, GRANT_OFF, SCOPES, isOn(), scopesFrom(), FILTER, NOTE (+37 more)
+### Community 57 - "ConnectionService.test.ts"
+Cohesion: 0.05
+Nodes (53): Asking, ClaudeFiles, GrantRecord, GrantSeal, Fields, Inbox, Proposal, Logged (+45 more)
 
 ### Community 58 - "DiffTab.ts"
 Cohesion: 0.18
 Nodes (13): tabsFullNotice(), cleanTabName(), tabNameFor(), tabForEntry(), tabFromStored(), createSnippetTab(), SnippetSeed, createTab() (+5 more)
 
-### Community 59 - "routeDrop.ts"
-Cohesion: 0.11
-Nodes (32): closestOf(), dragKindOf(), dropSide(), halfUnder(), isInDiffRegion(), Comparison, dropDiff(), dropPaths() (+24 more)
+### Community 59 - "Snippets/renderer.ts"
+Cohesion: 0.03
+Nodes (99): leftDrop, { onKeydown }, rightDrop, root, store, closestOf(), dragKindOf(), dropSide() (+91 more)
 
-### Community 60 - "QuickLookCompose.vue"
-Cohesion: 0.07
-Nodes (26): { actions: markupActions, applyAction }, { applySelectionEdit }, body, emit, EMITTED, hasMarkup, isMarkdown, language (+18 more)
+### Community 60 - "useLauncher.ts"
+Cohesion: 0.08
+Nodes (39): cardPixels(), CardSize, cardSizeForQuery(), Size, CardSizeState, Launcher, Acting, launcherKeys() (+31 more)
 
 ### Community 61 - "Language"
-Cohesion: 0.06
-Nodes (38): ChoicePorts, Asking, PathRefusal, ProgramFinder, ProgramRunner, SettingsStore, CANCELED, ChoiceAnswer (+30 more)
+Cohesion: 0.05
+Nodes (61): ChoicePorts, Asking, PathRefusal, ProgramFinder, SettingsStore, CANCELED, ChoiceAnswer, ChoiceError (+53 more)
 
 ### Community 62 - "Comparison Domain"
 Cohesion: 0.04
-Nodes (90): lockPair(), Side, rowTags(), diffLocks(), NONE, RANK, rowOrder(), rowsOfName() (+82 more)
+Nodes (102): lockPair(), Side, usePreviewResize(), formatKey, { shown: shownTags }, rowFormatKey(), rowTags(), diffLocks() (+94 more)
 
 ### Community 63 - "fieldOf"
-Cohesion: 0.05
-Nodes (61): invokeHandlerNames(), reportWhenSmokeTested(), lanPortsOf(), identityOf(), IdentitySchema, isIdentity(), isTrustedList(), lanSharingOf() (+53 more)
+Cohesion: 0.03
+Nodes (95): appMenuPortsOf(), isPage(), Page, windowOf(), invokeHandlerNames(), reportWhenSmokeTested(), claudePortsOf(), inboxOf() (+87 more)
 
 ### Community 64 - "sceneSubject.ts"
 Cohesion: 0.03
-Nodes (43): useDiagramWarmup(), whenIdle(), DEFAULT_TAG, isTagMatch(), isTextMatch(), Picking, SnippetFilters, TagChip (+35 more)
+Nodes (40): useDiagramWarmup(), whenIdle(), DEFAULT_TAG, isTagMatch(), isTextMatch(), Picking, SnippetFilters, TagChip (+32 more)
 
 ### Community 65 - "Spreadsheet Domain"
-Cohesion: 0.04
-Nodes (64): fflate, ArchiveInflater, XmlScanner, EMPTY_GRID, Parts, SheetRecipe, textOf(), UTF8 (+56 more)
+Cohesion: 0.06
+Nodes (38): XmlScanner, isXmlTrue(), partNameOf(), RelationshipsParser, SharedStringsParser, formulaChunk(), SheetReference, formatIdOf() (+30 more)
 
 ### Community 66 - "useSnippetDraft.ts"
 Cohesion: 0.06
-Nodes (45): DraftBaseline, DraftFields, blankFieldsOf(), draftFieldsOf(), Entry, Copied, hasCopiedContent(), SnippetEditing (+37 more)
+Nodes (48): DraftBaseline, DraftFields, blankFieldsOf(), draftFieldsOf(), Entry, Copied, hasCopiedContent(), SnippetEditing (+40 more)
 
 ### Community 67 - "package.json"
-Cohesion: 0.04
-Nodes (70): CONFIG, I18nPresetBlock, RAW_TEXT, TYPED_VUE, author, description, devDependencies, dependency-cruiser@^18.9.1 (+62 more)
+Cohesion: 0.03
+Nodes (83): CONFIG, I18nPresetBlock, RAW_TEXT, TYPED_VUE, GENERAL_RULES, javascriptConfig, allowScripts, electron@45.8.2 (+75 more)
 
 ### Community 68 - "Scripts lib"
 Cohesion: 0.06
 Nodes (51): EDITOR_SURFACES, newSnippetNamed(), renderedEditor, snippetHeadRow, snippetNameGhost, tabRename, DIM, SEPARATOR (+43 more)
 
 ### Community 69 - "listenOnPrivate.ts"
-Cohesion: 0.07
-Nodes (39): Admission, expandedGroups(), groupsOf(), remoteBlockOf(), admitPrivate(), PausedSocket, firstByteDeadline(), QuietSocket (+31 more)
+Cohesion: 0.04
+Nodes (70): Admission, expandedGroups(), groupsOf(), remoteBlockOf(), admitPrivate(), PausedSocket, boundPort(), firstByteDeadline() (+62 more)
 
 ### Community 70 - "toolSubject.ts"
-Cohesion: 0.04
-Nodes (79): GitConfig, LauncherFiles, RevisionFile, ToolPlace, ToolPorts, ToolStatus, diffLauncherScript(), LAUNCHER_MARK (+71 more)
+Cohesion: 0.10
+Nodes (34): unregisterVectors(), configAnswer(), done(), EDITS, FAILED, FakeGit, fakeGit(), Kept (+26 more)
 
 ### Community 71 - "Design render"
 Cohesion: 0.03
-Nodes (54): createSnippet(), ensureTheme(), paste(), prepare(), STATES, themeOf(), createSnippet(), ensureTheme() (+46 more)
+Nodes (52): ensureTheme(), paste(), STATES, themeOf(), createSnippet(), ensureTheme(), fresh(), hideUnusedTemplateTags() (+44 more)
 
 ### Community 72 - "Sharing Infrastructure"
-Cohesion: 0.06
-Nodes (60): storeAt(), PackageSchema, [payloadPath = '', reportPath = ''], ROOT, seedContext(), Fields, FIELDS, hasSealedContent() (+52 more)
+Cohesion: 0.03
+Nodes (106): MAX_TTL_MS, Kept, Refusal, timesOf(), ttlRefusal(), Fields, FIELDS, hasSealedContent() (+98 more)
 
 ### Community 73 - "Connection"
-Cohesion: 0.08
-Nodes (34): Pairing, ENDED_AS, faultText(), fieldOf(), PairingAdderService, Parsed, short(), unexpectedLine() (+26 more)
+Cohesion: 0.06
+Nodes (45): Answer, Asked, askPeer(), Check, Closed, Handler, Pairing, ENDED_AS (+37 more)
 
 ### Community 74 - "TextTools/renderer.ts"
-Cohesion: 0.07
-Nodes (41): isFormattable, LINE_SORTS, FORMAT_TYPES, FORMATTABLE, isFormattableLanguage(), IDS, MAX_RECENT_TOOLS, NamedTool (+33 more)
+Cohesion: 0.05
+Nodes (58): isFormattable, LINE_SORTS, FORMAT_TYPES, FORMATTABLE, isFormattableLanguage(), IDS, applyJiraAction(), applyMarkdownAction() (+50 more)
 
 ### Community 75 - "toolRunners.ts"
 Cohesion: 0.08
-Nodes (49): Called, jsonAnswer(), Comparison, Labels, refusalAnswer(), ToolAnswer, compareRunner(), comparisonOf() (+41 more)
+Nodes (49): Called, jsonAnswer(), Comparison, Differ, Labels, refusalAnswer(), ToolAnswer, compareRunner() (+41 more)
 
 ### Community 76 - "QuickLook/mainSubject.ts"
-Cohesion: 0.06
-Nodes (55): Area, cardPixels(), CardSize, cardSizeForQuery(), Display, displayIndexForPoint(), isWithin(), fittedBounds() (+47 more)
+Cohesion: 0.05
+Nodes (54): held, Hiding, LauncherWindow, MainWindow, Area, Display, displayIndexForPoint(), isWithin() (+46 more)
 
 ### Community 77 - "Comparison Domain"
 Cohesion: 0.04
-Nodes (78): stepChange(), paste, { folded }, group, hidden, host, { open, toggle, onKeydown, backdrop, close }, props (+70 more)
+Nodes (84): stepChange(), paste, { folded }, group, hidden, host, { open, toggle, onKeydown, backdrop, close }, props (+76 more)
 
 ### Community 78 - "QuickLook/renderer.ts"
-Cohesion: 0.06
-Nodes (39): Naming, OfferedTool, CONVERT_TOOLS, dotTags(), enterHintKey(), HINTS, Row, rowHints() (+31 more)
+Cohesion: 0.17
+Nodes (11): Naming, OfferedTool, CONVERT_TOOLS, isSelectableRow(), UNSELECTABLE, selectableIndex(), Keyed, ClickThroughPorts (+3 more)
 
 ### Community 79 - "TextTools Renderer"
-Cohesion: 0.05
-Nodes (56): RFC-4122, bigEndianBytes(), clockAndNode(), describeUuid(), UuidTraits, variantOf(), Form, formatUuid() (+48 more)
+Cohesion: 0.04
+Nodes (68): RFC-4122, bigEndianBytes(), clockAndNode(), describeUuid(), UuidTraits, variantOf(), Form, formatUuid() (+60 more)
 
 ### Community 80 - "Tests Characterisation SharedUi"
 Cohesion: 0.04
-Nodes (50): RepairConfirm, useRepairConfirm(), useSnippetEditorView(), isEditableTarget(), isPasteChord(), tabCycleAction(), usePasteShortcut(), useTabCycleKeys() (+42 more)
+Nodes (47): isEditableTarget(), isPasteChord(), tabCycleAction(), usePasteShortcut(), useTabCycleKeys(), order, pinned, widths (+39 more)
 
 ### Community 81 - "Tests Characterisation Snippets"
 Cohesion: 0.05
-Nodes (61): Superseded, MAX_SNIPPET_HISTORY, MAX_IMPORT_BYTES, TEMPLATE_TOKENS, expand(), MOMENT, buildTagTree(), canFill() (+53 more)
+Nodes (63): DIFF_DRAG_TYPE, MAX_IMPORT_BYTES, TEMPLATE_TOKENS, expand(), MOMENT, buildTagTree(), canFill(), cleanTag() (+55 more)
 
 ### Community 82 - "Tests Characterisation LAN"
 Cohesion: 0.05
 Nodes (75): ana, anaKey, codeFrom(), comparison(), dialledOf(), Exchanged, Fields, fresh (+67 more)
 
 ### Community 83 - "Eslint-rules rules"
-Cohesion: 0.07
-Nodes (35): DESIGN_RULES, LAYOUT_RULES, NAMING_RULES, channelAnswersResult, isNamed(), isResultProperty(), responseOf(), AdapterOptions (+27 more)
+Cohesion: 0.05
+Nodes (53): DESIGN_RULES, LAYOUT_RULES, NAMING_RULES, AdapterOptions, channelRequiresSchemas, nameOf(), RAW_IPC, annotationOf() (+45 more)
 
 ### Community 84 - "ProgramRunnerGateway.ts"
-Cohesion: 0.05
-Nodes (47): Beginning, Batch, BatchOptions, outputBatch(), Chunk, Exit, RunControl, Spawning (+39 more)
+Cohesion: 0.06
+Nodes (35): Beginning, Batch, BatchOptions, Chunk, Exit, ProgramRunner, RunControl, Spawning (+27 more)
 
 ### Community 85 - "Settings Renderer"
 Cohesion: 0.05
-Nodes (65): { start }, clampBackupHours(), DialogSize, dialogSizesOf(), MAX_SIZE, MIN_SIZE, sanitizeSize(), sideOf() (+57 more)
+Nodes (65): clampBackupHours(), DialogSize, dialogSizesOf(), MAX_SIZE, MIN_SIZE, sanitizeSize(), sideOf(), DocumentLayout (+57 more)
 
 ### Community 86 - "Tests Characterisation Comparison"
-Cohesion: 0.04
-Nodes (34): TOLERANCES, TOLERANCE_UNITS, MIN, Box, columnsFor(), sheet(), showGrids(), totalsFor() (+26 more)
+Cohesion: 0.03
+Nodes (69): ascending(), changedColumns(), GRID_ROW_HEIGHT, box, currentMark, everyRow, formulasTipKey, hoveredRow (+61 more)
 
 ### Community 87 - "useMergePanes.ts"
 Cohesion: 0.11
-Nodes (32): TakeButton, touchedRegions(), answering(), answerRegion(), icon, isOurs, props, tipKey (+24 more)
+Nodes (30): TakeButton, touchedRegions(), icon, isOurs, props, tipKey, Panes, Side (+22 more)
 
 ### Community 88 - "TabBar.test.ts"
 Cohesion: 0.11
 Nodes (16): MAX_TABS, props, { version, isBlocked, restart, dismiss }, appUpdateNews, Relaunch, Bar, revealed, SCROLL_WIDTH (+8 more)
 
-### Community 89 - "stateActions.ts"
-Cohesion: 0.07
-Nodes (38): LanClient, Bell, bell(), bellActions(), Stops, stops(), clockTime(), createLanStore() (+30 more)
+### Community 89 - "LAN/rendererSubject.ts"
+Cohesion: 0.03
+Nodes (102): store, TextCryptClient, ImageClient, LegacyAnswer, StreamClient, Window, WindowApi, ShimClient (+94 more)
 
-### Community 90 - "ToolJson.vue"
-Cohesion: 0.04
-Nodes (65): prismjs@1.30.0, prismjs, childrenOf(), elementAt(), everyDepth(), follow(), isArrayNode(), isRecord() (+57 more)
+### Community 90 - "miniSpans.ts"
+Cohesion: 0.09
+Nodes (26): prismjs@1.30.0, prismjs, props, text, {
+  textareaEl,
+  overlayEl,
+  lines,
+  isPlain,
+  isPastCap,
+  onScroll,
+  onCompositionStart,
+  onCompositionEnd
+}, shapedLines, shapedLines, miniLines() (+18 more)
 
 ### Community 91 - "bundleSubject.ts"
-Cohesion: 0.06
-Nodes (48): secretOf(), signer, SNIPPETS, Answering, guardedByIdentity(), NAME_REFUSALS, refusalFor(), SNIPPET_FORMAT (+40 more)
+Cohesion: 0.04
+Nodes (64): RFC-5321, Envelope, hasParts(), isLocalPart(), isValidEmail(), REFUSED_SHAPES, Answering, guardedByIdentity() (+56 more)
 
-### Community 92 - "QuickLook.test.ts"
-Cohesion: 0.06
-Nodes (25): EscapeKey, isClaimedElsewhere(), presentationKeydown(), Presenting, presentingShell(), usePresentationKeys(), LauncherMain, Listening (+17 more)
+### Community 92 - "useSnippetStore"
+Cohesion: 0.03
+Nodes (81): exportSnippetFile(), Row, useDiagramWarmup(), useSidebarTags(), useSnippetDiffSync(), useSnippetFilters(), useSnippetRowActions(), language (+73 more)
 
 ### Community 93 - "ref_node_fs"
 Cohesion: 0.02
-Nodes (106): PAIRS, OPTIONS, VARIANTS, COMPONENT_STYLES, parts, env, root, scratch (+98 more)
+Nodes (102): PAIRS, VARIANTS, hoverTab(), MORE, newTab(), openPair(), OPTIONS, PAIRS (+94 more)
 
 ### Community 94 - "Settings/renderer.ts"
-Cohesion: 0.10
-Nodes (20): DEFAULT_SNIPPET_DIALOG_SIZE, EDITOR_FONTS, installedFonts(), FALLBACKS, isFontInstalled(), SIDEBAR_PANELS, isValidTheme(), normalizeTheme() (+12 more)
+Cohesion: 0.05
+Nodes (51): applyTheme(), launcherTheme(), DEFAULT_SNIPPET_DIALOG_SIZE, EDITOR_FONTS, fontStack(), installedFonts(), isEditorFont(), FALLBACKS (+43 more)
 
-### Community 95 - "captureSubject.ts"
-Cohesion: 0.04
-Nodes (80): ImageCaptureService, CapturePorts, Page, Picture, Shot, shootStrip(), ShownPicture, ViewFreezeService (+72 more)
+### Community 95 - "ImageCaptureService.ts"
+Cohesion: 0.12
+Nodes (23): ImageCaptureService, CapturePorts, Page, Picture, Shot, shootStrip(), ShownPicture, ViewFreezeService (+15 more)
 
 ### Community 96 - "Tests Renderer"
-Cohesion: 0.07
-Nodes (52): ConflictsActions, ConflictsSelf, ConflictsState, ConflictsStore, ConflictsStoreDefinition, OpenedRow, Row, Asking (+44 more)
+Cohesion: 0.09
+Nodes (50): MergeClient, ConflictsActions, ConflictsSelf, ConflictsState, ConflictsStore, ConflictsStoreDefinition, ConflictsStorePorts, NoGetters (+42 more)
 
 ### Community 97 - "SharingStore.ts"
-Cohesion: 0.08
-Nodes (41): arrivalActions(), Arrived, Arriving, createSharingStore(), dialogActions(), draftSource(), emailActions(), Emailing (+33 more)
+Cohesion: 0.02
+Nodes (126): arrivalOutcome(), Draft, draftOf(), Fields, sealOutcome(), sharingVault, textOf(), SharingClient (+118 more)
 
 ### Community 98 - "Tests Characterisation Sharing"
-Cohesion: 0.05
-Nodes (55): DEFAULT_TTL_HOURS, isAsked(), keepSpan(), Kept, sealedWindow(), REFUSAL_KEYS, refusalKey(), Sealable (+47 more)
+Cohesion: 0.03
+Nodes (78): CLOSED, Fields, Opened, sealedDiffChannels, DEFAULT_TTL_HOURS, isAsked(), keepSpan(), MAX_KEEP_HOURS (+70 more)
 
 ### Community 99 - "menubarMoves.ts"
 Cohesion: 0.09
 Nodes (36): acrossOf(), Edge, Enter, enterOf(), hasClosedSubmenu(), menubarMoves(), menuOf(), Move (+28 more)
 
-### Community 100 - "LanStore.ts"
-Cohesion: 0.09
-Nodes (25): Age, relativeAge(), LanEvents, BellActions, LanActions, LanState, LanStore, LanStoreState (+17 more)
+### Community 100 - "TagChipRow.test.ts"
+Cohesion: 0.05
+Nodes (36): Box, layoutOf(), NO_BOX, KNOWN, KNOWN, mountDialog(), Pending, PENDING (+28 more)
 
-### Community 101 - "ConnectionService.test.ts"
-Cohesion: 0.08
-Nodes (20): ConnectionPorts, ClaudeFiles, GrantRecord, GrantSeal, Fields, Inbox, Proposal, Logged (+12 more)
+### Community 101 - "SavedDiffs.vue"
+Cohesion: 0.05
+Nodes (32): hasPins, isEmpty, { openItem }, props, query, shell, snippets, tabs (+24 more)
 
 ### Community 102 - "Tests Characterisation Comparison"
-Cohesion: 0.05
-Nodes (51): comparisonAdapters, comparisonFormatter, comparisonSemantics, DISK_NOTICE_MS, CSV, followedPair(), formattedPair(), BIG (+43 more)
+Cohesion: 0.04
+Nodes (54): comparisonAdapters, comparisonFormatter, comparisonSemantics, DISK_NOTICE_MS, CSV, followedPair(), formattedPair(), BIG (+46 more)
 
 ### Community 103 - "Tests Characterisation Runner"
 Cohesion: 0.05
-Nodes (61): FoundProgram, foundPrograms(), hasProgramMenu(), LanguageStatus, shownVersion(), typedPathToUse(), stopAfterFrom(), Asks (+53 more)
+Nodes (60): stopAfterFrom(), followTab(), useSnippetRun(), StopAfter, useStopAfter(), ENABLED, gutterOver(), Hovered (+52 more)
 
 ### Community 104 - "Tests Characterisation Spreadsheet"
-Cohesion: 0.06
-Nodes (50): bodyOf(), HEADER, sheet(), sheetAfter(), sheetBefore(), rows(), diffOf(), leftUnder() (+42 more)
+Cohesion: 0.05
+Nodes (61): changeRegister(), columnLines(), csvField(), fieldText(), toCsv(), RFC-4180, exportRegister(), bodyOf() (+53 more)
 
 ### Community 105 - "App RendererProcess"
 Cohesion: 0.05
-Nodes (55): Decrypted, decryptOf(), decryptWork(), encryptOf(), encryptRefusal(), setRef(), settle(), TextCrypt (+47 more)
+Nodes (54): Decrypted, decryptOf(), decryptWork(), encryptOf(), encryptRefusal(), setRef(), settle(), TextCrypt (+46 more)
 
 ### Community 106 - "Tests Characterisation Merge"
 Cohesion: 0.04
-Nodes (37): MERGE_EDITOR_OPTIONS, ROWS, scene(), OURS(), THEIRS(), boundKeys(), client, conflictsOver() (+29 more)
+Nodes (38): MERGE_EDITOR_OPTIONS, Decoration, ROWS, scene(), OURS(), THEIRS(), boundKeys(), client (+30 more)
 
 ### Community 107 - "appendLog.ts"
-Cohesion: 0.09
-Nodes (36): COMPARISON, COMPARISON_DESK, appendEntry(), appendLog(), LogRecord, pruneOldLogs(), capLog(), chooseLogFolder() (+28 more)
+Cohesion: 0.08
+Nodes (37): CLI_DELIVERY, deliver(), Delivered, held, isPage(), Page, appendEntry(), appendLog() (+29 more)
 
 ### Community 108 - "Tests Characterisation Cli"
-Cohesion: 0.07
-Nodes (46): completionFor(), sharedLength(), fieldsOf(), indexableNames(), nameOf(), matchingNames(), textOf(), entriesIn() (+38 more)
+Cohesion: 0.06
+Nodes (51): clipboardSnippetName(), draftFrom(), tagsOf(), textOf(), handoffText(), Telling, minuteStamp(), twoDigits() (+43 more)
 
 ### Community 109 - "Tests Characterisation ImageExport"
-Cohesion: 0.06
-Nodes (47): CapturePage, captureRectOf(), isListLike(), lastLineBottom(), linesIn(), captureRegionOf(), paneIn(), roomOf() (+39 more)
+Cohesion: 0.08
+Nodes (31): CAPTURE_SELECTOR, EDITOR_SELECTOR, STAGE_SELECTOR, afterFrames(), audioMakerOf(), CAPTURE_SELECTOR, captureRectOf(), captureRegionOf() (+23 more)
 
-### Community 110 - "TextTools Domain"
-Cohesion: 0.05
-Nodes (63): RunnerStore, SnippetRunOptions, epochRows(), EpochUnit, fromMilliseconds(), LabelledText, mediumDateTime(), nowEpoch() (+55 more)
+### Community 110 - "ToolJwt.vue"
+Cohesion: 0.08
+Nodes (33): epochRows(), LabelledText, mediumDateTime(), countOf(), relativeTime(), SPANS, algorithmOf(), claimRows() (+25 more)
 
 ### Community 111 - "Tests Characterisation Settings"
 Cohesion: 0.07
 Nodes (52): dialogSizesOf(), fileLimitsOf(), numericLimitsOf(), shownThemes(), keyDown(), keyNames(), acceleratorFromEvent(), acceleratorKeys() (+44 more)
 
-### Community 112 - "sealActions.ts"
+### Community 112 - "groupActions.ts"
+Cohesion: 0.17
+Nodes (14): isLive(), asShown(), Clock, clock(), groupActions(), groupOf(), isReceived(), persistUnlessUnreadable() (+6 more)
+
+### Community 113 - "IdentityCrypto"
 Cohesion: 0.07
-Nodes (36): diffBinding(), diffFormatTag(), extensionOf(), fileExtension(), FORMATS, nameOf(), isLive(), asShown() (+28 more)
+Nodes (15): IdentityPorts, IdentityCrypto, IdentityFiles, Kept, Keychain, RotationPorts, SecretPorts, secretText (+7 more)
 
-### Community 113 - "resultSchema.ts"
-Cohesion: 0.11
-Nodes (16): LINK_CHANNELS, openClaudeLinkChannel, openLinkChannel, BoxSchema, chooseStorageFolderChannel, openTextChannel, relaunchAppChannel, resetStorageFolderChannel (+8 more)
+### Community 114 - "isSecret"
+Cohesion: 0.05
+Nodes (46): isMasked, colorHex, pickedRowColor(), rowColorHex(), rowColorId(), ROW_COLORS, isSecret(), previewText() (+38 more)
 
-### Community 114 - "RowMenu.vue"
-Cohesion: 0.07
-Nodes (29): close(), emit, menu, pick(), props, vPlaced, where, RowMenuEntry (+21 more)
-
-### Community 115 - "Design render"
-Cohesion: 0.04
-Nodes (74): BAND, beforeOf(), boxOf(), capture(), CSV, diffRowMenu(), exportHeld(), FINDINGS (+66 more)
-
-### Community 116 - "SnippetStore"
+### Community 115 - "resolve.spec.ts"
 Cohesion: 0.08
-Nodes (22): MAX_TAGS, TAGS_BEFORE_MORE, BLANK_PATTERN, fillTemplate(), SnippetStore, emit, submit(), TagChips (+14 more)
+Nodes (31): openWith(), runCli(), conflictedRepo(), NAMES, Repo, makeRepo(), answerFile(), bigConflict() (+23 more)
+
+### Community 116 - "compareTrees.ts"
+Cohesion: 0.11
+Nodes (31): Aligned, alignItems(), cellAt(), formOf(), lcsTable(), pairAt(), stepAt(), canonicalForm() (+23 more)
 
 ### Community 117 - "createEmailStore.ts"
 Cohesion: 0.05
-Nodes (56): MailClient, DEFAULT_NOTE, DEFAULT_SUBJECT, composeActions(), createEmailStore(), FAILED, fieldOf(), hasLocalCopy() (+48 more)
+Nodes (50): MailClient, DEFAULT_NOTE, DEFAULT_SUBJECT, composeActions(), createEmailStore(), FAILED, fieldOf(), hasLocalCopy() (+42 more)
 
-### Community 118 - "ResultSchema"
-Cohesion: 0.15
-Nodes (17): addPeerChannel, cancelPairingChannel, confirmPairingChannel, declineOfferChannel, LanStateSchema, OfferSummarySchema, openOfferChannel, pastePairingCodeChannel (+9 more)
+### Community 118 - "drawSubject.ts"
+Cohesion: 0.10
+Nodes (23): mermaid@^11.17.2, mermaid, loadMermaid(), Mermaid, measuringHolder(), renderMermaid(), warmMermaid(), Mermaid (+15 more)
 
 ### Community 119 - "Tests Characterisation Claude"
 Cohesion: 0.04
-Nodes (93): claudePathsOf(), EXPLICIT_LANGUAGES, snippetBindingV2(), call(), Fields, fieldsOf(), request(), resourceUris() (+85 more)
+Nodes (92): SCOPES, inboxDirectoryOf(), snippetBindingV2(), call(), Fields, fieldsOf(), request(), resourceUris() (+84 more)
 
-### Community 120 - "Tour"
-Cohesion: 0.16
-Nodes (21): OnboardingState, compareVersions(), partsOf(), installedReleases(), isOfferOpen(), pendingReleases(), State, Settled (+13 more)
+### Community 120 - "Onboarding/renderer.ts"
+Cohesion: 0.12
+Nodes (29): OnboardingState, compareVersions(), partsOf(), installedReleases(), isOfferOpen(), pendingReleases(), State, Busy (+21 more)
 
 ### Community 121 - "SnippetStore.ts"
-Cohesion: 0.04
-Nodes (79): rows, SnippetsClient, Version, Versioned, VersionRow, versionRows(), keptRegistry(), metaOf() (+71 more)
+Cohesion: 0.05
+Nodes (73): SnippetEntry, bindingFor(), creating(), editing(), entryActions(), GROUPS, Identified, isBoundTo() (+65 more)
 
 ### Community 122 - "onboardingOf.ts"
-Cohesion: 0.27
-Nodes (8): isFreshProfile(), current(), Fields, isOutcome(), onboardingOf(), Read, toursOf(), SCHEMA
+Cohesion: 0.17
+Nodes (14): isFreshProfile(), Library, current(), Fields, isOutcome(), onboardingOf(), Read, toursOf() (+6 more)
 
-### Community 123 - "quicklook.render.mjs"
-Cohesion: 0.24
-Nodes (7): FIXED, ONLY, pinSize(), renderState(), STATES, summon(), VARIANTS
+### Community 123 - "ToolEpoch.vue"
+Cohesion: 0.11
+Nodes (25): EpochUnit, fromMilliseconds(), nowEpoch(), nowLocalInput(), pad(), WallClock, wallClockOf(), PickChoices (+17 more)
 
 ### Community 124 - "ImageExport Renderer"
 Cohesion: 0.10
 Nodes (39): afterFrames(), createImageExportStore(), currentActions(), exportActions(), Exporting, Saved, savedSitting(), FrameSource (+31 more)
 
-### Community 125 - "RunnerClient.ts"
-Cohesion: 0.19
-Nodes (16): browseProgramChannel, ChoiceAnswerSchema, ChoiceErrorSchema, chooseProgramChannel, disableLanguageChannel, enableLanguageChannel, findProgramsChannel, LanguageSchema (+8 more)
+### Community 125 - "onboardingStoreOf.ts"
+Cohesion: 0.09
+Nodes (21): cardShowing(), Mounted, Store, viewOf(), cardOffering(), Mounted, Store, viewOf() (+13 more)
 
 ### Community 126 - "Scripts lib"
-Cohesion: 0.07
-Nodes (56): createdIdentity(), identityAt(), openedFromDisk(), PrivateKeysSchema, PublicKeysSchema, sealedForDisk(), vaultKeyAt(), buildDiffs() (+48 more)
+Cohesion: 0.08
+Nodes (46): createdIdentity(), identityAt(), openedFromDisk(), PrivateKeysSchema, PublicKeysSchema, sealedForDisk(), vaultKeyAt(), EntrySchema (+38 more)
 
 ### Community 127 - "Tests Characterisation Shell"
 Cohesion: 0.04
-Nodes (50): FakeImageView, FakeWindow, MAC_KILL_SWITCHES, answersOf(), Stage, Fields, AppMenu, Desk (+42 more)
+Nodes (54): FakeImageView, FakeWindow, MAC_KILL_SWITCHES, answersOf(), Stage, Fields, openedWindows(), AppMenu (+46 more)
 
 ### Community 128 - "Tests Characterisation Shell"
 Cohesion: 0.05
 Nodes (30): AppFake, appOf(), Area, commandLineOf(), Confirmation, ConfirmOptions, DISPLAY, DisplayFake (+22 more)
 
 ### Community 129 - "buildIssueUrl.ts"
-Cohesion: 0.10
-Nodes (26): buildIssueUrl(), cleanTitle(), environmentLines(), fullBody(), Issue, urlFor(), ISSUE_ENDPOINT, MAX_ISSUE_URL (+18 more)
+Cohesion: 0.09
+Nodes (29): buildIssueUrl(), cleanTitle(), environmentLines(), fullBody(), Issue, urlFor(), ISSUE_ENDPOINT, MAX_ISSUE_URL (+21 more)
 
 ### Community 130 - "serializeMarkdown.ts"
-Cohesion: 0.08
-Nodes (36): BlockDraft, BlockDrafts, EntryDraft, InlineDrafts, clampLevel(), InlineDraft, BLOCK_WRITERS, BlockWriter (+28 more)
+Cohesion: 0.09
+Nodes (34): BlockDraft, BlockDrafts, EntryDraft, InlineDrafts, clampLevel(), InlineDraft, BLOCK_WRITERS, BlockWriter (+26 more)
 
-### Community 131 - "channelApi.ts"
+### Community 131 - "retagBlock.ts"
 Cohesion: 0.10
-Nodes (17): CHANNEL_NAMES, CHANNELS, IMAGE_CHANNELS, HandoffRefusalSchema, NameSchema, HandoffSchema, PathSchema, keyHandoffChannel (+9 more)
+Nodes (20): blockAtCaret(), looseRunAround(), topLevelNode(), wrapLooseRun(), INLINE_NAMES, isLooseNode(), Build, BUILDS (+12 more)
 
-### Community 132 - "claudeWorld.ts"
-Cohesion: 0.03
-Nodes (51): props, copiedMark, OUTCOME_KEYS, props, ClaudeStore, Connection, Target, discard() (+43 more)
+### Community 132 - "ClaudeSettings.test.ts"
+Cohesion: 0.27
+Nodes (6): age(), copyText(), Settings, settingsMounted(), settingsShown(), ALL_OFF
 
 ### Community 133 - "LAN Application"
 Cohesion: 0.08
 Nodes (24): LanState, patchedSettings(), Session, SettingsFile, SettingsPatch, SharingPorts, OFF, SharingService (+16 more)
 
-### Community 134 - "useRunGutter.ts"
-Cohesion: 0.07
-Nodes (41): LineCode, LineRange, Detail, lineScope(), ScopeKeys, KEYS, runButtonLabel(), Ended (+33 more)
+### Community 134 - "RunPane.vue"
+Cohesion: 0.05
+Nodes (56): LineRange, Detail, lineScope(), ScopeKeys, KEYS, runButtonLabel(), Ended, outcomeDetails() (+48 more)
 
 ### Community 135 - "TextTools Domain"
-Cohesion: 0.07
-Nodes (33): applyJiraAction(), bullet(), EDITS, FIRST_HEADING, lineMarker(), stepIn(), stepOut(), TABLE (+25 more)
+Cohesion: 0.09
+Nodes (22): bullet(), EDITS, FIRST_HEADING, lineMarker(), stepIn(), stepOut(), TABLE, bullet() (+14 more)
 
 ### Community 136 - "Tests Characterisation TextTools"
 Cohesion: 0.06
-Nodes (49): useToolsStore, caretRange(), rootOf(), selectIn(), textIn(), Editor, editorOver(), Fake (+41 more)
+Nodes (48): caretRange(), rootOf(), selectIn(), textIn(), Editor, editorOver(), Fake, Toolbar (+40 more)
 
 ### Community 137 - "ioVerbIsAsync.ts"
-Cohesion: 0.08
-Nodes (39): hasPort(), ioVerbIsAsync, Verdict, verdictOf(), predicateReadsAsQuestion, annotatedShapeOf(), BOOLEAN_TYPES, NOTHING_TYPES (+31 more)
+Cohesion: 0.07
+Nodes (48): hasPort(), ioVerbIsAsync, Verdict, verdictOf(), mutatorReturnsNothing, predicateReadsAsQuestion, ReaderFrame, annotatedShapeOf() (+40 more)
 
 ### Community 138 - "Tabs Renderer"
 Cohesion: 0.08
 Nodes (56): snapshotOf(), tabForSnippet(), blankSnapshot(), CarriedView, hasMadeRoom(), Room, roomActions(), tabsFullRefusal() (+48 more)
 
-### Community 139 - "src_shared_kernel_z_z"
-Cohesion: 0.16
-Nodes (14): allowDroppedPathChannel, clipboardFilesChannel, closeStreamChannel, COMPARISON_CHANNELS, openStreamChannel, pickFileChannel, pickPairChannel, readFileChannel (+6 more)
+### Community 139 - "RowMatchMenu.vue"
+Cohesion: 0.15
+Nodes (19): columnName(), isOnSheet(), CellReference, closingQuote(), columnNumberOf(), mapFormulaReferences(), nextQuote(), ReferenceGroups (+11 more)
 
-### Community 140 - "useDiagramSteps.ts"
-Cohesion: 0.11
-Nodes (23): DiagramChange, diagramChanges(), edgeChange(), isChanged(), nodeChange(), bareDiagramId(), Edges, middle() (+15 more)
+### Community 140 - "WindowFake"
+Cohesion: 0.07
+Nodes (3): WindowFake, QuickLookGlue, WindowGlue
 
 ### Community 141 - "runSubject.ts"
 Cohesion: 0.02
-Nodes (156): AnswerPorts, ConflictAnswerService, ConflictRow, ConflictWalkService, Walk, GitToolService, Launched, MergeShown (+148 more)
+Nodes (159): AnswerPorts, ConflictAnswerService, ConflictRow, ConflictWalkService, Walk, GitToolService, Launched, MergeShown (+151 more)
 
 ### Community 142 - "Tests Characterisation Merge"
 Cohesion: 0.06
-Nodes (50): openingSpans(), sidesFromConflicts(), lineOf(), Sided, sideSpans(), Span, takeButtons(), Viewport (+42 more)
+Nodes (48): openingSpans(), gridColumns(), track(), lineOf(), Sided, sideSpans(), Span, takeButtons() (+40 more)
 
 ### Community 143 - "Tests Characterisation Onboarding"
 Cohesion: 0.08
@@ -1267,33 +1274,33 @@ Nodes (19): closePromptKeys(), MANY, MANY_WITH_SNIPPET, ONE, ONE_SNIPPET, Prompt
 Cohesion: 0.09
 Nodes (36): BARE, beforeOf(), boxOf(), capture(), FINDINGS, fitted(), installExtras(), installMarker() (+28 more)
 
-### Community 146 - "PairingDialogs.vue"
+### Community 146 - "captureSubject.ts"
 Cohesion: 0.10
-Nodes (18): countdownText(), isHolder, props, remaining, CONFIRMING, ENTERING, offer, props (+10 more)
+Nodes (22): safeImageName(), Answer, Bitmap, Camera, Copied, Fields, files, imageName() (+14 more)
 
-### Community 147 - "isRotationValid.ts"
-Cohesion: 0.29
-Nodes (9): Rotation, ROTATION_FORMAT, Fields, isRotationShaped(), isRotationValid(), rotationBytes(), Halves, signRotation() (+1 more)
+### Community 147 - "fingerprintOf"
+Cohesion: 0.07
+Nodes (34): KEY_LABELS, KeyLabel, PEM, sweepProfile(), trustedKey(), Offer, KeyReader, ReadKey (+26 more)
 
-### Community 148 - "cliRoute.ts"
-Cohesion: 0.11
-Nodes (24): CLI_DELIVERY, Delivered, held, isPage(), Page, Command, Compare, deliverResolved() (+16 more)
+### Community 148 - "audit-1217d-proposals.render.mjs"
+Cohesion: 0.12
+Nodes (24): capture(), clearSearch(), FINDINGS, installMarker(), nameOf(), newTab(), noMatchIn(), ONLY (+16 more)
 
 ### Community 149 - "SpreadsheetDiffViewer.test.ts"
-Cohesion: 0.09
-Nodes (24): GridViewerDesk, Step, steppedIndex(), ChangeStepRequest, ChangeWalk, useChangeWalk(), Walked, WalkedChange (+16 more)
+Cohesion: 0.06
+Nodes (41): DiagramChange, Edges, middle(), revealingPan(), DiagramSteps, isDrawnAs(), SteppedDiagram, useDiagramSteps() (+33 more)
 
 ### Community 150 - "Claude Domain"
-Cohesion: 0.07
-Nodes (31): Asking, LibraryService, nameOf(), parsedOr(), Row, Library, ResourceRead, NOT_FOUND (+23 more)
+Cohesion: 0.10
+Nodes (26): LibraryService, nameOf(), parsedOr(), Row, Library, diffRow(), entriesIn(), isEntry() (+18 more)
 
 ### Community 151 - "Shared Ui"
-Cohesion: 0.07
-Nodes (32): emit, grips, isFilling, { onPointerDown: onBackdropDown, onClick: onBackdropClick }, panel, panelStyle, props, { style: resizeStyle, beginResize } (+24 more)
+Cohesion: 0.04
+Nodes (44): copyLog(), isCopied, startCopy(), store, emit, note, props, emit (+36 more)
 
 ### Community 152 - "LAN/subject.ts"
 Cohesion: 0.03
-Nodes (94): Check, isKey(), isOptionalReason(), isPlain(), isValidHeader(), RESULTS, SHAPES, textUpTo() (+86 more)
+Nodes (120): Heard, FRAME_LIMITS, Check, isKey(), isOptionalReason(), isPlain(), isValidHeader(), RESULTS (+112 more)
 
 ### Community 153 - "Scripts lib"
 Cohesion: 0.07
@@ -1301,39 +1308,39 @@ Nodes (40): catalogue, EXTENSIONS, i18nDir, known, root, Scan, scan, scanFile() 
 
 ### Community 154 - "Comparison/renderer.ts"
 Cohesion: 0.04
-Nodes (68): comparisonFiles, comparisonOutlet, openedFileOf(), openedPathOf(), openRouteFor(), portsOf(), routes, RouteStores (+60 more)
+Nodes (54): adapters, Workbook, workbookAdapter, Tabs, listenToMain(), MainListeners, Comparable, ComparisonAdapter (+46 more)
 
 ### Community 155 - "Tests Characterisation Comparison"
-Cohesion: 0.09
-Nodes (29): HASH_ALGORITHMS, MAX_WINDOW_ROWS, hashBuffer(), hashFile(), hexCrc(), ALGORITHMS, alignmentOf(), batchOpener() (+21 more)
+Cohesion: 0.08
+Nodes (32): HASH_ALGORITHMS, MAX_INDEXED_LINES, MAX_WINDOW_ROWS, hashBuffer(), hashFile(), hexCrc(), IndexLimits, ALGORITHMS (+24 more)
 
-### Community 156 - "CellMetaFactory.ts"
+### Community 156 - "SheetParser.ts"
 Cohesion: 0.06
-Nodes (43): isOnSheet(), CellReference, closingQuote(), columnNumberOf(), mapFormulaReferences(), nextQuote(), ReferenceGroups, referenceOf() (+35 more)
+Nodes (37): columnIndexOf(), BUILTIN, builtinFormatCode(), CellDisplayFormatter, EPOCH_1900, EPOCH_1904, isFiniteNumber(), isoDate() (+29 more)
 
 ### Community 157 - "QuickLook Domain"
-Cohesion: 0.09
-Nodes (39): foldAbove(), isFold(), Fold, FOLD_IDS, foldHeader(), Listing, QuickLookRow, recentlyEdited() (+31 more)
+Cohesion: 0.10
+Nodes (36): foldAbove(), isFold(), Fold, FOLD_IDS, foldHeader(), Listing, QuickLookRow, recentlyEdited() (+28 more)
 
 ### Community 158 - "QuickLook Domain"
 Cohesion: 0.06
-Nodes (40): OpenFolds, BY_MODE, COPY, CRUMBS, footerFor(), FooterState, MODE_HINTS, OPEN_IN_APP (+32 more)
+Nodes (37): enterHintKey(), HINTS, OpenFolds, Row, BY_MODE, COPY, CRUMBS, footerFor() (+29 more)
 
 ### Community 159 - "useTagInput.ts"
-Cohesion: 0.07
-Nodes (40): { shown: shownTags }, { shown: shownTags }, cleanTag(), textOf(), isTagTooDeep(), MAX_TAG_DEPTH, cycledColor(), nextColor() (+32 more)
+Cohesion: 0.08
+Nodes (35): cleanTag(), textOf(), MAX_TAGS, cycledColor(), nextColor(), nextRank(), TAG_PALETTE, SnippetStore (+27 more)
 
 ### Community 160 - "TextTools Domain"
-Cohesion: 0.07
-Nodes (32): compileSearch(), FlagName, REGEX_FLAG_NAMES, RegexFlag, REGEX_FLAGS, RegexGroup, REGEX_LIMITS, RegexMatch (+24 more)
+Cohesion: 0.06
+Nodes (37): compileSearch(), FlagName, REGEX_FLAG_NAMES, RegexFlag, REGEX_FLAGS, RegexGroup, REGEX_LIMITS, RegexMatch (+29 more)
 
 ### Community 161 - "Tests Characterisation Vault"
 Cohesion: 0.09
 Nodes (35): isProposalId(), MAX_PENDING, Proposal, proposalBinding(), PROPOSAL_FILE, PROPOSAL_KINDS, proposalSummary(), PROPOSAL_TTL_MS (+27 more)
 
-### Community 162 - "readerDoesNotMutate.ts"
-Cohesion: 0.10
-Nodes (31): getIsAllowlisted, isBareModifier(), isParticiple(), noBareModifier, accessorNameOf(), ownerOf(), readerDoesNotMutate, ReaderFrame (+23 more)
+### Community 162 - "bannedVocabulary.ts"
+Cohesion: 0.07
+Nodes (42): bannedFileOf(), bannedVocabulary, bannedWordOf(), DECLARING_NODES, isExemptMember(), isOwningType(), isTooShort(), ownerNameOf() (+34 more)
 
 ### Community 163 - ".github"
 Cohesion: 0.05
@@ -1344,68 +1351,68 @@ Cohesion: 0.06
 Nodes (43): Onboarding tour design proposal, BaseDialog, boxOf() (target box relative to the stage), check-theme-depth.mjs contrast resolver, "Three more tips?" continuation dialog, Shipped demo files (demo-config-v1.json / demo-config-v2.json), DiagramChangeRegister (nodes and edges change list), drawTour() (veil, ring, callout, beak, drag path) (+35 more)
 
 ### Community 165 - "Tests Characterisation Snippets"
-Cohesion: 0.06
-Nodes (38): URL_LANGUAGE, Bundling, draftOf(), restoredDrafts(), textOr(), alter(), Answer, Bound (+30 more)
+Cohesion: 0.07
+Nodes (34): URL_LANGUAGE, alter(), Answer, Bound, Change, Desk, deskOf(), detect() (+26 more)
 
 ### Community 166 - "Tests Characterisation Claude"
 Cohesion: 0.06
-Nodes (41): firstClaudeUrl(), isClaudeLink(), UNDO_MS, nextOf(), STEP, useSidebarNavKeys(), BEFORE_AFTER, FIX (+33 more)
+Nodes (42): probes, firstClaudeUrl(), isClaudeLink(), UNDO_MS, nextOf(), STEP, useSidebarNavKeys(), BEFORE_AFTER (+34 more)
 
 ### Community 167 - "Settings Renderer"
-Cohesion: 0.08
-Nodes (27): backupBytes(), BackupCopy, BACKUP_HOURS, backupHoursKey(), NAMED, byteSize(), unitOf(), UNITS (+19 more)
+Cohesion: 0.10
+Nodes (25): backupBytes(), BackupCopy, BACKUP_HOURS, backupHoursKey(), NAMED, byteSize(), unitOf(), UNITS (+17 more)
 
 ### Community 168 - "ToolHash.vue"
-Cohesion: 0.06
-Nodes (34): fileSize(), LARGER_UNITS, scaledFromKilobytes(), HASH_LABELS, DigestMatch, matchingAlgorithm(), pastedDigest(), check (+26 more)
+Cohesion: 0.07
+Nodes (29): fileSize(), LARGER_UNITS, scaledFromKilobytes(), HASH_LABELS, DigestMatch, matchingAlgorithm(), pastedDigest(), check (+21 more)
 
 ### Community 169 - "startupSubject.ts"
-Cohesion: 0.04
-Nodes (38): Held, watching(), FakeElectronWorld, PageFake, WindowFake, Held, QuickLookGlue, WindowGlue (+30 more)
+Cohesion: 0.07
+Nodes (35): Held, watching(), FakeElectronWorld, PageFake, Held, smokeTested(), ask(), askFrom() (+27 more)
 
 ### Community 170 - "Tests Characterisation Cli"
 Cohesion: 0.08
-Nodes (33): SHIM_MARK, SHIM_NAME, Launcher, shimScript(), windowsScript(), isOnPath(), DRAFT, posixOnly (+25 more)
+Nodes (32): SHIM_MARK, SHIM_NAME, Launcher, shimScript(), windowsScript(), isOnPath(), DRAFT, posixOnly (+24 more)
 
 ### Community 171 - "ImageExport Renderer"
 Cohesion: 0.09
 Nodes (36): CodeSpan, REFINED, ROLE_OF_ROOT, roleOf(), SyntaxRole, CodeToken, spansFor(), SYNTAX_ROLES (+28 more)
 
-### Community 172 - "useRecipientPicker.ts"
-Cohesion: 0.09
-Nodes (24): isActivePicked(), isSteppedBack(), PICKER_KEYS, Press, stepBy(), KeyReactions, PickerModel, reconciledSelection() (+16 more)
+### Community 172 - "parseJiraInline.ts"
+Cohesion: 0.18
+Nodes (16): InlineToken, closeOf(), EMPHASIS, emphasisAt(), isSpaceEdged(), isWordAt(), linkOf(), parseJiraInline() (+8 more)
 
 ### Community 173 - "vettedConfig.ts"
-Cohesion: 0.23
-Nodes (17): VAULT_LIMITS, Fields, hasTagsWithin(), isAbsent(), isNameWithin(), isRecord(), isRestorableDiff(), isRestorableIdentity() (+9 more)
+Cohesion: 0.14
+Nodes (30): bundleRefusal(), colorRefusal(), Fields, isAbsent(), isRecord(), isTextWithin(), Limits, Refusal (+22 more)
 
 ### Community 174 - "Tests Characterisation ImageExport"
 Cohesion: 0.06
-Nodes (41): COLUMN, coveredAt(), DEPLOY, fileAt(), GridBox, PAIR, PANE, sheet() (+33 more)
+Nodes (42): COLUMN, coveredAt(), DEPLOY, fileAt(), GridBox, PAIR, PANE, sheet() (+34 more)
 
 ### Community 175 - "TourLayer.vue"
-Cohesion: 0.11
-Nodes (17): Tip, TIPS, props, tip, cardTours, props, single, card (+9 more)
+Cohesion: 0.17
+Nodes (11): Tip, TIPS, props, tip, coachKeys, placed, props, ringed (+3 more)
 
 ### Community 176 - "TabBar.vue"
 Cohesion: 0.09
 Nodes (29): STACKED_KEYS, stackedMenuItems(), adjacentTabId(), Identified, edgeId(), EDGES, Identified, KeyPress (+21 more)
 
-### Community 177 - "Sharing/renderer.ts"
-Cohesion: 0.05
-Nodes (38): store, store, store, arrivalOutcome(), Draft, draftOf(), Fields, sealOutcome() (+30 more)
+### Community 177 - "settingsStoreOver.ts"
+Cohesion: 0.13
+Nodes (9): isAtLogin, props, LoginItem, SettingsStore, Shown, backupShelfOf(), isLocale(), SettingsDisk (+1 more)
 
 ### Community 178 - "App MainProcess"
-Cohesion: 0.05
-Nodes (45): bytesIn(), Entries, FlavourSource, NOTHING, Pasteboard, rawFormat(), SYSTEM_CLIPBOARD, announceReading() (+37 more)
+Cohesion: 0.04
+Nodes (54): claudeLent, runFile, showMessageBox(), bytesIn(), Entries, FlavourSource, NOTHING, Pasteboard (+46 more)
 
 ### Community 179 - "SnippetPromptService.ts"
-Cohesion: 0.11
-Nodes (17): Reader, isBodyEnd(), SnippetPromptService, BODY_ABORT_WORDS, Body, bodyFrom(), BODY_SAVE_WORDS, Answers (+9 more)
+Cohesion: 0.14
+Nodes (11): Reader, isBodyEnd(), SnippetPromptService, BODY_ABORT_WORDS, Body, bodyFrom(), BODY_SAVE_WORDS, Answers (+3 more)
 
-### Community 180 - "SpreadsheetDiffViewer.vue"
-Cohesion: 0.08
-Nodes (26): steps, csvField(), fieldText(), toCsv(), RFC-4180, box, currentMark, everyRow (+18 more)
+### Community 180 - "MermaidDiagram.vue"
+Cohesion: 0.17
+Nodes (16): diagramFault(), messageOf(), diagramPaperFor(), effectiveDiagramMode(), adopt(), draw(), emit, error (+8 more)
 
 ### Community 181 - "Tests Characterisation Runner"
 Cohesion: 0.08
@@ -1416,32 +1423,32 @@ Cohesion: 0.07
 Nodes (43): after(), DRAFT, isBefore(), READY_ORDER, SETTINGS, advance(), archiveLent(), askedStoreText() (+35 more)
 
 ### Community 184 - "Tests Characterisation Spreadsheet"
-Cohesion: 0.12
-Nodes (38): builtin(), cell(), extrasUnderFormat(), firstSheetOf(), formulaCell(), formulaExtras(), numberCell(), row() (+30 more)
+Cohesion: 0.13
+Nodes (36): builtin(), cell(), extrasUnderFormat(), firstSheetOf(), formulaCell(), formulaExtras(), numberCell(), row() (+28 more)
 
 ### Community 185 - "paletteRows.ts"
-Cohesion: 0.11
-Nodes (25): rows, PaletteCommand, commandRow(), commandRows(), PaletteRow, paletteRows(), PaletteSource, Tool (+17 more)
+Cohesion: 0.10
+Nodes (25): PaletteCommand, commandRow(), commandRows(), PaletteRow, paletteRows(), PaletteSource, Tool, toolRow() (+17 more)
 
-### Community 186 - "pinia"
-Cohesion: 0.03
-Nodes (64): pinia, installUpdateRecovery(), CaptureVerdict, installWindowErrorHandlers(), ErrorState, useErrorStore, vueErrorHandler(), Main window page (index.html) (+56 more)
+### Community 186 - "quicklook.ts"
+Cohesion: 0.05
+Nodes (39): installUpdateRecovery(), warm(), warmMonaco(), CaptureVerdict, installWindowErrorHandlers(), ErrorState, useErrorStore, vueErrorHandler() (+31 more)
 
 ### Community 187 - "Tests Characterisation Sharing"
-Cohesion: 0.05
-Nodes (46): HandOut, KEY, NAME_REFUSALS, OFFER, PENDING, DRAFT, ENTRY, sending() (+38 more)
+Cohesion: 0.03
+Nodes (48): HandOut, KEY, NAME_REFUSALS, OFFER, PENDING, DRAFT, ENTRY, sending() (+40 more)
 
 ### Community 188 - "Claude/index.ts"
-Cohesion: 0.08
-Nodes (31): claudePortsOf(), claudeServerOf(), differ(), Library, libraryOf(), inboxOf(), SummarySchema, Environment (+23 more)
+Cohesion: 0.06
+Nodes (33): FILTER, NOTE, PROPOSE_COMPARISON, proposeSnippet(), READING_TOOLS, Schema, text, toolDefinitions() (+25 more)
 
 ### Community 189 - "TextTools Renderer"
 Cohesion: 0.05
-Nodes (52): PathOutcome, XmlNode, attributesOf(), candidatesOf(), descendantsOf(), follow(), Found, fromRoot() (+44 more)
+Nodes (51): XmlNode, attributesOf(), candidatesOf(), descendantsOf(), follow(), Found, fromRoot(), isElements() (+43 more)
 
 ### Community 190 - "Tests Characterisation Claude"
 Cohesion: 0.08
-Nodes (41): allScopes(), client(), desktopConfig, GRANT_FILE, hasSystemCli, KEY, propose(), setup (+33 more)
+Nodes (42): allScopes(), client(), desktopConfig, GRANT_FILE, hasSystemCli, KEY, propose(), setup (+34 more)
 
 ### Community 191 - "Docs glossary"
 Cohesion: 0.04
@@ -1452,8 +1459,8 @@ Cohesion: 0.07
 Nodes (37): Design audit V plan: twenty-four findings, all drawn, Earlier design audit #317 (D1 stepper, D14 danger-ink contrast), --danger-ink / --danger-border tokens (no new colour, no new token), Delivery: one branch improvement/design-audit-5, one PR, Docs impact: features.md, standards.md, glossary.md, screenshots, Finding 01: Settings: the button beside Save says Close, and it discards, Finding 02: "Reveal" and "Show in Folder" name the same act, Finding 03: Share my public key opens with three dead buttons and no reason (+29 more)
 
 ### Community 193 - "Shared I18n"
-Cohesion: 0.13
-Nodes (20): @intlify/core, startedI18n(), groups, pickedLocale, pickedPlacement, props, allMessages(), LocaleId (+12 more)
+Cohesion: 0.12
+Nodes (22): @intlify/core, allMessages(), LocaleId, MESSAGES, Messages, Translate, DEFAULT_LOCALE, hasLocale() (+14 more)
 
 ### Community 194 - "App WindowApi"
 Cohesion: 0.08
@@ -1468,12 +1475,12 @@ Cohesion: 0.14
 Nodes (24): Bounds, conflictAt(), labelOf(), segmentOf(), Side, sideAfter(), sideOnceRead(), Sides (+16 more)
 
 ### Community 198 - "Scripts lib"
-Cohesion: 0.10
-Nodes (32): Sheet, BUDGET_2024, BUDGET_2025, SNIPPETS, DAY, diffsAt(), HOUR, MINUTE (+24 more)
-
-### Community 199 - "AddTrustedKeyDialog.vue"
 Cohesion: 0.08
-Nodes (19): isAdding, label, { problem, count, message }, props, renamedFrom, renamedTo, emit, pressKey() (+11 more)
+Nodes (38): FORMATS, PALETTE, seed(), seedStores(), CSS, ICON, KIND, Sheet (+30 more)
+
+### Community 199 - "StoreFilesGateway"
+Cohesion: 0.15
+Nodes (8): StoreName, Replace, StoreFilesGateway, Waiting, gateway(), slowDisk(), world, Write
 
 ### Community 200 - "with"
 Cohesion: 0.06
@@ -1483,29 +1490,29 @@ Nodes (36): runs-on, steps, timeout-minutes, needs, runs-on, steps, timeout-minu
 Cohesion: 0.06
 Nodes (40): kept, ANA, BEN, draft, PAYLOAD, sent, world, JSON_FILES (+32 more)
 
-### Community 202 - "exampleSnippets.ts"
-Cohesion: 0.39
-Nodes (6): CLAUDE_EXAMPLE, EXAMPLE_SNIPPETS, EXAMPLE_TAG, MERMAID_EXAMPLE, MERMAID_EXAMPLE_V2, SeedSnippet
+### Community 202 - "captureRegionOf.ts"
+Cohesion: 0.21
+Nodes (14): CapturePage, captureRectOf(), isListLike(), lastLineBottom(), linesIn(), captureRegionOf(), paneIn(), roomOf() (+6 more)
 
 ### Community 203 - "Shared Ui"
-Cohesion: 0.10
-Nodes (13): RainClock, Column, fadeOf(), glyph(), RainContext, RainField, randomBelow(), STEPS_PER_SECOND (+5 more)
+Cohesion: 0.11
+Nodes (12): RainClock, Column, fadeOf(), glyph(), RainContext, RainField, randomBelow(), STEPS_PER_SECOND (+4 more)
 
 ### Community 204 - "Docs ipc-security"
 Cohesion: 0.06
 Nodes (60): Architecture, Adapter registry (file to comparable), src/App shell (MainProcess, WindowApi, RendererProcess), Command registry, LAN sockets fenced in Modules/LAN/Infrastructure, Main process (all privileged work), Backup module, Cli module (+52 more)
 
 ### Community 205 - "Comparison Domain"
-Cohesion: 0.11
-Nodes (15): Digest, DigestBuilder, digestBytes(), Columns, grown(), LineIndexBuilder, LineParser, LineSink (+7 more)
+Cohesion: 0.13
+Nodes (13): Digest, DigestBuilder, digestBytes(), Columns, grown(), LineIndexBuilder, LineParser, LineSink (+5 more)
 
-### Community 206 - "LauncherResults.test.ts"
-Cohesion: 0.09
-Nodes (18): RowPaint, COMMAND, CREATE, FOLDED, LABEL, LIBRARY, MERMAID, mountRows() (+10 more)
+### Community 206 - "LauncherResults.vue"
+Cohesion: 0.06
+Nodes (33): dotTags(), rowMark(), activate(), badgesOf(), COUNT_KEYS, emit, iconOf(), isCopiedRow() (+25 more)
 
 ### Community 207 - "TextTools Renderer"
-Cohesion: 0.07
-Nodes (38): FindMode, patternOf(), replacedBy(), ReplacedText, Replacement, replaceText(), collator, Found (+30 more)
+Cohesion: 0.05
+Nodes (45): FindMode, patternOf(), replacedBy(), ReplacedText, Replacement, replaceText(), collator, Found (+37 more)
 
 ### Community 208 - ".github"
 Cohesion: 0.06
@@ -1519,13 +1526,13 @@ Nodes (24): aboveOrBelow(), BY_SIDE, coachPlacement(), inside(), Placed, Placing
 Cohesion: 0.10
 Nodes (23): ExportAsked, Imported, FileKind, SnippetDesk, SnippetFileStore, OpenedBundle, SnippetSealing, SnippetFilePorts (+15 more)
 
-### Community 211 - "Shared Ui"
-Cohesion: 0.13
-Nodes (21): Caret, caretOf(), lengthIn(), numberIn(), hasSelection(), isCaretAtEnd(), isChord(), isCopyChord() (+13 more)
+### Community 211 - "QuickLookConvert.vue"
+Cohesion: 0.05
+Nodes (50): onKeydown(), chordAction(), ComposeKeyAction, composeKeyAction(), ComposeKeyRules, isChord(), emit, headIcon (+42 more)
 
-### Community 212 - "perfBudget.ts"
-Cohesion: 0.22
-Nodes (11): LARGE, codeFileAt(), codeLine(), DIFF_PAINTED, LargePair, largePairOnDisk(), openLargeComparison(), pauseTracing() (+3 more)
+### Community 212 - "clickAppMenuItem"
+Cohesion: 0.05
+Nodes (43): FIXED, ONLY, pinSize(), renderState(), STATES, summon(), VARIANTS, expectDrawnLarger() (+35 more)
 
 ### Community 213 - "Docs roadmap"
 Cohesion: 0.08
@@ -1537,11 +1544,11 @@ Nodes (35): HOVER_STEP, closeTourTab(), leaveFollowOnTour(), showBlankStep(), sh
 
 ### Community 215 - "TextCryptService.ts"
 Cohesion: 0.04
-Nodes (60): base64(), bytesOf(), ConfigArchiveService, Envelope, isWhole(), parsedEnvelope(), ArchiveCipher, SealedBytes (+52 more)
+Nodes (58): base64(), bytesOf(), ConfigArchiveService, isWhole(), ArchiveCipher, SealedBytes, NodeArchiveCipherGateway, envelopeOf() (+50 more)
 
 ### Community 216 - "Runner Domain"
-Cohesion: 0.07
-Nodes (54): isRunnableLanguage(), RUNNABLE_LANGUAGES, codeForLine(), continuationEnd(), isContinuedLine(), isOpenLine(), isOwnStatement(), isRunnableLine() (+46 more)
+Cohesion: 0.10
+Nodes (41): isRunnableLanguage(), codeForLine(), LineCode, continuationEnd(), isContinuedLine(), isOpenLine(), isOwnStatement(), isRunnableLine() (+33 more)
 
 ### Community 217 - ".claude"
 Cohesion: 0.10
@@ -1552,40 +1559,40 @@ Cohesion: 0.07
 Nodes (48): Domain Docs (agent guidance), Use the glossary vocabulary (docs/glossary.md), Engineering standards, Icons are SVG via AppIcon, Band alignment system (.band, .band-row), Resting control is plain; .btn-ghost is the dismissive twin, Command registry rows instead of store actions, 100% coverage floor, no exclusions (+40 more)
 
 ### Community 219 - "shootRegion.ts"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (18): NO_SHOTS, planSlices(), SliceRequest, within(), sliceHeights(), CaptureSlice, SlicePlan, CaptureRegion (+10 more)
 
 ### Community 220 - "Tests Characterisation Clipboard"
-Cohesion: 0.08
-Nodes (35): safeExtension(), safeName(), STAGE_TTL_MS, HOSTILE, pathStaged(), app, bytesOf(), canCopyAsFile() (+27 more)
+Cohesion: 0.07
+Nodes (47): hdrop(), safeExtension(), safeName(), STAGE_TTL_MS, HOSTILE, launchedOn(), pathStaged(), posixOnly (+39 more)
 
 ### Community 221 - "Comparison Domain"
 Cohesion: 0.07
-Nodes (24): isCssSource(), isDockerfile(), GO_ONLY, isGoSource(), isJavaScriptSource(), SIGNS, isJavaSource(), SIGNS (+16 more)
+Nodes (23): isCssSource(), isDockerfile(), GO_ONLY, isGoSource(), isJavaScriptSource(), SIGNS, isJavaSource(), SIGNS (+15 more)
 
-### Community 222 - "resultSchema"
-Cohesion: 0.17
-Nodes (15): AppsSchema, AppStateSchema, claudeActivityChannel, claudeAppsChannel, claudeConnectionChannel, clearClaudeActivityChannel, connectClaudeAppChannel, ConnectionStateSchema (+7 more)
+### Community 222 - "filesSubject.ts"
+Cohesion: 0.19
+Nodes (14): isStoreName(), plannedCopies(), STORE_NAMES, TRAVELLING_FILES, KEY_FILES, NOT_STORES, STORES, Copy (+6 more)
 
-### Community 223 - "AppIcon.vue"
-Cohesion: 0.09
-Nodes (19): daysLeft(), days, isMenuOpen, isSnippet, props, discard(), emit, props (+11 more)
+### Community 223 - "Tabs/storeSubject.ts"
+Cohesion: 0.15
+Nodes (17): desk, FILE(), pair(), Actions, ACTIONS, deskOver(), deskWith(), Disk (+9 more)
 
-### Community 224 - "defineChannel.ts"
-Cohesion: 0.13
-Nodes (15): decryptTextChannel, decryptTextRawChannel, KeyTextSchema, DigestsSchema, HexSchema, encryptTextChannel, HashedFileSchema, hashFileChannel (+7 more)
+### Community 224 - "useModalLayer.ts"
+Cohesion: 0.18
+Nodes (12): useViewerKeys(), Ends, endsOf(), isBeforeFirst(), tabStopsIn(), trapTab(), wrapTarget(), useFocusReturn() (+4 more)
 
 ### Community 225 - "Cli/index.ts"
-Cohesion: 0.12
-Nodes (21): handoffText(), parseLaunch(), CliPorts, promptService(), startCli(), installShimRoute(), removeShimRoute(), isForeign() (+13 more)
+Cohesion: 0.10
+Nodes (26): entriesIn(), namesFrom(), Help, helpText(), indentedText(), usageText(), endingIn(), OwnFile (+18 more)
 
 ### Community 226 - "TabSnapshot"
 Cohesion: 0.13
 Nodes (24): firstLineOf(), firstNamed(), hasPath(), hasTypedText(), isPasted(), nameOf(), pastedTitle(), tabTitle() (+16 more)
 
-### Community 227 - "cliCommands.ts"
-Cohesion: 0.08
-Nodes (26): CLI_COMMANDS, CliCommand, CliRow, filesOf(), LAUNCHES, pathsOf(), CliComparing, CliComparison (+18 more)
+### Community 227 - "openRouteFor.ts"
+Cohesion: 0.04
+Nodes (61): CliComparing, CliComparison, CliTabs, compareFromCli(), isPresent(), refuse(), SIDES, FIELD_CHECKS (+53 more)
 
 ### Community 228 - "pageSteps.ts"
 Cohesion: 0.11
@@ -1599,53 +1606,57 @@ Nodes (37): Security model, AppConnectService / ClaudeAppsGateway (Connect from 
 Cohesion: 0.05
 Nodes (36): PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD, jobs, mutate, target, name, runs-on, steps, strategy (+28 more)
 
-### Community 231 - "plannedMiddle.ts"
-Cohesion: 0.13
-Nodes (24): AlignmentBudget, AlignmentPart, DiffPart, RegionPart, SamePart, anchorPairs(), bucketAt(), Cursor (+16 more)
+### Community 231 - "diffDigests.ts"
+Cohesion: 0.12
+Nodes (31): AlignmentBudget, AlignmentPart, DiffPart, RegionPart, Run, SamePart, anchorPairs(), bucketAt() (+23 more)
 
 ### Community 232 - "Tests Characterisation Settings"
-Cohesion: 0.16
-Nodes (23): advertisedShortcuts(), backgroundOf(), keysFor(), NOT_IN_MENUS, TIDE, byteSize(), clampHistoryWidth(), collect() (+15 more)
+Cohesion: 0.12
+Nodes (29): EDITOR_THEME_TOKENS, clampHistoryWidth(), HISTORY_MIN_WIDTH, HISTORY_WIDTH, historyWidthOf(), widthIn(), advertisedShortcuts(), backgroundOf() (+21 more)
 
 ### Community 233 - "editedFields.ts"
+Cohesion: 0.13
+Nodes (20): historyWith(), Derived, derivedFrom(), Deriving, isDetectionAsked(), effectiveLanguage(), sentenceCaseName(), formatTagFor() (+12 more)
+
+### Community 234 - "mainModules.ts"
+Cohesion: 0.03
+Nodes (113): editMenu(), MAC_EDITING, documentRows(), fileMenu(), Send, SEPARATOR, transferRows(), Help (+105 more)
+
+### Community 235 - "SettingToggle.vue"
+Cohesion: 0.17
+Nodes (10): props, { status, isBusy, error, toggle }, GitTool, GitToolStatus, GitToolSwitch, useGitToolSwitch(), emit, isBoxChecked (+2 more)
+
+### Community 236 - "SpreadsheetGrid.vue"
+Cohesion: 0.12
+Nodes (25): cellText(), plainText(), cellClass(), cellsOf(), columnClass(), columnIndex(), columnLabel(), emit (+17 more)
+
+### Community 237 - "DomainError"
 Cohesion: 0.11
-Nodes (23): historyWith(), Derived, derivedFrom(), Deriving, isDetectionAsked(), effectiveLanguage(), sentenceCaseName(), formatTagFor() (+15 more)
-
-### Community 234 - "electron"
-Cohesion: 0.04
-Nodes (79): electron, appMenuPortsOf(), isPage(), Page, windowOf(), editMenu(), MAC_EDITING, documentRows() (+71 more)
-
-### Community 235 - "useShortcutFilter.test.ts"
-Cohesion: 0.23
-Nodes (10): isMatch(), ListedShortcutGroup, matchingShortcutGroups(), ShortcutFilter, useShortcutFilter(), GROUPS, shown(), Desk (+2 more)
-
-### Community 236 - "Spreadsheet/renderer.ts"
-Cohesion: 0.09
-Nodes (40): metaOf(), sheetOf(), WireMeta, cellLine(), cellLines(), cellRef(), Cells, changeRegister() (+32 more)
-
-### Community 237 - "Mail/lenderSubject.ts"
-Cohesion: 0.10
-Nodes (26): LegacyMail, BANNED_MAILTO_PARAMS, hasAddressee(), hasBannedParam(), hasControl(), isEmptyAllowed(), isSafeMailtoUrl(), mailtoUrlOf() (+18 more)
+Nodes (18): KeyNameError, TrustStoreUnreadableError, DomainError, restores, electron, Fields, identityUnavailable(), loadLender() (+10 more)
 
 ### Community 238 - "Tests Characterisation Comparison"
 Cohesion: 0.08
 Nodes (20): Run, ASKING_PAGE, exportAnswer(), Fields, fieldsOf(), Gate, Listener, newScript() (+12 more)
 
-### Community 240 - "Tests rules"
-Cohesion: 0.11
-Nodes (19): mutatorReturnsNothing, MUTATOR_PREFIXES, eslint@^10.16.0, eslint, ASYNC_PURE, SYNC_IO, RETURNS, BARE (+11 more)
+### Community 239 - "Claude/lenderSubject.ts"
+Cohesion: 0.15
+Nodes (14): Asked, ClaudeLender, closeLender(), Fields, loadLender(), newFolder(), newHome(), openWindow() (+6 more)
+
+### Community 240 - "ruleTesters.ts"
+Cohesion: 0.09
+Nodes (24): channelAnswersResult, isNamed(), isResultProperty(), responseOf(), classRoleSuffix, singleExport, NOT_RESULT, options (+16 more)
 
 ### Community 241 - "rolePairs.ts"
 Cohesion: 0.14
 Nodes (28): failures, contrast(), luminance(), DG_KEYS, diagramStatusFailures(), distancesOf(), pairsOf(), printWorst() (+20 more)
 
 ### Community 242 - "curlArgs.ts"
-Cohesion: 0.17
-Nodes (20): argsOf(), BLANKS, COMMANDS, commandsIn(), commandsOf(), curlArgs(), doubleQuoted(), endedBy() (+12 more)
+Cohesion: 0.15
+Nodes (21): argsOf(), BLANKS, COMMANDS, commandsIn(), commandsOf(), curlArgs(), doubleQuoted(), endedBy() (+13 more)
 
 ### Community 243 - "OnboardingStore.ts"
 Cohesion: 0.10
-Nodes (33): Library, TourOutcome, Progress, progressOf(), storedOnboarding(), settledReleases(), broughtBackTips(), endedTours() (+25 more)
+Nodes (34): TourOutcome, progressOf(), storedOnboarding(), SAMPLE_LINE, broughtBackTips(), isTipDue(), knewTip(), localDay() (+26 more)
 
 ### Community 244 - "package.json"
 Cohesion: 0.06
@@ -1659,33 +1670,33 @@ Nodes (26): alphaOf(), composite(), contrastRatio(), groundOf(), isOpaque(), isP
 Cohesion: 0.14
 Nodes (19): numberedTabs(), recyclableTab(), isDrawn(), LiveDocument, stripTabs(), hasContent(), isText(), isBlank() (+11 more)
 
-### Community 247 - "tipActions.ts"
-Cohesion: 0.20
-Nodes (12): isTipDue(), knewTip(), localDay(), twoDigits(), presentedTips(), Fields, textOf(), textsOf() (+4 more)
+### Community 247 - "Language/detectSnippetLanguage.ts"
+Cohesion: 0.18
+Nodes (14): detectSnippetLanguage(), isJson(), LanguageProbes, leadingLanguage(), proseLanguage(), signedLanguage(), textOf(), isMarkdownProse() (+6 more)
 
 ### Community 248 - "Tabs Renderer"
 Cohesion: 0.07
 Nodes (40): canAddTab(), MAX_LIVE_CHARS, tabsCost(), Identified, nearestStaying(), nextActiveIdAfterClosing(), TabMenuAction, tabsClosedBy() (+32 more)
 
-### Community 249 - "TagSection.test.ts"
-Cohesion: 0.14
-Nodes (16): TagEntry, TagNode, Edges, isComponent(), LONG, mountLong(), mountSection(), NESTED (+8 more)
+### Community 249 - "TagTree.vue"
+Cohesion: 0.07
+Nodes (38): Branch, branchColor(), favorites, props, sections, settings, special(), untagged (+30 more)
 
 ### Community 250 - "Tests Characterisation Tabs"
 Cohesion: 0.10
-Nodes (32): costing(), fileAt(), fileTab(), streamedTab(), tabHolding(), textOf(), THREE, adjacentTabId() (+24 more)
+Nodes (31): costing(), fileAt(), fileTab(), streamedTab(), tabHolding(), textOf(), THREE, adjacentTabId() (+23 more)
 
 ### Community 251 - "Tests Characterisation TextTools"
 Cohesion: 0.10
 Nodes (27): ABC, folder, asked, ChecksumOutcome, checksumOutcome(), CryptOutcome, cryptOutcome(), decryptText() (+19 more)
 
 ### Community 252 - "mcpSmoke.ts"
-Cohesion: 0.08
-Nodes (20): dev, profile, quiet, ROOT, seed(), seededMark, seedOnce(), VITE (+12 more)
+Cohesion: 0.14
+Nodes (11): answers, args, child, env, [exe = '', appDir], fail(), noise, profile (+3 more)
 
 ### Community 253 - "Design render"
-Cohesion: 0.09
-Nodes (24): addBell(), anaRevoked(), BELL_LIST(), CARD(), clear(), closeSettings(), dialogHtml(), DIALOGS (+16 more)
+Cohesion: 0.10
+Nodes (22): addBell(), anaRevoked(), BELL_LIST(), CARD(), clear(), closeSettings(), dialogHtml(), DIALOGS (+14 more)
 
 ### Community 254 - "Scripts lib"
 Cohesion: 0.10
@@ -1695,25 +1706,25 @@ Nodes (23): BASELINE, BaselineSchema, COPY_ROOTS, eslintStdout(), failOnScriptCo
 Cohesion: 0.10
 Nodes (26): errorLines(), EXECUTABLES, firstFrame(), isCounted(), LogBlock, logBlocks(), loggedErrors(), missingChannels() (+18 more)
 
-### Community 256 - "EditorTextSetting.vue"
-Cohesion: 0.11
-Nodes (18): fontStack(), isEditorFont(), emit, installed, pickedFamily, PREVIEW, previewFace, props (+10 more)
+### Community 256 - "editActions.ts"
+Cohesion: 0.16
+Nodes (13): Placing, DIFF_GROUPS, Confirmations, confirmations(), editActions(), Naming, naming(), Placing (+5 more)
 
-### Community 257 - "TrustKeyChannel.ts"
-Cohesion: 0.15
-Nodes (10): exportTextChannel, textWithin(), backupConfigChannel, backupConfigToChannel, passphraseField, restoreConfigChannel, trustKeyChannel, isJsonWithin() (+2 more)
+### Community 257 - "Runner/lenderSubject.ts"
+Cohesion: 0.16
+Nodes (15): PLAIN, SECRET, Asked, closeLender(), Fields, loadLender(), newHome(), openWindow() (+7 more)
 
 ### Community 258 - "EncryptDecryptDialog.vue"
-Cohesion: 0.07
-Nodes (27): Apply, FileDrop, readDropped(), readOf(), textOf(), useFileTextDrop(), openedFileDraft(), useSnippetFileDrop() (+19 more)
+Cohesion: 0.08
+Nodes (17): copyOutput(), crypt, direction, directions, input, isHoldingInput, { onDropFile }, settings (+9 more)
 
 ### Community 259 - "Eslint-rules config"
 Cohesion: 0.08
 Nodes (25): CAST_ALLOWLIST, CastAllowance, NAMING_CONVENTION, PLAIN, QUESTION, CAST_ALLOWANCES, PARSER_OPTIONS, RAW_EDITOR_CLICK (+17 more)
 
 ### Community 260 - "Cli Infrastructure"
-Cohesion: 0.10
-Nodes (17): Term, Stream, termOf(), Streams, bytesOf(), TerminalReaderGateway, Reader, TerminalIo (+9 more)
+Cohesion: 0.12
+Nodes (14): termOf(), Streams, bytesOf(), TerminalReaderGateway, TerminalIo, terminalIo(), answerTo(), CTRL_C (+6 more)
 
 ### Community 261 - "makeXlsx.ts"
 Cohesion: 0.13
@@ -1724,28 +1735,28 @@ Cohesion: 0.20
 Nodes (9): loadedSource(), relativeSpecifiers(), ROOT, seedPayload(), seedReport, snapshot, SRC, unresolvableImports() (+1 more)
 
 ### Community 263 - "Cli Domain"
-Cohesion: 0.12
-Nodes (25): Command, Side, Throwaway, Launch, endingIn(), OwnFile, ownFileOf(), parseBackup() (+17 more)
+Cohesion: 0.15
+Nodes (21): Command, Side, Throwaway, Launch, parseBackup(), parseCompare(), Asked, backup() (+13 more)
 
-### Community 264 - "frameReader.ts"
-Cohesion: 0.04
-Nodes (61): FRAME_LIMITS, BufferBudget, bufferBudget(), connectionOver(), frameDeadline(), onceOver(), RawSocket, connectTo() (+53 more)
+### Community 264 - "Sockets.test.ts"
+Cohesion: 0.07
+Nodes (32): connectionOver(), frameDeadline(), onceOver(), RawSocket, connectTo(), connectToPeer(), ACK, ANA (+24 more)
 
 ### Community 265 - "useComposeSheet.ts"
-Cohesion: 0.14
-Nodes (21): ComposeLanguages, ComposeLibrary, draftSaver(), Saving, HandoffPorts, LauncherLibrary, LauncherPorts, Draft (+13 more)
+Cohesion: 0.15
+Nodes (20): ComposeLanguages, ComposeLibrary, draftSaver(), Saving, HandoffPorts, LauncherLibrary, LauncherPorts, Draft (+12 more)
 
-### Community 266 - "RotateKeyDialog.vue"
-Cohesion: 0.24
-Nodes (8): destroy(), isBusy, isDestroyConfirmed, props, refresh(), replacedBy, retired, rotate()
+### Community 266 - "useShareStore.ts"
+Cohesion: 0.06
+Nodes (35): store, shell, store, sent, store, vault, store, store (+27 more)
 
 ### Community 267 - "Draft"
-Cohesion: 0.18
-Nodes (13): Draft, isDraft(), TEXTS, discardDraft(), DRAFT_FILE_NAME, DRAFT_PREFIX, isOwnDraftPath(), removeQuietly() (+5 more)
+Cohesion: 0.16
+Nodes (15): Draft, isDraft(), TEXTS, discardDraft(), DRAFT_FILE_NAME, DRAFT_PREFIX, isOwnDraftPath(), removeQuietly() (+7 more)
 
 ### Community 268 - "appTray.ts"
-Cohesion: 0.16
-Nodes (17): actionsOf(), ClosingWindow, destroyTray(), exit(), held, install(), markQuitting(), TrayHandlers (+9 more)
+Cohesion: 0.14
+Nodes (19): actionsOf(), ClosingWindow, destroyTray(), exit(), held, install(), markQuitting(), TrayHandlers (+11 more)
 
 ### Community 269 - "Specs 2026-12-10-typescript-migration"
 Cohesion: 0.09
@@ -1757,7 +1768,7 @@ Nodes (11): props, tip, Box, pixels(), shiftOf(), tooltipStyle(), listenersOf(),
 
 ### Community 271 - "answerRegion.ts"
 Cohesion: 0.14
-Nodes (26): anchorRange(), Answering, Placed, reanchor(), Decoration, Drawing, EditorRange, isPointRange() (+18 more)
+Nodes (28): linesFor(), anchorRange(), Answering, answering(), answerRegion(), Placed, reanchor(), Decoration (+20 more)
 
 ### Community 272 - ".github"
 Cohesion: 0.07
@@ -1772,20 +1783,20 @@ Cohesion: 0.12
 Nodes (25): createFixtures(), localSnippets(), SEED_TAG, addressOf(), MANY_KEYS, Person, SEED_KEY_PREFIX, seedRecipients() (+17 more)
 
 ### Community 275 - "Tests Characterisation Comparison"
-Cohesion: 0.10
-Nodes (15): fieldsOf(), LegacyAnswer, LegacyComparisonApi, legacyComparisonApi(), legacyServed(), Served, Asked, Desk (+7 more)
+Cohesion: 0.09
+Nodes (18): fieldsOf(), LegacyAnswer, LegacyComparisonApi, legacyComparisonApi(), legacyServed(), Served, apiAnswering(), FILE (+10 more)
 
 ### Community 276 - "TourLayer.test.ts"
 Cohesion: 0.10
-Nodes (30): Examples, Measure, Placement, placeStep(), Ring, ringsOf(), resolveSelector(), ScreenRect (+22 more)
+Nodes (31): Examples, Measure, Placement, placeStep(), Ring, ringsOf(), resolveSelector(), ScreenRect (+23 more)
 
 ### Community 277 - "sessionOf.ts"
 Cohesion: 0.14
 Nodes (24): cellsIn(), cellsOf(), lengthOf(), sideCost(), tabCost(), Identified, neighbourOf(), nextActiveId() (+16 more)
 
 ### Community 278 - "pairingSubject.ts"
-Cohesion: 0.06
-Nodes (48): Exchange, CODE_ALPHABET, CodeBoxes, codeBoxes(), CODE_LENGTH, normalizeCode(), codeFrom(), commitmentOf() (+40 more)
+Cohesion: 0.12
+Nodes (26): Adding, adding(), ANA, atConfirm(), BEN, CAT, codeOf(), connectOf() (+18 more)
 
 ### Community 279 - "Tests Characterisation QuickLook"
 Cohesion: 0.11
@@ -1811,13 +1822,13 @@ Nodes (17): Iteration 10: LAN, Iteration 15: Comparison, Iteration 17: QuickLook
 Cohesion: 0.13
 Nodes (12): Compiler flags in tsconfig.base.json, Gates (tools, compiler flags, type discipline, size, naming, ratchets), .githooks pre-commit and pre-push, Early-return and flat control flow rules (diffbro/prefer-guard-clause), Iteration 0: tooling and gates, no source changes, oxlint + eslint-plugin-oxlint, StrykerJS mutation testing, typescript 6.0.x (+4 more)
 
-### Community 285 - "singleExport.ts"
-Cohesion: 0.12
-Nodes (18): annotationOf(), constructorInjectsInterfaces, typeNameOf(), singleExport, SURFACES, COMPOSITES, isHandWritten(), noInferredDuplicate (+10 more)
+### Community 285 - "sealedEntries.ts"
+Cohesion: 0.19
+Nodes (15): diffEntry(), DiffSeed, fieldOf(), FORMAT_TAGS, formatTagOf(), isFavorite(), SealContext, SealedBox (+7 more)
 
 ### Community 286 - "routeSubject.ts"
-Cohesion: 0.06
-Nodes (41): Asked, ClaudeLender, closeLender(), Fields, loadLender(), newFolder(), newHome(), openWindow() (+33 more)
+Cohesion: 0.12
+Nodes (24): COMPARE, captureStderr(), cliPort(), closeRouting(), commandsSent(), eventsOf(), fakeHome(), Fields (+16 more)
 
 ### Community 287 - "Tests Characterisation Comparison"
 Cohesion: 0.11
@@ -1832,20 +1843,20 @@ Cohesion: 0.14
 Nodes (19): componentSheets, EXEMPT_FILES, globalSheets, root, sheetsIn(), violations, discoveredStyleDirs(), GLOBAL_STYLES_DIR (+11 more)
 
 ### Community 290 - "Snippets Domain"
-Cohesion: 0.14
-Nodes (19): sectionsShown, tree, buildTagTree(), isInside(), placingTags(), Scope, scopeOf(), finishedNodes() (+11 more)
+Cohesion: 0.10
+Nodes (29): sectionsShown, tree, isTagTooDeep(), MAX_TAG_DEPTH, scopeCounts(), scopesOf(), scopeOptions(), tagPath() (+21 more)
 
-### Community 291 - "ConflictsStore.ts"
-Cohesion: 0.17
-Nodes (13): cancelMergeChannel, conflictRowsChannel, ConflictRowSchema, endMergeWalkChannel, gitToolStatusChannel, MERGE_CHANNELS, openConflictChannel, OpenedConflictSchema (+5 more)
+### Community 291 - "createOpenRoute.ts"
+Cohesion: 0.23
+Nodes (15): NEW_TAB, OpenTab, OpenTarget, openWithTarget(), compareWithOpened(), createOpenRoute(), isBlocked(), isTabReady() (+7 more)
 
-### Community 292 - "Snippets/renderer.ts"
-Cohesion: 0.05
-Nodes (46): onDrag(), docLabel, isMasked, colorHex, DIFF_DRAG_TYPE, dragIdsFrom(), isId(), parsedIds() (+38 more)
+### Community 292 - "useSnippetDiffSync.ts"
+Cohesion: 0.15
+Nodes (15): SnippetSide, snippetSource(), Sourced, untitledName(), clockTime(), isoDate(), isoWeek(), TemplateToken (+7 more)
 
 ### Community 293 - "connectSubject.ts"
 Cohesion: 0.04
-Nodes (73): AppConnectPorts, AppConnectService, Connected, ConnectFault, statusOf(), Apps, AppState, ClaudeApps (+65 more)
+Nodes (73): AppConnectPorts, AppConnectService, Connected, ConnectFault, statusOf(), Apps, AppState, ConnectionPorts (+65 more)
 
 ### Community 294 - "ShortcutCapture.vue"
 Cohesion: 0.08
@@ -1855,25 +1866,25 @@ Nodes (30): isTaken(), Swap, Swapped, swapShortcut(), emit, { isCapturing, verdi
 Cohesion: 0.11
 Nodes (15): Holding, isInField(), SearchBand, useLauncherFocus(), focusOver(), LIBRARY, main, pick() (+7 more)
 
-### Community 296 - "diffLines.ts"
-Cohesion: 0.10
-Nodes (30): Differ, AppliedPatch, applyUnifiedDiff(), endedLike(), Matched, matchedHunk(), DiffEdit, DiffLine (+22 more)
+### Community 296 - "patchSubject.ts"
+Cohesion: 0.05
+Nodes (68): claudeServerOf(), Differ, differ(), Library, libraryOf(), Photographed, photographedComparison(), savedFields() (+60 more)
 
 ### Community 297 - "DiagramDiffViewer.vue"
-Cohesion: 0.11
-Nodes (21): changedOf(), edgeRows, hasRegister, isRegisterShown, nodeRows, pan, props, registerLabelKey (+13 more)
+Cohesion: 0.05
+Nodes (42): changedOf(), edgeRows, hasRegister, isRegisterShown, Marked, nodeRows, pan, props (+34 more)
 
-### Community 298 - "channels.ts"
-Cohesion: 0.09
-Nodes (26): backupsChannel, restoreBackupChannel, canCopyAsFileChannel, copyTextChannel, readTextChannel, demoFilesChannel, DemoFileSchema, fullScreenChannel (+18 more)
+### Community 298 - "z.ts"
+Cohesion: 0.03
+Nodes (163): zod, backupsChannel, pruneBackupsChannel, restoreBackupChannel, PRUNE_DAYS, AppsSchema, AppStateSchema, claudeActivityChannel (+155 more)
 
 ### Community 299 - "Tests Characterisation Tabs"
 Cohesion: 0.12
-Nodes (21): closedIds(), ITEMS, stripOf(), entryOf(), Fields, fillTabContent(), hasTabWriter(), Loose (+13 more)
+Nodes (22): closedIds(), ITEMS, stripOf(), entryOf(), Fields, fillTabContent(), hasTabWriter(), isOverflowing() (+14 more)
 
-### Community 300 - "sealingWorld.ts"
+### Community 300 - "ShareDiffDialog.vue"
 Cohesion: 0.04
-Nodes (56): Nearby, NearbyPeer, Recipient, close(), emailIt(), { isOffered, reachable, isEveryoneReachable, noteKey }, isPicking, makeFile() (+48 more)
+Nodes (51): Nearby, NearbyPeer, asked, askEmail(), askSend(), emit, isFileFirst, props (+43 more)
 
 ### Community 301 - "renovate.json"
 Cohesion: 0.08
@@ -1888,40 +1899,40 @@ Cohesion: 0.16
 Nodes (22): TypeScript migration module map, App shell module (63 files), Backup module (8 files), Claude module (26 files), Cli module (15 files), Clipboard module (6 files), Comparison module (101 files), ImageExport module (14 files) (+14 more)
 
 ### Community 304 - "diffWorkbench.ts"
-Cohesion: 0.02
-Nodes (90): monaco-editor, comparisonViewerDesk, store, diagramDesk, changeCursor(), diffEditor(), diffHearing(), diffWorkbench() (+82 more)
+Cohesion: 0.04
+Nodes (62): monaco-editor, changeCursor(), diffEditor(), diffHearing(), diffWorkbench(), Editor, EditorSide, EditorView (+54 more)
 
 ### Community 305 - "Clipboard Application"
-Cohesion: 0.14
-Nodes (18): DROP_EFFECT_COPY, FlavourSpec, freedesktopFlavours(), Layout, LAYOUTS, NOTHING, Paths, windowsFlavours() (+10 more)
+Cohesion: 0.10
+Nodes (25): DROP_EFFECT_COPY, fileFlavours(), FlavourSpec, freedesktopFlavours(), Layout, LAYOUTS, macFlavours(), NOTHING (+17 more)
 
-### Community 306 - "useNameComplete.ts"
-Cohesion: 0.16
-Nodes (17): collapseAtEnd(), isAcceptKey(), isCaretAt(), isInsertedByEditor(), isPlainKey(), KeyPress, NameComplete, NameCompleteOptions (+9 more)
+### Community 306 - "toolPorts.ts"
+Cohesion: 0.24
+Nodes (10): GitConfig, ToolPlace, ToolPorts, launcherPaths(), Machine, toolPorts(), executableBitsOf(), GIT() (+2 more)
 
 ### Community 307 - "StorageSettings.vue"
 Cohesion: 0.09
 Nodes (17): { dir, isDefault, refresh }, { isArmed, label: clearLabel, request: requestClear }, { isBusy, whileBusy }, props, { dir, isDefault }, { isBusy, whileBusy }, props, FolderPlace (+9 more)
 
-### Community 308 - "keptEntry.ts"
-Cohesion: 0.29
-Nodes (10): isVersion(), validHistory(), editedAt(), Fields, keptEntry(), NUMBERS, optionalFields(), shownName() (+2 more)
+### Community 308 - "libraryFrom.ts"
+Cohesion: 0.11
+Nodes (25): Superseded, MAX_SNIPPET_HISTORY, isVersion(), validHistory(), Version, Versioned, VersionRow, editedAt() (+17 more)
 
 ### Community 309 - "workerContract.ts"
-Cohesion: 0.12
-Nodes (19): electronEnv(), CleanPayload, CleanPayloadSchema, DiffSchema, FillPayload, FillPayloadSchema, RecipientSchema, SealedSpecSchema (+11 more)
+Cohesion: 0.13
+Nodes (18): electronEnv(), CleanPayload, CleanPayloadSchema, DiffSchema, FillPayload, FillPayloadSchema, RecipientSchema, SealedSpecSchema (+10 more)
 
 ### Community 310 - "route"
 Cohesion: 0.03
-Nodes (95): LegacyClaude, composeMain(), lentRoutes(), MainModules, MainPorts, shellRoutes(), syncRoutesOf(), LegacyAnswer (+87 more)
+Nodes (112): held, MENU_LOOK, MenuLook, composeMain(), lentRoutes(), MainModules, MainPorts, shellRoutes() (+104 more)
 
 ### Community 311 - "Tests Characterisation SharedUi"
-Cohesion: 0.12
-Nodes (21): bare(), mount(), mountNested(), mountWith(), FakeContext, fakeContext(), mounted, mountRain() (+13 more)
+Cohesion: 0.10
+Nodes (25): armedButton(), bare(), mount(), mountFor(), mountNested(), mountWith(), FakeContext, fakeContext() (+17 more)
 
 ### Community 312 - "MergeView.vue"
 Cohesion: 0.12
-Nodes (13): Modifier, Pressed, stepOfKey(), bindMergeKeys(), isInDialog(), TAKES, { create, reveal, take, takeAll, takes }, mergedPane (+5 more)
+Nodes (13): Modifier, Pressed, stepOfKey(), bindMergeKeys(), isInDialog(), { create, reveal, take, takeAll, takes }, mergedPane, oursPane (+5 more)
 
 ### Community 313 - "Eslint-rules support"
 Cohesion: 0.18
@@ -1937,19 +1948,19 @@ Nodes (25): nestMultiTag setting: list a multi-tag item once, nested A ▸ B, Li
 
 ### Community 316 - "DiffImageDialog.vue"
 Cohesion: 0.06
-Nodes (30): ImageClient, ALT_KEYS, { copied, flash }, isBusy, primary, props, SHOT_KEYS, TRUNCATED_KEYS (+22 more)
+Nodes (28): ALT_KEYS, { copied, flash }, isBusy, primary, props, SHOT_KEYS, TRUNCATED_KEYS, body (+20 more)
 
-### Community 317 - "LanguageRow.vue"
-Cohesion: 0.09
-Nodes (15): LANGUAGE_LABEL_KEYS, NativeDialogs, RunnerDialogsGateway, Translate, { draft, version, programs, canFindAgain, menu, submit, choose, findAgain, browse }, ERROR_KEYS, errorKey, field (+7 more)
+### Community 317 - "Language.ts"
+Cohesion: 0.08
+Nodes (18): LANGUAGE_LABEL_KEYS, LANGUAGE_ROWS, RUNNABLE_LANGUAGES, NativeDialogs, RunnerDialogsGateway, Translate, { draft, version, programs, canFindAgain, menu, submit, choose, findAgain, browse }, ERROR_KEYS (+10 more)
 
-### Community 318 - "VaultStore.ts"
-Cohesion: 0.05
-Nodes (49): store, keep(), Placing, VaultClient, DIFF_GROUPS, TTL_OPTIONS, Arrival, arrivalOf() (+41 more)
+### Community 318 - "sealActions.ts"
+Cohesion: 0.06
+Nodes (44): VaultClient, diffFormatTag(), extensionOf(), fileExtension(), FORMATS, nameOf(), TTL_OPTIONS, Arrival (+36 more)
 
 ### Community 319 - "launcherPorts.ts"
 Cohesion: 0.07
-Nodes (50): storedSetting(), composeLanguages, GROUP_OF, handoffPorts(), languageName(), launcherPortsOf(), launcherSources(), Library (+42 more)
+Nodes (48): storedSetting(), composeLanguages, GROUP_OF, handoffPorts(), languageName(), launcherPortsOf(), launcherSources(), Library (+40 more)
 
 ### Community 320 - "checkFolders.ts"
 Cohesion: 0.14
@@ -1964,20 +1975,20 @@ Cohesion: 0.11
 Nodes (23): LegacyApis, BAD_REQUEST, Box, Cipher, cipherApi(), DONE, Folder, folderApi() (+15 more)
 
 ### Community 323 - "MermaidViewerDialog.vue"
-Cohesion: 0.07
-Nodes (32): DIAGRAM_THEME_OPTIONS, backdrop, close(), CORNERS, DEFAULT_SIZE, diagramTheme, DiagramView, emit (+24 more)
+Cohesion: 0.10
+Nodes (20): DIAGRAM_THEME_OPTIONS, backdrop, close(), CORNERS, DEFAULT_SIZE, diagramTheme, DiagramView, emit (+12 more)
 
 ### Community 324 - "OfferInboxGateway"
-Cohesion: 0.14
-Nodes (11): Arrival, KeptOffer, jsonFile, AUTHENTICATED, bytesOf(), digestOf(), fieldsOf(), isKept() (+3 more)
+Cohesion: 0.11
+Nodes (14): Arrival, KeptOffer, jsonFile, AUTHENTICATED, bytesOf(), digestOf(), fieldsOf(), isKept() (+6 more)
 
 ### Community 325 - "checkArchitecture.ts"
 Cohesion: 0.14
 Nodes (17): { added, gone }, CRUISE_ARGS, CruiseSchema, findings, report, root, { summary }, boundaryFindings() (+9 more)
 
 ### Community 326 - "MergeStore.ts"
-Cohesion: 0.16
-Nodes (17): MergeClient, hasMixedEndings(), Sides, Region, ConflictsStorePorts, Ending, Working, MergeState (+9 more)
+Cohesion: 0.14
+Nodes (19): hasMixedEndings(), sidesFromConflicts(), Sides, Region, Ending, ending(), Working, working() (+11 more)
 
 ### Community 327 - "anchorSplit.ts"
 Cohesion: 0.28
@@ -2016,15 +2027,15 @@ Cohesion: 0.10
 Nodes (6): collapse(), CORNER, GLYPH, ONLY, SEAM, STATES
 
 ### Community 336 - "Tests Characterisation SharedUi"
-Cohesion: 0.12
-Nodes (17): FindKeys, isOwnTarget(), useSnippetFindKeys(), FindAction, findKeyAction(), FindPress, hasFindModifier(), letterOf() (+9 more)
+Cohesion: 0.19
+Nodes (11): FindAction, findKeyAction(), FindPress, hasFindModifier(), letterOf(), MAC, OTHERS, mac() (+3 more)
 
-### Community 337 - "bannedVocabulary.ts"
+### Community 337 - "libraryEntries.ts"
 Cohesion: 0.18
-Nodes (17): bannedFileOf(), bannedVocabulary, bannedWordOf(), DECLARING_NODES, isExemptMember(), isOwningType(), isTooShort(), ownerNameOf() (+9 more)
+Nodes (15): buildDiffs(), buildSnippets(), diffBinding(), DiffRecord, formatTag(), Seal, snippetBinding(), snippetEntry() (+7 more)
 
-### Community 338 - "Scroller.ts"
-Cohesion: 0.25
+### Community 338 - "ImageExport/renderer.ts"
+Cohesion: 0.26
 Nodes (12): Band, diffPaneScroller(), elementScroller(), hiddenScreens(), firstBand(), paneScroller(), Pane, PaneSelection (+4 more)
 
 ### Community 339 - "Scripts lib"
@@ -2040,20 +2051,20 @@ Cohesion: 0.17
 Nodes (14): fieldNamesOf(), Fields, Listener, newScript(), newSigner(), openSnippetFiles(), Script, Signer (+6 more)
 
 ### Community 342 - "Clipboard Application"
-Cohesion: 0.15
-Nodes (15): clipboardFilePaths(), FlavourSource, guardedRead(), NOTHING, PathSource, Read, SOURCES, fileUrlToPath() (+7 more)
+Cohesion: 0.11
+Nodes (18): clipboardFilePaths(), FlavourSource, guardedRead(), NOTHING, PathSource, Read, SOURCES, fileUrlToPath() (+10 more)
 
 ### Community 343 - "Tests Characterisation Clipboard"
-Cohesion: 0.10
-Nodes (16): fileFlavours(), WIN_CLIP_PATH_ENV, Command, SCRIPT, windowsFileDropListCommand(), decodeCommand(), MAC_BPLIST, MAC_PATHS (+8 more)
+Cohesion: 0.11
+Nodes (13): WIN_CLIP_PATH_ENV, Command, SCRIPT, windowsFileDropListCommand(), decodeCommand(), MAC_BPLIST, MAC_PATHS, NOTHING (+5 more)
 
-### Community 344 - "useLauncher.ts"
-Cohesion: 0.08
-Nodes (38): ConvertTool, Launcher, Acting, Actions, launcherActions(), sheetStarters(), launcherTools(), Choosing (+30 more)
+### Community 344 - "launcherActions.ts"
+Cohesion: 0.12
+Nodes (21): ConvertTool, Actions, launcherActions(), sheetStarters(), Choosing, openTool(), rowChooser(), Opening (+13 more)
 
 ### Community 345 - "SheetDiff.ts"
-Cohesion: 0.03
-Nodes (91): ColumnPairing, headerColumn(), headerColumns(), headerPairing(), headerRowAt(), isUsableHeader(), Label, labelsAt() (+83 more)
+Cohesion: 0.05
+Nodes (66): metaOf(), sheetOf(), WireMeta, SideSource, ColumnPairing, headerColumn(), headerColumns(), headerPairing() (+58 more)
 
 ### Community 346 - "useTagScopeSearch.ts"
 Cohesion: 0.16
@@ -2067,9 +2078,9 @@ Nodes (21): compilerOptions, composite, declaration, emitDeclarationOnly, exactO
 Cohesion: 0.15
 Nodes (17): bgrRow(), Bitmap, encodeBmp(), stampHeader(), capture(), Job, JOBS, render() (+9 more)
 
-### Community 349 - "diffDigests.ts"
-Cohesion: 0.21
-Nodes (12): absorbRun(), endOf(), mergedDiff(), mergedSame(), Run, AlignmentLimits, countOf(), diffDigests() (+4 more)
+### Community 349 - "absorbRun.ts"
+Cohesion: 0.36
+Nodes (5): absorbRun(), endOf(), mergedDiff(), mergedSame(), runsOf()
 
 ### Community 350 - "Scripts lib"
 Cohesion: 0.19
@@ -2104,32 +2115,32 @@ Cohesion: 0.31
 Nodes (8): CopiedFile, FileContent, LegacyClipboardApi, legacyClipboardApi(), answering(), apiOver(), refusing(), Sent
 
 ### Community 358 - "useSectionRows.ts"
-Cohesion: 0.15
-Nodes (18): alone(), Run, runsOf(), Shown, WindowedRow, windowedRows(), Held, Holding (+10 more)
+Cohesion: 0.08
+Nodes (32): alone(), Run, runsOf(), Shown, WindowedRow, windowedRows(), RowViewport, scrollBoxOf() (+24 more)
 
-### Community 359 - "SnippetNameHint.vue"
-Cohesion: 0.09
-Nodes (25): untitledName(), Clock, clockTime(), expandTemplates(), hasTemplate(), isoDate(), isoWeek(), presetFills() (+17 more)
+### Community 359 - "useSnippetRowActions.ts"
+Cohesion: 0.07
+Nodes (34): fills, BLANK_PATTERN, canFill(), Clock, expandTemplates(), fillTemplate(), fillVars(), hasTemplate() (+26 more)
 
-### Community 360 - "patchSubject.ts"
-Cohesion: 0.03
-Nodes (59): FormatBanner, bothMessage(), clauseOf(), faultClause(), kindLabel(), labelOf(), mergeFormatBanner(), Shown (+51 more)
+### Community 360 - "viewReaders.ts"
+Cohesion: 0.05
+Nodes (24): FormatBanner, bothMessage(), clauseOf(), faultClause(), kindLabel(), labelOf(), mergeFormatBanner(), Shown (+16 more)
 
 ### Community 361 - "useTagFit.ts"
-Cohesion: 0.12
-Nodes (18): fittingTagCount(), widthUsed(), TagRoom, props, { shown, more }, tagRoomOf(), widthOf(), fittedCount() (+10 more)
+Cohesion: 0.14
+Nodes (16): fittingTagCount(), widthUsed(), TagRoom, TAGS_BEFORE_MORE, props, { shown, more }, tagRoomOf(), widthOf() (+8 more)
 
 ### Community 362 - "Shared Ui"
 Cohesion: 0.12
-Nodes (16): emit, { open, toggle, onKeydown, backdrop }, BackdropClose, PressEvent, useBackdropClose(), onClick(), onPointerDown(), KeyPress (+8 more)
+Nodes (15): emit, { open, toggle, onKeydown, backdrop }, BackdropClose, PressEvent, useBackdropClose(), onClick(), onPointerDown(), KeyPress (+7 more)
 
 ### Community 363 - "Tests Characterisation RendererShell"
 Cohesion: 0.12
 Nodes (20): built, isRowList(), MenuNode, OS_ROLES, viewLabels(), viewRows(), buildMenus(), MenuEntry (+12 more)
 
 ### Community 364 - "setUpMonaco.ts"
-Cohesion: 0.23
-Nodes (12): MonacoWorkers, registerLanguages(), Setup, setUpMonaco(), ShellGrammar, takenKeys(), warmLanguages(), WorkerClass (+4 more)
+Cohesion: 0.10
+Nodes (18): KeyRule, MonacoSetupApi, MonacoWorkers, registerLanguages(), Setup, setUpMonaco(), ShellGrammar, takenKeys() (+10 more)
 
 ### Community 365 - "diffDiagrams.ts"
 Cohesion: 0.19
@@ -2140,24 +2151,24 @@ Cohesion: 0.15
 Nodes (15): adderResult(), BASE_NEARBY, BASE_PEOPLE, fp(), lanOn(), NEARBY, notice(), online() (+7 more)
 
 ### Community 367 - "startVault"
-Cohesion: 0.05
-Nodes (34): StoreFiles, BACKED_UP, parsedOrNull(), settingsOf(), StoreService, Copy, isStoreName(), Move (+26 more)
+Cohesion: 0.12
+Nodes (12): StoreFiles, StorageFolderService, BACKED_UP, parsedOrNull(), settingsOf(), StoreService, startVault(), folderRoutes() (+4 more)
 
 ### Community 368 - "keyWorld.ts"
-Cohesion: 0.06
-Nodes (34): fingerprint, label, props, sendKey(), SharingStore, clearSearch(), emit, ownQuery (+26 more)
+Cohesion: 0.04
+Nodes (48): PendingKey, Dialog, nameField(), OFFERED, openDialog(), rename(), ANA, BEN (+40 more)
 
 ### Community 369 - "useMergePaneSizes.ts"
-Cohesion: 0.20
-Nodes (14): dividerAt(), gridColumns(), track(), MIN_PANE, readableSplit(), Drag, dragFrom(), Edge (+6 more)
+Cohesion: 0.18
+Nodes (15): dividerAt(), MIN_PANE, readableSplit(), Drag, dragFrom(), Edge, fieldOf(), keptSplit() (+7 more)
 
-### Community 370 - "Sharing/Renderer/offerActions.ts"
-Cohesion: 0.09
-Nodes (27): keyNameNotice(), groupedFingerprint(), grouped, props, Answer, closeOnHandout(), EMAIL_REFUSALS, Handing (+19 more)
+### Community 370 - "LauncherFilesGateway"
+Cohesion: 0.17
+Nodes (5): LauncherFiles, isOwn(), LauncherFilesGateway, gateway(), world
 
 ### Community 371 - "quickLookRoutes.ts"
-Cohesion: 0.25
-Nodes (8): fitQuickLookChannel, SIDE, hideQuickLookChannel, openInMainChannel, pointQuickLookChannel, QUICK_LOOK_CHANNELS, setQuickLookShortcutChannel, toggleQuickLookChannel
+Cohesion: 0.19
+Nodes (13): QuickLookWindowPorts, fitQuickLookChannel, hideQuickLookChannel, openInMainChannel, pointQuickLookChannel, QUICK_LOOK_CHANNELS, setQuickLookShortcutChannel, toggleQuickLookChannel (+5 more)
 
 ### Community 372 - "Sharing/glueSubject.ts"
 Cohesion: 0.07
@@ -2179,33 +2190,33 @@ Nodes (14): Snippet bar and quieter details (spec), Base64 partial decode of mix
 Cohesion: 0.13
 Nodes (9): Checkpoint: limits and vocabulary review (2026-12-11), Class design lint rules (no-inheritance, no-public-mutable-field, constructor-injects-interfaces, no-new-in-application), eslint-plugin-diffbro (in-repo eslint-rules/), Iteration 2: pilot (Spreadsheet), diffbro naming/* rules, Path-anchored guards re-point checklist, Risks table, Size, complexity and shape caps for .ts (+1 more)
 
-### Community 377 - "Desktop"
-Cohesion: 0.09
-Nodes (8): FolderPorts, Desktop, Question, Keychain, StorageFolder, Translate, VaultPorts, World
+### Community 377 - "FolderPorts.ts"
+Cohesion: 0.18
+Nodes (4): FolderPorts, StorageFolder, Translate, World
 
 ### Community 378 - "parseSnippetFlags.ts"
-Cohesion: 0.14
-Nodes (20): isInteractiveFlag(), isPathWord(), isSwitch(), launchWords(), OpenWith, openWithOf(), parseCreate(), create() (+12 more)
+Cohesion: 0.22
+Nodes (13): isInteractiveFlag(), parseCreate(), create(), faultOf(), flagOf(), FLAGS, Given, givenOf() (+5 more)
 
 ### Community 379 - "monacoSubject.ts"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (17): fakeMonaco, HTML_MODES, MONACO_RECORD, MonacoRecord, resetMonacoRecord(), grammar(), ruleFor(), KNOWN (+9 more)
 
-### Community 380 - "useDiagramDiff.ts"
-Cohesion: 0.14
-Nodes (12): AFTER, BEFORE, Compared, comparedPartsOf(), drawInto(), Model, pictureOf(), sideOf() (+4 more)
+### Community 380 - "GitToolService.test.ts"
+Cohesion: 0.21
+Nodes (10): LAUNCHER_MARK, mergeLauncherScript(), shQuote(), configOutput(), EDITS, gitOver(), PLACE, Settings (+2 more)
 
 ### Community 381 - "Shared Ui"
 Cohesion: 0.22
 Nodes (11): ACTION_ICONS, CONTENT_ICONS, FORMAT_ICONS, CircleShape, Coordinate, IconShape, LineShape, PathShape (+3 more)
 
 ### Community 382 - "KeyboardShortcutsDialog.vue"
-Cohesion: 0.16
-Nodes (14): ListedShortcut, GROUPS, ShortcutGroup, shortcutGroups(), emit, groups, heldStyle, listed (+6 more)
+Cohesion: 0.10
+Nodes (24): isMatch(), ListedShortcut, ListedShortcutGroup, matchingShortcutGroups(), GROUPS, ShortcutGroup, shortcutGroups(), emit (+16 more)
 
 ### Community 383 - "package.json"
-Cohesion: 0.12
-Nodes (13): dependencies, chardet@^2.2.0, dompurify@^3.5.1, fflate@^0.8.4, @intlify/core@^11.4.27, pinia@^2.3.1, saxen@^11.2.0, vue@^3.5.47 (+5 more)
+Cohesion: 0.11
+Nodes (15): dependencies, chardet@^2.2.0, dompurify@^3.5.1, fflate@^0.8.4, @intlify/core@^11.4.27, pinia@^2.3.1, saxen@^11.2.0, vue@^3.5.47 (+7 more)
 
 ### Community 384 - "Scripts lib"
 Cohesion: 0.16
@@ -2213,7 +2224,7 @@ Nodes (13): [path = 'flake.json'], COUNTED, flakeMarkdown(), flakeTally(), Repor
 
 ### Community 385 - "LanSessionService.ts"
 Cohesion: 0.05
-Nodes (36): Check, Closed, FrameRouterService, Handler, isShownDifferently(), LanSessionService, presenceOf(), routedThrough() (+28 more)
+Nodes (33): FrameRouterService, isShownDifferently(), LanSessionService, presenceOf(), routedThrough(), sightingLine(), Listener, Presence (+25 more)
 
 ### Community 386 - "Specs 2026-08-04-onboarding-tour"
 Cohesion: 0.20
@@ -2235,25 +2246,25 @@ Nodes (12): Glyph-margin take chevrons, Open defect: marker-shaped lines parsed 
 Cohesion: 0.17
 Nodes (13): One-row snippet head aligned with sidebar bands, Second-file prompt "Compare with <previous file>?", Show in folder reveals the encrypted store file (STORE_NAMES allowlist), Spec: Pinned tools, hover that reads, Show in folder, one-file open, one tool window, Tool keeps last input for the session; click outside closes, Grouped menus (Import, Export, Copy, Display, Zoom submenus; Terminal into Help), check:i18n label guard (labelRules: Title Case, retired synonyms), Spec: One vocabulary for labels, and grouped menus (+5 more)
 
-### Community 391 - "useRowViewport.test.ts"
-Cohesion: 0.15
-Nodes (14): RowViewport, scrollBoxOf(), SCROLLING, followBox(), tokenPx(), useRowViewport(), Section, Arranged (+6 more)
-
-### Community 392 - "presentOf"
-Cohesion: 0.06
-Nodes (37): openMenu(), openMenu(), openMenu(), diagramTheme, emit, paper, props, root (+29 more)
-
-### Community 393 - "QuickLookConvert.vue"
-Cohesion: 0.16
-Nodes (15): emit, headHue, headIcon, onChord(), { onKeydown: onPanelKeys }, PANEL_ICONS, panelEl, props (+7 more)
-
-### Community 394 - "clampMenu"
+### Community 391 - "Onboarding/composablesSubject.ts"
 Cohesion: 0.17
-Nodes (12): AnchorBox, clampMenu(), placeInside(), Placing, placeByAnchor(), Placing, placeAtAnchor(), TagManaging (+4 more)
+Nodes (12): hasSize(), isInWindow(), measureTarget(), measureTarget(), ReleaseOfferView, Ring, TipShowMeView, TourStepView (+4 more)
 
-### Community 395 - "vertical-tabs.render.mjs"
-Cohesion: 0.17
-Nodes (16): hoverTab(), MORE, newTab(), openEverything(), openPair(), openSnippet(), OPTIONS, PAIRS (+8 more)
+### Community 392 - "TrustedKeyRow.vue"
+Cohesion: 0.07
+Nodes (29): bitsOf(), identiconCells(), ROWS, cells, props, emit, pressKey(), props (+21 more)
+
+### Community 393 - "jsonPath.ts"
+Cohesion: 0.29
+Nodes (13): childrenOf(), elementAt(), everyDepth(), follow(), isArrayNode(), isRecord(), jsonPath(), ownChild() (+5 more)
+
+### Community 394 - "TagManagePopover.vue"
+Cohesion: 0.11
+Nodes (20): applyRename(), color, emit, exportTag(), field, panel, place(), props (+12 more)
+
+### Community 395 - "parseMarkdown.ts"
+Cohesion: 0.22
+Nodes (10): depthsOf(), Drafts, isNestedList(), orderedStart(), parseMarkdown(), quoteLines(), serializeMarkdown(), blocks (+2 more)
 
 ### Community 396 - "useResizable.ts"
 Cohesion: 0.19
@@ -2267,29 +2278,29 @@ Nodes (25): files, found, keys, known, root, targetOf(), KNOWN_STRAY_INTERFACES,
 Cohesion: 0.09
 Nodes (26): keyTextOf(), lanLent, runFile, Readers, ReadersSchema, SEALING_INPUTS, Signer, Signers (+18 more)
 
-### Community 399 - "useMonacoInput.ts"
-Cohesion: 0.13
-Nodes (17): container, content, language, props, applyTransform(), Editing, editingOf(), Editor (+9 more)
+### Community 399 - "MonacoInput.ts"
+Cohesion: 0.09
+Nodes (27): Decisions, container, content, language, props, applyTransform(), Editing, editingOf() (+19 more)
 
 ### Community 400 - "Tests Characterisation SharedUi"
-Cohesion: 0.13
-Nodes (11): storedField(), storedWidth(), storedWidth(), clampSidebarWidth(), HISTORY_WIDTH, SIDEBAR_MAX, SIDEBAR_MIN, SIDEBAR_W (+3 more)
+Cohesion: 0.14
+Nodes (10): storedField(), storedWidth(), storedWidth(), clampSidebarWidth(), HISTORY_WIDTH, SIDEBAR_MAX, SIDEBAR_MIN, SIDEBAR_W (+2 more)
 
 ### Community 401 - "Tests Characterisation SharedUi"
 Cohesion: 0.15
 Nodes (16): BarRow, ToolbarOverflow, useToolbarOverflow(), Bar, bar(), boxedDiv(), boxOf(), mounted (+8 more)
 
 ### Community 402 - "CliSettings.test.ts"
-Cohesion: 0.06
-Nodes (32): Telling, CommandEntry, COMMANDS, Help, helpText(), indentedText(), usageText(), Translate (+24 more)
+Cohesion: 0.12
+Nodes (12): Changed, client, Gate, newGate(), NOTHING(), Refusal, Removed, Settings (+4 more)
 
 ### Community 403 - "Docs sealed-diff-journey"
 Cohesion: 0.22
 Nodes (10): How a sealed diff travels, DiffShareService, Filename is the SHA-256 ciphertext digest, keyRotation.spec.ts e2e guard, MAX_TTL_MS one-week expiry cap, No replay protection by design (expiry ceiling is the replay window), Opening gates (renamed, not-for-you, tampered, unknown-signer, bad-signature, expired), openSealedWith (current identity first, then retired) (+2 more)
 
 ### Community 404 - "Eslint-rules config"
-Cohesion: 0.14
-Nodes (15): CONFIG, NO_JAVASCRIPT, SYNC_SAFE_STORAGE, componentConfig, environmentConfig, NODE_AND_BROWSER, HTML_SINK_MESSAGE, HTML_SINKS (+7 more)
+Cohesion: 0.16
+Nodes (13): CONFIG, NO_JAVASCRIPT, SYNC_SAFE_STORAGE, componentConfig, environmentConfig, NODE_AND_BROWSER, HTML_SINK_MESSAGE, HTML_SINKS (+5 more)
 
 ### Community 405 - ".github"
 Cohesion: 0.11
@@ -2315,25 +2326,25 @@ Nodes (13): Menu strip on Windows and Linux, gear on macOS (spec), macOS toolbar
 Cohesion: 0.10
 Nodes (15): Inline Languages row (path field, version, found-programs chevron), User-coloured row: 8% wash and coloured well, no bar, DialogShell four named sizes (small, medium, large, huge), Design audit II: eleven findings (spec), D1: Next / Previous Change (F7, Shift+F7) with status bar position, D10: an off language shows only its switch, D2: row context menu lists the row's actions in words, D7: Keyboard shortcuts dialog large, two columns, filter (+7 more)
 
-### Community 411 - "MonacoInput.ts"
-Cohesion: 0.23
-Nodes (9): detectIndent(), Editor, EDITOR_OPTIONS, Editor, setEditorLanguage(), IndentStyle, indentStyleFor(), TABS (+1 more)
+### Community 411 - "Desktop"
+Cohesion: 0.17
+Nodes (4): Desktop, Question, Keychain, VaultPorts
 
-### Community 412 - "sessionSubject.ts"
-Cohesion: 0.04
-Nodes (71): ADDRESSES, openedWire(), OTHER, own(), SELF, theirs(), Discovery, failedDiscovery() (+63 more)
+### Community 412 - "Packets.test.ts"
+Cohesion: 0.07
+Nodes (44): ADDRESSES, openedWire(), OTHER, own(), SELF, theirs(), Discovery, failedDiscovery() (+36 more)
 
 ### Community 413 - "Tests Characterisation Merge"
-Cohesion: 0.21
-Nodes (17): Decoration, DecorationPart, decorationPart(), endOf(), fakeEditor(), linesOf(), offsetOf(), positionAt() (+9 more)
+Cohesion: 0.20
+Nodes (17): DecorationPart, decorationPart(), endOf(), fakeEditor(), linesOf(), offsetOf(), positionAt(), Range (+9 more)
 
-### Community 414 - "RestoredConfig.test.ts"
-Cohesion: 0.09
-Nodes (22): identityFault(), VAULT_LIMITS, vettedConfig(), ana, anaKey, Fields, Lender, Listener (+14 more)
+### Community 414 - "sharingLent.ts"
+Cohesion: 0.08
+Nodes (25): HalfSchema, isKeptIdentity(), KeptIdentity, KeptIdentitySchema, isPublicKey(), PublicKey, PublicKeySchema, Removed (+17 more)
 
 ### Community 415 - "Tests Characterisation Tabs"
-Cohesion: 0.11
-Nodes (18): isBlank(), isSnippetTab(), MAX_TABS, Snapshot, stripTabs(), tabLabel(), desk, FILE() (+10 more)
+Cohesion: 0.14
+Nodes (12): isBlank(), isSnippetTab(), MAX_TABS, Snapshot, stripTabs(), tabLabel(), desk, FILE() (+4 more)
 
 ### Community 416 - "Tests e2e toolFill.ts"
 Cohesion: 0.21
@@ -2348,8 +2359,8 @@ Cohesion: 0.29
 Nodes (6): Flag conflicts with recorded decisions, Spec: Compare text without its order (draft), Three readings: sorted, multiset, moved-block, specs/ conventions, Landing it: PR with agent review before human, One spec, one branch (undated branch name)
 
 ### Community 419 - "Diagrams.test.ts"
-Cohesion: 0.18
-Nodes (15): CHAIN, chainWith(), edge(), faultOf(), focusedIds(), graphOf(), markedNode(), node() (+7 more)
+Cohesion: 0.15
+Nodes (17): CHAIN, chainWith(), edge(), faultOf(), focusedIds(), graphOf(), markedNode(), node() (+9 more)
 
 ### Community 420 - "colour.ts"
 Cohesion: 0.28
@@ -2372,36 +2383,36 @@ Cohesion: 0.19
 Nodes (14): AppUpdatedNotice with guarded Restart (useAppUpdated), Bundle version check on window focus (bundleVersion, app:updated), Spec: Restart onto the new build after brew upgrade, Cask uninstall quit: stanza (homebrewCask), Compare with... flow from a snippet, SnippetEditorDialog and SnippetHistoryDialog retired, Identicon from public fingerprint, Keys rail item and Keys panel (TrustedKeyRow reuse) (+6 more)
 
 ### Community 425 - "edgeDiffs.ts"
-Cohesion: 0.24
-Nodes (14): BIG_LEFT, BIG_MMD_AFTER, BIG_MMD_BEFORE, BIG_RIGHT, CSV_AFTER, CSV_BEFORE, key(), lines() (+6 more)
+Cohesion: 0.22
+Nodes (15): BIG_LEFT, BIG_MMD_AFTER, BIG_MMD_BEFORE, BIG_RIGHT, CSV_AFTER, CSV_BEFORE, key(), lines() (+7 more)
 
 ### Community 426 - "ActionMenu.vue"
 Cohesion: 0.17
 Nodes (12): close(), emit, menu, openAt, pick(), toggle(), trigger, MenuAction (+4 more)
 
-### Community 427 - "LAN/renderer.ts"
-Cohesion: 0.15
-Nodes (10): store, store, isUpdateNeeded(), name, props, count, place, props (+2 more)
-
-### Community 428 - "HomePanel.vue"
+### Community 427 - "SnippetEditorActions.vue"
 Cohesion: 0.04
-Nodes (58): cappedDays(), { deleteItem }, HomeEntry, changedAt(), homeEntryTile(), KIND_KEY, homeEntryWords(), hasPins (+50 more)
+Nodes (52): accept(), review, store, tabs, activeTabId, store, tabs, store (+44 more)
 
-### Community 429 - "errorLogRoutes.ts"
-Cohesion: 0.26
-Nodes (8): chooseLogFolderChannel, clearLogChannel, ERROR_LOG_CHANNELS, logErrorChannel, logFolderChannel, readLogChannel, resetLogFolderChannel, revealLogChannel
+### Community 428 - "homeRecent.ts"
+Cohesion: 0.05
+Nodes (50): cappedDays(), { deleteItem }, HomeEntry, changedAt(), homeEntryTile(), KIND_KEY, homeEntryWords(), listed (+42 more)
 
-### Community 430 - "Tests Characterisation Clipboard"
+### Community 429 - "MarkdownParser"
 Cohesion: 0.22
-Nodes (11): launchedOn(), posixOnly, relaunch(), stageDir(), stageDirs(), becomePlatform(), launchApp(), legacyMain() (+3 more)
+Nodes (5): entryOf(), isParagraphEnd(), isSpecial(), MarkdownParser, parse()
+
+### Community 430 - "idleLegacyMain"
+Cohesion: 0.22
+Nodes (7): idleLegacyMain(), legacyMain(), armed, Heard, Ready, LegacyMain, legacyMain()
 
 ### Community 431 - "Tests diffStress.test.ts"
 Cohesion: 0.17
 Nodes (10): cellXml(), indices(), isStressRun, Measured, numberedLines(), rowXml(), sheetXml(), VERDICTS (+2 more)
 
-### Community 432 - "bundleRefusal.ts"
-Cohesion: 0.28
-Nodes (14): bundleRefusal(), colorRefusal(), Fields, isAbsent(), isRecord(), isTextWithin(), Limits, Refusal (+6 more)
+### Community 432 - "matchingNames"
+Cohesion: 0.24
+Nodes (9): completionFor(), sharedLength(), matchingNames(), textOf(), NAMES, completeLine(), completionFor(), indexableNames() (+1 more)
 
 ### Community 433 - "Specs 2026-10-23-sidebar-workspace"
 Cohesion: 0.22
@@ -2412,20 +2423,20 @@ Cohesion: 0.36
 Nodes (7): LegacyAppMenuApi, legacyAppMenuApi(), SendSync, versionOf(), apiOver(), Over, Sent
 
 ### Community 436 - "Scrollers.test.ts"
-Cohesion: 0.16
-Nodes (13): diffPanes(), hiddenOf(), LivePane, paneWith(), Region, regionOf(), diffScroller(), elementScroller() (+5 more)
+Cohesion: 0.17
+Nodes (12): diffPanes(), hiddenOf(), LivePane, paneWith(), Region, regionOf(), diffScroller(), elementScroller() (+4 more)
 
-### Community 437 - "libraryWorld.ts"
-Cohesion: 0.10
-Nodes (23): fills, canFill(), fillVars(), Copying, copying(), Linking, linking(), Row (+15 more)
+### Community 437 - "CliSettings.vue"
+Cohesion: 0.19
+Nodes (12): Changed, error, ERROR_KEYS, install(), isBusy, props, refresh(), Refusal (+4 more)
 
 ### Community 438 - "structureSubject.ts"
-Cohesion: 0.03
-Nodes (93): yaml@^2.9.1, yaml, Loaded, Side, structuredFormatOf(), structurePair(), structureReaders, StructureChange (+85 more)
+Cohesion: 0.04
+Nodes (70): yaml@^2.9.1, yaml, Loaded, Side, structuredFormatOf(), structurePair(), structureReaders, StructureChange (+62 more)
 
-### Community 439 - "Tests Characterisation Sharing"
-Cohesion: 0.14
-Nodes (6): ANA, BEN, CYRUS, KEYS, pressOf(), Picker
+### Community 439 - "Rects.test.ts"
+Cohesion: 0.15
+Nodes (9): MAX_PREVIEW_HEIGHT, MAX_CAPTURE_SIDE, MAX_PREVIEW_HEIGHT, MAX_STITCH_HEIGHT, MAX_STITCH_PIXELS, MIN_CAPTURE_SIDE, pngSize(), previewSize() (+1 more)
 
 ### Community 440 - ".github"
 Cohesion: 0.20
@@ -2444,16 +2455,16 @@ Cohesion: 0.18
 Nodes (9): Tag shelf drag grip (useTagShelfResize writes tagShelfRows), onboardingPersist migration of started profiles to seen, Spec: Ask before the tour, cut it to what still teaches, TourConsentDialog (replaces ContinueTourDialog), Snippet categories migrate() and categories bundle removed, Plain-JSON key import and diffbro-key/1 dropped, Spec: Remove backward-compatibility code, Settings/UI state migrations removed (localStorage, shortcut, tag shelf, onboarding) (+1 more)
 
 ### Community 444 - "useSidebarResize.ts"
-Cohesion: 0.28
-Nodes (8): EdgeDragging, PointerAt, EdgeDrag, useEdgeDrag(), useSidebarResize(), clampSidebarWidth(), sidebarWidthOf(), SIDEBAR_WIDTH_RANGE
+Cohesion: 0.26
+Nodes (9): EdgeDragging, PointerAt, EdgeDrag, useEdgeDrag(), useSidebarResize(), clampSidebarWidth(), sidebarWidthOf(), SIDEBAR_WIDTH_RANGE (+1 more)
 
-### Community 445 - "SnippetPassphraseDialog.test.ts"
-Cohesion: 0.15
-Nodes (11): EMPTY_BUNDLE, exportSnippets, fields(), importSnippets, Mounted, notice(), opening(), Pending (+3 more)
+### Community 445 - "sweptLeftovers.ts"
+Cohesion: 0.28
+Nodes (8): LEFTOVER_PREFIX, LEFTOVER_TTL_MS, isRemoved(), isStaleFolder(), namesIn(), sweptLeftovers(), faults, world
 
 ### Community 446 - "Tests Characterisation SharedUi"
-Cohesion: 0.23
-Nodes (9): Marked, MarkupField, useTextareaMarkup(), Marked, TextareaLike, useTextareaMarkup(), FakeTextarea, Harness (+1 more)
+Cohesion: 0.33
+Nodes (7): useTextareaMarkup(), Marked, TextareaLike, useTextareaMarkup(), FakeTextarea, Harness, harness()
 
 ### Community 448 - "Design render"
 Cohesion: 0.21
@@ -2471,41 +2482,41 @@ Nodes (10): Claude Code connect via execFile claude mcp add --scope user, claude
 Cohesion: 0.36
 Nodes (6): groupOfPage(), pageToShow(), SettingsGroup, SettingsPage, Group, GROUPS
 
-### Community 452 - "Argv.test.ts"
-Cohesion: 0.17
-Nodes (14): commandOf(), DEV, inCwd(), NOTHING, PACKAGED, parse(), snippet(), WINDOWS (+6 more)
+### Community 452 - "openWithOf.ts"
+Cohesion: 0.27
+Nodes (9): isPathWord(), isSwitch(), launchWords(), OpenWith, openWithOf(), isHelpAsked(), snippetTail(), stringsOf() (+1 more)
 
 ### Community 453 - "sealText"
-Cohesion: 0.11
-Nodes (19): CipherService, Cipher, Box, openText(), sealText(), VaultStore, cipherChannels(), scriptedMain() (+11 more)
+Cohesion: 0.10
+Nodes (21): seedContext(), CipherService, Cipher, Box, openText(), sealText(), pending, props (+13 more)
 
 ### Community 454 - "RunBuilder"
-Cohesion: 0.33
+Cohesion: 0.29
 Nodes (4): lcsParts(), take(), RunBuilder, REGION
 
 ### Community 455 - "ConflictsDialog.vue"
 Cohesion: 0.14
 Nodes (10): icon, ICONS, isAnswerable, props, canResolve, ERROR_KEYS, errorKey, props (+2 more)
 
-### Community 456 - "Vault/index.ts"
+### Community 456 - "cryptSubject.ts"
 Cohesion: 0.05
-Nodes (63): isSecretSnippet(), storedTextChannel, costFrom(), isPowerOfTwo(), isWholeWithin(), partsOf(), entriesOf(), isSecretEntry() (+55 more)
+Nodes (62): isSecretSnippet(), costFrom(), isPowerOfTwo(), isWholeWithin(), partsOf(), entriesOf(), isSecretEntry(), KEY_BYTES (+54 more)
 
-### Community 457 - "ShareKeyDialog.vue"
-Cohesion: 0.15
-Nodes (11): contact, fingerprint, handOut(), isBusy, isNameTouched, isRefused, label, nameInput (+3 more)
+### Community 457 - "diffBinding"
+Cohesion: 0.19
+Nodes (10): diffBinding(), openedText(), Makers, Openers, sealedBox(), resealAs(), BOX, diff (+2 more)
 
 ### Community 458 - "oklab.ts"
 Cohesion: 0.33
 Nodes (10): clamp(), gamutChroma(), isInGamut(), Lab, oklabDistance(), oklabOf(), relight(), srgbOf() (+2 more)
 
-### Community 459 - "decodeText.ts"
-Cohesion: 0.26
-Nodes (9): chardet, decodeBuffer(), Decoded, decoderFor(), decodeText(), strictUtf8, utf8TextOf(), decodedAs() (+1 more)
+### Community 459 - "readersOver.ts"
+Cohesion: 0.21
+Nodes (11): chardet, decodeBuffer(), Decoded, decoderFor(), decodeText(), strictUtf8, utf8TextOf(), indexedLines() (+3 more)
 
-### Community 460 - "TagManagePopover.vue"
-Cohesion: 0.19
-Nodes (11): applyRename(), color, emit, exportTag(), field, panel, place(), props (+3 more)
+### Community 460 - "captureArea.ts"
+Cohesion: 0.29
+Nodes (8): captureArea(), fieldOf(), pixelsOf(), sizeOf(), spanWithin(), MAX_CAPTURE_SIDE, MIN_CAPTURE_SIDE, captureRect()
 
 ### Community 461 - "Tests Characterisation SharedUi"
 Cohesion: 0.19
@@ -2523,25 +2534,25 @@ Nodes (12): compilerOptions, allowImportingTsExtensions, lib, outDir, tsBuildInf
 Cohesion: 0.15
 Nodes (12): compilerOptions, allowImportingTsExtensions, lib, outDir, tsBuildInfoFile, types, exclude, extends (+4 more)
 
-### Community 465 - "reviewToken.ts"
-Cohesion: 0.31
-Nodes (9): AccessTokenSchema, appJwt(), base64Url(), currentRepo(), ErrorBodySchema, fetchGitHub(), InstallationSchema, main() (+1 more)
+### Community 465 - "SidebarSearch.test.ts"
+Cohesion: 0.20
+Nodes (7): box(), press(), Shown, showSearch(), Start, TAGS, type()
 
 ### Community 466 - "Docs release-checklist"
 Cohesion: 0.13
 Nodes (17): Claude module, Clipboard module, Stays out of the way (Windows notification area), Use with Claude, Copy content vs Copy as file, Staged file, The Claude switch is signed in main, Copy as file takes bytes, never a path (+9 more)
 
-### Community 467 - "affordances.spec.ts"
-Cohesion: 0.36
-Nodes (9): comparePasted(), fieldOf(), numberOf(), PrimaryPaint, primaryPaintOf(), Surface, surfaceOf(), surfaceScript() (+1 more)
+### Community 467 - "detectSnippetLanguage"
+Cohesion: 0.24
+Nodes (8): detectSnippetLanguage(), useDraftLanguage(), detect(), DOCKER_INSTRUCTIONS, expectAll(), HTML_TAGS, Samples, detectSnippetLanguage()
 
 ### Community 468 - "comparisonSurfaces.ts"
 Cohesion: 0.22
 Nodes (5): COMPARISON_SURFACES, diagramCurrentChange, gridCurrentChange, gridCurrentRow, Sides
 
 ### Community 469 - "Interfaces in files of their own"
-Cohesion: 0.25
-Nodes (7): Decisions, Implementation plan, Interfaces in files of their own, Problem, Scope, Solution, Validation
+Cohesion: 0.29
+Nodes (6): Implementation plan, Interfaces in files of their own, Problem, Scope, Solution, Validation
 
 ### Community 470 - "Scripts prReview"
 Cohesion: 0.30
@@ -2563,21 +2574,25 @@ Nodes (4): Auto-close oldest comparison spec (2026-08-08), TabEvictDialog.vue (c
 Cohesion: 0.32
 Nodes (11): Onboarding by doing: tours, daily tips, regrouped Settings (spec), Coach mark and target ring, Core tour: sample files, Save, find by search, Daily tips card and tipSchedule, Diagrams tour with shipped Mermaid v2 example, onboarding.json schema 2 (offerTours, tours, offer, version, known, tips), Release tour offer card, Draggable sample file chips (config-v1.json / config-v2.json) (+3 more)
 
+### Community 475 - "ClaudeAppRow.vue"
+Cohesion: 0.20
+Nodes (8): canConnect, isCurrent, props, STATUS_KEYS, statusKey, AppState, Row, rowFor()
+
 ### Community 476 - "Clipboard Application"
 Cohesion: 0.24
 Nodes (9): Extent, extentAt(), pathsFromBinaryPlist(), PlistString, runAt(), stringAt(), trailingExtent(), UNIT_BYTES (+1 more)
 
-### Community 477 - "276-library-rows-redesign.render.mjs"
-Cohesion: 0.23
-Nodes (7): FORMATS, PALETTE, seed(), seedStores(), CSS, ICON, KIND
+### Community 477 - "MenuList.test.ts"
+Cohesion: 0.24
+Nodes (6): emit, openSub, MenuRow, EXPORT, ROWS, SAVE
 
 ### Community 478 - "checkUnused.ts"
 Cohesion: 0.11
 Nodes (21): { added, gone }, baselineSource(), findings, prune(), report, root, KNIP_BASELINE, findingNames() (+13 more)
 
-### Community 479 - "domainTermInGlossary.ts"
-Cohesion: 0.21
-Nodes (10): classRoleSuffix, domainTermInGlossary, GlossaryOptions, termsIn(), wordsOf(), isRoleSuffix(), RoleSuffix, roleSuffixOf() (+2 more)
+### Community 479 - "stitchBitmaps.ts"
+Cohesion: 0.33
+Nodes (7): MAX_STITCH_HEIGHT, MAX_STITCH_PIXELS, hasWholeRows(), isHoldable(), joinedRows(), stackedHeight(), stitchBitmaps()
 
 ### Community 480 - "installNetworkKillSwitch.test.ts"
 Cohesion: 0.23
@@ -2587,9 +2602,9 @@ Nodes (8): answerOf(), expectFenced(), expectSilenced(), isRemote(), Listener, r
 Cohesion: 0.17
 Nodes (11): compilerOptions, allowImportingTsExtensions, composite, declaration, emitDeclarationOnly, lib, noEmit, types (+3 more)
 
-### Community 482 - "ToursSettings.vue"
-Cohesion: 0.21
-Nodes (7): TourRow, isBroughtBack, props, timer, OnboardingReaders, ROW, rowOf()
+### Community 482 - "OnboardingStore"
+Cohesion: 0.09
+Nodes (16): SAMPLE_NAMES, TourRow, cardTours, names, props, single, card, nextTours (+8 more)
 
 ### Community 483 - "tsconfig.e2e.json"
 Cohesion: 0.17
@@ -2607,9 +2622,9 @@ Nodes (11): compilerOptions, allowImportingTsExtensions, lib, outDir, tsBuildInf
 Cohesion: 0.18
 Nodes (11): path, type, x, y, dmg, background, contents, iconSize (+3 more)
 
-### Community 487 - "Tabs/width.spec.ts"
-Cohesion: 0.21
-Nodes (8): addTab(), FOUR, openPairs(), shapesOf(), SIX_NAMES, tabs(), TabShape, Widths
+### Community 487 - "gitConfig.ts"
+Cohesion: 0.33
+Nodes (5): gitConfig(), gitProgram(), GitSearch, hostGitProgram(), isRegularFile()
 
 ### Community 488 - "roleContract.ts"
 Cohesion: 0.25
@@ -2629,27 +2644,23 @@ Nodes (5): LegacyAnswer, LegacyTrayApi, legacyTrayApi(), answering(), Sent
 
 ### Community 492 - "startMcp.ts"
 Cohesion: 0.05
-Nodes (45): applyHeadlessSwitches(), chooseLaunch(), Launch, DEBUG_SWITCHES, isDebugLaunch(), separateDevProfile(), forwardMacLaunches(), inputOf() (+37 more)
+Nodes (45): applyHeadlessSwitches(), chooseLaunch(), Launch, DEBUG_SWITCHES, isDebugLaunch(), forwardMacLaunches(), inputOf(), Key (+37 more)
 
-### Community 493 - "Onboarding/renderer.ts"
-Cohesion: 0.10
-Nodes (21): Busy, releaseOffer(), DIFF_PANELS, Seen, Side, SAMPLE_LINE, SAMPLE_NAMES, Busy (+13 more)
+### Community 493 - "useDailyTipCard.ts"
+Cohesion: 0.31
+Nodes (6): Busy, isTipQuiet(), DialogDesk, busyOf(), useDailyTipCard(), watchFront()
 
 ### Community 494 - "legacyErrorLogApi.ts"
 Cohesion: 0.29
 Nodes (8): Failure, Folder, folderApi(), LegacyAnswer, LegacyErrorLogApi, legacyErrorLogApi(), answering(), Sent
 
-### Community 495 - "defineChannel"
-Cohesion: 0.16
-Nodes (14): appendImageSliceChannel, captureImageChannel, copyImageChannel, forgetImageChannel, freezeViewChannel, saveImageChannel, ShownPictureSchema, stitchImageChannel (+6 more)
+### Community 495 - "OnboardingPorts.ts"
+Cohesion: 0.42
+Nodes (4): DiagramExamples, OnboardingStoreState, RunningTour, TourSample
 
 ### Community 496 - "Documents.test.ts"
 Cohesion: 0.10
-Nodes (10): cell(), Dialect, JIRA, JIRA_FIXTURES, MARKDOWN, MARKDOWN_FIXTURES, Node, text() (+2 more)
-
-### Community 497 - "unionSource.ts"
-Cohesion: 0.29
-Nodes (8): diagramModel(), edgeLine(), Link, LINKS, nodeLine(), safeLabel(), SOLID, unionSource()
+Nodes (11): cell(), Dialect, JIRA, JIRA_FIXTURES, MARKDOWN, MARKDOWN_FIXTURES, Node, text() (+3 more)
 
 ### Community 498 - "Tests monacoEditor.ts"
 Cohesion: 0.20
@@ -2663,9 +2674,9 @@ Nodes (10): compilerOptions, allowImportingTsExtensions, lib, outDir, tsBuildInf
 Cohesion: 0.18
 Nodes (10): compilerOptions, lib, outDir, tsBuildInfoFile, types, extends, files, include (+2 more)
 
-### Community 501 - "WindowApi/LAN/lanApi.ts"
-Cohesion: 0.25
-Nodes (9): Calls, Events, lanApi(), lanCalls(), lanEvents(), Listen, Told, EVENT_CHANNELS (+1 more)
+### Community 501 - "editorThemeOf.ts"
+Cohesion: 0.36
+Nodes (7): EditorTheme, PAINT, channel(), doubleDigits(), fromChannels(), fromHex(), hexOf()
 
 ### Community 502 - "Specs 2026-08-02-compare-snippets"
 Cohesion: 0.43
@@ -2684,20 +2695,20 @@ Cohesion: 0.29
 Nodes (6): Run a snippet with a local PHP or Python (spec), Docked run output console under the editor, Run up to line N from the gutter play button, run:start / run:stop / run:output IPC flow, Per-language Stop after minutes (run:setStopAfter), Snippet binding v2 holds the secret flag
 
 ### Community 506 - "graphOf.ts"
-Cohesion: 0.40
-Nodes (7): edgeOf(), fieldOf(), graphOf(), nodeOf(), parsedGraph(), semanticId(), textOf()
+Cohesion: 0.14
+Nodes (13): diagramModel(), Graph, GraphEdge, edgeOf(), fieldOf(), graphOf(), nodeOf(), parsedGraph() (+5 more)
 
 ### Community 507 - "App WindowApi"
 Cohesion: 0.29
 Nodes (8): BAD_REQUEST, LegacyAnswer, LegacyBackupApi, legacyBackupApi(), Listed, answering(), apiOver(), Sent
 
 ### Community 508 - "composePreload.ts"
-Cohesion: 0.17
-Nodes (14): composePreload(), LegacyPresentationApi, legacyPresentationApi(), LegacyAnswer, LegacyQuickLookApi, legacyQuickLookApi(), channelApi(), apiAnswering() (+6 more)
+Cohesion: 0.10
+Nodes (23): CHANNEL_NAMES, CHANNELS, composePreload(), Calls, Events, lanApi(), lanCalls(), lanEvents() (+15 more)
 
 ### Community 509 - "App WindowApi"
-Cohesion: 0.31
-Nodes (8): Answer, blobOf(), Decrypted, decryptedOf(), LegacyTextToolsApi, legacyTextToolsApi(), apiAnswering(), Sent
+Cohesion: 0.27
+Nodes (9): legacyApis(), Answer, blobOf(), Decrypted, decryptedOf(), LegacyTextToolsApi, legacyTextToolsApi(), apiAnswering() (+1 more)
 
 ### Community 510 - "lib/releaseVerified.ts"
 Cohesion: 0.21
@@ -2707,25 +2718,21 @@ Nodes (15): CheckRun, checkRunOf(), checkRunsOf(), hasKey(), ReleaseVerdict, rel
 Cohesion: 0.38
 Nodes (4): installVertical(), giveIcons(), head(), host()
 
-### Community 512 - "registerJiraLanguage.ts"
+### Community 512 - "StorageFolderGateway.ts"
 Cohesion: 0.33
-Nodes (4): CONFIGURATION, MonacoApi, MonacoLanguages, TOKENS
+Nodes (3): recordedFolder(), StorageFolderGateway, gateway()
 
 ### Community 513 - "dialogSurfaces.ts"
 Cohesion: 0.11
 Nodes (18): backupDialog(), closeBackup(), cryptSwitch, DIALOG_SURFACES, dialogButtonRow, imageExportPending, openBackup(), openWithPrompt (+10 more)
 
-### Community 514 - "TagSection.vue"
-Cohesion: 0.20
-Nodes (10): canManage, children, emit, head, isOpen, label, { lines, holding }, manageFrom() (+2 more)
+### Community 514 - "PasteInput.test.ts"
+Cohesion: 0.28
+Nodes (6): column(), dropOn(), mountPaste(), Read, readingApi(), Shown
 
 ### Community 515 - "themeSweep/launcher.ts"
 Cohesion: 0.73
 Nodes (5): isLauncherShown(), launcherPage(), summonAfresh(), waitForLauncher(), callApi()
-
-### Community 516 - "TagTree.vue"
-Cohesion: 0.24
-Nodes (9): Branch, branchColor(), favorites, props, sections, settings, special(), untagged (+1 more)
 
 ### Community 517 - "electron-builder.yml"
 Cohesion: 0.22
@@ -2751,17 +2758,17 @@ Nodes (7): .btn-count chip lifted to ui.css, Header row scan in alignColumns (MA
 Cohesion: 0.20
 Nodes (7): Frontend audit fixes (spec), cachedPorts over the comparison store's adapter and semantic ports, followEditorText / followEditorTheme with disposable effect scopes, Lazy Monaco chunk (monacoReady, warmMonaco, editorViews, lazyDialogs), Renderer minified with hidden source maps, useModalLayer: one capture listener, only the top layer hears Escape, Vault countdown clock (useVaultClock, countdownDelay)
 
-### Community 523 - "RunRegistryService"
-Cohesion: 0.15
-Nodes (10): Audience, RunRegistryService, RunService, harness(), runsOver(), PHP, request, service() (+2 more)
+### Community 523 - "RunService.ts"
+Cohesion: 0.10
+Nodes (19): Audience, RunPorts, RunRegistryService, RunRequest, RunAnswer, RunService, StartRefusal, CURL_ERROR_KEYS (+11 more)
 
 ### Community 524 - "playShutter.ts"
 Cohesion: 0.33
 Nodes (8): SHUTTER, ShutterClick, audioFor(), noiseBurst(), platformAudio(), playShutter(), scheduleClick(), ShutterRequest
 
-### Community 525 - "legacyApis"
-Cohesion: 0.36
-Nodes (6): legacyApis(), DemoFile, LegacyOnboardingApi, legacyOnboardingApi(), apiAnswering(), PAIR
+### Community 525 - "legacyOnboardingApi.test.ts"
+Cohesion: 0.43
+Nodes (5): DemoFile, LegacyOnboardingApi, legacyOnboardingApi(), apiAnswering(), PAIR
 
 ### Community 526 - "RowReorder.test.ts"
 Cohesion: 0.21
@@ -2783,9 +2790,13 @@ Nodes (5): escapeOf(), EscapePress, HoverReveal, useHoverReveal(), useHoverRevea
 Cohesion: 0.40
 Nodes (3): CONFIGURATION, INFRASTRUCTURE_PACKAGES, wrappedPackages
 
-### Community 533 - "ArmedAction.test.ts"
-Cohesion: 0.50
-Nodes (3): armedButton(), ArmedAction, useArmedAction()
+### Community 531 - "AppDialogs.vue"
+Cohesion: 0.02
+Nodes (62): Answer, sideOf(), useOpenWithStore, usePasteToCompareStore, useImageExportStore, revealStore(), emit, { entries, pick } (+54 more)
+
+### Community 533 - "KeyboardShortcutsDialog.test.ts"
+Cohesion: 0.28
+Nodes (5): Dialog, filterBy(), filterOf(), openDialog(), pressEscape()
 
 ### Community 534 - "electron-builder.yml"
 Cohesion: 0.25
@@ -2803,17 +2814,21 @@ Nodes (6): AddTrustedKeyDialog source variant (From your clipboard), Trusted key
 Cohesion: 0.36
 Nodes (6): Dropped file opens a new snippet tab; Format confirms on saved snippets, Snippet Format button and Discard all proposals (spec), Discard all Claude proposals with confirmation and Undo, Format type select beside a Format button (.btn-select), Starting format type (formatType: language, else content look, else JSON), useSnippetFormat composable
 
-### Community 540 - "filenamesPlist"
+### Community 539 - "ToolBase64.test.ts"
+Cohesion: 0.25
+Nodes (4): accepting(), copied, mountPanel(), Panel
+
+### Community 540 - "registerVectors.ts"
 Cohesion: 0.36
-Nodes (6): macFlavours(), ESCAPES, escapeXml(), filenamesPlist(), filenamesPlist(), entryOf()
+Nodes (4): invocation(), registerVectors(), TOOL_NAME, Defaults
 
 ### Community 541 - "ModuleApi"
 Cohesion: 0.27
 Nodes (9): ModuleApi, Answer, LegacyHandoff, legacyHandoff(), LegacyMailApi, legacyMailApi(), LegacyRequest, apiAnswering() (+1 more)
 
-### Community 542 - "DiagramDiffViewer.test.ts"
-Cohesion: 0.20
-Nodes (6): AFTER, BEFORE, GRAPHS, Model, Modelling, ORIGIN
+### Community 542 - "openCamera"
+Cohesion: 0.25
+Nodes (7): PANE, STRIP, newStudio(), openCamera(), pictureAnswer(), refusalOf(), savedAnswer()
 
 ### Community 543 - "eslintFence.test.ts"
 Cohesion: 0.24
@@ -2831,9 +2846,9 @@ Nodes (17): e2eFiles, missing, root, sources, strays, APP_SIDES, AREA_ROOTS, fol
 Cohesion: 0.29
 Nodes (6): ADAPTERS, answerOf(), Asked, Bridge, held, isBridge()
 
-### Community 547 - "InstallShimChannel.ts"
-Cohesion: 0.39
-Nodes (4): installShimChannel, removeShimChannel, ShimErrorSchema, shimStatusChannel
+### Community 547 - "LauncherFooter.test.ts"
+Cohesion: 0.52
+Nodes (6): ALL_KEYS, crumbOf(), footerOf(), hintsOf(), languageName(), textOf()
 
 ### Community 548 - ".github"
 Cohesion: 0.29
@@ -2868,12 +2883,12 @@ Cohesion: 0.06
 Nodes (35): isOverflowing(), widthOf(), Drag, startTabDrag(), Mounted, mounted, TabContent, InlineEditState (+27 more)
 
 ### Community 556 - "Clipboard/renderer.ts"
-Cohesion: 0.24
-Nodes (9): fileStem(), patchFileName(), extensionFor(), EXTENSIONS, SnippetFile, SnippetFileError, SnippetSource, SNIPPET_FILE_ERROR_KEYS (+1 more)
+Cohesion: 0.26
+Nodes (9): fileStem(), patchFileName(), extensionFor(), EXTENSIONS, SnippetFile, snippetFile(), SnippetFileError, SnippetSource (+1 more)
 
-### Community 557 - "HISTORY_WIDTH"
-Cohesion: 0.42
-Nodes (5): clampHistoryWidth(), HISTORY_MIN_WIDTH, HISTORY_WIDTH, historyWidthOf(), widthIn()
+### Community 557 - "OutletPort.ts"
+Cohesion: 0.80
+Nodes (3): Exported, Left, OutletPort
 
 ### Community 558 - "workspace.spec.ts"
 Cohesion: 0.28
@@ -2891,9 +2906,9 @@ Nodes (6): nsis, allowToChangeInstallationDirectory, installerHeader, installerS
 Cohesion: 0.60
 Nodes (4): .count-chip moved to ui.css inked --text, Spec: Window bottom edge and Mine/Received as a header, Theme sweep outline and shadow channels; sweep repaired, useDiffRows shared filter for both sections and counts
 
-### Community 562 - "SpreadsheetGrid.test.ts"
-Cohesion: 0.33
-Nodes (7): bodyRows(), gridOf(), GridProps, rowClasses(), SHEET, shownGrid(), textsOf()
+### Community 562 - "SnippetFindKeys.test.ts"
+Cohesion: 0.50
+Nodes (3): listening, setup(), useSnippetFindKeys()
 
 ### Community 563 - "TagTree.test.ts"
 Cohesion: 0.16
@@ -2931,13 +2946,9 @@ Nodes (4): CustomAttributes, vue, ComponentCustomProps, HTMLAttributes
 Cohesion: 0.43
 Nodes (7): noInheritance, isAbstractRoot(), isAbstractRootInScope(), isAbstractRootTyped(), isRootHeritage(), isRootParent(), resolvedSymbolOf()
 
-### Community 572 - "backupArchive.ts"
-Cohesion: 0.29
-Nodes (5): Archive, BACKUP_ARCHIVE, held, lentArchive, unstarted
-
-### Community 573 - "CopyAsFileChannel.ts"
-Cohesion: 0.29
-Nodes (4): pruneBackupsChannel, PRUNE_DAYS, copyAsFileChannel, COPY_FILE_ERRORS
+### Community 572 - "largeLibrary.spec.ts"
+Cohesion: 0.60
+Nodes (4): box(), middleOf(), rows(), seedLibrary()
 
 ### Community 574 - "electron-builder.yml"
 Cohesion: 0.50
@@ -2947,57 +2958,33 @@ Nodes (4): linux, artifactName, category, target
 Cohesion: 0.50
 Nodes (4): GH_TOKEN, TAP_REPO, TAP_TOKEN, env
 
-### Community 576 - "DiagramChangeRegister.vue"
-Cohesion: 0.29
-Nodes (6): CLASSES, formerOf(), labels, MARKS, nameOf(), props
-
 ### Community 577 - "CommandPalette.vue"
-Cohesion: 0.03
-Nodes (60): activate(), bar, close(), isPackaged, look, menus, { onKeydown, windowListeners }, openId (+52 more)
+Cohesion: 0.10
+Nodes (25): choose(), close(), commands, input, isFiltered, isTools, links, { onKeydown } (+17 more)
 
 ### Community 578 - "Scripts e2e-displays"
 Cohesion: 0.83
 Nodes (3): default_workers(), e2e-displays.sh script, start_display()
 
-### Community 579 - "mermaidPreviewGrip.spec.ts"
-Cohesion: 0.36
-Nodes (7): channelAt(), channelsOf(), contrastOf(), gripContrast(), linear(), luminance(), Rgba
-
-### Community 580 - "vsCodeDrafts.ts"
-Cohesion: 0.46
-Nodes (6): Draft, bodyText(), draftOf(), isRecord(), parsedJson(), vsCodeDrafts()
+### Community 580 - "fileActions.ts"
+Cohesion: 0.11
+Nodes (27): Draft, draftsOf(), fileStem(), parseSnippetImport(), BundledSnippet, SnippetBundle, bodyText(), draftOf() (+19 more)
 
 ### Community 581 - "electron-builder.yml"
 Cohesion: 0.67
 Nodes (3): directories, buildResources, output
 
-### Community 583 - "VersionPair.test.ts"
-Cohesion: 0.25
-Nodes (4): useVersionPair(), VersionPair, useVersionPair(), Gate
-
-### Community 584 - "Cli/index.test.ts"
-Cohesion: 0.32
-Nodes (7): cli(), lendStdio(), lentTerminal(), nextTurn(), restores, Stdio, typeLines()
-
 ### Community 585 - "Tests fixtures"
 Cohesion: 0.67
 Nodes (3): Glossary fixture for the domain-term-in-glossary ESLint rule, Audience: the recipient set a share is sealed to, Vault entry: one saved item
-
-### Community 601 - "allowScripts"
-Cohesion: 0.29
-Nodes (7): allowScripts, electron@45.8.2, electron-winstaller@5.4.0, esbuild@0.25.12, fsevents@2.3.2, fsevents@2.3.3, vue-demi@0.14.10
 
 ### Community 602 - "Alignment.test.ts"
 Cohesion: 0.33
 Nodes (3): lcsCell(), lcsLength(), Alignment
 
-### Community 603 - "pathsFromHdrop"
-Cohesion: 0.40
-Nodes (3): pathsFromHdrop(), pathsFromHdrop(), WIDE
-
-### Community 606 - "z.ts"
-Cohesion: 0.09
-Nodes (25): zod, AppMenuPorts, APP_MENU_CHANNELS, appVersionChannel, isPackagedChannel, MenuView, MenuViewSchema, noteMenuViewChannel (+17 more)
+### Community 604 - "joinedStrips"
+Cohesion: 0.67
+Nodes (3): joinedStrips(), numberOf(), stripOf()
 
 ### Community 612 - "Ratchets (shrink-only baselines)"
 Cohesion: 0.22
@@ -3009,23 +2996,23 @@ Nodes (4): LabelBox, labelOf(), Span, tabs()
 
 ## Knowledge Gaps
 - **117 isolated node(s):** `DISPLAY`, `DIFFBRO_DOCKER`, `ELECTRON_DISABLE_SANDBOX`, `config:recommended`, `:semanticCommitTypeAll(chore)` (+112 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 8162 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **28 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 8163 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `vitest` to `LAN/rendererSubject.ts`, `mainModules.ts`, `useSnippetStore`, `SettingsDialog.vue`, `ok`, `Comparison Viewers`, `useVaultStore`, `t`, `Runner/subject.ts`, `Comparison/viewSubject.ts`, `WorkbookWorkerGateway.ts`, `vue`, `sharingWorld.ts`, `useSettingsStore`, `LAN/rulesSubject.ts`, `lanStoreFake.ts`, `SnippetDocument.vue`, `QuickLook/index.ts`, `Spreadsheet/index.ts`, `shellSubject.ts`, `alignSheetRows.ts`, `useDiffStore`, `languageSubject.ts`, `Editor/fakeMonaco.ts`, `Main Process Characterisation`, `Backup and Restore`, `handoff.spec.ts`, `Comparison Services`, `Mail Hand-off`, `viewerDesk.ts`, `TextTools/subject.ts`, `Claude Connection UI`, `SnippetHistoryPanel.vue`, `reorderDrops.ts`, `LAN/fakes.ts`, `Text Tools Renderer Tests`, `sealingSubject.ts`, `diagramSubject.ts`, `createWindow.ts`, `formatSql.ts`, `DelimitedParser`, `TextTools Renderer`, `Block`, `runtimeOpener.ts`, `keysSubject.ts`, `useContentEditable.ts`, `Claude/fakes.ts`, `DiffTab.ts`, `routeDrop.ts`, `QuickLookCompose.vue`, `Language`, `Comparison Domain`, `fieldOf`, `sceneSubject.ts`, `Spreadsheet Domain`, `useSnippetDraft.ts`, `package.json`, `listenOnPrivate.ts`, `toolSubject.ts`, `Sharing Infrastructure`, `Connection`, `TextTools/renderer.ts`, `toolRunners.ts`, `QuickLook/mainSubject.ts`, `Comparison Domain`, `QuickLook/renderer.ts`, `TextTools Renderer`, `Tests Characterisation SharedUi`, `Tests Characterisation Snippets`, `Tests Characterisation LAN`, `ProgramRunnerGateway.ts`, `Settings Renderer`, `Tests Characterisation Comparison`, `TabBar.test.ts`, `ToolJson.vue`, `bundleSubject.ts`, `QuickLook.test.ts`, `ref_node_fs`, `Settings/renderer.ts`, `captureSubject.ts`, `Tests Renderer`, `Tests Characterisation Sharing`, `menubarMoves.ts`, `ConnectionService.test.ts`, `Tests Characterisation Comparison`, `Tests Characterisation Runner`, `Tests Characterisation Spreadsheet`, `App RendererProcess`, `Tests Characterisation Merge`, `appendLog.ts`, `Tests Characterisation Cli`, `Tests Characterisation ImageExport`, `TextTools Domain`, `Tests Characterisation Settings`, `sealActions.ts`, `resultSchema.ts`, `RowMenu.vue`, `createEmailStore.ts`, `Tests Characterisation Claude`, `Tour`, `SnippetStore.ts`, `Tests Characterisation Shell`, `serializeMarkdown.ts`, `channelApi.ts`, `claudeWorld.ts`, `useRunGutter.ts`, `TextTools Domain`, `Tests Characterisation TextTools`, `Tabs Renderer`, `useDiagramSteps.ts`, `runSubject.ts`, `Tests Characterisation Merge`, `Tests Characterisation Onboarding`, `TabCloseDialog.vue`, `PairingDialogs.vue`, `cliRoute.ts`, `SpreadsheetDiffViewer.test.ts`, `Claude Domain`, `Shared Ui`, `LAN/subject.ts`, `Scripts lib`, `Comparison/renderer.ts`, `Tests Characterisation Comparison`, `CellMetaFactory.ts`, `QuickLook Domain`, `QuickLook Domain`, `useTagInput.ts`, `TextTools Domain`, `Tests Characterisation Vault`, `readerDoesNotMutate.ts`, `Tests Characterisation Snippets`, `Tests Characterisation Claude`, `Settings Renderer`, `ToolHash.vue`, `startupSubject.ts`, `Tests Characterisation Cli`, `ImageExport Renderer`, `Tests Characterisation ImageExport`, `TourLayer.vue`, `TabBar.vue`, `Sharing/renderer.ts`, `App MainProcess`, `SnippetPromptService.ts`, `SpreadsheetDiffViewer.vue`, `Tests Characterisation Runner`, `Tests Characterisation Shell`, `Tests Characterisation Spreadsheet`, `paletteRows.ts`, `pinia`, `Tests Characterisation Sharing`, `Claude/index.ts`, `TextTools Renderer`, `Tests Characterisation Claude`, `Shared I18n`, `App WindowApi`, `Claude Application`, `Scripts lib`, `AddTrustedKeyDialog.vue`, `Vault/rendererSubject.ts`, `Shared Ui`, `Comparison Domain`, `LauncherResults.test.ts`, `CoachMark.vue`, `Snippets Application`, `Shared Ui`, `TextCryptService.ts`, `Runner Domain`, `Tests Characterisation Clipboard`, `AppIcon.vue`, `defineChannel.ts`, `Cli/index.ts`, `cliCommands.ts`, `Tests Characterisation Settings`, `editedFields.ts`, `electron`, `useShortcutFilter.test.ts`, `Spreadsheet/renderer.ts`, `Mail/lenderSubject.ts`, `Tests Characterisation Comparison`, `Tests rules`, `Tabs Renderer`, `TagSection.test.ts`, `Tests Characterisation Tabs`, `Tests Characterisation TextTools`, `Scripts lib`, `Scripts lib`, `EditorTextSetting.vue`, `TrustKeyChannel.ts`, `EncryptDecryptDialog.vue`, `Cli Infrastructure`, `seedWorker.test.ts`, `Cli Domain`, `frameReader.ts`, `useComposeSheet.ts`, `Draft`, `Shared Ui`, `answerRegion.ts`, `Scripts lib`, `Tests Characterisation Comparison`, `TourLayer.test.ts`, `sessionOf.ts`, `pairingSubject.ts`, `Tests Characterisation QuickLook`, `Scripts lib`, `routeSubject.ts`, `Tests Characterisation Comparison`, `Snippets Domain`, `ConflictsStore.ts`, `Snippets/renderer.ts`, `connectSubject.ts`, `ShortcutCapture.vue`, `Launcher.test.ts`, `Tests Characterisation Tabs`, `sealingWorld.ts`, `diffWorkbench.ts`, `useNameComplete.ts`, `StorageSettings.vue`, `route`, `Tests Characterisation SharedUi`, `DiffImageDialog.vue`, `LanguageRow.vue`, `VaultStore.ts`, `launcherPorts.ts`, `checkFolders.ts`, `App WindowApi`, `MermaidViewerDialog.vue`, `checkArchitecture.ts`, `anchorSplit.ts`, `KeyMaterial`, `Shared Ui`, `Tests Characterisation Tabs`, `Tests Characterisation SharedUi`, `useSessionPersistence.ts`, `fileSubject.ts`, `Clipboard Application`, `Tests Characterisation Clipboard`, `useLauncher.ts`, `SheetDiff.ts`, `diffDigests.ts`, `Scripts lib`, `legacyClipboardApi.test.ts`, `useSectionRows.ts`, `patchSubject.ts`, `useTagFit.ts`, `Shared Ui`, `Tests Characterisation RendererShell`, `diffDiagrams.ts`, `startVault`, `keyWorld.ts`, `Sharing/Renderer/offerActions.ts`, `quickLookRoutes.ts`, `Sharing/glueSubject.ts`, `Vault Domain`, `Desktop`, `parseSnippetFlags.ts`, `monacoSubject.ts`, `useDiagramDiff.ts`, `KeyboardShortcutsDialog.vue`, `package.json`, `Scripts lib`, `LanSessionService.ts`, `useRowViewport.test.ts`, `presentOf`, `clampMenu`, `useResizable.ts`, `checkInterfaces.ts`, `Sharing/index.ts`, `Tests Characterisation SharedUi`, `Tests Characterisation SharedUi`, `CliSettings.test.ts`, `sessionSubject.ts`, `RestoredConfig.test.ts`, `Tests Characterisation Tabs`, `Diagrams.test.ts`, `ActionMenu.vue`, `HomePanel.vue`, `Tests Characterisation Clipboard`, `Tests diffStress.test.ts`, `bundleRefusal.ts`, `legacyAppMenuApi.ts`, `Scrollers.test.ts`, `libraryWorld.ts`, `structureSubject.ts`, `Tests Characterisation Sharing`, `Scripts lib`, `SnippetPassphraseDialog.test.ts`, `Tests Characterisation SharedUi`, `Argv.test.ts`, `sealText`, `RunBuilder`, `Vault/index.ts`, `decodeText.ts`, `Tests Characterisation SharedUi`, `Clipboard Application`, `checkUnused.ts`, `installNetworkKillSwitch.test.ts`, `ToursSettings.vue`, `legacyTrayApi.test.ts`, `startMcp.ts`, `Onboarding/renderer.ts`, `legacyErrorLogApi.ts`, `Documents.test.ts`, `unionSource.ts`, `WindowApi/LAN/lanApi.ts`, `graphOf.ts`, `App WindowApi`, `composePreload.ts`, `App WindowApi`, `lib/releaseVerified.ts`, `registerJiraLanguage.ts`, `RunRegistryService`, `legacyApis`, `RowReorder.test.ts`, `NyanLane.test.ts`, `Shared Ui`, `ArmedAction.test.ts`, `filenamesPlist`, `ModuleApi`, `DiagramDiffViewer.test.ts`, `eslintFence.test.ts`, `checkMirror.ts`, `crossFadeTheme.test.ts`, `Tabs/composablesSubject.ts`, `Clipboard/renderer.ts`, `SpreadsheetGrid.test.ts`, `TagTree.test.ts`, `Tests Kernel`, `Tests Characterisation SharedUi`, `backupArchive.ts`, `CommandPalette.vue`, `VersionPair.test.ts`, `Cli/index.test.ts`, `Alignment.test.ts`, `pathsFromHdrop`, `z.ts`?**
-  _High betweenness centrality (0.483) - this node is a cross-community bridge._
+- **Why does `vitest` connect `vitest` to `useUiStore`, `storageSubject.ts`, `pinia`, `SettingsDialog.vue`, `ok`, `Comparison Viewers`, `useTabsStore`, `WorkbookReaderService.ts`, `t`, `Runner/subject.ts`, `Comparison/viewSubject.ts`, `Spreadsheet/index.ts`, `vue`, `sharingServices.ts`, `useSettingsStore`, `Mounted`, `LAN/rulesSubject.ts`, `AppIcon.vue`, `electron`, `Spreadsheet/renderer.ts`, `shellSubject.ts`, `alignSheetRows.ts`, `useDiffStore`, `languageSubject.ts`, `useSnippetStore.ts`, `Main Process Characterisation`, `Backup and Restore`, `handoff.spec.ts`, `Comparison Services`, `Mail Hand-off`, `viewerDesk.ts`, `TextTools/subject.ts`, `Claude Connection UI`, `TextToolDialog.vue`, `reorderDrops.ts`, `LAN/fakes.ts`, `Text Tools Renderer Tests`, `sharingWorld.ts`, `useDiagramDiff.ts`, `createWindow.ts`, `formatSql.ts`, `DelimitedParser`, `TextTools Renderer`, `Block`, `runtimeOpener.ts`, `keysSubject.ts`, `Runner Renderer`, `useContentEditable.ts`, `ConnectionService.test.ts`, `DiffTab.ts`, `Snippets/renderer.ts`, `useLauncher.ts`, `Language`, `Comparison Domain`, `fieldOf`, `sceneSubject.ts`, `Spreadsheet Domain`, `useSnippetDraft.ts`, `package.json`, `listenOnPrivate.ts`, `toolSubject.ts`, `Sharing Infrastructure`, `Connection`, `TextTools/renderer.ts`, `toolRunners.ts`, `QuickLook/mainSubject.ts`, `Comparison Domain`, `QuickLook/renderer.ts`, `TextTools Renderer`, `Tests Characterisation SharedUi`, `Tests Characterisation Snippets`, `Tests Characterisation LAN`, `ProgramRunnerGateway.ts`, `Settings Renderer`, `Tests Characterisation Comparison`, `TabBar.test.ts`, `LAN/rendererSubject.ts`, `miniSpans.ts`, `bundleSubject.ts`, `useSnippetStore`, `ref_node_fs`, `Settings/renderer.ts`, `ImageCaptureService.ts`, `Tests Renderer`, `SharingStore.ts`, `Tests Characterisation Sharing`, `menubarMoves.ts`, `TagChipRow.test.ts`, `SavedDiffs.vue`, `Tests Characterisation Comparison`, `Tests Characterisation Runner`, `Tests Characterisation Spreadsheet`, `App RendererProcess`, `Tests Characterisation Merge`, `appendLog.ts`, `Tests Characterisation Cli`, `Tests Characterisation ImageExport`, `ToolJwt.vue`, `Tests Characterisation Settings`, `IdentityCrypto`, `isSecret`, `compareTrees.ts`, `createEmailStore.ts`, `drawSubject.ts`, `Tests Characterisation Claude`, `Onboarding/renderer.ts`, `SnippetStore.ts`, `onboardingStoreOf.ts`, `Tests Characterisation Shell`, `serializeMarkdown.ts`, `retagBlock.ts`, `ClaudeSettings.test.ts`, `LAN Application`, `RunPane.vue`, `TextTools Domain`, `Tests Characterisation TextTools`, `Tabs Renderer`, `RowMatchMenu.vue`, `runSubject.ts`, `Tests Characterisation Merge`, `Tests Characterisation Onboarding`, `TabCloseDialog.vue`, `captureSubject.ts`, `fingerprintOf`, `SpreadsheetDiffViewer.test.ts`, `Claude Domain`, `Shared Ui`, `LAN/subject.ts`, `Scripts lib`, `Comparison/renderer.ts`, `Tests Characterisation Comparison`, `SheetParser.ts`, `QuickLook Domain`, `QuickLook Domain`, `useTagInput.ts`, `TextTools Domain`, `Tests Characterisation Vault`, `bannedVocabulary.ts`, `Tests Characterisation Snippets`, `Tests Characterisation Claude`, `Settings Renderer`, `ToolHash.vue`, `startupSubject.ts`, `Tests Characterisation Cli`, `ImageExport Renderer`, `parseJiraInline.ts`, `vettedConfig.ts`, `Tests Characterisation ImageExport`, `TourLayer.vue`, `TabBar.vue`, `settingsStoreOver.ts`, `App MainProcess`, `SnippetPromptService.ts`, `MermaidDiagram.vue`, `Tests Characterisation Runner`, `Tests Characterisation Shell`, `Tests Characterisation Spreadsheet`, `paletteRows.ts`, `quicklook.ts`, `Tests Characterisation Sharing`, `Claude/index.ts`, `TextTools Renderer`, `Tests Characterisation Claude`, `Shared I18n`, `App WindowApi`, `Claude Application`, `Scripts lib`, `StoreFilesGateway`, `Vault/rendererSubject.ts`, `captureRegionOf.ts`, `Shared Ui`, `Comparison Domain`, `LauncherResults.vue`, `TextTools Renderer`, `CoachMark.vue`, `Snippets Application`, `QuickLookConvert.vue`, `TextCryptService.ts`, `Tests Characterisation Clipboard`, `filesSubject.ts`, `Tabs/storeSubject.ts`, `useModalLayer.ts`, `Cli/index.ts`, `openRouteFor.ts`, `Tests Characterisation Settings`, `editedFields.ts`, `mainModules.ts`, `SettingToggle.vue`, `SpreadsheetGrid.vue`, `DomainError`, `Tests Characterisation Comparison`, `Claude/lenderSubject.ts`, `ruleTesters.ts`, `Tabs Renderer`, `TagTree.vue`, `Tests Characterisation Tabs`, `Tests Characterisation TextTools`, `Scripts lib`, `Scripts lib`, `Runner/lenderSubject.ts`, `EncryptDecryptDialog.vue`, `Cli Infrastructure`, `seedWorker.test.ts`, `Sockets.test.ts`, `useComposeSheet.ts`, `useShareStore.ts`, `Draft`, `Shared Ui`, `Scripts lib`, `Tests Characterisation Comparison`, `TourLayer.test.ts`, `sessionOf.ts`, `pairingSubject.ts`, `Tests Characterisation QuickLook`, `Scripts lib`, `routeSubject.ts`, `Tests Characterisation Comparison`, `Snippets Domain`, `useSnippetDiffSync.ts`, `connectSubject.ts`, `ShortcutCapture.vue`, `Launcher.test.ts`, `patchSubject.ts`, `DiagramDiffViewer.vue`, `z.ts`, `Tests Characterisation Tabs`, `ShareDiffDialog.vue`, `diffWorkbench.ts`, `Clipboard Application`, `toolPorts.ts`, `StorageSettings.vue`, `libraryFrom.ts`, `route`, `Tests Characterisation SharedUi`, `DiffImageDialog.vue`, `Language.ts`, `sealActions.ts`, `launcherPorts.ts`, `checkFolders.ts`, `App WindowApi`, `checkArchitecture.ts`, `anchorSplit.ts`, `KeyMaterial`, `Shared Ui`, `Tests Characterisation Tabs`, `Tests Characterisation SharedUi`, `useSessionPersistence.ts`, `fileSubject.ts`, `Clipboard Application`, `Tests Characterisation Clipboard`, `launcherActions.ts`, `SheetDiff.ts`, `absorbRun.ts`, `Scripts lib`, `legacyClipboardApi.test.ts`, `useSectionRows.ts`, `useTagFit.ts`, `Shared Ui`, `Tests Characterisation RendererShell`, `setUpMonaco.ts`, `diffDiagrams.ts`, `startVault`, `keyWorld.ts`, `useMergePaneSizes.ts`, `LauncherFilesGateway`, `quickLookRoutes.ts`, `Sharing/glueSubject.ts`, `Vault Domain`, `FolderPorts.ts`, `monacoSubject.ts`, `GitToolService.test.ts`, `KeyboardShortcutsDialog.vue`, `package.json`, `Scripts lib`, `LanSessionService.ts`, `Onboarding/composablesSubject.ts`, `TrustedKeyRow.vue`, `TagManagePopover.vue`, `parseMarkdown.ts`, `useResizable.ts`, `checkInterfaces.ts`, `Sharing/index.ts`, `Tests Characterisation SharedUi`, `Tests Characterisation SharedUi`, `CliSettings.test.ts`, `Packets.test.ts`, `Tests Characterisation Merge`, `sharingLent.ts`, `Tests Characterisation Tabs`, `Diagrams.test.ts`, `ActionMenu.vue`, `SnippetEditorActions.vue`, `homeRecent.ts`, `MarkdownParser`, `idleLegacyMain`, `Tests diffStress.test.ts`, `matchingNames`, `legacyAppMenuApi.ts`, `Scrollers.test.ts`, `structureSubject.ts`, `Rects.test.ts`, `Scripts lib`, `sweptLeftovers.ts`, `Tests Characterisation SharedUi`, `openWithOf.ts`, `sealText`, `RunBuilder`, `cryptSubject.ts`, `diffBinding`, `readersOver.ts`, `Tests Characterisation SharedUi`, `SidebarSearch.test.ts`, `detectSnippetLanguage`, `ClaudeAppRow.vue`, `Clipboard Application`, `MenuList.test.ts`, `checkUnused.ts`, `installNetworkKillSwitch.test.ts`, `OnboardingStore`, `gitConfig.ts`, `legacyTrayApi.test.ts`, `startMcp.ts`, `useDailyTipCard.ts`, `legacyErrorLogApi.ts`, `Documents.test.ts`, `graphOf.ts`, `App WindowApi`, `composePreload.ts`, `App WindowApi`, `lib/releaseVerified.ts`, `PasteInput.test.ts`, `legacyOnboardingApi.test.ts`, `RowReorder.test.ts`, `NyanLane.test.ts`, `Shared Ui`, `AppDialogs.vue`, `KeyboardShortcutsDialog.test.ts`, `ToolBase64.test.ts`, `ModuleApi`, `openCamera`, `eslintFence.test.ts`, `checkMirror.ts`, `LauncherFooter.test.ts`, `crossFadeTheme.test.ts`, `Tabs/composablesSubject.ts`, `Clipboard/renderer.ts`, `SnippetFindKeys.test.ts`, `TagTree.test.ts`, `Tests Kernel`, `Tests Characterisation SharedUi`, `CommandPalette.vue`, `fileActions.ts`, `VersionPair.test.ts`, `Alignment.test.ts`?**
+  _High betweenness centrality (0.488) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `mountComponent()` (e.g. with `allFound()` and `found()`) actually correct?**
   _`mountComponent()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `DISPLAY`, `DIFFBRO_DOCKER`, `ELECTRON_DISABLE_SANDBOX` to the rest of the system?**
   _117 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `LAN/rendererSubject.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.059506531204644414 - nodes in this community are weakly interconnected._
-- **Why does `vue` connect `vue` to `LAN/rendererSubject.ts`, `TagSection.vue`, `useSnippetStore`, `vitest`, `SettingsDialog.vue`, `TagTree.vue`, `Comparison Viewers`, `ok`, `useVaultStore`, `t`, `Comparison/viewSubject.ts`, `NyanLane.test.ts`, `Shared Ui`, `sharingWorld.ts`, `useSettingsStore`, `SnippetRow.vue`, `SnippetDocument.vue`, `useDiffStore`, `languageSubject.ts`, `Editor/fakeMonaco.ts`, `DiagramDiffViewer.test.ts`, `viewerDesk.ts`, `Claude Connection UI`, `SnippetHistoryPanel.vue`, `crossFadeTheme.test.ts`, `Tabs/composablesSubject.ts`, `Text Tools Renderer Tests`, `reorderDrops.ts`, `TextTools Renderer`, `Block`, `TagTree.test.ts`, `Tests Characterisation SharedUi`, `Runner Renderer`, `useContentEditable.ts`, `Claude/fakes.ts`, `routeDrop.ts`, `QuickLookCompose.vue`, `Comparison Domain`, `DiagramChangeRegister.vue`, `CommandPalette.vue`, `useSnippetDraft.ts`, `package.json`, `sceneSubject.ts`, `VersionPair.test.ts`, `TextTools/renderer.ts`, `QuickLook/mainSubject.ts`, `Comparison Domain`, `QuickLook/renderer.ts`, `TextTools Renderer`, `Tests Characterisation SharedUi`, `Settings Renderer`, `Tests Characterisation Comparison`, `useMergePanes.ts`, `TabBar.test.ts`, `ToolJson.vue`, `QuickLook.test.ts`, `ref_node_fs`, `Tests Renderer`, `SharingStore.ts`, `Tests Characterisation Sharing`, `menubarMoves.ts`, `LanStore.ts`, `Tests Characterisation Runner`, `App RendererProcess`, `Tests Characterisation Merge`, `Tests Characterisation ImageExport`, `TextTools Domain`, `RowMenu.vue`, `SnippetStore`, `createEmailStore.ts`, `Tour`, `SnippetStore.ts`, `claudeWorld.ts`, `useRunGutter.ts`, `TextTools Domain`, `Tests Characterisation TextTools`, `useDiagramSteps.ts`, `TabCloseDialog.vue`, `PairingDialogs.vue`, `SpreadsheetDiffViewer.test.ts`, `Shared Ui`, `Comparison/renderer.ts`, `QuickLook Domain`, `QuickLook Domain`, `useTagInput.ts`, `TextTools Domain`, `Tests Characterisation Claude`, `Settings Renderer`, `ToolHash.vue`, `ImageExport Renderer`, `useRecipientPicker.ts`, `TourLayer.vue`, `TabBar.vue`, `SpreadsheetDiffViewer.vue`, `pinia`, `TextTools Renderer`, `Shared I18n`, `AddTrustedKeyDialog.vue`, `Shared Ui`, `LauncherResults.test.ts`, `TextTools Renderer`, `CoachMark.vue`, `Runner Domain`, `AppIcon.vue`, `useShortcutFilter.test.ts`, `isBlank`, `Tabs Renderer`, `TagSection.test.ts`, `EditorTextSetting.vue`, `EncryptDecryptDialog.vue`, `useComposeSheet.ts`, `RotateKeyDialog.vue`, `Shared Ui`, `TourLayer.test.ts`, `pairingSubject.ts`, `Tests Characterisation Comparison`, `Snippets/renderer.ts`, `ShortcutCapture.vue`, `Launcher.test.ts`, `DiagramDiffViewer.vue`, `sealingWorld.ts`, `diffWorkbench.ts`, `useNameComplete.ts`, `StorageSettings.vue`, `Tests Characterisation SharedUi`, `MergeView.vue`, `DiffImageDialog.vue`, `LanguageRow.vue`, `VaultStore.ts`, `launcherPorts.ts`, `MermaidViewerDialog.vue`, `Shared Ui`, `Tests Characterisation SharedUi`, `Scroller.ts`, `useSessionPersistence.ts`, `useLauncher.ts`, `SheetDiff.ts`, `useTagScopeSearch.ts`, `useSectionRows.ts`, `SnippetNameHint.vue`, `useTagFit.ts`, `Shared Ui`, `keyWorld.ts`, `useMergePaneSizes.ts`, `Sharing/Renderer/offerActions.ts`, `useDiagramDiff.ts`, `KeyboardShortcutsDialog.vue`, `package.json`, `useRowViewport.test.ts`, `presentOf`, `QuickLookConvert.vue`, `useResizable.ts`, `useMonacoInput.ts`, `Tests Characterisation SharedUi`, `CliSettings.test.ts`, `MonacoInput.ts`, `ActionMenu.vue`, `LAN/renderer.ts`, `HomePanel.vue`, `Scrollers.test.ts`, `libraryWorld.ts`, `structureSubject.ts`, `useSidebarResize.ts`, `Tests Characterisation SharedUi`, `sealText`, `ConflictsDialog.vue`, `ShareKeyDialog.vue`, `TagManagePopover.vue`, `Tests Characterisation SharedUi`, `ToursSettings.vue`, `Onboarding/renderer.ts`?**
+- **Should `useUiStore` be split into smaller, more focused modules?**
+  _Cohesion score 0.03232441962973846 - nodes in this community are weakly interconnected._
+- **Why does `vue` connect `vue` to `useUiStore`, `pinia`, `vitest`, `SettingsDialog.vue`, `useTabsStore`, `t`, `Comparison/viewSubject.ts`, `NyanLane.test.ts`, `Shared Ui`, `AppDialogs.vue`, `useSettingsStore`, `Mounted`, `AppIcon.vue`, `SnippetDocument.vue`, `Spreadsheet/renderer.ts`, `ToolBase64.test.ts`, `useDiffStore`, `useSnippetStore.ts`, `LauncherFooter.test.ts`, `viewerDesk.ts`, `Claude Connection UI`, `TextToolDialog.vue`, `crossFadeTheme.test.ts`, `Tabs/composablesSubject.ts`, `Text Tools Renderer Tests`, `reorderDrops.ts`, `useDiagramDiff.ts`, `TextTools Renderer`, `Block`, `TagTree.test.ts`, `SnippetFindKeys.test.ts`, `keysSubject.ts`, `Tests Characterisation SharedUi`, `useContentEditable.ts`, `Runner Renderer`, `Snippets/renderer.ts`, `useLauncher.ts`, `Language`, `Comparison Domain`, `sceneSubject.ts`, `CommandPalette.vue`, `useSnippetDraft.ts`, `package.json`, `TextTools/renderer.ts`, `Comparison Domain`, `QuickLook/renderer.ts`, `TextTools Renderer`, `Tests Characterisation SharedUi`, `Settings Renderer`, `Tests Characterisation Comparison`, `useMergePanes.ts`, `TabBar.test.ts`, `LAN/rendererSubject.ts`, `miniSpans.ts`, `useSnippetStore`, `ref_node_fs`, `Settings/renderer.ts`, `Tests Renderer`, `SharingStore.ts`, `Tests Characterisation Sharing`, `menubarMoves.ts`, `TagChipRow.test.ts`, `SavedDiffs.vue`, `Tests Characterisation Runner`, `App RendererProcess`, `Tests Characterisation Merge`, `Tests Characterisation ImageExport`, `ToolJwt.vue`, `isSecret`, `createEmailStore.ts`, `Onboarding/renderer.ts`, `SnippetStore.ts`, `ToolEpoch.vue`, `onboardingStoreOf.ts`, `RunPane.vue`, `Tests Characterisation TextTools`, `RowMatchMenu.vue`, `TabCloseDialog.vue`, `SpreadsheetDiffViewer.test.ts`, `Shared Ui`, `Comparison/renderer.ts`, `QuickLook Domain`, `QuickLook Domain`, `useTagInput.ts`, `TextTools Domain`, `Tests Characterisation Claude`, `Settings Renderer`, `ToolHash.vue`, `ImageExport Renderer`, `TourLayer.vue`, `TabBar.vue`, `settingsStoreOver.ts`, `MermaidDiagram.vue`, `quicklook.ts`, `TextTools Renderer`, `LauncherResults.vue`, `TextTools Renderer`, `CoachMark.vue`, `QuickLookConvert.vue`, `Runner Domain`, `useModalLayer.ts`, `openRouteFor.ts`, `SettingToggle.vue`, `isBlank`, `Tabs Renderer`, `TagTree.vue`, `EncryptDecryptDialog.vue`, `useComposeSheet.ts`, `useShareStore.ts`, `Shared Ui`, `TourLayer.test.ts`, `Tests Characterisation Comparison`, `useSnippetDiffSync.ts`, `ShortcutCapture.vue`, `Launcher.test.ts`, `DiagramDiffViewer.vue`, `ShareDiffDialog.vue`, `diffWorkbench.ts`, `StorageSettings.vue`, `Tests Characterisation SharedUi`, `MergeView.vue`, `DiffImageDialog.vue`, `Language.ts`, `launcherPorts.ts`, `MermaidViewerDialog.vue`, `Shared Ui`, `ImageExport/renderer.ts`, `useSessionPersistence.ts`, `launcherActions.ts`, `useTagScopeSearch.ts`, `useSectionRows.ts`, `useSnippetRowActions.ts`, `useTagFit.ts`, `Shared Ui`, `keyWorld.ts`, `useMergePaneSizes.ts`, `KeyboardShortcutsDialog.vue`, `package.json`, `Onboarding/composablesSubject.ts`, `TrustedKeyRow.vue`, `TagManagePopover.vue`, `parseMarkdown.ts`, `useResizable.ts`, `MonacoInput.ts`, `Tests Characterisation SharedUi`, `ActionMenu.vue`, `SnippetEditorActions.vue`, `Scrollers.test.ts`, `CliSettings.vue`, `structureSubject.ts`, `useSidebarResize.ts`, `Tests Characterisation SharedUi`, `sealText`, `ConflictsDialog.vue`, `Tests Characterisation SharedUi`, `SidebarSearch.test.ts`, `detectSnippetLanguage`, `ClaudeAppRow.vue`, `MenuList.test.ts`, `OnboardingStore`, `useDailyTipCard.ts`, `graphOf.ts`?**
   _High betweenness centrality (0.142) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `t()` (e.g. with `rows` and `pinned`) actually correct?**
   _`t()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **Should `fixtures.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.016597762645914397 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.014484893679524552 - nodes in this community are weakly interconnected._
