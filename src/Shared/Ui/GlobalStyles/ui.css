@@ -307,13 +307,6 @@
 .btn-icon-xs:not(.btn-danger) {
   color: var(--text-meta);
 }
-/* The sidebar's collapse/expand control: ONE button in two states, so both
-   sides use this and it never changes size or position between them. */
-.sidebar-toggle {
-  border-color: var(--btn-edge);
-  background: var(--bg);
-  color: var(--text-dim);
-}
 /* Solid destructive action — confirmation dialogs only, never a first resort. */
 .btn-destructive {
   background: var(--danger-bg);

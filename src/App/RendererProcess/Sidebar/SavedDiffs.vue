@@ -59,8 +59,7 @@ const isSnapping = useSnapOnRepeat(() => settings.sidebarCollapsed)
     :style="settings.sidebarCollapsed ? undefined : { width: `${size.width.value}px` }"
     data-tour="sidebar"
   >
-    <SidebarEdge v-if="settings.sidebarCollapsed" :store="settings" is-collapsed />
-    <div v-else class="usb-panel" :data-panel="panel">
+    <div v-if="!settings.sidebarCollapsed" class="usb-panel" :data-panel="panel">
       <SidebarNav />
       <div class="usb-controls band">
         <div class="usb-find band">
@@ -105,7 +104,7 @@ const isSnapping = useSnapOnRepeat(() => settings.sidebarCollapsed)
         <KeysPanel v-else :search="search" />
       </div>
       <SidebarNotice :notice="shell.sidebarNotice" />
-      <SidebarEdge :store="settings" @resize="size.start" />
+      <SidebarEdge @resize="size.start" />
     </div>
   </aside>
 </template>

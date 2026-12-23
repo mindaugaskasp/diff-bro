@@ -5,3 +5,15 @@
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border);
 }
+/* The sidebar's toggle leads the bar, ruled off: it is neither a tab nor an action. */
+.sidebar-toggle {
+  flex: none;
+  margin: 0 var(--space-2);
+}
+.topbar-rule {
+  flex: none;
+  width: 1px;
+  height: var(--chip-h);
+  margin-right: var(--space-2);
+  background: var(--border);
+}

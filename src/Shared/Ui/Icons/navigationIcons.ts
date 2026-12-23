@@ -1,6 +1,14 @@
 import type { IconShape } from './IconShape'
 
 export const NAVIGATION_ICONS: Readonly<Record<string, readonly IconShape[]>> = {
+  'sidebar-shown': [
+    { t: 'rect', x: 3, y: 4, width: 18, height: 16, rx: 2 },
+    { t: 'path', d: 'M5 4h4v16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', isSolid: true }
+  ],
+  'sidebar-hidden': [
+    { t: 'rect', x: 3, y: 4, width: 18, height: 16, rx: 2 },
+    { t: 'path', d: 'M9 4v16' }
+  ],
   'chevron-right': [{ t: 'path', d: 'm9 6 6 6-6 6' }],
   'chevron-left': [{ t: 'path', d: 'm15 6-6 6 6 6' }],
   'chevron-up': [{ t: 'path', d: 'm6 15 6-6 6 6' }],

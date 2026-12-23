@@ -1,3 +1,4 @@
+import { sanitizeDocumentLayout } from '../Domain/DocumentLayout/sanitizeDocumentLayout'
 import { sanitizeSidebarPanel } from '../Domain/SidebarPanel/sanitizeSidebarPanel'
 import { clampTabColumnWidth } from '../Domain/TabPlacement/clampTabColumnWidth'
 import { sanitizeTabPlacement } from '../Domain/TabPlacement/sanitizeTabPlacement'
@@ -16,6 +17,10 @@ export function sidebarActions(): SidebarActions & ThisType<SettingsSelf> {
     },
     setTabPlacement(placement): void {
       this.tabPlacement = sanitizeTabPlacement(placement)
+      this.persist()
+    },
+    setDocumentLayout(layout): void {
+      this.documentLayout = sanitizeDocumentLayout(layout)
       this.persist()
     },
     setTabColumnWidth(width): void {

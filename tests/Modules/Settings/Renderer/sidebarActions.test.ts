@@ -15,6 +15,14 @@ describe('the tab column, as the settings keep it', () => {
     expect(store.tabPlacement).toBe('top')
   })
 
+  it('keeps a document layout the app has, and puts any other back to the page', () => {
+    const { store, written } = settingsStoreOver()
+    store.setDocumentLayout('column')
+    expect(written()).toMatchObject({ documentLayout: 'column' })
+    store.setDocumentLayout('poster')
+    expect(store.documentLayout).toBe('page')
+  })
+
   it('keeps the column’s width in range, and its default for none', () => {
     const { store, written } = settingsStoreOver()
     store.setTabColumnWidth(900)

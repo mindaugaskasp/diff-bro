@@ -126,18 +126,23 @@ test('the sidebar drags wider and 100px narrower, stops at each end, and comes b
 
 const centreY = (box: Box): number => box.y + box.height / 2
 
-test('the show button is centred on the collapsed sidebar, with a snippet open', async ({
-  page
-}) => {
+// One button in two states: hiding the sidebar slides the top bar left, never the button within it.
+test('the toggle leads the top bar, hidden or shown, with a snippet open', async ({ page }) => {
   await showPanel(page, 'snippets')
   await page
     .locator('li.row', { hasText: /Example — Mermaid diagram(?!, v2)/ })
     .first()
     .click()
   await expect(page.getByRole('region', { name: 'Snippet', exact: true })).toBeVisible()
+  const offsetInBar = async (name: string): Promise<number> => {
+    const bar = await boxOf(page.locator('.topbar'))
+    const toggle = await boxOf(page.getByRole('button', { name }))
+    expect(Math.abs(centreY(toggle) - centreY(bar))).toBeLessThan(1)
+    return toggle.x - bar.x
+  }
+  const shown = await offsetInBar('Hide the sidebar')
   await collapse(page)
   await expect.poll(() => widthOf(page)).toBeLessThan(2)
-  const sidebar = await boxOf(aside(page))
-  const pill = await boxOf(page.getByRole('button', { name: 'Show the sidebar' }))
-  expect(Math.abs(centreY(pill) - centreY(sidebar))).toBeLessThan(1)
+  expect(await offsetInBar('Show the sidebar')).toBe(shown)
+  expect((await boxOf(page.locator('.topbar'))).x).toBe(0)
 })

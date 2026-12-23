@@ -81,9 +81,20 @@
   min-width: 0;
   overflow: hidden;
 }
-.editor.rendered {
+/* A rendered document is a sheet on the canvas; this is the canvas, and it scrolls. */
+.editor-area .editor.rendered {
   overflow: auto;
+  padding: 28px 24px 48px;
+  background: var(--bg-canvas);
+}
+/* The same measure with no sheet under it: the text sits on the editor's own ground. */
+.editor-area .editor.rendered.column {
   background: var(--bg);
+}
+.editor.rendered.column > .page {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
 }
 .spacer {
   flex: 1;

@@ -46,6 +46,7 @@ export interface SidebarActions {
   setSidebarCollapsed: (isCollapsed: unknown) => void
   setSidebarPanel: (id: unknown) => void
   setTabPlacement: (placement: unknown) => void
+  setDocumentLayout: (layout: unknown) => void
   setTabColumnWidth: (width: unknown) => void
 }
 

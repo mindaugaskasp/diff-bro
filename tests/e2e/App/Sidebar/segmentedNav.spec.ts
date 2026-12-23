@@ -73,29 +73,18 @@ test('Trusted keys is a segment, and Security lists Add Trusted Key… behind no
   await expect(menu.locator('.item', { hasText: 'Manage Trusted Keys' })).toHaveCount(0)
 })
 
-test('the edge handle hides the sidebar, and the left strip brings it back', async ({ page }) => {
+test('the top bar’s toggle hides the sidebar and brings it back, and the seam offers neither', async ({
+  page
+}) => {
   const hideButton = page.getByRole('button', { name: 'Hide the sidebar' })
+  await expect(page.locator('.topbar > .sidebar-toggle:first-child')).toBeVisible()
   await page.locator('.usb-grip').hover()
-  await expect(hideButton).toBeVisible()
+  await expect(hideButton).toHaveCount(1)
   await hideButton.click()
   await expect.poll(async () => (await boxOf(aside(page))).width).toBeLessThan(2)
   await expect(nav(page)).toBeHidden()
 
-  const show = page.getByRole('button', { name: 'Show the sidebar' })
-  await page.locator('.sidebar-strip').hover()
-  await show.click()
+  await page.getByRole('button', { name: 'Show the sidebar' }).click()
   await expect(nav(page)).toBeVisible()
   await expect.poll(async () => (await boxOf(aside(page))).width).toBeGreaterThan(300)
-})
-
-// Invisible until its seam is pointed at, so it must not take clicks meant for the rows beneath.
-test('the hidden edge handle does not take clicks meant for the rows', async ({ page }) => {
-  await page.mouse.move(600, 400)
-  const hideButton = page.getByRole('button', { name: 'Hide the sidebar' })
-  const box = await boxOf(hideButton)
-  const isHit = await page.evaluate(
-    ({ x, y }) => document.elementFromPoint(x, y)?.closest('.sidebar-handle') !== null,
-    { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-  )
-  expect(isHit).toBe(false)
 })

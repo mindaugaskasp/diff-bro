@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useTabsStore } from '../../../../src/App/RendererProcess/Tabs/useTabsStore'
 import TopBar from '../../../../src/App/RendererProcess/Toolbar/TopBar.vue'
+import { MOD } from '../../../../src/Shared/Ui/Keyboard/mod'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 
 // jsdom has no ResizeObserver or scrollIntoView; the tab strip needs both.
@@ -58,6 +59,22 @@ describe('TopBar', () => {
     const band = mounted.find('.topbar.band')
     expect(band.querySelectorAll('.tab')).toHaveLength(0)
     expect(band.querySelector('.open-tab-name')?.textContent).toBe('Note')
+  })
+
+  it('leads with the sidebar’s toggle, ruled off, which hides it and shows it again', async () => {
+    const mounted = mountComponent(TopBar, {})
+    const toggle = mounted.find('.topbar > button.sidebar-toggle:first-child')
+    expect(toggle.nextElementSibling?.className).toBe('topbar-rule')
+    expect(toggle.getAttribute('aria-label')).toBe('Hide the sidebar')
+    expect(toggle.dataset['tip']).toBe(`Hide the sidebar (${MOD}+B)`)
+    toggle.click()
+    await mounted.settle()
+    expect(useSettingsStore().sidebarCollapsed).toBe(true)
+    expect(toggle.getAttribute('aria-label')).toBe('Show the sidebar')
+    expect(toggle.dataset['tip']).toBe(`Show the sidebar (${MOD}+B)`)
+    toggle.click()
+    await mounted.settle()
+    expect(useSettingsStore().sidebarCollapsed).toBe(false)
   })
 
   it('refuses to drag a snippet tab whose document is not mounted', async () => {

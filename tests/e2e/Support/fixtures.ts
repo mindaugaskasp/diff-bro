@@ -370,10 +370,7 @@ export const newSnippetButton = (page: Page): Locator => page.locator('[data-tou
 
 export async function showPanel(page: Page, panel: string): Promise<void> {
   const show = page.getByRole('button', { name: 'Show the sidebar' })
-  if ((await show.count()) > 0) {
-    await page.locator('.sidebar-strip').hover()
-    await show.click()
-  }
+  if ((await show.count()) > 0) await show.click()
   const choice = page.locator(`.sidebar-nav [data-value="${panel}"]`)
   if ((await choice.getAttribute('aria-pressed')) !== 'true') await choice.click()
 }

@@ -40,6 +40,7 @@ describe('settings read from an empty file', () => {
       closeToTray: true,
       tabPlacement: 'top',
       tabColumnWidth: 200,
+      documentLayout: 'page',
       userTheme: 'system',
       theme: 'light'
     })
@@ -128,7 +129,7 @@ describe('settings read from a file that states them', () => {
   })
 
   it('carry nothing the app does not know', () => {
-    expect(Object.keys(settingsState({ extra: 1, theme: 'nord' }))).toHaveLength(25)
+    expect(Object.keys(settingsState({ extra: 1, theme: 'nord' }))).toHaveLength(26)
   })
 })
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import SnippetStatusBar from '../../../../src/App/RendererProcess/Snippets/SnippetStatusBar.vue'
+import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useUiStore } from '../../../../src/App/RendererProcess/Window/useUiStore'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
 
@@ -65,7 +66,7 @@ describe('SnippetStatusBar: the counts side', () => {
 describe('SnippetStatusBar: the view side', () => {
   it('switches between the rendered and the plain view of a preview', () => {
     const mounted = mountComponent(SnippetStatusBar, { hasPreview: true, isPlain: false })
-    const [rendered, plain] = mounted.findAll('.es-view button')
+    const [rendered, plain] = mounted.findAll('.es-view:not(.es-layout) button')
     expect(rendered?.getAttribute('aria-pressed')).toBe('true')
     expect(plain?.classList.contains('on')).toBe(false)
     plain?.click()
@@ -78,6 +79,25 @@ describe('SnippetStatusBar: the view side', () => {
     expect(
       mounted.findAll('.es-view button.on').map((button) => button.textContent.trim())
     ).toEqual(['Plain'])
+  })
+
+  it('sets a rendered document as a page or a column, and remembers which', async () => {
+    const mounted = mountComponent(SnippetStatusBar, { hasPreview: true, isPlain: false })
+    const settings = useSettingsStore()
+    const [page, column] = mounted.findAll('.es-layout button')
+    expect(mounted.find('.es-layout').getAttribute('aria-label')).toBe('Layout')
+    expect(page?.getAttribute('aria-pressed')).toBe('true')
+    column?.click()
+    await mounted.settle()
+    expect(settings.documentLayout).toBe('column')
+    expect(column?.getAttribute('aria-pressed')).toBe('true')
+    page?.click()
+    expect(settings.documentLayout).toBe('page')
+  })
+
+  it('offers no layout for the plain view', () => {
+    const mounted = mountComponent(SnippetStatusBar, { hasPreview: true, isPlain: true })
+    expect(mounted.findAll('.es-layout')).toEqual([])
   })
 
   it('has no view switch without a preview', () => {

@@ -32,6 +32,7 @@ import { useEmptyContentHint } from './useEmptyContentHint'
 import { useTabContent } from '../Tabs/useTabContent'
 import TabRunPane from '../Runner/TabRunPane.vue'
 import { useTabRun } from '../Runner/useTabRun'
+import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useTabsStore } from '../Tabs/useTabsStore'
 
 type Tab = NonNullable<ReturnType<typeof useTabsStore>['activeTab']>
@@ -43,6 +44,7 @@ interface Head {
 
 const props = defineProps<{ tab: Tab }>()
 const tabs = useTabsStore()
+const canvasClass = computed(() => `editor rendered ${useSettingsStore().documentLayout}`)
 const isInFront = computed(() => tabs.activeId === props.tab.id)
 const { editing, draft } = useSnippetTabDraft(props.tab, () => {
   plain.value = false
@@ -165,17 +167,17 @@ const { canCompare, compareWith } = useSnippetCompare(editing, draft.secret)
             {{ $t('snippetDocument.clickToEdit') }}
           </span>
           <div v-if="(!hasPreview || plain) && !masked" ref="container" class="editor"></div>
-          <RenderedEditor
-            v-if="hasPreview && !plain && !masked && editMode"
-            ref="renderedEditor"
-            v-model:content="content"
-            class="editor rendered"
-            :dialect="isMarkdown ? 'markdown' : 'jira'"
-          />
-          <template v-else-if="hasPreview && !plain && !masked">
-            <JiraRendered v-if="isJira" class="editor rendered" :content="content" />
-            <MarkdownRendered v-else class="editor rendered" :content="content" />
-          </template>
+          <div v-if="hasPreview && !plain && !masked" :class="canvasClass">
+            <RenderedEditor
+              v-if="editMode"
+              ref="renderedEditor"
+              v-model:content="content"
+              class="page"
+              :dialect="isMarkdown ? 'markdown' : 'jira'"
+            />
+            <JiraRendered v-else-if="isJira" class="page" :content="content" />
+            <MarkdownRendered v-else class="page" :content="content" />
+          </div>
           <SnippetSecretMask v-if="masked" />
         </div>
         <RunGutterButton
