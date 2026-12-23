@@ -16,7 +16,7 @@ test('tags sit in a row with no frame, and + Add tag starts editing', async ({ p
 
   await doc.getByRole('button', { name: 'Add tag' }).click()
   await expect(page.getByRole('region', { name: 'Edit snippet' })).toBeVisible()
-  await expect(doc.getByPlaceholder('add a tag…')).toBeFocused()
+  await expect(doc.getByPlaceholder('Add a tag…')).toBeFocused()
 })
 
 test('suggestions open over the editor without moving it', async ({ page }) => {
@@ -27,10 +27,10 @@ test('suggestions open over the editor without moving it', async ({ page }) => {
     if (box === null) throw new Error('the editor area is off screen')
     return box.y
   }
-  await doc.getByPlaceholder('add a tag…').blur()
+  await doc.getByPlaceholder('Add a tag…').blur()
   const before = await editorTop()
 
-  await doc.getByPlaceholder('add a tag…').focus()
+  await doc.getByPlaceholder('Add a tag…').focus()
   const pop = doc.locator('.tag-pop')
   await expect(pop).toBeVisible()
   await expect(pop).toContainText('2 of 20')
@@ -41,8 +41,8 @@ test('suggestions open over the editor without moving it', async ({ page }) => {
 test('Enter adds a chip and × removes it', async ({ page }) => {
   await openNewSnippet(page)
   const doc = page.getByRole('region', { name: 'New snippet' })
-  await doc.getByPlaceholder('add a tag…').fill('freshtag')
-  await doc.getByPlaceholder('add a tag…').press('Enter')
+  await doc.getByPlaceholder('Add a tag…').fill('freshtag')
+  await doc.getByPlaceholder('Add a tag…').press('Enter')
   await expect(doc.locator('.tag-row .etag', { hasText: 'freshtag' })).toBeVisible()
   await doc.getByRole('button', { name: /Remove tag freshtag/i }).click()
   await expect(doc.locator('.tag-row .etag', { hasText: 'freshtag' })).toHaveCount(0)

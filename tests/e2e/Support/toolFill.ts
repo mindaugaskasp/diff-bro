@@ -35,9 +35,9 @@ export const FILLING_TOOLS: readonly FillingTool[] = [
   {
     tile: 'XML',
     fields: [['XML', '<a><b x="1">t</b></a>']],
-    boxes: ['.txm-in', '.txm-block', '.txm-tree']
+    boxes: ['.txm-in', '.txm-block']
   },
-  { tile: 'JWT', fields: [['JWT', JWT]], boxes: ['.tj-in', '.tj-block'] },
+  { tile: 'JWT', fields: [['JWT', JWT]], boxes: ['.tj-in', '.tj-pair'] },
   { tile: 'URL', fields: [['URL or text', 'a b&c']], boxes: ['.tur-in', '.tur-out'] },
   { tile: 'Lines', fields: [['Lines', 'b\na']], boxes: ['.tln-in', '.tln-block'] },
   { tile: 'Checksum', fields: [['Text to hash', 'abc']], boxes: ['.th-in'] },

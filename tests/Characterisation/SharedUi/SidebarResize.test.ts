@@ -3,7 +3,7 @@
 // release must be what writes.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storedField } from './harness'
-import { SIDEBAR_MAX, SIDEBAR_W, useSidebarResize } from './subject'
+import { SIDEBAR_MAX, SIDEBAR_MIN, SIDEBAR_W, useSidebarResize } from './subject'
 
 const storedWidth = (): unknown => storedField('sidebar', 'width')
 const pointerAt = (x: number): { clientX: number } => ({ clientX: x })
@@ -59,11 +59,11 @@ describe('useSidebarResize', () => {
     expect(grip.width.value).toBe(SIDEBAR_MAX)
   })
 
-  it('never narrows past the designed width', () => {
+  it('narrows 100px under the designed width and stops', () => {
     const grip = useSidebarResize()
     grip.start(pointerAt(300))
     grip.drag(pointerAt(40))
-    expect(grip.width.value).toBe(SIDEBAR_W)
+    expect(grip.width.value).toBe(SIDEBAR_MIN)
   })
 
   it('writes on release, not on every frame', () => {

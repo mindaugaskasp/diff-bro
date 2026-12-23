@@ -264,12 +264,12 @@ describe('a shortcut, as it is stored', () => {
     expect([acceleratorKeys('', false), acceleratorKeys(null, true)]).toEqual([[], []])
   })
 
-  it('is read out with its keys joined as the platform writes them', () => {
+  it('is read out in words, with the modifier the platform names', () => {
     expect([
       acceleratorLabel('CommandOrControl+Shift+Space', true),
       acceleratorLabel('CommandOrControl+Shift+Space', false),
       acceleratorLabel('', true),
       acceleratorLabel(null, false)
-    ]).toEqual(['⌘ ⇧ Space', 'Ctrl+Shift+Space', '', ''])
+    ]).toEqual(['Cmd+Shift+Space', 'Ctrl+Shift+Space', '', ''])
   })
 })

@@ -1,4 +1,5 @@
 import type { DialogSize } from '../DialogSize/DialogSize'
+import type { TabPlacement } from '../TabPlacement/TabPlacement'
 // The preferences, under the names the settings file keeps them by. They
 // are plain text on disk: nothing here is a secret.
 interface StoredSettings {
@@ -27,6 +28,9 @@ interface StoredSettings {
   quickLookShortcut: string
   ['quickLookCompact']: boolean
   ['closeToTray']: boolean
+  tabPlacement: TabPlacement
+  // In pixels, while the tabs are a column.
+  tabColumnWidth: number
 }
 
 export interface SettingsState extends StoredSettings {

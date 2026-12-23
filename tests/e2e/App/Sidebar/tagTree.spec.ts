@@ -19,8 +19,8 @@ async function snippetWith(
   await editor.getByPlaceholder('Snippet name…').fill(name)
   await typeInEditor(editor, 'body')
   for (const tag of tags) {
-    await editor.getByPlaceholder('add a tag…').fill(tag)
-    await editor.getByPlaceholder('add a tag…').press('Enter')
+    await editor.getByPlaceholder('Add a tag…').fill(tag)
+    await editor.getByPlaceholder('Add a tag…').press('Enter')
   }
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
@@ -66,10 +66,10 @@ test('tag paths become nested sections, and a parent counts what is inside it', 
 test('a fourth level is refused, with the deepest the path can go', async ({ page }) => {
   await openNewSnippet(page)
   const editor = page.getByRole('region', { name: 'New snippet' })
-  await editor.getByPlaceholder('add a tag…').fill('ops/k8s/prod/eu')
-  await editor.getByPlaceholder('add a tag…').press('Enter')
+  await editor.getByPlaceholder('Add a tag…').fill('ops/k8s/prod/eu')
+  await editor.getByPlaceholder('Add a tag…').press('Enter')
   await expect(editor.getByRole('alert')).toContainText('"ops/k8s/prod" is the deepest')
-  await expect(editor.getByPlaceholder('add a tag…')).toHaveValue('ops/k8s/prod/eu')
+  await expect(editor.getByPlaceholder('Add a tag…')).toHaveValue('ops/k8s/prod/eu')
 })
 
 test('# scopes the list to one branch, and the chip takes it off', async ({ page }) => {

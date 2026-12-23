@@ -78,8 +78,15 @@ describe('SnippetHistoryPanel: the versions', () => {
     const labels = versionButtons(mounted).map(
       (button) => button.querySelector('.hv-when')?.textContent
     )
-    expect(labels).toEqual(['Current', '2h', '3h'])
+    expect(labels).toEqual(['Current', '2h ago', '3h ago'])
     expect(mounted.find('.hv-meta').textContent).not.toBe('')
+  })
+
+  it('says Just now for a version kept within the minute', async () => {
+    const mounted = await mountPanel(
+      entryWith({ history: [{ savedAt: NOW - 1000, iv: 'iv', data: 'first' }] })
+    )
+    expect(versionButtons(mounted)[1]?.querySelector('.hv-when')?.textContent).toBe('Just now')
   })
 
   it('opens on the current version, diffed against the newest kept one', async () => {
@@ -95,7 +102,7 @@ describe('SnippetHistoryPanel: the versions', () => {
     versionButtons(mounted)[1]?.click()
     await mounted.settle()
     expect(shownPair()).toEqual(['first', 'second'])
-    expect(bandText(mounted)).toContain('2h→ Current')
+    expect(bandText(mounted)).toContain('2h ago→ Current')
   })
 
   it('diffs the oldest version against nothing', async () => {

@@ -729,7 +729,7 @@ textarea.tool-box {
   gap: var(--space-2);
 }
 .tool-panel .tool-count {
-  color: var(--accent-ink);
+  color: var(--text-meta);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -803,7 +803,7 @@ textarea.tool-box {
   border-radius: var(--radius-pill);
   background: var(--tag-ink);
 }
-/* The one tag pill: filter chips, field pills, suggestions. At rest it is an
+/* The one tag pill: filter chips and suggestions. At rest it is an
    OUTLINE — a neutral keyline and a --text label, with the tag's colour carried
    by the glyph alone. Inking every resting border made all of them look picked. */
 .tag-chip {
@@ -819,14 +819,12 @@ textarea.tool-box {
   background: none;
   color: var(--text);
 }
-.tag-chip.on,
-.tag-chip.etag {
+.tag-chip.on {
   background: var(--tag-ink);
   border-color: var(--tag-ink);
   color: var(--bg);
 }
-.tag-chip.on .tglyph,
-.tag-chip.etag .tglyph {
+.tag-chip.on .tglyph {
   color: var(--bg);
 }
 .tag-chip.on .usb-dot {

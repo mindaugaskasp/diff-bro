@@ -31,9 +31,6 @@
 .tool-field.tln-field {
   font-size: var(--font-sm);
 }
-.tool-count.tln-count {
-  color: var(--text-meta);
-}
 .tool-text.tln-text {
   white-space: pre-wrap;
   word-break: break-word;

@@ -18,8 +18,8 @@ async function saveJsonDiff(...[page, name, tag]: [Page, string, string | null])
   const dialog = page.getByRole('dialog', { name: 'Save diff' })
   await dialog.getByLabel('Name', { exact: true }).fill(name)
   if (tag !== null) {
-    await dialog.getByPlaceholder('add a tag…').fill(tag)
-    await dialog.getByPlaceholder('add a tag…').press('Enter')
+    await dialog.getByPlaceholder('Add a tag…').fill(tag)
+    await dialog.getByPlaceholder('Add a tag…').press('Enter')
   }
   await dialog.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.locator('li.diff', { hasText: name })).toBeVisible()
@@ -51,8 +51,8 @@ test('a saved diff can be retagged after the fact', async ({ page }) => {
   await row.hover()
   await row.getByRole('button', { name: 'Edit tags' }).click()
   const dialog = page.getByRole('dialog', { name: 'Edit tags' })
-  await dialog.getByPlaceholder('add a tag…').fill('reviewed')
-  await dialog.getByPlaceholder('add a tag…').press('Enter')
+  await dialog.getByPlaceholder('Add a tag…').fill('reviewed')
+  await dialog.getByPlaceholder('Add a tag…').press('Enter')
   await dialog.getByRole('button', { name: 'Save tags' }).click()
 
   await expect(dialog).toHaveCount(0)

@@ -55,6 +55,7 @@ const pickedFamily = computed({
       <option v-for="family in installed" :key="family" :value="family">{{ family }}</option>
     </select>
   </label>
+  <p class="setting-note">{{ $t('editorText.installedFonts') }}</p>
   <div class="row zoom-row">
     <span>{{ $t('editorText.zoom') }}</span>
     <span class="zoom-controls">

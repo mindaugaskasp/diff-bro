@@ -34,6 +34,7 @@ function onEscape(event: KeyboardEvent): void {
       </i18n-t>
     </p>
     <TrustedKeyList
+      v-show="store.trusted.length"
       :store="store"
       class="dialog-scroller"
       @editing="editingCount += $event ? 1 : -1"

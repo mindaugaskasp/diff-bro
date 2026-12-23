@@ -90,7 +90,8 @@ describe('what the draft holds', () => {
       'autoBackup',
       'autoBackupHours',
       'quickLookShortcut',
-      'quickLookCompact'
+      'quickLookCompact',
+      'tabPlacement'
     ])
   })
 

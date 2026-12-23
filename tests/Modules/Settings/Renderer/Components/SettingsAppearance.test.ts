@@ -82,6 +82,24 @@ describe('SettingsAppearance', () => {
     expect(i18n.global.locale.value).toBe('en-XA')
   })
 
+  it('places the tabs where the reader picks, opening on Top', async () => {
+    const { store, written } = settingsStoreOver()
+    const appearance = mountComponent(SettingsAppearance, { store })
+    const select = appearance.find('select[aria-label="Tab placement"]')
+    if (!(select instanceof HTMLSelectElement)) throw new Error('no placement select')
+    expect(select.value).toBe('top')
+    expect([...select.options].map((option) => option.textContent)).toEqual([
+      'Top',
+      'Left',
+      'Right'
+    ])
+    select.value = 'right'
+    select.dispatchEvent(new Event('change'))
+    await appearance.settle()
+    expect(store.tabPlacement).toBe('right')
+    expect(written()).toMatchObject({ tabPlacement: 'right' })
+  })
+
   it('shows what the shell hands in below the language', () => {
     const { store } = settingsStoreOver()
     const appearance = mountComponent(

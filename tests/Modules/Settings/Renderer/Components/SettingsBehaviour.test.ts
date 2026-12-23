@@ -14,22 +14,30 @@ const toggle = (box: HTMLInputElement | undefined): void => {
 
 describe('SettingsBehaviour', () => {
   it('shows each switch as the settings hold it', () => {
-    const { store } = settingsStoreOver({ showRowTags: false, shutterSound: true })
+    const { store } = settingsStoreOver({
+      showRowTags: false,
+      shutterSound: true,
+      restoreSession: true,
+      autoCloseOldest: false
+    })
     const mounted = mountComponent(SettingsBehaviour, { store })
     expect(boxes(mounted.root).map((box) => box.checked)).toEqual([
       store.showRowTags,
       store.nestMultiTag,
       true,
-      store.maximizeDialogs
+      store.maximizeDialogs,
+      true,
+      false
     ])
     expect(mounted.find('h4').textContent).toBe('Behaviour')
   })
 
   it('names the window switch in its label, and says what off does in a note under it', () => {
     const mounted = mountComponent(SettingsBehaviour, { store: settingsStoreOver().store })
-    const rows = mounted.findAll('.setting-toggle')
-    const last = rows[rows.length - 1]
-    expect(last?.textContent.trim()).toBe('Maximize tool and snippet windows')
+    const last = mounted
+      .findAll('.setting-toggle')
+      .find((row) => row.textContent.trim() === 'Maximise tool and snippet windows')
+    expect(last?.textContent.trim()).toBe('Maximise tool and snippet windows')
     expect(last?.nextElementSibling?.className).toBe('setting-note')
     expect(last?.nextElementSibling?.textContent.trim()).toBe(
       'Off: each window opens at the size you left it.'
@@ -41,7 +49,9 @@ describe('SettingsBehaviour', () => {
       showRowTags: true,
       nestMultiTag: false,
       shutterSound: false,
-      maximizeDialogs: false
+      maximizeDialogs: false,
+      restoreSession: true,
+      autoCloseOldest: false
     })
     const mounted = mountComponent(SettingsBehaviour, { store })
     for (const box of boxes(mounted.root)) toggle(box)
@@ -53,5 +63,7 @@ describe('SettingsBehaviour', () => {
       store.maximizeDialogs
     ]).toEqual([false, true, true, true])
     expect(written()).toMatchObject({ showRowTags: false, nestMultiTag: true })
+    expect(mounted.emissions('keepSession')).toEqual([[false]])
+    expect(store.autoCloseOldest).toBe(true)
   })
 })

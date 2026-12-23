@@ -16,8 +16,8 @@ async function saveTaggedDiff(page: Page, name: string): Promise<void> {
   const dialog = page.getByRole('dialog', { name: 'Save diff' })
   await dialog.getByLabel('Name', { exact: true }).fill(name)
   for (const tag of TAGS) {
-    await dialog.getByPlaceholder('add a tag…').fill(tag)
-    await dialog.getByPlaceholder('add a tag…').press('Enter')
+    await dialog.getByPlaceholder('Add a tag…').fill(tag)
+    await dialog.getByPlaceholder('Add a tag…').press('Enter')
   }
   await dialog.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.locator('li.diff', { hasText: name }).first()).toBeVisible()

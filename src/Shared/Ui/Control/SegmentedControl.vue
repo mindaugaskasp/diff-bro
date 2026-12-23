@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="TId extends string">
 import AppIcon from '../Icons/AppIcon.vue'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     label?: string
     // With an icon, the glyph is drawn and the label becomes its name.
@@ -20,6 +20,14 @@ withDefaults(
   { label: '', isCompact: false, hasPickedName: false }
 )
 const picked = defineModel<TId>('picked', { required: true })
+
+type Segment = (typeof props.options)[number]
+
+const isNamed = (option: Segment): boolean =>
+  props.hasPickedName && option.icon !== undefined && picked.value === option.id
+// A segment that spells its name needs no tooltip to repeat it.
+const tipOf = (option: Segment): string | undefined =>
+  option.icon === undefined || isNamed(option) ? undefined : option.label
 </script>
 
 <template>
@@ -35,14 +43,12 @@ const picked = defineModel<TId>('picked', { required: true })
         :aria-pressed="picked === option.id"
         :data-value="option.id"
         :aria-label="option.icon ? (option.badgeLabel ?? option.label) : undefined"
-        :data-tip="option.icon ? option.label : undefined"
+        :data-tip="tipOf(option)"
         @click="picked = option.id"
       >
         <AppIcon v-if="option.icon" :name="option.icon" />
         <template v-else>{{ option.label }}</template>
-        <span v-if="hasPickedName && option.icon && picked === option.id" class="seg-name">{{
-          option.label
-        }}</span>
+        <span v-if="isNamed(option)" class="seg-name">{{ option.label }}</span>
         <span v-if="option.badge" class="seg-badge"
           ><AppIcon name="sparkle" />{{ option.badge }}</span
         >

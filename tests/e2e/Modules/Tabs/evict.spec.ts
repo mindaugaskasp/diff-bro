@@ -62,7 +62,7 @@ test('the full strip still refuses while the setting is off', async ({ page }) =
 })
 
 async function turnOn(page: Page): Promise<void> {
-  await openSettingsPage(page, 'Storage')
+  await openSettingsPage(page, 'Behaviour')
   await page.getByRole('checkbox', { name: /close the oldest comparison/i }).check()
   await saveSettings(page)
 }

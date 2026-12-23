@@ -17,12 +17,12 @@ describe('the binding of the quick look-up where none was chosen', () => {
     ])
   })
 
-  it('reads as each platform writes it', () => {
+  it('reads in words on each platform', () => {
     expect([
       acceleratorLabel(defaultQuickLookShortcut('darwin'), true),
       acceleratorLabel(defaultQuickLookShortcut('win32'), false),
       acceleratorLabel(defaultQuickLookShortcut('linux'), false)
-    ]).toEqual(['⌥ Space', 'Ctrl+Alt+Space', 'Ctrl+Alt+Space'])
+    ]).toEqual(['Alt+Space', 'Ctrl+Alt+Space', 'Ctrl+Alt+Space'])
   })
 })
 

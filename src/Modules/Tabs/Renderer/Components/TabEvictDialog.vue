@@ -13,12 +13,7 @@ const name = computed(() =>
 </script>
 
 <template>
-  <DialogShell
-    size="small"
-    :title="$t('tabEvictDialog.makeRoom')"
-    :is-closable="false"
-    @close="store.cancelEvict()"
-  >
+  <DialogShell size="small" :title="$t('tabEvictDialog.makeRoom')" @close="store.cancelEvict()">
     <p class="dialog-note">
       <i18n-t keypath="tabEvictDialog.willClose" tag="span">
         <template #name

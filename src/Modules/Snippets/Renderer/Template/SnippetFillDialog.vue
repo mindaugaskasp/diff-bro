@@ -27,13 +27,7 @@ const marker = '{{…}}'
       </p>
       <label v-for="(blank, index) in vars" :key="blank" class="fill-row">
         <span class="fill-name">{{ blank }}</span>
-        <input
-          v-model="values[blank]"
-          v-focus="index === 0"
-          type="text"
-          spellcheck="false"
-          :placeholder="`value for ${blank}`"
-        />
+        <input v-model="values[blank]" v-focus="index === 0" type="text" spellcheck="false" />
       </label>
       <div class="dialog-actions">
         <button type="button" class="btn btn-ghost" @click="close">

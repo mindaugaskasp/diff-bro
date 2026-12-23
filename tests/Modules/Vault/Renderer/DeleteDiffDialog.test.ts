@@ -17,13 +17,15 @@ describe('DeleteDiffDialog', () => {
     expect(document.body.querySelector('[role="dialog"]')).toBeNull()
   })
 
-  it('names the diff it would delete, with no close button', async () => {
+  it('names the diff it would delete, and closes from its corner', async () => {
     const { world, id } = await worldWithDiff()
     world.store.requestDelete(id, 'Release notes')
     const mounted = mountComponent(DeleteDiffDialog, { store: world.store }, { pinia: world.pinia })
     await mounted.settle()
     expect(mounted.find('.dialog-note strong').textContent).toBe('“Release notes”')
-    expect(document.body.querySelector('.dialog-close')).toBeNull()
+    mounted.find('.dialog-close').click()
+    await mounted.settle()
+    expect(world.store.pendingDelete).toBeNull()
   })
 
   it('deletes the diff on Delete', async () => {

@@ -24,7 +24,6 @@ const emit = defineEmits<{ resize: [pressed: PointerEvent] }>()
     </button>
   </div>
   <template v-else>
-    <!-- Widen only: narrower truncates every name without freeing space. -->
     <div
       class="usb-grip"
       role="separator"

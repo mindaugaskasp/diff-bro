@@ -74,16 +74,15 @@ describe('RowMenu drawing', () => {
     expect(line(menu, 'copy').hasAttribute('aria-checked')).toBe(false)
   })
 
-  it('draws swatches under their heading, the worn one ticked, None as an empty ring', () => {
+  it('draws swatches under their heading, the worn one checked, None as an empty ring', () => {
     const menu = openMenu()
     expect(menu.find('.rcm-hd').textContent).toBe('Colour')
     expect(swatch(menu, 'rose').getAttribute('aria-checked')).toBe('true')
     expect(swatch(menu, 'rose').getAttribute('aria-label')).toBe('Rose')
     expect(swatch(menu, 'rose').style.getPropertyValue('--snip-color')).toBe('#e9687e')
-    expect(swatch(menu, 'rose').querySelector('.rcm-tick')).not.toBeNull()
     expect(swatch(menu, 'none').classList.contains('rcm-none')).toBe(true)
     expect(swatch(menu, 'none').getAttribute('style')).toBeNull()
-    expect(menu.root.querySelectorAll('.rcm-tick')).toHaveLength(1)
+    expect(menu.root.querySelectorAll('.rcm-sw[aria-checked="true"]')).toHaveLength(1)
   })
 })
 

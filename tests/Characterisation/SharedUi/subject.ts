@@ -64,7 +64,8 @@ const tabCycleKeys = { tabCycleAction: typedCycle, useTabCycleKeys: typedCycleKe
 const barFit = { foldedIds: typedFolded, iconBarWidths: typedIconBar }
 const relativeTime = { ago: typedAgeOf }
 const sidebarWidth = {
-  SIDEBAR_W: SIDEBAR_WIDTH_RANGE.least,
+  SIDEBAR_W: SIDEBAR_WIDTH_RANGE.designed,
+  SIDEBAR_MIN: SIDEBAR_WIDTH_RANGE.least,
   SIDEBAR_MAX: SIDEBAR_WIDTH_RANGE.most,
   clampSidebarWidth: typedClamp,
   readSidebarWidth: typedWidthOf
@@ -359,6 +360,7 @@ export interface GripDrag {
 
 export const SIDEBAR_W: number = sidebarWidth.SIDEBAR_W
 export const SIDEBAR_MAX: number = sidebarWidth.SIDEBAR_MAX
+export const SIDEBAR_MIN: number = sidebarWidth.SIDEBAR_MIN
 
 export const clampSidebarWidth = (width: unknown): number => sidebarWidth.clampSidebarWidth(width)
 

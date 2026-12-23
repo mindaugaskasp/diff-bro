@@ -63,13 +63,13 @@ describe('ErrorReportDialog', () => {
     expect(mounted.find('.dialog-note').textContent).toBe('The error is in the log.')
   })
 
-  it('ends on Close, after Show log in folder and Report on GitHub', () => {
+  it('ends on OK, after Show log in folder and Report on GitHub', () => {
     mountDialog('')
     const actions = [...document.body.querySelectorAll('.dialog-actions button')]
     expect(actions.map((button) => button.textContent.trim())).toEqual([
       'Show log in folder',
       'Report on GitHub',
-      'Close'
+      'OK'
     ])
   })
 

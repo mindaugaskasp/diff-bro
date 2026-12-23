@@ -7,9 +7,8 @@
   margin: 0;
 }
 .code-label {
-  font-size: var(--font-sm);
-  font-weight: 600;
-  color: var(--text-meta);
+  font-size: var(--font-md);
+  color: var(--text-dim);
   margin-bottom: calc(-1 * var(--space-2));
 }
 .code-field {

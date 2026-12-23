@@ -77,7 +77,7 @@ test('closing the comparison before the drop ends the tour quietly', async ({ pa
   await expect(coach(page)).toContainText('Drop v2 here')
   await page.locator('.diff-tabs .tab.active .tab-close').click()
   const ask = page.getByRole('dialog')
-  if ((await ask.count()) > 0) await ask.getByRole('button', { name: /Close/ }).first().click()
+  if ((await ask.count()) > 0) await ask.getByRole('button', { name: 'Close it' }).click()
   await expect(coach(page)).toHaveCount(0)
   await expect(page.locator('.tour-done')).toHaveCount(0)
 })

@@ -185,7 +185,7 @@ const ROWS: readonly Row[] = [
     seed: (): void => {
       useUiStore().showCryptDialog = true
     },
-    shown: 'Encrypt / decrypt text'
+    shown: 'Encrypt'
   },
   {
     name: 'export snippets',

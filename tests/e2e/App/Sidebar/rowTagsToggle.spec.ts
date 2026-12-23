@@ -29,8 +29,8 @@ async function seedSnippet(
   await editor.getByPlaceholder('Snippet name…').fill(name)
   await typeInEditor(editor, 'seeded body')
   for (const tag of tags) {
-    await editor.getByPlaceholder('add a tag…').fill(tag)
-    await editor.getByPlaceholder('add a tag…').press('Enter')
+    await editor.getByPlaceholder('Add a tag…').fill(tag)
+    await editor.getByPlaceholder('Add a tag…').press('Enter')
   }
   await docActions(page).getByRole('button', { name: 'Save', exact: true }).click()
   await expect(editor).toBeHidden()
@@ -50,8 +50,8 @@ async function seedDiff(...[page, name, tags]: [Page, string, readonly string[]]
   const dialog = page.getByRole('dialog', { name: 'Save diff' })
   await dialog.getByLabel('Name', { exact: true }).fill(name)
   for (const tag of tags) {
-    await dialog.getByPlaceholder('add a tag…').fill(tag)
-    await dialog.getByPlaceholder('add a tag…').press('Enter')
+    await dialog.getByPlaceholder('Add a tag…').fill(tag)
+    await dialog.getByPlaceholder('Add a tag…').press('Enter')
   }
   await dialog.getByRole('button', { name: 'Save', exact: true }).click()
   await expect(page.locator('li.diff', { hasText: name })).toBeVisible()

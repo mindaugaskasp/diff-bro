@@ -88,11 +88,11 @@ describe('MermaidViewerDialog', () => {
   it('restores the panel to its own size and fills the window again', async () => {
     const viewer = await openViewer({ code: 'graph TD' })
     const fill = (): HTMLElement =>
-      viewer.find('[aria-label="Restore size"], [aria-label="Maximize"]')
+      viewer.find('[aria-label="Restore size"], [aria-label="Maximise"]')
     expect(fill().getAttribute('aria-label')).toBe('Restore size')
     fill().click()
     await viewer.settle()
-    expect(fill().getAttribute('aria-label')).toBe('Maximize')
+    expect(fill().getAttribute('aria-label')).toBe('Maximise')
     expect(panelWidth(viewer)).toBe(`${String(Math.min(880, window.innerWidth * 0.9))}px`)
     window.dispatchEvent(new Event('resize'))
     fill().click()
@@ -107,7 +107,7 @@ describe('MermaidViewerDialog', () => {
     viewer.find('.resize-handle.se').dispatchEvent(new MouseEvent('pointerdown', { clientX: 5 }))
     window.dispatchEvent(new MouseEvent('pointerup'))
     await viewer.settle()
-    expect(viewer.find('[aria-label="Maximize"]').dataset['tip']).toBe('Fill the window')
+    expect(viewer.find('[aria-label="Maximise"]').dataset['tip']).toBe('Fill the window')
   })
 
   it('fills the window when the app goes full screen', async () => {

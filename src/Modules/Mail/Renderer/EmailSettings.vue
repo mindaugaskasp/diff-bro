@@ -31,9 +31,10 @@ const note = computed({
       <template #expires><code>{expires}</code></template>
     </i18n-t>
     <label class="field">
-      <span class="field-label">{{ $t('email.settings.notePrefilledIntoTheMessage') }}</span>
+      <span class="field-label">{{ $t('email.settings.note') }}</span>
       <textarea v-model="note" rows="2"></textarea>
     </label>
+    <p class="setting-note">{{ $t('email.settings.noteHint') }}</p>
 
     <h4>{{ $t('email.settings.afterCreatingTheFile') }}</h4>
     <SettingToggle :is-checked="store.shouldRevealAfterCreate" @change="store.setRevealAfterCreate">

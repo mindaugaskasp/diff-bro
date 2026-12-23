@@ -5,7 +5,7 @@ import { docActions, expect, openMenu, test } from '../../Support/fixtures.ts'
 
 test('Encrypt then Decrypt round-trips text under a passphrase', async ({ page }) => {
   await openMenu(page, 'Tools', 'Secure & Apply', 'Encrypt')
-  const dialog = page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
+  const dialog = page.getByRole('dialog', { name: 'Encrypt', exact: true })
   await expect(dialog).toBeVisible()
 
   await dialog.getByPlaceholder('Paste or type text to encrypt').fill('top secret')
@@ -24,7 +24,7 @@ test('Encrypt then Decrypt round-trips text under a passphrase', async ({ page }
 
 test('decrypting with the wrong passphrase fails loudly', async ({ page }) => {
   await openMenu(page, 'Tools', 'Secure & Apply', 'Encrypt')
-  const dialog = page.getByRole('dialog', { name: 'Encrypt / decrypt text' })
+  const dialog = page.getByRole('dialog', { name: 'Encrypt', exact: true })
 
   await dialog.getByPlaceholder('Paste or type text to encrypt').fill('secret')
   await dialog.getByLabel('Passphrase', { exact: true }).fill('right passphrase')

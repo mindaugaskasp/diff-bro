@@ -67,8 +67,12 @@ async function copyVersion(): Promise<void> {
 
 const stamp = (savedAt: number): string =>
   new Date(savedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+function agedLabel(savedAt: number): string {
+  const age = ageOf(savedAt)
+  return age === 'now' ? t('snippetHistoryDialog.justNow') : t('snippetHistoryDialog.ago', { age })
+}
 const rowLabel = (row: VersionRow): string =>
-  row.index === -1 ? t('snippetHistoryDialog.current') : ageOf(row.at)
+  row.index === -1 ? t('snippetHistoryDialog.current') : agedLabel(row.at)
 const selectedRow = computed(() => rows.value.find((row) => row.index === selected.value))
 
 const panel = ref<HTMLElement | null>(null)

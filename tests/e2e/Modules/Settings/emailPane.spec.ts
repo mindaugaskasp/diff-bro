@@ -8,7 +8,10 @@ test('the Email pane is titled Email, with its placeholders in a note under Subj
   await expect(pane.getByRole('heading').first()).toHaveText('Email')
   await expect(pane.getByRole('heading', { name: 'New message' })).toHaveCount(0)
 
-  const note = pane.locator('.field + .setting-note')
+  const note = pane.locator('.field + .setting-note').first()
+  await expect(pane.locator('.field + .setting-note').last()).toHaveText(
+    'Prefilled into the message body.'
+  )
   await expect(note).toHaveText('{name} and {expires} are filled in from the diff.')
   await expect(note.locator('code')).toHaveText(['{name}', '{expires}'])
   await expect(pane.locator('.hint')).toHaveCount(0)

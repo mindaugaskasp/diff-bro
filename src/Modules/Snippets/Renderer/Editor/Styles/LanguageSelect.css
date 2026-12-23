@@ -3,12 +3,11 @@
   field-sizing: content;
   appearance: none;
   height: var(--control-h-sm);
-  padding: 0;
-  border: 0;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--btn-edge);
+  border-radius: var(--radius);
   background: transparent;
   color: var(--text-meta);
   font-size: var(--font-sm);
-  text-decoration: underline;
-  text-underline-offset: 3px;
   cursor: pointer;
 }

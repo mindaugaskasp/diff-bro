@@ -76,7 +76,7 @@ test('the Behaviour page holds the sound and window switches', async ({ page }) 
   const dialog = await openSettingsPage(page, 'Behaviour')
   await expect(dialog.getByText('Play a shutter sound when a diff image is captured')).toBeVisible()
   const windows = dialog.locator('.setting-toggle', {
-    hasText: /^\s*Maximize tool and snippet windows\s*$/
+    hasText: /^\s*Maximise tool and snippet windows\s*$/
   })
   await expect(windows).toBeVisible()
   await expect(windows.locator('+ .setting-note')).toHaveText(

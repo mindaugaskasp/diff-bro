@@ -92,7 +92,10 @@ describe('EditorTextSetting', () => {
     setting.findAll('button').at(-1)?.click()
     expect(setting.emissions('zoom')).toEqual([[-1], [1], [0]])
     expect(setting.find('.zoom-row + .setting-note').textContent).toBe(
-      'Also Ctrl+, Ctrl− and Ctrl0. Only fonts installed on this computer are listed.'
+      'Also Ctrl+, Ctrl− and Ctrl0.'
+    )
+    expect(setting.find('label.row + .setting-note').textContent).toBe(
+      'Only fonts installed on this computer are listed.'
     )
   })
 })

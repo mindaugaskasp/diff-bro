@@ -3,9 +3,12 @@ import { computed, ref } from 'vue'
 import type { CopyText } from '../../../../Shared/Ports/CopyText'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import SegmentedControl from '../../../../Shared/Ui/Control/SegmentedControl.vue'
+import { miniLines } from '../../../../Shared/Ui/Highlight/miniLines'
 import { stringifyXml } from '../../Domain/Xml/stringifyXml'
 import type { XmlNode } from '../../Domain/Xml/XmlNode'
 import { xpath } from '../../Domain/Xml/xpath'
+import HighlightedTextarea from '../Json/HighlightedTextarea.vue'
+import { useJsonView } from '../Json/useJsonView'
 import { offerToolOutput } from '../ToolPanel/offerToolOutput'
 import { type ParsedXml, parseXml } from './parseXml'
 import { useCopy } from '../ToolPanel/useCopy'
@@ -58,6 +61,13 @@ const treeNodesUnder = (tree: XmlNode): XmlNode[] =>
 const matchTexts = computed(
   () => filtered.value.matches?.filter((match) => typeof match === 'string') ?? []
 )
+const { view, views, isTreeShown } = useJsonView(
+  () => root.value !== null && treeNodesUnder(root.value).length > 0
+)
+// Colouring every line of a long result put a node on the page per token.
+const MAX_COLOURED_LINES = 2000
+const isShapedPlain = computed(() => shaped.value.split('\n').length > MAX_COLOURED_LINES)
+const shapedLines = computed(() => miniLines(shaped.value, 'xml'))
 
 const { copied, copy } = useCopy((text) => props.copyText(text))
 
@@ -69,13 +79,13 @@ offerToolOutput(
 
 <template>
   <div class="txm tool-panel" :class="{ compact: isCompact }">
-    <textarea
+    <HighlightedTextarea
       v-model="input"
-      class="txm-in tool-field tool-box"
+      class="txm-in tool-box"
+      language="xml"
       :placeholder="$t('toolXml.pasteXML')"
-      spellcheck="false"
-      :aria-label="$t('toolXml.xML')"
-    ></textarea>
+      :label="$t('toolXml.xML')"
+    />
 
     <p v-if="errorText" class="txm-err tool-error">{{ errorText }}</p>
 
@@ -95,12 +105,11 @@ offerToolOutput(
       <template v-else>
         <div class="txm-block tool-block tool-box tool-box--titled">
           <div class="txm-bh tool-head">
-            <span>
-              {{ $t('toolXml.result') }}
-              <span v-if="filtered.count !== undefined" class="txm-count tool-count">
-                · {{ $t('count.matches', filtered.count) }}
-              </span>
-            </span>
+            <span>{{ $t('toolXml.result') }}</span>
+            <SegmentedControl v-model:picked="view" :options="views" is-compact />
+            <span class="txm-count tool-count">{{
+              filtered.count === undefined ? '' : $t('count.matches', filtered.count)
+            }}</span>
             <button
               class="btn btn-icon btn-icon-xs txm-copy"
               :aria-label="$t('common.copy')"
@@ -110,14 +119,23 @@ offerToolOutput(
               <AppIcon :name="copied ? 'check' : 'copy'" />
             </button>
           </div>
-          <pre class="txm-text tool-text">{{ shaped }}</pre>
+          <div v-if="isTreeShown" class="txm-tree">
+            <XmlTree v-for="(n, i) in treeNodesUnder(root)" :key="i" :node="n" />
+          </div>
+          <pre v-else-if="isShapedPlain" class="txm-text tool-text">{{ shaped }}</pre>
+          <!-- prettier-ignore — whitespace between these tags renders. -->
+          <pre v-else class="txm-text tool-text"><div
+            v-for="(spans, i) in shapedLines"
+            :key="i"
+          ><span
+            v-for="(span, j) in spans"
+            :key="j"
+            :class="span.role && `syn-${span.role}`"
+          >{{ span.text }}</span></div></pre>
         </div>
         <ul v-if="matchTexts.length" class="txm-values">
           <li v-for="(v, i) in matchTexts" :key="i">{{ v }}</li>
         </ul>
-        <div v-if="treeNodesUnder(root).length" class="txm-tree tool-box">
-          <XmlTree v-for="(n, i) in treeNodesUnder(root)" :key="i" :node="n" />
-        </div>
       </template>
     </template>
   </div>

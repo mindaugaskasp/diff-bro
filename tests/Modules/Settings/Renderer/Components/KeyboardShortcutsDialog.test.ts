@@ -5,7 +5,7 @@ import { settingsStoreOver } from './settingsStoreOver'
 
 type Dialog = ReturnType<typeof mountComponent>
 
-const QUICK_LOOK = 'Quick look-up (works app-wide)'
+const QUICK_LOOK = 'Quick look-up'
 
 const keysFor = (label: string): string[] =>
   [...document.querySelectorAll('li')]
@@ -36,13 +36,13 @@ function pressEscape(dialog: Dialog): void {
 }
 
 describe('KeyboardShortcutsDialog', () => {
-  it('lists the reader’s own quick look-up binding under View, as the Mac writes it', async () => {
+  it('lists the reader’s own quick look-up binding under View, in words', async () => {
     const { store } = settingsStoreOver({ quickLookShortcut: 'CommandOrControl+Alt+K' })
     mountComponent(KeyboardShortcutsDialog, { store, mod: '⌘', isMac: true })
-    expect(keysFor(QUICK_LOOK)).toEqual(['⌘ ⌥ K'])
+    expect(keysFor(QUICK_LOOK)).toEqual(['Cmd+Alt+K'])
     store.setQuickLookShortcut('CommandOrControl+Shift+J')
     await Promise.resolve()
-    expect(keysFor(QUICK_LOOK)).toEqual(['⌘ ⇧ J'])
+    expect(keysFor(QUICK_LOOK)).toEqual(['Cmd+Shift+J'])
   })
 
   it('writes every binding for this system with its own modifier', () => {

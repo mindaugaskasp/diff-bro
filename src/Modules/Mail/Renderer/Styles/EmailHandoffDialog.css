@@ -7,6 +7,10 @@
   font-size: var(--font-md);
   color: var(--text-dim);
 }
+.field-hint {
+  font-size: var(--font-xs);
+  color: var(--text-meta);
+}
 .to {
   list-style: none;
   margin: 0;

@@ -20,8 +20,8 @@ test('builds a SQL IN-clause list from a messy UUID paste and copies it', async 
 
   // perLine is on by default: each item on its own line, no trailing comma.
   await expect(dlg.locator('.tln-text')).toHaveText('"1a2b",\n"3c4d",\n"5e6f"')
-  await expect(dlg.locator('.tln-count')).toContainText('5 → 3')
-  await expect(dlg.locator('.tln-count')).toContainText('1 dup')
+  await expect(dlg.locator('.tool-count')).toContainText('5 → 3')
+  await expect(dlg.locator('.tool-count')).toContainText('1 dup')
 
   await dlg.locator('.tln-copy').click()
   await expect.poll(() => clipboardText(app)).toBe('"1a2b",\n"3c4d",\n"5e6f"')
@@ -72,7 +72,7 @@ test('explodes a delimited line into a wrapped list', async ({ page }) => {
   await expect(dlg.locator('.tln-text')).toHaveText(
     '"aaad",\n"adad",\n"ddd",\n"444",\n"5f5",\n"r4e"'
   )
-  await expect(dlg.locator('.tln-count')).toContainText('6 → 6')
+  await expect(dlg.locator('.tool-count')).toContainText('6 → 6')
 })
 
 test('natural sort orders numbered lines by value', async ({ page }) => {
@@ -98,7 +98,7 @@ test('replace supports word and regex modes with a case toggle', async ({ page }
 
   await dlg.getByLabel('Ignore case', { exact: true }).check()
   await expect(dlg.locator('.tln-text')).toHaveText('dog category\ndog')
-  await expect(dlg.locator('.tln-count')).toContainText('replaced')
+  await expect(dlg.locator('.tool-count')).toContainText('replaced')
 
   await dlg.getByLabel('Lines', { exact: true }).fill('John Smith')
   await dlg.locator('.seg-opt', { hasText: 'Regex' }).click()

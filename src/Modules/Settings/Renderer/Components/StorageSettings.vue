@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import SettingToggle from '../../../../Shared/Ui/Control/SettingToggle.vue'
 import type { BackupShelf } from '../BackupShelf'
 import type { SettingsStore } from '../SettingsStore'
 import type { StorageFolder } from '../StorageFolder'
@@ -8,7 +7,6 @@ import { useFolderPlace } from '../useFolderPlace'
 import BackupSettings from './BackupSettings.vue'
 
 const props = defineProps<{ store: SettingsStore; folder: StorageFolder; shelf: BackupShelf }>()
-defineEmits<{ keepSession: [isOn: boolean] }>()
 const { dir, isDefault } = useFolderPlace(props.folder.place)
 const { isBusy, whileBusy } = useBusy()
 const choose = (): Promise<void> => whileBusy(props.folder.choose)
@@ -36,18 +34,6 @@ const reset = (): Promise<void> => whileBusy(props.folder.reset)
     </div>
 
     <BackupSettings :store="store" :shelf="shelf" />
-
-    <h4>{{ $t('storageSettings.onLaunch') }}</h4>
-    <SettingToggle :is-checked="store.restoreSession" @change="$emit('keepSession', $event)">
-      {{ $t('storageSettings.reopenTheComparisonsThatWere') }}
-    </SettingToggle>
-    <p class="setting-note">{{ $t('storageSettings.onByDefaultTurningIt') }}</p>
-
-    <h4>{{ $t('storageSettings.whenTheStripIsFull') }}</h4>
-    <SettingToggle :is-checked="store.autoCloseOldest" @change="store.setAutoCloseOldest">
-      {{ $t('storageSettings.closeTheOldestComparison') }}
-    </SettingToggle>
-    <p class="setting-note">{{ $t('storageSettings.offByDefaultAnUnsaved') }}</p>
   </section>
 </template>
 

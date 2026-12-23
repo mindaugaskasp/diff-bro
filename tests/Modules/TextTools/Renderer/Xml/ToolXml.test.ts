@@ -15,12 +15,16 @@ import {
 
 const XML = '<shop><item id="1">tea</item><item id="2">milk</item></shop>'
 
-const shapedXml = (panel: Panel): string => panel.find('pre.txm-text').textContent
+function shapedXml(panel: Panel): string {
+  const lines = panel.findAll('pre.txm-text > div')
+  if (lines.length === 0) return panel.find('pre.txm-text').textContent
+  return lines.map((line) => line.textContent).join('\n')
+}
 const treeTags = (panel: Panel): string[] =>
   panel.findAll('.txm-tree .xt-tag').map((tag) => tag.textContent)
 
 async function paste(panel: Panel, text: string): Promise<void> {
-  await typeInto(panel, 'textarea.txm-in', text)
+  await typeInto(panel, '.txm-in textarea', text)
 }
 
 async function filterBy(panel: Panel, path: string): Promise<void> {
@@ -45,11 +49,15 @@ describe('ToolXml', () => {
     expect(textOf(panel.find('.txm-err'))).toBe('No XML elements found')
   })
 
-  it('pretty-prints and minifies, with the tree beside it', async () => {
+  it('pretty-prints and minifies in colour, with the tree a switch away', async () => {
     const panel = mountPart(ToolXml, { copyText })
     await paste(panel, XML)
     expect(shapedXml(panel)).toContain('\n  <item id="1">tea</item>')
+    expect(panel.findAll('pre.txm-text [class^="syn-"]')).not.toHaveLength(0)
+    expect(panel.root.querySelector('.txm-tree')).toBeNull()
+    await press(panel, 'Tree')
     expect(treeTags(panel)).toEqual(['shop', 'item', 'item'])
+    await press(panel, 'Text')
     await press(panel, 'Minify')
     expect(shapedXml(panel)).toBe(XML)
     expect(TOOL_OUTPUT_OFFER.value?.read()).toBe(XML)
@@ -59,7 +67,8 @@ describe('ToolXml', () => {
     const panel = mountPart(ToolXml, { copyText })
     await paste(panel, XML)
     await filterBy(panel, '//item[2]')
-    expect(textOf(panel.find('.txm-count'))).toBe('· 1 match')
+    expect(textOf(panel.find('.txm-count'))).toBe('1 match')
+    await press(panel, 'Tree')
     expect(treeTags(panel)).toEqual(['item'])
     expect(panel.root.querySelector('.txm-values')).toBeNull()
   })
@@ -68,8 +77,16 @@ describe('ToolXml', () => {
     const panel = mountPart(ToolXml, { copyText })
     await paste(panel, XML)
     await filterBy(panel, '//item/@id')
+    await press(panel, 'Tree')
     expect(panel.findAll('.txm-values li').map((found) => found.textContent)).toEqual(['1', '2'])
     expect(panel.root.querySelector('.txm-tree')).toBeNull()
+  })
+
+  it('leaves a very long result uncoloured', async () => {
+    const panel = mountPart(ToolXml, { copyText })
+    await paste(panel, `<a>${'<b/>'.repeat(2100)}</a>`)
+    expect(shapedXml(panel).split('\n').length).toBeGreaterThan(2000)
+    expect(panel.findAll('pre.txm-text span')).toHaveLength(0)
   })
 
   it('says a path it cannot follow', async () => {

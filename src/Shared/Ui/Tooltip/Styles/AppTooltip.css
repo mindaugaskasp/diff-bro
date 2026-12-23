@@ -15,6 +15,8 @@
      The cap keeps the longest one readable and lets the clamp in AppTooltip
      land it inside the window. */
   white-space: pre-line;
+  /* Not shrink-to-fit: near the right edge that squeezed the tip to a word a line. */
+  width: max-content;
   max-width: min(360px, calc(100vw - 2 * var(--space-3)));
   pointer-events: none;
   animation: tip-in var(--motion-tip) var(--ease-standard);

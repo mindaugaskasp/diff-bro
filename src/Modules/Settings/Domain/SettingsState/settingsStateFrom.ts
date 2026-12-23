@@ -1,12 +1,14 @@
 import { isValidAccelerator } from '../../../../Shared/Kernel/isValidAccelerator'
 import { clampBackupHours } from '../Backup/clampBackupHours'
 import { clampNumber } from '../Limit/clampNumber'
+import { clampTabColumnWidth } from '../TabPlacement/clampTabColumnWidth'
 import { dialogSizesOf } from '../DialogSize/dialogSizesOf'
 import { fileLimitsOf } from '../Limit/fileLimitsOf'
 import { normalizeTheme } from '../Theme/normalizeTheme'
 import { NUMERIC_LIMITS } from '../Limit/numericLimits'
 import { resolveTheme } from '../Theme/resolveTheme'
 import { sanitizeSidebarPanel } from '../SidebarPanel/sanitizeSidebarPanel'
+import { sanitizeTabPlacement } from '../TabPlacement/sanitizeTabPlacement'
 import type { SettingsState } from './SettingsState'
 
 // What is kept beside the settings file, and what the machine says.
@@ -83,6 +85,8 @@ export function settingsStateFrom(parsed: Fields, outside: Outside): SettingsSta
     dialogSizes: dialogSizesOf(parsed['dialogSizes']),
     locale: localeOf(parsed['locale'], outside),
     sidebarPanel: sanitizeSidebarPanel(parsed['sidebarPanel']),
+    tabPlacement: sanitizeTabPlacement(parsed['tabPlacement']),
+    tabColumnWidth: clampTabColumnWidth(parsed['tabColumnWidth']),
     autoBackupHours: clampBackupHours(parsed['autoBackupHours']),
     recentTools: recentToolsOf(parsed['recentTools'], outside.maxRecentTools),
     quickLookShortcut: isValidAccelerator(shortcut) ? shortcut : outside.defaultShortcut,

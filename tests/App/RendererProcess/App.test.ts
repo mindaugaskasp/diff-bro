@@ -143,6 +143,19 @@ describe('App', () => {
     expect(hasShown(mounted, '.menubar')).toBe(false)
   })
 
+  it.each(['left', 'right'] as const)(
+    'stacks the tabs in a column on the %s once asked',
+    async (side) => {
+      const mounted = await mountApp()
+      await compare(mounted, { name: 'a.txt', content: 'one' }, { name: 'b.txt', content: 'two' })
+      expect(hasShown(mounted, '.tab-column')).toBe(false)
+      useSettingsStore().tabPlacement = side
+      await mounted.settle()
+      expect(hasShown(mounted, `.tab-column.${side}`)).toBe(true)
+      expect(hasShown(mounted, '.topbar .diff-tabs')).toBe(false)
+    }
+  )
+
   it('runs the nyan lane on its theme', async () => {
     const mounted = await mountApp()
     useSettingsStore().theme = 'nyan'

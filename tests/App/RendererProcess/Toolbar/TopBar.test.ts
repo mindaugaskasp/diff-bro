@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useTabsStore } from '../../../../src/App/RendererProcess/Tabs/useTabsStore'
 import TopBar from '../../../../src/App/RendererProcess/Toolbar/TopBar.vue'
 import { mountComponent } from '../../../Shared/Ui/mountComponent'
@@ -47,6 +48,16 @@ describe('TopBar', () => {
     const band = mounted.find('.topbar.band')
     expect(band.querySelectorAll('.tab')).toHaveLength(1)
     expect(band.querySelector('header.toolbar')).toBeInstanceOf(HTMLElement)
+  })
+
+  it('names the open tab in place of the strip while the tabs are a column', async () => {
+    const mounted = mountComponent(TopBar, {})
+    openSnippetTab()
+    useSettingsStore().tabPlacement = 'right'
+    await mounted.settle()
+    const band = mounted.find('.topbar.band')
+    expect(band.querySelectorAll('.tab')).toHaveLength(0)
+    expect(band.querySelector('.open-tab-name')?.textContent).toBe('Note')
   })
 
   it('refuses to drag a snippet tab whose document is not mounted', async () => {

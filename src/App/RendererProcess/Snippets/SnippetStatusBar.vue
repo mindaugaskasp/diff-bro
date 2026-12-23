@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 import { contentStats, zoomLabel } from '../../../Modules/Comparison/renderer'
 import { LanguageSelect, TemplateTagsPopover, fillVars } from '../../../Modules/Snippets/renderer'
+import SegmentedControl from '../../../Shared/Ui/Control/SegmentedControl.vue'
 import AppIcon from '../../../Shared/Ui/Icons/AppIcon.vue'
+import { useI18n } from 'vue-i18n'
 import { MOD } from '../../../Shared/Ui/Keyboard/mod'
 import { useSettingsStore } from '../Settings/useSettingsStore'
 import { useUiStore } from '../Window/useUiStore'
@@ -34,6 +36,17 @@ const shell = useUiStore()
 const settings = useSettingsStore()
 const stats = computed(() => contentStats(props.content))
 const fills = computed(() => fillVars(props.language, props.content))
+const { t } = useI18n()
+const views = computed(() => [
+  { id: 'rendered' as const, label: t('snippetEditorDialog.rendered') },
+  { id: 'plain' as const, label: t('snippetEditorDialog.plain') }
+])
+const view = computed({
+  get: () => (isPlain.value ? 'plain' : 'rendered'),
+  set: (picked: 'rendered' | 'plain'): void => {
+    isPlain.value = picked === 'plain'
+  }
+})
 </script>
 
 <template>
@@ -57,23 +70,7 @@ const fills = computed(() => fillVars(props.language, props.content))
         role="group"
         :aria-label="$t('snippetEditorDialog.viewMode')"
       >
-        <button
-          class="es-btn hit-xs"
-          :class="{ on: !isPlain }"
-          :aria-pressed="!isPlain"
-          @click="isPlain = false"
-        >
-          {{ $t('snippetEditorDialog.rendered') }}
-        </button>
-        <span aria-hidden="true">/</span>
-        <button
-          class="es-btn hit-xs"
-          :class="{ on: isPlain }"
-          :aria-pressed="isPlain"
-          @click="isPlain = true"
-        >
-          {{ $t('snippetEditorDialog.plain') }}
-        </button>
+        <SegmentedControl v-model:picked="view" :options="views" is-compact />
       </span>
       <button
         class="es-btn hit-xs"
