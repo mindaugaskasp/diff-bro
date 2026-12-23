@@ -2,6 +2,7 @@
 // A block tree as real elements. All text is interpolated (hard rule 8).
 import { type StyleValue, computed } from 'vue'
 import type { Block } from '../../Domain/Markup/Block'
+import { orderedStart } from '../../Domain/Markup/orderedStart'
 import { parseJira } from '../../Domain/Markup/parseJira'
 import JiraInline from './JiraInline.vue'
 import JiraTable from './JiraTable.vue'
@@ -31,7 +32,11 @@ const indent = (depth: number): StyleValue | undefined =>
       <component :is="`h${b.level}`" v-if="b.type === 'heading'" class="ji-h">
         <JiraInline :nodes="b.inlines" />
       </component>
-      <ol v-else-if="b.type === 'list' && b.isOrdered" class="ji-list">
+      <ol
+        v-else-if="b.type === 'list' && b.isOrdered"
+        class="ji-list"
+        :start="orderedStart(tree, i)"
+      >
         <li v-for="(it, k) in b.items" :key="k" :style="indent(it.depth)" :data-depth="it.depth">
           <JiraInline :nodes="it.inlines" />
         </li>

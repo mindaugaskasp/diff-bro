@@ -1,9 +1,10 @@
 import type { BlockDraft, BlockDrafts, InlineDrafts, EntryDraft } from './BlockDraft'
 import { clampLevel } from './clampLevel'
 import type { InlineDraft } from './InlineDraft'
+import { orderedStart } from './orderedStart'
 
 type InlineWriter = (node: InlineDraft) => string
-type BlockWriter = (block: BlockDraft) => string[]
+type BlockWriter = (block: BlockDraft, start: number) => string[]
 
 const LEVEL = '  '
 const ALIGN_RULES: ReadonlyMap<string | null | undefined, string> = new Map([
@@ -38,8 +39,8 @@ function boxOf(entry: EntryDraft): string {
 }
 
 // An ordered item is numbered by its position at its depth, not by its source digits.
-function entryLines(block: BlockDraft): string[] {
-  const counters: number[] = []
+function entryLines(block: BlockDraft, start = 1): string[] {
+  const counters: number[] = [start - 1]
   return (block.items ?? []).map((entry) => {
     const depth = Math.max(1, entry.depth ?? 1)
     counters.length = depth
@@ -102,9 +103,9 @@ const BLOCK_WRITERS: ReadonlyMap<string, BlockWriter> = new Map<string, BlockWri
 // which spelling produced it, so "* item" comes back as "- item".
 export function serializeMarkdown(blocks: BlockDrafts): string {
   return (blocks ?? [])
-    .map((block) => {
+    .map((block, index, drafts) => {
       const write = BLOCK_WRITERS.get(block?.type ?? '') ?? paragraphLines
-      return write(block ?? {}).join('\n')
+      return write(block ?? {}, orderedStart(drafts, index)).join('\n')
     })
     .join('\n\n')
 }
