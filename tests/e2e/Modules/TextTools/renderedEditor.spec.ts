@@ -217,3 +217,63 @@ test('Bullet list turns the line typed into a new Jira snippet into a bullet', a
   await expect(renderedView(page).locator('li')).toHaveText('abcd')
   expect(await readSource(page)).toBe('* abcd')
 })
+
+test('a rendered document is a sheet with a reading measure, and the canvas round it scrolls', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1500, height: 700 })
+  const body = Array.from({ length: 60 }, (_unused, line) => `Paragraph ${String(line)}.\n`).join(
+    '\n'
+  )
+  await startSnippet(page, { name: 'Long read', language: 'markdown', body: `# Title\n\n${body}` })
+  await renderedButton(page).click()
+  const sheet = renderedView(page)
+  await expect(sheet).toBeVisible()
+  const shape = await sheet.evaluate((shown) => {
+    const canvas = shown.parentElement
+    if (canvas === null) throw new Error('the sheet has no canvas')
+    const [sheetBox, canvasBox] = [shown.getBoundingClientRect(), canvas.getBoundingClientRect()]
+    return {
+      width: sheetBox.width,
+      offCentre: Math.abs(
+        sheetBox.left + sheetBox.width / 2 - (canvasBox.left + canvas.clientWidth / 2)
+      ),
+      sheetScrolls: shown.scrollHeight > shown.clientHeight + 1,
+      canvasScrolls: canvas.scrollHeight > canvas.clientHeight,
+      bodySize: getComputedStyle(shown).fontSize,
+      titleSize: getComputedStyle(shown.querySelector('h1') ?? shown).fontSize
+    }
+  })
+  expect(shape.width).toBeLessThanOrEqual(800)
+  expect(shape.width).toBeGreaterThan(600)
+  expect(shape.offCentre).toBeLessThan(1)
+  expect(shape).toMatchObject({
+    sheetScrolls: false,
+    canvasScrolls: true,
+    bodySize: '15px',
+    titleSize: '28px'
+  })
+})
+
+test('Column takes the sheet away and keeps the measure, and Page puts it back', async ({
+  page
+}) => {
+  await startSnippet(page, { name: 'Notes', language: 'markdown', body: '# Title\n\nBody.' })
+  await renderedButton(page).click()
+  const sheet = renderedView(page)
+  const look = (): Promise<{ width: number; hasSheet: boolean }> =>
+    sheet.evaluate((shown) => ({
+      width: shown.getBoundingClientRect().width,
+      hasSheet: getComputedStyle(shown).boxShadow !== 'none'
+    }))
+  const asPage = await look()
+  expect(asPage.hasSheet).toBe(true)
+  await page.getByRole('group', { name: 'Layout' }).getByRole('button', { name: 'Column' }).click()
+  expect(await look()).toEqual({ width: asPage.width, hasSheet: false })
+  await plainButton(page).click()
+  await expect(page.getByRole('group', { name: 'Layout' })).toHaveCount(0)
+  await renderedButton(page).click()
+  expect((await look()).hasSheet).toBe(false)
+  await page.getByRole('group', { name: 'Layout' }).getByRole('button', { name: 'Page' }).click()
+  expect(await look()).toEqual(asPage)
+})

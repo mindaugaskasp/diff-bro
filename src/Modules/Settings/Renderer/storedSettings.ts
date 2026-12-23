@@ -26,6 +26,7 @@ export function storedSettings(state: SettingsState): Record<string, unknown> {
     closeToTray: state.closeToTray,
     autoCloseOldest: state.autoCloseOldest,
     tabPlacement: state.tabPlacement,
-    tabColumnWidth: state.tabColumnWidth
+    tabColumnWidth: state.tabColumnWidth,
+    documentLayout: state.documentLayout
   }
 }

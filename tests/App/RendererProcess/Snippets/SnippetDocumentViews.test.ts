@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { MountOptions } from '../../../Shared/Ui/mountComponent'
+import { useSettingsStore } from '../../../../src/App/RendererProcess/Settings/useSettingsStore'
 import { useTabsStore } from '../../../../src/App/RendererProcess/Tabs/useTabsStore'
 import { monaco, resetMonaco } from '../../../Characterisation/Editor/fakeMonaco'
 import { actionNamed, buttonReading, openDocument, savedSnippet } from './snippetDocumentDesk'
@@ -32,7 +33,11 @@ describe('SnippetDocument: a rich-markup snippet', () => {
       editing: { id: 'sn-1' },
       entries: [savedSnippet({ data: '# Hi', language: 'markdown' })]
     })
-    expect(mounted.find('.editor.rendered h1').textContent.trim()).toBe('Hi')
+    expect(mounted.find('.editor.rendered > .jira-rendered.page h1').textContent.trim()).toBe('Hi')
+    expect(mounted.find('.editor.rendered').classList.contains('page')).toBe(true)
+    useSettingsStore().setDocumentLayout('column')
+    await mounted.settle()
+    expect(mounted.find('.editor.rendered').classList.contains('column')).toBe(true)
     expect(mounted.findAll('.format-toolbar .fmt-btn:disabled').length).toBeGreaterThan(0)
     expect(monaco.editors).toEqual([])
   })
@@ -42,7 +47,7 @@ describe('SnippetDocument: a rich-markup snippet', () => {
       editing: { id: 'sn-1' },
       entries: [savedSnippet({ data: 'h1. Hi', language: 'jira' })]
     })
-    expect(mounted.find('.editor.rendered h1').textContent.trim()).toBe('Hi')
+    expect(mounted.find('.editor.rendered > .jira-rendered.page h1').textContent.trim()).toBe('Hi')
   })
 
   it('edits a new Markdown snippet in place, rendered', async () => {
@@ -62,7 +67,9 @@ describe('SnippetDocument: a rich-markup snippet', () => {
     const { mounted } = await openDocument({
       editing: { id: null, initialContent: 'h1. Hi', initialLanguage: 'jira' }
     })
-    expect(mounted.find('.rendered-editor h1').textContent.trim()).toBe('Hi')
+    expect(mounted.find('.editor.rendered > .rendered-editor.page h1').textContent.trim()).toBe(
+      'Hi'
+    )
   })
 
   it('shows the code editor in the plain view', async () => {

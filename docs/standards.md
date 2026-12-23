@@ -774,8 +774,10 @@ system-ui, sans-serif`. Text is `--font-md` 13px, `--font-sm` 12px and
   uppercase micro label or a chip (a tool's box head, a key chip), never a
   sentence; `--font-lg` 14px is the page's base, a dialog's title and the glyph
   in an icon button; `--font-xl` 16px is a snippet's title; `--font-2xl` 20px is
-  the launcher's search line and a dialog's ×. No stylesheet writes a pixel
-  size, the global ones included. Weights are 600 for titles, headings and the primary
+  the launcher's search line and a dialog's ×. Two more belong to a rendered
+  document alone, the page a Markdown or Jira snippet is read on: `--font-prose`
+  15px for its body and `--font-prose-title` 28px for its title. No stylesheet
+  writes a pixel size, the global ones included. Weights are 600 for titles, headings and the primary
   button, 500 for button, tool and tab labels, and 400 for rows and body text.
   Never a fourth weight: 640, 650 and 700 had crept in until every label was
   bold and nothing stood out.

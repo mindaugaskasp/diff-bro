@@ -428,7 +428,7 @@ describe('the settings, in a backup', () => {
     expect([backup['theme'], backup['maximizeDialogs'], Object.keys(backup).length]).toEqual([
       'nord',
       true,
-      24
+      25
     ])
   })
 

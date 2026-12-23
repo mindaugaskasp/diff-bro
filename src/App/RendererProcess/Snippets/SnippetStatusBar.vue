@@ -41,6 +41,16 @@ const views = computed(() => [
   { id: 'rendered' as const, label: t('snippetEditorDialog.rendered') },
   { id: 'plain' as const, label: t('snippetEditorDialog.plain') }
 ])
+const layouts = computed(() => [
+  { id: 'page' as const, label: t('snippetEditorDialog.page') },
+  { id: 'column' as const, label: t('snippetEditorDialog.column') }
+])
+const layout = computed({
+  get: () => settings.documentLayout,
+  set: (picked: 'page' | 'column'): void => {
+    settings.setDocumentLayout(picked)
+  }
+})
 const view = computed({
   get: () => (isPlain.value ? 'plain' : 'rendered'),
   set: (picked: 'rendered' | 'plain'): void => {
@@ -71,6 +81,14 @@ const view = computed({
         :aria-label="$t('snippetEditorDialog.viewMode')"
       >
         <SegmentedControl v-model:picked="view" :options="views" is-compact />
+      </span>
+      <span
+        v-if="hasPreview && !isPlain"
+        class="es-view es-layout"
+        role="group"
+        :aria-label="$t('snippetEditorDialog.layout')"
+      >
+        <SegmentedControl v-model:picked="layout" :options="layouts" is-compact />
       </span>
       <button
         class="es-btn hit-xs"

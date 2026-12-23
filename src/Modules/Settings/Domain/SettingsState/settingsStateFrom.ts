@@ -8,6 +8,7 @@ import { normalizeTheme } from '../Theme/normalizeTheme'
 import { NUMERIC_LIMITS } from '../Limit/numericLimits'
 import { resolveTheme } from '../Theme/resolveTheme'
 import { sanitizeSidebarPanel } from '../SidebarPanel/sanitizeSidebarPanel'
+import { sanitizeDocumentLayout } from '../DocumentLayout/sanitizeDocumentLayout'
 import { sanitizeTabPlacement } from '../TabPlacement/sanitizeTabPlacement'
 import type { SettingsState } from './SettingsState'
 
@@ -87,6 +88,7 @@ export function settingsStateFrom(parsed: Fields, outside: Outside): SettingsSta
     sidebarPanel: sanitizeSidebarPanel(parsed['sidebarPanel']),
     tabPlacement: sanitizeTabPlacement(parsed['tabPlacement']),
     tabColumnWidth: clampTabColumnWidth(parsed['tabColumnWidth']),
+    documentLayout: sanitizeDocumentLayout(parsed['documentLayout']),
     autoBackupHours: clampBackupHours(parsed['autoBackupHours']),
     recentTools: recentToolsOf(parsed['recentTools'], outside.maxRecentTools),
     quickLookShortcut: isValidAccelerator(shortcut) ? shortcut : outside.defaultShortcut,

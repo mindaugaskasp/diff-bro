@@ -14,6 +14,9 @@
   --font-lg: 14px;
   --font-xl: 16px;
   --font-2xl: 20px;
+  /* A rendered document's reading sizes: its body and its title, nothing else. */
+  --font-prose: 15px;
+  --font-prose-title: 28px;
   /* Two layers of a highlighted input must resolve to the SAME face, or glyph
      advances drift and the colour sits under the wrong characters. */
   --font-mono: ui-monospace, 'SF Mono', Menlo, 'Cascadia Code', Consolas, monospace;

@@ -1,4 +1,5 @@
 import type { DialogSize } from '../DialogSize/DialogSize'
+import type { DocumentLayout } from '../DocumentLayout/DocumentLayout'
 import type { TabPlacement } from '../TabPlacement/TabPlacement'
 // The preferences, under the names the settings file keeps them by. They
 // are plain text on disk: nothing here is a secret.
@@ -31,6 +32,7 @@ interface StoredSettings {
   tabPlacement: TabPlacement
   // In pixels, while the tabs are a column.
   tabColumnWidth: number
+  documentLayout: DocumentLayout
 }
 
 export interface SettingsState extends StoredSettings {
