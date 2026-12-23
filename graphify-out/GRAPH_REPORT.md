@@ -1,17 +1,17 @@
 # Graph Report - diff-bro  (2026-12-23)
 
 ## Corpus Check
-- 5315 files · ~1,597,208 words
+- 5315 files · ~1,597,498 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 204 file(s) not represented in the graph (top: .css 184, (none) 9, .ttf 4)
 
 ## Summary
-- 26514 nodes · 70766 edges · 607 communities (576 shown, 31 thin omitted)
+- 26514 nodes · 70768 edges · 607 communities (576 shown, 31 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 1634 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a4059247`
+- Built from commit: `4634ad54`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -3011,7 +3011,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `useUiStore` be split into smaller, more focused modules?**
   _Cohesion score 0.03232441962973846 - nodes in this community are weakly interconnected._
 - **Why does `vue` connect `vue` to `useUiStore`, `pinia`, `vitest`, `SettingsDialog.vue`, `useTabsStore`, `t`, `Comparison/viewSubject.ts`, `NyanLane.test.ts`, `Shared Ui`, `AppDialogs.vue`, `useSettingsStore`, `Mounted`, `AppIcon.vue`, `SnippetDocument.vue`, `Spreadsheet/renderer.ts`, `ToolBase64.test.ts`, `useDiffStore`, `useSnippetStore.ts`, `LauncherFooter.test.ts`, `viewerDesk.ts`, `Claude Connection UI`, `TextToolDialog.vue`, `crossFadeTheme.test.ts`, `Tabs/composablesSubject.ts`, `Text Tools Renderer Tests`, `reorderDrops.ts`, `useDiagramDiff.ts`, `TextTools Renderer`, `Block`, `TagTree.test.ts`, `SnippetFindKeys.test.ts`, `keysSubject.ts`, `Tests Characterisation SharedUi`, `useContentEditable.ts`, `Runner Renderer`, `Snippets/renderer.ts`, `useLauncher.ts`, `Language`, `Comparison Domain`, `sceneSubject.ts`, `CommandPalette.vue`, `useSnippetDraft.ts`, `package.json`, `TextTools/renderer.ts`, `Comparison Domain`, `QuickLook/renderer.ts`, `TextTools Renderer`, `Tests Characterisation SharedUi`, `Settings Renderer`, `Tests Characterisation Comparison`, `useMergePanes.ts`, `TabBar.test.ts`, `LAN/rendererSubject.ts`, `miniSpans.ts`, `useSnippetStore`, `ref_node_fs`, `Settings/renderer.ts`, `Tests Renderer`, `SharingStore.ts`, `Tests Characterisation Sharing`, `menubarMoves.ts`, `TagChipRow.test.ts`, `SavedDiffs.vue`, `Tests Characterisation Runner`, `App RendererProcess`, `Tests Characterisation Merge`, `Tests Characterisation ImageExport`, `ToolJwt.vue`, `isSecret`, `createEmailStore.ts`, `Onboarding/renderer.ts`, `SnippetStore.ts`, `ToolEpoch.vue`, `onboardingStoreOf.ts`, `RunPane.vue`, `Tests Characterisation TextTools`, `RowMatchMenu.vue`, `TabCloseDialog.vue`, `SpreadsheetDiffViewer.test.ts`, `Shared Ui`, `Comparison/renderer.ts`, `QuickLook Domain`, `QuickLook Domain`, `useTagInput.ts`, `TextTools Domain`, `Tests Characterisation Claude`, `Settings Renderer`, `ToolHash.vue`, `ImageExport Renderer`, `TourLayer.vue`, `TabBar.vue`, `settingsStoreOver.ts`, `MermaidDiagram.vue`, `quicklook.ts`, `TextTools Renderer`, `LauncherResults.vue`, `TextTools Renderer`, `CoachMark.vue`, `QuickLookConvert.vue`, `Runner Domain`, `useModalLayer.ts`, `openRouteFor.ts`, `SettingToggle.vue`, `isBlank`, `Tabs Renderer`, `TagTree.vue`, `EncryptDecryptDialog.vue`, `useComposeSheet.ts`, `useShareStore.ts`, `Shared Ui`, `TourLayer.test.ts`, `Tests Characterisation Comparison`, `useSnippetDiffSync.ts`, `ShortcutCapture.vue`, `Launcher.test.ts`, `DiagramDiffViewer.vue`, `ShareDiffDialog.vue`, `diffWorkbench.ts`, `StorageSettings.vue`, `Tests Characterisation SharedUi`, `MergeView.vue`, `DiffImageDialog.vue`, `Language.ts`, `launcherPorts.ts`, `MermaidViewerDialog.vue`, `Shared Ui`, `ImageExport/renderer.ts`, `useSessionPersistence.ts`, `launcherActions.ts`, `useTagScopeSearch.ts`, `useSectionRows.ts`, `useSnippetRowActions.ts`, `useTagFit.ts`, `Shared Ui`, `keyWorld.ts`, `useMergePaneSizes.ts`, `KeyboardShortcutsDialog.vue`, `package.json`, `Onboarding/composablesSubject.ts`, `TrustedKeyRow.vue`, `TagManagePopover.vue`, `parseMarkdown.ts`, `useResizable.ts`, `MonacoInput.ts`, `Tests Characterisation SharedUi`, `ActionMenu.vue`, `SnippetEditorActions.vue`, `Scrollers.test.ts`, `CliSettings.vue`, `structureSubject.ts`, `useSidebarResize.ts`, `Tests Characterisation SharedUi`, `sealText`, `ConflictsDialog.vue`, `Tests Characterisation SharedUi`, `SidebarSearch.test.ts`, `detectSnippetLanguage`, `ClaudeAppRow.vue`, `MenuList.test.ts`, `OnboardingStore`, `useDailyTipCard.ts`, `graphOf.ts`?**
-  _High betweenness centrality (0.142) - this node is a cross-community bridge._
+  _High betweenness centrality (0.145) - this node is a cross-community bridge._
 - **Are the 7 inferred relationships involving `t()` (e.g. with `rows` and `pinned`) actually correct?**
   _`t()` has 7 INFERRED edges - model-reasoned connections that need verification._
 - **Should `fixtures.ts` be split into smaller, more focused modules?**
