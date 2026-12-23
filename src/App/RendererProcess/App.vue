@@ -19,6 +19,7 @@ import TourLayer from './Onboarding/OnboardingTourLayer.vue'
 import SavedDiffs from './Sidebar/SavedDiffs.vue'
 import { seedFirstRunExamples } from './Onboarding/seedFirstRunExamples'
 import { useDiagramWarmup, useSnippetDiffSync } from './Snippets/snippetComposables'
+import TabColumn from './Tabs/TabColumn.vue'
 import TopBar from './Toolbar/TopBar.vue'
 import AppUpdatedNotice from './BundleUpdate/UpdatedNotice.vue'
 import { useCommands } from './Command/useCommands'
@@ -85,6 +86,7 @@ useWindowFocusRefresh()
 
     <div class="body">
       <SavedDiffs />
+      <TabColumn v-if="settings.tabPlacement === 'left'" side="left" />
       <!-- The tab strip sits outside .content, which is what the image export photographs. -->
       <div class="pane" data-drop-region="diff">
         <transition name="fade">
@@ -136,6 +138,7 @@ useWindowFocusRefresh()
           />
         </main>
       </div>
+      <TabColumn v-if="settings.tabPlacement === 'right'" side="right" />
     </div>
 
     <AppDialogs />

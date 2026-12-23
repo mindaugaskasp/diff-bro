@@ -24,6 +24,8 @@ export function storedSettings(state: SettingsState): Record<string, unknown> {
     quickLookShortcut: state.quickLookShortcut,
     quickLookCompact: state.quickLookCompact,
     closeToTray: state.closeToTray,
-    autoCloseOldest: state.autoCloseOldest
+    autoCloseOldest: state.autoCloseOldest,
+    tabPlacement: state.tabPlacement,
+    tabColumnWidth: state.tabColumnWidth
   }
 }

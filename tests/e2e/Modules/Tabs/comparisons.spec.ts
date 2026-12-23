@@ -303,8 +303,8 @@ test('a tag scope keeps the diffs that carry it', async ({ page }) => {
     const dialog = page.getByRole('dialog', { name: 'Save diff' })
     await dialog.getByLabel('Name', { exact: true }).fill(name)
     for (const tagName of tagNames) {
-      await dialog.getByPlaceholder('add a tag…').fill(tagName)
-      await dialog.getByPlaceholder('add a tag…').press('Enter')
+      await dialog.getByPlaceholder('Add a tag…').fill(tagName)
+      await dialog.getByPlaceholder('Add a tag…').press('Enter')
     }
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(page.locator('li.diff', { hasText: name }).first()).toBeVisible()

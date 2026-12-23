@@ -13,7 +13,6 @@ const pending = computed(() => props.store.pendingDelete)
     v-if="pending"
     size="small"
     :title="$t('vaultCategoryDeleteDialog.deleteSavedDiff')"
-    :is-closable="false"
     @close="store.cancelDelete()"
   >
     <p class="dialog-note">

@@ -115,6 +115,7 @@
    none of these controls is on screen to offer one. display:none rather than
    opacity, so nothing hidden keeps taking clicks or tab stops. */
 .app.presenting .topbar,
+.app.presenting .tab-column,
 .app.presenting .saved {
   display: none;
 }

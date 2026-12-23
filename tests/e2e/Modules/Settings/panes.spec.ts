@@ -89,7 +89,7 @@ test('the dialog keeps one height across every pane', async ({ app, page }) => {
   expect(seen, `pane heights differ: ${JSON.stringify(heights)}`).toHaveLength(1)
 
   // A pane taller than the box scrolls inside it rather than growing the dialog.
-  await openSettingsPage(page, 'Storage')
+  await openSettingsPage(page, 'Appearance')
   const isScrolling = await dialog
     .locator('.settings-pane')
     .evaluate(
@@ -110,7 +110,7 @@ test('at the default window the dialog takes most of the window height', async (
 // The thumb was border-grey on a transparent track, invisible exactly when more lay below.
 test('the pane that scrolls says so: a real gutter and a visible bar', async ({ app, page }) => {
   await shrinkToMinimum(app, page)
-  const dialog = await openSettingsPage(page, 'Storage')
+  const dialog = await openSettingsPage(page, 'Appearance')
 
   const metrics = await dialog.locator('.settings-pane').evaluate((pane) => ({
     isOverflowing: pane.scrollHeight > pane.clientHeight,
@@ -133,7 +133,7 @@ test('at the smallest window the dialog fits and keeps its actions in view', asy
     const [width = 0, height = 0] = shown.getMinimumSize()
     shown.setBounds({ width, height })
   })
-  const dialog = await openSettingsPage(page, 'Storage')
+  const dialog = await openSettingsPage(page, 'Appearance')
 
   const box = await boundsOf(dialog)
   const viewport = await page.evaluate(() => ({ width: innerWidth, height: innerHeight }))

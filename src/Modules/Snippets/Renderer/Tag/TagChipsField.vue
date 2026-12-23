@@ -3,7 +3,6 @@ import { reactive } from 'vue'
 import AppIcon from '../../../../Shared/Ui/Icons/AppIcon.vue'
 import { MAX_TAGS } from '../../Domain/Tag/maxTags'
 import type { SnippetStore } from '../Library/SnippetStore'
-import TagGlyph from './TagGlyph.vue'
 import { useTagInput } from './useTagInput'
 
 // Tag chips with a typeahead, over a tag field the parent reads through the
@@ -35,10 +34,10 @@ defineExpose(field)
       <span
         v-for="tag in field.tags"
         :key="tag"
-        class="tag-chip etag"
+        class="tag-chip tag-word etag"
         :style="{ '--tc': field.colorFor(tag) }"
       >
-        <TagGlyph :color="field.colorFor(tag)" />{{ tag }}
+        <span class="tw-dot"></span>{{ tag }}
         <button
           v-if="!isReadOnly"
           type="button"

@@ -45,6 +45,8 @@ export interface StrictSwitches {
 export interface SidebarActions {
   setSidebarCollapsed: (isCollapsed: unknown) => void
   setSidebarPanel: (id: unknown) => void
+  setTabPlacement: (placement: unknown) => void
+  setTabColumnWidth: (width: unknown) => void
 }
 
 export interface LimitActions {

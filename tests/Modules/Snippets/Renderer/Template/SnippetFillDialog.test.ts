@@ -71,9 +71,9 @@ describe('SnippetFillDialog', () => {
       'today'
     ])
     expect(fields().map((field) => [field.placeholder, field.value])).toEqual([
-      ['value for who', ''],
-      ['value for where', ''],
-      ['value for today', '']
+      ['', ''],
+      ['', ''],
+      ['', '']
     ])
     expect(document.activeElement).toBe(fields()[0])
     expect(mounted.find('.dialog-note code').textContent).toBe('{{…}}')

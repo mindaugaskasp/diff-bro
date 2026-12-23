@@ -88,7 +88,7 @@ offerToolOutput(
     </div>
 
     <div v-if="hasQuery" class="tur-params">
-      <span class="tur-k tool-label">{{ $t('toolUrl.queryParameters') }}</span>
+      <span class="tool-label">{{ $t('toolUrl.queryParameters') }}</span>
       <div v-for="(p, i) in params" :key="i" class="tur-row">
         <input
           v-model="p.key"

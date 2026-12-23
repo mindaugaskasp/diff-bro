@@ -15,7 +15,6 @@ defineProps<{
   <DialogShell
     size="medium"
     :title="$t('share.removeTrustedKeyDialog.removeTrustedKey')"
-    :is-closable="false"
     @close="store.cancelRemoval()"
   >
     <i18n-t keypath="share.removeTrustedKeyDialog.confirm" tag="p" class="dialog-note">

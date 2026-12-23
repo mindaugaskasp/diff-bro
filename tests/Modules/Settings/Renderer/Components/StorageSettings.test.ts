@@ -35,15 +35,6 @@ const buttonNamed = (shown: Shown, name: string): HTMLElement => {
   return found
 }
 
-const switchNear = (shown: Shown, label: string): HTMLInputElement => {
-  const found = shown
-    .findAll('label.setting-toggle')
-    .find((toggle) => toggle.textContent.includes(label))
-    ?.querySelector('input')
-  if (!found) throw new Error(`no switch for ${label}`)
-  return found
-}
-
 describe('StorageSettings', () => {
   it('shows a moved data folder, which can go back to the default', async () => {
     const { store } = settingsStoreOver()
@@ -75,20 +66,5 @@ describe('StorageSettings', () => {
     expect(shown.find('.path code').textContent).toBe('')
     expect(shown.find('.badge').textContent).toBe('default')
     expect(buttonNamed(shown, 'Use default').hasAttribute('disabled')).toBe(true)
-  })
-
-  it('asks the shell to keep or forget the session, and closes the oldest tab once asked', () => {
-    const { store } = settingsStoreOver({ restoreSession: true, autoCloseOldest: false })
-    const shown = mountComponent(StorageSettings, {
-      store,
-      folder: storageFolder(null).folder,
-      shelf: backupShelfOf([]).shelf
-    })
-    const reopen = switchNear(shown, 'Reopen the comparisons')
-    expect(reopen.checked).toBe(true)
-    reopen.click()
-    expect(shown.emissions('keepSession')).toEqual([[false]])
-    switchNear(shown, 'Close the oldest comparison').click()
-    expect(store.autoCloseOldest).toBe(true)
   })
 })

@@ -151,7 +151,7 @@ offerToolOutput(
       <div class="tln-bh tool-head">
         <span
           >{{ $t('toolLines.result') }}
-          <span class="tln-count tool-count">· {{ summaryOf(transformed.count) }}</span></span
+          <span class="tool-count">· {{ summaryOf(transformed.count) }}</span></span
         >
         <button
           class="btn btn-icon btn-icon-xs tln-copy"

@@ -69,34 +69,36 @@ offerToolOutput(
         </div>
       </div>
 
-      <div class="tj-block tool-block tool-box tool-box--titled">
-        <div class="tj-bh tool-head">
-          {{ $t('toolJwt.header') }}
-          <button
-            class="btn btn-icon btn-icon-xs tj-copy"
-            :aria-label="$t('toolJwt.copyHeader')"
-            :data-tip="$t('common.copy')"
-            @click="copyMarked(headerJson)"
-          >
-            <AppIcon :name="copied === headerJson ? 'check' : 'copy'" />
-          </button>
+      <div class="tj-pair tool-box">
+        <div class="tj-block tool-block tool-box--titled">
+          <div class="tj-bh tool-head">
+            {{ $t('toolJwt.header') }}
+            <button
+              class="btn btn-icon btn-icon-xs tj-copy"
+              :aria-label="$t('toolJwt.copyHeader')"
+              :data-tip="$t('common.copy')"
+              @click="copyMarked(headerJson)"
+            >
+              <AppIcon :name="copied === headerJson ? 'check' : 'copy'" />
+            </button>
+          </div>
+          <pre class="tj-json tool-text">{{ headerJson }}</pre>
         </div>
-        <pre class="tj-json tool-text">{{ headerJson }}</pre>
-      </div>
 
-      <div class="tj-block tool-block tool-box tool-box--titled">
-        <div class="tj-bh tool-head">
-          {{ $t('toolJwt.payload') }}
-          <button
-            class="btn btn-icon btn-icon-xs tj-copy"
-            :aria-label="$t('toolJwt.copyPayload')"
-            :data-tip="$t('common.copy')"
-            @click="copyMarked(payloadJson)"
-          >
-            <AppIcon :name="copied === payloadJson ? 'check' : 'copy'" />
-          </button>
+        <div class="tj-block tool-block tool-box--titled">
+          <div class="tj-bh tool-head">
+            {{ $t('toolJwt.payload') }}
+            <button
+              class="btn btn-icon btn-icon-xs tj-copy"
+              :aria-label="$t('toolJwt.copyPayload')"
+              :data-tip="$t('common.copy')"
+              @click="copyMarked(payloadJson)"
+            >
+              <AppIcon :name="copied === payloadJson ? 'check' : 'copy'" />
+            </button>
+          </div>
+          <pre class="tj-json tool-text">{{ payloadJson }}</pre>
         </div>
-        <pre class="tj-json tool-text">{{ payloadJson }}</pre>
       </div>
 
       <p class="tj-note"><AppIcon name="unlock" /> {{ $t('toolJwt.theSignatureIsnTVerified') }}</p>

@@ -16,13 +16,13 @@ function buttonNamed(label: string): HTMLElement {
 }
 
 describe('CliBlockedDialog', () => {
-  it('says the command line found no free tab, and goes on Got it or close', () => {
+  it('says the command line found no free tab, and goes on OK or close', () => {
     const { typed: store } = openComparison()
     store.$patch({ cliBlocked: 'a.txt and b.txt could not open' })
     const dialog = mountComponent(CliBlockedDialog, { store })
     expect(textOf(dialog.find('h3'))).toBe('No free tab')
     expect(textOf(dialog.find('.dialog-note'))).toBe('a.txt and b.txt could not open')
-    buttonNamed('Got it').click()
+    buttonNamed('OK').click()
     expect(store.cliBlocked).toBeNull()
     store.$patch({ cliBlocked: 'again' })
     dialog.find('button.dialog-close').click()

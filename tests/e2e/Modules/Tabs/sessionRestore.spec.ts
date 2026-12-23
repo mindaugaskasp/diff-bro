@@ -92,7 +92,7 @@ test('turning the setting off forgets the session and stops storing one', async 
     await compare(page, 'private-left', 'private-right')
     await sessionOnDisk(profileDir)
 
-    await openSettingsPage(page, 'Storage')
+    await openSettingsPage(page, 'Behaviour')
     await reopenToggle(page).click()
     // Off forgets what was already stored, not only the next write.
     await expect.poll(() => storedSession(profileDir)).toBeUndefined()
@@ -105,7 +105,7 @@ test('turning the setting off forgets the session and stops storing one', async 
     app = await launchApp(profileDir)
     page = await firstReadyPage(app)
     await expect(page.getByText('What are you comparing?')).toBeVisible()
-    await openSettingsPage(page, 'Storage')
+    await openSettingsPage(page, 'Behaviour')
     await expect(reopenToggle(page)).not.toBeChecked()
     await app.close()
   } finally {

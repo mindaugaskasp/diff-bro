@@ -77,6 +77,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Side by side: each object is a few lines, and stacked they were cut. */
+.tj-pair {
+  display: flex;
+  gap: var(--space-2);
+}
+.tj-pair > .tj-block {
+  flex: 1 1 0;
+  min-width: 0;
+}
 .tj-note {
   display: flex;
   align-items: center;

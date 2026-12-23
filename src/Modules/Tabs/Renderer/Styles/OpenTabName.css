@@ -1,0 +1,11 @@
+.open-tab-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--text);
+}

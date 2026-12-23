@@ -3,6 +3,7 @@ import SettingToggle from '../../../../Shared/Ui/Control/SettingToggle.vue'
 import type { SettingsStore } from '../SettingsStore'
 
 defineProps<{ store: SettingsStore }>()
+defineEmits<{ keepSession: [isOn: boolean] }>()
 </script>
 
 <template>
@@ -22,6 +23,18 @@ defineProps<{ store: SettingsStore }>()
       {{ $t('settingsDialog.maximizeToolSnippet') }}
     </SettingToggle>
     <p class="setting-note">{{ $t('settingsDialog.maximizeNote') }}</p>
+
+    <h4>{{ $t('storageSettings.onLaunch') }}</h4>
+    <SettingToggle :is-checked="store.restoreSession" @change="$emit('keepSession', $event)">
+      {{ $t('storageSettings.reopenTheComparisonsThatWere') }}
+    </SettingToggle>
+    <p class="setting-note">{{ $t('storageSettings.onByDefaultTurningIt') }}</p>
+
+    <h4>{{ $t('storageSettings.whenTheStripIsFull') }}</h4>
+    <SettingToggle :is-checked="store.autoCloseOldest" @change="store.setAutoCloseOldest">
+      {{ $t('storageSettings.closeTheOldestComparison') }}
+    </SettingToggle>
+    <p class="setting-note">{{ $t('storageSettings.offByDefaultAnUnsaved') }}</p>
   </section>
 </template>
 

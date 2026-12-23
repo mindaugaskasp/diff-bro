@@ -22,10 +22,15 @@
   max-height: 120px;
   overflow: auto;
 }
+.txm-count {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-xs);
+}
 .txm-tree {
-  overflow: auto;
   padding: var(--space-2) 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
   background: var(--bg-raised);
 }

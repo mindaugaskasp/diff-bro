@@ -139,7 +139,7 @@ describe('TagChipRow', () => {
   it('offers an empty box with a placeholder below the cap', () => {
     const row = mountRow()
     expect(input(row).readOnly).toBe(false)
-    expect(input(row).placeholder).toBe('add a tag…')
+    expect(input(row).placeholder).toBe('Add a tag…')
   })
 
   it('asks to edit, with no box and no remove buttons, while read-only', () => {

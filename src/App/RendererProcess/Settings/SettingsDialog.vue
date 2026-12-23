@@ -75,7 +75,11 @@ const isCapturing = ref(false)
           />
         </SettingsAppearance>
 
-        <SettingsBehaviour v-else-if="page === 'behaviour'" :store="settings" />
+        <SettingsBehaviour
+          v-else-if="page === 'behaviour'"
+          :store="settings"
+          @keep-session="tabs.setRestoreSession"
+        />
 
         <ToursSettings
           v-else-if="page === 'tours'"
@@ -121,7 +125,6 @@ const isCapturing = ref(false)
           :store="settings"
           :folder="storageFolder"
           :shelf="backupShelf"
-          @keep-session="tabs.setRestoreSession"
         />
 
         <LogSettings v-else-if="page === 'logs'" :folder="logFolder" />

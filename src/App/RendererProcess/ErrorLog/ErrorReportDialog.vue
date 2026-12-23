@@ -46,7 +46,7 @@ const report = (): void => void window.api.reportIssue(store.lastError?.message)
     <template #actions>
       <button class="btn" @click="reveal">{{ $t('errorReportDialog.revealLog') }}</button>
       <button class="btn" @click="report">{{ $t('errorReportDialog.reportOnGitHub') }}</button>
-      <button class="btn btn-primary" @click="close">{{ $t('common.close') }}</button>
+      <button class="btn btn-primary" @click="close">{{ $t('common.ok') }}</button>
     </template>
   </DialogShell>
 </template>

@@ -76,3 +76,14 @@ test('a long tooltip stays inside the window', async ({ page }) => {
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(width)
 })
+
+test('a tooltip at the right edge keeps its line and moves left', async ({ page }) => {
+  await compare(page)
+  await page.locator('.toolbar [data-action="save"]').hover()
+  const bubble = page.locator('.tip-bubble')
+  await expect(bubble).toBeVisible()
+  const fontSize = await bubble.evaluate((shown) => parseFloat(getComputedStyle(shown).fontSize))
+  const box = await boxOf(bubble)
+  expect(box.height).toBeLessThan(fontSize * 2.5)
+  expect(box.x + box.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth))
+})

@@ -41,7 +41,7 @@ describe('TagChipsField', () => {
     const field = mountField({ initial: ['work'] })
     expect(field.find('.field-label').textContent.trim()).toBe('Tags')
     const box = field.find('input.taginput', HTMLInputElement)
-    expect([box.placeholder, box.getAttribute('aria-label')]).toEqual(['add a tag…', 'Add tag'])
+    expect([box.placeholder, box.getAttribute('aria-label')]).toEqual(['Add a tag…', 'Add tag'])
     expect(field.findAll('.cap')).toEqual([])
     const near = mountField({ initial: TWENTY.slice(0, 15) })
     expect(near.find('.cap').textContent.trim()).toBe('15 of 20')

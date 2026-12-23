@@ -37,6 +37,12 @@ const pickedLocale = computed({
     props.store.setLocale(id)
   }
 })
+const pickedPlacement = computed({
+  get: () => props.store.tabPlacement,
+  set: (placement: string): void => {
+    props.store.setTabPlacement(placement)
+  }
+})
 </script>
 
 <template>
@@ -69,6 +75,16 @@ const pickedLocale = computed({
       </select>
     </label>
     <p class="setting-note">{{ $t('settings.language.hint') }}</p>
+
+    <h4>{{ $t('settingsAppearance.tabs') }}</h4>
+    <label class="row">
+      <span>{{ $t('settingsAppearance.tabPlacement') }}</span>
+      <select v-model="pickedPlacement" :aria-label="$t('settingsAppearance.tabPlacement')">
+        <option value="top">{{ $t('settingsAppearance.placementTop') }}</option>
+        <option value="left">{{ $t('settingsAppearance.placementLeft') }}</option>
+        <option value="right">{{ $t('settingsAppearance.placementRight') }}</option>
+      </select>
+    </label>
 
     <slot />
   </section>

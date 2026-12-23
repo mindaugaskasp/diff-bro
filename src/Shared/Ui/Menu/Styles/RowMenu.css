@@ -61,7 +61,7 @@
 .rcm-none .rcm-dot {
   position: relative;
   background: none;
-  border: 1px solid var(--border);
+  border: 1px solid var(--text-meta);
   overflow: hidden;
 }
 .rcm-none .rcm-dot::after {
@@ -71,20 +71,15 @@
   margin: auto;
   width: 1px;
   height: 20px;
-  background: var(--border);
+  background: var(--text-meta);
   transform: rotate(45deg);
 }
-/* The applied one is ticked, so the current choice survives being read without
-   colour — the ring alone would be one cue, and it would be the colour itself. */
-.rcm-tick {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  right: -1px;
-  bottom: -1px;
-  color: var(--text);
-  background: var(--bg-raised);
-  border-radius: var(--radius-pill);
+/* The applied one is ringed in the ink, not in its own colour, so the choice
+   survives being read without colour. */
+.rcm-sw[aria-checked='true'] .rcm-dot {
+  box-shadow:
+    0 0 0 2px var(--bg-raised),
+    0 0 0 3.5px var(--text);
 }
 .rcm .ctx-sep {
   margin: var(--space-2) 0;

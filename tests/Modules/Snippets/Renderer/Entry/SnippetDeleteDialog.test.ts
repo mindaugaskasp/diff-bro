@@ -48,13 +48,13 @@ describe('SnippetDeleteDialog', () => {
     expect(showDialog().dialog()).toBeNull()
   })
 
-  it('confirms deleting a snippet, which cannot be undone, with no way to close it but its buttons', async () => {
+  it('confirms deleting a snippet, which cannot be undone', async () => {
     const shown = showDialog()
     await ask(shown, 'snippet', 'loose')
     expect(shown.dialog()?.getAttribute('aria-label')).toBe('Delete snippet?')
     expect(shown.note()).toBe('Delete the snippet “loose”? This can’t be undone.')
     expect(shown.checkbox()).toBeNull()
-    expect(shown.dialog()?.querySelector('.dialog-close')).toBeNull()
+    expect(shown.dialog()?.querySelector('.dialog-close')).not.toBeNull()
     shown.button('Delete')?.click()
     await nextTick()
     expect(shown.world.store.entries.map((entry) => entry.id)).toEqual(['deploy', 'notes'])

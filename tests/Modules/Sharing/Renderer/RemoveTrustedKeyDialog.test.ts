@@ -27,11 +27,11 @@ const button = (dialog: Dialog, label: string): HTMLElement | undefined =>
   dialog.findAll('button').find((found) => found.textContent.trim() === label)
 
 describe('RemoveTrustedKeyDialog', () => {
-  it('names the key it lets go, and offers no way out but its two buttons', () => {
+  it('names the key it lets go, with the corner’s way out', () => {
     const [dialog] = openDialog()
     expect(dialog.find('.dialog-body .dialog-note strong').textContent).toBe('“Ana”')
     expect(dialog.find('.dialog-body .dialog-note code').textContent).toBe('.diffbrokey')
-    expect(dialog.findAll('.dialog-close')).toEqual([])
+    expect(dialog.findAll('.dialog-close')).toHaveLength(1)
     expect(dialog.findAll('.sent')).toEqual([])
   })
 

@@ -216,3 +216,56 @@
 .diff-tabs .add:focus-visible {
   outline-offset: -2px;
 }
+
+/* Stacked in a column beside the comparison. Each rule undoes what the strip
+   needs: rows fill the width, the open one is marked on its leading edge. */
+.diff-tabs.column {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* As tall as the top bar beside it, so the two keylines meet. */
+.diff-tabs.column .col-head {
+  flex: none;
+  box-sizing: content-box;
+  min-height: var(--control-h-sm);
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--text);
+}
+.diff-tabs.column .add {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  width: var(--control-h-xs);
+  height: var(--control-h-xs);
+  margin: 0 var(--space-1);
+}
+.diff-tabs.column .track {
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: stretch;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.diff-tabs.column .tab,
+.diff-tabs.column .tab + .tab {
+  flex: none;
+  min-width: 0;
+  max-width: none;
+  border-bottom: 0;
+  border-left: 2px solid transparent;
+}
+.diff-tabs.column .tab.active {
+  border-left-color: var(--accent);
+}
+/* The strip hides a squeezed tab's icon by wrapping it away; a row keeps it. */
+.diff-tabs.column .tab:not(.active) .tab-open {
+  flex-wrap: nowrap;
+}

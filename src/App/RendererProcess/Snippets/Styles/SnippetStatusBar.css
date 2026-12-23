@@ -64,11 +64,3 @@
   align-items: center;
   margin-right: var(--space-3);
 }
-.es-view .es-btn {
-  color: var(--text-meta);
-}
-.es-view .es-btn.on {
-  color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}

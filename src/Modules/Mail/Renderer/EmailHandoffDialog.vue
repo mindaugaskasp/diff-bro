@@ -18,7 +18,7 @@ const note = ref(props.store.noteTemplate)
   >
     <form class="dialog-form" @submit.prevent="store.send(note)">
       <div class="field">
-        <span class="field-label">{{ $t('email.handoffDialog.toFromTheirTrustedKeys') }}</span>
+        <span class="field-label">{{ $t('email.handoffDialog.to') }}</span>
         <ul class="to">
           <li v-for="(r, index) in store.draft.to" :key="index" class="chip">
             <AppIcon name="shield" />
@@ -26,6 +26,7 @@ const note = ref(props.store.noteTemplate)
             <span class="addr">{{ r.email }}</span>
           </li>
         </ul>
+        <span class="field-hint">{{ $t('email.handoffDialog.toHint') }}</span>
       </div>
 
       <label class="field">

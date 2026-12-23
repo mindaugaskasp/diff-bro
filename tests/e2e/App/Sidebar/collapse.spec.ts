@@ -94,8 +94,7 @@ async function drag(page: Page, distance: number): Promise<number> {
   return (await boxOf(page.locator('.saved'))).width
 }
 
-// Widen only: a half-narrow list truncates every name without freeing space worth having.
-test('the sidebar drags wider, stops at the cap, and comes back that way', async () => {
+test('the sidebar drags wider and 100px narrower, stops at each end, and comes back that way', async () => {
   const dir = freshProfileDir()
   try {
     const first = await launchApp(dir)
@@ -103,8 +102,9 @@ test('the sidebar drags wider, stops at the cap, and comes back that way', async
     const start = (await boxOf(page.locator('.saved'))).width
 
     expect(await drag(page, 30)).toBeGreaterThan(start)
-    // Dragged back it stops where it began, never too narrow to read a name.
-    expect(await drag(page, -400)).toBe(start)
+    // Dragged back it stops 100px under where it began, never too narrow to read a name.
+    expect(await drag(page, -400)).toBe(start - 100)
+    expect(await drag(page, 100)).toBe(start)
     // Past the cap the pointer keeps going while the sidebar does not.
     const capped = await drag(page, 900)
     // Half again the default; the keyline on its right edge does not stretch.

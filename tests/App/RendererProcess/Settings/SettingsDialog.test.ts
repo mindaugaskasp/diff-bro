@@ -103,7 +103,7 @@ describe('SettingsDialog', () => {
   it('says what Quick look-up is in one line, and what compact means under its switch', async () => {
     const mounted = await mountOn('shortcuts')
     expect(mounted.find('.settings-pane .dialog-note').textContent.trim()).toBe(
-      'A floating search for any snippet or saved diff. It works while Diff Bro is minimized.'
+      'A floating search for any snippet or saved diff. It works while Diff Bro is minimised.'
     )
     expect(mounted.find('.settings-pane .setting-toggle + .setting-note').textContent.trim()).toBe(
       'Opens as the search field alone. ↓ shows the list.'
@@ -134,7 +134,7 @@ describe('SettingsDialog', () => {
   })
 
   it('saves a change, and closes from Cancel with nothing to ask', async () => {
-    const mounted = await mountOn('storage')
+    const mounted = await mountOn('behaviour')
     expect(buttonNamed('Save').disabled).toBe(true)
     await keepSessionOff(mounted)
     expect(useSettingsStore().restoreSession).toBe(false)
@@ -160,7 +160,7 @@ describe('SettingsDialog', () => {
     ],
     ['Escape', (): boolean => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))]
   ])('drops an unsaved change on %s without asking, and closes', async (_way, leave) => {
-    const mounted = await mountOn('storage')
+    const mounted = await mountOn('behaviour')
     await keepSessionOff(mounted)
     leave(mounted)
     await mounted.settle()
@@ -170,7 +170,7 @@ describe('SettingsDialog', () => {
   })
 
   it('drops an unsaved change as a tour starts from it', async () => {
-    const mounted = await mountOn('storage')
+    const mounted = await mountOn('behaviour')
     await keepSessionOff(mounted)
     buttonNamed('Tours').click()
     await mounted.settle()

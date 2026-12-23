@@ -74,7 +74,6 @@ const vPlaced: Directive<HTMLElement> = { mounted: placeAtAnchor }
               @mousemove="menu.point(start + index)"
             >
               <span class="rcm-dot"></span>
-              <AppIcon v-if="choice.isChecked" class="rcm-tick" name="check" />
             </button>
           </div>
         </template>

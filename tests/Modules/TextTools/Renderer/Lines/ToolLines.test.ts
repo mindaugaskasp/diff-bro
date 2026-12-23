@@ -15,7 +15,7 @@ import {
 } from '../ToolPanel/toolPanel'
 
 const output = (panel: Panel): string => panel.find('pre.tln-text').textContent
-const summary = (panel: Panel): string => textOf(panel.find('.tln-count'))
+const summary = (panel: Panel): string => textOf(panel.find('.tool-count'))
 
 async function fill(panel: Panel, label: string, text: string): Promise<void> {
   await typeInto(panel, `[aria-label="${label}"]`, text)

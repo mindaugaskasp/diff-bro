@@ -102,6 +102,52 @@ describe('TabBar, the strip', () => {
   })
 })
 
+describe('TabBar, stepping with the keys', () => {
+  it('moves along the strip on Right, taking the focus with it', async () => {
+    const { store, ids } = twoComparisons()
+    const bar = mountComponent(TabBar, { store, mod: 'Ctrl' })
+    store.activate(String(ids[0]))
+    await bar.settle()
+    const pressed = new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true })
+    tabOpener(bar, 0).dispatchEvent(pressed)
+    await bar.settle()
+    expect(pressed.defaultPrevented).toBe(true)
+    expect(store.activeId).toBe(ids[1])
+    expect(document.activeElement).toBe(tabOpener(bar, 1))
+    expect(bar.find('.track').getAttribute('aria-orientation')).toBe('horizontal')
+  })
+})
+
+describe('TabBar, as a column', () => {
+  it('heads the tabs with their count, gives every row an icon, and steps on Down', async () => {
+    const { store, ids } = twoComparisons()
+    const bar = mountComponent(TabBar, { store, mod: 'Ctrl', isColumn: true })
+    expect(bar.find('.diff-tabs').classList.contains('column')).toBe(true)
+    expect(bar.find('.col-head').textContent).toBe('Open2')
+    expect(bar.root.querySelectorAll('.tab svg.kind')).toHaveLength(2)
+    expect(bar.find('.track').getAttribute('aria-orientation')).toBe('vertical')
+    store.activate(String(ids[0]))
+    await bar.settle()
+    tabOpener(bar, 0).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }))
+    await bar.settle()
+    expect(store.activeId).toBe(ids[1])
+  })
+
+  it('offers to close the tabs above and below, where a strip says left and right', async () => {
+    const { store } = twoComparisons()
+    const bar = mountComponent(TabBar, { store, mod: 'Ctrl', isColumn: true })
+    bar.findAll('.tab')[0]?.dispatchEvent(new MouseEvent('contextmenu', { cancelable: true }))
+    await bar.settle()
+    expect(bar.findAll('.ctx-item').map((row) => row.textContent.trim())).toEqual([
+      'Close',
+      'Close Others',
+      'Close Above',
+      'Close Below',
+      'Close All'
+    ])
+  })
+})
+
 describe('TabBar, a snippet tab', () => {
   it('carries a code icon, can be dragged out, and is not renamed in the strip', async () => {
     const { store } = tabsStoreOver()

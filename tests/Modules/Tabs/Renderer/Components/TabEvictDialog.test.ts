@@ -27,7 +27,7 @@ describe('TabEvictDialog', () => {
     const { store } = fullStrip()
     const dialog = mountComponent(TabEvictDialog, { store })
     expect(dialog.find('.dialog-note').textContent).toContain('“a0.txt ↔ b0.txt”')
-    expect(dialog.findAll('button.dialog-close')).toHaveLength(0)
+    expect(dialog.findAll('button.dialog-close')).toHaveLength(1)
   })
 
   it('closes it and opens the new comparison once the reader agrees', () => {

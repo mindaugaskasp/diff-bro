@@ -13,7 +13,7 @@ test('the shortcut field has a name, its instruction under it, and compact says 
   const dialog = await openSettingsPage(page, 'Quick look-up')
   const pane = dialog.locator('.settings-pane')
   await expect(pane.locator('.dialog-note')).toHaveText(
-    'A floating search for any snippet or saved diff. It works while Diff Bro is minimized.'
+    'A floating search for any snippet or saved diff. It works while Diff Bro is minimised.'
   )
   await expect(pane.locator('.capture-label')).toHaveText('Shortcut')
   await expect(pane.getByRole('button', { name: /^Shortcut / })).toHaveClass(/capture-field/)

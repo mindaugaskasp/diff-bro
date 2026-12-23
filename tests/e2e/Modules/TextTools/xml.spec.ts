@@ -14,7 +14,10 @@ test('formats, filters via XPath, minifies and copies', async ({ app, page }) =>
   await dlg.getByLabel('XML', { exact: true }).fill(SRC)
 
   await expect(dlg.locator('.txm-text')).toContainText('<catalog count="2">')
+  await expect(dlg.locator('.txm-text [class^="syn-"]').first()).toBeVisible()
+  await dlg.locator('.seg-opt', { hasText: 'Tree' }).click()
   await expect(dlg.locator('.xt-tag').first()).toHaveText('catalog')
+  await dlg.locator('.seg-opt', { hasText: 'Text' }).click()
 
   await dlg.getByLabel('XPath filter').fill('//title')
   await expect(dlg.locator('.txm-count')).toContainText('2 matches')

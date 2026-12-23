@@ -19,12 +19,7 @@ const keys = computed(() => closePromptKeys(risky.value))
 </script>
 
 <template>
-  <DialogShell
-    size="small"
-    :title="$t(keys.titleKey)"
-    :is-closable="false"
-    @close="store.cancelClose()"
-  >
+  <DialogShell size="small" :title="$t(keys.titleKey)" @close="store.cancelClose()">
     <p v-if="isMany" class="dialog-note">
       <i18n-t :keypath="keys.bodyKey" tag="span">
         <template #count>{{ pending.length }}</template>

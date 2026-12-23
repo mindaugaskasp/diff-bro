@@ -17,5 +17,6 @@ export const DRAFTED_SETTINGS = [
   'autoBackup',
   'autoBackupHours',
   'quickLookShortcut',
-  'quickLookCompact'
+  'quickLookCompact',
+  'tabPlacement'
 ] as const
