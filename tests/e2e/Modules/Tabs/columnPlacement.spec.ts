@@ -106,3 +106,17 @@ test('the column is dragged wider within its limits, and is as wide at the next 
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('the tab column and the sidebar mark their resize edge the same way', async ({ page }) => {
+  await addComparison(page, 0)
+  await placeTabs(page, 'Right')
+  const markOf = (selector: string): Promise<string[]> =>
+    page.locator(selector).evaluate((grip) => {
+      const mark = getComputedStyle(grip, '::after')
+      const box = getComputedStyle(grip)
+      return [mark.content, mark.width, mark.height, mark.backgroundColor, box.width, box.cursor]
+    })
+  const sidebar = await markOf('.usb-grip')
+  expect(sidebar[0]).not.toBe('none')
+  expect(sidebar).toEqual(await markOf('.tab-grip'))
+})
