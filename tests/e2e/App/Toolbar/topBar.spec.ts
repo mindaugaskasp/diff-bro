@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '../../Support/fixtures.ts'
 import { boxOf } from '../../Support/boxOf.ts'
+import { inStores } from '../../Support/dialogOpeners.ts'
 
 async function newComparison(page: Page): Promise<void> {
   await page
@@ -78,4 +79,24 @@ test('a toolbar glyph is 16px in a 26px button', async ({ page }) => {
   )
   expect(shapes.length).toBeGreaterThan(2)
   for (const shape of shapes) expect(shape).toEqual([16, 16, 26])
+})
+
+test('with the tabs in a column the bar keeps its height, clear of every button', async ({
+  page
+}) => {
+  await inStores(page, `st('settings').setTabPlacement('left')`)
+  await expect(page.locator('.topbar .diff-tabs')).toHaveCount(0)
+  const bar = await boxOf(page.locator('.topbar'))
+  const nav = await boxOf(page.locator('.sidebar-nav'))
+  expect(Math.abs(bar.y + bar.height - (nav.y + nav.height))).toBeLessThanOrEqual(1)
+  const boxes = await page.locator('.topbar .btn:visible').evaluateAll((els) =>
+    els.map((element) => {
+      const box = element.getBoundingClientRect()
+      return { top: box.top, bottom: box.bottom }
+    })
+  )
+  for (const box of boxes) {
+    expect(box.top - bar.y).toBeGreaterThanOrEqual(2)
+    expect(bar.y + bar.height - box.bottom).toBeGreaterThanOrEqual(2)
+  }
 })

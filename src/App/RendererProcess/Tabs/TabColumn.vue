@@ -38,7 +38,7 @@ const { start } = useEdgeDrag({
     :aria-label="$t('tabColumn.label')"
   >
     <button
-      class="tab-grip"
+      class="tab-grip edge-grip"
       :aria-label="$t('tabColumn.resize')"
       :data-tip="$t('tabColumn.resizeTip')"
       @pointerdown="start"

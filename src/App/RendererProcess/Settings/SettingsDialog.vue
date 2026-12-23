@@ -135,7 +135,7 @@ const isCapturing = ref(false)
 
     <template #actions>
       <button class="btn btn-ghost" @click="draft.leave()">
-        {{ $t('common.cancel') }}
+        {{ isDirty ? $t('common.cancel') : $t('common.close') }}
       </button>
       <button class="btn btn-primary" :disabled="!isDirty" @click="draft.save()">
         {{ $t('settingsDialog.save') }}

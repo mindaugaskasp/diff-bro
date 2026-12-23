@@ -88,3 +88,30 @@ test('the top bar’s toggle hides the sidebar and brings it back, and the seam 
   await expect(nav(page)).toBeVisible()
   await expect.poll(async () => (await boxOf(aside(page))).width).toBeGreaterThan(300)
 })
+
+test('at its narrowest the sidebar keeps every segment inside the band, with even margins', async ({
+  page
+}) => {
+  const grip = await boxOf(page.locator('.usb-grip'))
+  const y = grip.y + grip.height / 2
+  await page.mouse.move(grip.x + 3, y)
+  await page.mouse.down()
+  await page.mouse.move(grip.x - 400, y, { steps: 8 })
+  await page.mouse.up()
+
+  for (const panel of ['home', 'snippets', 'keys']) {
+    await segment(page, panel).click()
+    const band = await boxOf(nav(page))
+    const track = await boxOf(nav(page).locator('.seg'))
+    const left = track.x - band.x
+    const right = band.x + band.width - (track.x + track.width)
+    expect(
+      Math.abs(left - right),
+      `${panel}: ${String(left)} left, ${String(right)} right`
+    ).toBeLessThanOrEqual(1)
+    const isClipped = await nav(page)
+      .locator('.seg-opt')
+      .evaluateAll((options) => options.some((option) => option.scrollWidth > option.clientWidth))
+    expect(isClipped, panel).toBe(false)
+  }
+})

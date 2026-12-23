@@ -1,14 +1,4 @@
-/* Drag-to-resize: hit area on the seam, unmarked until pointed at. */
+/* Inside the edge: the aside clips what lies past it. */
 .usb-grip {
-  position: absolute;
-  top: 0;
   right: 0;
-  width: 4px;
-  height: 100%;
-  cursor: col-resize;
-  user-select: none;
-  touch-action: none;
-}
-.usb-grip:hover {
-  background: color-mix(in srgb, var(--accent) 45%, transparent);
 }

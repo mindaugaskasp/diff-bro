@@ -5,7 +5,7 @@ const emit = defineEmits<{ resize: [pressed: PointerEvent] }>()
 
 <template>
   <div
-    class="usb-grip"
+    class="usb-grip edge-grip"
     role="separator"
     aria-orientation="vertical"
     :aria-label="$t('savedDiffs.dragToWidenTheSidebar')"

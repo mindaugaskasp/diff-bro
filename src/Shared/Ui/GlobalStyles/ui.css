@@ -8,6 +8,34 @@
 .band-row {
   min-height: var(--band-row);
 }
+/* A column's resize edge, the same on every side: an 8px hit area and a short strip. */
+.edge-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: var(--z-local-top);
+  width: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  user-select: none;
+  touch-action: none;
+}
+.edge-grip::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 2.5px;
+  width: 3px;
+  height: 32px;
+  margin-top: -16px;
+  border-radius: var(--radius);
+  background: var(--btn-edge);
+}
+.edge-grip:hover::after {
+  background: var(--text-dim);
+}
 /* A drag region swallows the pointer, so every control inside opts back out. */
 .drag-band {
   -webkit-app-region: drag;

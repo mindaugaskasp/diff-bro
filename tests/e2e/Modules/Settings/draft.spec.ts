@@ -45,10 +45,13 @@ for (const [way, leave] of WAYS_OUT) {
   })
 }
 
-test('the footer says Cancel beside Save, and the X still says Close', async ({ page }) => {
+test('the footer says Close, Cancel over a change, and the X still says Close', async ({
+  page
+}) => {
   await openSettingsPage(page, 'Behaviour')
-  await rowTags(page).uncheck()
   const dialog = settingsDialog(page)
+  await expect(dialog.locator(':scope > .dialog-actions button')).toHaveText(['Close', 'Save'])
+  await rowTags(page).uncheck()
   await expect(dialog.locator(':scope > .dialog-actions button')).toHaveText(['Cancel', 'Save'])
   await expect(dialog.locator(':scope > .dialog-header .dialog-close')).toHaveAttribute(
     'aria-label',
