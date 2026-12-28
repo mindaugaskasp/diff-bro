@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 22.24.0
           cache: npm
-      - run: npm install -g npm@11.19.1 --no-fund --no-audit
+      - run: npm install -g npm@11.21.3 --no-fund --no-audit
       - run: npm ci --no-fund
       - name: Fetch the Electron binary
         run: node -e "require('electron')"
@@ -70,7 +70,7 @@ jobs:
         with:
           node-version: 22.24.0
           cache: npm
-      - run: npm install -g npm@11.19.1 --no-fund --no-audit
+      - run: npm install -g npm@11.21.3 --no-fund --no-audit
       - run: npm ci --no-fund
       - name: Fetch the Electron binary
         run: node -e "require('electron')"

@@ -48,7 +48,7 @@ jobs:
         with:
           node-version: 22.24.0
           cache: npm
-      - run: npm install -g npm@11.19.1 --no-fund --no-audit
+      - run: npm install -g npm@11.21.3 --no-fund --no-audit
       # Captured so the guard below sees it: a new upstream deprecation used to
       # pass every PR and then fail the tagged build (v0.4.10, glob@10).
       # `shell: bash`, or Windows reads the pipe and 2>&1 as PowerShell.
@@ -74,7 +74,7 @@ jobs:
         with:
           node-version: 22.24.0
           cache: npm
-      - run: npm install -g npm@11.19.1 --no-fund --no-audit
+      - run: npm install -g npm@11.21.3 --no-fund --no-audit
       - run: npm ci --no-fund
       - run: npm run build
       # Claude Desktop launches `Diff Bro.exe mcp` with piped stdio; whether a
@@ -102,7 +102,7 @@ jobs:
         with:
           node-version: 22.24.0
           cache: npm
-      - run: npm install -g npm@11.19.1 --no-fund --no-audit
+      - run: npm install -g npm@11.21.3 --no-fund --no-audit
       - run: npm ci --no-fund
       - run: npm run build
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
@@ -144,7 +144,7 @@ jobs:
         with:
           node-version: 22.24.0
           cache: npm
-      - run: npm install -g npm@11.19.1 --no-fund --no-audit
+      - run: npm install -g npm@11.21.3 --no-fund --no-audit
       - run: npm ci --no-fund
       # Electron 42 dropped the postinstall that used to fetch the binary: it now
       # downloads on the first `require('electron')`. Doing it HERE keeps that

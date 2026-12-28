@@ -78,7 +78,7 @@ jobs:
         with:
           node-version: 22.24.0
           cache: npm
-      - run: npm install -g npm@11.19.1 --no-fund --no-audit
+      - run: npm install -g npm@11.21.3 --no-fund --no-audit
       - run: npm ci --no-fund
       # Electron 42 dropped the postinstall that used to fetch the binary: it now
       # downloads on the first `require('electron')`. Doing it HERE keeps that
@@ -129,7 +129,7 @@ jobs:
           node-version: 22.24.0
           cache: npm
 
-      - run: npm install -g npm@11.19.1 --no-fund --no-audit
+      - run: npm install -g npm@11.21.3 --no-fund --no-audit
       - run: npm ci --no-fund
       - run: npm run check
 
@@ -190,7 +190,7 @@ jobs:
       # target / docker/Dockerfile) — Node's bundled npm 10 resolves
       # optional platform packages differently and `npm ci` then rejects the
       # lock as out of sync. One resolver everywhere.
-      - run: npm install -g npm@11.19.1 --no-fund --no-audit
+      - run: npm install -g npm@11.21.3 --no-fund --no-audit
 
       # Install with the output captured so the guard below can flag any
       # NEW deprecation / engine warnings (see scripts/checkInstallWarnings.ts).
@@ -301,7 +301,7 @@ jobs:
         with:
           node-version: 22.24.0
 
-      - run: npm install -g npm@11.19.1 --no-fund --no-audit
+      - run: npm install -g npm@11.21.3 --no-fund --no-audit
 
       # Only touches package.json + package-lock.json (no node_modules needed);
       # --allow-same-version makes a re-run a clean no-op.

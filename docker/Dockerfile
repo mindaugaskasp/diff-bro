@@ -38,7 +38,7 @@ WORKDIR /app
 # by one fails `npm ci` under the other. One resolver everywhere, at an exact
 # version, the one every workflow installs: a floating tag would run whatever
 # was published last on the machine that builds the release.
-RUN npm install -g npm@11.19.1
+RUN npm install -g npm@11.21.3
 
 # The E2E suite drives the app's own Electron (playwright's `_electron`), never
 # a bundled browser — so skip Playwright's ~400 MB Chromium/Firefox/WebKit
